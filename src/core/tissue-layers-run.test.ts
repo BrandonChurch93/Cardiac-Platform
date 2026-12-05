@@ -9,7 +9,7 @@ import {LAYER_MOTION,type Levels} from './tissue-levels';
  * what each picture was told to show (tissue-layers.ts has its own test). What is read here is the wiring: what is asked of
  * the layers, when, how they get there picture by picture, what a held page draws for them, and the mark on the element. */
 const state=vi.hoisted(()=>({draws:0,shown:[] as {levels:{scar:number;channels:number[]};screen:string|undefined;at:number}[],
-  ready:false,prepared:[] as string[],arrived:(()=>{}) as ()=>void,disposed:0,marks:[] as (string|undefined)[],host:null as null|{dataset:Record<string,string>}}));
+  ready:false,cannot:null as string|null,prepared:[] as string[],arrived:(()=>{}) as ()=>void,never:(()=>{}) as (code:string)=>void,disposed:0,marks:[] as (string|undefined)[],host:null as null|{dataset:Record<string,string>}}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
@@ -28,8 +28,9 @@ vi.mock('./SceneCore',async()=>{
 vi.mock('./tissue-layers',async()=>{
   const {shownNames}=await import('./tissue-levels');
   return {tissueLayers:()=>({
-    ready:()=>state.ready,
-    prepare(name:string,arrived:()=>void){if(state.prepared.at(-1)===name)return;state.prepared.push(name);state.arrived=()=>{state.ready=true;arrived();};},
+    ready:()=>state.ready,cannot:()=>state.cannot??(state.ready?null:'loading'),
+    prepare(name:string,arrived:()=>void,never?:()=>void){if(state.prepared.at(-1)===name)return;state.prepared.push(name);
+      state.arrived=()=>{state.ready=true;arrived();};state.never=code=>{state.cannot=code;never?.();};},
     show(levels:Levels,screen:string|undefined){state.shown.push({levels:{scar:levels.scar,channels:[...levels.channels]},screen,at:state.draws});return state.ready?shownNames(levels):'';},
     dispose(){state.disposed++;},
   })};
@@ -65,7 +66,7 @@ function setup({search='',reduced=false,data={} as Record<string,string>}={}){
       host.dispatchEvent(new CustomEvent('priorbeat:scene',{bubbles:true,detail:channel===undefined?undefined:{channel}}));},
     last:()=>state.shown.at(-1)!.levels,mark:()=>host.dataset.tissueLayers};
 }
-afterEach(()=>{vi.unstubAllGlobals();forget();Object.assign(state,{draws:0,ready:false,arrived:()=>{},disposed:0,host:null});state.shown.length=0;state.prepared.length=0;state.marks.length=0;});
+afterEach(()=>{vi.unstubAllGlobals();forget();Object.assign(state,{draws:0,ready:false,cannot:null,arrived:()=>{},never:()=>{},disposed:0,host:null});state.shown.length=0;state.prepared.length=0;state.marks.length=0;});
 
 const [SCAR]=config.heart.layers.scar.states,BOTH=config.heart.layers.channels.states[0],LEVEL=config.look.layers.channels.level;
 const NONE={scar:0,channels:[0,0,0]},CASE={case:'c-0417'};
@@ -190,6 +191,40 @@ describe('the layers in the tissue, wired to the visitor\'s heart',()=>{
     // Asked again as it stands: nothing is drawn.
     a.scene(SCAR);a.control({layer:'Scar',enabled:false});a.ticks(30);expect(state.draws).toBe(still+3);
     a.dispose();
+  });
+  describe('the ready mark on a held page (?studyFrame=N): only when every layer the state asks for is drawn',()=>{
+    const HELD='?studyFrame=19',ready=(a:{host:{dataset:Record<string,string>}})=>a.host.dataset.heartReady;
+    it('with a worker that answers late, the page is not ready at its first picture, nor when the answer comes, but when the picture that carries the layers is drawn',()=>{
+      const a=setup({search:HELD,data:{...CASE,heartState:BOTH}});
+      expect(state.draws).toBe(1);expect(ready(a)).toBeUndefined();
+      a.ticks(120);expect(state.draws).toBe(1);expect(ready(a)).toBeUndefined();
+      // The answer: the layers can be drawn now, and are asked. No picture carries them yet.
+      state.arrived();expect(ready(a)).toBeUndefined();expect(a.mark()).toBe('');
+      a.tick();expect(state.draws).toBe(2);expect(a.mark()).toBe('scar channels');expect(ready(a)).toBe('true');
+      a.ticks(30);expect(state.draws).toBe(2);expect(ready(a)).toBe('true');a.dispose();
+    });
+    it('a state that asks no layer, a switch that asks them all off, and a heart with no case are ready at the first picture',()=>{
+      const none=setup({search:HELD,data:{...CASE,heartState:'a state no list names'}});expect(ready(none)).toBe('true');none.dispose();
+      const bare=setup({search:HELD,data:{heartState:BOTH}});expect(ready(bare)).toBe('true');bare.dispose();
+      const off=setup({search:HELD,data:{...CASE,heartState:SCAR}});expect(ready(off)).toBeUndefined();
+      off.control({layer:'Scar',enabled:false});expect(ready(off)).toBe('true');off.dispose();
+    });
+    it('when it is known that no layer can ever be drawn, the page is ready as it stands',()=>{
+      const a=setup({search:HELD,data:{...CASE,heartState:SCAR}});a.ticks(10);expect(ready(a)).toBeUndefined();
+      state.never('no-registration');expect(ready(a)).toBe('true');expect(a.mark()).toBe('');a.dispose();
+    });
+    it('a later screen or switch that changes the picture takes the mark off until that picture is drawn',()=>{
+      const a=setup({search:HELD,data:{...CASE,heartState:SCAR}});state.arrived();a.tick();expect(ready(a)).toBe('true');
+      a.scene(BOTH);expect(ready(a)).toBeUndefined();a.tick();expect(ready(a)).toBe('true');expect(a.mark()).toBe('scar channels');
+      a.control({layer:'Channels',enabled:false});expect(ready(a)).toBeUndefined();a.tick();expect(ready(a)).toBe('true');expect(a.mark()).toBe('scar');
+      // Asked again as it stands: the mark stays.
+      a.scene(BOTH);expect(ready(a)).toBe('true');a.dispose();
+    });
+    it('a moving page is ready at its first picture, before the layers, and stays so',()=>{
+      const a=setup({data:{...CASE,heartState:BOTH}});expect(state.draws).toBe(1);expect(ready(a)).toBe('true');
+      a.ticks(20);state.arrived();expect(ready(a)).toBe('true');a.ticks(5);a.scene(SCAR);expect(ready(a)).toBe('true');
+      a.control({transport:'pause',positionMs:212,speed:1});a.scene(BOTH);expect(ready(a)).toBe('true');a.dispose();
+    });
   });
   it('ends the layers with the heart',()=>{
     const a=setup({data:CASE});a.ticks(3);a.dispose();expect(state.disposed).toBe(1);

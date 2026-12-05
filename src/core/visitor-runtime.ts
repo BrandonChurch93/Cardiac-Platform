@@ -23,7 +23,8 @@ import {pointerLightRun,settingsFrom,type GlassLight,type LivePanel} from './poi
 import {pointerLightScene} from './pointer-light-scene';
 import './pointer-light.css';
 import {tissueLayers} from './tissue-layers';
-import {makeLevels,type How} from './tissue-levels';
+import {PASSING,type LayerReason} from './tissue-reasons';
+import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-levels';
 
 /** On a moving page the envelope is worked out between animation callbacks, never inside one (lead, 10:20 PM MT, 4 December 2026:
  * "THE ENVELOPE BETWEEN CALLBACKS: YES"). A callback draws its picture and is over; then it asks for the work, which runs in tasks of
@@ -128,18 +129,42 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // held page too (the seventh case of the list in `tick`).
     // `data-tissue-layers` on the heart's element: the layers whose strength is above 0 in the last picture drawn, lower case, in
     // the kit's order, one space between, empty when none. It is written when that picture is drawn, not when it is asked.
-    const levels=makeLevels();let layersSettled=true,channel='';
+    const levels=makeLevels();let layersSettled=true,channel='',layersDrawn='';
+    // `pictured`: the heart's first picture has been drawn. On a moving page that is when the element says `data-heart-ready`.
+    let pictured=false;
+    // WHY NO LAYER IS DRAWN, as one code of the closed list in tissue-layers.ts; null when the last picture carried one. Read from
+    // what is asked, what the glue can do and what the last picture was given: never from a mark on the page.
+    const layerReason=():LayerReason|null=>{
+      if(!tissue)return 'no-heart';
+      if(!shownNames(layersWanted({state:host.dataset.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
+      if(!host.dataset.case)return 'no-case';
+      return tissue.cannot()??(layersDrawn?null:'not-drawn-yet');
+    };
+    // THE READY MARK ON A HELD PAGE (lead, 2:29 AM MT, 5 December 2026: "data-heart-ready is set only when every layer the state
+    // asks for is drawn. Moving pages unchanged."). The term is carried from the making, so the first picture goes before the
+    // layers; a held page (?studyFrame=N) that said it was ready then would be captured bare. So there the mark is written when
+    // the first picture is done AND the picture last drawn carries the layers as they are asked: nothing of them is still to come
+    // (`PASSING`) and none is owed a picture. A reason that does not pass by itself (no case, a body the registration does not
+    // answer for, a failed worker) does not hold the mark back: the picture is whole as it will ever be, and the readout says why.
+    // When a later screen or a switch asks for a picture not yet drawn, the mark is taken off until that picture is.
+    const sayReady=()=>{
+      if(!pictured)return;
+      const reason=fixed===null?null:layerReason(),whole=fixed===null||(layersSettled&&!(reason!==null&&PASSING.includes(reason)));
+      if(whole){if(host.dataset.heartReady!=='true')host.dataset.heartReady='true';}
+      else if(host.dataset.heartReady!==undefined)delete host.dataset.heartReady;
+    };
     const askLayers=()=>{
       // A move starts at this moment on the pictures' own clock: never before the picture last drawn (`draw`).
       const now=Math.max(pictureMs??-Infinity,callback??clock());
       // Nothing can be drawn yet, or the heart carries another case: no layer is asked, so the next one comes in from nothing.
-      if(!tissue?.ready()){if(levels.ask(NO_LAYERS,now,'at once'))layersSettled=false;return;}
+      if(!tissue?.ready()){if(levels.ask(NO_LAYERS,now,'at once'))layersSettled=false;sayReady();return;}
       const how:How=fixed!==null?'at once':reducedMotion()?'reduced':'moving';
       if(levels.ask({state:host.dataset.heartState??'',off:controls.state().layersOff,channel},now,how))layersSettled=false;
+      sayReady();
     };
     // The engine's wall, the map and the worker that asks the registration: loaded when the heart carries a case and its first
     // picture is done (lead, 1:22 AM MT, 5 December 2026), by a download of their own. The site's first picture pays nothing.
-    const prepareLayers=()=>{if(host.dataset.heartReady==='true'&&host.dataset.case)tissue?.prepare(host.dataset.case,askLayers);};
+    const prepareLayers=()=>{if(pictured&&host.dataset.case)tissue?.prepare(host.dataset.case,askLayers,sayReady);};
     const within=()=>{if(fixed!==null)return 0;const f=t*config.film.fps;return f-Math.floor(f);};
     // The envelope of the heart for the present view; null from `input` while there is no heart or no camera to read.
     const envelope=heartEnvelope();
@@ -180,7 +205,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // where it stands changes, the bound when the picture's shape or size does. `bound` holds the zoom to it and returns the zoom.
     let reach:TurnReach|null=null,reachBalls:Float32Array|null|undefined=null,reachStands='',nearestFor='',nearestHere=zoom.farthest,boxW=0,boxH=0;
     const bound=()=>{
-      const input=shown,whole=input&&host.dataset.heartReady==='true'?envelope.whole(input.key):null,mm=whole?rest():null;
+      const input=shown,whole=input&&pictured?envelope.whole(input.key):null,mm=whole?rest():null;
       if(!input||!whole||mm===null)return zoom.hold(zoom.farthest);
       const view=core.setView(),camera=core.camera,stands=view.center.join(',')+input.meshes.map(mesh=>'|'+mesh.matrixWorld.elements.join(',')).join('');
       if(reach===null||whole[0]!==reachBalls||stands!==reachStands){
@@ -244,7 +269,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
           return found;
         },
         tissue(x:number,y:number){
-          if(fixed!==null||!heart||host.dataset.heartReady!=='true')return null;
+          if(fixed!==null||!heart||!pictured)return null;
           const r=canvas.getBoundingClientRect();
           if(!(r.width>0&&r.height>0))return null;
           return lamp.hit(heart.organ,drawnHeartMeshes(heart.organ),core.camera,(x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);
@@ -279,10 +304,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The layers as they stand at this picture's own time. The mark is written after the picture that carries them.
       const layersShown=tissue?.show(levels.at(pictureMs),host.dataset.screen)??'';layersSettled=!levels.moving(pictureMs);
       core.draw(frame(),within());lampDirty=false;lampDrawn=clock();
-      if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;
+      layersDrawn=layersShown;if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;
       // The heart turned or was zoomed under a pointer that stood still: the point under it is looked for again at the next callback.
       if(light&&(core.azimuth!==lampAzimuth||widthAsked!==lampWidth)){lampAzimuth=core.azimuth;lampWidth=widthAsked;light.sceneMoved();}
-      drawn();
+      drawn();sayReady();
     });
     const reflection=()=>{const painter=floorPass?.painter;return painter?.enabled?painter.resolution:null;};
     const rateConfig={minFps:config.perf.minFps,probeFrames:config.perf.probeFrames,ladder:ladderFrom(config.perf)};
@@ -299,14 +324,14 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The heart stays as many times larger as it was, where it is still whole in the picture's new shape: the width that shows it
       // so depends on that shape.
       bound();applyZoom();
-      draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;notify(step.queue);}const info=core.info();host.dataset.heartReady='true';
+      draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;notify(step.queue);}const info=core.info();pictured=true;sayReady();
       host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);prepareLayers();};
     let priorFloorRoute=floorEligible();
     const refreshFloor=()=>{
       const next=floorEligible();
       if(next===priorFloorRoute)return;
       priorFloorRoute=next;
-      if(host.dataset.heartReady==='true')draw();
+      if(pictured)draw();
     };
     // `data-rendered-state` stays "study" (lead, 12:58 AM MT, 5 December 2026): what the tissue shows is said by `data-tissue-layers`.
     const beat=(event?:Event)=>{
@@ -380,7 +405,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const now=atOnce||reducedMotion(),from=core.azimuth,next=turn.reset(from,timeMs,now),size=zoom.value(),sized=zoom.reset(timeMs,now);
       core.azimuth=next;lastTurn=0;applyZoom();
       // At once: one picture now. Otherwise the next animation callbacks draw the way back; nothing is drawn for a heart already there.
-      if(((!turn.moving()&&next!==from)||(!zoom.moving()&&sized!==size))&&host.dataset.heartReady==='true')draw();
+      if(((!turn.moving()&&next!==from)||(!zoom.moving()&&sized!==size))&&pictured)draw();
     };
     const control=(event:Event)=>{
       // The reset control's payload, {view:'reset'}: the same as a turn by hand, it works on a held study frame too.
@@ -399,7 +424,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       followed=true;t=controls.seconds();
       // A held clock is not a frame rate: the window starts again, and the next running callback only sets the clock's mark.
       if(change.transport){last=0;rate.restart();}
-      if(change.seekSeconds!==undefined&&host.dataset.heartReady==='true')draw();
+      if(change.seekSeconds!==undefined&&pictured)draw();
     };
     host.addEventListener('priorbeat:controls',control);cleanup.push(()=>host.removeEventListener('priorbeat:controls',control));
     // Any layer on the page can ask for one more picture (drawn-time.ts): a held page then draws the picture it holds once more, at
@@ -455,7 +480,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // The listener is on the canvas alone, so no wheel anywhere else on the page waits for it.
     if(typeof canvas.addEventListener==='function'){
       const wheel=(e:WheelEvent)=>{
-        if(!wheelZoomsHeart(place(),e)||host.dataset.heartReady!=='true')return;
+        if(!wheelZoomsHeart(place(),e)||!pictured)return;
         e.preventDefault();
         const size=zoom.value();bound();
         if(zoom.wheel(e)!==size){applyZoom();draw();}
@@ -492,8 +517,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         // the site a finger on a spot is still a press, but it never becomes a turn (line 62).
         const held=!isFinger(e)||fingersHoldHeart(place());
         if(isFinger(e))firstFinger(e);
-        if(isFinger(e)&&held&&host.dataset.heartReady==='true'&&onSpot(e))fingerDown(e,false);
-        if(e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0)||host.dataset.heartReady!=='true')return;
+        if(isFinger(e)&&held&&pictured&&onSpot(e))fingerDown(e,false);
+        if(e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0)||!pictured)return;
         const spot=spotOf(e);if(!spot)return;
         if(held&&!fingers.pinching())spots.down(e);
         pressed=spot;
