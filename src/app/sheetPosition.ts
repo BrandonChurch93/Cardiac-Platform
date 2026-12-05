@@ -52,3 +52,35 @@ export function stripToggled(open:boolean,at:SheetAt,lifted:boolean):{to:SheetAt
   if(open)return at==='rest'?{to:'raised',lifted:true}:{to:null,lifted:false};
   return {to:lifted&&at==='raised'?'rest':null,lifted:false};
 }
+
+// While that row is open the sheet's heading stays whole in view. `sheetHeight` is the
+// raised sheet's height, `bodyTop` how far its scrolling box starts below its top (the
+// handle), `keep` how much of that box the heading needs: the row may take the rest.
+export const stripRoom=(sheetHeight:number,bodyTop:number,keep:number)=>Math.max(0,sheetHeight-bodyTop-keep);
+// A control in the open row is whole or it is not shown. `controls` are their tops and
+// bottoms measured from the top of the row's content; `room` is the height the row may
+// take. Where the row's foot would cut controls in two, the row ends at the top of the
+// highest of them; half a px either way is a control's edge on the foot, not a cut.
+export function wholeRows(room:number,controls:readonly {top:number,bottom:number}[]):number{
+  const cut=controls.filter(c=>c.top<room-0.5&&c.bottom>room+0.5);
+  return cut.length?Math.min(...cut.map(c=>c.top)):room;
+}
+
+// The open row and the heading together (the lead, 1:28 AM MT, 5 December 2026). The heading
+// stays whole in view wherever the room under it holds the row's summary and one whole control.
+// Where it does not, the heading gives way: the row takes all the raised sheet has under its
+// handle, so the summary and one whole control show. `height` is what the row may take, ended
+// above a control its foot would cut. A row with no control but its summary gains nothing from
+// the heading's going, so the heading stays.
+export type RowControl={top:number,bottom:number,summary?:boolean};
+export function openRow(sheetHeight:number,bodyTop:number,keep:number,controls:readonly RowControl[]):{heading:boolean,height:number}{
+  const kept=wholeRows(stripRoom(sheetHeight,bodyTop,keep),controls),whole=(c:RowControl)=>c.bottom<=kept+0.5;
+  if(!controls.some(c=>!c.summary)||controls.some(c=>c.summary&&whole(c))&&controls.some(c=>!c.summary&&whole(c)))return {heading:true,height:kept};
+  return {heading:false,height:wholeRows(stripRoom(sheetHeight,bodyTop,0),controls)};
+}
+
+// At rest nothing is cut (the lead, 1:28 AM MT, item 3). The resting sheet shows its handle,
+// its heading whole and its closed last row whole. `restHeight` is the resting sheet's height,
+// `bodyTop` and `keep` as above, `rowHeight` the closed row's whole height. Where that does
+// not fit, the row is not shown at rest; half a px is an edge on an edge, not a cut.
+export const restHolds=(restHeight:number,bodyTop:number,keep:number,rowHeight:number)=>stripRoom(restHeight,bodyTop,keep)>=rowHeight-0.5;
