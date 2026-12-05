@@ -550,13 +550,31 @@ carries and their state (facing or turned away), and the address. Nothing else i
 where the focus is and how many things stand open (a dialog, an open `details`, an `aria-expanded="true"`), to say
 whether the press changed the page.
 
-So that no row colours another's reading, the screen is loaded fresh after any row that answered in any way, and
-after every focus. A row whose middle is outside the picture or lies under something else is not tried, and is
-listed. Nothing is scrolled.
+So that no row colours another's reading, the screen is loaded fresh after any row that answered in any way,
+after every focus and after every scroll.
+
+A row whose middle is outside the picture or lies under something else is not reached at first. For such a row,
+before anything is scrolled, the pass prints how it stands:
+- what lies on top at the row's middle: its tag, its class, its first words;
+- the row's box;
+- its panel's box. The panel is the nearest box above the row that clips or scrolls up and down; its overflow
+  word and how far it is scrolled, of how far it can go, are printed with it;
+- whether the row is drawn at all. A row inside a closed disclosure (a `details` that is not open) has a box and
+  a style and is not drawn: the page draws other things where its box lies. The browser is asked
+  (`checkVisibility`), and the closed disclosure is named by the words on its head.
+
+Then the row is brought into view inside its own panel, and that is said on its line: the panel alone is set
+(`scrollTop`), by as much as brings the row's middle to the middle of the part of the panel that is in the picture,
+as far as the panel can go. No wheel is turned, so a page that listens for the wheel hears none; the page itself
+and every other box stay where they were. Only a panel a person can scroll is scrolled (overflow auto or scroll).
+What the scroll alone did to the reading is printed, and is not counted as the row answering: the row's steps are
+laid beside the reading taken after the scroll. A row that no scroll can show (not drawn, no panel that scrolls,
+nothing left to scroll) is listed with the reason, and is not tried. The pass does not open a disclosure.
 
 The lines it prints: every row that answered input in any way, with what it did; the rows the first pass listed
-NOT READ AT REST, by name, with what input showed; the rows not reached; and the counts, the presses that changed
-the page among them.
+NOT READ AT REST, by name, with what input showed; the rows not reached at first, each with the print made before
+any scroll and what was done; the rows not tried, with the reason; and the counts, the presses that changed the
+page and the rows tried only after a scroll among them.
 
 The instrument's own proof is printed before the lists: on how many of the rows tried the pointer arrived (the row
 answered `:hover`) and the press landed (the page's own pointer-down was heard on the row; listened for, never

@@ -12,8 +12,14 @@
 // What is read each time: the hairline layer's lines and dots by id and state, the sites the scene's last drawn event
 // carries and their state, the address. For a press, apart: where the focus is and how many things stand open, to say
 // whether the press changed the page. Nothing else.
-// A row whose middle is outside the picture or under something else is not tried, and is listed. Nothing is scrolled.
-// After any row that answered in any way, and after every focus, the screen is loaded fresh, so that no row colours another's reading.
+// A row whose middle is outside the picture or under something else is not reached at first. Before anything is scrolled
+// the pass prints what lies on top at the row's middle (tag, class, first words), the row's box and its panel's box
+// (the panel: the nearest box above the row that clips or scrolls up and down), and whether the browser says the row is
+// drawn at all (a row inside a closed disclosure has a box and is not drawn). Then the row is brought into view inside
+// its own panel: that panel alone is set (scrollTop), no wheel is turned, the page is not scrolled. It is said on the
+// row's line, with what the scroll alone did, and the row is tried. A row no scroll can show is listed with the reason.
+// After any row that answered in any way, after every focus and after every scroll, the screen is loaded fresh, so that
+// no row colours another's reading.
 // Its own proof, printed: on how many rows the pointer arrived (the row answered :hover) and the press landed (the page's
 // own pointer-down was heard on the row). A row where it did not is named. And the reader's own control: on each screen's
 // line, what the pass read at rest (marks and sites counted), and one line that sums it. That is proof that the reader
@@ -30,7 +36,7 @@ import {chromium} from 'playwright-core';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {SURVEY_CODE,caseKeyOf,lineOfRow,siteOfRow} from './row-sites-core.mjs';
-import {changesOf,headOf,inputLines,inputOf,pageChangeOf,restWords} from './row-input-core.mjs';
+import {changesOf,headOf,inputLines,inputOf,pageChangeOf,restWords,scrollPlan} from './row-input-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -68,6 +74,8 @@ try{
       const holder=dt.parentElement!==dl&&dl.contains(dt.parentElement)?dt.parentElement:null,parts=holder?[holder]:[dt,dd].filter(Boolean);
       const focus=parts.flatMap(p=>[p,...p.querySelectorAll('*')]).find(el=>el.matches(CAN)&&shown(el))??null;
       return {dt,dd,holder,parts,target:holder??dt,focus};});
+    // A row's panel: the nearest box above it that clips or scrolls up and down.
+    window.__rowInputPanel=el=>{for(let a=el.parentElement;a&&a!==document.documentElement;a=a.parentElement)if(getComputedStyle(a).overflowY!=='visible')return a;return null;};
     window.__rowInputName=el=>!el||el===document.body?'body':el.tagName.toLowerCase()+' "'+(el.textContent??'').replace(/\s+/g,' ').trim().slice(0,40)+'"';
   });
   // The instrument's own proof, not a reading of the product: did the pointer arrive on the row, did the press land on it.
@@ -90,17 +98,36 @@ try{
         const b=r.target.getBoundingClientRect(),mid=[b.x+b.width/2,b.y+b.height/2],inside=mid[0]>=0&&mid[1]>=0&&mid[0]<vw&&mid[1]<vh,top=inside?document.elementFromPoint(mid[0],mid[1]):null;
         const own=top&&r.parts.some(p=>p===top||p.contains(top)),at=`[${mid.map(v=>Math.round(v)).join(', ')}]`;
         const source=(r.holder??r.dt).closest('[data-hairline-source]');
+        // For a row not reached: how it stands, for the print made before any scroll.
+        const cls=el=>(el.getAttribute('class')??'').replace(/\s+/g,' ').trim().slice(0,60),panel=window.__rowInputPanel(r.target),pb=panel?.getBoundingClientRect();
+        const shut=r.dt.closest('details:not([open])'),head=shut?.querySelector(':scope > summary'),closedIn=shut&&!head?.contains(r.dt)?text(head).slice(0,40)||'no words on its head':null;
+        const before=inside&&own?null:{mid,inside,top:top?{tag:top.tagName.toLowerCase(),cls:cls(top),words:text(top).slice(0,40)}:null,rowBox:[b.x,b.y,b.width,b.height],
+          panel:panel?{tag:panel.tagName.toLowerCase(),cls:cls(panel),box:[pb.x,pb.y,pb.width,pb.height],overflow:getComputedStyle(panel).overflowY,at:panel.scrollTop,room:panel.scrollHeight-panel.clientHeight}:null,
+          closedIn,drawn:typeof r.target.checkVisibility==='function'?r.target.checkVisibility({contentVisibilityAuto:true,opacityProperty:true,visibilityProperty:true}):null};
         return {words:text(r.dt),value:text(r.dd),source:source&&r.dt.closest('dl').contains(source)?source.getAttribute('data-hairline-source'):null,mid,
           reach:!inside?`not reached: the row's middle ${at} is outside the picture`:!own?`not reached: the row's middle ${at} lies under something else (${window.__rowInputName(top)})`:'reached',
-          takesFocus:r.focus?window.__rowInputName(r.focus):null};})};},[vw,vh]);
+          before,takesFocus:r.focus?window.__rowInputName(r.focus):null};})};},[vw,vh]);
     const ready=await load();
     if(!ready)say(`${screen.code}: the heart did not say it was ready within ${waitS} s; the page is read as it stood`);
     const first=await rowsNow(),atRest=await read(),caseKey=caseKeyOf(M.config,first.case),p={code:screen.code,atRest,rows:[]};
     for(let i=0;i<first.rows.length;i++){
-      const now=await rowsNow(),row=now.rows[i],was=first.rows[i];
+      const now=await rowsNow(),was=first.rows[i];let row=now.rows[i],before=null,scroll=null;
       const base={words:was.words,value:was.value,named:siteOfRow(M.config,caseKey,was).named.map(n=>n.id),lineAtRest:lineOfRow(was,atRest.marks).drawn,takesFocus:was.takesFocus};
       if(!row||row.words!==was.words){p.rows.push({...base,reach:'not reached: the row is not in the page as it was first read',steps:null});continue;}
-      if(row.reach!=='reached'){p.rows.push({...base,reach:row.reach,steps:null});continue;}
+      if(row.reach!=='reached'){
+        // The print is made of the row as it stands now, before anything is scrolled. Then its own panel, and only that, is scrolled.
+        before=row.before;
+        const plan=scrollPlan(before,[vw,vh]);
+        if(plan.why){p.rows.push({...base,before,reach:'not reached: '+plan.why,steps:null});continue;}
+        const unscrolled=await read();
+        const at=await page.evaluate(([i,by])=>{const r=window.__rowInputRows()[i],panel=window.__rowInputPanel(r.target);panel.scrollTop+=by;return panel.scrollTop;},[i,plan.by]);
+        await settle();
+        row=(await rowsNow()).rows[i];
+        scroll={by:Math.round(at-before.panel.at),at,room:before.panel.room,mid:row?.mid??before.mid,unscrolled};
+        if(!row||row.reach!=='reached'){
+          p.rows.push({...base,before,scroll,reach:row?row.reach.replace('not reached:','not reached after the scroll:'):'not reached after the scroll: the row is not in the page as it was first read',steps:null});
+          await load();continue;}
+      }
       const [x,y]=row.mid,steps={};
       steps.rest=await read();
       await page.mouse.move(x,y,{steps:4});await settle();steps.over=await read();
@@ -113,13 +140,13 @@ try{
       if(!arrived||!landed)proof.missed.push(`${screen.code} "${was.words}" (${arrived?'':'the pointer did not arrive'}${!arrived&&!landed?'; ':''}${landed?'':'the press was not heard on the row'})`);
       const pageChanged=pageChangeOf(steps.rest,steps.press).length>0,pressed=changesOf(steps.rest,steps.press).length>0;
       if(pressed&&steps.press.address===steps.rest.address){await page.mouse.move(AWAY[0],AWAY[1],{steps:4});await settle();steps.pressAway=await read();}
-      const dirty=pageChanged||pressed||changesOf(steps.rest,steps.over).length>0||changesOf(steps.rest,steps.away).length>0;
+      const dirty=!!scroll||pageChanged||pressed||changesOf(steps.rest,steps.over).length>0||changesOf(steps.rest,steps.away).length>0;
       if(dirty)await load();else{await page.mouse.move(AWAY[0],AWAY[1],{steps:4});await settle();}
       if(row.takesFocus){
         const el=await page.evaluateHandle(i=>window.__rowInputRows()[i]?.focus??null,i),target=el.asElement();
         if(target){await target.focus();await settle();steps.focus=await read();await load();}
       }
-      p.rows.push({...base,reach:'reached',steps});
+      p.rows.push({...base,reach:'reached',steps,...(before?{before,scroll}:{})});
     }
     say(`${screen.code}: ${restWords(atRest)}; ${first.rows.length} rows; the screen was loaded ${loads} times`);
     pages.push(p);
@@ -127,7 +154,7 @@ try{
   }
   say(`the instrument's own proof: the pointer arrived on ${proof.arrived} of ${proof.tried} rows tried (the row answered :hover); the press landed on ${proof.landed} of ${proof.tried} (the page's own pointer-down was heard on the row, or the address changed)`+
     (proof.missed.length?'; not so: '+proof.missed.join('; '):''));
-  for(const line of inputLines(inputOf(pages),{built,limits:`${vw}x${vh}: `+'one size, frame '+frame+', PIN camera, software drawing'+`; the pointer's away point [${AWAY.join(', ')}]; no key pressed, nothing scrolled`}))say(line);
+  for(const line of inputLines(inputOf(pages),{built,limits:`${vw}x${vh}: `+'one size, frame '+frame+', PIN camera, software drawing'+`; the pointer's away point [${AWAY.join(', ')}]; no key pressed; nothing scrolled but a row's own panel, for a row not reached at first`}))say(line);
   made=true;
 }finally{
   await browser.close();await server.close?.();
