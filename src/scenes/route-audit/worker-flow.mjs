@@ -7,19 +7,21 @@ import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {workerFlowFaults} from './worker-flow-workers.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json')),rev=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const out=resolve('out/work/independent-worker-'+rev.slice(0,7));mkdirSync(out,{recursive:true});
 const path=code=>cfg.routes.app+cfg.screens.find(s=>s.code===code).address, hash=b=>createHash('sha256').update(b).digest('hex');
 const server=await preview({logLevel:'error',preview:{host:'127.0.0.1',port:0}}),base='http://127.0.0.1:'+server.httpServer.address().port;
 const r={revision:rev,started:new Date().toISOString(),viewport:cfg.layout.sizes.wide,passed:false,errors:[],outside:[],workers:[],downloads:[],steps:[],captures:[],results:{}};
-let browser;
+let browser;const started=[]; // the address of every worker the page started, in order, as the browser gave it
+const pageLoads=1; // the one page.goto below; every later step is a click in the same document
 try{
   browser=await chromium.launch({executablePath:'/opt/pplx-chromium/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking']});
   r.browser=browser.version();const ctx=await browser.newContext({viewport:r.viewport,screen:r.viewport,deviceScaleFactor:1,reducedMotion:'reduce'}),page=await ctx.newPage();page.setDefaultTimeout(7500);
   page.on('pageerror',e=>r.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')r.errors.push(m.text());});
   page.on('response',resp=>{if(resp.status()>=400)r.errors.push('HTTP '+resp.status()+' '+resp.url());});
   page.on('download',d=>r.downloads.push(d.suggestedFilename()));
-  page.on('worker',worker=>{const u=new URL(worker.url());if(u.origin!==base)r.outside.push(u.origin);r.workers.push(u.pathname);});
+  page.on('worker',worker=>{const u=new URL(worker.url());if(u.origin!==base)r.outside.push(u.origin);r.workers.push(u.pathname);started.push(worker.url());});
   await ctx.route('**/*',req=>{const u=new URL(req.request().url());if(u.origin!==base&&!['blob:','data:','about:'].includes(u.protocol)){r.outside.push(u.origin);return req.abort();}return req.continue();});
   const at=async code=>{await page.locator('main[data-screen="'+code+'"]').waitFor();await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor();
     assert.equal(new URL(page.url()).pathname,path(code));r.steps.push(code);};
@@ -64,7 +66,9 @@ try{
     if(v==='v2')await capture('wide-PL4-second-example-zero-loops');else await open('PL-3');
   }
   r.sameCanvas=await page.evaluate(()=>window.__witnessWorkerCanvas===document.querySelector('#priorbeat-heart canvas'));assert(r.sameCanvas);
-  assert(r.workers.length>=2&&r.workers.every(p=>/^\/assets\/worker-[^/]+\.js$/.test(p)&&existsSync(join('dist',p))),'Not the built module worker');
+  // The judgement and its reasons: worker-flow-workers.mjs (tested in worker-flow-workers.test.mjs).
+  const workerFaults=workerFlowFaults(started,{base,inDist:path=>existsSync(join('dist',path)),pageLoads});
+  assert.deepEqual(workerFaults,[],'Not the built module worker: '+workerFaults.join('; '));
   r.workerModuleHashes=Object.fromEntries([...new Set(r.workers)].map(path=>[path,hash(readFileSync(join('dist',path)))]));
   assert.deepEqual(r.downloads,[]);assert.deepEqual(r.outside,[]);assert.deepEqual(r.errors,[]);r.passed=true;
 }catch(e){r.failure=String(e.stack??e);process.exitCode=1;}

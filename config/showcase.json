@@ -2578,6 +2578,7 @@
       "channels": [
         {
           "name": "Channel 1",
+          "anchor": "speed-channel-entrance",
           "length": {
             "value": 34,
             "unit": "mm",
@@ -5407,15 +5408,18 @@
       }
     },
     "layers": {
-      "about": "How the layers in the tissue look. Every value is PROVISIONAL until the look sample. scar.color is the pale of the scar and scar.amount how far the muscle's own color goes to it where the scar is full. edgeMm is the width in millimetres over which a layer rises from its own edge. patchFadeMm is the width over which every layer fades to nothing where the wall's chart runs off its patch of the heart. channels.glow is the light a channel gives in the view's accent at level 1. channels.level is how lit a channel is: unpicked when none is chosen, chosen for the chosen one, others for the rest while one is chosen.",
+      "about": "How the layers in the tissue look. Every value is PROVISIONAL until the look sample. scar.color is the pale of the scar and scar.amount how far the muscle's own color goes to it where the scar is full. edgeMm is the width in millimetres over which a layer rises from its own edge, and edgeCurve names the curve of that rise: \"smoothstep\" or \"linear\". A layer of the patch (scar, channels) is drawn only where the tissue has a place: its strength at a place is what the chart holds there, risen from the layer's own edge over edgeMm, times the patch's fade. The fade is nought at a cell with no place and full at patchFadeMm millimetres or more of straight distance on the chart from the nearest cell with no place, whether that cell lies at the patch's edge or inside the patch. patchFadeCurve names the curve between nought and full: \"smoothstep\" or \"linear\". channels.glow is the light a channel gives in the view's accent at level 1. channels.level is how lit a channel is: unpicked when none is chosen, chosen for the chosen one, others for the rest while one is chosen.",
       "scar": {
         "color": "#d8c2ad",
         "amount": 0.7,
-        "edgeMm": 1.5
+        "edgeMm": 1.5,
+        "edgeCurve": "smoothstep"
       },
       "patchFadeMm": 6,
+      "patchFadeCurve": "smoothstep",
       "channels": {
         "edgeMm": 1,
+        "edgeCurve": "smoothstep",
         "glow": 0.6,
         "level": {
           "unpicked": 0.45,

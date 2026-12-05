@@ -14,7 +14,9 @@ import config from '../../config/showcase.json';
  *   floor. The speed is `release * (2^(-ms/200) - 2^-4.5) / (1 - 2^-4.5)`: the hand's speed at 0 ms, falling all the way, 0 at
  *   900 ms. See `coastSpeed` and `coastWay`.
  * - the reset control brings the heart back to the front view in `ms.reset` (500 ms) on `motion.tokens[E-std]`; the key in
- *   `values.resetKey` (R) does it at once ("By key, instant.").
+ *   `values.resetKey` (R) does it at once ("By key, instant."), and so does the control when its message says a key made the
+ *   press: `{view:'reset',atOnce:true}` (lead, 6:20 AM MT, 5 December 2026). Without the word, or with one that is not exactly
+ *   true, the control keeps the row's time.
  * - under reduced motion there is no coast: the heart stops where it was let go, and every reset is at once (lead, 6:48 PM MT,
  *   4 December 2026).
  * One number is not in config yet: THROW_SAMPLE_MS, the stretch of the hand's last movement the release speed is taken from. A
@@ -39,6 +41,11 @@ export function cubicBezier([x1,y1,x2,y2]:readonly number[]){
 }
 /** The same view, as an angle between -PI and PI: a heart thrown round many times goes back the short way. */
 export const shortWay=(angle:number)=>{const turn=2*Math.PI,a=angle-turn*Math.round(angle/turn);return Math.abs(a)<1e-12?0:a;};
+
+/** The front view: the turn the screen's resting view has, and the one every way back ends on. */
+export const FRONT=0;
+/** True where the heart is turned as the front view has it: the same view after whole rounds, taken the short way. */
+export const atFront=(angle:number)=>shortWay(angle)===FRONT;
 
 type Coast={halfLifeMs:number;coastMaxMs:number};
 /** The speed of a coast `ms` after a release at `release`: the release speed at 0, less all the way, exactly 0 from `coastMaxMs` on. */

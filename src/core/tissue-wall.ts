@@ -1,5 +1,5 @@
 import {inspectWall} from '../engine/index.mjs';
-import placed from './placed-cells.json';
+import {placedCells as placed,type Placed} from './tissue-cells';
 import {tissueMap,type TissueMap,type Wall} from './tissue-map';
 
 /** The tissue map of a case, from the engine's own wall and the survey's placed cells. Loaded only when a heart that carries a
@@ -10,14 +10,13 @@ import {tissueMap,type TissueMap,type Wall} from './tissue-map';
  * - A channel's cells are the engine's (the wall's `channel`, read in tissue-map.ts).
  * - THE SCAR'S BASE (lead, 1:16 AM MT, 5 December 2026): "A cell is a scar cell when its byte is dead AND it has a place AND
  *   it lies over the main chamber." Dead is the engine's byte. The place and the chamber are the survey's data, one letter a
- *   cell (src/core/placed-cells.json, `rows[v][u]`: the surveyor's one file in the product tree, written by his tool and pinned by
- *   its test, tools/anchor-sites/sites.test.mjs; nothing of the product imports from tools/**):
+ *   cell (src/core/placed-cells.json, `rows[v][u]`: the surveyor's one file in the product tree, read in tissue-cells.ts alone;
+ *   the patch's fade takes its cells with no place from the same rows):
  *   `scarCells` takes the cells whose letter is `SCAR_LETTER`. No cell is counted or tested here. */
 /** The engine's byte for a cell it never sets: dead (src/engine/grid.mjs). */
 const DEAD=0;
 /** The letter of the survey's data that a scar cell carries: a place, over the main pumping chamber (the file's `letters`). */
 export const SCAR_LETTER='M';
-type Placed={dimensions:readonly number[];rows:readonly string[]};
 /** One value a cell, row by row from the chart's first row: 1 where the cell is a scar cell. Throws when the survey's data is
  * not of this wall's chart: then no map is made, and no layer is drawn. */
 export function scarCells(wall:Wall,cells:Placed=placed):Uint8Array{

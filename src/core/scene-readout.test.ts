@@ -267,11 +267,47 @@ describe('the parts the readout shares with the drawn-frame event',()=>{
   });
   it('makes the event\'s payload from the same three parts',()=>{
     const source={...world({frame:45}).source,envelope:()=>({minX:-.5,minY:-.25,maxX:.5,maxY:1}),frozen:()=>true},r=readScene(source);
-    expect(drawnDetail(source)).toEqual({version:1,frame:{index:45,frozen:true,timeMs:1500},pictureMs:null,envelope:r.heart.envelope,anchors:[]});
+    expect(drawnDetail(source)).toEqual({version:1,frame:{index:45,frozen:true,timeMs:1500},pictureMs:null,envelope:r.heart.envelope,anchors:[],atHome:false});
     // The picture's own time is handed in by what drew the picture; it is no part of the readout.
     expect(drawnDetail(source,1234.5).pictureMs).toBe(1234.5);expect(drawnDetail(source,Number.NaN).pictureMs).toBeNull();expect(JSON.stringify(r)).not.toContain('pictureMs');
     expect(frameFacts(source)).toEqual({index:r.frame.index,frozen:r.frame.frozen,timeMs:r.frame.timeMs});
     expect(envelopeFact(source)).toEqual(r.heart.envelope);expect(anchorFacts(source).map(a=>({...a,visible:null}))).toEqual(r.anchors);
+  });
+  /** THE VERSION'S RULE (lead, 4:09 AM MT, 5 December 2026): "the version rises when a key is taken away, renamed, or changes its
+   * type, its meaning or its moment; a key added that changes no other key leaves it." And: "Add a test that pins the list of
+   * version 1's keys, so the next removal or rename fails until the number rises."
+   * The list below is version 1's, with each key's kind. It is never shortened and never changed: a key taken away, renamed or of
+   * another kind fails here while the event says 1. An event that says another number has no list here and fails until its own is
+   * written beside this one. A key that is added is not on the list and fails nothing. */
+  const KEYS_OF:Record<number,Record<string,string>>={1:{
+    version:'number',frame:'object','frame.index':'number|null','frame.frozen':'boolean','frame.timeMs':'number|null',
+    pictureMs:'number|null',envelope:'array|null',anchors:'array',
+    'anchors[].id':'string','anchors[].screen':'array|null','anchors[].depth':'number|null','anchors[].facing':'boolean','anchors[].rest':'array|null','anchors[].travel':'number|null'}};
+  const kind=(value:unknown)=>value===null?'null':Array.isArray(value)?'array':typeof value;
+  const holds=(detail:object)=>{
+    const list=KEYS_OF[(detail as {version:number}).version];expect(list,'the list of keys of this version of the drawn event').toBeDefined();
+    const at=(path:string)=>{const [head,key]=path.split('.');
+      const under=head==='anchors[]'?(detail as {anchors:Record<string,unknown>[]}).anchors:key?[(detail as Record<string,Record<string,unknown>>)[head]]:[detail as Record<string,unknown>];
+      return under.map(part=>({has:Object.hasOwn(part,key??head),kind:kind(part[key??head])}));};
+    for(const [path,kinds] of Object.entries(list))for(const found of at(path)){expect(found.has,path).toBe(true);expect(kinds.split('|'),path).toContain(found.kind);}
+  };
+  it('version 1 of the event keeps every one of its keys, each of its own kind',()=>{
+    const site={id:'a',restMm:[10,0,25] as [number,number,number],normal:[0,0,1] as [number,number,number]};
+    const bare=world({frame:45}).source,full={...bare,envelope:()=>({minX:-.5,minY:-.25,maxX:.5,maxY:1}),frozen:()=>true,sites:()=>[site],atHome:()=>true};
+    for(const source of [bare,full]){const detail=drawnDetail(source,12.5);expect(detail.version).toBe(1);holds(detail);}
+    expect(drawnDetail(full).anchors).toHaveLength(1);
+    // The check itself: a key taken away, renamed or of another kind is caught; one added is not; another number has no list.
+    const good=drawnDetail(full,12.5),fails=(detail:object)=>expect(()=>holds(detail)).toThrow();
+    const {pictureMs,...without}=good;fails(without);void pictureMs;
+    fails({...without,pictureTime:12.5});fails({...good,pictureMs:'12.5'});fails({...good,frame:{index:45,frozen:true}});
+    fails({...good,anchors:good.anchors.map(({id,...rest})=>({name:id,...rest}))});fails({...good,version:2});
+    holds({...good,somethingNew:1});
+  });
+  it('atHome is the scene\'s own word, true or false and never left out; it is no part of the readout',()=>{
+    const {source}=world({frame:45});
+    expect(drawnDetail(source).atHome).toBe(false);expect(drawnDetail({...source,atHome:()=>true}).atHome).toBe(true);expect(drawnDetail({...source,atHome:()=>false}).atHome).toBe(false);
+    expect(Object.keys(drawnDetail(source))).toEqual(['version','frame','pictureMs','envelope','anchors','atHome']);
+    expect(JSON.stringify(readScene({...source,atHome:()=>true}))).not.toContain('atHome');
   });
   it('reads no vertex to make the payload',()=>{
     const {source,tissue}=world(),spy=vi.spyOn(tissue.geometry,'getAttribute');
