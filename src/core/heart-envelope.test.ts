@@ -1,0 +1,116 @@
+import {describe,expect,it} from 'vitest';
+import {BoxGeometry,Mesh,MeshBasicMaterial,PerspectiveCamera,SphereGeometry,Vector3,type BufferGeometry} from 'three';
+import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput,type NdcBox} from './heart-envelope';
+import {beatSignals,deformPoint} from '../world/heart/beat';
+import config from '../../config/showcase.json';
+
+function view({azimuth=.3,distance=400,aspect=1.6}={}){
+  const camera=new PerspectiveCamera(30,aspect,10,3000);
+  camera.position.set(distance*Math.sin(azimuth),20,distance*Math.cos(azimuth));camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
+  return camera;
+}
+function body(){
+  const a=new Mesh<BufferGeometry>(new SphereGeometry(45,96,64),new MeshBasicMaterial()),b=new Mesh<BufferGeometry>(new BoxGeometry(30,90,30,4,4,4),new MeshBasicMaterial());
+  b.position.set(10,-20,5);b.scale.setScalar(1.1);a.updateMatrixWorld(true);b.updateMatrixWorld(true);
+  return [a,b];
+}
+/** Swells and shifts through a beat of 25 frames at 30 a second; the first five frames are the same shape. */
+const swell=(p:Vector3,seconds:number,out:Vector3)=>{
+  const k=Math.max(0,Math.round(seconds*30)%25-4)/20,s=1-.2*Math.sin(Math.PI*k);
+  return out.set(p.x*s+6*k,p.y*(2-s),p.z*s);
+};
+/** The outline at one time, worked out the plain way. */
+function outline(meshes:readonly Mesh<BufferGeometry>[],deform:typeof swell,seconds:number,camera:PerspectiveCamera):NdcBox{
+  const box={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity},p=new Vector3();
+  for(const mesh of meshes){
+    const position=mesh.geometry.getAttribute('position');
+    for(let i=0;i<position.count;i++){
+      deform(p.fromBufferAttribute(position,i),seconds,p).applyMatrix4(mesh.matrixWorld).project(camera);
+      box.minX=Math.min(box.minX,p.x);box.maxX=Math.max(box.maxX,p.x);box.minY=Math.min(box.minY,p.y);box.maxY=Math.max(box.maxY,p.y);
+    }
+  }
+  return box;
+}
+const union=(boxes:NdcBox[]):NdcBox=>({minX:Math.min(...boxes.map(b=>b.minX)),minY:Math.min(...boxes.map(b=>b.minY)),maxX:Math.max(...boxes.map(b=>b.maxX)),maxY:Math.max(...boxes.map(b=>b.maxY))});
+const input=(camera=view(),meshes=body(),deform=swell,times=beatTimes(30,72).times):EnvelopeInput=>({key:envelopeKey(meshes,camera,'72'),meshes,deform,times,camera});
+const whole=(i:EnvelopeInput)=>{const e=heartEnvelope();expect(e.work(i,Infinity)).toBe(true);return e.read(i.key)!;};
+
+describe('the frames of one beat',()=>{
+  it('are every frame the scene draws when a beat is a whole number of frames: 25 at the configured rates',()=>{
+    const {times,exact}=beatTimes(config.film.fps,config.heart.beat.restBpm);
+    expect(exact).toBe(true);expect(times).toHaveLength(25);expect(times[0]).toBe(0);expect(times[24]).toBeCloseTo(24/30,12);
+    // Frame 25 is frame 0 again: the beat's phase at frame n and at frame n+25 is the same.
+    for(const n of [0,7,24])expect((n+25)/30*72/60%1).toBeCloseTo(n/30*72/60%1,9);
+  });
+  it('are 48 even steps, and not called exact, when a beat is not a whole number of frames',()=>{
+    const {times,exact}=beatTimes(30,70);
+    expect(exact).toBe(false);expect(times).toHaveLength(48);expect(times[47]).toBeCloseTo(47*60/70/48,12);
+    expect(beatTimes(0,72)).toEqual({times:[0],exact:false});expect(beatTimes(30,Number.NaN)).toEqual({times:[0],exact:false});
+  });
+});
+
+describe('the heart\'s envelope',()=>{
+  it('holds the outline at every frame of the beat and is the union of them, to rounding',()=>{
+    const i=input(),box=whole(i),each=i.times.map(t=>outline(i.meshes,swell,t,i.camera)),all=union(each);
+    for(const o of each){
+      expect(box.minX).toBeLessThanOrEqual(o.minX+1e-12);expect(box.minY).toBeLessThanOrEqual(o.minY+1e-12);
+      expect(box.maxX).toBeGreaterThanOrEqual(o.maxX-1e-12);expect(box.maxY).toBeGreaterThanOrEqual(o.maxY-1e-12);
+    }
+    // 1e-9 of the canvas half-width: far under the 0.01 CSS px the readout's header allows, at any window size.
+    for(const side of ['minX','minY','maxX','maxY'] as const)expect(Math.abs(box[side]-all[side])).toBeLessThan(1e-9);
+    // The beat moves the outline, so the envelope is larger than any one frame's.
+    expect(box.maxX-box.minX).toBeGreaterThan(each[0].maxX-each[0].minX+1e-3);
+  });
+  it('holds the outline of the product\'s own beat formula at every frame',()=>{
+    const beat=(p:Vector3,seconds:number,out:Vector3)=>deformPoint(p,config.heart.beat,beatSignals(seconds,config.heart.beat),out);
+    const i=input(view(),body(),beat),box=whole(i);
+    for(const t of i.times){
+      const o=outline(i.meshes,beat,t,i.camera);
+      expect(box.minX).toBeLessThanOrEqual(o.minX+1e-12);expect(box.maxX).toBeGreaterThanOrEqual(o.maxX-1e-12);
+      expect(box.minY).toBeLessThanOrEqual(o.minY+1e-12);expect(box.maxY).toBeGreaterThanOrEqual(o.maxY-1e-12);
+    }
+  });
+  it('gives the same box worked out in slices as worked out whole, and every slice moves on',()=>{
+    const i=input(),e=heartEnvelope();let now=0,calls=0;
+    // A clock that says every budget is spent at once: the smallest slices there can be.
+    while(!e.work(i,1,()=>now+=10)){calls++;expect(e.read(i.key)).toBeNull();expect(e.done(i.key)).toBe(false);if(calls>100000)throw Error('no progress');}
+    expect(calls).toBeGreaterThan(5);expect(e.done(i.key)).toBe(true);expect(e.read(i.key)).toEqual(whole(i));
+  });
+  it('is not read for another view, and starts again when the view changes',()=>{
+    const a=input(view({azimuth:.3})),b=input(view({azimuth:1.2}),a.meshes),e=heartEnvelope();
+    expect(a.key).not.toBe(b.key);expect(e.read(a.key)).toBeNull();
+    e.work(a,Infinity);expect(e.read(b.key)).toBeNull();expect(e.done(b.key)).toBe(false);
+    let now=0;expect(e.work(b,1,()=>now+=10)).toBe(false);expect(e.read(a.key)).toBeNull();
+    e.work(b,Infinity);expect(e.read(b.key)).toEqual(whole(b));expect(e.read(b.key)).not.toEqual(whole(a));
+    // The same view asked for again costs nothing: the deform is not called.
+    let deforms=0;const counted={...b,deform:(p:Vector3,s:number,o:Vector3)=>{deforms++;return swell(p,s,o);}};
+    expect(e.work(counted,Infinity)).toBe(true);expect(deforms).toBe(0);
+  });
+  it('has a key that follows the view, the window\'s shape, the meshes and where they stand',()=>{
+    const meshes=body(),camera=view(),key=envelopeKey(meshes,camera,'72');
+    expect(envelopeKey(meshes,camera,'72')).toBe(key);expect(envelopeKey(meshes,camera,'80')).not.toBe(key);
+    expect(envelopeKey(meshes,view({aspect:.5}),'72')).not.toBe(key);expect(envelopeKey(meshes,view({distance:300}),'72')).not.toBe(key);
+    expect(envelopeKey(meshes.slice(0,1),camera,'72')).not.toBe(key);
+    meshes[1].position.x+=1;meshes[1].updateMatrixWorld(true);expect(envelopeKey(meshes,camera,'72')).not.toBe(key);
+  });
+  it('works each shape of the beat once',()=>{
+    let deforms=0;const meshes=body(),count=meshes.reduce((n,m)=>n+m.geometry.getAttribute('position').count,0);
+    const i=input(view(),meshes,(p,s,o)=>{deforms++;return swell(p,s,o);});
+    whole(i);
+    // 25 frames, of which the first five are one shape: 21 shapes. 3 probes for each of the 25 times tell them apart.
+    expect(deforms).toBe(21*count+25*3);
+  });
+  it('leaves out what is behind the camera, and is null when nothing is in front of it',()=>{
+    const meshes=body(),camera=view({distance:20}),i=input(camera,meshes),box=whole(i);
+    expect([box.minX,box.minY,box.maxX,box.maxY].every(Number.isFinite)).toBe(true);
+    const away=view();away.position.set(0,0,-5000);away.lookAt(0,0,-9000);away.updateMatrixWorld(true);
+    const none=input(away,meshes),e=heartEnvelope();
+    expect(e.work(none,Infinity)).toBe(true);expect(e.done(none.key)).toBe(true);expect(e.read(none.key)).toBeNull();
+    const empty={...i,key:'empty',meshes:[]};expect(e.work(empty,Infinity)).toBe(true);expect(e.read('empty')).toBeNull();
+  });
+  it('writes nothing to the camera or the meshes',()=>{
+    const i=input(),before=JSON.stringify([i.camera.matrixWorld.elements,i.camera.projectionMatrix.elements,i.meshes.map(m=>[m.matrixWorld.elements,Array.from(m.geometry.getAttribute('position').array as Float32Array)])]);
+    whole(i);
+    expect(JSON.stringify([i.camera.matrixWorld.elements,i.camera.projectionMatrix.elements,i.meshes.map(m=>[m.matrixWorld.elements,Array.from(m.geometry.getAttribute('position').array as Float32Array)])])).toBe(before);
+  });
+});
