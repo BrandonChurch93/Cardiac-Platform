@@ -37,7 +37,7 @@ export const GATE=[
   {file:'src/app/verify-phone-modes.mjs',how:'new',why:'the three older phone modes still open and work at the phone and tablet sizes; exit 1 on a failure it lists'},
   {file:'src/app/verify-phone-sheets.mjs',how:'new',why:'the phone and tablet room and its sheet; exit 1 on a failure it counts'},
   {file:'src/app/verify-phone-strip.mjs',how:'new',why:'every sheet\'s bottom and last row, every screen, plain and guided, at the phone and tablet sizes; exit 1 on a failure it lists'},
-  {file:'src/app/verify-phone-wave.mjs',how:'new',why:'the wave on the real atlas, held on one beat frame, at the phone sizes: the document as tall as the window, the sheet\'s body moving under a finger, the lit row whole and on top, plain and guided; stops at its first failed assert, and fails today at the lit row'},
+  {file:'src/app/verify-phone-wave.mjs',how:'new',why:'the wave on the real atlas, held on one beat frame, at the phone sizes: the document as tall as the window, the sheet\'s body moving under a finger, the lit row whole and on top, plain and guided; stops at its first failed assert'},
   {file:'src/app/verify-pl4-answer-first.mjs',how:'new',why:'PL-4: the result is the pane\'s first block and whole without scrolling; exit 1 on a failure it counts'},
   {file:'src/app/verify-twin-intake.mjs',how:'own',why:'the twin intake by a visitor\'s actions at two sizes on a build of its own; stops at its first failed assert'},
   {file:'src/app/verify-wall-first-copy.mjs',how:'own',why:'the first real Make activation and the browser\'s own validation message; stops at its first failed assert'},

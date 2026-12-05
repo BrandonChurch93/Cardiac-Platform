@@ -2,7 +2,7 @@ import React,{useEffect,useId,useLayoutEffect,useRef} from 'react';
 import css from '../ui/phone.module.css';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {sheetMotion,reducedMotion} from './phoneMotion';
-import {dragged,guideAimed,guideLeft,keyed,offsetAt,openRow,other,pressed,released,restHolds,sheetBox,stripToggled,type SheetAt} from './sheetPosition';
+import {dragged,guideAimed,guideLeft,keyed,offsetAt,openRow,other,pressed,released,restHolds,sheetBox,standing,stripToggled,type Line,type SheetAt} from './sheetPosition';
 import type {Marker} from './panelLayout';
 // The guide says where it is about to aim: an event on the target, sent before the guide scrolls
 // to it and reads its box (entry.tsx aim; the word is guideAim.ts's). The sheet answers before the event returns.
@@ -27,6 +27,15 @@ import {guideAim} from './guideAim';
 // hold whole, stays up between the targets of one screen, and lowers when the guide ends unless
 // the visitor moved it meanwhile (sheetPosition.ts guideAimed, guideLeft). A new screen draws a
 // new sheet, at rest.
+// A lit row (the wave's findings mark one) is whole in the resting sheet without a touch: where the
+// resting body cannot show it from the top, the body stands scrolled by the least that shows it whole,
+// taken on to a line's edge so that no line of text is cut under the handle (sheetPosition.ts standing).
+// It stands so on arrival and each time the sheet comes back to rest, with no motion, and is back at
+// the top when the sheet is raised. A body the visitor has put a hand, the wheel or a key to is the
+// visitor's until the sheet next comes to rest: it is not moved under the hand. The rule acts where the
+// list has brought its lit row to its own top (the phone widths, room.module.css); where the list keeps
+// its order the sheet arrives at the top, as before. In the guided case, where the resting body is lower
+// than the row, the sheet arrives raised, as it is for any target the guide aims at that does not fit.
 export const sheetOffsetVar='--sheet-offset';
 // The window's bottom safe inset, a length the style sheet registers (phone.module.css).
 export const sheetSafeVar='--safe-inset';
@@ -41,6 +50,8 @@ export const sheetHeadingAttr='data-sheet-heading';
 export const sheetRowAttr='data-sheet-row';
 // The guided case is on while a box above the sheet carries this (entry.tsx).
 export const guidedAttr='data-guided';
+// The lit row inside the sheet's body (Wave.tsx marks it).
+export const litRow='[data-highlight="true"]';
 type How='rise'|'lower'|'settle'|'key'|'aim';
 type By='visitor'|'row'|'guide';
 type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNode,children:React.ReactNode,foot:React.ReactNode,panelId?:string,
@@ -58,10 +69,38 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   // Whether the guide is what raised the sheet, and the rise it is still drawing.
   const guided=useRef(false),rising=useRef<Animation|null>(null);
   const hand=useRef<{id:number,y:number,offset:number,now:number,lastY:number,lastNow:number,speed:number,moved:number}|null>(null),byHand=useRef(false);
+  const safeInset=()=>{const safe=parseFloat(getComputedStyle(sheet.current!).getPropertyValue(sheetSafeVar));return Number.isFinite(safe)?safe:0};
   const box=()=>{
     // The shares are of the window's height, as in the style sheet, also where a guide bar or strip shortens the room.
     const el=sheet.current!,safe=parseFloat(getComputedStyle(el).getPropertyValue(sheetSafeVar));
     return sheetBox(el.ownerDocument.documentElement.clientHeight,keys.heartTopShare,keys.sheetRestTopShare,Number.isFinite(safe)?safe:0);
+  };
+  // Where the body stands for its lit row with the sheet at `to`: how far it is scrolled. 0 where there is no lit
+  // row or the body shows it whole from the top; null where the body at `to` is lower than the row. All of it is
+  // read from the boxes as they stand: the sheet's top at `to` is a sum (sheetBox), the handle above the body keeps
+  // its height, the body's foot does not move, and the body is seen down to the window's bottom safe line. The
+  // lines of text are the boxes of the body's own text, line by line; text that is not drawn has none.
+  // `theirs`: the visitor or the guide has moved the body, or has a hand on it, since it last came to stand.
+  const stood=useRef(0),theirs=useRef(false);
+  const stand=(to:SheetAt):number|null=>{
+    const el=sheet.current,inner=body.current,row=inner?.querySelector(litRow);if(!el||!inner||!row||held)return 0;
+    // The list has brought the row to its top: no other row of the list starts above it.
+    const rowTop=row.getBoundingClientRect().top;
+    if([...(row.parentElement?.children??[])].some(c=>c!==row&&c.getClientRects().length>0&&c.getBoundingClientRect().top<rowTop-0.5))return 0;
+    const here=el.getBoundingClientRect(),b=inner.getBoundingClientRect(),place=box(),top=(to==='rest'?place.restTop:place.raisedTop)+(b.top-here.top);
+    const edge=Math.min(b.bottom,el.ownerDocument.documentElement.clientHeight-safeInset()),from=b.top-inner.scrollTop,r=row.getBoundingClientRect();
+    const lit={top:r.top-from,bottom:r.bottom-from},most=inner.scrollHeight-(b.bottom-top);
+    if(lit.bottom<=edge-top)return 0;
+    const lines:Line[]=[],walk=el.ownerDocument.createTreeWalker(inner,NodeFilter.SHOW_TEXT),range=el.ownerDocument.createRange();
+    for(let n=walk.nextNode();n;n=walk.nextNode()){
+      if(!n.nodeValue?.trim())continue;
+      // Text kept for screen readers alone stands in a box of one px: it is not a line anyone sees.
+      let seen=true;for(let p=n.parentElement;seen&&p&&p!==inner;p=p.parentElement)seen=p.offsetHeight>1||p.getClientRects().length>1;
+      if(!seen)continue;
+      range.selectNodeContents(n);
+      for(const c of range.getClientRects())if(c.height>0&&c.width>0)lines.push({top:c.top-from,bottom:c.bottom-from});
+    }
+    return standing(lit,lines,edge-top,most);
   };
   // Closes the last row. `mind`: a focus inside it goes to its summary; where the row is not shown at
   // rest, to the sheet's handle instead, which is (the lead, 2:37 AM MT, 5 December 2026).
@@ -97,7 +136,12 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     }
     el.style.removeProperty(sheetOffsetVar);
     el.dataset.sheetAt=to;
-    if(to==='rest'&&body.current)body.current.scrollTop=0;
+    if(body.current){
+      // At rest the body stands where its lit row is whole (0 where it has none). Raised, it is back at the
+      // top, unless the visitor scrolled it meanwhile: then it is left where the visitor put it.
+      if(to==='rest'){stood.current=stand('rest')??0;body.current.scrollTop=stood.current;theirs.current=false}
+      else{if(stood.current&&!theirs.current)body.current.scrollTop=0;stood.current=0}
+    }
     move(to);
     if(after)queueMicrotask(after);
   }
@@ -149,6 +193,8 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     const now=():SheetAt=>el.dataset.sheetAt==='raised'?'raised':'rest';
     const aimed=(e:Event)=>{
       const target=e.target;if(!(target instanceof Element)||!inner.contains(target))return;
+      // The guide is about to scroll the body to its target: from here the body stands where the guide puts it.
+      theirs.current=true;
       // A rise still being drawn is taken off for the read, so the guide reads the box where it stays,
       // and put back at the same moment of its time before the next frame is drawn: no jump is seen.
       const drawn=rising.current,since=drawn&&drawn.playState==='running'?drawn.currentTime:null;
@@ -171,6 +217,29 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     const watch=typeof MutationObserver==='function'?new MutationObserver(left):null;
     watch?.observe(el.ownerDocument.body,{attributes:true,attributeFilter:[guidedAttr],subtree:true});
     return ()=>{el.removeEventListener(guideAim,aimed);watch?.disconnect()};
+  },[held]);
+  // Arrival: the body stands for its lit row as soon as it is drawn, and again when the page's fonts have come
+  // or the body's content changes its box (a late font moves the lines, and the browser then shifts the body by
+  // itself to keep its place). A body that is theirs is not moved. In the guided case a resting body lower than
+  // the row raises the sheet, the guide's doing, with no motion; the raised body then stands by the same rule.
+  useLayoutEffect(()=>{
+    const el=sheet.current,inner=body.current;if(!el||!inner||held)return;
+    let live=true;
+    const arrive=()=>{
+      if(!live||theirs.current)return;
+      let to:SheetAt=el.dataset.sheetAt==='raised'?'raised':'rest';
+      if(to==='raised'&&!guided.current)return;
+      let amount=stand(to);
+      if(amount===null&&to==='rest'&&el.closest('['+guidedAttr+']')){moveNow.current(to='raised','key','guide');guided.current=true;amount=stand(to)}
+      stood.current=amount??0;if(inner.scrollTop!==stood.current)inner.scrollTop=stood.current;
+    };
+    arrive();
+    el.ownerDocument.fonts?.ready.then(arrive,()=>{});
+    const hand=()=>{theirs.current=true},hands=['pointerdown','touchstart','wheel','keydown'] as const;
+    hands.forEach(h=>inner.addEventListener(h,hand,{passive:true}));
+    const watch=typeof ResizeObserver==='function'?new ResizeObserver(arrive):null;
+    [...inner.children].forEach(c=>watch?.observe(c));
+    return ()=>{live=false;hands.forEach(h=>inner.removeEventListener(h,hand));watch?.disconnect()};
   },[held]);
   // What the sheet keeps above an open last row: from the top of its own box to the foot of its heading,
   // read from the two boxes as they stand. And the room that leaves the open row when the sheet is raised:
@@ -207,8 +276,11 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   // focus is below its heading, the sheet rises first, so the thing can be seen.
   const focus=(e:React.FocusEvent<HTMLDivElement>)=>{
     const el=e.target as HTMLElement;if(!el.matches(':focus-visible'))return;
+    // The heading takes the focus only from the page itself, on arrival, and the page asks for no scroll
+    // (entry.tsx): the body stays where it stands for its lit row.
+    if(el.tabIndex<0&&el.closest('header'))return;
     // The browser itself leaves a half-seen thing where it is; this does not.
-    const show=()=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    const show=()=>{theirs.current=true;el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})};
     // An open last row leaves the sheet's box only its heading. The focus has gone below the heading: the
     // row closes and the sheet stays where it is, the visitor's now, so the focused thing can be seen.
     if(!el.closest('header')&&row.current?.querySelector('details[open]')){lifted.current=false;shut(false)}
