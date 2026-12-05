@@ -46,7 +46,7 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
   // The heart's muscle: the meshes the heart's own making marks so (src/world/heart/atlas-scene.ts, userData.layer).
   const muscle:Three.Mesh[]=[];
   organ.traverse(o=>{if((o as Three.Mesh).isMesh&&o.userData.layer==='muscle')muscle.push(o as Three.Mesh);});
-  const carried=[...new Set(muscle.map(m=>m.material as Three.Material))].map(m=>carryTerm(m as never,uniforms));
+  const carried=[...new Set(muscle.map(m=>m.material as Three.Material))].map(m=>carryTerm(m as never,uniforms,LOOK.patchFadeCurve));
   // `asked`: the case last prepared for. `mapFor`: the case the map in hand belongs to. A layer is drawn only when they agree.
   let texture:Three.DataTexture|undefined,worker:Worker|undefined,placed=false,asked='',mapFor='',why='',failed:LayerReason|null=null,live=true,accentFor:string|undefined,accent=accentOf(undefined);
   const end=()=>{const w=worker;worker=undefined;if(w){w.onmessage=null;w.onerror=null;w.terminate();}};

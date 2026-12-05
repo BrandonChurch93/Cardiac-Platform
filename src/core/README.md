@@ -100,6 +100,18 @@ the only word of the fault is this attribute and the readout; the words on the s
 
 The layers the last picture carried, written when that picture is drawn; empty when it carried none.
 
+WHERE A LAYER IS DRAWN (lead, 4:54 AM MT, 5 December 2026; `tissue-place.ts`). A layer of the patch (scar, channels) is drawn
+only where the tissue has a place. Its strength at a place is what the chart holds there, risen from the layer's own edge over
+`edgeMm`, times the patch's fade. The fade is nought at a cell with no place and full at `patchFadeMm` or more of straight
+distance on the chart from the nearest cell with no place, whether that cell lies at the patch's edge or inside the patch;
+beyond the chart no cell has a place. The curve between is the one config names (`look.layers.patchFadeCurve`: `"smoothstep"`
+or `"linear"`); with a name that is not known, or none, no layer is drawn and the reason is `no-term`. The cells with no place
+are one list for the scene and the surveyor's instrument: `src/core/placed-cells.json`, read in `tissue-cells.ts` alone.
+
+KNOWN LIMIT of this way. The fade is worked at the mesh's points and read between them. Where the registration refuses a point
+nothing is drawn at it, pockets inside the patch included, though the cells under it may have a place; on a face with a
+refused corner the paint falls toward nought at that corner, over the face's own width and not over `patchFadeMm`. Not mended.
+
 ## `data-surface-detail`
 
 How much of the surface's detail the picture carries; not there before the first picture. Three words, whose one source is
