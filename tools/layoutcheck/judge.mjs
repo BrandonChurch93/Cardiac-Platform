@@ -374,7 +374,7 @@ export function caseSentence(badCase) {
 const loadFaults = (visit, tuple, census) => {
   const l = visit.load, f = [...visit.faults];
   if (l.http !== 200) f.push('HTTP status ' + l.http);
-  if (l.finalPath !== null && l.finalPath !== tuple.path) f.push('address changed to ' + l.finalPath);
+  if (l.finalPath !== null && l.finalPath !== (l.askedPath ?? tuple.path)) f.push('address changed to ' + l.finalPath);
   if (l.pageErrors.length) f.push(l.pageErrors.length + ' page error(s): ' + l.pageErrors[0]);
   if (l.consoleErrors.length) f.push(l.consoleErrors.length + ' console error(s): ' + l.consoleErrors[0]);
   if (l.failedRequests.length) f.push('failed request: ' + l.failedRequests[0]);

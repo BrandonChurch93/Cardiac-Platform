@@ -16,7 +16,7 @@ import {browserFlags, browserPath, launch} from './visit.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {fixtureRow, listing, verdictOf} from './listing.mjs';
 import {allFixtures, checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
-import {readoutRefusal} from './readout.mjs';
+import {LEVEL, levelSays, readoutRefusal} from './readout.mjs';
 import {QUIET_MS, QUIET_BOUND_MS, quietSays, SETTLED_BOUND_MS, SETTLED_EVERY_MS, settledSays, treeLine, treeLists, unlisted} from './tree.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
@@ -134,7 +134,9 @@ async function main() {
     ...(readings.length ? {readings: readings.map(r => ({name: r.name, clauses: r.clauses, ...(r.parts ? {parts: r.parts} : {}), bands: r.bands ?? ['wide', 'medium', 'sheets'], visit: !!r.visit, fixtures: r.fixtures.length}))} : {}),
     output: dir, selfTest, tuplesExpected: tuples.size, tuplesVisited: chosen.length, tuplesWithFaults: faulted, counts, clauseCounts, acrossScreens: across,
     limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells,
-    behaviours: {list: behaved.list, views: behaved.views, counts: behaved.counts, failed: behaved.failed, unproven: behaved.unproven, note: behaved.note, rows: behaved.rows}};
+    behaviours: {list: behaved.list, views: behaved.views, counts: behaved.counts, failed: behaved.failed, unproven: behaved.unproven, note: behaved.note, rows: behaved.rows},
+    // The level named in the address of the plain and the reduced visit (readout.mjs, THE LEVEL); each visit's own is in its load.level.
+    level: {...LEVEL, says: levelSays}};
   report.treeWatch = treeWatch;
   // What the pass wrote, for the gate's free-disk figure: every file in the output folder but the audit, then the audit itself.
   const written = readdirSync(dir).map(f => statSync(join(dir, f))).filter(st => st.isFile());
@@ -157,6 +159,7 @@ async function main() {
     if (partial) console.log('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
     // The watch on the tree, as a record (tree.mjs): one line a view, then the views by name. Printed before the two last lines,
     // which stay as they are.
+    console.log('Level: ' + levelSays);
     console.log('Tree watch (' + quietSays + '), per view and visit: the ready mark\'s rises and falls in ms of the page\'s own clock, counted changes after the mark, what was seen and not counted, and how long the page stayed open after the reading.');
     for (const line of report.treeWatch.lines) console.log('  ' + line);
     const tw = report.treeWatch;

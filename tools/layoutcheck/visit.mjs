@@ -27,8 +27,8 @@ import {chromium} from 'playwright-core';
 import {census, figureProbe} from './census.mjs';
 import {decode} from './ink.mjs';
 import {changedIn, seenTwice, stoodFrom, BEAT_MIN_PX, BEAT_STILL_MS} from './outline.mjs';
-import {hadTheWord, listenForTree, settle, settledWait, treeSeen, QUIET_MS, QUIET_BOUND_MS, SETTLED_BOUND_MS, SETTLED_EVERY_MS, OWN_MARK} from './tree.mjs';
-import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, takeSettled, inPage} from './readout.mjs';
+import {hadTheWord, levelSeen, listenForTree, settle, settledWait, treeSeen, QUIET_MS, QUIET_BOUND_MS, SETTLED_BOUND_MS, SETTLED_EVERY_MS, OWN_MARK} from './tree.mjs';
+import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, takeLevel, takeSettled, inPage, LEVEL, levelPath} from './readout.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 // A picture must not change the page. By default the picture-taker adds a style to the page to hide the text caret and
@@ -132,6 +132,12 @@ export const watchTree = page => page.addInitScript(listenForTree, {styles: [hid
 // the mark, and both waits are taken again.
 // from: only after a press made through the kit (reading-kit.mjs, act): the moment just before it, from which the quiet is
 // counted at the earliest (tree.mjs, settle).
+// THE LEVEL (lead, 5 December 2026, 8:11 AM MT; readout.mjs, THE LEVEL): when the quiet has been had, which is when the reading
+// begins, the page is looked at once for whether its address names the level, quality.held, canvas.pixelRatio and the length
+// of quality.log (tree.mjs, levelSeen); afterReading looks once more. The two looks go into the record as
+// load.tree.fallback {atStart, atEnd}: a step between them voids the reading (tree.mjs, stepOf), and a named address whose
+// readout does not say quality.held true at either refuses the view (readout.mjs, readoutRefusal).
+export const levelAsk = inPage(levelSeen, takeLevel, LEVEL.word, LEVEL.value);
 export async function beforeReading(page, readyMs, from = null) {
   const until = Date.now() + readyMs, ask = inPage(settledWait, takeSettled, SETTLED_BOUND_MS, SETTLED_EVERY_MS), askOnce = inPage(settledWait, takeSettled, 0, SETTLED_EVERY_MS); let settled, quiet, again = 0;
   for (;;) {
@@ -144,14 +150,16 @@ export async function beforeReading(page, readyMs, from = null) {
   // AT THE READING (lead, 5 December 2026, 6:04 AM MT): where the wait had the readout's word, the readout is asked once more,
   // now that the quiet has been had, and what it says of its frame then is printed in the view's line. It decides nothing here.
   // A page read with the quiet alone is not asked again. The reading began when the quiet ended; this asking falls inside it.
-  const atReading = hadTheWord(settled) ? await page.evaluate(askOnce) : null;
-  return {settled, quiet: {...quiet, waitedForTheMarkAgain: again}, atReading, reading: {beganAtMs: quiet.endedAtMs, endedAtMs: null}, openAfterReadingMs: null, end: null};
+  const atStart = await page.evaluate(levelAsk), atReading = hadTheWord(settled) ? await page.evaluate(askOnce) : null;
+  return {settled, quiet: {...quiet, waitedForTheMarkAgain: again}, atReading, reading: {beganAtMs: quiet.endedAtMs, endedAtMs: null}, openAfterReadingMs: null, fallback: {atStart, atEnd: null}, end: null};
 }
 // AFTER IT, as the last thing done on the page: when the reading ended, and everything the watch saw, with what it saw after
 // the reading began. A counted change after that moment voids the reading (tree.mjs, voidOf). The page is closed next, so a
 // change that lands later is not seen by the judge.
 export async function afterReading(page, tree) {
   tree.reading.endedAtMs = await page.evaluate(() => Math.round(performance.now() * 10) / 10);
+  // The second look at the level, unless the reading's kit has taken it already (tree.mjs, workWatch).
+  if (tree.fallback && tree.fallback.atEnd === null) tree.fallback.atEnd = await page.evaluate(levelAsk);
   tree.end = await page.evaluate(treeSeen, tree.reading.beganAtMs);
   tree.openAfterReadingMs = tree.end.watching ? Math.round((tree.end.nowMs - tree.reading.endedAtMs) * 10) / 10 : null;
 }
@@ -159,7 +167,8 @@ export const launch = () => chromium.launch({executablePath: browserPath(), head
 
 export async function visit(browser, {origin, path, code, viewport, id, dir, readyMs = 150000, beatMs = BEAT_BOUND_MS}) {
   const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [];
-  const load = {address: origin + path, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const asked = levelPath(path); // the screen's address with its level named (readout.mjs, THE LEVEL)
+  const load = {address: origin + asked, askedPath: asked, level: {...LEVEL, inTheAddress: true}, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
   const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
   const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1});
   let fonts = null;
@@ -176,7 +185,7 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
     page.setDefaultTimeout(readyMs);
     await page.addInitScript(listenForDrawn);
     await watchTree(page);
-    const response = await page.goto(origin + path, {waitUntil: 'domcontentloaded'});
+    const response = await page.goto(origin + asked, {waitUntil: 'domcontentloaded'});
     load.http = response ? response.status() : null;
     await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
@@ -220,7 +229,8 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
 // reducedVisit: the plain address once more, in a page that asks for reduced motion. Only the beating check is made there.
 export async function reducedVisit(browser, {origin, path, code, viewport, id, dir, readyMs = 150000, beatMs = BEAT_BOUND_MS}) {
   const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [];
-  const load = {address: origin + path, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const asked = levelPath(path); // the screen's address with its level named (readout.mjs, THE LEVEL)
+  const load = {address: origin + asked, askedPath: asked, level: {...LEVEL, inTheAddress: true}, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
   const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
   const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1, reducedMotion: 'reduce'});
   try {
@@ -236,7 +246,7 @@ export async function reducedVisit(browser, {origin, path, code, viewport, id, d
     page.setDefaultTimeout(readyMs);
     await page.addInitScript(listenForDrawn);
     await watchTree(page);
-    const response = await page.goto(origin + path, {waitUntil: 'domcontentloaded'});
+    const response = await page.goto(origin + asked, {waitUntil: 'domcontentloaded'});
     load.http = response ? response.status() : null;
     await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
@@ -302,7 +312,7 @@ async function scrollVisit(page, save, seen, {textStyle}) {
 
 export async function stillVisit(browser, {origin, path, code, viewport, id, dir, frame = 0, readyMs = 150000}) {
   const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [], address = stillPath(path, frame);
-  const load = {address: origin + address, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const load = {address: origin + address, askedPath: address, level: {...LEVEL, inTheAddress: false}, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
   const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
   const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1});
   let scrolled = null;

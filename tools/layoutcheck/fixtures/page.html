@@ -324,8 +324,18 @@
     // The reflection: dim, under the heart, 6 px clear of it unless the case joins them.
     const gap = q === 'readout-heart-joined-to-reflection' ? 0 : 6, top = e.cy + e.ry + gap;
     g.fillStyle = '#2a211c'; g.fillRect(e.cx - e.rx * .6, top, e.rx * 1.2, Math.max(0, Math.min(18, canvas.height - top)));
-    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0; let calls = 0;
-    const version = q === 'readout-version-3' ? 3 : q === 'readout-version-2' ? 2 : 1;
+    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0, bornAt = performance.now(); let calls = 0;
+    // THE LEVEL (readout.mjs). Every page here with a readout says quality.held true where its address names the level
+    // (tier=balanced) and false elsewhere, as the scene does (STATED, the scene builder's), with an empty quality.log and
+    // canvas.pixelRatio 1. Three pages, all of version 2: 'readout-version-2-level-held' is that and no more;
+    // 'readout-version-2-level-not-held' says false at every address, so the view must be refused; 'readout-version-2-level-steps'
+    // says true and, at the live addresses, makes quality.log one entry longer every 300 ms from the moment this script ran, so a
+    // reading has a step inside it and is void.
+    const levels = q.startsWith('readout-version-2-level-'), named = new URLSearchParams(location.search).get('tier') === 'balanced';
+    const logged = () => q === 'readout-version-2-level-steps' && !held ? Math.floor((performance.now() - bornAt) / 300) : 0;
+    const quality = () => { const n = logged(); return {tier: 'balanced', samples: 0, fallbackStep: Math.min(n, 2), log: Array.from({length: n}, (_, k) => ({step: k + 1, kind: 'fixture'})), minFps: 30, stepBelowFps: 24, callbacksLeftOut: 0,
+      held: q === 'readout-version-2-level-not-held' ? false : named}; };
+    const version = q === 'readout-version-3' ? 3 : q === 'readout-version-2' || levels ? 2 : 1;
     // The wait on frame.settled (tree.mjs, settledWait). 'readout-version-2-settles-late' says version 2 and frame.settled false, with
     // tissue.reason "loading", until 2,500 ms after this script ran, and true with "not-asked" from then on: the judge must be
     // seen to wait for it. 'readout-version-2-never-settles' says false for good, with "worker-failed": every clause of the view unproven.
@@ -349,7 +359,8 @@
       if (moves && !moves.begun) { moves.begun = true; p.animate([{opacity: .2}, {opacity: 1}], moves); }
       return {version: lateMs || restless || moves ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: !restless} : {})},
         heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
-        ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {})}; };
+        ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {}),
+        canvas: {...(more.canvas ?? {}), pixelRatio: 1}, quality: quality()}; };
     // One arrival, and no beat (lead, 5 December 2026, 3:37 AM MT: "a heart that stands with one arrival"). The judge asks the readout
     // once in its wait on frame.settled (this page's readout is version 1 and has no such word, so once), once to cut its pictures
     // to the heart, once before its first picture and once after it. On the fourth asking, when the first picture has been taken, a square arrives inside the heart, once; nothing moves after it, and the scene's time runs on.
