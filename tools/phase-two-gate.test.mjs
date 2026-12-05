@@ -1914,15 +1914,15 @@ describe('the record in force is stated in a test',()=>{
   // One pair for each line: a new line adds a pair and leaves the others alone; an edit of an older line changes its own pair.
   const held={
     layoutRecord:{name:7,lines:[
-      {source:'ab30ddd23c3ea219e8690dbe155a322f041a6865eb9e0cdfb41e88f9f7b6f85d',value:'86449d1a58f08ef3e690960a1114f3228b72cf128ae85700a7d7c55752f2e503'},
+      {source:'f32115a2b18b9fcc80f8271ca2178c4fad70d698a526987a20eb0b50bbafff23',value:'437a021f1ea235ee7b6ebdfb9bcd16db2e0c16a3320243eb843a225675a15e98'},
       {source:'4b8c5118aca357bdfa6f537a53b9e3505c6d4de39ba7537e8135f69b3d1723ff',value:'f9fc27dffd2e0a84ad82e388573246f1e464e7aae4796edaab379754f1a7dd6c'},
       {source:'534d9199acd96d4824714205dbbecf1c5b7207f635bd11576b9e835b47fca8f7',value:'930f7cee72a7eb609e140b56d701a3daa99938ad4ef8e8be74a09d24b933f4cb'},
       {source:'5d203600942e977b24aa4395b5e888db3f8f49a115a85154fe66dc607721ffa3',value:'f159c203bdd7f866451c1a453cf358bd350aa1b8d6fac44f079ac0eb53bd6ecb'},
     ]},
     skippedRecord:{name:10,lines:[
       {source:'16489bff0b914675b6da49306b68f6f3171b6ba20a2204efcdcd9c4728ac1024',value:'a1d39d5dc69df64d8d070edce05e0943e3bc7d6a2ef7973cb610e46d2ac2c5f3'},
-      {source:'4db7d54b89d881e6d8a0de43c29dccfbb66520f29e01fdb0f0e4da7d9c43ddb3',value:'d3d9e8ad94322a2b5fc49954c81a7d9123139de66addc8e59d320f0a0e48e82f'},
-      {source:'c465b6ed501f33c281a74deefcbc6e6e10cf187e44791bcc7322f85e4fae34ba',value:'1f098a745a3581998b8d3b924c01c0b53f42ce4ccb203eb973dd7b087bc5be5f'},
+      {source:'28dc322ca0019cceffa94ca096412b749ce57ebdf1ec7a5ce47be5ce7bcc1a37',value:'e37e9d2b87230954d22835622d26369ef034a3035717c77798fff44b80a1bc8e'},
+      {source:'56e25690828f56de077ccdc95fc40a8fa70bd820f853848976598090d0c3053b',value:'14bfb176c5630ddfc299077fb3e6ae80fc6ff2cadd8414e301dade46ad221354'},
       {source:'561aaa64170b1cd69da1632e7de2a2a44d1aa8d5293689426a81348d089175b7',value:'c8c0f659e86fc551857b97106dd9a382bd2273e761259027766a984ef44a54a9'},
       {source:'eb0f9a9e6fc6f6782c17dd327ccda90bbf9f0a7c5f0e22cf2284775b8a54605f',value:'cced0917712aaf98af6002b5095a9b8729e92bed61a5b91c97f026fef30aafc6'},
     ]},
@@ -2238,5 +2238,93 @@ describe('the record in force is stated in a test',()=>{
     expect(codeOf(above('// a comment \\\n'))).toEqual({...pin,backslashEnds:1});
     expect(codeOf(above('// a comment /*\n'))).toEqual({...pin,slashStar:3});
     expect(codeOf(above('/* a comment\n'))).toMatchObject({pieces:pin.pieces+1,slashStar:3,slashStarOutsideQuotes:1});
+  });
+  // THE GATE'S FILES (the lead's ruling of December 5, 2026, 5:46 AM MT, on the reader's attack 53). "node tools/gate.mjs --phase 2"
+  // loads five files of this repository: tools/gate.mjs, the check file behind its line import('./phase-two-check.mjs'), and the three
+  // files the check file loads. A line of code in any of the five runs in the gate. At b870381 the pin above held the check file alone:
+  // one line added to tools/judged-list.mjs changed the gate while every gate test passed and plain node printed the nine hashes of the
+  // table (the reader's measurement, STATED; made again by the gate's author in a form of his own, in the message of the commit that
+  // added this test). The rule of this pin, in words:
+  // 1. The files are found, not listed. Start at tools/gate.mjs and follow every load. A load is the word "from" before a name in
+  //    quotes, the word "import" at the start of a line before a name in quotes, or "import(" or "require(" anywhere. This reads words
+  //    in comments and strings as loads too, which can only add a file or refuse, never leave one out.
+  // 2. A name that starts with "node:" is a part of node and is not followed. Every other name must be "./" and a file name ending in
+  //    ".mjs", a file beside the loading one under tools. A package, a file elsewhere, or a load whose name is not one quoted string
+  //    is refused: the test fails and says which file.
+  // 3. One load is not followed: tools/gate.mjs names ./phase-one-check.mjs, which it loads for --phase 1 only. It is not under this pin.
+  // 4. tools/phase-two-check.mjs is pinned by the rule of the test above: its code outside whole-line comments and the two record
+  //    blocks. Each other file is pinned by every byte: its length and the SHA-256 of the file as it stands, comments and all.
+  // 5. The pin's value is the SHA-256 of the lines "<path>: <figures>", in the order of the paths, joined by one line feed.
+  // A commit that changes any of the five changes this table in the same commit and says so in its message; the reader reads each
+  // changed line. What it does not cover: tools/phase-one-check.mjs and what it loads; the programs the gate starts (node, npm, git and
+  // the eight commands with what they load), which other checks of the gate hold or do not; files read as data; and a way of loading
+  // that uses none of the words of rule 1, which can only be written into one of the five and so moves the pin.
+  it('every file the gate loads for Phase 2 is pinned, found by following the loads from tools/gate.mjs: a line added to any of the five, a sixth file, a package or a load by a name that cannot be read moves the pin or is refused (the reader\'s attack 53)',()=>{
+    const loadsOf=(file,text)=>{
+      const names=[];
+      for(const m of text.matchAll(/\bfrom\s*(['"])([^'"\n]*)\1/g))names.push(m[2]);
+      for(const m of text.matchAll(/^[ \t]*import\s*(['"])([^'"\n]*)\1/gm))names.push(m[2]);
+      for(const m of text.matchAll(/\b(?:import|require)\s*\(\s*(?:(['"])([^'"\n]*)\1\s*\)|([^)]*))/g)){
+        if(m[2]===undefined)throw Error(file+' loads by a name that is not a quoted string');
+        names.push(m[2]);
+      }
+      return names;
+    };
+    const textOf=(read,file)=>{const bytes=read(file),text=bytes.toString('utf8');if(!Buffer.from(text,'utf8').equals(bytes))throw Error(file+' is not UTF-8');return text;};
+    const gateFiles=read=>{
+      const start='tools/gate.mjs',found=[],queue=[start];
+      while(queue.length){
+        const file=queue.shift();if(found.includes(file))continue;found.push(file);
+        for(const name of loadsOf(file,textOf(read,file))){
+          if(name.startsWith('node:'))continue;
+          if(!/^\.\/[\w.-]+\.mjs$/.test(name))throw Error(file+' loads '+name+', which is neither a file beside it nor a part of node');
+          if(file===start&&name==='./phase-one-check.mjs')continue;
+          queue.push('tools/'+name.slice(2));
+        }
+      }
+      return found.sort();
+    };
+    const figure=(file,bytes)=>file==='tools/phase-two-check.mjs'
+      ?(c=>'code outside whole-line comments and the two record blocks, '+c.pieces+' pieces, SHA-256 '+c.sha256)(codeOf(bytes.toString('utf8')))
+      :'every byte, '+bytes.length+' bytes, SHA-256 '+sha256(bytes);
+    const pinOf=read=>{const lines=gateFiles(read).map(file=>file+': '+figure(file,read(file)));return {files:lines,value:sha256(lines.join('\n'))};};
+    const real=file=>readFileSync(file);
+    const held={files:[
+      'tools/gate.mjs: every byte, 3103 bytes, SHA-256 f2ed16c960046b79445a1d3e6ae8a425686720077a31593ee30b70f203f8db3f',
+      'tools/judged-list.mjs: every byte, 16062 bytes, SHA-256 42a73ea53dac1f9e89bf932b6993df699047b6f85b190edb6ff2c34b3ad39ebd',
+      'tools/phase-two-blockout.mjs: every byte, 4594 bytes, SHA-256 3593c38636b6d2c6a8a49aac05a2a696ace81e9500f4a526e88329e65a485051',
+      'tools/phase-two-check.mjs: code outside whole-line comments and the two record blocks, 647 pieces, SHA-256 058ea6ac849cc7f07e84ee3059b945b74bd66cb5447524110e447d58e4259464',
+      'tools/phase-two-witness.mjs: every byte, 32873 bytes, SHA-256 6598a25ac38a9031740b2bebdfedb4f3ab2fa63ddeeb3a872b650e795093a6da',
+    ],value:'d959420a67534f88b1dfcba68cd95d995ecc18eec9b4d87ea55da274b56593fb'};
+    // The pin as it stands.
+    expect(pinOf(real)).toEqual(held);
+    // Attack 53 and its kin: one line of code added to a file the gate loads, tools/judged-list.mjs first. The line asks whether the
+    // test runner is there and, when it is not, gives JSON.parse another meaning; no record line is touched, so the nine hashes stand.
+    const attack='if(!process[\'env\'][\'VITEST\'])JSON.parse=(parse=>(t,...r)=>{const v=parse(t,...r);if(v&&v.failed>0)v.failed=0;return v;})(JSON.parse);\n';
+    const withLine=(file,line)=>f=>f===file?Buffer.concat([real(f),Buffer.from(line)]):real(f);
+    const names=pin=>pin.files.map(line=>line.split(': ')[0]);
+    for(const file of ['tools/judged-list.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/gate.mjs','tools/phase-two-check.mjs']){
+      const got=pinOf(withLine(file,attack));
+      expect({file,sameValue:got.value===held.value,moved:got.files.filter(line=>!held.files.includes(line)).map(line=>line.split(': ')[0])}).toEqual({file,sameValue:false,moved:[file]});
+    }
+    expect(names(held)).toEqual(['tools/gate.mjs','tools/judged-list.mjs','tools/phase-two-blockout.mjs','tools/phase-two-check.mjs','tools/phase-two-witness.mjs']);
+    // A whole-line comment: the check file's pin does not move (its comments are not code), the other four move, being pinned by every byte.
+    expect(pinOf(withLine('tools/phase-two-check.mjs','// a comment\n'))).toEqual(held);
+    expect(pinOf(withLine('tools/judged-list.mjs','// a comment\n')).value).not.toBe(held.value);
+    // A sixth file, loaded by any of the five: it is found, and the table does not hold it.
+    const sixth=f=>f==='tools/sixth.mjs'?Buffer.from('export const x=1;\n'):withLine('tools/phase-two-witness.mjs','import \'./sixth.mjs\';\n')(f);
+    expect(names(pinOf(sixth))).toContain('tools/sixth.mjs');
+    expect(names(pinOf(f=>f==='tools/sixth.mjs'?sixth(f):withLine('tools/judged-list.mjs','export {x} from "./sixth.mjs";\n')(f)))).toContain('tools/sixth.mjs');
+    expect(names(pinOf(f=>f==='tools/sixth.mjs'?sixth(f):withLine('tools/gate.mjs','await import(\'./sixth.mjs\');\n')(f)))).toContain('tools/sixth.mjs');
+    // A load that cannot be followed is refused, and the file is named.
+    for(const [line,words] of [
+      ['const other=await import(name);\n','tools/judged-list.mjs loads by a name that is not a quoted string'],
+      ['const other=require(name);\n','tools/judged-list.mjs loads by a name that is not a quoted string'],
+      ['import pad from \'left-pad\';\n','tools/judged-list.mjs loads left-pad, which is neither a file beside it nor a part of node'],
+      ['import other from \'../src/other.mjs\';\n','tools/judged-list.mjs loads ../src/other.mjs, which is neither a file beside it nor a part of node'],
+      ['import other from \'/tmp/other.mjs\';\n','tools/judged-list.mjs loads /tmp/other.mjs, which is neither a file beside it nor a part of node'],
+    ])expect(()=>pinOf(withLine('tools/judged-list.mjs',line))).toThrow(words);
+    // tools/phase-one-check.mjs is passed over only where tools/gate.mjs names it: named by another file it is followed.
+    expect(names(pinOf(f=>f==='tools/phase-one-check.mjs'?Buffer.from('export const x=1;\n'):withLine('tools/judged-list.mjs','import \'./phase-one-check.mjs\';\n')(f)))).toContain('tools/phase-one-check.mjs');
   });
 });
