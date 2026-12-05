@@ -991,6 +991,11 @@ describe('all named lines are enforced',()=>{
   // WHAT THIS DOES NOT HOLD. It runs with the tests, not at the gate's real run: it holds only as long as the suite the gate starts
   // runs it. What a started program loads is not followed: a file the configuration reads or loads through a function of node or
   // of a package is not in the list. Packages and parts of node are not followed, as the gate does not follow them.
+  // THE SIX WORDS (the lead's word of December 5, 2026, 7:14 AM MT). Six words by which a program can load or run code that the
+  // grammar does not show as a load are refused in the files of the list, part 3 below: eval, Function, createRequire,
+  // getBuiltinModule, dlopen, Worker. Each is refused as a whole word wherever it stands, in comments and in quoted text too,
+  // which is stricter than the rule for the gate's five files and simpler. None stood in the six files on 63d7ee2. This is a
+  // search for words and claims no more than that: the word is absent. Other ways a started program reads a file are not held.
   it('the files the test configuration loads, as the gate\'s own search finds them, are the files the grammar reads: a load written in a form the search passes over makes the two lists differ, and on the two configuration files as they stand the lists are the same six',()=>{
     const kind=/\.(?:[cm]?[jt]s|[jt]sx)$/,lineAt=(text,at)=>text.slice(0,at).split('\n').length;
     const loadsRead=(file,text)=>{
@@ -1065,6 +1070,17 @@ describe('all named lines are enforced',()=>{
       const both=lists(suiteFiles,f=>tracked.has(f)||f==='tools/zz-not-in-the-table.mjs',f=>f==='tools/zz-not-in-the-table.mjs'?'export const x=1;\n':readFileSync(f,'utf8')+(f===file?'\nconst zz=1;import \''+(f.startsWith('tools/')?'./':'./tools/')+'zz-not-in-the-table.mjs\';\n':''));
       expect({file,...both}).toEqual({file,search:six,grammar:six.replace(' vite.config.ts',' tools/zz-not-in-the-table.mjs vite.config.ts')});
     }
+    // 3. The six words: none in any of the six files, as HEAD holds them and as they stand in the working tree.
+    const refusedWords=['eval','Function','createRequire','getBuiltinModule','dlopen','Worker'],wordsRule=()=>new RegExp('\\b(?:'+refusedWords.join('|')+')\\b','g');
+    const wordsIn=read=>six.split(' ').flatMap(file=>read(file).split('\n').flatMap((line,i)=>[...line.matchAll(wordsRule())].map(m=>file+' line '+(i+1)+' holds the word '+m[0]+', which can load or run code this test does not read')));
+    expect(wordsIn(f=>committedBytes(f).toString('utf8'))).toEqual([]);
+    expect(wordsIn(f=>readFileSync(f,'utf8'))).toEqual([]);
+    // Each word in each of the six, as code, in a comment and in quoted text: found, with its file and its line. Longer words that hold one are not it.
+    const lineCount=file=>readFileSync(file,'utf8').split('\n').length;
+    for(const file of six.split(' '))for(const word of refusedWords)for(const [label,text] of [['code','const zz=typeof '+word+';'],['a comment','// '+word],['quoted text','const zz=\''+word+'\';']]){
+      expect({file,word,label,found:wordsIn(f=>readFileSync(f,'utf8')+(f===file?text+'\n':''))}).toEqual({file,word,label,found:[file+' line '+lineCount(file)+' holds the word '+word+', which can load or run code this test does not read']});
+    }
+    expect(wordsIn(f=>readFileSync(f,'utf8')+'const isFunction=1,evaluate=2,Workers=3,dlopened=4,myeval=5;\n')).toEqual([]);
   });
   it('the old words verify nothing: "Layout evidence: complete" is no longer read by any check',()=>{
     expect(()=>verifyCpuOutput('layoutcheck',oldLayoutLog,head)).toThrow('Not an approved CPU check: layoutcheck');
