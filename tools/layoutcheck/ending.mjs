@@ -86,8 +86,9 @@ export async function endOfPass({dir, chosen, records, config, configText, basis
     if (faulted.length) print('Load faults: ' + faulted.join(', '));
     if (!asListed) print('Files not as the audit lists them: ' + listed.inTheFolderAndNotListed.length + ' in the folder and not listed, ' + listed.listedAndNotInTheFolder.length + ' listed and not in the folder, ' + listed.listedTwice.length + ' listed twice.');
     if (partial) print('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
-    // The watch on the tree, as a record (tree.mjs): one line a view, then the views by name. Printed before the two last lines,
-    // which stay as they are.
+    // The watch on the tree, as a record (tree.mjs): one line a view, then the views by name. Printed before the two last lines
+    // (Audit and Written), which stay as they are. The gate reads three lines of a pass: the verdict line (the first printed
+    // here), the result line and the Audit line (ending.test.mjs holds each as printed).
     print('Level: ' + levelSays);
     print('Tree watch (' + quietSays + '), per view and visit: the ready mark\'s rises and falls in ms of the page\'s own clock, counted changes after the mark, what was seen and not counted, and how long the page stayed open after the reading.');
     for (const line of report.treeWatch.lines) print('  ' + line);

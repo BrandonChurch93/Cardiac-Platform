@@ -269,6 +269,21 @@ test('a reading\'s own visit: a change of the layer\'s word inside an act\'s win
   assert.equal(q.layerChanges, 2);
 });
 
+test('a reading\'s own visit: ONE change of the layer\'s word outside every act is enough to void the reading', async () => {
+  let word = 0; const origin = 7, rows = [];
+  const waitOf = () => ({quiet: {watching: true, quiet: true, changes: 5, layerChanges: word, origin, endedAtMs: 1000}, settled: waited(), atReading: look(), rest: {atStart: look(), atEnd: null, boundMs: 15000, backToTheWait: 0}, fallback: {atStart: level, atEnd: null}});
+  const see = async () => ({watching: true, origin, changes: 5, nowMs: 1000, since: [], layerWord: {changes: word, changesSince: rows.length, since: rows.slice(0, 6)}});
+  const first = waitOf(), w = workWatch(first, see, async () => waitOf(), async () => level, async () => look());
+  await w.act('turn the heart', async () => {});
+  // After the act's quiet and before the end of the reading the word goes from held to pending, once, and stays.
+  word += 1; rows.push({atMs: 1500, afterReadyMs: 1400, on: 'main.screen', from: 'held', to: 'pending'});
+  await w.leave(); await w.close('the end of the reading');
+  assert.deepEqual(w.work.steps.map(s => s.kind), ['act', 'word']); assert.equal(w.work.steps[1].changes, 1);
+  const x = {reading: 'acts', load: {tree: {...first, reading: {beganAtMs: 1000, endedAtMs: 1900}, end: null, work: w.work}}, files: [], faults: []};
+  assert.equal(readingVoid(x)?.sentence, 'the label layer\'s word changed outside the acts of the reading acts: 1 change(s) of data-hairlines after the act turn the heart and before the end of the reading, the first from "held" to "pending" on main.screen 1400 ms after the ready mark');
+  assert.deepEqual(treeLists([{id: 'IN-1/wide', record: {...record(), readings: {acts: x}}}]).readingsVoided.map(v => [v.id, v.reading]), [['IN-1/wide', 'acts']]);
+});
+
 test('a layer with no word is unstated: every clause unproven with the sentence, the view listed, not void and not refused', () => {
   const no = look({layer: {word: null, elements: 0}}), two = look({layer: {word: 'held', elements: 2}}), odd = look({layer: {word: 'ready', elements: 1}});
   assert.equal(T.unstatedOf(record()), null);
@@ -521,8 +536,8 @@ test('a pass with a view or a reading unstated is incomplete, as with one voided
 // two tests at the top), the kit's look after (the kit's test), the judging from disk and the readings (their two tests), and
 // the pass's end with its printed lists and its code (ending.test.mjs). Until 11:05 AM MT this test looked for their text only
 // (the second reader: "look for the text only"); what is left here is what no behaviour holds: the wait that is gone, and the
-// source of the two lines the gate parses, which ending.test.mjs reads as printed.
-test('the wait on frame.settled alone is gone, and the two lines the gate parses are written as they were', async () => {
+// source of the last two printed lines (Audit, which the gate reads, and Written), which ending.test.mjs reads as printed.
+test('the wait on frame.settled alone is gone, and the last two printed lines, Audit and Written, are written as they were', async () => {
   assert.equal(T.settledWait, undefined, 'the reader\'s wait asks for the three; no other wait is exported');
   const cli = text('./ending.mjs'), tail = cli.slice(cli.indexOf("print('Audit: '"));
   assert.ok(tail.startsWith("print('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));\n    print('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');\n  }"));
