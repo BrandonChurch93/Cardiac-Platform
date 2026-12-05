@@ -8,10 +8,14 @@ type Painter = {
   dispose():void;
 };
 
-/** The site can name an application screen as an opening; it is not itself
- * the workspace. Thumbnails also use the live fixture, but are never a room. */
-export const isFloorRoute = (screen:string|undefined, section:string|undefined, wideTall:boolean) =>
-  wideTall && screen === 'FI-4' && section === '';
+/** The floor reflects the heart on every application screen, at every size
+ * (config/showcase.json, limit `stage`: "above a floor that reflects the heart
+ * only"). The site can name an application screen as an opening; it is not
+ * itself the workspace, and has no floor. Thumbnails also use the live
+ * fixture, but are never a room. The third argument is no longer read: the
+ * floor used to be for wide, tall windows only. */
+export const isFloorRoute = (screen:string|undefined, section:string|undefined, _wideTall?:boolean) =>
+  typeof screen === 'string' && screen !== '' && section === '';
 
 export function visitorFloorPass<P extends Painter>(create:()=>P, eligible:()=>boolean) {
   let painter:P|undefined, resolution:number|undefined;
