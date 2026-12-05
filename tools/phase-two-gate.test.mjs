@@ -1849,3 +1849,40 @@ describe('the layout line in force is not carried to another product',()=>{
     expect(text.match(/refuseOtherProduct\(/g)).toHaveLength(2);expect(text.match(/productDiffers\(/g)).toHaveLength(2);
   });
 });
+
+// The judge at 8896e31 gives a row a fourth argument: words that the reason of a named clause must hold. The gate takes the row's
+// name from the row as before; it reads the two forms the judge's file holds and refuses every other.
+describe('a fixture row with a fourth argument',()=>{
+  const row="  fx('ok', 'wide', {[cap]: S}),",list=rows=>'const S = 1;\nexport const fixtures = [\n'+rows.join('\n')+'\n];\n';
+  const fourth=(name,tail)=>"  fx('"+name+"', 'wide', {[cap]: S}, "+tail+"),";
+  it('reads the bare word zero and {[word]: \'words\'}, one entry or more, and takes the same names',()=>{
+    expect(fixtureNames(list([row,fourth('none','zero')]))).toEqual(['ok-wide','none-wide']);
+    expect(fixtureNames(list([row,fourth('says',"{[cap]: 'never came whole into view'}")]))).toEqual(['ok-wide','says-wide']);
+    expect(fixtureNames(list([row,fourth('two',"{[cap]: 'a', [text]: 'b'}")]))).toEqual(['ok-wide','two-wide']);
+    // Double quotes, brackets, a colon, a comment's sign and a quote written \\' are plain characters inside the words.
+    expect(fixtureNames(list([row,fourth('quoted',"{[cap]: 'is not one of \"place\" and \"words\"'}")]))).toEqual(['ok-wide','quoted-wide']);
+    expect(fixtureNames(list([row,fourth('edge',"{[cap]: 'a scrolling box\\'s edge // (1 marked place: div.follower) [x]: {y}, `z`'}")]))).toEqual(['ok-wide','edge-wide']);
+    // The last row may stand without its comma.
+    expect(fixtureNames(list([row,fourth('last',"{[cap]: 'a'}").slice(0,-1)]))).toEqual(['ok-wide','last-wide']);
+    expect(fixtureNames(list([row,fourth('last','zero').slice(0,-1)]))).toEqual(['ok-wide','last-wide']);
+    // Rows of the judge's own file at this commit, as written there.
+    expect(fixtureNames(list(["  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),",
+      "  fx('title-case', 'wide', {[text]: F}, {[text]: 'only by the rule \"every word capitalised\", whose numbers 3 words and 4 letters are provisional'}),",
+      "  fx('row-box-above-scroller-top', 'medium', {[runs]: S, [cap]: S}, {[cap]: 'held whole though a character box stood over a scrolling box\\'s edge'}),"]))).toEqual(['ok-wide','title-case-wide','row-box-above-scroller-top-medium']);
+  });
+  it('refuses every other fourth argument, and a fifth',()=>{
+    for(const tail of ['other','Zero','zero()','more()','zero, zero',"{[cap]: 'a'}, zero","{[cap]: 'a'}, {[cap]: 'b'}",'{}','{[cap]: S}','{[cap]: "a"}','{[cap]: `a`}',"{cap: 'a'}","{'cap': 'a'}","{[cap]: 'a' + b}","{[cap]: 'a',}","{[cap]: 'a', ...more}","{...more}",
+      // A quote that ends the words early, a backslash that is not before a quote, a backslash at the words' end, a character outside the plain ones, a line end.
+      "{[cap]: 'a'b'}","{[cap]: 'a\\nb'}","{[cap]: 'a\\\\'}","{[cap]: 'a\\'}","{[cap]: 'caf\u00e9'}","{[cap]: 'a\u2028b'}","{[cap]: 'a\tb'}","{[cap]: 'a\rb'}",
+      // Words that would hide a row behind them.
+      "{[cap]: 'a'}), fx('hidden', 'wide', {[cap]: S}","zero), fx('hidden', 'wide', {[cap]: S}","{[cap]: 'a'} // fx('x', 'wide', {})",'zero /* x */'])
+      expect(()=>fixtureNames(list([row,fourth('bad',tail)])),tail).toThrow('Line 4 of tools/layoutcheck/fixtures/index.mjs is not a plain fixture row');
+    expect(()=>fixtureNames(list([row,fourth('bad','zero')+' // note']))).toThrow('is not a plain fixture row');
+    expect(()=>fixtureNames(list([row,fourth('ok','zero')]))).toThrow('A fixture page is listed twice');
+  });
+  it('the judge\'s file at HEAD: the gate reads the names the judge loads, and the rows it reads with words are the rows the judge loads with words',()=>{
+    const text=readFileSync('tools/layoutcheck/fixtures/index.mjs','utf8'),rows=text.split('\n').filter(l=>/^\s*fx\(/.test(l));
+    expect(fixtureNames(text)).toEqual(judgeFixtures.map(f=>f.name));expect(fixtureNames(text)).toHaveLength(rows.length);
+    expect(judgeFixtures.filter(f=>f.says).length).toBe(rows.filter(l=>/\}, (?:zero|\{.*\})\),?$/.test(l)).length);
+  });
+});

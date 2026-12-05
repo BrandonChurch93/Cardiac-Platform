@@ -518,6 +518,11 @@ export function judgeFiles(listing,read){
 }
 // The names of the judge's fixture pages, from the rows of its one list as HEAD holds the file. Between the list's two brackets a line is a plain row,
 // or a whole-line comment in plain characters (not a row to the judge either, and not counted); any other line is a fault, not a smaller count.
+// A row may end with a fourth argument, as the judge's file holds since 8896e31: the bare word zero, or {[word]: 'words'} with one entry or more, the words
+// in single quotes, of plain characters, a quote inside written \' and no other backslash. It changes no name, and the gate takes only the name from a row.
+// Whether the judge held its own words is read where it was: the self-test's ok and wrong in this run's audit.json.
+const rowWords="\\[[a-z]+\\]: '(?:[\\x20-\\x26\\x28-\\x5b\\x5d-\\x7e]|\\\\')*'";
+const fixtureRow=new RegExp("^  fx\\('([a-z0-9-]+)', '([a-z]+)', \\{(?:\\[[a-z]+\\]: [A-Z](?:, \\[[a-z]+\\]: [A-Z])*)?\\}(?:, (?:zero|\\{"+rowWords+"(?:, "+rowWords+")*\\}))?\\),?$");
 export function fixtureNames(text){
   const file='tools/layoutcheck/fixtures/index.mjs';
   assert(typeof text==='string','No '+file+' at HEAD');
@@ -526,7 +531,7 @@ export function fixtureNames(text){
   const names=[];
   lines.slice(open+1,close).forEach((s,i)=>{
     if(/^  \/\/ [\x20-\x7e]*$/.test(s))return;
-    const m=/^  fx\('([a-z0-9-]+)', '([a-z]+)', \{(?:\[[a-z]+\]: [A-Z](?:, \[[a-z]+\]: [A-Z])*)?\}\),?$/.exec(s);
+    const m=fixtureRow.exec(s);
     assert(m,'Line '+(open+2+i)+' of '+file+' is not a plain fixture row');
     names.push(m[1]+'-'+m[2]);
   });
