@@ -131,9 +131,27 @@ function drawn(code:string,band:'wide'|'medium'){
 it('takes the repeated eyebrow and heading out of the PL-4 and TW-4 card in the room; the panel head carries them',()=>{
   for(const code of ['PL-4','TW-4'])for(const band of ['wide','medium'] as const){
     const html=drawn(code,band),where=code+' '+band,title=byCode(code).name.split(': ').at(-1)!;
-    // The right panel's place: the panel head, then the card (one section), then the panel foot.
-    const place=/<div class="_rightWing_[^"]*" id="panel-working"[^>]*>(<div class="_panelHead_[^"]*">[\s\S]*?<\/div>)(<section\b[^>]*data-layout-role="main"[^>]*>[\s\S]*?<\/section>)<div class="_panelFoot_/.exec(html);
+    // The right panel's place. At wide: the panel head, then the card (one section), then the
+    // panel foot. At medium the place ends with the card: the panel has no foot there (the
+    // lead's ruling of 9:31 PM MT, 4 December 2026, which amends the links' place at medium).
+    const place=(band==='wide'
+      ?/<div class="_rightWing_[^"]*" id="panel-working"[^>]*>(<div class="_panelHead_[^"]*">[\s\S]*?<\/div>)(<section\b[^>]*data-layout-role="main"[^>]*>[\s\S]*?<\/section>)<div class="_panelFoot_/
+      :/<div class="_rightWing_[^"]*" id="panel-working"[^>]*>(<div class="_panelHead_[^"]*">[\s\S]*?<\/div>)(<section\b[^>]*data-layout-role="main"[^>]*>[\s\S]*?<\/section>)<\/div><\/div><div class="_beatRow_/).exec(html);
     expect(place,where).not.toBeNull();
+    // Previous, next, Model limits and Working copy stand once each in the markup, in that
+    // order and in one holder: at wide the panel's foot, after the panel's section; at medium
+    // the row under the top line, where they stand first in the one line that ends with the
+    // fold chips, so the row ends against the chips at the right (the lead's ruling of
+    // 9:36 PM MT the same day).
+    const cut=html.indexOf('</header>')+'</header>'.length,header=html.slice(0,cut),below=html.slice(cut);
+    const holder=band==='wide'
+      ?/<div class="_panelFoot_[^"]*">([\s\S]*?)<\/div><\/div><\/div><div class="_beatRow_/.exec(below)
+      :/<div class="_folds_[^"]*"><div class="_footRow_[^"]*">([\s\S]*?)<\/div><button\b[^>]*data-layout-role="chip"[^>]*>[\s\S]*?<\/div><\/header>$/.exec(header);
+    expect(holder,where).not.toBeNull();
+    expect(holder![1],where).toMatch(/^<div class="_workflow_[^"]*"><a class="_quietLink_[^"]*" href="[^"]+"><svg\b[\s\S]*?<\/svg>[^<]+<\/a><a class="_next_[^"]*" href="[^"]+">[^<]+<svg\b[\s\S]*?<\/svg><\/a><\/div><a class="_limitsLink_[^"]*" href="[^"]+">Model limits<\/a><details class="_tools_[^"]*"[^>]*><summary>Working copy <span>[^<]+<\/span><\/summary>[\s\S]*<\/details>$/);
+    for(const once of [/class="_workflow_/g,/class="_quietLink_/g,/class="_next_/g,/class="_limitsLink_/g,/<details class="_tools_/g,/class="_(?:panelFoot|footRow)_/g])
+      expect((html.match(once)??[]).length,where+' '+once).toBe(1);
+    expect(band==='wide'?header:below,where).not.toMatch(/_panelFoot_|_footRow_|_workflow_|_limitsLink_|<details class="_tools_/);
     const [,head,card]=place!;
     // The head carries the eyebrow and the screen's one heading.
     expect(head,where).toMatch(/^<div class="_panelHead_[^"]*"><div class="_eyebrow_[^"]*">[^<]+<b>\/<\/b>[^<]+<\/div><h1 tabindex="-1">[^<]+<\/h1>/);
