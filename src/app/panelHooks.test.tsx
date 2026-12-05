@@ -13,7 +13,8 @@ const sheets=[
   ...readdirSync('src/app').filter(f=>f.endsWith('.module.css')).map(f=>'src/app/'+f),
 ];
 const channel=config.cases.wren.channels[0] as {name:string,anchor?:string};
-afterEach(()=>{delete channel.anchor});
+const named=channel.anchor;
+afterEach(()=>{if(named===undefined)delete channel.anchor;else channel.anchor=named});
 const findings=()=>renderToStaticMarkup(<Findings patient={patients[0]} layout={marker(arrange([{id:'findings',kind:'main'}],'wide',config.layout.panels,0).panels[0])}/>);
 
 // 1. The scene paints the edge light and the dim veil on ::after of a main or
@@ -47,9 +48,17 @@ it('draws main and supporting panels only with the classes that promise covers',
 });
 
 // 2. A row that owns a line to the heart names its anchor; the id is config's.
-it('prints no hairline source while config names no anchor',()=>{
+it('prints no hairline source for a row that names no anchor',()=>{
+  delete channel.anchor;
   expect(hairlineSource(channel)).toBeUndefined();
   expect(findings()).not.toContain('data-hairline-source');
+});
+
+it('config names the entrance site for the first channel, and its row prints it once',()=>{
+  expect(named).toBe('speed-channel-entrance');
+  expect(config.cases.wren.sites.list.map(site=>site.id)).toContain(named);
+  expect(hairlineSource(channel)).toBe(named);
+  expect(findings().match(/data-hairline-source="speed-channel-entrance"/g)).toHaveLength(1);
 });
 
 it('prints the anchor id from config on the channel row and nowhere else',()=>{
