@@ -145,9 +145,9 @@ test('the three addresses: the plain and the reduced name the level, the held on
 });
 
 test('the command line and the audit name the word', () => {
-  const cli = text('./cli.mjs');
-  assert.ok(cli.includes('level: {...LEVEL, says: levelSays}'));
-  assert.ok(cli.includes("console.log('Level: ' + levelSays)"));
+  const ending = text('./ending.mjs'); // the pass's end, which cli.mjs calls
+  assert.ok(ending.includes('level: {...LEVEL, says: levelSays}'));
+  assert.ok(ending.includes("print('Level: ' + levelSays)"));
   assert.equal(R.levelSays, 'the plain and reduced visits open the screen\'s address with its level named, tier=balanced; the held visit names none; a visit that names it is refused unless the readout says quality.held true');
   const readme = text('./README.md');
   for (const words of ['tier=balanced', 'quality.held', 'took a step during the reading']) assert.equal(readme.includes(words), true, words);

@@ -197,7 +197,7 @@ test('a pass with a view or a reading unstated is incomplete, as with one voided
 });
 
 test('the judge\'s files use the one reader: the visit, the kit, the judging from disk, the readings and the command line', async () => {
-  const visit = text('./visit.mjs'), kit = text('./reading-kit.mjs'), disk = text('./disk.mjs'), readings = text('./readings.mjs'), cli = text('./cli.mjs'), tree = text('./tree.mjs');
+  const visit = text('./visit.mjs'), kit = text('./reading-kit.mjs'), disk = text('./disk.mjs'), readings = text('./readings.mjs'), cli = text('./ending.mjs'), tree = text('./tree.mjs'); // cli: the pass's end, which cli.mjs calls (ending.mjs)
   assert.ok(visit.includes('readRest(page, {quiet:'), 'the visit\'s wait and look are the reader\'s');
   assert.ok(visit.includes('if (tree.rest && tree.rest.atEnd === null) tree.rest.atEnd = await page.evaluate(restAsk);\n  tree.reading.endedAtMs'), 'the look after is the first thing afterReading asks');
   assert.equal(tree.includes('export function settledWait('), false, 'the wait on frame.settled alone is gone: the reader\'s wait asks for the three');
@@ -207,9 +207,9 @@ test('the judge\'s files use the one reader: the visit, the kit, the judging fro
   assert.ok(readings.includes('readingUnstated(own)'));
   for (const words of ['restSays', 'tw.notAtRest', 'tw.lostRest', 'tw.unstated', 'tw.readingsUnstated', 'unstated: treeWatch.unstated.length', 'readingsUnstated: treeWatch.readingsUnstated.length']) assert.ok(cli.includes(words), words);
   // The two lines the gate parses are the last two printed, and are as they were.
-  const tail = cli.slice(cli.indexOf("console.log('Audit: '"));
-  assert.ok(tail.startsWith("console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));\n    console.log('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');\n  }"));
-  assert.equal(cli.slice(0, cli.indexOf("console.log('Audit: '")).includes('label layer\\\'s word is unstated'), true);
+  const tail = cli.slice(cli.indexOf("print('Audit: '"));
+  assert.ok(tail.startsWith("print('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));\n    print('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');\n  }"));
+  assert.equal(cli.slice(0, cli.indexOf("print('Audit: '")).includes('label layer\\\'s word is unstated'), true);
 });
 
 test('the fixture pages: every page says a word but the ones that must not, and the six pages of the reader are on the list once', async () => {
