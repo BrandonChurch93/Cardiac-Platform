@@ -12,25 +12,25 @@
           "id": "speed-healthy",
           "value": "cases.wren.speeds.healthyMuscle",
           "chart": [
-            18,
-            41
+            19,
+            39
           ],
-          "holdsWithinMm": 5,
-          "face": 8720,
+          "holdsWithinMm": 4,
+          "face": 52867,
           "bary": [
-            0.030099713823509622,
-            0.2640597308712494,
-            0.705840555305241
+            0.13879480345503625,
+            0.7773049087463897,
+            0.08390028779857406
           ],
           "restMm": [
-            11.3108,
-            -45.1736,
-            -12.2202
+            22.2475,
+            -49.516,
+            36.2938
           ],
           "normal": [
-            -0.2189,
-            -0.734,
-            -0.6428
+            0.4142,
+            -0.5819,
+            0.6999
           ]
         },
         {
@@ -41,21 +41,21 @@
             30
           ],
           "holdsWithinMm": 4,
-          "face": 69918,
+          "face": 89793,
           "bary": [
-            0.20716905638829847,
-            0.4917690243598246,
-            0.3010619192518769
+            0.08222254996542971,
+            0.47371467789480287,
+            0.44406277213976736
           ],
           "restMm": [
-            26.1347,
-            -17.3947,
-            -32.1798
+            37.1681,
+            -18.4029,
+            31.648
           ],
           "normal": [
-            0.4786,
-            -0.1087,
-            -0.8713
+            0.8211,
+            0.1686,
+            0.5454
           ]
         },
         {
@@ -66,21 +66,21 @@
             30
           ],
           "holdsWithinMm": 2,
-          "face": 19931,
+          "face": 48681,
           "bary": [
-            0.9638381350724464,
-            0.03493776903805023,
-            0.0012240958895033463
+            0.03531033323738214,
+            0.6881320627675784,
+            0.2765576039950394
           ],
           "restMm": [
-            15.6612,
-            -30.2025,
-            -27.9135
+            34.7648,
+            -35.2058,
+            32.6549
           ],
           "normal": [
-            0.1846,
-            -0.7586,
-            -0.6249
+            0.7877,
+            -0.2699,
+            0.5538
           ]
         },
         {
@@ -91,21 +91,21 @@
             44
           ],
           "holdsWithinMm": 2,
-          "face": 6813,
+          "face": 36777,
           "bary": [
-            0.06809669320192024,
-            0.22708029284596784,
-            0.7048230139521119
+            0.09096243697524453,
+            0.43115094467451515,
+            0.47788661835024027
           ],
           "restMm": [
-            30.5254,
-            -29.7852,
-            -21.5623
+            24.9063,
+            -25.2522,
+            40.9152
           ],
           "normal": [
-            0.6558,
-            -0.2773,
-            -0.7022
+            0.6146,
+            0.044,
+            0.7876
           ]
         },
         {
@@ -116,21 +116,21 @@
             20
           ],
           "holdsWithinMm": 2,
-          "face": 29062,
+          "face": 48934,
           "bary": [
-            0.3105662811943979,
-            0.1674745696316381,
-            0.521959149173964
+            0.8281760424625703,
+            0.022438045267292567,
+            0.1493859122701372
           ],
           "restMm": [
-            21.5058,
-            -7.2291,
-            -36.1097
+            41.8477,
+            -13.6963,
+            21.3723
           ],
           "normal": [
-            0.1791,
-            -0.2658,
-            -0.9472
+            0.8006,
+            0.4313,
+            0.416
           ]
         }
       ]
@@ -172,39 +172,39 @@
   "measured": {
     "view": {
       "bestTurn": {
-        "azimuthDeg": 179,
-        "azimuthRad": 3.1241,
-        "leastFacingCos": 0.5404,
+        "azimuthDeg": 31,
+        "azimuthRad": 0.5411,
+        "leastFacingCos": 0.7071,
         "sites": {
           "speed-healthy": {
-            "facingCos": 0.5404,
+            "facingCos": 0.7071,
             "clearLineOfSight": true
           },
           "speed-channel": {
-            "facingCos": 0.8308,
+            "facingCos": 0.8757,
             "clearLineOfSight": true
           },
           "speed-channel-entrance": {
-            "facingCos": 0.5433,
+            "facingCos": 0.8245,
             "clearLineOfSight": true
           },
           "speed-channel-2": {
-            "facingCos": 0.6214,
+            "facingCos": 0.9917,
             "clearLineOfSight": true
           },
           "speed-channel-3": {
-            "facingCos": 0.9303,
+            "facingCos": 0.7463,
             "clearLineOfSight": true
           }
         },
         "note": "Rest pose. Not a product view: no screen has its own camera pose in config today."
       },
       "hiddenBehindTheHeartAtDefaultView": {
-        "speed-healthy": true,
-        "speed-channel": true,
-        "speed-channel-entrance": true,
-        "speed-channel-2": true,
-        "speed-channel-3": true
+        "speed-healthy": false,
+        "speed-channel": false,
+        "speed-channel-entrance": false,
+        "speed-channel-2": false,
+        "speed-channel-3": false
       },
       "camera": {
         "fovDeg": 30,
@@ -224,31 +224,1243 @@
       "canvas": {
         "FI-4": {
           "1920x1080": [
-            489.59375,
-            -93.421875,
-            940.796875,
-            1058.390625
+            490,
+            -93,
+            940,
+            1058
           ],
           "390x844": [
-            16,
-            264.84375,
-            358,
-            161.8125
+            0,
+            72,
+            390,
+            455
+          ]
+        },
+        "PL-4": {
+          "1920x1080": [
+            490,
+            -93,
+            940,
+            1058
+          ],
+          "390x844": [
+            0,
+            72,
+            390,
+            455
           ]
         },
         "PL-5": {
           "1920x1080": [
-            489.59375,
-            -93.421875,
-            940.796875,
-            1058.390625
+            490,
+            -93,
+            940,
+            1058
           ],
           "390x844": [
-            16,
-            249.96875,
-            358,
-            176.6875
+            0,
+            72,
+            390,
+            455
           ]
+        }
+      },
+      "heartBoxPx": {
+        "FI-4": {
+          "1920x1080": [
+            683.1,
+            90.4,
+            1232,
+            810.3
+          ],
+          "390x844": [
+            75.9,
+            150.9,
+            312,
+            460.5
+          ]
+        },
+        "PL-4": {
+          "1920x1080": [
+            683.1,
+            90.4,
+            1232,
+            810.3
+          ],
+          "390x844": [
+            75.9,
+            150.9,
+            312,
+            460.5
+          ]
+        },
+        "PL-5": {
+          "1920x1080": [
+            683.1,
+            90.4,
+            1232,
+            810.3
+          ],
+          "390x844": [
+            75.9,
+            150.9,
+            312,
+            460.5
+          ]
+        }
+      },
+      "places": {
+        "FI-4": {
+          "1920x1080": {
+            "notHealthy": {
+              "cells": 2637,
+              "middlePx": [
+                1152.8,
+                570.1
+              ],
+              "middleShareOfHeartBox": [
+                0.856,
+                0.666
+              ],
+              "boxPx": [
+                960.1,
+                397.2,
+                1232,
+                728.7
+              ],
+              "boxShareOfHeartBox": [
+                0.505,
+                0.426,
+                1,
+                0.887
+              ]
+            },
+            "planLineEnds": {
+              "v1": [
+                [
+                  {
+                    "chart": [
+                      43,
+                      21
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1214.4,
+                      613.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.968,
+                      0.727
+                    ]
+                  },
+                  {
+                    "chart": [
+                      43,
+                      39
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1150.2,
+                      605.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.851,
+                      0.715
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      60,
+                      7
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1223.9,
+                      513.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.985,
+                      0.588
+                    ]
+                  },
+                  {
+                    "chart": [
+                      60,
+                      26
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1199.7,
+                      504.2
+                    ],
+                    "shareOfHeartBox": [
+                      0.941,
+                      0.575
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      34,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1120.7,
+                      661.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.797,
+                      0.793
+                    ]
+                  },
+                  {
+                    "chart": [
+                      58,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1129.5,
+                      504.1
+                    ],
+                    "shareOfHeartBox": [
+                      0.813,
+                      0.575
+                    ]
+                  }
+                ]
+              ],
+              "v2": [
+                [
+                  {
+                    "chart": [
+                      34,
+                      22
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1199.1,
+                      668.5
+                    ],
+                    "shareOfHeartBox": [
+                      0.94,
+                      0.803
+                    ]
+                  },
+                  {
+                    "chart": [
+                      34,
+                      50
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1095.3,
+                      659.3
+                    ],
+                    "shareOfHeartBox": [
+                      0.751,
+                      0.79
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      64,
+                      17
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1212.6,
+                      484.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.965,
+                      0.548
+                    ]
+                  },
+                  {
+                    "chart": [
+                      64,
+                      35
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1158.7,
+                      471.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.866,
+                      0.529
+                    ]
+                  }
+                ]
+              ]
+            }
+          },
+          "390x844": {
+            "notHealthy": {
+              "cells": 2637,
+              "middlePx": [
+                277.9,
+                357.2
+              ],
+              "middleShareOfHeartBox": [
+                0.856,
+                0.666
+              ],
+              "boxPx": [
+                195,
+                282.8,
+                312,
+                425.4
+              ],
+              "boxShareOfHeartBox": [
+                0.505,
+                0.426,
+                1,
+                0.887
+              ]
+            },
+            "planLineEnds": {
+              "v1": [
+                [
+                  {
+                    "chart": [
+                      43,
+                      21
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      304.4,
+                      375.9
+                    ],
+                    "shareOfHeartBox": [
+                      0.968,
+                      0.727
+                    ]
+                  },
+                  {
+                    "chart": [
+                      43,
+                      39
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      276.8,
+                      372.3
+                    ],
+                    "shareOfHeartBox": [
+                      0.851,
+                      0.715
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      60,
+                      7
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      308.5,
+                      332.9
+                    ],
+                    "shareOfHeartBox": [
+                      0.985,
+                      0.588
+                    ]
+                  },
+                  {
+                    "chart": [
+                      60,
+                      26
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      298.1,
+                      328.8
+                    ],
+                    "shareOfHeartBox": [
+                      0.941,
+                      0.575
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      34,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      264.1,
+                      396.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.797,
+                      0.793
+                    ]
+                  },
+                  {
+                    "chart": [
+                      58,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      267.9,
+                      328.8
+                    ],
+                    "shareOfHeartBox": [
+                      0.813,
+                      0.575
+                    ]
+                  }
+                ]
+              ],
+              "v2": [
+                [
+                  {
+                    "chart": [
+                      34,
+                      22
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      297.8,
+                      399.5
+                    ],
+                    "shareOfHeartBox": [
+                      0.94,
+                      0.803
+                    ]
+                  },
+                  {
+                    "chart": [
+                      34,
+                      50
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      253.2,
+                      395.5
+                    ],
+                    "shareOfHeartBox": [
+                      0.751,
+                      0.79
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      64,
+                      17
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      303.6,
+                      320.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.964,
+                      0.547
+                    ]
+                  },
+                  {
+                    "chart": [
+                      64,
+                      35
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      280.4,
+                      314.8
+                    ],
+                    "shareOfHeartBox": [
+                      0.866,
+                      0.529
+                    ]
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "PL-4": {
+          "1920x1080": {
+            "notHealthy": {
+              "cells": 2637,
+              "middlePx": [
+                1152.8,
+                570.1
+              ],
+              "middleShareOfHeartBox": [
+                0.856,
+                0.666
+              ],
+              "boxPx": [
+                960.1,
+                397.2,
+                1232,
+                728.7
+              ],
+              "boxShareOfHeartBox": [
+                0.505,
+                0.426,
+                1,
+                0.887
+              ]
+            },
+            "planLineEnds": {
+              "v1": [
+                [
+                  {
+                    "chart": [
+                      43,
+                      21
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1214.4,
+                      613.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.968,
+                      0.727
+                    ]
+                  },
+                  {
+                    "chart": [
+                      43,
+                      39
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1150.2,
+                      605.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.851,
+                      0.715
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      60,
+                      7
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1223.9,
+                      513.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.985,
+                      0.588
+                    ]
+                  },
+                  {
+                    "chart": [
+                      60,
+                      26
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1199.7,
+                      504.2
+                    ],
+                    "shareOfHeartBox": [
+                      0.941,
+                      0.575
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      34,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1120.7,
+                      661.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.797,
+                      0.793
+                    ]
+                  },
+                  {
+                    "chart": [
+                      58,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1129.5,
+                      504.1
+                    ],
+                    "shareOfHeartBox": [
+                      0.813,
+                      0.575
+                    ]
+                  }
+                ]
+              ],
+              "v2": [
+                [
+                  {
+                    "chart": [
+                      34,
+                      22
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1199.1,
+                      668.5
+                    ],
+                    "shareOfHeartBox": [
+                      0.94,
+                      0.803
+                    ]
+                  },
+                  {
+                    "chart": [
+                      34,
+                      50
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1095.3,
+                      659.3
+                    ],
+                    "shareOfHeartBox": [
+                      0.751,
+                      0.79
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      64,
+                      17
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1212.6,
+                      484.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.965,
+                      0.548
+                    ]
+                  },
+                  {
+                    "chart": [
+                      64,
+                      35
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1158.7,
+                      471.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.866,
+                      0.529
+                    ]
+                  }
+                ]
+              ]
+            }
+          },
+          "390x844": {
+            "notHealthy": {
+              "cells": 2637,
+              "middlePx": [
+                277.9,
+                357.2
+              ],
+              "middleShareOfHeartBox": [
+                0.856,
+                0.666
+              ],
+              "boxPx": [
+                195,
+                282.8,
+                312,
+                425.4
+              ],
+              "boxShareOfHeartBox": [
+                0.505,
+                0.426,
+                1,
+                0.887
+              ]
+            },
+            "planLineEnds": {
+              "v1": [
+                [
+                  {
+                    "chart": [
+                      43,
+                      21
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      304.4,
+                      375.9
+                    ],
+                    "shareOfHeartBox": [
+                      0.968,
+                      0.727
+                    ]
+                  },
+                  {
+                    "chart": [
+                      43,
+                      39
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      276.8,
+                      372.3
+                    ],
+                    "shareOfHeartBox": [
+                      0.851,
+                      0.715
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      60,
+                      7
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      308.5,
+                      332.9
+                    ],
+                    "shareOfHeartBox": [
+                      0.985,
+                      0.588
+                    ]
+                  },
+                  {
+                    "chart": [
+                      60,
+                      26
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      298.1,
+                      328.8
+                    ],
+                    "shareOfHeartBox": [
+                      0.941,
+                      0.575
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      34,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      264.1,
+                      396.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.797,
+                      0.793
+                    ]
+                  },
+                  {
+                    "chart": [
+                      58,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      267.9,
+                      328.8
+                    ],
+                    "shareOfHeartBox": [
+                      0.813,
+                      0.575
+                    ]
+                  }
+                ]
+              ],
+              "v2": [
+                [
+                  {
+                    "chart": [
+                      34,
+                      22
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      297.8,
+                      399.5
+                    ],
+                    "shareOfHeartBox": [
+                      0.94,
+                      0.803
+                    ]
+                  },
+                  {
+                    "chart": [
+                      34,
+                      50
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      253.2,
+                      395.5
+                    ],
+                    "shareOfHeartBox": [
+                      0.751,
+                      0.79
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      64,
+                      17
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      303.6,
+                      320.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.964,
+                      0.547
+                    ]
+                  },
+                  {
+                    "chart": [
+                      64,
+                      35
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      280.4,
+                      314.8
+                    ],
+                    "shareOfHeartBox": [
+                      0.866,
+                      0.529
+                    ]
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "PL-5": {
+          "1920x1080": {
+            "notHealthy": {
+              "cells": 2637,
+              "middlePx": [
+                1152.8,
+                570.1
+              ],
+              "middleShareOfHeartBox": [
+                0.856,
+                0.666
+              ],
+              "boxPx": [
+                960.1,
+                397.2,
+                1232,
+                728.7
+              ],
+              "boxShareOfHeartBox": [
+                0.505,
+                0.426,
+                1,
+                0.887
+              ]
+            },
+            "planLineEnds": {
+              "v1": [
+                [
+                  {
+                    "chart": [
+                      43,
+                      21
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1214.4,
+                      613.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.968,
+                      0.727
+                    ]
+                  },
+                  {
+                    "chart": [
+                      43,
+                      39
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1150.2,
+                      605.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.851,
+                      0.715
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      60,
+                      7
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1223.9,
+                      513.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.985,
+                      0.588
+                    ]
+                  },
+                  {
+                    "chart": [
+                      60,
+                      26
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1199.7,
+                      504.2
+                    ],
+                    "shareOfHeartBox": [
+                      0.941,
+                      0.575
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      34,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1120.7,
+                      661.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.797,
+                      0.793
+                    ]
+                  },
+                  {
+                    "chart": [
+                      58,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1129.5,
+                      504.1
+                    ],
+                    "shareOfHeartBox": [
+                      0.813,
+                      0.575
+                    ]
+                  }
+                ]
+              ],
+              "v2": [
+                [
+                  {
+                    "chart": [
+                      34,
+                      22
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1199.1,
+                      668.5
+                    ],
+                    "shareOfHeartBox": [
+                      0.94,
+                      0.803
+                    ]
+                  },
+                  {
+                    "chart": [
+                      34,
+                      50
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1095.3,
+                      659.3
+                    ],
+                    "shareOfHeartBox": [
+                      0.751,
+                      0.79
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      64,
+                      17
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1212.6,
+                      484.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.965,
+                      0.548
+                    ]
+                  },
+                  {
+                    "chart": [
+                      64,
+                      35
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      1158.7,
+                      471.6
+                    ],
+                    "shareOfHeartBox": [
+                      0.866,
+                      0.529
+                    ]
+                  }
+                ]
+              ]
+            }
+          },
+          "390x844": {
+            "notHealthy": {
+              "cells": 2637,
+              "middlePx": [
+                277.9,
+                357.2
+              ],
+              "middleShareOfHeartBox": [
+                0.856,
+                0.666
+              ],
+              "boxPx": [
+                195,
+                282.8,
+                312,
+                425.4
+              ],
+              "boxShareOfHeartBox": [
+                0.505,
+                0.426,
+                1,
+                0.887
+              ]
+            },
+            "planLineEnds": {
+              "v1": [
+                [
+                  {
+                    "chart": [
+                      43,
+                      21
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      304.4,
+                      375.9
+                    ],
+                    "shareOfHeartBox": [
+                      0.968,
+                      0.727
+                    ]
+                  },
+                  {
+                    "chart": [
+                      43,
+                      39
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      276.8,
+                      372.3
+                    ],
+                    "shareOfHeartBox": [
+                      0.851,
+                      0.715
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      60,
+                      7
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      308.5,
+                      332.9
+                    ],
+                    "shareOfHeartBox": [
+                      0.985,
+                      0.588
+                    ]
+                  },
+                  {
+                    "chart": [
+                      60,
+                      26
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      298.1,
+                      328.8
+                    ],
+                    "shareOfHeartBox": [
+                      0.941,
+                      0.575
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      34,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      264.1,
+                      396.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.797,
+                      0.793
+                    ]
+                  },
+                  {
+                    "chart": [
+                      58,
+                      43
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      267.9,
+                      328.8
+                    ],
+                    "shareOfHeartBox": [
+                      0.813,
+                      0.575
+                    ]
+                  }
+                ]
+              ],
+              "v2": [
+                [
+                  {
+                    "chart": [
+                      34,
+                      22
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      297.8,
+                      399.5
+                    ],
+                    "shareOfHeartBox": [
+                      0.94,
+                      0.803
+                    ]
+                  },
+                  {
+                    "chart": [
+                      34,
+                      50
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      253.2,
+                      395.5
+                    ],
+                    "shareOfHeartBox": [
+                      0.751,
+                      0.79
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "chart": [
+                      64,
+                      17
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      303.6,
+                      320.4
+                    ],
+                    "shareOfHeartBox": [
+                      0.964,
+                      0.547
+                    ]
+                  },
+                  {
+                    "chart": [
+                      64,
+                      35
+                    ],
+                    "placed": true,
+                    "restPx": [
+                      280.4,
+                      314.8
+                    ],
+                    "shareOfHeartBox": [
+                      0.866,
+                      0.529
+                    ]
+                  }
+                ]
+              ]
+            }
+          }
         }
       },
       "beat": {
@@ -267,53 +1479,123 @@
         "difference": 0,
         "tolerance": 0.005,
         "tissueCode": 1,
-        "cellsOfThisTissueOnTheHeart": 437,
+        "cellsOfThisTissueOnTheHeart": 398,
         "nearestChamberMm": {
-          "LV": 7.04,
-          "RV": 19.85,
-          "RA": 34.73,
-          "LA": 33.2
+          "LV": 6.93,
+          "RV": 14.47,
+          "RA": 72.21,
+          "LA": 64.63
         },
         "normal": [
-          -0.2189,
-          -0.734,
-          -0.6428
+          0.4142,
+          -0.5819,
+          0.6999
         ],
-        "facingCosAtDefaultView": -0.7234,
-        "facesDefaultCamera": false,
+        "facingCosAtDefaultView": 0.5663,
+        "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          -0.7234,
-          -0.6275
+          0.477,
+          0.5663
         ],
-        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
-        "travelFromRestMm": 3.239,
-        "travelSpanMm": 3.239,
+        "facesDefaultCameraAtAnyMomentOfTheBeat": true,
+        "travelFromRestMm": 7.497,
+        "travelSpanMm": 7.497,
         "facingAzimuthDeg": [
           [
-            119,
-            279
+            -46,
+            107
           ]
         ],
         "screens": {
           "1920x1080": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              1023.2,
-              688.2
+              1104,
+              756.6
             ],
             "insideCanvas": true,
-            "pxPerMm": 5.587,
-            "travelSpanPx": 18.1
+            "pxPerMm": 6.474,
+            "travelSpanPx": 48.5
           },
           "390x844": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              204.7,
-              384.3
+              256.9,
+              437.4
             ],
             "insideCanvas": true,
-            "pxPerMm": 0.854,
-            "travelSpanPx": 2.8
+            "pxPerMm": 2.784,
+            "travelSpanPx": 20.9
+          }
+        },
+        "frames": {
+          "count": 25,
+          "fps": 30,
+          "leastFacingCos": 0.4776,
+          "mostFacingCos": 0.5663,
+          "facesCameraAtEveryFrame": true,
+          "clearLineOfSightFrames": 25
+        },
+        "onScreen": {
+          "FI-4 1920x1080": {
+            "restScreenPx": [
+              1104,
+              756.6
+            ],
+            "shareOfHeartBox": [
+              0.767,
+              0.925
+            ]
+          },
+          "FI-4 390x844": {
+            "restScreenPx": [
+              256.9,
+              437.4
+            ],
+            "shareOfHeartBox": [
+              0.767,
+              0.925
+            ]
+          },
+          "PL-4 1920x1080": {
+            "restScreenPx": [
+              1104,
+              756.6
+            ],
+            "shareOfHeartBox": [
+              0.767,
+              0.925
+            ]
+          },
+          "PL-4 390x844": {
+            "restScreenPx": [
+              256.9,
+              437.4
+            ],
+            "shareOfHeartBox": [
+              0.767,
+              0.925
+            ]
+          },
+          "PL-5 1920x1080": {
+            "restScreenPx": [
+              1104,
+              756.6
+            ],
+            "shareOfHeartBox": [
+              0.767,
+              0.925
+            ]
+          },
+          "PL-5 390x844": {
+            "restScreenPx": [
+              256.9,
+              437.4
+            ],
+            "shareOfHeartBox": [
+              0.767,
+              0.925
+            ]
           }
         }
       },
@@ -328,51 +1610,121 @@
         "tissueCode": 4,
         "cellsOfThisTissueOnTheHeart": 261,
         "nearestChamberMm": {
-          "LV": 8.9,
-          "RV": 42.51,
-          "RA": 34.29,
-          "LA": 6.48
+          "LV": 8.53,
+          "RV": 25,
+          "RA": 63.65,
+          "LA": 35.09
         },
         "normal": [
-          0.4786,
-          -0.1087,
-          -0.8713
+          0.8211,
+          0.1686,
+          0.5454
         ],
-        "facingCosAtDefaultView": -0.9066,
-        "facesDefaultCamera": false,
+        "facingCosAtDefaultView": 0.4528,
+        "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          -0.923,
-          -0.9066
+          0.4158,
+          0.4528
         ],
-        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
-        "travelFromRestMm": 8.969,
-        "travelSpanMm": 8.969,
+        "facesDefaultCameraAtAnyMomentOfTheBeat": true,
+        "travelFromRestMm": 9.097,
+        "travelSpanMm": 9.097,
         "facingAzimuthDeg": [
           [
-            69,
-            234
+            -25,
+            138
           ]
         ],
         "screens": {
           "1920x1080": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              1098.2,
-              527.8
+              1197,
+              553.4
             ],
             "insideCanvas": true,
-            "pxPerMm": 5.289,
-            "travelSpanPx": 47.4
+            "pxPerMm": 6.377,
+            "travelSpanPx": 58
           },
           "390x844": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              216.1,
-              359.8
+              296.9,
+              350
             ],
             "insideCanvas": true,
-            "pxPerMm": 0.809,
-            "travelSpanPx": 7.3
+            "pxPerMm": 2.742,
+            "travelSpanPx": 24.9
+          }
+        },
+        "frames": {
+          "count": 25,
+          "fps": 30,
+          "leastFacingCos": 0.416,
+          "mostFacingCos": 0.4528,
+          "facesCameraAtEveryFrame": true,
+          "clearLineOfSightFrames": 25
+        },
+        "onScreen": {
+          "FI-4 1920x1080": {
+            "restScreenPx": [
+              1197,
+              553.4
+            ],
+            "shareOfHeartBox": [
+              0.936,
+              0.643
+            ]
+          },
+          "FI-4 390x844": {
+            "restScreenPx": [
+              296.9,
+              350
+            ],
+            "shareOfHeartBox": [
+              0.936,
+              0.643
+            ]
+          },
+          "PL-4 1920x1080": {
+            "restScreenPx": [
+              1197,
+              553.4
+            ],
+            "shareOfHeartBox": [
+              0.936,
+              0.643
+            ]
+          },
+          "PL-4 390x844": {
+            "restScreenPx": [
+              296.9,
+              350
+            ],
+            "shareOfHeartBox": [
+              0.936,
+              0.643
+            ]
+          },
+          "PL-5 1920x1080": {
+            "restScreenPx": [
+              1197,
+              553.4
+            ],
+            "shareOfHeartBox": [
+              0.936,
+              0.643
+            ]
+          },
+          "PL-5 390x844": {
+            "restScreenPx": [
+              296.9,
+              350
+            ],
+            "shareOfHeartBox": [
+              0.936,
+              0.643
+            ]
           }
         }
       },
@@ -387,51 +1739,121 @@
         "tissueCode": 3,
         "cellsOfThisTissueOnTheHeart": 45,
         "nearestChamberMm": {
-          "LV": 8.2,
-          "RV": 32.67,
-          "RA": 28.14,
-          "LA": 14.92
+          "LV": 7.53,
+          "RV": 27.25,
+          "RA": 71.62,
+          "LA": 50.26
         },
         "normal": [
-          0.1846,
-          -0.7586,
-          -0.6249
+          0.7877,
+          -0.2699,
+          0.5538
         ],
-        "facingCosAtDefaultView": -0.6919,
-        "facesDefaultCamera": false,
+        "facingCosAtDefaultView": 0.4288,
+        "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          -0.6919,
-          -0.6696
+          0.3372,
+          0.4288
         ],
-        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
-        "travelFromRestMm": 6.598,
-        "travelSpanMm": 6.598,
+        "facesDefaultCameraAtAnyMomentOfTheBeat": true,
+        "travelFromRestMm": 7.467,
+        "travelSpanMm": 7.467,
         "facingAzimuthDeg": [
           [
-            85,
-            242
+            -25,
+            135
           ]
         ],
         "screens": {
           "1920x1080": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              1043.8,
-              597.4
+              1182.4,
+              661.2
             ],
             "insideCanvas": true,
-            "pxPerMm": 5.35,
-            "travelSpanPx": 35.3
+            "pxPerMm": 6.398,
+            "travelSpanPx": 47.8
           },
           "390x844": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              207.8,
-              370.5
+              290.7,
+              396.4
             ],
             "insideCanvas": true,
-            "pxPerMm": 0.818,
-            "travelSpanPx": 5.4
+            "pxPerMm": 2.751,
+            "travelSpanPx": 20.5
+          }
+        },
+        "frames": {
+          "count": 25,
+          "fps": 30,
+          "leastFacingCos": 0.3378,
+          "mostFacingCos": 0.4288,
+          "facesCameraAtEveryFrame": true,
+          "clearLineOfSightFrames": 25
+        },
+        "onScreen": {
+          "FI-4 1920x1080": {
+            "restScreenPx": [
+              1182.4,
+              661.2
+            ],
+            "shareOfHeartBox": [
+              0.91,
+              0.793
+            ]
+          },
+          "FI-4 390x844": {
+            "restScreenPx": [
+              290.7,
+              396.4
+            ],
+            "shareOfHeartBox": [
+              0.91,
+              0.793
+            ]
+          },
+          "PL-4 1920x1080": {
+            "restScreenPx": [
+              1182.4,
+              661.2
+            ],
+            "shareOfHeartBox": [
+              0.91,
+              0.793
+            ]
+          },
+          "PL-4 390x844": {
+            "restScreenPx": [
+              290.7,
+              396.4
+            ],
+            "shareOfHeartBox": [
+              0.91,
+              0.793
+            ]
+          },
+          "PL-5 1920x1080": {
+            "restScreenPx": [
+              1182.4,
+              661.2
+            ],
+            "shareOfHeartBox": [
+              0.91,
+              0.793
+            ]
+          },
+          "PL-5 390x844": {
+            "restScreenPx": [
+              290.7,
+              396.4
+            ],
+            "shareOfHeartBox": [
+              0.91,
+              0.793
+            ]
           }
         }
       },
@@ -446,51 +1868,121 @@
         "tissueCode": 5,
         "cellsOfThisTissueOnTheHeart": 126,
         "nearestChamberMm": {
-          "LV": 6.53,
-          "RV": 40,
-          "RA": 41.17,
-          "LA": 20.37
+          "LV": 6.19,
+          "RV": 16.46,
+          "RA": 61.68,
+          "LA": 43.98
         },
         "normal": [
-          0.6558,
-          -0.2773,
-          -0.7022
+          0.6146,
+          0.044,
+          0.7876
         ],
-        "facingCosAtDefaultView": -0.7748,
-        "facesDefaultCamera": false,
+        "facingCosAtDefaultView": 0.7353,
+        "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          -0.8313,
-          -0.7748
+          0.6779,
+          0.7353
         ],
-        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
-        "travelFromRestMm": 6.956,
-        "travelSpanMm": 6.956,
+        "facesDefaultCameraAtAnyMomentOfTheBeat": true,
+        "travelFromRestMm": 8.249,
+        "travelSpanMm": 8.249,
         "facingAzimuthDeg": [
           [
-            55,
-            219
+            -44,
+            120
           ]
         ],
         "screens": {
           "1920x1080": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              1126.2,
-              597.9
+              1123.7,
+              602
             ],
             "insideCanvas": true,
-            "pxPerMm": 5.444,
-            "travelSpanPx": 37.9
+            "pxPerMm": 6.574,
+            "travelSpanPx": 54.2
           },
           "390x844": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              220.4,
-              370.5
+              265.4,
+              370.9
             ],
             "insideCanvas": true,
-            "pxPerMm": 0.832,
-            "travelSpanPx": 5.8
+            "pxPerMm": 2.827,
+            "travelSpanPx": 23.3
+          }
+        },
+        "frames": {
+          "count": 25,
+          "fps": 30,
+          "leastFacingCos": 0.6783,
+          "mostFacingCos": 0.7353,
+          "facesCameraAtEveryFrame": true,
+          "clearLineOfSightFrames": 25
+        },
+        "onScreen": {
+          "FI-4 1920x1080": {
+            "restScreenPx": [
+              1123.7,
+              602
+            ],
+            "shareOfHeartBox": [
+              0.803,
+              0.711
+            ]
+          },
+          "FI-4 390x844": {
+            "restScreenPx": [
+              265.4,
+              370.9
+            ],
+            "shareOfHeartBox": [
+              0.803,
+              0.711
+            ]
+          },
+          "PL-4 1920x1080": {
+            "restScreenPx": [
+              1123.7,
+              602
+            ],
+            "shareOfHeartBox": [
+              0.803,
+              0.711
+            ]
+          },
+          "PL-4 390x844": {
+            "restScreenPx": [
+              265.4,
+              370.9
+            ],
+            "shareOfHeartBox": [
+              0.803,
+              0.711
+            ]
+          },
+          "PL-5 1920x1080": {
+            "restScreenPx": [
+              1123.7,
+              602
+            ],
+            "shareOfHeartBox": [
+              0.803,
+              0.711
+            ]
+          },
+          "PL-5 390x844": {
+            "restScreenPx": [
+              265.4,
+              370.9
+            ],
+            "shareOfHeartBox": [
+              0.803,
+              0.711
+            ]
           }
         }
       },
@@ -505,75 +1997,145 @@
         "tissueCode": 6,
         "cellsOfThisTissueOnTheHeart": 85,
         "nearestChamberMm": {
-          "LV": 12.09,
-          "RV": 40.6,
-          "RA": 29.65,
-          "LA": 2.05
+          "LV": 7.93,
+          "RV": 30.08,
+          "RA": 60.61,
+          "LA": 28.92
         },
         "normal": [
-          0.1791,
-          -0.2658,
-          -0.9472
+          0.8006,
+          0.4313,
+          0.416
         ],
-        "facingCosAtDefaultView": -0.9608,
-        "facesDefaultCamera": false,
+        "facingCosAtDefaultView": 0.3266,
+        "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          -0.9609,
-          -0.9591
+          0.3167,
+          0.3266
         ],
-        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
-        "travelFromRestMm": 10.707,
-        "travelSpanMm": 10.707,
+        "facesDefaultCameraAtAnyMomentOfTheBeat": true,
+        "travelFromRestMm": 9.737,
+        "travelSpanMm": 9.737,
         "facingAzimuthDeg": [
           [
-            87,
-            252
+            -20,
+            145
           ]
         ],
         "screens": {
           "1920x1080": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              1072.5,
-              473.6
+              1218.3,
+              520.5
             ],
             "insideCanvas": true,
-            "pxPerMm": 5.234,
-            "travelSpanPx": 56
+            "pxPerMm": 6.172,
+            "travelSpanPx": 60.1
           },
           "390x844": {
-            "facesCamera": false,
+            "facesCamera": true,
             "restScreenPx": [
-              212.2,
-              351.5
+              306.1,
+              335.9
             ],
             "insideCanvas": true,
-            "pxPerMm": 0.8,
-            "travelSpanPx": 8.6
+            "pxPerMm": 2.654,
+            "travelSpanPx": 25.8
+          }
+        },
+        "frames": {
+          "count": 25,
+          "fps": 30,
+          "leastFacingCos": 0.3168,
+          "mostFacingCos": 0.3266,
+          "facesCameraAtEveryFrame": true,
+          "clearLineOfSightFrames": 25
+        },
+        "onScreen": {
+          "FI-4 1920x1080": {
+            "restScreenPx": [
+              1218.3,
+              520.5
+            ],
+            "shareOfHeartBox": [
+              0.975,
+              0.598
+            ]
+          },
+          "FI-4 390x844": {
+            "restScreenPx": [
+              306.1,
+              335.9
+            ],
+            "shareOfHeartBox": [
+              0.975,
+              0.598
+            ]
+          },
+          "PL-4 1920x1080": {
+            "restScreenPx": [
+              1218.3,
+              520.5
+            ],
+            "shareOfHeartBox": [
+              0.975,
+              0.598
+            ]
+          },
+          "PL-4 390x844": {
+            "restScreenPx": [
+              306.1,
+              335.9
+            ],
+            "shareOfHeartBox": [
+              0.975,
+              0.598
+            ]
+          },
+          "PL-5 1920x1080": {
+            "restScreenPx": [
+              1218.3,
+              520.5
+            ],
+            "shareOfHeartBox": [
+              0.975,
+              0.598
+            ]
+          },
+          "PL-5 390x844": {
+            "restScreenPx": [
+              306.1,
+              335.9
+            ],
+            "shareOfHeartBox": [
+              0.975,
+              0.598
+            ]
           }
         }
       }
     },
     "cellsFacingTheDefaultCamera": {
       "speed-healthy": {
-        "onTheHeart": 437,
-        "facingDefaultCamera": 0
+        "onTheHeart": 398,
+        "facingDefaultCamera": 343
       },
       "speed-channel": {
         "onTheHeart": 261,
-        "facingDefaultCamera": 0
+        "facingDefaultCamera": 246
       },
       "speed-channel-entrance": {
         "onTheHeart": 45,
-        "facingDefaultCamera": 0
+        "facingDefaultCamera": 43
       },
       "speed-channel-2": {
         "onTheHeart": 126,
-        "facingDefaultCamera": 0
+        "facingDefaultCamera": 126
       },
       "speed-channel-3": {
         "onTheHeart": 85,
-        "facingDefaultCamera": 0
+        "facingDefaultCamera": 85
       }
     },
     "arteries": {
@@ -635,127 +2197,127 @@
       "unit": "mm",
       "tolerance": 0.5,
       "measures": "The shortest distance from the treatment (the two lines of plan v2) to an artery.",
-      "modelValue": 0.075,
-      "difference": 10.925,
+      "modelValue": 0.331,
+      "difference": 10.669,
       "nearest": [
         {
-          "mesh": "FJ2717 First posterior ventricular branch of right coronary artery",
-          "distanceMm": 0.075,
+          "mesh": "FJ2642 Diagonal branch of anterior descending branch of left coronary artery",
+          "distanceMm": 0.331,
           "line": 1,
           "chart": [
             34,
-            39.5
+            24.75
           ],
           "fromMm": [
-            22.4426,
-            -35.6366,
-            -23.8827
+            37.5051,
+            -36.8883,
+            28.3032
           ],
           "toMm": [
-            22.4182,
-            -35.5984,
-            -23.9421
+            37.2081,
+            -36.9321,
+            28.4427
           ]
         },
         {
-          "mesh": "FJ2655 Coronary sinus",
-          "distanceMm": 0.579,
+          "mesh": "FJ2648 Diagonal branch of anterior descending branch of left coronary artery",
+          "distanceMm": 0.516,
           "line": 1,
           "chart": [
             34,
-            22
+            31.75
           ],
           "fromMm": [
-            8.9154,
-            -27.1473,
-            -31.1336
+            33.4311,
+            -35.9492,
+            33.9721
           ],
           "toMm": [
-            8.9878,
-            -26.5777,
-            -31.0566
+            33.5581,
+            -35.4525,
+            34.0348
           ]
         },
         {
-          "mesh": "FJ2723 Trunk of right coronary artery",
-          "distanceMm": 3.854,
-          "line": 1,
-          "chart": [
-            34,
-            22.75
-          ],
-          "fromMm": [
-            9.5326,
-            -27.5611,
-            -30.9312
-          ],
-          "toMm": [
-            7.4839,
-            -29.5226,
-            -28.3222
-          ]
-        },
-        {
-          "mesh": "FJ2714 First posterior ventricular branch of right coronary artery",
-          "distanceMm": 3.992,
-          "line": 1,
-          "chart": [
-            34,
-            22.75
-          ],
-          "fromMm": [
-            9.5326,
-            -27.5611,
-            -30.9312
-          ],
-          "toMm": [
-            7.3983,
-            -29.6234,
-            -28.2618
-          ]
-        },
-        {
-          "mesh": "FJ2718 First posterior ventricular branch of right coronary artery",
-          "distanceMm": 4.138,
-          "line": 1,
-          "chart": [
-            34,
-            46
-          ],
-          "fromMm": [
-            26.7664,
-            -37.8556,
-            -19.1671
-          ],
-          "toMm": [
-            24.1823,
-            -40.9184,
-            -18.1332
-          ]
-        },
-        {
-          "mesh": "FJ2650 Circumflex branch of left coronary artery",
-          "distanceMm": 9.536,
+          "mesh": "FJ2635 Diagonal branch of anterior descending branch of left coronary artery",
+          "distanceMm": 0.741,
           "line": 1,
           "chart": [
             34,
             50
           ],
           "fromMm": [
-            29.323,
-            -39.0824,
-            -15.9646
+            20.203,
+            -33.3465,
+            46.3631
           ],
           "toMm": [
-            36.8655,
-            -34.7302,
-            -12.0788
+            19.4867,
+            -33.267,
+            46.1909
+          ]
+        },
+        {
+          "mesh": "FJ2636 Diagonal branch of anterior descending branch of left coronary artery",
+          "distanceMm": 3.83,
+          "line": 1,
+          "chart": [
+            34,
+            50
+          ],
+          "fromMm": [
+            20.203,
+            -33.3465,
+            46.3631
+          ],
+          "toMm": [
+            16.5656,
+            -32.302,
+            46.9534
+          ]
+        },
+        {
+          "mesh": "FJ2633 Diagonal branch of anterior descending branch of left coronary artery",
+          "distanceMm": 5.74,
+          "line": 2,
+          "chart": [
+            64,
+            33.5
+          ],
+          "fromMm": [
+            32.1464,
+            -5.7954,
+            29.4826
+          ],
+          "toMm": [
+            33.8684,
+            -10.8528,
+            31.5825
+          ]
+        },
+        {
+          "mesh": "FJ2631 Trunk of anterior interventricular branch of left coronary artery",
+          "distanceMm": 6.464,
+          "line": 1,
+          "chart": [
+            34,
+            50
+          ],
+          "fromMm": [
+            20.203,
+            -33.3465,
+            46.3631
+          ],
+          "toMm": [
+            13.7413,
+            -33.1857,
+            46.3878
           ]
         }
       ],
       "linePointsOnTheHeart": 186,
       "arteryMeshes": 55,
-      "why": "Plan v2 line 1, where the registration puts it on the heart, runs over an artery of the GLB. The model distance is 0.075 mm, not 11 mm."
+      "why": "Plan v2 line 1, where the registration puts it on the heart, runs over an artery of the GLB. The model distance is 0.331 mm, not 11 mm."
     },
     "nerve-breathing": {
       "label": 23,
