@@ -1,5 +1,7 @@
 // SURVEY COPY smoke for crowded spots: does a finger's press go to the spot whose centre is nearest?
-// Not product evidence and not the judge: no site is in config, and the product draws none.
+// Not product evidence and not the judge. Config now lists the five sites by id (sites.list) and a panel row names one
+// of them (speed-channel-entrance); the places here are still the survey's copy, written by this script, and the labels
+// are added in memory.
 //
 // The sites are the surveyor's five as the lead stated them (1:00 AM MT, 5 December 2026: product camera, heart at
 // rest, page px), written into the scene's own drawn events as in smoke-sites.mjs, with no fitting and no travel. The
@@ -7,6 +9,11 @@
 // config/ is touched. The press, its end and the spot it names are the scene's own (BUILT, not the development server).
 //
 // Read at each size, the wave held, on one page:
+// - every site accounted for (the lead, 1:59 PM MT, 5 December 2026): by a spot, or by a panel row's line that holds
+//   it. Where a row names a site and the band draws rows' lines the layer offers no spot there, so the smoke asserts,
+//   from what the page gives, that the row's line is in the page, at rest, and that its site end stands within 0.5 px
+//   (the layout check's own) of the site. A site with neither fails; so does a spot where a row's line holds the site.
+//   A tap and the Tab key are judged against the spots the page offers: where the row's line holds a site, one fewer;
 // - each spot's target: whole or cut, and what is on top at its middle;
 // - a finger's tap at each spot's middle, and at two points between each pair of spots nearer than a fingertip is wide
 //   (three tenths and seven tenths of the way): the spot whose centre is nearest by the figures, the spot the scene's
@@ -19,7 +26,8 @@
 // Run from the repo root:
 //   node src/app/hairlines/smoke-nearest.mjs <new folder outside the repo>
 // Sizes: both, or those named in HAIRLINE_SMOKE_SIZES (wide,phone).
-// Ends with exit 1 on an error or where a press went to a spot that is not the nearest, exit 3 where the frame does not fit.
+// Ends with exit 1 on an error, where a press went to a spot that is not the nearest, or where a site is accounted for
+// neither by a spot nor by a row's line; exit 3 where the frame does not fit.
 
 import {preview} from 'vite';
 import {chromium} from 'playwright-core';
@@ -66,6 +74,10 @@ const inPage = () => {
 const spotsNow = () => [...document.querySelectorAll('button[data-hairline-spot]')].map(b => { const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2], top = document.elementFromPoint(c[0], c[1]);
   return {id: b.getAttribute('data-hairline-spot'), middle: c, target: b.style.clipPath !== '' ? 'cut' : 'whole', corners: b.style.clipPath ? b.style.clipPath.split(',').length : 0, selected: b.getAttribute('aria-pressed') === 'true',
     onTopAtItsMiddle: top === b ? 'itself' : top?.getAttribute?.('data-hairline-spot') ?? top?.tagName?.toLowerCase() ?? null}; });
+// The lines panel rows draw to their sources, as the page gives them: each carries its site's id, and its first end stands on the site (the layer's own px, put into the window's by the layer's box).
+const rowsLines = () => { const layer = document.querySelector('[data-hairline-layer]').getBoundingClientRect();
+  return [...document.querySelectorAll('[data-hairline-layer] line[data-hairline-part="line"][data-hairline-kind="source"]')].map(l => ({id: (l.getAttribute('data-hairline-id') ?? '').replace(/^source:/, ''), state: l.getAttribute('data-hairline-state'),
+    siteEnd: [Number(l.getAttribute('x1')) + layer.left, Number(l.getAttribute('y1')) + layer.top]})); };
 
 const dist = join(out, 'dist');
 await buildInto(out, {logLevel: 'error', plugins: [{name: 'survey-copy-labels', enforce: 'pre', transform(code, id) {
@@ -108,6 +120,16 @@ try {
       const before = await page.evaluate(spotsNow);
       if (await page.evaluate(() => !!window.__notWritten)) throw Error('the sites could not be written into the drawn event');
       row.spots = before.map(s => ({site: nameOf(s.id), target: s.target, corners: s.corners, middleToSitePx: round(Math.hypot(s.middle[0] - sites.find(x => x.id === s.id)[name][0], s.middle[1] - sites.find(x => x.id === s.id)[name][1]), 100), onTopAtItsMiddle: s.onTopAtItsMiddle === 'itself' ? 'itself' : nameOf(s.onTopAtItsMiddle)}));
+      // Every site is accounted for: by a spot, or by a row's line that holds it. Neither: a failure. Both: a failure (no spot is offered where a row's line holds the dot's place).
+      const lines = await page.evaluate(rowsLines), offered = sites.filter(s => before.some(b => b.id === s.id));
+      row.heldByARowsLine = [];
+      for (const s of sites) { const spot = offered.includes(s), line = lines.find(l => l.id === s.id), off = line ? Math.hypot(line.siteEnd[0] - s[name][0], line.siteEnd[1] - s[name][1]) : null;
+        if (line) row.heldByARowsLine.push({site: s.name, state: line.state, siteEndToTheSitePx: round(off, 100), aSpotToo: spot});
+        if (!spot && !line) report.failed.push(name + ', ' + s.name + ': neither a spot nor a row\'s line is in the page for it');
+        else if (spot && line) report.failed.push(name + ', ' + s.name + ': a spot is offered where a row\'s line holds the site');
+        else if (line && (line.state !== 'held' || !(off <= 0.5))) report.failed.push(name + ', ' + s.name + ': the row\'s line for it reads ' + line.state + ' and its site end stands ' + round(off, 100) + ' px from the site; held and within 0.5 px are wanted'); }
+      row.spotsWanted = sites.length - row.heldByARowsLine.length;
+      if (!offered.length) throw Error('no spot is in the page');
       // Where the finger comes down: each middle, then two points between each crowded pair.
       const points = sites.map(s => ({what: 'the middle of ' + s.name, at: s[name]}));
       sites.forEach((a, i) => sites.forEach((c, j) => { if (j <= i) return; const d = Math.hypot(a[name][0] - c[name][0], a[name][1] - c[name][1]); if (d >= fingertip) return;
@@ -115,7 +137,7 @@ try {
       row.pairsNearerThanAFingertipIsWide = (points.length - sites.length) / 2;
       row.taps = [];
       for (const point of points) {
-        const [x, y] = point.at, far = sites.map(s => Math.hypot(s[name][0] - x, s[name][1] - y)), least = Math.min(...far), nearest = sites[far.indexOf(least)];
+        const [x, y] = point.at, far = offered.map(s => Math.hypot(s[name][0] - x, s[name][1] - y)), least = Math.min(...far), nearest = offered[far.indexOf(least)];
         const next = [...far].sort((a, c) => a - c)[1];
         const was = await page.evaluate(() => ({press: window.__press.length, selected: [...document.querySelectorAll('button[data-hairline-spot][aria-pressed="true"]')].map(b => b.getAttribute('data-hairline-spot'))}));
         const touch = (type, px, py) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}]});
@@ -133,7 +155,7 @@ try {
       row.byKeyboard = [];
       await page.evaluate(() => { document.activeElement?.blur?.(); });
       const reached = [];
-      for (let i = 0; i < 400 && reached.length < sites.length; i++) {
+      for (let i = 0; i < 400 && reached.length < offered.length; i++) {
         await page.keyboard.press('Tab');
         const on = await page.evaluate(() => { const a = document.activeElement, id = a?.getAttribute?.('data-hairline-spot') ?? null; if (!id) return null;
           const r = a.getBoundingClientRect(), ring = [...document.querySelectorAll('[data-hairline-layer] i[aria-hidden="true"]')].find(el => getComputedStyle(el).display !== 'none'), q = ring?.getBoundingClientRect(), st = ring ? getComputedStyle(ring) : null;
@@ -148,7 +170,7 @@ try {
         if (on.target === 'whole' && on.piece) report.failed.push(name + ', ' + nameOf(on.id) + ': a whole spot has an outline piece');
         if (on.id === 'speed-channel-3') await page.screenshot({path: join(out, name + '-SURVEY-COPY-channel-3-focused-by-key.png')});
       }
-      if (reached.length < sites.length) report.failed.push(name + ': the Tab key reached ' + reached.length + ' of ' + sites.length + ' spots');
+      if (reached.length < offered.length) report.failed.push(name + ': the Tab key reached ' + reached.length + ' of ' + offered.length + ' spots');
       await page.screenshot({path: join(out, name + '-SURVEY-COPY-nearest.png')});
     } catch (e) { report.errors.push(name + ': ' + String(e?.stack ?? e).slice(0, 400)); }
     finally { await context.close(); }
@@ -157,7 +179,8 @@ try {
 } finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
 writeFileSync(join(out, 'SURVEY-COPY-nearest-report.json'), JSON.stringify(report, null, 1));
 console.log('SURVEY COPY, BUILT at', report.commit.slice(0, 7), '(not a product reading)');
-for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name, row.viewport.join('x'), '| wave held', row.waveHeld, '| crowded pairs', row.pairsNearerThanAFingertipIsWide, row.didNotComeToRest ? '| DID NOT COME TO REST' : '');
+for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name, row.viewport.join('x'), '| wave held', row.waveHeld, '| crowded pairs', row.pairsNearerThanAFingertipIsWide, '| spots wanted', row.spotsWanted ?? null, 'in the page', row.spots?.length ?? null, row.didNotComeToRest ? '| DID NOT COME TO REST' : '');
+  for (const h of row.heldByARowsLine ?? []) console.log('   held by a row\'s line', JSON.stringify(h));
   for (const s of row.spots ?? []) console.log('   spot', JSON.stringify(s)); for (const t of row.taps ?? []) console.log('   tap', JSON.stringify(t)); for (const k of row.byKeyboard ?? []) console.log('   key', JSON.stringify(k)); }
 console.log('errors', JSON.stringify(report.errors));
 console.log('failed', JSON.stringify(report.failed));
