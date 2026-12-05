@@ -48,7 +48,17 @@ test('exclusions apply to clauses, not whole screens or empty conditional invent
 });
 test('numeric breakpoint governs the clause, not the size label', () => {
   const cfg = structuredClone(config); cfg.layout.sizes.medium.width = cfg.layout.breakpoints.wide;
+  // Lead, 5 December 2026, 3:13 AM MT: the wide band is the width and layout.breakpoints.wideMinHeight together; "A window 1440 wide
+  // and under 940 high is medium." The size named medium, made 1440 wide and left 800 high, is therefore still medium.
+  assert.ok(cfg.layout.sizes.medium.height < cfg.layout.breakpoints.wideMinHeight);
+  assert.equal(cell('FI-4/medium/stage',cfg).clauses.at(-1).when,'excluded: not a wide Findings/Plan view');
+  cfg.layout.sizes.medium.height = cfg.layout.breakpoints.wideMinHeight - 1;
+  assert.equal(cell('FI-4/medium/stage',cfg).clauses.at(-1).when,'excluded: not a wide Findings/Plan view');
+  cfg.layout.sizes.medium.height = cfg.layout.breakpoints.wideMinHeight;
   assert.equal(cell('FI-4/medium/stage',cfg).clauses.at(-1).when,'required');
+  // and the label wide does not make a narrow window wide
+  const narrow = structuredClone(config); narrow.layout.sizes.wide.width = narrow.layout.breakpoints.wide - 1;
+  assert.equal(cell('FI-4/wide/stage',narrow).clauses.at(-1).when,'excluded: not a wide Findings/Plan view');
 });
 test('upper bound can disprove the share, never prove silhouette or other clauses', () => {
   for (const [height,outcome] of [[565.75,'failed'],[716.953125,'unproven'],[1080,'unproven']]) {
