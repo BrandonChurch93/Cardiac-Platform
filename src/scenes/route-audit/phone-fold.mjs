@@ -3,18 +3,27 @@
 import sharp from 'sharp';
 export const shortPhone={width:375,height:667};
 export const safeBottom=34;
-// Holding still: a box is settled when it is the same within stillPx in two
-// successive pictures. The wait for that is bounded at stillLimitMs.
-export const stillPx=.1,stillLimitMs=5000;
+// Holding still: a box is settled when every picture over a span of at least
+// stillHoldMs shows it within stillPx of where the span began. The wait for
+// that is bounded at stillLimitMs. A thing that stops for less than the span
+// and moves again is not settled during its stop.
+// The lead's figures, 4 December 2026, provisional, no kit source: the 250 ms
+// here, and below the 100 ms a finger holds before it lifts and the 2 px of
+// coast allowed.
+export const stillPx=.1,stillHoldMs=250,stillLimitMs=5000;
+export const strokeHoldMs=100,coastLimitPx=2;
+export const provisional={settleHoldMs:stillHoldMs,strokeHoldMs,coastLimitPx,word:'provisional',source:'the lead, 4 December 2026, no kit source'};
 // A picture is a real screenshot, so the browser has drawn between two readings.
 // Returns the last two boxes [left,top,right,bottom] whether or not they agree.
-export async function settleBox(page,target,{tolerance=stillPx,limitMs=stillLimitMs,now=Date.now}={}){
-  const read=async()=>{await page.screenshot({type:'png'});return target.evaluate(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom];});};
-  const began=now();let previous=null,last=await read(),pictures=1;
-  do{previous=last;last=await read();pictures++;
-    if(last.every((v,i)=>Math.abs(v-previous[i])<=tolerance))return {settled:true,box:last,lastTwoBoxes:[previous,last],pictures,waitedMs:now()-began};
+export async function settleBox(page,target,{tolerance=stillPx,holdMs=stillHoldMs,limitMs=stillLimitMs,now=Date.now}={}){
+  const read=async()=>{await page.screenshot({type:'png'});const box=await target.evaluate(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom];});return {box,at:now()};};
+  // since: the first picture of the run in which the box has not left its place.
+  const began=now();let since=await read(),previous=since.box,last=since.box,pictures=1;
+  do{const one=await read();previous=last;last=one.box;pictures++;
+    if(!last.every((v,i)=>Math.abs(v-since.box[i])<=tolerance))since=one;
+    else if(one.at-since.at>=holdMs)return {settled:true,box:last,lastTwoBoxes:[previous,last],pictures,waitedMs:now()-began,holdMs,heldMs:one.at-since.at};
   }while(now()-began<limitMs);
-  return {settled:false,box:last,lastTwoBoxes:[previous,last],pictures,waitedMs:now()-began};
+  return {settled:false,box:last,lastTwoBoxes:[previous,last],pictures,waitedMs:now()-began,holdMs,heldMs:now()-since.at};
 }
 // The third state of a row. A fault is a thing seen wrong; unproven is a thing
 // the probe could not read. A row with either is not clean, and a sweep with
@@ -26,8 +35,14 @@ export function sweepFigures(rows,expected,errors){
   const captured=rows.filter(r=>r.png).length,clean=rows.filter(r=>r.state==='clear'&&r.png).length,unproven=rows.filter(r=>r.unproven?.length).length;
   return {captured,clean,unproven,passed:captured===expected&&clean===expected&&unproven===0&&errors.length===0};
 }
-export function unprovenEntry(check,after,still,{tolerance=stillPx,limitMs=stillLimitMs}={}){
-  return {check,after,reason:'The link\'s box did not hold within '+tolerance+' px over two pictures in '+limitMs+' ms',lastTwoBoxes:still.lastTwoBoxes,pictures:still.pictures,waitedMs:still.waitedMs};
+export function unprovenEntry(check,after,still,{tolerance=stillPx,holdMs=stillHoldMs,limitMs=stillLimitMs}={}){
+  return {check,after,reason:'The link\'s box did not hold within '+tolerance+' px over pictures spanning '+holdMs+' ms (provisional) in '+limitMs+' ms',lastTwoBoxes:still.lastTwoBoxes,pictures:still.pictures,waitedMs:still.waitedMs};
+}
+// A swipe after which the list stands further on than the finger went: the
+// browser coasted, so what stood whole between two rest readings is not known.
+export function coastEntry(check,after,still,strokePx,listMovedPx){
+  return {check,after,reason:'The list moved '+listMovedPx+' px on a stroke of '+strokePx+' px, more than '+coastLimitPx+' px further (provisional): coast seen',
+    lastTwoBoxes:still.lastTwoBoxes,pictures:still.pictures,waitedMs:still.waitedMs,strokePx,listMovedPx};
 }
 export async function startPhone(context,page){
   const cdp=await context.newCDPSession(page);
@@ -95,17 +110,23 @@ async function nativeInk(png,member){
     result.push({complete:true,ink,background,pixels:width*height});
   }return result;
 }
+// More strokes than any list here needs; a list that still moves after them is a fault of reach.
+export const maxSwipes=40;
 export async function touchTravel(page,cdp,minTouch,wait={}){
-  const result={faults:[],unproven:[],settles:[],seen:[],swipes:0,openedModelLimits:false};
+  const result={faults:[],unproven:[],settles:[],strokes:[],provisional,seen:[],swipes:0,openedModelLimits:false};
   const known=await page.locator('section[aria-label="Wave findings"] dt').allTextContents();
   const seen=new Set(), footer=page.locator('section[aria-label="Wave findings"] footer a').first();
-  let action;
-  for(let i=0;i<=12;i++){
+  // A stroke ends still: the finger moves, holds, then lifts, so the browser
+  // adds no coast. Its length is read from the page: the height of the rows'
+  // window less the tallest thing that must stand whole in it, so nothing can
+  // pass through the window between two rest readings without being whole at one.
+  let action,stroke=null,before=null;
+  for(let i=0;i<=maxSwipes;i++){
     // Before every reading, and so before the tap and after each swipe: the
     // link's own box must hold still. A sheet that is still rising, or a list
     // still coasting inside it, moves the link without moving the document.
     const after=i?'swipe '+i:'arrival',still=await settleBox(page,footer,wait);
-    result.settles.push({after,settled:still.settled,box:still.box,pictures:still.pictures,waitedMs:still.waitedMs});
+    result.settles.push({after,settled:still.settled,box:still.box,pictures:still.pictures,waitedMs:still.waitedMs,holdMs:still.holdMs,heldMs:still.heldMs});
     if(!still.settled){result.unproven.push(unprovenEntry('FI-4 Model limits touch',after,still));break;}
     // Two pictures can agree for one instant while a thing turns round (seen in
     // a real browser on a link moving to and fro, whose turn fell between the two).
@@ -119,21 +140,38 @@ export async function touchTravel(page,cdp,minTouch,wait={}){
         return b.width>0&&b.height>0&&b.left>=0&&b.right<=view.width&&b.top>=0&&b.bottom<=view.height-inset&&el.contains(document.elementFromPoint((b.left+b.right)/2,(b.top+b.bottom)/2));}
       const pairs=[...root.querySelectorAll('dt')].filter(e=>touchVisible(e)&&touchVisible(e.nextElementSibling)).map(e=>e.textContent.trim());
       const el=root.querySelector('footer a'),b=el?.getBoundingClientRect();
-      return {pairs,link:touchVisible(el)?{x:(b.left+b.right)/2,y:(b.top+b.bottom)/2,w:b.width,h:b.height}:null,box:b?[b.left,b.top,b.right,b.bottom]:null,y:scrollY,w:view.width,h:view.height};
+      // The rows' window: the box the list scrolls in (the page itself if nothing nearer scrolls), cut at the safe bottom.
+      let s=root;while(s&&!(s.scrollHeight>s.clientHeight+1&&/auto|scroll/.test(getComputedStyle(s).overflowY)))s=s.parentElement;
+      const sb=s?.getBoundingClientRect(),top=s?Math.max(0,sb.top+s.clientTop):0,bottom=Math.min(s?sb.top+s.clientTop+s.clientHeight:view.height,view.height-inset);
+      const tall=[...root.querySelectorAll('dt')].map(e=>{const row=e.parentElement.tagName==='DIV'?[e.parentElement]:[e,e.nextElementSibling],r=row.map(x=>x.getBoundingClientRect());
+        return Math.max(...r.map(x=>x.bottom))-Math.min(...r.map(x=>x.top));});
+      return {pairs,link:touchVisible(el)?{x:(b.left+b.right)/2,y:(b.top+b.bottom)/2,w:b.width,h:b.height}:null,box:b?[b.left,b.top,b.right,b.bottom]:null,y:scrollY,w:view.width,h:view.height,
+        list:{at:s?s.scrollTop:scrollY,top,bottom,tallest:Math.max(0,...tall,b?b.height:0)}};
     },safeBottom);
     if(!state.box||state.box.some((v,k)=>Math.abs(v-still.box[k])>stillPx)){
       result.settles.at(-1).settled=false;
       result.unproven.push(unprovenEntry('FI-4 Model limits touch',after,{...still,lastTwoBoxes:[still.box,state.box]}));break;
+    }
+    // What the last stroke did, known only now that the list stands still again.
+    if(stroke){
+      const moved=+(state.list.at-before).toFixed(2);result.strokes.push({swipe:i,strokePx:stroke.px,listMovedPx:moved,heldMs:stroke.heldMs});
+      if(moved-stroke.px>coastLimitPx){result.unproven.push(coastEntry('FI-4 Model limits touch',after,still,stroke.px,moved));break;}
     }
     for(const k of state.pairs)seen.add(k);
     if(state.link&&known.every(k=>seen.has(k.trim()))){
       // Tap the settled centre: the centre of the box that held still.
       const [l,t,r,d]=still.box;action={x:(l+r)/2,y:(t+d)/2,w:r-l,h:d-t};break;
     }
-    if(i===12)break;
-    const x=Math.floor(state.w*.53),from=Math.floor(state.h*.76),to=Math.floor(state.h*.52);
+    // The list did not move on the last stroke: its end is reached, and nothing more can come into view.
+    if(i===maxSwipes||(stroke&&Math.abs(state.list.at-before)<.5))break;
+    const windowPx=state.list.bottom-state.list.top,px=Math.floor(windowPx-state.list.tallest);
+    result.window={topPx:state.list.top,bottomPx:state.list.bottom,heightPx:+windowPx.toFixed(2),tallestRowPx:state.list.tallest,strokePx:px};
+    if(px<1){result.faults.push('The rows\' window is '+result.window.heightPx+' px high and the tallest row '+state.list.tallest+' px: no stroke can bring each row whole into it');break;}
+    const x=Math.floor(state.w*.53),from=Math.floor(state.list.bottom)-1,to=from-px;before=state.list.at;
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:from}]});
     for(let j=1;j<=9;j++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(from+(to-from)*j/9)}]});await page.waitForTimeout(22);}
+    // The finger holds where it stopped, then lifts.
+    const held=Date.now();await page.waitForTimeout(strokeHoldMs);stroke={px,heldMs:Date.now()-held};
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});result.swipes++;
     // Let inertial scrolling settle before measuring the next safe viewport.
     await page.evaluate(()=>new Promise(resolve=>{let old=scrollY,stable=0,n=0;function one(){const t=scrollY;stable=Math.abs(old-t)<.1?stable+1:0;old=t;if(stable>=4||++n>60)resolve();else requestAnimationFrame(one);}requestAnimationFrame(one);}));
@@ -176,4 +214,12 @@ export async function checkFold(page,cdp,png,viewport,cfg){
   catch(e){a.touch={faults:['Touch traversal: '+e.message.split('\n')[0]]};}
   a.faults.push(...a.touch.faults);a.unproven=a.touch.unproven??[];
   return a;
+}
+// One line for a reader of the run: the strokes, what the list did, and the
+// waits, with the word provisional beside each figure that is the lead's.
+export function touchLine(size,touch){
+  const p=touch.provisional,w=touch.window;
+  return size+' FI-4 touch: '+touch.swipes+' swipes'+(w?', stroke '+w.strokePx+' px (rows\' window '+w.heightPx+' px less tallest row '+w.tallestRowPx+' px)':'')+
+    ', list moved ['+touch.strokes.map(s=>s.listMovedPx).join(', ')+'] px, finger held ['+touch.strokes.map(s=>s.heldMs).join(', ')+'] ms of '+p.strokeHoldMs+' ms ('+p.word+
+    '), coast limit '+p.coastLimitPx+' px ('+p.word+'), settle holdMs '+p.settleHoldMs+' ('+p.word+') held ['+touch.settles.map(s=>s.heldMs).join(', ')+'] ms in ['+touch.settles.map(s=>s.pictures).join(', ')+'] pictures';
 }
