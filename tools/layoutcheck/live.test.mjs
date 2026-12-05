@@ -18,7 +18,7 @@ import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {opened} from './reading-kit.mjs';
 import {allFixtures, judgeReadings, readingsFor, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
-import {unlisted} from './tree.mjs';
+import {readingVoid, treeLine, treeLists, unlisted} from './tree.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
@@ -104,3 +104,69 @@ test('a reading\'s own visit runs after the judge\'s three, under the same guard
     assert.equal(again.readings.twice.faults.length, 1); assert.match(again.readings.twice.faults[0], /EEXIST/);
   } finally { await browser.close(); await fx.close(); }
 });
+
+// The watch round a reading's work (tree.mjs, workWatch; reading-kit.mjs, opened), in the browser. No reading is registered, so
+// these pages are pressed by a reading made here. Each line of the README's rule is shown on a page that keeps it and on one
+// that breaks it. The pages are fixtures/page.html's cases whose names begin act-.
+test('the watch round a reading\'s work: what a press changes is the press\'s own, and anything outside an act voids that reading', {skip, timeout: 240000}, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-acts-')), browser = await launch(), fx = await serve(fixtureDir); let n = 0;
+  try {
+    const at = name => ({origin: fx.origin, path: '/page.html?case=' + name, code: 'FX-1', viewport: {width: 1280, height: 800}, id: 'fixture-' + name + '-' + (++n), dir, readyMs: 20000});
+    const button = page => page.locator('main .panel button').first().click(), link = page => page.locator('main a.btn').first().click();
+    const go = (name, work) => opened(browser, at(name), 'probe', work), steps = x => x.load.tree.work.steps;
+    const clean = x => { assert.deepEqual(x.faults, []); return x; };
+
+    // The press's effects come 120 ms and 220 ms after it: both are the press's own, because the quiet is counted from the press.
+    let got; const opens = clean(await go('act-opens', async (page, save, {act}) => { got = await act('press the button', button); await page.waitForTimeout(500); }));
+    assert.deepEqual({changes: got.changes, replacedTheDocument: got.replacedTheDocument, quiet: got.quiet.quiet}, {changes: 2, replacedTheDocument: false, quiet: true});
+    assert.equal(readingVoid(opens), null, JSON.stringify(readingVoid(opens)));
+    assert.deepEqual(steps(opens).map(s => [s.kind, s.name, s.changes, s.first.map(r => r.kind + ' ' + r.what + ' in ' + r.where)]), [['act', 'press the button', 2, ['element put in span in body', 'element put in span in body']]]);
+    assert.equal(treeLine('x', {load: {}, still: null, reduced: null, readings: {probe: opens}}).endsWith(' | reading probe: 1 act(s) (press the button: 2 counted change(s)); no counted change outside them'), true);
+
+    // The same press made by the reading itself, not through the kit: the same two changes are outside every act, and void.
+    const byHand = clean(await go('act-opens', async page => { await button(page); await page.waitForTimeout(500); })), v1 = readingVoid(byHand);
+    assert.match(v1.sentence, /^the page changed outside the acts of the reading probe: 2 counted change\(s\) after the quiet before the reading and before the end of the reading, the first element put in \(span in body\) \d+ ms after the ready mark$/);
+    assert.deepEqual(treeLists([{id: 'x', record: {load: {}, still: null, reduced: null, readings: {probe: byHand}}}]).readingsVoided.map(r => [r.id, r.reading]), [['x', 'probe']]);
+
+    // An effect 900 ms after the press lands after the quiet that follows it: not the press's own, and it voids.
+    const late = clean(await go('act-late', async (page, save, {act}) => { got = await act('press the button', button); await page.waitForTimeout(1200); }));
+    assert.equal(got.changes, 0);
+    assert.match(readingVoid(late).sentence, /^the page changed outside the acts of the reading probe: 1 counted change\(s\) after the act press the button and before the end of the reading, the first element put in \(span in body\) /);
+
+    // A press that begins an animation with an end: the quiet waits for it, and what the page does when it ends is the press's own.
+    const moves = clean(await go('act-animates', async (page, save, {act}) => { got = await act('press the button', button); await page.waitForTimeout(300); }));
+    assert.deepEqual({changes: got.changes, waitedFor: got.quiet.animations.withAnEnd.waitedFor, names: got.quiet.animations.withAnEnd.names, stillRunning: got.quiet.animations.withAnEnd.stillRunning}, {changes: 1, waitedFor: 1, names: ['fx-act on p'], stillRunning: 0});
+    assert.equal(got.quiet.waitedMs >= 650, true, String(got.quiet.waitedMs));
+    assert.equal(readingVoid(moves), null, JSON.stringify(readingVoid(moves)));
+
+    // One that outlasts the quiet's bound voids the reading, with the act's name and the animation's.
+    const tooLong = clean(await go('act-animates-too-long', async (page, save, {act}) => { await act('press the button', button); }));
+    assert.equal(readingVoid(tooLong).sentence, '1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; the visit of the reading probe, after the act press the button): fx-act-long on p');
+
+    // A press that goes to another page: the document is replaced inside the act, and the waits are taken on the new one.
+    let where; const linked = clean(await go('act-link', async (page, save, {act}) => { got = await act('follow the link', link); where = new URL(page.url()).search; }));
+    assert.equal(where, '?case=ok'); assert.equal(got.replacedTheDocument, true); assert.equal(got.quiet.quiet && got.quiet.markStands, true);
+    assert.equal(readingVoid(linked), null, JSON.stringify(readingVoid(linked)));
+    // The same link pressed by hand: the document is replaced outside every act.
+    const strayed = clean(await go('act-link', async page => { await link(page); await page.waitForURL(/case=ok/); await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'}); }));
+    assert.equal(readingVoid(strayed).sentence, 'the document was replaced outside the acts and loads of the reading probe, after the quiet before the reading and before the end of the reading');
+
+    // A second load through the kit, then a press on the page it brought.
+    let second; const twice = clean(await go('ok', async (page, save, {act, load}) => { second = await load('/page.html?case=act-opens'); got = await act('press the button', button); }));
+    assert.equal(second.quiet.quiet, true); assert.equal(got.changes, 2);
+    assert.deepEqual(steps(twice).map(s => s.kind + ' ' + (s.name ?? s.what)), ['load the load of /page.html?case=act-opens', 'act press the button']);
+    assert.equal(readingVoid(twice), null, JSON.stringify(readingVoid(twice)));
+
+    // A reading that makes no act, on a page that changes by itself: held as the judge's own visits are.
+    const still = clean(await go('tree-changes-during', async page => { await page.waitForTimeout(700); }));
+    assert.match(readingVoid(still).sentence, /^the page changed outside the acts of the reading probe: [12] counted change\(s\) after the quiet before the reading and before the end of the reading, /);
+
+    // The seam: the void reaches the reading's own clause and no other reading's.
+    const record = {files: [], readings: {probe: late, other: opens}}, tuple = {id: 'fixture/act-late', screen: 'FX-1', band: 'medium'};
+    const said = (name, clause) => ({name, clauses: [clause], fixtures: [], visit: () => null, judge: () => [{limit: clause.split('/')[0], clause: clause.split('/')[1], result: 'satisfied', reason: 'as it should be', facts: {}}]});
+    const out = await judgeReadings({dir, record, tuple, config, configText, basis: quoteFinder(root), census: {elements: []}, still: null, judged: []}, [said('probe', 'accentColor/red-confined-to-heart'), said('other', 'light/other-panels-dim')]);
+    assert.deepEqual(out.map(o => o.result), ['unproven', 'satisfied']);
+    assert.match(out[0].reason, /^the page changed outside the acts of the reading probe: 1 counted change\(s\) after the act press the button .*\. No reading is taken again yet, so the clause is unproven\. The voided reading said satisfied: as it should be$/);
+  } finally { await browser.close(); await fx.close(); }
+});
+

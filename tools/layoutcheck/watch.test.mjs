@@ -1,0 +1,202 @@
+// The watch round a reading's own work (lead, 5 December 2026, 6:34 AM MT: "each press through the kit's act, each second load
+// through the kit's load; what changes between a press and the quiet after it is the press's; anything outside those windows
+// voids the reading's own clauses"). No browser here: the page is played by two functions. The same is shown in a real browser
+// by live.test.mjs on the fixture pages whose names begin act-. Runs under `npm test` (Vitest) and under `node --test`.
+const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {inventory, knownClauses} from './inventory.mjs';
+import {judgeReadings} from './readings.mjs';
+import {applyVoid, readingVoid, treeLine, treeLists, voidOf, workWatch} from './tree.mjs';
+
+// A page played in the test: a clock, a count of counted changes, the rows the watch kept and the document's own origin.
+const played = (over = {}) => ({now: 1500, n: 40, rows: [], origin: 1000.5, settled: true, quiet: true, running: [], ...over});
+const row = (p, kind = 'element put in', what = 'span', where = 'body') => { p.n++; p.rows.push({atMs: p.now, afterReadyMs: p.now - 1000, kind, what, where}); };
+const see = p => async sinceMs => ({watching: true, origin: p.origin, nowMs: p.now, changes: p.n, sinceMs, since: sinceMs === null ? [] : p.rows.filter(x => x.atMs > sinceMs).slice(0, 12), changesSince: sinceMs === null ? 0 : p.rows.filter(x => x.atMs > sinceMs).length});
+const waits = p => ({settled: {readout: 'frame.settled', settled: p.settled, boundMs: 15000, reason: p.settled ? null : 'tissue is being made', asked: 1, waitedMs: 1, endedAfterReadyMs: 500},
+  quiet: {watching: true, quiet: p.quiet, markStands: true, quietMs: 200, boundMs: 5000, waitedMs: 200, sinceLastChangeMs: p.quiet ? 250 : 40, beganAtMs: p.now, endedAtMs: p.now + 200, changes: p.n, origin: p.origin, waitedForTheMarkAgain: 0,
+    animations: {withAnEnd: {waitedFor: p.running.length, names: p.running, stillRunning: p.running.length, stillRunningNames: p.running}}, imgs: {inTheDocument: 0, notComplete: [], completeWithNoNaturalSize: []}},
+  atReading: {readout: 'frame.settled', settled: p.settled, atRest: true, reason: null}});
+const wait = p => async from => { p.from = from; const w = waits(p); p.now += 200; return w; };
+const begin = p => { const first = waits(p); p.now += 200; return {first, watch: workWatch(first, see(p), wait(p))}; };
+// The record a reading's visit returns (reading-kit.mjs, opened), as far as the watch reads it.
+const visited = (first, work, reading = 'probe') => ({reading, load: {tree: {...first, reading: {beganAtMs: first.quiet.endedAtMs, endedAtMs: null}, end: null, work}}, files: [], faults: []});
+
+test('what changes between a press and the quiet after it is the press\'s own, and voids nothing', async () => {
+  const p = played(), {first, watch} = begin(p);
+  const got = await watch.act('open the sheet', async () => { p.now += 5; row(p); p.now += 100; row(p, 'text put in', 'text "Rate"', 'div.sheet'); p.now += 300; });
+  assert.deepEqual({changes: got.changes, replacedTheDocument: got.replacedTheDocument, quiet: got.quiet.quiet}, {changes: 2, replacedTheDocument: false, quiet: true});
+  // the waits after the press are handed the moment just before it, on the document it was made on: the quiet is counted from there
+  assert.deepEqual(p.from, {atMs: 1700, origin: 1000.5});
+  p.now += 50; await watch.close('the end of the reading');
+  const [a] = watch.work.steps;
+  assert.deepEqual({kind: a.kind, name: a.name, changes: a.changes, replacedTheDocument: a.replacedTheDocument, beganAtMs: a.beganAtMs, endedAtMs: a.endedAtMs, first: a.first.map(x => x.kind)},
+    {kind: 'act', name: 'open the sheet', changes: 2, replacedTheDocument: false, beganAtMs: 1700, endedAtMs: 2305, first: ['element put in', 'text put in']});
+  assert.equal(watch.work.steps.length, 1);
+  assert.equal(readingVoid(visited(first, watch.work)), null);
+});
+
+test('a counted change outside every act voids the reading: before the first act, between two, and after the last', async () => {
+  for (const [when, said] of [['before', 'after the quiet before the reading and before the act open'], ['between', 'after the act open and before the act close'], ['after', 'after the act close and before the end of the reading']]) {
+    const p = played(), {first, watch} = begin(p);
+    if (when === 'before') { p.now += 30; row(p); }
+    await watch.act('open', async () => { p.now += 5; row(p); p.now += 300; });
+    if (when === 'between') { p.now += 30; row(p); row(p); }
+    await watch.act('close', async () => { p.now += 5; row(p, 'element taken out'); p.now += 300; });
+    if (when === 'after') { p.now += 30; row(p); }
+    await watch.close('the end of the reading');
+    const v = readingVoid(visited(first, watch.work));
+    assert.match(v.sentence, /^the page changed outside the acts of the reading probe: [12] counted change\(s\) /, when);
+    assert.equal(v.sentence.includes(said), true, v.sentence);
+    assert.equal(v.sentence.includes('the first element put in (span in body) '), true, v.sentence);
+    assert.equal(v.voids.length, 1);
+  }
+});
+
+test('a reading that makes no act is held as the judge\'s own visits are: any counted change after the quiet voids it', async () => {
+  const p = played(), {first, watch} = begin(p);
+  p.now += 400; row(p); await watch.close('the end of the reading');
+  assert.match(readingVoid(visited(first, watch.work)).sentence, /^the page changed outside the acts of the reading probe: 1 counted change\(s\) after the quiet before the reading and before the end of the reading, the first element put in \(span in body\) \d+ ms after the ready mark$/);
+});
+
+test('a press that is not made through the kit is a change outside every act, and voids', async () => {
+  const p = played(), {first, watch} = begin(p);
+  p.now += 5; row(p); p.now += 300; // the reading pressed the page itself
+  await watch.close('the end of the reading');
+  assert.equal(readingVoid(visited(first, watch.work)).voids.length, 1);
+});
+
+test('the waits are taken again after each act; one that runs out voids the reading and names the act', async () => {
+  const cases = [[{quiet: false}, 'the page was not quiet for 200 ms inside the 5000 ms the judge waits before a reading (provisional figures; the visit of the reading probe, after the act open): its last counted change came 40 ms before the wait ended'],
+    [{settled: false}, 'the scene\'s readout did not say frame.settled true inside the 15000 ms the judge waits for it after the ready mark (provisional figure; the visit of the reading probe, after the act open): its tissue.reason was "tissue is being made"'],
+    [{running: ['flight on img#case']}, '1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; the visit of the reading probe, after the act open): flight on img#case']];
+  for (const [after, sentence] of cases) {
+    const p = played(), {first, watch} = begin(p);
+    await watch.act('open', async () => { p.now += 5; row(p); Object.assign(p, after); });
+    await watch.close('the end of the reading');
+    assert.equal(readingVoid(visited(first, watch.work)).sentence, sentence);
+  }
+  // and before the reading: the first waits of the reading's own visit void it as they void a view
+  const p = played({running: ['fx-too-long on p']}), {first, watch} = begin(p); await watch.close('the end of the reading');
+  assert.equal(readingVoid(visited(first, watch.work)).sentence, '1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; the visit of the reading probe, before the reading): fx-too-long on p');
+});
+
+test('a document replaced inside an act is the act\'s; replaced outside one it voids', async () => {
+  const p = played(), {first, watch} = begin(p);
+  const got = await watch.act('follow the link', async () => { Object.assign(p, {origin: 9000.25, now: 300, n: 7, rows: []}); });
+  assert.deepEqual({replacedTheDocument: got.replacedTheDocument, changes: got.changes}, {replacedTheDocument: true, changes: 7});
+  p.now += 20; await watch.close('the end of the reading');
+  assert.equal(readingVoid(visited(first, watch.work)), null);
+  const q = played(), b = begin(q);
+  Object.assign(q, {origin: 9000.25, now: 300, n: 7, rows: []}); // the page went elsewhere by itself
+  await b.watch.close('the end of the reading');
+  assert.equal(readingVoid(visited(b.first, b.watch.work)).sentence, 'the document was replaced outside the acts and loads of the reading probe, after the quiet before the reading and before the end of the reading');
+});
+
+test('a second load through the kit closes what went before and begins again; its waits are held like any other', async () => {
+  const p = played(), {first, watch} = begin(p);
+  await watch.close('the load of /b.html');
+  Object.assign(p, {origin: 7000.5, now: 900, n: 12, rows: []});
+  const second = waits(p); p.now += 200;
+  watch.reopen(second, 'the load of /b.html', {address: 'http://x/b.html', http: 200});
+  await watch.act('open', async () => { p.now += 5; row(p); p.now += 300; });
+  await watch.close('the end of the reading');
+  assert.deepEqual(watch.work.steps.map(s => s.kind + ' ' + (s.name ?? s.what)), ['load the load of /b.html', 'act open']);
+  assert.equal(readingVoid(visited(first, watch.work)), null);
+  // a change after the second load's quiet and before the act is outside both
+  const q = played(), b = begin(q);
+  await b.watch.close('the load of /b.html'); Object.assign(q, {origin: 7000.5, now: 900, n: 12, rows: []});
+  b.watch.reopen(waits(q), 'the load of /b.html', {address: 'http://x/b.html', http: 200}); q.now += 250; row(q);
+  await b.watch.close('the end of the reading');
+  assert.equal(readingVoid(visited(b.first, b.watch.work)).sentence.includes('after the load of /b.html and before the end of the reading'), true);
+});
+
+test('an act needs a name and a press, and a page that is not watched cannot be acted on', async () => {
+  const p = played(), {watch} = begin(p);
+  await assert.rejects(watch.act('', async () => {}), /an act needs a name in words/);
+  await assert.rejects(watch.act('open', null), /an act needs a press/);
+  const blind = workWatch(waits(p), async () => ({watching: false}), wait(p));
+  await assert.rejects(blind.act('open', async () => {}), /the page is not watched/);
+});
+
+test('changes are counted by the watch\'s own count, so one that the kept rows no longer hold is still seen', async () => {
+  // In the reading's work: 3 changes, none of them among the rows.
+  const p = played(), {first, watch} = begin(p); p.n += 3; p.now += 50; await watch.close('the end of the reading');
+  assert.equal(readingVoid(visited(first, watch.work)).sentence, 'the page changed outside the acts of the reading probe: 3 counted change(s) after the quiet before the reading and before the end of the reading, none of them among the rows the watch kept');
+  // On the judge's own visits: the rows were full before the reading began, so changesSince is 0 while the count moved.
+  const tree = {quiet: {watching: true, quiet: true, markStands: true, changes: 450, origin: 5.5}, reading: {beganAtMs: 1500, endedAtMs: 4990},
+    end: {watching: true, origin: 5.5, changes: 452, changesSince: 0, since: [], lastChangeAfterReadyMs: 2000, mark: [{atMs: 1000, to: 'up', waits: null}], notCounted: {attributes: 0, characters: 0, hiddenText: 0}, rowsKept: 400, rowsDropped: 52}};
+  const v = voidOf({load: {tree}, still: null, reduced: null});
+  assert.equal(v.sentence, 'the page changed after the reading began (plain visit): 2 counted change(s), none of them among the 400 rows the watch kept (52 not kept)');
+  assert.equal(voidOf({load: {tree: {...tree, end: {...tree.end, changes: 450}}}, still: null, reduced: null}), null);
+  // A record made before the count was brought along (no quiet.changes) is read as before.
+  assert.equal(voidOf({load: {tree: {...tree, quiet: {watching: true, quiet: true, markStands: true}}}, still: null, reduced: null}), null);
+});
+
+test('a document replaced after one of the judge\'s own readings began voids the view', () => {
+  const tree = {quiet: {watching: true, quiet: true, markStands: true, changes: 40, origin: 5.5}, reading: {beganAtMs: 1500, endedAtMs: 4990},
+    end: {watching: true, origin: 77.25, changes: 3, changesSince: 0, since: [], mark: [], notCounted: {attributes: 0, characters: 0, hiddenText: 0}, rowsKept: 3, rowsDropped: 0}};
+  assert.equal(voidOf({load: {}, still: {load: {tree}}, reduced: null}).sentence, 'the document was replaced after the reading began (held visit): the watch at the end is another document\'s');
+});
+
+const config = JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8')), cells = inventory(config), known = knownClauses(cells);
+const tuple = (() => { const c = cells.find(c => c.screen === 'IN-1' && c.size === 'wide'); return {id: 'IN-1/wide', screen: c.screen, size: c.size, path: c.path, width: c.width, height: c.height, band: c.band}; })();
+const red = 'accentColor/red-confined-to-heart', dim = 'light/other-panels-dim';
+
+test('a void of a reading\'s own visit makes that reading\'s own clauses unproven, keeps what it said, and touches no other reading', async () => {
+  assert.equal(known.has(red) && known.has(dim), true);
+  const p = played(), {first, watch} = begin(p); p.now += 30; row(p); await watch.close('the end of the reading');
+  const voided = visited(first, watch.work, 'acts'), q = played(), still = begin(q); await still.watch.close('the end of the reading');
+  const acts = {name: 'acts', clauses: [red], fixtures: [], visit: () => voided, judge: () => [{limit: 'accentColor', clause: 'red-confined-to-heart', result: 'satisfied', reason: 'red is on the heart alone', facts: {seen: 1}}]};
+  const calm = {name: 'calm', clauses: [dim], fixtures: [], visit: () => null, judge: () => [{limit: 'light', clause: 'other-panels-dim', result: 'failed', reason: 'a panel is bright', facts: {}}]};
+  const record = {files: [], readings: {acts: voided, calm: visited(still.first, still.watch.work, 'calm')}};
+  const got = await judgeReadings({dir: tmpdir(), record, tuple, config, configText: '', basis: () => null, census: {elements: []}, still: null, judged: []}, [acts, calm]);
+  assert.equal(got[0].result, 'unproven');
+  assert.equal(got[0].reason, 'the page changed outside the acts of the reading acts: 1 counted change(s) after the quiet before the reading and before the end of the reading, the first element put in (span in body) 730 ms after the ready mark'
+    + '. No reading is taken again yet, so the clause is unproven. The voided reading said satisfied: red is on the heart alone');
+  assert.deepEqual(got[0].facts.voided.said, 'satisfied'); assert.equal(got[0].facts.seen, 1); assert.equal(got[0].facts.reading, 'acts');
+  assert.deepEqual({result: got[1].result, reason: got[1].reason}, {result: 'failed', reason: 'a panel is bright'});
+  // a part is held the same way: the part reads unproven, so the clause cannot be folded to satisfied by it
+  const part = {name: 'acts', clauses: [], parts: [{clause: red, part: 'opened-control'}], fixtures: [], visit: () => voided, judge: () => [{limit: 'accentColor', clause: 'red-confined-to-heart', part: 'opened-control', result: 'satisfied', reason: 'fine when open', facts: {}}]};
+  const [o] = await judgeReadings({dir: tmpdir(), record, tuple, config, configText: '', basis: () => null, census: {elements: []}, still: null, judged: []}, [part]);
+  assert.deepEqual({part: o.part, result: o.result, said: o.facts.voided.said}, {part: 'opened-control', result: 'unproven', said: 'satisfied'});
+  // not applicable was never read from the page, and stays
+  assert.equal(applyVoid([{limit: 'a', clause: 'b', result: 'not-applicable', reason: 'r'}], readingVoid(voided))[0].result, 'not-applicable');
+});
+
+test('the line of a view names each reading\'s acts and what changed outside them, and the lists name a voided reading apart from a voided view', async () => {
+  const p = played(), {first, watch} = begin(p);
+  await watch.act('open', async () => { p.now += 5; row(p); row(p); p.now += 300; });
+  await watch.act('close', async () => { p.now += 5; row(p); p.now += 300; });
+  await watch.close('the end of the reading');
+  const base = {load: {}, still: null, reduced: null}, fine = {...base, readings: {probe: visited(first, watch.work)}};
+  assert.equal(treeLine('IN-1/wide', fine).endsWith(' | reading probe: 2 act(s) (open: 2 counted change(s); close: 1 counted change(s)); no counted change outside them'), true, treeLine('IN-1/wide', fine));
+  assert.deepEqual(treeLists([{id: 'IN-1/wide', record: fine}]).readingsVoided, []);
+  const q = played(), b = begin(q); q.now += 30; row(q); await b.watch.close('the end of the reading');
+  const bad = {...base, readings: {probe: visited(b.first, b.watch.work)}}, lists = treeLists([{id: 'IN-1/wide', record: bad}]);
+  assert.equal(treeLine('IN-1/wide', bad).endsWith(' | reading probe: no act; VOID: the page changed outside the acts of the reading probe: 1 counted change(s) after the quiet before the reading and before the end of the reading, the first element put in (span in body) 730 ms after the ready mark'), true, treeLine('IN-1/wide', bad));
+  assert.deepEqual(lists.readingsVoided.map(x => [x.id, x.reading]), [['IN-1/wide', 'probe']]);
+  assert.deepEqual(lists.voided, []); // the view's own readings are not voided by a reading's visit
+});
+
+test('after a press the quiet is counted from the press at the earliest, and only on the document the press was made on', async () => {
+  const {settle} = await import('./tree.mjs'), text = String(settle);
+  assert.match(text, /from && from\.origin === performance\.timeOrigin/);
+  assert.match(text, /since = now - Math\.max\(t && t\.last !== null \? t\.last : -Infinity, press\)/);
+  // The function runs in a page; played here with the page's parts it reads, to see the two counts.
+  const run = async (from, last) => { const g = globalThis, keep = {window: g.window, document: g.document};
+    g.window = {__layoutcheckTree: {last, n: 3, ready: 0}}; g.document = {images: [], getElementById: () => ({getAttribute: () => 'true'}), getAnimations: () => []};
+    try { return await settle([60, 2000, from]); } finally { g.window = keep.window; g.document = keep.document; } };
+  const now = performance.now(), plain = await run(null, now - 500), pressed = await run({atMs: performance.now(), origin: performance.timeOrigin}, now - 500), elsewhere = await run({atMs: performance.now() + 1e6, origin: 1}, now - 500);
+  assert.equal(plain.waitedMs < 30 && plain.countedFromMs === null, true, JSON.stringify(plain));       // quiet already: it ends at once
+  assert.equal(pressed.waitedMs >= 55 && pressed.quiet === true && typeof pressed.countedFromMs === 'number', true, JSON.stringify(pressed)); // counted from the press
+  assert.equal(elsewhere.waitedMs < 30 && elsewhere.countedFromMs === null, true, JSON.stringify(elsewhere)); // another document's moment is not used
+});
+
+test('the README names the three limits of the watch round a reading\'s work, and no longer says it voids nothing', () => {
+  const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+  for (const words of ['A change the page makes by itself inside an act\'s window is taken as the act\'s.', 'An effect of a press that lands after the quiet that follows it reads as not the press\'s own, and voids.', 'A press that is not made through the kit\'s `act` voids the reading.'])
+    assert.equal(readme.includes(words), true, words);
+  assert.equal(readme.includes('voids nothing yet'), false);
+});

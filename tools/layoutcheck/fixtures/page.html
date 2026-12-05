@@ -114,6 +114,24 @@
     // A page that keeps changing, with quiet stretches between: an element is put in every 450 ms. A reading that lasts longer
     // than that has a change inside it.
     'tree-changes-during': () => { setInterval(() => document.body.append(el('span', {hidden: ''})), 450); },
+    // The watch keeps 400 rows and no more. 450 elements are put in before the mark, so the rows are full when the reading
+    // begins; then the page changes as the one above does. The change is in the watch's count and not among its rows.
+    'tree-rows-full-then-changes': () => { document.body.append(...Array.from({length: 450}, () => el('span', {hidden: ''}))); setInterval(() => document.body.append(el('span', {hidden: ''})), 450); },
+    // THE WATCH ROUND A READING'S WORK (tree.mjs, workWatch). These are pressed by a reading made in live.test.mjs through
+    // reading-kit.mjs's opened; the judge's own visits do not come here. The press is on the first panel's button, or on the
+    // link in the top line. Nothing here paints: what is put in is hidden.
+    // Nothing at once; an element 120 ms after the press and another 100 ms after that. Both are the press's own: the quiet after
+    // a press is counted from the press.
+    'act-opens': () => first.querySelector('button').addEventListener('click', () => { setTimeout(() => { document.body.append(el('span', {hidden: ''})); setTimeout(() => document.body.append(el('span', {hidden: ''})), 100); }, 120); }),
+    // An element 900 ms after the press: after the quiet that follows the press has ended.
+    'act-late': () => first.querySelector('button').addEventListener('click', () => { setTimeout(() => document.body.append(el('span', {hidden: ''})), 900); }),
+    // The press begins an animation with an end, by script, 700 ms long, and an element is put in when it ends: the quiet waits
+    // for the animation, so the element is the press's own.
+    'act-animates': () => first.querySelector('button').addEventListener('click', () => { p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act', duration: 700}).finished.then(() => document.body.append(el('span', {hidden: ''}))); }),
+    // The press begins one that runs 60 s: the quiet's bound runs out on it.
+    'act-animates-too-long': () => first.querySelector('button').addEventListener('click', () => { p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act-long', duration: 60000}); }),
+    // The link in the top line goes to this page with case=ok: the press puts another document in the page's place.
+    'act-link': () => { main.querySelector('a.btn').setAttribute('href', location.pathname + '?case=ok'); },
     // A page that never stays still for the quiet count: an element every 120 ms.
     'tree-never-still': () => { setInterval(() => document.body.append(el('span', {hidden: ''})), 120); },
     // The ready mark is taken down for 40 ms every 500 ms, and the page says what it waits for while it is down.

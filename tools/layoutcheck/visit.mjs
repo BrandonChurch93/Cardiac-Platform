@@ -130,11 +130,13 @@ export const watchTree = page => page.addInitScript(listenForTree, {styles: [hid
 // readout's own word that the page owes its picture nothing more (tree.mjs, settledWait: bounded, and at once where there is no
 // readout or the readout has no such word); then the quiet. A mark that is down at either wait's end sends the visit back to
 // the mark, and both waits are taken again.
-export async function beforeReading(page, readyMs) {
+// from: only after a press made through the kit (reading-kit.mjs, act): the moment just before it, from which the quiet is
+// counted at the earliest (tree.mjs, settle).
+export async function beforeReading(page, readyMs, from = null) {
   const until = Date.now() + readyMs, ask = inPage(settledWait, takeSettled, SETTLED_BOUND_MS, SETTLED_EVERY_MS), askOnce = inPage(settledWait, takeSettled, 0, SETTLED_EVERY_MS); let settled, quiet, again = 0;
   for (;;) {
     settled = await page.evaluate(ask);
-    quiet = settled.markStands ? await page.evaluate(settle, [QUIET_MS, QUIET_BOUND_MS]) : null;
+    quiet = settled.markStands ? await page.evaluate(settle, [QUIET_MS, QUIET_BOUND_MS, from]) : null;
     if (quiet && quiet.markStands) break;
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached', timeout: Math.max(1, until - Date.now())});
     again++;
