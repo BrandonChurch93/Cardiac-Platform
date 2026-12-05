@@ -1,3 +1,8 @@
+// SUPERSEDED by smoke-answer.mjs, and kept. This script reads the layer as it was before the answer at the down: its
+// readings of the dot at the click describe that layer. And since the layer asks the scene for a picture while a label
+// moves, the held page here draws the heart once for each made-up frame, so on a machine that draws the heart in
+// software its times after the lift are the machine's.
+//
 // FIXTURE smoke for the answer a finger gets when it presses a spot: how long from the finger's touch to the first
 // painted picture in which the spot differs? Not product evidence and not the judge.
 //

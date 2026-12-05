@@ -86,9 +86,11 @@ const inPage = spot => {
     window.__drawn.push({at, pictureMs: d?.pictureMs ?? null, waveMs: d?.frame?.timeMs ?? null, envelope: Array.isArray(d?.envelope)});
   }, true);
   // After the layer has taken the picture (a bubbling event reaches the window last): what the page then holds.
+  const lengthOf = l => l ? Math.hypot(Number(l.getAttribute('x2')) - Number(l.getAttribute('x1')), Number(l.getAttribute('y2')) - Number(l.getAttribute('y1'))) : null;
+  const numberOf = t => t?.firstElementChild ? Number(t.firstElementChild.style.opacity) : null;
   window.addEventListener('priorbeat:drawn', () => { const entry = window.__drawn.at(-1), b = document.querySelector('button[data-hairline-spot="' + spot + '"]'), dot = part(spot, 'dot');
     Object.assign(entry, {done: performance.now(), mark: b?.getAttribute('data-hairline-press') ?? null, selected: b?.getAttribute('aria-pressed') === 'true',
-      dot: dot ? {r: Number(dot.getAttribute('r')), strength: Number(dot.getAttribute('fill-opacity')), state: dot.getAttribute('data-hairline-state')} : null, line: !!part(spot, 'line'), label: !!part(spot, 'label')}); });
+      dot: dot ? {r: Number(dot.getAttribute('r')), strength: Number(dot.getAttribute('fill-opacity')), state: dot.getAttribute('data-hairline-state')} : null, line: !!part(spot, 'line'), label: !!part(spot, 'label'), lineLength: lengthOf(part(spot, 'line')), number: numberOf(part(spot, 'label'))}); });
   for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push({type, stamp: e.timeStamp, handed: performance.now(), kind: e.pointerType ?? '', made: e.detail, onSpot: !!e.target?.closest?.('button[data-hairline-spot]')}); }, true);
   for (const type of ['priorbeat:press', 'priorbeat:press-end']) {
     window.addEventListener(type, e => { window.__press.push({type: type.replace('priorbeat:', ''), heard: performance.now(), why: e.detail?.why ?? null, spot: e.detail?.spot ?? null, pageMs: e.detail?.pageMs ?? null}); }, true);
@@ -217,6 +219,8 @@ try {
           theMark: {afterThePressWasReported: press.markAfter, afterItsEnd: end?.markAfter ?? null},
           // After the lift, from the scene's pictures: when the spot first read selected, and when the label's line and its text were first in the page.
           afterTheLiftMs: {selected: sinceLift(d => d.selected), line: sinceLift(d => d.line), label: sinceLift(d => d.label), clickHandedAfterTheLift: click ? round(click.handed - lifted) : null, picturesInTheFirst700Ms: afterLift.filter(d => d.at - lifted < 700).length},
+          // Each of the scene's pictures after the lift: ms after the lift when the layer had drawn it, its own time on the page's clock after the lift, the line's length in px, the number's strength, the dot's state.
+          afterTheLiftTrace: afterLift.slice(0, 16).map(d => [round(d.done - lifted), d.pictureMs === null ? null : round(d.pictureMs - lifted), d.lineLength === null ? null : round(d.lineLength), d.number, d.dot?.state ?? null]),
           selection: {readsSelectedWhileDown: seen.drawn.some(d => d.at < lifted && d.selected) || press.selectedAfter === true, endedAs: end?.why ?? null, clickOnTheSpot: !!click, readsSelectedAfterTheLift: afterLift.some(d => d.selected), labelOpenedAfterTheLift: afterLift.some(d => d.label && d.line)},
           // The named limits of the stand-in look.
           // On a page that is otherwise still every differing pixel is the answer's; elsewhere only the clear ones are counted, and the wave's own are among them.
