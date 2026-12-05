@@ -34,6 +34,17 @@ test('a box out of view inside a clipping box that stands inside the window is n
   // partly in view in the pane: still nothing past the window
   assert.deepEqual(pastWindow([864.125, 400, 345.781, 600], [pane], 1280, 800), [0, 0, 0, 0]);
 });
+test('a scrolling box whose edge lies on the window\'s edge is the cutter: a row out of view inside it is not past the window', () => {
+  // Lead's ruling of 5 December 2026, 1:16 AM MT. 390 x 844: the sheet's own body ends on the window's bottom edge and the census lists it.
+  const row = [17, 857.4, 356, 46], body = bottom => ({scrolls: true, onWindowEdge: true, box: [17, 577, 373, bottom], clips: [true, true]});
+  assert.deepEqual(pastWindow(row, [body(844)], 390, 844), [0, 0, 0, 0]);
+  assert.deepEqual(pastWindow(row, [body(843.6)], 390, 844), [0, 0, 0, 0]);
+  assert.equal(pastWindow(row, [body(844.4)], 390, 844).every(x => x <= 0.5), true); // within half a pixel
+  // the same row with the body not listed (a box that does not lie on the edge, or cannot scroll, is not): cut by the window as before
+  assert.deepEqual(pastWindow(row, [], 390, 844).map(x => Math.round(x * 10) / 10), [0, 0, 0, 59.4]);
+  // a scrolling body whose own edge lies 28 px past the window: what it holds is past the window by that much
+  assert.deepEqual(pastWindow(row, [body(872)], 390, 844), [0, 0, 0, 28]);
+});
 test('a box really painted past the window is, with or without a clipping box', () => {
   assert.deepEqual(pastWindow([100, 700, 200, 150], [], 1280, 800), [0, 0, 0, 50]);
   assert.deepEqual(pastWindow([100, 700, 200, 150], undefined, 1280, 800), [0, 0, 0, 50]);
