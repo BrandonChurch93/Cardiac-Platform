@@ -107,6 +107,12 @@ On a page held for study a label whose place changes (the window is resized) is 
 names it and the word stays `held` (lead, 5 December 2026): no picture follows by itself there, and a label that left
 first would wait for one. Everywhere else a label leaves its old place before it arrives at the new one.
 
+A pane that scrolls moves a row and brings no picture on a page whose wave is held, so the layer asks for one at a
+scroll, where a row names a site and the band draws rows' lines: one asking until that picture has come, however many
+scroll events come before it (lead, 5 December 2026). The word is not changed at the scroll; the picture's layout says
+it. A NAMED LIMIT: on a page held for study the scene draws no picture for the asking, so there a row's line does not
+follow a scroll until a picture comes for another reason.
+
 The page has no word of its own for a scene that could not start. `failed` of `src/bootstrap.ts` makes the heart's
 element a status (`role="status"`) with the words that say so; the layer reads that role and watches it, and
 `index.test.tsx` fails if that file stops writing it. PROVISIONAL (lead, 5 December 2026): the reading of `role="status"`

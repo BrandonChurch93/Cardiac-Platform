@@ -72,6 +72,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let laidOut = false, rowsOwed = false, pictureAt = 0;
   /** For the layer's word: in the last picture a pointer rested on a spot, its time not yet run out, and that rest will bring its label. */
   let resting = false;
+  /** A scroll has asked for a picture and none has come since. */
+  let askedAtScroll = false;
   let ring: HTMLElement | null = null;
   /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
   let wasAway: string[] = [];
@@ -349,6 +351,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   function onDrawn(event: Event) {
     if ((event.target as Element | null)?.id !== heartId) return;
     const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
+    askedAtScroll = false;
     // A frame with no envelope: no part is in the page, and none is drawn from an envelope of an earlier frame.
     const drawn = readDrawn((event as CustomEvent).detail);
     if (!drawn) { afterNoEnvelope = true; blank(); return; }
@@ -476,6 +479,17 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
   const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; soon(); } };
   // A wheel over a spot goes to the heart's canvas, where the scene listens: the layer is the figure's sibling, so it would not get there (wheel.ts).
+  /**
+   * A pane that scrolls moves a row and no picture comes for it on a page whose wave is held: the row's line would stay
+   * where the row was. So a scroll asks for one picture, where a row names a site and the band draws rows' lines; however
+   * many scrolls come, one asking until that picture has come (ruling of the lead, 5 December 2026). The word is not
+   * changed here: what the picture finds says it. On a page held for study the scene draws none for the asking.
+   */
+  const onScroll = () => {
+    if (askedAtScroll || !sceneThere() || (medium && !medium.matches)) return;
+    if (!pieces.some(p => p.kind === 'source') && !(typeof document.querySelectorAll === 'function' && document.querySelectorAll('[data-hairline-source]').length > 0)) return;
+    askedAtScroll = true; ask();
+  };
   const onWheel = (e: WheelEvent) => { passWheel(e, document.getElementById?.(heartId)?.querySelector?.('canvas'), init => new WheelEvent('wheel', init)); };
 
   fit();
@@ -490,6 +504,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   window.addEventListener('pointerout', onOut, {passive: true});
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', fit);
+  // A scroll does not travel up from the pane it happens in: heard on its way down.
+  document.addEventListener('scroll', onScroll, {capture: true, passive: true});
   root.addEventListener('wheel', onWheel, {passive: false});
   root.addEventListener('focusin', outline);
   root.addEventListener('focusout', outline);
@@ -530,6 +546,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', fit);
+      document.removeEventListener('scroll', onScroll, true);
       root.removeEventListener('wheel', onWheel);
       root.removeEventListener('focusin', outline);
       root.removeEventListener('focusout', outline);

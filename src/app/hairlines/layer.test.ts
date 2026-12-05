@@ -2,7 +2,7 @@
 // What is held here is what the layer hands to its word (word.ts) and when it asks the scene for a picture: the places
 // that index.test.tsx can only match as source text. No reading of the product in a browser is made here.
 
-import {afterEach, expect, it} from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
 import {PRESS, PRESS_END} from '../../core/drawn-time';
 import {config} from '../routes';
 import {drawnFor, fixture} from './fixtures';
@@ -260,4 +260,65 @@ it('on a page held for study, puts every label at its new place on the one pictu
   // Each at a place it did not have.
   expect(after.filter((l, i) => l.at === before[i].at).map(l => l.id)).toEqual([]);
   expect(word(p)).toBe('held');
+});
+
+// The lead, 12:30 PM MT, 5 December 2026: "the layer asks for a picture when a pane scrolls… at most one asking a frame
+// however many scroll events come." Read BUILT before the mend (1280x520, the wave held by its button): a row scrolled
+// 30 px, no picture came, and the row's line stayed where the row had been; scrolled out of sight, the line still stood.
+describe('when a pane scrolls on a page whose wave is held', () => {
+  /** A panel with one row that names a site seen through the whole beat, and pictures of the heart as it rests. */
+  const withRow = () => {
+    const p = mount('FI-4', fi4.heartState);
+    const panel = p.body.appendChild(p.make('div', {'data-layout-role': 'main'}, [1338, 86, 1849, 769]));
+    const row = panel.appendChild(p.make('div', {'data-hairline-source': 'row-site'}, [1360, 300, 1830, 340]));
+    const site = f.readout.anchors.find(a => a.id === 'speed-channel')!.screen, at: [number, number] = [site[0] - 60, site[1] - 120];
+    const shot = (now: number) => { const raw = drawnFor(f, 0); p.send(drawnEvent, {...raw, pictureMs: now, frame: {...raw.frame, timeMs: now}, anchors: [...raw.anchors, {id: 'row-site', screen: at, rest: at, travel: 0, facing: true, visibleThroughBeat: true}]}); };
+    const rowEnd = () => p.root.querySelectorAll('[data-hairline-part]').filter(el => el.getAttribute('data-hairline-kind') === 'source' && el.getAttribute('data-hairline-part') === 'line').map(el => Number(el.getAttribute('y2')));
+    return {p, panel, row, shot, rowEnd};
+  };
+
+  it('asks for one picture, once however many scrolls come before it, and in that picture the row\'s line is on its row again', () => {
+    const {p, panel, row, shot, rowEnd} = withRow();
+    let now = 0;
+    for (let n = 0; n < 60; n++) shot(now += tick);
+    expect(word(p)).toBe('held');
+    const [was] = rowEnd(), before = p.asked();
+    expect(rowEnd()).toHaveLength(1);
+    // The pane scrolls: the row is 30 px higher, and five scroll events come before any picture.
+    row.box = [1360, 270, 1830, 310];
+    for (let n = 0; n < 5; n++) p.send('scroll', undefined, panel);
+    expect(p.asked() - before).toBe(1);
+    // Nothing is drawn outside a picture.
+    expect(rowEnd()).toEqual([was]);
+    shot(now += tick);
+    expect(rowEnd()[0]).toBeCloseTo(was - 30, 5);
+    expect(word(p)).toBe('held');
+    // After that picture the next scroll asks again, once.
+    const then = p.asked();
+    p.send('scroll', undefined, panel); p.send('scroll', undefined, panel);
+    expect(p.asked() - then).toBe(1);
+  });
+
+  it('takes the line away when its row is scrolled out of its panel, and asks on until it has gone', () => {
+    const {p, panel, row, shot, rowEnd} = withRow();
+    let now = 0;
+    for (let n = 0; n < 60; n++) shot(now += tick);
+    const before = p.asked();
+    row.box = [1360, 800, 1830, 840];
+    p.send('scroll', undefined, panel);
+    expect(p.asked() - before).toBe(1);
+    for (let n = 0; n < 60; n++) shot(now += tick);
+    expect(rowEnd()).toEqual([]);
+    expect(word(p)).toBe('held');
+  });
+
+  it('asks for nothing at a scroll where no row names a site', () => {
+    const p = mount('FI-4', fi4.heartState);
+    let now = 0;
+    for (let n = 0; n < 60; n++) rested(p, now += tick);
+    expect(word(p)).toBe('held');
+    const before = p.asked();
+    for (let n = 0; n < 5; n++) p.send('scroll', undefined, p.body);
+    expect(p.asked() - before).toBe(0);
+  });
 });
