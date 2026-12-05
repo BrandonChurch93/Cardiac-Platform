@@ -2,8 +2,12 @@ import {useCallback,useRef} from 'react';
 
 // A figure is never taller than the window it scrolls in. What is not picture (the caption,
 // a control, the frame) keeps its height; the square picture takes what is left, in whole
-// pixels rounded down, and nothing when nothing is left.
-export const pictureSide=(windowPx:number,figurePx:number,picturePx:number)=>Math.max(0,Math.floor(windowPx-(figurePx-picturePx)));
+// pixels rounded down, and nothing when nothing is left. The figure stands at least one
+// whole pixel under its window (the lead's ruling of 10:00 PM MT, 4 December 2026): a
+// scroll rests on whole pixels and the figure's place in it has a fraction, so without the
+// spare pixel an edge could stand a part of a pixel outside.
+const sparePx=1;
+export const pictureSide=(windowPx:number,figurePx:number,picturePx:number)=>Math.max(0,Math.floor(windowPx-sparePx-(figurePx-picturePx)));
 
 // A box's height as laid out, with its fraction, not as a turned wing shows it. `inside`
 // leaves out the box's own border: the height its content scrolls in.
