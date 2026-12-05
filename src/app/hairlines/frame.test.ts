@@ -1,7 +1,9 @@
+import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow, onWindow} from './frame';
+import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsAtRest, spotsFor, mediumQuery, touchSize, type Scene, type SourceRow, onWindow} from './frame';
+import {bandQueries} from '../panelLayout';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -199,6 +201,29 @@ describe('a panel row\'s line to its source', () => {
     }
     const wide = sceneFor('wide');
     expect(sourceLines(wide.drawn, wide.rows, {...wide.viewport, width: config.layout.breakpoints.medium - 1})).toEqual([]);
+  });
+  it('asks the layout\'s own question for the breakpoint when the caller has asked the browser, never the layer\'s width', () => {
+    // Ruling of the lead, 5 December 2026: the same question as for a touch size. A window exactly at the medium
+    // breakpoint with a classic scrollbar: the layer is narrower than the breakpoint by the bar, the layout still
+    // stands in its medium band with its panels beside the heart, and the row's line is drawn.
+    const medium = config.layout.breakpoints.medium, bar = 15, layer = {width: medium - bar, height: 800};
+    const id = scene.rows[0].anchor, anchor = scene.drawn.anchors.find(a => a.id === id)!;
+    const drawn = {...scene.drawn, envelope: [300, 200, 600, 600] as [number, number, number, number], anchors: [{...anchor, screen: [450, 400] as [number, number], rest: [450, 400] as [number, number], facing: true}]};
+    const rows: SourceRow[] = [{anchor: id, box: [760, 380, 960, 410], panel: [740, 300, 1000, 700]}];
+    expect(layer.width).toBeLessThan(medium);
+    expect(sourceLines(drawn, rows, layer)).toEqual([]);
+    expect(sourceLines(drawn, rows, layer, undefined, true)).toHaveLength(1);
+    expect(sourceLines(drawn, rows, layer, undefined, true)[0].line).toEqual([[450, 400], [740, 395]]);
+    // And the other way: a layer as wide as the breakpoint or wider in a window the layout calls narrower has none.
+    expect(sourceLines(scene.drawn, scene.rows, scene.viewport)).toHaveLength(1);
+    expect(sourceLines(scene.drawn, scene.rows, scene.viewport, undefined, false)).toEqual([]);
+    // The layout carries the answer through, and solves again when it changes.
+    const narrow = {...scene, viewport: layer, drawn, rows, labels: [], sizes: {}, panels: [], spots: []};
+    expect(layOut(narrow).sources).toEqual([]);
+    expect(layOut({...narrow, mediumOrWider: true}).sources).toHaveLength(1);
+    expect(layOut({...scene, mediumOrWider: false}).sources).toEqual([]);
+    expect(layoutKey({...narrow, mediumOrWider: true})).not.toBe(layoutKey({...narrow, mediumOrWider: false}));
+    expect(layoutKey({...scene, mediumOrWider: true})).toBe(layoutKey(scene));
   });
   it('is not drawn to tissue that faces away, to an unknown anchor, or twice to one dot', () => {
     const away = {...scene.drawn, anchors: scene.drawn.anchors.map(a => ({...a, facing: false}))};
@@ -519,5 +544,73 @@ describe('the layer\'s box on the window', () => {
   it('comes back when the holder lets go, and does not step to and fro over less than a hundredth of a pixel', () => {
     expect(onWindow([-73, -72], [-73, -72], {width: 1280, height: 800})).toEqual({shift: [0, 0], width: 1280, height: 800});
     expect(onWindow([-73, -72], [0.004, -0.004], {width: 1920, height: 1080}).shift).toEqual([-73, -72]);
+  });
+});
+
+// Rulings of the lead, 5 December 2026, 1:16 AM MT: the solver's rules for spots, and what a touch size is.
+describe('what the layout tells the solver about spots and touch', () => {
+  const dwell = (id: string): Label => ({...label(id, '0.29 m/s'), show: 'dwell'});
+
+  it('gives the least distance as half the least touch size, read from the key that holds that size', () => {
+    const layout = layOut(sceneFor('wide'));
+    expect(layout.input.spotClear).toBe(config.layout.minTouchPx / 2);
+    // No second number: the source names the key and writes no figure for it.
+    const source = readFileSync('src/app/hairlines/frame.ts', 'utf8');
+    expect(source).toMatch(/spotClear: config\.layout\.minTouchPx \/ 2/);
+    expect(source).not.toMatch(/spotClear: \d/);
+    expect(readFileSync('src/app/hairlines/solver.ts', 'utf8')).not.toMatch(/minTouchPx|\b22\b|\b44\b/);
+  });
+
+  it('gives every spot of the frame at rest with its travel, asked for or not, and none when the scene names none', () => {
+    const scene = sceneFor('wide', 0.25), [first, second] = scene.drawn.anchors;
+    const labels = [dwell(first.id), dwell(second.id)];
+    const spots = spotsAtRest(spotsFor(labels, scene.drawn.anchors, [], scene.viewport), labels, scene.drawn.anchors);
+    expect(spots).toEqual([{id: first.id, screen: first.rest, travel: first.travel}, {id: second.id, screen: second.rest, travel: second.travel}]);
+    // The dots are away from rest at this phase: the layout is made on resting places.
+    expect(first.screen).not.toEqual(first.rest);
+    expect(first.travel).toBeGreaterThan(0);
+    // Only the first is asked for; the second still stands in the solver's input as a spot.
+    const layout = layOut({...scene, labels: [labels[0]], spots});
+    expect(layout.input.spots).toEqual(spots);
+    expect(layout.input.anchors.map(a => a.id)).toEqual([first.id]);
+    expect(audit(layout.input, layout.solution)).toEqual([]);
+    expect(layOut(scene).input.spots).toEqual([]);
+  });
+
+  it('calls a size a touch size when the first pointer is coarse or the window is narrower than the medium breakpoint: either one', () => {
+    // Ruling of the lead, 5 December 2026: the window is read, by the same question the layout asks for the medium
+    // breakpoint, so the labels and the layout cannot disagree. `asks` answers that question as a browser would.
+    expect(mediumQuery).toBe(bandQueries(config.layout.breakpoints).medium);
+    const medium = config.layout.breakpoints.medium, at = /^\(min-width:(\d+)px\)$/.exec(mediumQuery);
+    expect(at && Number(at[1])).toBe(medium);
+    const asks = (windowWidth: number) => windowWidth >= Number(at![1]);
+    expect(touchSize(asks(medium), false)).toBe(false);
+    expect(touchSize(asks(medium - 1), false)).toBe(true);
+    expect(touchSize(asks(medium), true)).toBe(true);
+    expect(touchSize(asks(1920), true)).toBe(true);
+    for (const name of sizeNames) expect(touchSize(asks(config.layout.sizes[name].width), false), name).toBe(sheets(name));
+    const scene = sceneFor('phone');
+    expect(layOut(scene).input.touch).toBe(false);
+    expect(layOut({...scene, touch: true}).input.touch).toBe(true);
+  });
+
+  it('reads the window and not the layer: a layer narrower than its window by a scrollbar is no touch size at the breakpoint', () => {
+    // A window exactly at the medium breakpoint with a classic scrollbar: the layer's own box is narrower than the
+    // breakpoint by the bar, and the layout still stands in its medium band.
+    const medium = config.layout.breakpoints.medium, bar = 15, windowWidth = medium, layerWidth = windowWidth - bar;
+    expect(layerWidth).toBeLessThan(medium);
+    const asks = (width: number) => width >= medium;
+    expect(touchSize(asks(windowWidth), false)).toBe(false);
+    const scene = sceneFor('medium');
+    expect(layOut({...scene, viewport: {...scene.viewport, width: layerWidth}, touch: touchSize(asks(windowWidth), false)}).input.touch).toBe(false);
+  });
+
+  it('solves again when the spots or the touch answer change', () => {
+    const scene = sceneFor('wide'), key = layoutKey(scene), spot = {id: 's', screen: [700, 400] as [number, number], travel: 2};
+    expect(layoutKey({...scene, spots: [], touch: false})).toBe(key);
+    expect(layoutKey({...scene, touch: true})).not.toBe(key);
+    expect(layoutKey({...scene, spots: [spot]})).not.toBe(key);
+    expect(layoutKey({...scene, spots: [{...spot, screen: [701, 400]}]})).not.toBe(layoutKey({...scene, spots: [spot]}));
+    expect(layoutKey({...scene, spots: [{...spot, travel: 3}]})).not.toBe(layoutKey({...scene, spots: [spot]}));
   });
 });

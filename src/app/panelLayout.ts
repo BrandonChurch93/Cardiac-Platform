@@ -3,7 +3,7 @@
 // data-layout-role and data-layout-opened; nothing writes those by hand per screen.
 // Limits "count", "depthLayers" and "smallerScreens": config layout.panels, layout.chips, layout.breakpoints.
 export type Band='wide'|'medium'|'sheet';
-export type Role='main'|'supporting'|'card'|'chip'|'chrome'|'sheet'|'popover'|'notice';
+export type Role='main'|'supporting'|'card'|'chip'|'chrome'|'sheet'|'popover'|'notice'|'stage';
 export type Kind='main'|'supporting';
 export type Open={id:string,kind:Kind};
 export type Placed={id:string,role:Role,opened:number};
@@ -57,7 +57,7 @@ export function focusOpened(page:{getElementById(id:string):{querySelector(selec
   return !!heading;
 }
 export const marker=(p:Placed):Marker=>({'data-layout-role':p.role,'data-layout-opened':p.opened});
-export const fixed=(role:'card'|'chip'|'chrome'|'sheet'|'popover'|'notice'):Marker=>({'data-layout-role':role});
+export const fixed=(role:'card'|'chip'|'chrome'|'sheet'|'popover'|'notice'|'stage'):Marker=>({'data-layout-role':role});
 
 // Hooks other layers rely on.
 // A row that owns a line to the heart names the tissue anchor it points at, as

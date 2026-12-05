@@ -291,7 +291,9 @@ export function layerCells(wall,placed,layer){
  * distance to the nearest cell with no place (or beyond the chart) over fadeMm, 1 at most.
  * The look's amount is one number over the whole layer; it scales every pixel alike and is left out.
  */
-export function strengthField(cells,{edgeMm,fadeMm=null}){
+export function strengthField(cells,given){const ramps=rampsOf(cells,given);return place=>{const r=ramps(place);return r?r.edge*r.fade:0;};}
+/** The two ramps of that strength apart, at a point of the chart: {edge, fade} (fade 1 when no `fadeMm` is given), or null off the layer's own cells. */
+export function rampsOf(cells,{edgeMm,fadeMm=null}){
   const {nx,ny,own,has}=cells,reach=Math.ceil(Math.max(edgeMm,fadeMm??0))+1;
   const away=(x,y,mask,limit)=>{
     const u0=Math.round(x),v0=Math.round(y);let best=limit;
@@ -303,13 +305,14 @@ export function strengthField(cells,{edgeMm,fadeMm=null}){
   };
   return ([x,y])=>{
     const u=Math.round(x),v=Math.round(y);
-    if(u<0||v<0||u>=nx||v>=ny||!own[u+nx*v])return 0;
-    const rise=Math.min(1,away(x,y,own,edgeMm)/edgeMm);
-    return fadeMm>0?rise*Math.min(1,away(x,y,has,fadeMm)/fadeMm):rise;
+    if(u<0||v<0||u>=nx||v>=ny||!own[u+nx*v])return null;
+    return {edge:Math.min(1,away(x,y,own,edgeMm)/edgeMm),fade:fadeMm>0?Math.min(1,away(x,y,has,fadeMm)/fadeMm):1};
   };
 }
 
 const BANDS=[[0,.25],[.25,.5],[.5,.75],[.75,1],[1,Infinity]],bandName=i=>i===4?'full (1)':`${BANDS[i][0]} to ${BANDS[i][1]}`;
+/** The bands of strength, for a figure that is to stand beside the rise: their names in order, and the band a strength falls in. One list, read by the rise too. */
+export const BAND_NAMES=BANDS.map((_,i)=>bandName(i)),bandIndexOf=s=>s>=1?4:Math.min(3,Math.floor(s*4));
 /**
  * Does the change rise inward? Every pixel of the heart whose own centre is on one of the layer's cells is
  * put in a band by its computed strength (`strength`, of the pixel's own place on the chart), and the
@@ -345,7 +348,7 @@ export function riseOf(raster,carry,cells,strength,step,{least=20,slack=.15,unde
   let own=0,unclassed=0;
   for(let k=0;k<raster.face.length;k++){
     if(raster.face[k]<0||(under&&under(k)))continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
-    const s=strength(c.uv),i=s>=1?4:Math.min(3,Math.floor(s*4)),d=step(k);own++;
+    const s=strength(c.uv),i=bandIndexOf(s),d=step(k);own++;
     const x=numberOf?numberOf(k):null;
     const add=b=>{b.pixels++;b.sum+=d;if(d>0)b.changed++;if(x!==null&&x!==undefined){b.numberSum+=x;b.numbered++;}};add(bands[i]);
     if(!classOf)continue;
@@ -390,6 +393,33 @@ export function diagnosisLines(rise,own='the layer'){
     ...all.map(b=>row('every part together',b)),
     ...rise.classes.flatMap(c=>c.bands.map(b=>row(`part "${c.name}"`,b))),
     `${head}no cut is moved by these figures and no verdict is taken from them`];
+}
+
+/**
+ * The versions of the scene's readout whose keys this instrument has read. A version is added only after its keys are read.
+ * 1: src/core/scene-readout.ts as the subject carried it (2adb95e).
+ * 2: the same file at the scene's 56343de (the readout is its commit 1a79755), read on 5 December 2026. Its header says
+ *    "VERSION 2 keeps every key of version 1 with its meaning", and the lines that fill the keys taken here are the same
+ *    lines in both: canvas.cssBox and canvas.pixelRatio; heart.outline; camera.fovDeg, azimuth and elevation; frame.index
+ *    and frame.timeMs; floor.enabled, targetSize, drawn and planeDepthAtHeart. The camera of version 2 also carries
+ *    depthOfField (null); the camera is only compared with itself between the two pictures, so that key changes nothing.
+ *    The keys version 2 adds (frame.settled, frame.atRest, heart.depthNear, depthFar and sizeMm, scene, tissue,
+ *    floor.screenBox, anchors[].visible, light, route as the scene's own record) are not taken.
+ */
+export const READOUT_VERSIONS=[1,2];
+/** The parts of the readout the instrument takes from the page, and no other. A part is added only after it is read in every known version. */
+export const READOUT_PARTS=['version','canvas','heart','camera','frame','floor'];
+/**
+ * The version the scene's readout says, and whether this instrument knows it. `readout` is what the page's
+ * priorbeatReadout() gave. The instrument prints `words` and stops with "cannot judge" when it is not known:
+ * a key may mean something else in a version nobody here has read.
+ */
+export function readoutVersionOf(readout){
+  const v=readout?.version,only=`this instrument knows version${READOUT_VERSIONS.length>1?'s':''} ${READOUT_VERSIONS.join(', ')} only: its keys have not been read for that version`;
+  if(v===undefined||v===null)return {version:null,known:false,words:`the scene's readout gives no version, and ${only}`};
+  if(typeof v!=='number')return {version:v,known:false,words:`the scene's readout says version ${JSON.stringify(v)} (not a number), and ${only}`};
+  return READOUT_VERSIONS.includes(v)?{version:v,known:true,words:`the scene's readout says version ${v}, which this instrument knows`}
+    :{version:v,known:false,words:`the scene's readout says version ${v}, and ${only}`};
 }
 
 /** The instrument's exit code for a verdict: 0 PASS, 1 FAIL, 3 UNPROVEN (no check failed, but too much was not judged). 2 is "cannot judge", given by the instrument itself. */

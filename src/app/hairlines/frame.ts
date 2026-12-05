@@ -8,10 +8,11 @@
 // whether its tissue faces the visitor. Labels are placed from the resting values,
 // so the layout depends on the pose alone; only a line's dot end follows the beat.
 
+import {bandQueries} from '../panelLayout';
 import {config} from '../routes';
 import {isBox, isPoint, pointInBox, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
 import type {Label} from './labels';
-import {dotCovered, dotsShare, follow, resolveSpacing, solve, type Rail, type Size, type Solution, type SolveInput} from './solver';
+import {dotCovered, dotsShare, follow, resolveSpacing, solve, type Rail, type Size, type Solution, type SolveInput, type SpotAt} from './solver';
 
 /** The name of the scene's event, dispatched on the heart's element after each frame it draws. */
 export const drawnEvent = 'priorbeat:drawn';
@@ -165,10 +166,15 @@ export function rowEnd(row: Box, envelope: Box, panel?: Box | null, middle?: rea
 /**
  * The lines from panel rows to their sources that can be drawn on this frame: facing, on screen, no two crossing, within
  * the limit. Below `layout.breakpoints.medium`, where panels are flat sheets, there is none (ruling of the lead).
+ * `mediumOrWider` is the browser's answer to `mediumQuery`, the same question a touch size asks (ruling of the lead,
+ * 5 December 2026).
  */
-export function sourceLines(drawn: Drawn, rows: readonly SourceRow[], viewport: Size, max = config.layout.hairlines.max): SourceLine[] {
+export function sourceLines(drawn: Drawn, rows: readonly SourceRow[], viewport: Size, max = config.layout.hairlines.max, mediumOrWider?: boolean): SourceLine[] {
   const screen: Box = [0, 0, viewport.width, viewport.height], out: SourceLine[] = [];
-  if (viewport.width < config.layout.breakpoints.medium) return out;
+  // The layout's own answer where the caller has asked the browser (`mediumQuery`): a scrollbar makes the layer narrower
+  // than its window, and the panels stand where the layout puts them, not where the layer's width would. Only a caller
+  // with no browser to ask (a fixture) is judged by the width it gives.
+  if (!(mediumOrWider ?? viewport.width >= config.layout.breakpoints.medium)) return out;
   for (const row of rows) {
     const anchor = drawn.anchors.find(a => a.id === row.anchor);
     if (!anchor || !anchor.facing || !isBox(row.box) || !pointInBox(anchor.rest, screen) || out.length >= max || out.some(o => o.anchor === row.anchor)) continue;
@@ -191,6 +197,12 @@ export type Scene = {
   panels: readonly PanelBox[],
   rows: readonly SourceRow[],
   rails?: readonly Rail[],
+  /** Every spot a visitor can press on this frame, at rest (`spotsAtRest`), whether its label is asked for or not. */
+  spots?: readonly SpotAt[],
+  /** Whether this is a touch size (`touchSize`). */
+  touch?: boolean,
+  /** The browser's answer to `mediumQuery`: whether the layout stands in its medium band or a wider one. Without it the layer's width is compared (`sourceLines`). */
+  mediumOrWider?: boolean,
 };
 export type Layout = {
   input: SolveInput,
@@ -212,13 +224,15 @@ export function layoutKey(scene: Scene): string {
     scene.panels.map(p => [p.role, ...p.box.map(round)]),
     scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), r.panel ? r.panel.map(round) : null, r.middle ? r.middle.flat().map(round) : null, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null]; }),
     scene.rails ?? rails,
+    (scene.spots ?? []).map(s => [s.id, round(s.screen[0]), round(s.screen[1]), round(s.travel ?? 0)]), !!scene.touch,
+    scene.mediumOrWider ?? scene.viewport.width >= config.layout.breakpoints.medium,
   ]);
 }
 
 /** The layout for a frame. With no `previous` it depends on the frame alone. */
 export function layOut(scene: Scene, previous: Solution | null = null): Layout {
   const {drawn, viewport} = scene, [l, t, r, b] = drawn.envelope;
-  const sources = sourceLines(drawn, scene.rows, viewport);
+  const sources = sourceLines(drawn, scene.rows, viewport, undefined, scene.mediumOrWider);
   const anchors = scene.labels.flatMap(label => {
     const a = drawn.anchors.find(x => x.id === label.anchor);
     return a ? [{id: label.id, screen: a.rest, facing: a.facing, travel: a.travel}] : [];
@@ -227,6 +241,9 @@ export function layOut(scene: Scene, previous: Solution | null = null): Layout {
     viewport, heart: {outline: drawn.envelope, centre: [(l + r) / 2, (t + b) / 2]}, anchors, sizes: scene.sizes,
     obstacles: scene.panels.filter(p => isBox(p.box)), reserved: sources.map(s => s.line), reservedTravel: sources.map(s => s.travel),
     limits: {max: config.layout.hairlines.max, widthPx: config.layout.hairlines.widthPx}, rails: scene.rails ?? rails,
+    // The least distance from a spot to words and to a line is half the least touch size (ruling of the lead): the
+    // reach of a finger whose middle is on the spot. One key holds that size; there is no second number.
+    spots: scene.spots ?? [], spotClear: config.layout.minTouchPx / 2, touch: !!scene.touch,
   };
   return {input, solution: solve(input, previous), sources};
 }
@@ -254,6 +271,25 @@ export function spotAt(point: Pt, anchors: readonly {id: string, screen: Pt}[], 
 }
 
 export type Spot = {id: string, screen: Pt};
+
+/** The question the layout asks the browser for the medium breakpoint, word for word (src/app/panelLayout.ts, src/app/useBand.ts). */
+export const mediumQuery = bandQueries(config.layout.breakpoints).medium;
+
+/**
+ * A touch size (ruling of the lead): the device reports a coarse first pointer, or the window is narrower than the
+ * medium breakpoint. Either one. The caller asks the browser both: the window by `mediumQuery`, the layout's own
+ * question, never by the layer's width (a scrollbar makes the layer narrower than its window), so the labels and the
+ * layout cannot disagree.
+ */
+export const touchSize = (mediumOrWider: boolean, coarsePointer: boolean) => coarsePointer || !mediumOrWider;
+
+/** The spots as the solver takes them: each where its dot rests, with how far the beat carries it. One with no resting place given stands where it is drawn. */
+export function spotsAtRest(spots: readonly Spot[], labels: readonly Label[], anchors: readonly {id: string, rest?: Pt, travel?: number}[]): SpotAt[] {
+  return spots.map(s => {
+    const a = anchors.find(x => x.id === labels.find(l => l.id === s.id)?.anchor);
+    return {id: s.id, screen: a?.rest ?? s.screen, travel: a?.travel ?? 0};
+  });
+}
 type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean};
 /** What already holds places on the tissue: how close two dots may come, and the dots of the panel rows' lines. */
 export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number}[]};
