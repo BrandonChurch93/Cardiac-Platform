@@ -98,21 +98,25 @@ export async function endOfPass({dir, chosen, records, config, configText, basis
     // The wait on frame.settled (now the rest reader's wait, rest.mjs): its bound with the word, the views it ran out on, the views that had none.
     print('Wait on the readout before a reading (' + settledSays + '). Views whose readout did not say frame.settled true inside it: '
       + (tw.unsettled.length ? tw.unsettled.length + ': ' + tw.unsettled.map(u => u.id + ' ' + u.visit + ' (tissue.reason ' + (u.reason === null ? 'null' : '"' + u.reason + '"') + ')').join('; ') : 'none'));
-    print('Views read with the quiet alone (no readout, a readout with no frame.settled, or a readout that threw): ' + (tw.quietAlone.length ? tw.quietAlone.length + ': ' + tw.quietAlone.join(', ') : 'none'));
+    print('Views read with the quiet alone (no readout, or a readout of version 1): ' + (tw.quietAlone.length ? tw.quietAlone.length + ': ' + tw.quietAlone.join(', ') : 'none'));
     // The asking at the reading (visit.mjs, beforeReading): two lists that decide nothing.
     print('At the reading (the rest reader\'s look before it, which decides: both are voided below). Views whose readout said frame.settled true and frame.atRest false: ' + (tw.settledNotAtRest.length ? tw.settledNotAtRest.length + ': ' + tw.settledNotAtRest.map(u => u.id + ' ' + u.visit).join('; ') : 'none')
       + '. Views whose readout said frame.settled true in the wait and not at the reading: ' + (tw.notSettledAtReading.length ? tw.notSettledAtReading.length + ': ' + tw.notSettledAtReading.map(u => u.id + ' ' + u.visit + ' (tissue.reason ' + (u.reason === null ? 'null' : '"' + u.reason + '"') + ')').join('; ') : 'none'));
     // Animations with an end in the quiet (tree.mjs, settle): every visit whose bound ran out with one still running. Each is voided below.
     print('Visits with an animation with an end still running when the quiet\'s bound of ' + QUIET_BOUND_MS + ' ms ran out (provisional; voided; no animation is excepted): '
       + (tw.animationsOutlastedTheQuiet.length ? tw.animationsOutlastedTheQuiet.length + ': ' + tw.animationsOutlastedTheQuiet.map(u => u.id + ' ' + u.visit + ' ' + u.count + ' (' + u.names.join(', ') + ')').join('; ') : 'none'));
-    // The rest reader (rest.mjs): the visits whose look before the reading was not at rest, and those at rest then and not after. Each is voided below.
+    // The rest reader (rest.mjs): the visits whose look before the reading was not at rest; those whose look after it, judged on
+    // its own, was not at rest or no longer said one of the three; those with no look after the reading; those whose layer's
+    // word changed after the reading began. Each is voided below.
     print('Rest (' + restSays + '). Visits not at rest when the wait\'s bound of ' + REST_BOUND_MS + ' ms ran out (provisional; voided): '
       + (tw.notAtRest.length ? tw.notAtRest.length + ': ' + tw.notAtRest.map(u => u.id + ' ' + u.visit + ' (' + u.missing.join(', ') + ')').join('; ') : 'none')
-      + '. Visits at rest when the reading began and not when it ended (voided): ' + (tw.lostRest.length ? tw.lostRest.length + ': ' + tw.lostRest.map(u => u.id + ' ' + u.visit + ' (' + u.lost.join(', ') + ')').join('; ') : 'none'));
+      + '. Visits not at rest at the look after the reading, which is judged on its own (voided): ' + (tw.lostRest.length ? tw.lostRest.length + ': ' + tw.lostRest.map(u => u.id + ' ' + u.visit + ' (' + u.lost.join(', ') + ')').join('; ') : 'none')
+      + '. Visits with no look after the reading (voided): ' + (tw.noLookAfter.length ? tw.noLookAfter.length + ': ' + tw.noLookAfter.map(u => u.id + ' ' + u.visit + ' (the record holds ' + u.holds + ')').join('; ') : 'none')
+      + '. Visits where the label layer\'s word changed after the reading began (voided): ' + (tw.wordChanged.length ? tw.wordChanged.length + ': ' + tw.wordChanged.map(u => u.id + ' ' + u.visit + ' (' + u.changes + ' change(s))').join('; ') : 'none'));
     // Unstated: not void and not refused. Every clause read on the view is unproven with the sentence, and the pass is incomplete.
-    print('Views where the label layer\'s word is unstated, their clauses unproven (not void, not refused; the pass is incomplete): ' + (tw.unstated.length ? tw.unstated.length : 'none'));
+    print('Views where the label layer\'s word or the readout\'s is unstated, their clauses unproven (not void, not refused; the pass is incomplete): ' + (tw.unstated.length ? tw.unstated.length : 'none'));
     for (const x of tw.unstated) print('  ' + x.id + ': ' + x.sentence);
-    print('Readings\' own visits where the label layer\'s word is unstated, that reading\'s clauses unproven on the view: ' + (tw.readingsUnstated.length ? tw.readingsUnstated.length : 'none'));
+    print('Readings\' own visits where the label layer\'s word or the readout\'s is unstated, that reading\'s clauses unproven on the view: ' + (tw.readingsUnstated.length ? tw.readingsUnstated.length : 'none'));
     for (const x of tw.readingsUnstated) print('  ' + x.id + ', reading ' + x.reading + ': ' + x.sentence);
     print('Readings voided, their views unproven: ' + (tw.voided.length ? tw.voided.length : 'none'));
     for (const x of tw.voided) print('  ' + x.id + ': ' + x.sentence);
