@@ -13,7 +13,7 @@ import {judgeFromDisk} from './disk.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {ACTS, capsOf, chainVerdict, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
 import {glassHalfUnread, lines} from './acts-unread.mjs';
-import {actsFixtures, dim} from './fixtures/acts.mjs';
+import {actsFixtures, dim, light} from './fixtures/acts.mjs';
 import {inventory} from './inventory.mjs';
 import {checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
@@ -144,6 +144,22 @@ test('the views where the glass half was not read are listed from a pass\'s audi
   assert.deepEqual(glassHalfUnread(audit), [{view: 'A-1/wide', width: 1920, height: 1080, result: 'unproven', address: '/x?studyFrame=0'}]);
   assert.deepEqual(lines(audit), ['Glass half not read (no panel open): 1 of the 2 views the reading acts spoke of for light/pointer-light-on-tissue-and-nearest-glass.', '  A-1/wide (1920 x 1080) unproven /x?studyFrame=0']);
   assert.match(lines({cells: []}).at(-1), /spoke of no view in this audit: the list says nothing/);
+  // A view whose tissue half failed is listed too, as failed: the list is of what was not read, whatever the clause came to.
+  audit.cells[1].observations[0] = {...o({glassHalfNotRead: true}), result: 'failed'};
+  assert.deepEqual(glassHalfUnread(audit).map(r => r.view + ' ' + r.result), ['A-1/wide unproven', 'A-2/wide failed']);
+});
+
+test('every ruling a reason cites stands numbered in ACTS.md, and no reason cites a mail\'s minute', async () => {
+  const src = readFileSync(join(root, 'tools/layoutcheck/acts.mjs'), 'utf8'), md = readFileSync(join(root, 'tools/layoutcheck/ACTS.md'), 'utf8');
+  const head = '## The lead\'s rulings of December 5, 2026, provisional until the look sample', from = md.indexOf(head);
+  assert.ok(from >= 0, 'ACTS.md has no head "' + head.slice(3) + '"');
+  const body = md.slice(from + head.length).split(/\n## /)[0], numbered = new Set([...body.matchAll(/^(\d+)\. \S/gm)].map(m => Number(m[1])));
+  const cited = new Set([...src.matchAll(/\b(?:cite|prov)\(([\d, ]+)\)/g)].flatMap(m => m[1].split(',').map(Number)));
+  assert.ok(cited.size >= 10, 'the reasons cite their rulings by number: ' + [...cited].join(', '));
+  assert.deepEqual([...cited].filter(n => !numbered.has(n)), []);
+  assert.ok(!/AM MT/.test(src), 'acts.mjs cites no minute of a mail');
+  const {cite} = await import('./acts.mjs'); assert.equal(typeof cite, 'function', 'acts.mjs exports cite');
+  assert.equal(cite(4, 24), 'ACTS.md, ruling 4 and ACTS.md, ruling 24');
 });
 
 test('every page of the reading acts is judged as written, in a real browser', {skip, timeout: 900000}, async () => {
@@ -161,6 +177,11 @@ test('every page of the reading acts is judged as written, in a real browser', {
         const seen = got.observations.filter(o => o.clause === clause);
         if (seen.length !== 1 || seen[0].result !== want) wrong.push(f.name + ' ' + clause + ': wanted ' + want + ', got ' + (seen.map(o => o.result + ' (' + o.reason + ')').join(' | ') || 'nothing'));
       }
+      // Every word of the reading rests on a ruling a reader can find in the tree, never on a mail's minute.
+      for (const o of got.observations.filter(o => o.facts?.reading === 'acts')) if (!o.reason.includes('ACTS.md, ruling ') || /AM MT/.test(o.reason)) wrong.push(f.name + ' ' + o.clause + ': the reason cites no ruling of ACTS.md, or cites a minute: ' + o.reason);
+      // Where no panel is open the glass half is not read: the fact says so, and the clause is never satisfied.
+      for (const o of got.observations.filter(o => o.clause === light && o.facts?.reading === 'acts')) { const none = f.name.includes('no-panel');
+        if ((o.facts.glassHalfNotRead === true) !== none || (none && o.result === 'satisfied')) wrong.push(f.name + ' ' + o.clause + ': glassHalfNotRead is ' + o.facts.glassHalfNotRead + ' and the clause reads ' + o.result); }
       for (const u of unsaid(f, got.observations)) wrong.push(f.name + ' ' + u.clause + ': wanted a ' + u.want + ', got ' + (u.got.join(' | ') || 'nothing'));
     }
   } finally { await browser.close(); await fx.close(); }

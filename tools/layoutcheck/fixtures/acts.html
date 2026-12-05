@@ -49,6 +49,8 @@
     'light-ring': {light: 20},                    // a light no wider than the ring round the pointer
     'light-stuck': {follow: false},               // a light that stands where it is wherever the pointer rests
     'deaf': {faceDeg: null, dim: 1, light: null, drag: false},       // the page answers no pointer at all
+    'no-panel': {panels: false},                  // no panel is open: the tissue lights, and there is no glass to light
+    'no-panel-no-light': {panels: false, light: null}, // no panel is open and nothing lights: the tissue half fails all the same
     'fold': {opener: true},
     'no-fold': {opener: true, fold: 'none'},      // a panel beyond the caps opens and nothing folds
     'fold-newest': {opener: true, fold: 'newest'}, // the youngest folds, not the oldest
@@ -58,7 +60,7 @@
   };
   if (!cases[q]) throw Error('unknown fixture case ' + q);
   const o = {turned: true, faceDeg: 0, back: true, turnMs: 320, backMs: 240, dwellMs: 120, dim: .8, light: 140, glass: true, follow: true, drag: true,
-    supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, ...cases[q]};
+    supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, ...cases[q]};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
   const band = innerWidth >= 1440 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
@@ -109,8 +111,8 @@
   const leave = p => { clearTimeout(timer); if (hovered !== p) return; hovered = null;
     if (p.facing && o.back) { p.facing = false; p.e.style.transition = 'transform ' + o.backMs + 'ms'; p.e.style.transform = rest(p); }
     for (const x of open) if (x !== p) { x.e.style.transition = 'opacity ' + o.backMs + 'ms'; x.e.style.opacity = '1'; } };
-  open.push(make('main', 'Findings'));
-  if (band === 'wide') for (let k = 0; k < o.supportingAtRest; k++) open.push(make('supporting', 'Rhythm'));
+  if (o.panels) open.push(make('main', 'Findings'));
+  if (o.panels && band === 'wide') for (let k = 0; k < o.supportingAtRest; k++) open.push(make('supporting', 'Rhythm'));
   place();
   let notes = 0;
   const press = (label, act) => { const b = el('button', {}, label); b.addEventListener('click', act); header.append(b); };

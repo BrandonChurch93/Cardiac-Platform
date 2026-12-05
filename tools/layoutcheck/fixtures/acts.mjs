@@ -5,6 +5,7 @@ const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 export const hover = 'hover-panel-facing', dim = 'other-panels-dim', light = 'pointer-light-on-tissue-and-nearest-glass', fold = 'oldest-fold-on-overflow';
 const fx = (name, size, expect, says) => ({name: 'acts-' + name + '-' + size, size, path: '/acts.html?case=' + name, expect, ...(says ? {says} : {})});
 const finger = 'a mouse at a finger size; the kit names no hover for a finger';
+const unread = 'no panel is open, so there is no edge of glass to light, and the half of the clause that names the glass was not read (ACTS.md, ruling 26)';
 // The ink of a dimmed panel at a known opacity, as the reason prints it to one decimal place: the judge's own measure is read on
 // pages of opacity 0.5, 0.8 and 1, flat and turned, on every pass, and a pass stops at the self-test if one comes back otherwise.
 const ink = share => '(' + share.toFixed(1) + ' to one decimal place';
@@ -35,6 +36,11 @@ export const actsFixtures = [
   fx('light-ring', 'wide', {[light]: F}, {[light]: 'an eye must tell light from the ring'}),
   fx('light-stuck', 'medium', {[light]: F}, {[light]: 'did not follow'}),
   fx('deaf', 'wide', {[hover]: F, [light]: U}, {[light]: 'does not answer the pointer'}),
+  // No panel is open, so the half of the clause that names the glass cannot be read: never satisfied there, and a tissue that
+  // does not light fails all the same (ACTS.md, ruling 26). Every reason of such a view says the half was not read, and why.
+  fx('no-panel', 'wide', {[hover]: N, [dim]: N, [light]: U, [fold]: N}, {[hover]: 'no panel stands in the resting view', [light]: unread}),
+  fx('no-panel', 'phone', {[light]: U}, {[light]: unread}),
+  fx('no-panel-no-light', 'wide', {[light]: F}, {[light]: unread}),
   // A further panel folds the oldest into a chip, and the chip opens it again.
   fx('fold', 'wide', {[fold]: S}, {[fold]: 'at depth 1'}),
   fx('fold', 'medium', {[fold]: S}),
