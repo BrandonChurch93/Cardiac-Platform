@@ -3,11 +3,16 @@ import css from '../ui/phone.module.css';
 import {fixed} from './panelLayout';
 import {useBeatState,type Beat} from './beat';
 import {ResetView} from './hairlines/ResetView';
+import {useRateWords} from './hairlines/beat-scale';
 // The bottom line in one row: the heartbeat trace and the time scrubber on one
 // time axis, with play, pause and speed, and the resting rate where the record
 // has one. The scrubber is a native range input laid over the trace, so the hand,
 // the keyboard and a screen reader all work the same axis. It takes no size from
 // the band it is in: it fills the row it is given.
+// The scale (the trace and the scrubber) keeps a least width (config layout.phone.beatScaleMinPx). Where the row cannot
+// hold that and the rate's words, the words are not drawn and the scale takes their room: the row measures itself
+// (hairlines/beat-scale.ts), before its first picture and again when its width changes. Not drawn, the words stay in
+// the row for a screen reader, under the sheet's rule for such words.
 const figure=(n:number)=>String(Math.round(n));
 // From the medium breakpoint the line is itself the bottom band and carries the
 // band's mark. Where it stands in a band that holds more than the line (the phone
@@ -15,7 +20,7 @@ const figure=(n:number)=>String(Math.round(n));
 // line, told `inBand`, carries none.
 export function BeatLine({beat,trace,inBand=false}:{beat:Beat,trace:string,inBand?:boolean}){
   const {position,speed,playing}=useBeatState(beat),{duration,rate,speeds}=beat.setup;
-  const share=position/duration;
+  const share=position/duration,words=useRateWords(rate?rate.value+' '+rate.unit:null);
   // The line runs from the moment it mounts, and tells the scene so; held under a study frame.
   useEffect(()=>{beat.start()},[beat]);
   return <section className={css.beat} aria-label="Wave playback" data-beat-line={playing?'playing':'paused'} {...(inBand?undefined:fixed('chrome'))}>
@@ -29,7 +34,7 @@ export function BeatLine({beat,trace,inBand=false}:{beat:Beat,trace:string,inBan
       <input type="range" min="0" max={figure(duration)} step="1" value={Math.round(position)} aria-valuetext={figure(position)+' of '+figure(duration)+' ms'}
         onChange={e=>beat.seek(Number(e.target.value))}/>
     </label>
-    {rate&&<span className={css.beatRate} data-beat-rate="true">{rate.value} {rate.unit}</span>}
+    {rate&&<span ref={words.words} className={words.drawn?css.beatRate:css.beatRate+' '+css.sr} data-beat-rate="true">{rate.value} {rate.unit}</span>}
     <label className={css.beatSpeed}><span className={css.sr}>Playback speed</span>
       <select value={speed} onChange={e=>beat.setSpeed(+e.target.value)}>{speeds.map(n=><option key={n} value={n}>{n}×</option>)}</select>
     </label>
