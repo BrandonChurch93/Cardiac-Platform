@@ -15,5 +15,5 @@
    A finger that begins on a spot and moves turns the heart, as it does on the tissue beside it.
    Named with the layer so that the room's own rule for every button does not take its place. */
 .spot{position:absolute;left:0;top:0;width:var(--touch);height:var(--touch);margin:calc(var(--touch)/-2) 0 0 calc(var(--touch)/-2);padding:0;border:0;border-radius:50%;background:none;color:inherit;pointer-events:auto;appearance:none;-webkit-tap-highlight-color:transparent}
-.layer .spot{touch-action:pan-y}
+.layer .spot{touch-action:none}
 .spot:focus-visible{outline:1px solid currentColor;outline-offset:0}
