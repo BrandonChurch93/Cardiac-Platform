@@ -30,19 +30,37 @@ function read(){
     line:line?.getAttribute('data-beat-line')??null,button:button?.getAttribute('aria-label')??null,buttonBox:r(button),lineBox:r(line),
     position:range?+range.value:null,duration:range?+range.max:null,speed:speed?+speed.value:null,
     heartMs:scene?.frame?.timeMs??null,frozen:scene?.frame?.frozen??null,outline:scene?.heart?.outline?.map(n=>+n.toFixed(1))??null,envelope:scene?.heart?.envelope?.map(n=>+n.toFixed(1))??null,
+    head:line?.querySelector('[data-follows-time=place]')?.style.left??null,seen:window.__seen?window.__seen.slice():[],
     sent:window.__sent?window.__sent.slice():null,drawn:window.__drawn?window.__drawn.slice(-600):[]};
 }
 // The lead's rule of 4 December, 6:51 PM: "While both play, the page's position and the
 // heart's time may differ by no more than the longest gap between two drawn events in
-// that look, times the speed, plus 1 ms." A look is a run of readings; its drawn events
-// are those from the last one before its first reading to its last reading.
+// that look, times the speed, plus 1 ms." Tightened by the lead's order of 5 December,
+// 8:48 AM MT: while the line plays, its place is EQUAL to the last drawn picture's time.
+// The scrubber shows whole milliseconds, so a reading is equal when its value is the
+// picture's time, as a place in the beat, rounded; the playhead's place (a share of the
+// line, not rounded) must be that time to a hundredth of a millisecond. A look is a run
+// of readings; its drawn events are those from the last one before its first reading to
+// its last reading. The gap and the old limit are still written down, not judged.
+const place=(ms,beat)=>((ms%beat)+beat)%beat;
 function look(readings,speed,beat){
   const from=readings[0].now,to=readings.at(-1).now,all=readings.at(-1).drawn,before=all.filter(t=>t<=from).at(-1);
   const times=[...(before===undefined?[]:[before]),...all.filter(t=>t>from&&t<=to)];
   let gap=0;for(let i=1;i<times.length;i++)gap=Math.max(gap,times[i]-times[i-1]);
-  const limit=gap*speed+1,rows=readings.map(s=>({atMs:+(s.now-from).toFixed(0),position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,beat)}));
+  const limit=gap*speed+1,rows=readings.map(s=>{const at=place(s.heartMs,beat),head=s.head===null?null:parseFloat(s.head)/100*beat;
+    return {atMs:+(s.now-from).toFixed(0),position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,beat),
+      equal:s.position===Math.round(at)&&head!==null&&Math.abs(head-at)<=.01,headMs:head===null?null:+head.toFixed(2)}});
   const most=Math.max(...rows.map(r=>r.apart));
-  return {speed,drawnEvents:times.length,longestGapMs:+gap.toFixed(1),limitMs:+limit.toFixed(1),mostApartMs:most,within:most<=limit,rows};
+  return {speed,drawnEvents:times.length,longestGapMs:+gap.toFixed(1),limitMs:+limit.toFixed(1),mostApartMs:most,within:rows.every(r=>r.equal),rows};
+}
+// The same, at every picture: what the page showed in the task that drew it (window.__seen,
+// written by the init script below a moment after each drawn event, before the browser paints).
+// One kind of picture is let off, by the same order ("a drawn picture older than the hand's last word never pulls the
+// playhead back"): one the line spoke after, inside its own event. It was drawn before the scene had the line's word (on
+// a first load, the first picture: the line answers it by saying where it is once more). They are counted.
+function pictures(seen,beat){
+  const older=seen.filter(s=>s.line==='playing'&&s.after>s.words),playing=seen.filter(s=>s.line==='playing'&&s.after===s.words),off=playing.filter(s=>s.value!==Math.round(place(s.ms,beat))||s.head===null||Math.abs(parseFloat(s.head)/100*beat-place(s.ms,beat))>.01);
+  return {drawn:seen.length,whilePlaying:playing.length,notEqual:off.length,first:off.slice(0,3),older:older.length,olderRows:older.slice(0,3)};
 }
 // The heart's time against the page's position, both taken as a place in one beat.
 const apart=(heartMs,position,beat)=>{const d=(((heartMs-position)%beat)+beat)%beat;return +Math.min(d,beat-d).toFixed(1)};
@@ -51,7 +69,16 @@ try{
     const {width,height}=cfg.layout.sizes[size];
     const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
     await context.addInitScript(()=>{window.__sent=[];window.__drawn=[];document.addEventListener('priorbeat:controls',e=>window.__sent.push(e.detail),true);
-      document.addEventListener('priorbeat:drawn',()=>window.__drawn.push(performance.now()),true)});
+      document.addEventListener('priorbeat:drawn',()=>window.__drawn.push(performance.now()),true);
+      // Each picture's own time, taken as the event goes down; and what the line shows once the event's task
+      // has run its course (a microtask asked for as the event comes back up, after the page's own writing).
+      window.__times=[];window.__seen=[];
+      // `words` is how many messages the line had sent when the picture's event began; `after`, how many once it was done.
+      document.addEventListener('priorbeat:drawn',e=>window.__times.push({ms:e.detail?.frame?.timeMs??null,words:window.__sent.length}),true);
+      document.addEventListener('priorbeat:drawn',()=>queueMicrotask(()=>{
+        const line=document.querySelector('[data-beat-line]'),{ms,words}=window.__times.at(-1);if(!line||typeof ms!=='number')return;
+        window.__seen.push({ms,words,after:window.__sent.length,line:line.getAttribute('data-beat-line'),value:+line.querySelector('input[type=range]').value,head:line.querySelector('[data-follows-time=place]')?.style.left??null});
+      }))});
     for(const code of codes){
       const page=await context.newPage();page.setDefaultTimeout(20000);const errors=[],fail=[];page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
       await page.goto(base+address(code));await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.waitForTimeout(1200);
@@ -71,7 +98,7 @@ try{
       row.playing=look(arrived,arrived[0].speed,sceneBeat);
       const moved=arrived.at(-1).heartMs-arrived[0].heartMs;
       if(!(Math.abs(moved)>1))fail.push('the heart\'s time did not move while playing');
-      if(!row.playing.within)fail.push('after arrival, playing at '+row.playing.speed+'x: page and heart '+row.playing.mostApartMs+' ms apart, limit '+row.playing.limitMs+' ms (longest gap between drawn events '+row.playing.longestGapMs+' ms)');
+      if(!row.playing.within)fail.push('after arrival, playing at '+row.playing.speed+'x: the page is not at the last drawn picture\'s time: '+JSON.stringify(row.playing.rows.filter(r=>!r.equal)));
       // 3. Pause: both stand still.
       await page.getByRole('button',{name:'Pause wave'}).tap();await page.waitForTimeout(200);
       const p1=await page.evaluate(read);await page.waitForTimeout(500);const p2=await page.evaluate(read);
@@ -110,7 +137,7 @@ try{
         // drawing): written down, not judged.
         if(!(rec.heartMovedMs>1))fail.push('at '+speed+'x Play did not move the heart');
         if(row.speeds.length>1&&!(rec.heartRate<row.speeds.at(-2).heartRate))fail.push('at '+speed+'x the heart moved no slower than at '+row.speeds.at(-2).speed+'x');
-        if(!both.within)fail.push('playing at '+speed+'x: page and heart '+both.mostApartMs+' ms apart, limit '+both.limitMs+' ms (longest gap between drawn events '+both.longestGapMs+' ms)');
+        if(!both.within)fail.push('playing at '+speed+'x: the page is not at the last drawn picture\'s time: '+JSON.stringify(both.rows.filter(r=>!r.equal)));
         if(rec.apartAfterPause>2)fail.push('after playing at '+speed+'x and pausing the heart is '+rec.apartAfterPause+' ms from the page');
       }
       // The same while the line plays: one move stops it and places it with one message.
@@ -119,7 +146,12 @@ try{
       {const s=row.scrubWhilePlaying;
         if(s.apart>2||s.line!=='paused')fail.push('after a scrub to '+s.to+' the heart is '+s.apart+' ms from the page: '+JSON.stringify(s));
         if(!oneEach(s))fail.push('a scrub to '+s.to+' sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
-      const end=await page.evaluate(read);row.sent=end.sent;row.frozen=end.frozen;delete row.arrival.drawn;delete row.arrival.sent;
+      const end=await page.evaluate(read);row.sent=end.sent;row.frozen=end.frozen;delete row.arrival.drawn;delete row.arrival.sent;delete row.arrival.seen;
+      // Every picture drawn while the line played, from the load to here.
+      row.pictures=pictures(end.seen,sceneBeat);
+      if(!row.pictures.whilePlaying)fail.push('no picture was read while the line played');
+      if(row.pictures.older>1)fail.push(row.pictures.older+' pictures were drawn before the line\'s last word; one at most is looked for, the first of a load');
+      if(row.pictures.notEqual)fail.push(row.pictures.notEqual+' of '+row.pictures.whilePlaying+' pictures drawn while the line played were not at the line\'s place: '+JSON.stringify(row.pictures.first));
       // Only the four payloads of src/app/FLOW.md line 10.
       const shape=d=>Object.keys(d).sort().join(',');
       const strange=end.sent.filter(d=>!['enabled,layer','positionMs,speed,transport','positionMs','speed'].includes(shape(d)));
@@ -127,11 +159,12 @@ try{
       row.errors=errors;if(errors.length)fail.push('page errors: '+errors.join(' | '));
       row.failures=fail;receipt.rows.push(row);fail.forEach(f=>receipt.failures.push(size+' '+code+': '+f));
       console.log(size,code,'arrival: heart beating, read at',a.heartMs,'ms, frame held',a.frozen,'; heart box (the '+(a.envelope?'envelope of the whole beat':'outline at that frame')+')',JSON.stringify(heartBox),'control',JSON.stringify(a.buttonBox),'doc',a.documentHeight+'/'+height,'line',a.line,'control reads',JSON.stringify(a.button),'first event',JSON.stringify(first));
-      const say=l=>l.rows.map(s=>s.position+'/'+s.heartMs).join(' ')+' | most apart '+l.mostApartMs+' ms, limit '+l.limitMs+' ms (longest gap '+l.longestGapMs+' ms x '+l.speed+' + 1; '+l.drawnEvents+' drawn events) '+(l.within?'WITHIN':'OVER');
+      const say=l=>l.rows.map(s=>s.position+'/'+s.heartMs).join(' ')+' | '+(l.within?'EQUAL to the last drawn picture at every reading':'NOT EQUAL')+' (playhead '+l.rows.map(s=>s.headMs).join(' ')+'; most apart '+l.mostApartMs+' ms by rounding; longest gap '+l.longestGapMs+' ms, '+l.drawnEvents+' drawn events; the old limit was '+l.limitMs+' ms)';
       console.log('  playing after arrival at '+row.playing.speed+'x (page position/heart ms):',say(row.playing));
       console.log('  paused:',JSON.stringify(row.paused));
       console.log('  scrub:',[...row.scrub,row.scrubWhilePlaying].map(s=>s.to+': page '+s.position+' heart '+s.heartMs+' apart '+s.apart+', '+s.moves+' moves '+s.messages.length+' messages').join(' | '));
       for(const s of row.speeds)console.log('  '+s.speed+'x over '+s.realMs+' ms: heart moved '+s.heartMovedMs+' ms (rate '+s.heartRate+' of the clock);',say(s.look),'| after pause apart',s.apartAfterPause);
+      console.log('  every picture: '+row.pictures.drawn+' drawn, '+row.pictures.whilePlaying+' while the line played, '+row.pictures.notEqual+' not at the line\'s place; '+row.pictures.older+' drawn before the line\'s last word and not taken '+JSON.stringify(row.pictures.olderRows.map(s=>[s.ms,s.value])));
       console.log('  events sent:',end.sent.length,fail.length?'':'ok');fail.forEach(f=>console.log('  FAIL '+f));
       await page.close();
     }
