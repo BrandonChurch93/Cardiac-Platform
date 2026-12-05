@@ -526,9 +526,18 @@ export function layerOnScreenOf(config,screen,word,text=null){
   const states=config.heart?.layers?.[word]?.states;if(!Array.isArray(states))return not(`heart.layers.${word}.states is not there`);
   const lineAt=i=>i<0?null:text.slice(0,i).split('\n').length,quote=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),lines={state:null,states:null};
   if(typeof text==='string'){
-    // The screen's own entry holds no braces inside it: from the brace before its code to the brace after.
+    // The screen's own entry: the braces that stand around its code, counted outside the text's quoted words
+    // (an entry's "pattern" holds braces of its own). The line is named only if it gives the state the config gave.
     const code=text.search(new RegExp(`"code":\\s*${quote(JSON.stringify(screen))}`));
-    if(code>=0){const from=text.lastIndexOf('{',code),to=text.indexOf('}',code),at=text.slice(from,to).search(/"heartState"\s*:/);if(at>=0)lines.state=lineAt(from+at);}
+    if(code>=0){
+      const open=[];let from=-1,to=-1,inWord=false;
+      for(let i=0;i<text.length&&to<0;i++){const ch=text[i];
+        if(inWord){if(ch==='\\')i++;else if(ch==='"')inWord=false;continue;}
+        if(ch==='"')inWord=true;else if(ch==='{')open.push(i);
+        else if(ch==='}'){const was=open.pop();if(was===from&&from>=0)to=i;}
+        if(i===code)from=open[open.length-1]??-1;}
+      if(from>=0&&to>from){const m=text.slice(from,to).match(new RegExp(`"heartState"\\s*:\\s*${quote(JSON.stringify(state))}`));if(m)lines.state=lineAt(from+m.index);}
+    }
     // The layer's list of states: the key that opens with "states", and only when the text holds one such.
     const found=[...text.matchAll(new RegExp(`${quote(JSON.stringify(word))}:\\s*\\{\\s*"states"\\s*:`,'g'))];
     if(found.length===1)lines.states=lineAt(found[0].index+found[0][0].lastIndexOf('"states"'));

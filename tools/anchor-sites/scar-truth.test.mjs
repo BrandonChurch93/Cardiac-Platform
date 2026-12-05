@@ -925,6 +925,22 @@ describe('a layer the screen does not hold',()=>{
     expect(layerOnScreenOf(made,'FI-2','channels','{}').words).toBe(layerOnScreenOf(made,'FI-2','channels').words);
   });
 
+  it('finds the screen\'s line in an entry that holds braces in its words, as the product\'s config does',()=>{
+    // MEASURED on the build of 3512f71, 5 December 2026: every screen has "pattern": "case/{case}/...", and the first
+    // cut of this reader took the brace in it for the entry's end, so the screen's line went unnamed.
+    const braces={screens:[{code:'FI-1',pattern:'case/{case}/a/',heartState:'rest',view:'a'},{code:'FI-2',pattern:'case/{case}/b/',heartState:'scar',view:'b'},
+      {heartState:'channels',pattern:'case/{case}/c/',code:'FI-3'}],heart:made.heart,films:{one:{code:'F-1',heartState:'wave'}}};
+    const t=JSON.stringify(braces,null,2),rows=t.split('\n'),row=(code)=>layerOnScreenOf(braces,code,'channels',t).lines.state;
+    expect(rows[row('FI-2')-1].trim()).toBe('"heartState": "scar",');
+    expect(rows[row('FI-1')-1].trim()).toBe('"heartState": "rest",');
+    // The key before the code, in the same entry.
+    expect(rows[row('FI-3')-1].trim()).toBe('"heartState": "channels",');
+    expect(layerOnScreenOf(braces,'FI-2','channels',t).words).toContain(`(config/showcase.json line ${row('FI-2')}: screens[code FI-2].heartState)`);
+    // A line that does not carry the state the config gave is not named: here the text is another config's.
+    const other=t.replace('"heartState": "scar"','"heartState": "rest"');
+    expect(layerOnScreenOf(braces,'FI-2','channels',other).lines.state).toBe(null);
+  });
+
   it('says so when the config does not say, and guesses nothing',()=>{
     for(const [c,screen,why] of [
       [{screens:made.screens},'FI-2','heart.layers.channels.states is not there'],
