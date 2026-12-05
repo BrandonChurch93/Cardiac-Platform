@@ -69,12 +69,12 @@ it('draws the head: brand, the index as a named icon, the name and age over the 
   expect(h).toContain('data-head-name="true">'+demo.patient+', '+demo.age+'</span>');
   expect(h).toContain('data-head-case="true">'+config.cases.demoCase+'</span>');
   expect(h.indexOf('data-head-name')).toBeLessThan(h.indexOf('data-head-case'));
-  expect(h.indexOf('data-head-case')).toBeLessThan(h.indexOf('data-layout-role="chip"'));
+  expect(h.indexOf('data-head-case')).toBeLessThan(h.indexOf('data-layout-role="notice"'));
   expect([...h.matchAll(/<a href="\/(\w+)"( aria-current="(step|page)")?>/g)].map(m=>m[1]+(m[3]?':'+m[3]:''))).toEqual(['Cases','Twin','Findings:step','Plan','Handoff','Rhythm:page','Flow','Structure']);
   // Without a case there is no name and no case number on the page; without views, no third row.
   const bare=render(<PhoneHead stages={stages} views={[]} open={()=>{}}/>);
   expect(bare).not.toContain('data-head-name');expect(bare).not.toContain('data-head-case');expect(bare).not.toContain('Findings views');
-  expect(bare).toContain('data-layout-role="chip"');
+  expect(bare).toContain('data-layout-role="notice"');
 });
 it('draws one mark for each layer the Layers panel lists, in its order, as controls in the room',()=>{
   const h=render(<LayerMarks layers={layerNames.map(name=>({name,icon:<svg/>}))}/>);
