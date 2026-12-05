@@ -23,15 +23,16 @@ describe('the frame-rate fallback decision',()=>{
   });
   it('skips ratios the device never had, and sorts and de-duplicates an untidy ladder',()=>{
     expect(remainingSteps(cfg,{pixelRatio:1,reflectionPx:384}).map(s=>s.to)).toEqual([.75,.5,256,192,128]);
-    const untidy={...cfg,ladder:{pixelRatios:[.5,1,1,Number.NaN,-1,.75],reflectionPx:[128,512,256,256],minIntervals:5,toleranceMs:1}};
+    const untidy={...cfg,ladder:{pixelRatios:[.5,1,1,Number.NaN,-1,.75],reflectionPx:[128,512,256,256],minIntervals:5,toleranceMs:1,confirmWindows:2}};
     expect(remainingSteps(untidy,start).map(s=>[s.kind,s.to])).toEqual([
       ['pixel-ratio',1],['pixel-ratio',.75],['pixel-ratio',.5],['reflection-size',256],['reflection-size',128]]);
   });
   it('waits for a whole window: probeFrames intervals, or the time those take at the minimum rate with enough intervals',()=>{
     expect(decide(run(500,4),cfg,start).ready).toBe(false);
     expect(decide(run(500,5),cfg,start).ready).toBe(false); // 2.5 s
-    const slow=decide(run(500,6),cfg,start);
-    expect(slow).toMatchObject({ready:true,fps:2,under:true,exhausted:false,next:{step:1,kind:'pixel-ratio',from:1.5,to:1}});
+    // A whole slow window. It is the first one under the rate, so no step yet; as the second in a row it takes the step.
+    expect(decide(run(500,6),cfg,start)).toMatchObject({ready:true,fps:2,under:true,exhausted:false,next:null});
+    expect(decide(run(500,6),cfg,start,0,1)).toMatchObject({ready:true,fps:2,under:true,exhausted:false,next:{step:1,kind:'pixel-ratio',from:1.5,to:1}});
     expect(decide(run(1000/60,89),cfg,start).ready).toBe(false);
     expect(decide(run(1000/60,90),cfg,start)).toMatchObject({ready:true,under:false,next:null,exhausted:false});
     expect(decide([4000],cfg,start).ready).toBe(false);
@@ -48,7 +49,25 @@ describe('the frame-rate fallback decision',()=>{
   it('takes each ladder value from perf.fallback when the config gives it, the proposed value when it does not',()=>{
     expect(ladderFrom({})).toEqual(proposedLadder);expect(ladderFrom(undefined)).toEqual(proposedLadder);
     expect(ladderFrom({fallback:{pixelRatios:[1.25,1],reflectionPx:'no',minIntervals:8,toleranceMs:0}}))
-      .toEqual({pixelRatios:[1.25,1],reflectionPx:proposedLadder.reflectionPx,minIntervals:8,toleranceMs:0});
+      .toEqual({pixelRatios:[1.25,1],reflectionPx:proposedLadder.reflectionPx,minIntervals:8,toleranceMs:0,confirmWindows:proposedLadder.confirmWindows});
+    expect(ladderFrom({fallback:{confirmWindows:3}}).confirmWindows).toBe(3);
+    for(const bad of [0,-1,1.5,'2',null,Number.NaN])expect(ladderFrom({fallback:{confirmWindows:bad}}).confirmWindows).toBe(proposedLadder.confirmWindows);
+    // The config in use gives every value.
+    expect(config.perf.fallback.confirmWindows).toBe(2);expect(cfg.ladder).toEqual({pixelRatios:[1,.75,.5],reflectionPx:[256,192,128],minIntervals:5,toleranceMs:1,confirmWindows:2});
+  });
+  it('takes a step only when perf.fallback.confirmWindows windows in a row were under the rate',()=>{
+    const slow=run(500,6),first={step:1,kind:'pixel-ratio',from:1.5,to:1};
+    // The config's 2: the first under window waits, the second steps, and so does any later one in the same row.
+    expect(decide(slow,cfg,start,0,0)).toMatchObject({ready:true,under:true,next:null,exhausted:false});
+    expect(decide(slow,cfg,start,0,1).next).toEqual(first);expect(decide(slow,cfg,start,0,5).next).toEqual(first);
+    const three={...cfg,ladder:{...cfg.ladder,confirmWindows:3}},one={...cfg,ladder:{...cfg.ladder,confirmWindows:1}};
+    expect(decide(slow,three,start,0,1).next).toBeNull();expect(decide(slow,three,start,0,2).next).toEqual(first);
+    expect(decide(slow,one,start).next).toEqual(first);
+    // A window that holds the rate never steps, whatever came before it. A window that is not whole decides nothing.
+    expect(decide(run(1000/60,90),cfg,start,0,7)).toMatchObject({ready:true,under:false,next:null});
+    expect(decide(run(500,5),cfg,start,0,7)).toMatchObject({ready:false,under:false,next:null});
+    // Nothing left to give up is said at once, confirmed or not.
+    expect(decide(slow,cfg,{pixelRatio:.5,reflectionPx:128},6,0)).toMatchObject({under:true,next:null,exhausted:true});
   });
   it('uses the mean interval of the window, which is its frames over its time',()=>{
     expect(meanFps([10,30])).toBe(50);expect(meanFps([Number.NaN,0,-4,Infinity])).toBeNull();
@@ -68,7 +87,7 @@ describe('the frame-rate fallback decision',()=>{
   it('walks the whole ladder in order under a rate that never recovers, then reports it has nothing left',()=>{
     let level=start;const log:FallbackStep[]=[];
     for(let i=0;i<10;i++){
-      const d=decide(run(400,8),cfg,level,log.length);expect(d.ready&&d.under).toBe(true);
+      const d=decide(run(400,8),cfg,level,log.length,1);expect(d.ready&&d.under).toBe(true);
       if(!d.next){expect(d.exhausted).toBe(true);break;}
       log.push(d.next);level=applyStep(level,d.next);
     }
@@ -79,7 +98,7 @@ describe('the frame-rate fallback decision',()=>{
     expect(decide(run(400,8),cfg,level,log.length)).toMatchObject({next:null,exhausted:true});
   });
   it('stops stepping as soon as the rate holds, and never steps back up',()=>{
-    const after=applyStep(start,decide(run(100,30),cfg,start).next!);
+    const after=applyStep(start,decide(run(100,30),cfg,start,0,1).next!);
     expect(after).toEqual({pixelRatio:1,reflectionPx:384});
     expect(decide(run(1000/60,90),cfg,after,1)).toMatchObject({ready:true,under:false,next:null});
     expect(remainingSteps(cfg,after,1).every(s=>s.to<s.from)).toBe(true);
@@ -94,5 +113,6 @@ describe('the frame-rate fallback decision',()=>{
     expect(()=>remainingSteps(cfg,{pixelRatio:0,reflectionPx:384})).toThrow(RangeError);
     expect(()=>remainingSteps({...cfg,ladder:{...proposedLadder,minIntervals:0}},start)).toThrow(RangeError);
     expect(()=>decide([],{...cfg,ladder:{...proposedLadder,toleranceMs:-1}},start)).toThrow(RangeError);
+    for(const bad of [0,1.5,Number.NaN])expect(()=>decide([],{...cfg,ladder:{...proposedLadder,confirmWindows:bad}},start)).toThrow(RangeError);
   });
 });
