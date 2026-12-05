@@ -434,6 +434,12 @@ test('a load fault beside a page that changed after the reading began: applicati
   const got = await judged(withError(changed)), V = got.voided?.sentence;
   assert.equal(V, 'the page changed during the reading (plain visit): element added (div in main) 1400 ms after the ready mark');
   assert.deepEqual(said3(got), [['smallerScreens/application-runs', 'failed', fault + '. ' + V + stays]]);
+  // Two visits void, the held one twice (not at rest at the bound, and the look after it, which is judged on its own): the
+  // first speaks in the reason, and the facts hold every sentence.
+  const not = look({atRest: false}), two = await judged(withError(changed, tree(not, {...not, atMs: 1901})));
+  const V2 = 'the page was not at rest inside the 15000 ms it is waited for after the ready mark (provisional figure; held visit): frame.atRest was false';
+  assert.deepEqual(said3(two), [['smallerScreens/application-runs', 'failed', fault + '. ' + V + stays]]);
+  assert.deepEqual(two.observations[0].facts.besideLoadFault, {by: [V, V2, 'the page was not at rest when the reading ended (held visit): frame.atRest was false'], said: 'failed'});
 });
 test('a load fault beside a page that was not at rest when the bound ran out: application-runs stays failed with the fault\'s words and the void\'s sentence', async () => {
   const not = look({atRest: false}), got = await judged(withError(tree(), tree(not, {...not, atMs: 1901}))), V = got.voided?.sentence;
