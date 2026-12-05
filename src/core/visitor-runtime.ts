@@ -259,17 +259,17 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // A press that starts on a dwell spot (a button of the label layer, over the canvas) and moves turns the heart; one that does not
     // move is the spot's own click (src/core/spot-press.ts). The spots are not inside the heart's element or its figure, so the
-    // presses are heard on the document. The click that follows a turn is cancelled before the page hears it.
+    // presses are heard on the document. The click that follows a turn is cancelled before the page hears it; a new press anywhere
+    // ends that wait, so the next tap on another control is heard.
     if(typeof document.addEventListener==='function'){
       let spotTime=0;
-      const spots=spotPress({azimuth:()=>core.azimuth,turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},TURN_RADIANS_PER_PX);
+      const spots=spotPress({azimuth:()=>core.azimuth,begin:since=>{turn.grab();turn.track(core.azimuth,since);},turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},TURN_RADIANS_PER_PX);
       const onSpot=(e:Event)=>{const target=e.target as {closest?(selector:string):unknown}|null;return typeof target?.closest==='function'&&!!target.closest(SPOT_SELECTOR);};
-      const down=(e:PointerEvent)=>{if(e.isPrimary!==false&&!(e.pointerType==='mouse'&&e.button!==0)&&host.dataset.heartReady==='true'&&onSpot(e))spots.down(e);};
+      const down=(e:PointerEvent)=>{spots.pressed();if(e.isPrimary!==false&&!(e.pointerType==='mouse'&&e.button!==0)&&host.dataset.heartReady==='true'&&onSpot(e))spots.down(e);};
       const move=(e:PointerEvent)=>{
         light?.move(e.clientX,e.clientY,e.pointerType,e.target===canvas||onSpot(e));
         spotTime=e.timeStamp;
         if(spots.move(e)!=='began')return;
-        turn.grab();turn.track(core.azimuth,e.timeStamp);
         // From here the hand has the heart: moves and the release come to the canvas wherever the pointer goes.
         canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId);}catch{/* the pointer is already gone */}
       };
@@ -287,7 +287,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         if(target?.isContentEditable||(typeof target?.closest==='function'&&target.closest('input,textarea,select,[contenteditable]')))return;
         reset(true,e.timeStamp);
       };
-      const heard:[string,EventListener,boolean][]=[['keydown',key as EventListener,false],['pointerdown',down as EventListener,false],['pointermove',move as EventListener,false],['pointerup',up as EventListener,false],
+      const heard:[string,EventListener,boolean][]=[['keydown',key as EventListener,false],['pointerdown',down as EventListener,true],['pointermove',move as EventListener,false],['pointerup',up as EventListener,false],
         ['pointercancel',up as EventListener,false],['click',click as EventListener,true]];
       // The pointer's light goes out when the pointer leaves the window, and is looked for again when the page scrolls under it.
       if(light)heard.push(['pointerout',(e=>{if(!(e as PointerEvent).relatedTarget)light.leave();}) as EventListener,false],['scroll',(()=>light.stale()) as EventListener,true]);
