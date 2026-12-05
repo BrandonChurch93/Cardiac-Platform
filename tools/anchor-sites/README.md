@@ -264,7 +264,9 @@ It FAILS when
   as drawn still marks it after it was asked off;
 - two pictures of the same state differ.
 
-It CANNOT JUDGE (and says why) when there is no built product, no readout, or when it does not see the heart where
+It CANNOT JUDGE (and says why) when there is no built product, no readout, when the readout says a version this
+instrument does not know (it knows version 1; a version is added only after its keys have been read, and the
+version read is printed in every run), or when it does not see the heart where
 the page draws it: it works out the box of the moved vertices itself and holds it against the page's `heart.outline`,
 to half a pixel, before it trusts a single pixel. The same for the floor: it works out the floor's depth under the
 heart's lowest point and holds it against the page's `floor.planeDepthAtHeart`.

@@ -24,7 +24,7 @@ import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
 import {coverOf} from './page-boxes.mjs';
-import {FLOOR,SHOW,STATED,boxLimit,carrier,coverage,diagnosisLines,differing,exitCodeOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rasterFaces,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
+import {FLOOR,READOUT_VERSIONS,SHOW,STATED,boxLimit,carrier,coverage,diagnosisLines,differing,exitCodeOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
 
 // The product's own beat at the resting rate and reference strength, as sites.test.mjs takes it.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
@@ -627,3 +627,27 @@ describe('the page over the canvas',()=>{
     });
   });
 });
+
+describe('the readout\'s version',()=>{
+  it('knows version 1 and stops on any other, saying which it read',()=>{
+    expect(READOUT_VERSIONS).toEqual([1]);
+    expect(readoutVersionOf({version:1})).toEqual({version:1,known:true,words:'the scene\'s readout says version 1, which this instrument knows'});
+    const two=readoutVersionOf({version:2});
+    expect(two.known).toBe(false);expect(two.version).toBe(2);
+    expect(two.words).toBe('the scene\'s readout says version 2, and this instrument knows version 1 only: its keys have not been read for that version');
+    // No version at all, a version that is not a number, no readout: not known, and the words say what was read.
+    expect(readoutVersionOf({})).toEqual({version:null,known:false,words:'the scene\'s readout gives no version, and this instrument knows version 1 only: its keys have not been read for that version'});
+    expect(readoutVersionOf({version:'1'}).known).toBe(false);expect(readoutVersionOf({version:'1'}).words.startsWith('the scene\'s readout says version "1" (not a number)')).toBe(true);
+    expect(readoutVersionOf(null).known).toBe(false);expect(readoutVersionOf({version:1.5}).known).toBe(false);expect(readoutVersionOf({version:0}).known).toBe(false);
+  });
+  it('is asked by the instrument before the first picture, and the instrument stops with "cannot judge"',()=>{
+    const tool=readFileSync(new URL('./scar-truth.mjs',import.meta.url),'utf8');
+    // The version is taken from the page's readout with the other keys.
+    expect(tool.split('version:r.version').length).toBe(2);
+    // It is printed, and an unknown one stops the run, before any picture is taken.
+    const ask=tool.indexOf('readoutVersionOf(before.readout)'),stopAt=tool.indexOf('if(!version.known)stop(version.words)'),first=tool.indexOf('const on=await picture()');
+    expect(ask).toBeGreaterThan(0);expect(stopAt).toBeGreaterThan(ask);expect(first).toBeGreaterThan(stopAt);
+    expect(tool.includes('say(version.words)')).toBe(true);
+  });
+});
+

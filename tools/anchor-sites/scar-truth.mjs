@@ -20,6 +20,7 @@
 // The picture is the page's, so a box of the page laid over the canvas (a label, a line, a panel) is in it.
 // The instrument reads which boxes paint there (page-boxes.mjs), before the first picture and after the last,
 // counts the changed pixels under them apart, and prints how much of the layer lay under them: its limit.
+// It reads the readout's version first, prints it, and cannot judge a version whose keys it has not read (1 today).
 // It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
 // The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge, 3 UNPROVEN.
 // With --diagnosis it gives no verdict: every line it prints is headed "diagnosis, not a verdict", it prints for
@@ -36,7 +37,7 @@ import {build} from 'vite';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
-import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,exitCodeOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf} from './scar-truth-core.mjs';
+import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,exitCodeOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -75,7 +76,7 @@ try{
   const picture=async()=>{const {data,info}=await sharp(await page.screenshot()).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     if(info.width!==vw||info.height!==vh)stop(`the picture is ${info.width}x${info.height}, not ${vw}x${vh}`);return data;};
   const facts=()=>page.evaluate(()=>{const h=document.getElementById('priorbeat-heart'),r=h.priorbeatReadout?.();
-    return {layersOff:h.dataset.layersOff??'',screen:h.dataset.screen,renderedState:h.dataset.renderedState,readout:r?{canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame,floor:r.floor}:null};});
+    return {layersOff:h.dataset.layersOff??'',screen:h.dataset.screen,renderedState:h.dataset.renderedState,readout:r?{version:r.version,canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame,floor:r.floor}:null};});
   // The page's own word for what the tissue shows; null when the heart element carries no such mark at all.
   const mark=()=>page.evaluate(()=>document.getElementById('priorbeat-heart').getAttribute('data-tissue-layers')),word=layer.toLowerCase(),show=m=>m===null?'not there':'"'+m+'"';
   const ask=enabled=>page.evaluate(([layer,enabled])=>{document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail:{layer,enabled}}));},[layer,enabled]);
@@ -85,6 +86,10 @@ try{
   if(drawn.ok)await settle();
   const before=await facts();
   if(!before.readout?.heart?.outline||!before.readout.canvas?.cssBox)stop('the page gives no readout of the heart (priorbeatReadout)');
+  // The readout's version: printed, and a version whose keys nobody here has read stops the run before any picture.
+  const version=readoutVersionOf(before.readout);
+  if(!version.known)stop(version.words);
+  say(version.words);
   if(before.layersOff.split(' ').includes(layer))stop(`the page starts with ${layer} already off`);
   // The page's boxes over the canvas, read before the first picture and again after the last: a box may come or go with the switch.
   const cb=before.readout.canvas.cssBox,within=[Math.max(0,cb[0]),Math.max(0,cb[1]),Math.min(vw,cb[0]+cb[2]),Math.min(vh,cb[1]+cb[3])];

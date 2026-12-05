@@ -392,6 +392,21 @@ export function diagnosisLines(rise,own='the layer'){
     `${head}no cut is moved by these figures and no verdict is taken from them`];
 }
 
+/** The versions of the scene's readout whose keys this instrument has read. A version is added only after its keys are read. */
+export const READOUT_VERSIONS=[1];
+/**
+ * The version the scene's readout says, and whether this instrument knows it. `readout` is what the page's
+ * priorbeatReadout() gave. The instrument prints `words` and stops with "cannot judge" when it is not known:
+ * a key may mean something else in a version nobody here has read.
+ */
+export function readoutVersionOf(readout){
+  const v=readout?.version,only=`this instrument knows version ${READOUT_VERSIONS.join(', ')} only: its keys have not been read for that version`;
+  if(v===undefined||v===null)return {version:null,known:false,words:`the scene's readout gives no version, and ${only}`};
+  if(typeof v!=='number')return {version:v,known:false,words:`the scene's readout says version ${JSON.stringify(v)} (not a number), and ${only}`};
+  return READOUT_VERSIONS.includes(v)?{version:v,known:true,words:`the scene's readout says version ${v}, which this instrument knows`}
+    :{version:v,known:false,words:`the scene's readout says version ${v}, and ${only}`};
+}
+
 /** The instrument's exit code for a verdict: 0 PASS, 1 FAIL, 3 UNPROVEN (no check failed, but too much was not judged). 2 is "cannot judge", given by the instrument itself. */
 export const exitCodeOf=result=>result.pass?0:result.unproven?3:1;
 
