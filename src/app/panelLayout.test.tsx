@@ -256,6 +256,24 @@ it('marks the Working copy control as a chip where it stands in the row under th
   band='wide';expect(tools(screen(path))).toEqual(['']);
   band='medium';expect(tools(screen(path))).toEqual([' data-layout-role="chip"']);
 });
+it('leaves the Working copy control unmarked where it stands in the sheet\'s foot, below the medium breakpoint',()=>{
+  // The lead's ruling of 9:51 PM MT, 4 December 2026, as he quoted it at 11:49 PM MT for the
+  // working copy in the sheet's foot: "below 1024 the sheet (section._sheet) carries sheet and
+  // the pane and the tools inside it carry none". The sheet is the one surface there; the
+  // control inside it is its content and no chip.
+  band='sheet';let seen=0;
+  for(const [path,r] of addresses){
+    if(r.kind!=='screen')continue;const h=screen(path),open=/<section\b[^>]*data-phone-sheet="true"[^>]*>/.exec(h)!;
+    const inside=h.slice(open.index+open[0].length,h.lastIndexOf('</section>'));
+    const tools=[...h.matchAll(/<details class="[^"]*_tools_[^"]*"([^>]*)>/g)];
+    for(const m of tools){
+      seen++;expect(inside,path).toContain(m[0]);
+      expect(m[1],path).toBe('');
+    }
+    expect(inside,path).not.toMatch(/data-layout-role="chip"/);
+  }
+  expect(seen).toBeGreaterThan(0);
+});
 it('marks a surface opened from a chip or the top line as a popover, and the guide pointer as chrome',async()=>{
   const {Dialog}=await import('../ui/chrome');
   const dialog=render(<Dialog title="Screen index" close={()=>{}}>Body</Dialog>);

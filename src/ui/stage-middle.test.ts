@@ -14,7 +14,8 @@ import config from '../../config/showcase.json';
 // drawn on stands, at the wide breakpoint and wider and in the band below it.
 const middle=0.05,keyScreenY=0.411;
 const sheet=parse(readFileSync('src/ui/room.module.css','utf8'));
-const wide=`(min-width:${config.layout.breakpoints.wide}px)`;
+// A wide window is wide only from layout.breakpoints.wideMinHeight up; a shorter one takes the medium band's rules.
+const wide=`(min-width:${config.layout.breakpoints.wide}px)and(min-height:${config.layout.breakpoints.wideMinHeight}px)`;
 const flat=(text:string)=>text.replace(/\s+/g,'');
 function declared(selector:string,prop:string,media?:string):string[]{
   const values:string[]=[];
@@ -53,7 +54,7 @@ it('keeps the stage of the other screens at the top of its row at its own height
 
 // Between the medium and wide breakpoints: one panel at a time, the stage a square
 // out of the page's flow with its middle on the middle of the screen.
-const band=`(min-width:${config.layout.breakpoints.medium}px)and(max-width:${config.layout.breakpoints.wide-1}px)`;
+const band=`(min-width:${config.layout.breakpoints.medium}px)and(max-width:${config.layout.breakpoints.wide-1}px),(min-width:${config.layout.breakpoints.wide}px)and(max-height:${config.layout.breakpoints.wideMinHeight-1}px)`;
 function length(value:string,screen:{width:number,height:number},vars:Record<string,string>={}):number{
   const text=flat(value).replace(/var\((--[\w-]+)\)/g,(_,name)=>{if(!(name in vars))throw Error('no '+name);return '('+vars[name]+')'});
   const js=text.replace(/calc\(/g,'(').replace(/min\(/g,'Math.min(')

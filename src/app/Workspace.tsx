@@ -117,7 +117,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       layers={wave?layerNames.map((name,i)=>({name,icon:<LayerIcon n={i}/>})):[]} trace={schematic}
       previous={isList?undefined:{href:prev?target(prev):screenPath('IN-2'),label:prev?prev.name:'Cases'}}
       next={isList?undefined:{href:s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2'),label:s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}}
-      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s}/>:null} strip={dockedTools?<SessionTools screen={s} inPanel/>:undefined} beat={beat} slot={slot} open={open}/>;
+      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s} inPanel/>:null} strip={dockedTools?<SessionTools screen={s} inPanel/>:undefined} beat={beat} slot={slot} open={open}/>;
   }
   // At the medium breakpoint and wider the room is the window: the top line carries
   // the view, the patient, the case number and the Demo data chip; the title is the

@@ -1,7 +1,7 @@
 // The smoke for the two case lists (IN-2 Cases, IN-3 Find a case) below the medium
 // breakpoint. Real heart; one local Chromium process, one page at a time.
 //   node src/app/verify-phone-lists.mjs <a private directory for the pictures and the receipt>
-import {createServer} from 'vite';
+import {serve} from './smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -14,11 +14,11 @@ const cfg=JSON.parse(readFileSync('config/showcase.json','utf8'));
 const codes=(process.env.SCREENS??'IN-2,IN-3').split(',');
 const sizes=['phone','tablet'].filter(n=>!process.env.SIZES||process.env.SIZES.split(',').includes(n)).map(n=>[n,cfg.layout.sizes[n]]);
 const address=code=>cfg.routes.app+cfg.screens.find(x=>x.code===code).address;
-const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'warn'});await server.listen();
+const site=await serve();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const base='http://127.0.0.1:'+server.httpServer.address().port;
-const receipt={failures:0,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--short'],{encoding:'utf8'}).trim().split('\n').filter(Boolean),browser:browser.version(),rows:[]};
+const base=site.base;
+const receipt={served:site.kind,failures:0,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--short'],{encoding:'utf8'}).trim().split('\n').filter(Boolean),browser:browser.version(),rows:[]};
 function measure(){
   const box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {left:+r.left.toFixed(1),top:+r.top.toFixed(1),right:+r.right.toFixed(1),bottom:+r.bottom.toFixed(1),width:+r.width.toFixed(1),height:+r.height.toFixed(1)}};
   const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
@@ -106,7 +106,7 @@ try{
   }
 }finally{
   writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,1));
-  await browser.close();await server.close();
+  await browser.close();await site.close();
 }
 console.log(receipt.failures?receipt.failures+' failures':'no failures');
 if(receipt.failures)process.exitCode=1;

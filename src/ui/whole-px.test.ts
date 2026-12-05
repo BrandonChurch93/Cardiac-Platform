@@ -8,7 +8,8 @@ import config from '../../config/showcase.json';
 // measures the boxes; these tests hold the declarations that produce them, and
 // that each one keeps a plain value for a browser that does not know round().
 const sheet=parse(readFileSync('src/ui/room.module.css','utf8'));
-const wide='(min-width:'+config.layout.breakpoints.wide+'px)',medium='(min-width:'+config.layout.breakpoints.medium+'px)';
+// A wide window is wide only from layout.breakpoints.wideMinHeight up; a shorter one takes the medium band's rules.
+const wide='(min-width:'+config.layout.breakpoints.wide+'px)and(min-height:'+config.layout.breakpoints.wideMinHeight+'px)',medium='(min-width:'+config.layout.breakpoints.medium+'px)';
 // The values a property is given, in order, by the rules with this selector inside this @media.
 function values(media:string,selector:string,prop:string){
   const found:string[]=[];
@@ -56,7 +57,7 @@ it('rounds the case lists\' figure and the caption\'s line from the medium break
 it('puts the medium square on whole pixels in any window, behind a round() check, after the plain values',()=>{
   // The lead's ruling, 8:23 PM MT, 4 December 2026: the four sizes are where the box is
   // measured, not the only windows where it must be whole.
-  const between='(min-width:'+config.layout.breakpoints.medium+'px)and(max-width:'+(config.layout.breakpoints.wide-1)+'px)';
+  const between='(min-width:'+config.layout.breakpoints.medium+'px)and(max-width:'+(config.layout.breakpoints.wide-1)+'px),(min-width:'+config.layout.breakpoints.wide+'px)and(max-height:'+(config.layout.breakpoints.wideMinHeight-1)+'px)';
   const plain=values(between,'.workmain>.wings','--stage');
   expect(plain.length).toBe(1);
   expect(values(between,'.workmain>.wings>.stage','inset')).toEqual(['calc(50svh - var(--stage)/2) 0 auto']);
