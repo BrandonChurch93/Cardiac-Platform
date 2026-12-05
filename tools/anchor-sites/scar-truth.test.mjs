@@ -337,7 +337,7 @@ describe('the page over the canvas',()=>{
     // No box: nothing is under one.
     const allPixels=raster.face.reduce((n,f,k)=>n+(f>=0&&kind(k)==='scar'?1:0),0);
     const free=boxLimit(raster,carry,cells,()=>0);
-    expect(free.pixels).toEqual({own:allPixels,under:0});expect(free.cells.wholly).toBe(0);expect(free.cells.partly).toBe(0);expect(free.cells.inSight).toBeGreaterThan(100);
+    expect(free.pixels).toEqual({own:allPixels,under:0,share:0});expect(free.cells.wholly).toBe(0);expect(free.cells.partly).toBe(0);expect(free.cells.inSight).toBeGreaterThan(100);
     expect(free.heart.under).toBe(0);expect(free.heart.pixels).toBe(raster.face.reduce((n,f)=>n+(f>=0?1:0),0));
     // Every pixel of one scar cell under a box: that cell is wholly under; a single pixel of another: partly.
     const cellOf=k=>carry(k).cell.join(','),first=cellOf(scar[0]),whole=new Set(scar.filter(k=>cellOf(k)===first));
@@ -346,8 +346,20 @@ describe('the page over the canvas',()=>{
     // scar holds the pixels inside the test's frame; every pixel of the first cell is among them only if none lies outside it.
     const firstAll=raster.face.reduce((n,f,k)=>n+(f>=0&&kind(k)==='scar'&&cellOf(k)===first?1:0),0);
     expect(l.cells).toEqual({inSight:free.cells.inSight,wholly:firstAll===whole.size?1:0,partly:firstAll===whole.size?1:2});
-    expect(l.pixels).toEqual({own:allPixels,under:whole.size+1});
-    expect(l.words).toBe(`the scar's own cells under the page's boxes: ${l.cells.wholly} wholly, ${l.cells.partly} partly, of ${l.cells.inSight} in sight; ${whole.size+1} of their ${allPixels} pixels. These are not judged.`);
+    expect(l.pixels).toEqual({own:allPixels,under:whole.size+1,share:(whole.size+1)/allPixels});
+    // The share left out is printed beside the two counts, as a percent of the layer's own pixels in sight (those under boxes with them).
+    expect(l.words).toBe(`the scar's own cells under the page's boxes: ${l.cells.wholly} wholly, ${l.cells.partly} partly, of ${l.cells.inSight} in sight; ${whole.size+1} of their ${allPixels} pixels, ${(100*(whole.size+1)/allPixels).toFixed(2)}% of the layer's own pixels in sight. These are not judged.`);
+    expect(free.words.endsWith(`; 0 of their ${allPixels} pixels, 0.00% of the layer's own pixels in sight. These are not judged.`)).toBe(true);
+    // The figures of FI-4 at the wide size on 5294fe8: 124 of 22461.
+    const few={face:Int32Array.from({length:22461},()=>0)},one=boxLimit(few,()=>({ok:true,cell:[0,0]}),{nx:1,word:'scar',isOwn:()=>true},k=>k<124?1:0);
+    expect(one.words).toBe('the scar\'s own cells under the page\'s boxes: 0 wholly, 1 partly, of 1 in sight; 124 of their 22461 pixels, 0.55% of the layer\'s own pixels in sight. These are not judged.');
+    // None of the layer's own pixels in sight: no share is made up.
+    const none=boxLimit(few,()=>({ok:true,cell:[0,0]}),{nx:1,word:'channels',isOwn:()=>false},()=>1);
+    expect(none.pixels).toEqual({own:0,under:0,share:null});
+    expect(none.words).toBe('the channels\' own cells under the page\'s boxes: 0 wholly, 0 partly, of 0 in sight; 0 of their 0 pixels, no share (none of the layer\'s own pixels is in sight). These are not judged.');
+    // The instrument prints the line on every run that reaches a judgment or a diagnosis: before the diagnoses part ways.
+    const tool=readFileSync(new URL('./scar-truth.mjs',import.meta.url),'utf8');
+    expect(tool.indexOf('say(limit.words')).toBeGreaterThan(0);expect(tool.indexOf('say(limit.words')).toBeLessThan(tool.indexOf('if(split){'));
   });
 
   describe('the rise, judged on like base',()=>{

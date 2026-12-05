@@ -388,9 +388,25 @@ or go with the switch. Then:
 - the rise, and the count of cells in sight, leave pixels under boxes out;
 - a change that is all under boxes or in the mirror FAILS: "not seen on the heart".
 
-The limit is printed on every run: how many of the heart's pixels are under boxes, which boxes (the twelve largest),
-and how many of the layer's own cells in sight are wholly or partly under them. Those cells are not judged. A PASS
-says nothing about them.
+The limit is printed on every run that reaches a judgment or a diagnosis: how many of the heart's pixels are under
+boxes, which boxes (the twelve largest), and how many of the layer's own cells in sight are wholly or partly under
+them. Those cells are not judged. A PASS says nothing about them. A run that stops before it judges (exit code 2)
+prints no such line.
+
+The share left out is printed in the same line, beside the two counts: "X of their Y pixels, S% of the layer's own
+pixels in sight". Y is every pixel of the heart in the picture whose place is one of the layer's own cells, those
+under the page's boxes among them. X is those of them under a box. S is X over Y, as a percent, to two places.
+With no own pixel in sight the line says "no share".
+
+No limit hangs on the share today, and there is no number: the instrument judges what is left, however little.
+Ruled by the lead, 5 December 2026: a limit, if one comes, may take a PASS away and say "cannot judge"; it never
+takes a FAIL away. A FAIL read from the pixels left stays a FAIL, with the share beside it.
+
+A named effect, not a limit on the boxes: the rise leaves the pixels under boxes out before it counts the layer's
+own pixels. A band of strength with under 20 pixels left (PROVISIONAL) is not judged, and a part of base with fewer
+than two judged bands is not judged. For the Scar, when more than a quarter (PROVISIONAL) of the own pixels left
+fall in no judged band the verdict is UNPROVEN, not PASS. So boxes that leave little can bring UNPROVEN by that
+road. The quarter is a share of what is left, not of Y. For the Channels the parts are figures and bring no UNPROVEN.
 
 What `page-boxes.mjs` does not work out, so it errs towards "under a box":
 - whether a box is in front of the canvas or behind it: every box that paints is counted as over it;

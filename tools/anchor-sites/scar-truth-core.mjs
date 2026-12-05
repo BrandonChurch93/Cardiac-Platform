@@ -690,7 +690,8 @@ export function coverage(raster,carry,changed,cells,under=null){
 /**
  * The limit of what was judged: how much of the heart, and of the layer's own cells in sight, lies under the
  * page's boxes (`under`: k => a number, 0 for none). A cell is wholly under when every one of its pixels is,
- * partly when some are. A figure with its words; not part of the verdict.
+ * partly when some are. The share left out is the pixels under boxes over all the layer's own pixels in sight (those
+ * under boxes among them), printed as a percent. A figure with its words; not part of the verdict, and no limit hangs on it.
  */
 export function boxLimit(raster,carry,cells,under){
   const seen=new Map(),heart={pixels:0,under:0},pixels={own:0,under:0};
@@ -702,8 +703,11 @@ export function boxLimit(raster,carry,cells,under){
   const count={inSight:seen.size,wholly:0,partly:0};
   for(const s of seen.values())if(s.under===s.pixels)count.wholly++;else if(s.under)count.partly++;
   const own=cells.word.endsWith('s')?cells.word+"'":cells.word+"'s";
+  // The share left out: of the layer's own pixels in sight, those under boxes with them. No pixel in sight, no share.
+  pixels.share=pixels.own?pixels.under/pixels.own:null;
   return {cells:count,pixels,heart,
-    words:`the ${own} own cells under the page's boxes: ${count.wholly} wholly, ${count.partly} partly, of ${count.inSight} in sight; ${pixels.under} of their ${pixels.own} pixels. These are not judged.`};
+    words:`the ${own} own cells under the page's boxes: ${count.wholly} wholly, ${count.partly} partly, of ${count.inSight} in sight; ${pixels.under} of their ${pixels.own} pixels, `+
+      (pixels.share===null?'no share (none of the layer\'s own pixels is in sight)':`${(100*pixels.share).toFixed(2)}% of the layer's own pixels in sight`)+'. These are not judged.'};
 }
 
 /** The closing lines, plain words. The last line is the verdict. */
