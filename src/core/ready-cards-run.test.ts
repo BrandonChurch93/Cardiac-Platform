@@ -8,7 +8,7 @@ import {forget,pump} from './between-callbacks.double';
  * The visitor's runtime with a renderer that only counts its pictures, the REAL store of the cards' picture
  * (caseAtlasPreview.ts) and a canvas whose toBlob answers when the test says. A card is a watcher of the store, as the rail is
  * (src/app/CaseRail.tsx). The scene is told of no screen: it goes by the store asking it for the picture. */
-const state=vi.hoisted(()=>({draws:[] as string[],blobs:[] as ((blob:Blob|null)=>void)[]}));
+const state=vi.hoisted(()=>({draws:[] as string[],blobs:[] as ((blob:Blob|null)=>void)[],fails:false,box:{width:800,height:400}}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
@@ -19,6 +19,7 @@ vi.mock('./SceneCore',async()=>{
     info(){return {fixture:{id:'CPU'},frame:this.lastFrame,samples:1,visitorTier:'balanced'};}
     draw(frame:number,within=0){
       this.camera.position.set(0,0,400);this.camera.lookAt(0,0,0);this.camera.updateMatrixWorld(true);
+      if(this.kind==='case-preview'&&state.fails)throw Error('the small picture cannot be drawn');
       this.lastFrame=frame;this.lastWithin=within;state.draws.push(this.kind);
     }
   }};
@@ -29,7 +30,7 @@ vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'a screen with cards',section:''};tabIndex=-1;width=1600;height=800;
   setAttribute(){} prepend(e:El){this.children.unshift(e);} remove(){} setPointerCapture(){}
-  getBoundingClientRect(){return {left:100,top:50,width:800,height:400};}
+  getBoundingClientRect(){return {left:100,top:50,...state.box};}
   /** The browser's answer comes later, in its own time: here, when the test gives it. */
   toBlob(answer:(blob:Blob|null)=>void){state.blobs.push(answer);}
 }
@@ -54,14 +55,15 @@ async function page({search='',cards=true}={}){
   const card:string[]=[],markThen:(string|undefined)[]=[];
   const watch=()=>store.watchCaseAtlas(()=>{card.push(store.readCaseAtlas().state);markThen.push(host.dataset.heartReady);});
   if(cards)watch();
+  let resized=()=>{};vi.stubGlobal('ResizeObserver',class{constructor(f:()=>void){resized=f;}observe(){}disconnect(){}});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
-  return {host,store,card,markThen,watch,dispose,tick,ticks:(n:number)=>{for(let i=0;i<n;i++)tick();},ready:()=>host.dataset.heartReady,shows:()=>store.readCaseAtlas().state};
+  return {host,store,card,markThen,watch,dispose,tick,resized:()=>resized(),waits:()=>host.dataset.heartWaits,ticks:(n:number)=>{for(let i=0;i<n;i++)tick();},ready:()=>host.dataset.heartReady,shows:()=>store.readCaseAtlas().state};
 }
 /** Every microtask and one timer: what a page has done before its next animation callback or the next look from outside. */
 const later=()=>new Promise<void>(done=>setTimeout(done));
 const picture=()=>new Blob(['picture'],{type:'image/png'});
-afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.blobs.length=0;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.blobs.length=0;state.fails=false;state.box={width:800,height:400};});
 
 describe('the ready mark on a page that shows the case cards: not before the cards\' picture is published',()=>{
   it('a page opened by its address: no mark while a card shows the word; the mark at the first animation callback after the picture is published',async()=>{
@@ -103,6 +105,27 @@ describe('the ready mark on a page that shows the case cards: not before the car
     p.tick();expect(p.ready()).toBe('true');
     // The picture is made once for the runtime: nothing later takes the mark off for it again.
     p.watch();await later();p.ticks(5);expect(state.blobs.length).toBe(1);expect(p.ready()).toBe('true');
+  });
+  it('the making of the picture fails (the small picture cannot be drawn): the cards say unavailable and the mark is written; nothing waits for ever',async()=>{
+    state.fails=true;const p=await page();await later();
+    expect(state.blobs.length).toBe(0);expect(p.shows()).toBe('unavailable');expect(p.card).toEqual(['unavailable']);expect(p.markThen).toEqual([undefined]);
+    p.tick();expect(p.ready()).toBe('true');expect(p.waits()).toBeUndefined();
+    // The stage was put back all the same: the picture after the failure is the visitor's.
+    expect(state.draws.at(-1)).toBe('visitor');
+  });
+  it('while the mark is off the element says what it waits for: "cards", and nothing once the mark is written',async()=>{
+    const p=await page();await later();expect(p.ready()).toBeUndefined();expect(p.waits()).toBe('cards');
+    p.ticks(30);expect(p.waits()).toBe('cards');
+    state.blobs[0](picture());await later();expect(p.waits()).toBe('cards');
+    p.tick();expect(p.ready()).toBe('true');expect(p.waits()).toBeUndefined();
+    p.dispose();expect(p.waits()).toBeUndefined();
+  });
+  it('before the first picture the element says "picture": a heart whose element has no size yet',async()=>{
+    state.box={width:0,height:0};const p=await page({cards:false});
+    expect(state.draws.length).toBe(0);expect(p.ready()).toBeUndefined();expect(p.waits()).toBe('picture');
+    p.ticks(5);expect(p.waits()).toBe('picture');
+    state.box={width:800,height:400};p.resized();
+    expect(state.draws[0]).toBe('visitor');expect(p.ready()).toBe('true');expect(p.waits()).toBeUndefined();
   });
   it('the stage is put back after the cards\' picture: the picture after it is the visitor\'s',async()=>{
     await page();await later();

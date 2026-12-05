@@ -3,7 +3,7 @@ import * as T from 'three';
 import config from '../../config/showcase.json';
 import {accentOf,tissueLayers} from './tissue-layers';
 import {PLACE_ATTRIBUTE,linearColor} from './tissue-term';
-import {LAYER_REASONS,PASSING} from './tissue-reasons';
+import {LAYER_REASONS,REASON_CLASS} from './tissue-reasons';
 import type {TissueMap} from './tissue-map';
 import type {PlaceAnswer,PlaceAsk} from './tissue-place.worker';
 
@@ -125,7 +125,14 @@ describe('why no layer can be drawn: one code of the closed list for each way (t
   const prepare=async(m:ReturnType<typeof made>,name='a')=>{m.layers.prepare(name,()=>m.said.arrived++,()=>m.said.never++);await settle();};
   it('every code of the glue is in the list, and the list holds no code twice',()=>{
     expect(new Set(LAYER_REASONS).size).toBe(LAYER_REASONS.length);
-    for(const passing of PASSING)expect(LAYER_REASONS).toContain(passing);
+  });
+  it('every code is of exactly one of the three classes: the two that pass are waiting, the two that owe nothing are absent, every other is a fault',()=>{
+    expect(Object.keys(REASON_CLASS).sort()).toEqual([...LAYER_REASONS].sort());
+    for(const code of LAYER_REASONS)expect(['waiting','absent','fault']).toContain(REASON_CLASS[code]);
+    const of=(kind:string)=>LAYER_REASONS.filter(code=>REASON_CLASS[code]===kind).sort();
+    expect(of('waiting')).toEqual(['loading','not-drawn-yet']);
+    expect(of('absent')).toEqual(['no-wall','not-asked']);
+    expect(of('fault')).toEqual(['map-failed','no-case','no-heart','no-mesh','no-registration','no-term','worker-failed']);
   });
   it('loading: before anything is asked, while the map is on its way, and while the worker has not answered; null once both are in',async()=>{
     const m=made();compile(m.h.material);expect(m.layers.cannot()).toBe('loading');

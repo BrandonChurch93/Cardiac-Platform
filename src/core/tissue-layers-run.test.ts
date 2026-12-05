@@ -4,6 +4,7 @@ import config from '../../config/showcase.json';
 import {mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
 import {LAYER_MOTION,type Levels} from './tissue-levels';
+import {LAYER_REASONS,REASON_CLASS} from './tissue-reasons';
 
 /** The visitor's runtime with a renderer that only counts its pictures, and the layers' glue replaced by one that remembers
  * what each picture was told to show (tissue-layers.ts has its own test). What is read here is the wiring: what is asked of
@@ -193,7 +194,7 @@ describe('the layers in the tissue, wired to the visitor\'s heart',()=>{
     a.dispose();
   });
   describe('the ready mark on a held page (?studyFrame=N): only when every layer the state asks for is drawn',()=>{
-    const HELD='?studyFrame=19',ready=(a:{host:{dataset:Record<string,string>}})=>a.host.dataset.heartReady;
+    const HELD='?studyFrame=19',ready=(a:{host:{dataset:Record<string,string>}})=>a.host.dataset.heartReady,waits=(a:{host:{dataset:Record<string,string>}})=>a.host.dataset.heartWaits;
     it('with a worker that answers late, the page is not ready at its first picture, nor when the answer comes, but when the picture that carries the layers is drawn',()=>{
       const a=setup({search:HELD,data:{...CASE,heartState:BOTH}});
       expect(state.draws).toBe(1);expect(ready(a)).toBeUndefined();
@@ -203,15 +204,43 @@ describe('the layers in the tissue, wired to the visitor\'s heart',()=>{
       a.tick();expect(state.draws).toBe(2);expect(a.mark()).toBe('scar channels');expect(ready(a)).toBe('true');
       a.ticks(30);expect(state.draws).toBe(2);expect(ready(a)).toBe('true');a.dispose();
     });
-    it('a state that asks no layer, a switch that asks them all off, and a heart with no case are ready at the first picture',()=>{
-      const none=setup({search:HELD,data:{...CASE,heartState:'a state no list names'}});expect(ready(none)).toBe('true');none.dispose();
-      const bare=setup({search:HELD,data:{heartState:BOTH}});expect(ready(bare)).toBe('true');bare.dispose();
-      const off=setup({search:HELD,data:{...CASE,heartState:SCAR}});expect(ready(off)).toBeUndefined();
-      off.control({layer:'Scar',enabled:false});expect(ready(off)).toBe('true');off.dispose();
+    it('a state that asks no layer, and a switch that asks them all off, are ready at the first picture: nothing is owed',()=>{
+      const none=setup({search:HELD,data:{...CASE,heartState:'a state no list names'}});expect(ready(none)).toBe('true');expect(waits(none)).toBeUndefined();none.dispose();
+      const off=setup({search:HELD,data:{...CASE,heartState:SCAR}});expect(ready(off)).toBeUndefined();expect(waits(off)).toBe('loading');
+      off.control({layer:'Scar',enabled:false});expect(ready(off)).toBe('true');expect(waits(off)).toBeUndefined();off.dispose();
     });
-    it('when it is known that no layer can ever be drawn, the page is ready as it stands',()=>{
-      const a=setup({search:HELD,data:{...CASE,heartState:SCAR}});a.ticks(10);expect(ready(a)).toBeUndefined();
-      state.never('no-registration');expect(ready(a)).toBe('true');expect(a.mark()).toBe('');a.dispose();
+    it('a case the engine holds no wall for is ready as it stands: there is no scar of that case to draw',()=>{
+      const a=setup({search:HELD,data:{...CASE,heartState:SCAR}});a.ticks(10);expect(ready(a)).toBeUndefined();expect(waits(a)).toBe('loading');
+      state.never('no-wall');expect(ready(a)).toBe('true');expect(waits(a)).toBeUndefined();expect(a.mark()).toBe('');a.dispose();
+    });
+    it('while it waits the element says for what: the map and the places, then the picture that carries the layers',()=>{
+      const a=setup({search:HELD,data:{...CASE,heartState:BOTH}});expect(waits(a)).toBe('loading');
+      state.arrived();expect(waits(a)).toBe('not-drawn-yet');expect(ready(a)).toBeUndefined();
+      a.tick();expect(waits(a)).toBeUndefined();expect(ready(a)).toBe('true');a.dispose();
+    });
+    for(const fault of LAYER_REASONS.filter(code=>REASON_CLASS[code]==='fault'&&code!=='no-heart'&&code!=='no-case'))
+      it('a fault never says ready, and the element carries its code: '+fault,()=>{
+        const a=setup({search:HELD,data:{...CASE,heartState:SCAR}});a.ticks(10);expect(ready(a)).toBeUndefined();
+        state.never(fault);expect(ready(a)).toBeUndefined();expect(waits(a)).toBe(fault);
+        a.ticks(600);expect(ready(a)).toBeUndefined();expect(waits(a)).toBe(fault);expect(a.mark()).toBe('');
+        // A state that asks no layer owes nothing: the fault is not this picture's.
+        a.scene('a state no list names');expect(ready(a)).toBe('true');expect(waits(a)).toBeUndefined();
+        a.scene(SCAR);expect(ready(a)).toBeUndefined();expect(waits(a)).toBe(fault);a.dispose();
+      });
+    it('a state that asks a layer of a heart with no case is a fault: never ready, and the element says no-case',()=>{
+      const bare=setup({search:HELD,data:{heartState:BOTH}});expect(ready(bare)).toBeUndefined();expect(waits(bare)).toBe('no-case');
+      bare.ticks(600);expect(ready(bare)).toBeUndefined();expect(waits(bare)).toBe('no-case');bare.dispose();
+      // Ended with the heart: the element does not go on saying what a scene that is gone waited for.
+      expect(waits(bare)).toBeUndefined();
+    });
+    it('the mark goes off in the same call in which the scene receives the ask: no task, callback or picture between',()=>{
+      const a=setup({search:HELD,data:{...CASE,heartState:SCAR}});state.arrived();a.tick();expect(ready(a)).toBe('true');
+      const seen:(string|undefined)[]=[];
+      // A listener after the scene's own, on the same event: it runs inside the same dispatch.
+      a.host.addEventListener('priorbeat:scene',()=>seen.push(ready(a)));a.host.addEventListener('priorbeat:controls',()=>seen.push(ready(a)));
+      a.scene(BOTH);expect(seen).toEqual([undefined]);expect(ready(a)).toBeUndefined();expect(waits(a)).toBe('not-drawn-yet');
+      a.tick();expect(ready(a)).toBe('true');
+      a.control({layer:'Channels',enabled:false});expect(seen).toEqual([undefined,undefined]);expect(waits(a)).toBe('not-drawn-yet');a.dispose();
     });
     it('a later screen or switch that changes the picture takes the mark off until that picture is drawn',()=>{
       const a=setup({search:HELD,data:{...CASE,heartState:SCAR}});state.arrived();a.tick();expect(ready(a)).toBe('true');
@@ -223,7 +252,9 @@ describe('the layers in the tissue, wired to the visitor\'s heart',()=>{
     it('a moving page is ready at its first picture, before the layers, and stays so',()=>{
       const a=setup({data:{...CASE,heartState:BOTH}});expect(state.draws).toBe(1);expect(ready(a)).toBe('true');
       a.ticks(20);state.arrived();expect(ready(a)).toBe('true');a.ticks(5);a.scene(SCAR);expect(ready(a)).toBe('true');
-      a.control({transport:'pause',positionMs:212,speed:1});a.scene(BOTH);expect(ready(a)).toBe('true');a.dispose();
+      a.control({transport:'pause',positionMs:212,speed:1});a.scene(BOTH);expect(ready(a)).toBe('true');
+      // Nor does a fault hold a moving page's mark: the readout says the reason there.
+      state.never('worker-failed');a.ticks(5);expect(ready(a)).toBe('true');expect(waits(a)).toBeUndefined();a.dispose();
     });
   });
   it('ends the layers with the heart',()=>{

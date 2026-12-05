@@ -23,7 +23,8 @@ import {pointerLightRun,settingsFrom,type GlassLight,type LivePanel} from './poi
 import {pointerLightScene} from './pointer-light-scene';
 import './pointer-light.css';
 import {tissueLayers} from './tissue-layers';
-import {PASSING,type LayerReason} from './tissue-reasons';
+import {REASON_CLASS,type LayerReason} from './tissue-reasons';
+import {WAITS_CARDS,WAITS_PICTURE,waitsFor} from './ready-waits';
 import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-levels';
 
 /** On a moving page the envelope is worked out between animation callbacks, never inside one (lead, 10:20 PM MT, 4 December 2026:
@@ -143,23 +144,39 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // THE READY MARK ON A HELD PAGE (lead, 2:29 AM MT, 5 December 2026: "data-heart-ready is set only when every layer the state
     // asks for is drawn. Moving pages unchanged."). The term is carried from the making, so the first picture goes before the
     // layers; a held page (?studyFrame=N) that said it was ready then would be captured bare. So there the mark is written when
-    // the first picture is done AND the picture last drawn carries the layers as they are asked: nothing of them is still to come
-    // (`PASSING`) and none is owed a picture. A reason that does not pass by itself (no case, a body the registration does not
-    // answer for, a failed worker) does not hold the mark back: the picture is whole as it will ever be, and the readout says why.
-    // When a later screen or a switch asks for a picture not yet drawn, the mark is taken off until that picture is.
+    // the first picture is done AND the picture last drawn carries the layers as they are asked. What holds it is the reason's
+    // class (tissue-reasons.ts; lead, 3:06 AM MT): a WAITING reason holds it until it passes; an ABSENT one owes nothing and the
+    // mark comes; a FAULT holds it for good ("On a held page a fault never says ready, and the host carries the code. A capture
+    // stops on a fault; it does not take a bare heart."). When a later screen or a switch asks for a picture not yet drawn, the
+    // mark is taken off in the same call that receives the ask, until that picture is drawn.
+    // KNOWN LIMIT (lead, 3:06 AM MT): on a moving page the mark does not wait for the layers; an instrument that waits for the
+    // mark on a moving page reads a heart whose layers may not be drawn yet (measured on software GL: 2.6 to 3.9 s after the mark).
     // THE READY MARK AND THE CARDS' PICTURE (lead, 2:57 AM MT, 5 December 2026: "On a screen that shows the case cards, the page
     // does not call itself ready before the cards' picture is published (\"ready\" or \"unavailable\")."). The store asks this scene
     // for that picture only when a card on the page is watching for it (caseAtlasPreview.ts), so its call to the maker below is the
     // news that a card stands on the page with the word in it: `cardsOwed`, on any page, moving or held; no screen is named here.
-    // `cardsAnswered`: the browser has given the picture, or none. The store publishes that and the page puts the picture in the
-    // card in microtasks, so the mark is written at the first animation callback after the answer (`tick`), never before them.
-    let cardsOwed=false,cardsAnswered=false;
+    // `cardsAnswered`: the browser has given the picture, or none, or the making failed. The store publishes that and the page
+    // puts the picture in the card in microtasks, so the mark is written at the first animation callback after the answer
+    // (`tick`), never before them. The mark speaks for the picture's publication, not for the loading of the card's own img.
+    // KNOWN LIMIT: when a card is on the page before the heart, the first picture writes the mark and the store's call takes it
+    // off in a microtask of the same task: no animation callback, timer, paint or reader from outside comes between, but a
+    // MutationObserver inside the page whose turn falls between the two can read "true" there.
+    // WHAT THE PAGE WAITS FOR (lead, 3:06 AM MT: "while the mark is off the host says what it waits for ... so that a reader
+    // that times out prints the cause"): `data-heart-waits`, the words of ready-waits.ts; there only while the mark is off.
+    // Written from this scene's own state. The scene never reads it, or its own mark, back.
+    let cardsOwed=false,cardsAnswered=false,said:string|undefined;
     const sayReady=()=>{
-      if(!pictured)return;
-      const reason=fixed===null?null:layerReason(),whole=!cardsOwed&&(fixed===null||(layersSettled&&!(reason!==null&&PASSING.includes(reason))));
-      if(whole){if(host.dataset.heartReady!=='true')host.dataset.heartReady='true';}
-      else if(host.dataset.heartReady!==undefined)delete host.dataset.heartReady;
+      let layer:LayerReason|null=null;
+      if(fixed!==null){
+        const reason=layerReason(),kind=reason===null?null:REASON_CLASS[reason];
+        layer=kind==='waiting'||kind==='fault'?reason:layersSettled?null:'not-drawn-yet';
+      }
+      const waits=waitsFor(pictured?null:WAITS_PICTURE,cardsOwed?WAITS_CARDS:null,layer);
+      if(waits===said)return;said=waits;
+      if(waits){delete host.dataset.heartReady;host.dataset.heartWaits=waits;}
+      else{delete host.dataset.heartWaits;host.dataset.heartReady='true';}
     };
+    cleanup.push(()=>{delete host.dataset.heartWaits;});
     const askLayers=()=>{
       // A move starts at this moment on the pictures' own clock: never before the picture last drawn (`draw`).
       const now=Math.max(pictureMs??-Infinity,callback??clock());
