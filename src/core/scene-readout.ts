@@ -1,6 +1,8 @@
 import {Matrix4,Vector3,type BufferGeometry,type Mesh,type Object3D,type PerspectiveCamera} from 'three';
 import type {FallbackKind} from './rate-fallback';
-import type {NdcBox} from './heart-envelope';
+import {beatTimes,type NdcBox} from './heart-envelope';
+import {anchorsOf,anchorsUnknown,caseSites,type AnchorSite,type ReadoutAnchor} from './anchor-sites';
+import config from '../../config/showcase.json';
 
 /** The read-only scene readout, contract version 1.
  *
@@ -135,12 +137,17 @@ import type {NdcBox} from './heart-envelope';
  *   camera); rest is where it would be drawn with the heart at rest, same
  *   view; travel is the greatest distance in CSS px between screen and rest
  *   over the frames of one beat, same view.
+ *   depth is mm in front of the camera along its view axis, as heart.depth.
+ *   facing is the tissue's normal at the site, moved with the beat, toward
+ *   the camera. A site that faces the camera behind other tissue still says
+ *   facing: "not hidden" is not built (anchor-sites.ts).
  * A part that does not exist is null, or false, or empty. Nothing is invented
  * for a scene that is broken. */
 
 export interface ReadoutLogEntry {step:number;kind:FallbackKind;from:number;to:number;atFrame:number}
-export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean;
-  rest:[number,number]|null;travel:number|null}
+// What is said of an anchor site is written where it is worked out (anchor-sites.ts), so that file takes nothing from this one:
+// only the file that installs the readout imports this module.
+export type {ReadoutAnchor};
 /** The drawn-frame event: what the scene says after each drawn frame, for the label layer.
  *
  * Event `priorbeat:drawn` on the heart's element (`#priorbeat-heart`); it bubbles and cannot be cancelled. It is sent
@@ -201,6 +208,8 @@ export interface ReadoutSources {
   fps:number;
   /** The envelope already worked out for the present view, or null. A read; it works nothing out. */
   envelope?():NdcBox|null;
+  /** The anchor sites to report, when they are not to be read from config for the case on the heart's element. */
+  sites?():readonly AnchorSite[];
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -290,9 +299,18 @@ export function envelopeFact(source:ReadoutSources,box?:CssBox|null){
   box??=cssBox(source.canvas);
   return box?toCss(ndc,box):null;
 }
-/** No anchor site is named in config yet (lead, 3:58 PM MT, 4 December 2026: "report anchors as an empty list; do not invent points"). */
-export function anchorFacts(_source:ReadoutSources):ReadoutAnchor[]{return [];}
-/** Cheap: it reads no vertex. */
+/** One entry for each site the case on the heart's element names in config (anchor-sites.ts; lead, 10:55 PM MT, 4 December 2026).
+ * An empty list while config names none for it (lead, 3:58 PM MT: "report anchors as an empty list; do not invent points").
+ * `cases` is config's `cases`; a test gives its own. */
+export function anchorFacts(source:ReadoutSources,cases:unknown=config.cases,box?:CssBox|null):ReadoutAnchor[]{
+  const sites=source.sites?.()??caseSites(cases,source.host.dataset.case);
+  if(!sites.length)return [];
+  const heart=source.heart(),camera=source.core.camera,timeMs=frameFacts(source).timeMs;
+  if(!heart||!camera||timeMs===null)return anchorsUnknown(sites);
+  if(box===undefined)box=cssBox(source.canvas);
+  return anchorsOf(sites,{organ:heart.organ,deform:heart.pointAtTime,camera,box,seconds:timeMs/1000,times:beatTimes(source.fps,heart.describe().restBpm??0).times});
+}
+/** Cheap: it reads no vertex. With sites, a few points of each are moved through one beat. */
 export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):DrawnDetail{
   return {version:1,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
     anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel}))};
@@ -309,7 +327,7 @@ export function readScene(source:ReadoutSources):ReadoutV1{
     quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps,callbacksLeftOut:quality.callbacksLeftOut??0},
     heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box)},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},
-    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:anchorFacts(source),
+    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:anchorFacts(source,undefined,box),
     route:{screen:text(host.dataset.screen),section:text(host.dataset.section),heartState:text(host.dataset.heartState),renderedState:text(host.dataset.renderedState)}};
   let lowest:Vector3|null=null;
   if(index!==null&&heart){

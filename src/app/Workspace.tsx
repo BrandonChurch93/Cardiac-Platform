@@ -101,6 +101,8 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // layer marks, the one-row bottom line and the sheet. On the two case lists the list is the sheet's content.
   // The sheet is the surface there, so the one "sheet" mark goes to the sheet's own element and the pane
   // inside carries none: the open panel's mark with its opening number, or on the lists the bare role.
+  // Where the entry asks for the working copy out of the foot (the handoff on a phone), it is the sheet's
+  // last row, under the box that scrolls, and as content of the sheet it carries no mark.
   // (Typed as a plain yes or no so the rows after this branch still read `band` whole.)
   const below:boolean=band==='sheet';
   if(below){
@@ -115,7 +117,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       layers={wave?layerNames.map((name,i)=>({name,icon:<LayerIcon n={i}/>})):[]} trace={schematic}
       previous={isList?undefined:{href:prev?target(prev):screenPath('IN-2'),label:prev?prev.name:'Cases'}}
       next={isList?undefined:{href:s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2'),label:s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}}
-      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s}/>:null} beat={beat} slot={slot} open={open}/>;
+      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s}/>:null} strip={dockedTools?<SessionTools screen={s} inPanel/>:undefined} beat={beat} slot={slot} open={open}/>;
   }
   // At the medium breakpoint and wider the room is the window: the top line carries
   // the view, the patient, the case number and the Demo data chip; the title is the
