@@ -1,4 +1,4 @@
-import React,{useId,useState} from 'react';
+import React,{useId,useLayoutEffect,useRef,useState} from 'react';
 import {config,word,type Case,type Screen} from './routes';
 import {signed} from '../copy/record';
 import {Arrow} from '../ui/chrome';
@@ -54,7 +54,12 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
   const raised=at==='raised'&&!list;
   // A folded panel's chip opens its panel in the sheet's panel box: the chip names that box and says its own panel is not open.
   const panelId=useId();
-  return <div className={css.room} data-phone-room={at} data-room-list={list?'true':undefined} style={{[sheetRestVar]:keys.sheetRestTopShare,[heartAimVar]:keys.heartAimShare,[heartFillVar]:heartMeasure.outlineOverCanvas,[heartMiddleVar]:heartMeasure.middleBelowCanvasMiddle} as React.CSSProperties}>
+  // The pressed chip leaves the page with the press, so the focus would fall to the page's body. It goes to the
+  // sheet's handle instead: in view at every size, named after the panel that has come up, and drawn with its ring
+  // when the press was the keyboard's; the next Tab goes on into the sheet. A focus there does not move the sheet.
+  const room=useRef<HTMLDivElement>(null),pressed=useRef<string|null>(null);
+  useLayoutEffect(()=>{const id=pressed.current;if(!id)return;pressed.current=null;if(!chips.some(c=>c.id===id))room.current?.querySelector<HTMLElement>('[data-phone-sheet]>button')?.focus({preventScroll:true})});
+  return <div ref={room} className={css.room} data-phone-room={at} data-room-list={list?'true':undefined} style={{[sheetRestVar]:keys.sheetRestTopShare,[heartAimVar]:keys.heartAimShare,[heartFillVar]:heartMeasure.outlineOverCanvas,[heartMiddleVar]:heartMeasure.middleBelowCanvasMiddle} as React.CSSProperties}>
     <PhoneHead patient={p} stages={stages} views={views} open={open}/>
     <main className={css.main} data-screen={s.code} data-wave={layers.length?'true':undefined}>
       <div className={css.stage} data-heart-stage={chips.length?'chips':'clear'}>
@@ -64,7 +69,7 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
         </figure>
         {/* The labels are the figure's next sibling, outside its mask, as at the wider sizes. */}
         <HairlineLayer code={s.code} state={s.heartState}/>
-        {chips.length>0&&<div className={css.folds}>{chips.map(c=><button key={c.id} type="button" className={css.fold} {...c.marker} aria-controls={panelId} aria-expanded={false} onClick={c.open}>{c.name} <span aria-hidden="true">+</span></button>)}</div>}
+        {chips.length>0&&<div className={css.folds}>{chips.map(c=><button key={c.id} type="button" className={css.fold} {...c.marker} aria-controls={panelId} aria-expanded={false} onClick={()=>{pressed.current=c.id;c.open()}}>{c.name} <span aria-hidden="true">+</span></button>)}</div>}
       </div>
       <div className={css.low} inert={raised}>
         {/* The band's painted rows in one box, which carries the band's one mark; the line inside carries none. */}
