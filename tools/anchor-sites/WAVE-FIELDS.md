@@ -37,6 +37,10 @@ wave.startsAlive  // how many fired; a start under a line does not fire
 The helper reads no file at run time and uses nothing of node or of the browser. It imports the engine's
 `grid.mjs`, `geometry.mjs`, `index.mjs`, `wall.json`, the config and `src/core/placed-cells.json`.
 
+The product does not read this helper. It stands under `tools/`, and the product imports nothing from
+`tools/**`. Today its only reader is its own test. If the product is ever to read a wave field, the data
+moves to `src/core` by a tracked move, when someone asks.
+
 Measured on today's model (5 December 2026), no lines drawn:
 - it takes 54 to 85 ms to compute here (39 walks of the wall);
 - it reaches every alive cell; the last placed cell is [62,12], at 272.4 ms on layer 0 and 275.6 ms on layer 2;

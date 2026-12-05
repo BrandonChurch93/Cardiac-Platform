@@ -227,6 +227,21 @@ export function sitesFile(s){
 export const placedCellsUrl=new URL('../../src/core/placed-cells.json',import.meta.url);
 
 /**
+ * What stands against "one source" in this tool's folder. `files` is the folder as a list of {name, text}: `name`
+ * the file's path inside the folder, `text` what it holds. A copy is a file of the placed cells' name anywhere in
+ * the folder. A reader is a line that opens the file beside itself, or by its old path from the repository's top.
+ * Handed a list, so it can be held to made-up lists with no file made.
+ */
+export function oldPlacedCells(files){
+  const name='placed-cells'+'.json',beside=[`'./${name}`,`"./${name}`,'`./'+name],old='tools/anchor-sites/'+name,copies=[],readers=[];
+  for(const f of files){
+    if(f.name===name||f.name.endsWith('/'+name))copies.push(f.name);
+    f.text.split('\n').forEach((line,i)=>{if(line.includes(old)||beside.some(b=>line.includes(b)))readers.push(`${f.name}:${i+1}`);});
+  }
+  return {copies,readers};
+}
+
+/**
  * The registration's cells as data: one letter a cell, beside "has a place". Row v of `rows` is chart row v, and
  * its u-th letter is chart column u. sites.test.mjs holds this file to the model, byte for byte.
  */
