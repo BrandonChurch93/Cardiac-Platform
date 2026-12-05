@@ -6,7 +6,7 @@ import {execFileSync,spawnSync} from 'node:child_process';
 import {chmodSync,existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,isAbsolute,join} from 'node:path';
-import {checkPhaseTwo,expectedProcesses,makeChildHome,programLines} from './phase-two-check.mjs';
+import {checkPhaseTwo,expectedProcesses,makeChildHome,programLines,skippedLimit,skippedRecord,verifyCpuOutput} from './phase-two-check.mjs';
 import {pathToFileURL} from 'node:url';
 import {judgedList} from './judged-list.mjs';
 import {NotRun,browserPath,browserVersion,callerVariables,checkoutEqualsHead,childEnv,endGroup,fixedVariables,homeFolders,homeVariables,noHome,npmFlags,prepareReceipts,readReceipts,receiptVariable,refuseIndexBits,refuseLocalOverrides,
@@ -350,6 +350,36 @@ describe('a HEAD holding it.only is a HOLD',()=>{
     expect(line).toMatch(/^HOLD: test — npm test -- --allowOnly=false — exit 1: .*only\.test\.mjs \(2 tests \| 1 failed \| 1 skipped\)/);
   });
 });
+// Ruling 5b of 6:44 PM. A broken test put under it.skip, or a name filter in the vitest config, passes --allowOnly=false:
+// vitest exits 0, the receipt is good, and only the skipped count shows it. The gate holds above the one recorded number.
+describe('more skipped tests than the recorded number is a HOLD',()=>{
+  const broken="import {it,expect} from 'vitest';\nit('the one that runs',()=>{expect(1).toBe(1);});\nIT('the one that would fail',()=>{expect(1).toBe(2);});\n";
+  const toys={
+    'a broken test under it.skip':{'toy.test.mjs':broken.replace('IT','it.skip')},
+    'a name filter in the vitest config':{'toy.test.mjs':broken.replace('IT','it'),'vitest.config.mjs':"export default {test:{testNamePattern:'that runs'}};\n"}
+  };
+  const why='a reason of more than twenty letters';
+  for(const [label,files] of Object.entries(toys))it(label+': real vitest exits 0 with a good receipt, and the gate\'s reading of its output holds',()=>{
+    const dir=temp('skip'),run=newRun(),args=['test','--','--allowOnly=false'];
+    symlinkSync(realpathSync('node_modules'),join(dir,'node_modules'));
+    writeFileSync(join(dir,'package.json'),JSON.stringify({name:'toy',version:'1.0.0',type:'module',scripts:{test:'vitest run'}}));
+    for(const [name,text] of Object.entries(files))writeFileSync(join(dir,name),text);
+    const q=prepareReceipts(run,'test','a'.repeat(32));let r,told;
+    try{
+      r=startChild(programs,childEnv(programs),'npm',args,{runDir:run,timeout:60000,cwd:dir,receipt:q.path,home:makeChildHome(run,'test')});
+      told=readReceipts(q,dir,expectedProcesses('test',args.slice(2),[]));
+    }finally{q.close();}
+    const out=(r.stdout+'\n'+r.stderr).replace(/\x1b\[[0-9;]*m/g,'');
+    // The hole: exit 0, a clean summary, a good receipt.
+    expect(r.status).toBe(0);expect(out).toMatch(/Tests {2}1 passed \| 1 skipped \(2\)/);expect(told).toMatch(/^1 of 1 commands left their own exit-0 receipt/);
+    // The gate's reading of that same output, with a record that allows none: HOLD wording. With a record that allows the one: accepted.
+    expect(()=>verifyCpuOutput('test',out,'5'.repeat(40),[{skipped:0,reason:why}]))
+      .toThrow('skipped or todo tests: 1, above the 0 recorded in tools/phase-two-check.mjs (skippedRecord); a test may have been switched off. The number changes only with a new record line that gives the reason');
+    expect(verifyCpuOutput('test',out,'5'.repeat(40),[{skipped:1,reason:why}])).toContain('1 unrun, within the recorded 1');
+    // The gate's own record is the one it reads when no other is given.
+    expect(skippedLimit(skippedRecord)).toBe(skippedRecord.at(-1).skipped);
+  });
+});
 // Ruling G6. A script that the time limit cuts off must not go on running: the gate ends the whole process group the
 // child led. The toy script starts two background sleeps from the shell and a node process that starts a third and waits.
 describe('a script cut off by the time limit leaves no process behind',()=>{
@@ -372,9 +402,9 @@ describe('a script cut off by the time limit leaves no process behind',()=>{
     // npm passes the ending signal on to its shell, so the shell may or may not be gone by now; the other four are alive.
     const pids=read(s);expect(pids).toHaveLength(5);
     expect([0,1,3,4].map(i=>alive(pids[i]))).toEqual([true,true,true,true]);
-    expect(endGroup(r.pid)).toBe('process group '+r.pid+' ended; no member left');
+    expect(endGroup(r.pid)).toBe('process group '+r.pid+' ended; no member of the group left');
     expect(pids.map(alive)).toEqual([false,false,false,false,false]);
-    expect(endGroup(r.pid)).toBe('process group '+r.pid+' had no member left');
+    expect(endGroup(r.pid)).toBe('process group '+r.pid+' had no member of the group left');
   });
   it('fails closed through the gate: the line is a HOLD that says the group was ended, and nothing the script started is alive when the gate returns',()=>{
     const s=slow(),prints=[];let child;
@@ -386,8 +416,8 @@ describe('a script cut off by the time limit leaves no process behind',()=>{
     const runner=(cmd,args)=>args[1]==='build'?child=startChild(programs,childEnv(programs),cmd,args,{runDir:s.run,timeout:5000,cwd:s.dir,home:makeChildHome(s.run,'build')})
       :{pid:1,status:0,signal:null,stdout:'',stderr:''};
     expect(checkPhaseTwo({runner,io,print:t=>prints.push(t)})).toBe(false);
-    expect(child.error?.code).toBe('ETIMEDOUT');expect(child.group).toBe('process group '+child.pid+' ended; no member left');
-    expect(prints.find(t=>t.includes(': build — '))).toBe('HOLD: build — npm run build — timed out after 15 minutes; process group '+child.pid+' ended; no member left; a timeout is a HOLD, never a pass');
+    expect(child.error?.code).toBe('ETIMEDOUT');expect(child.group).toBe('process group '+child.pid+' ended; no member of the group left');
+    expect(prints.find(t=>t.includes(': build — '))).toBe('HOLD: build — npm run build — timed out after 15 minutes; process group '+child.pid+' ended; no member of the group left; a timeout is a HOLD, never a pass');
     const pids=read(s);expect(pids).toHaveLength(5);expect(pids.map(alive)).toEqual([false,false,false,false,false]);
     expect(()=>process.kill(-child.pid,0)).toThrow(/ESRCH/);
   });

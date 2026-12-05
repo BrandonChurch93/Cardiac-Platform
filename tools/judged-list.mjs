@@ -95,7 +95,10 @@ export function judgedList(cfg,cut){
 //     fence line outside a fence is refused, because whether it opens a block
 //     depends on the list around it. The heading and the block must be outside
 //     every fence. A line that starts with "$$" (a math block) is refused.
-//  3. There is exactly one line "## Judged list". Between it and the block every
+//  3. There is exactly one line "## Judged list", and no other line anywhere
+//     outside a fence that reads as a heading of that name (trailing blanks, a
+//     different level, indented, closing "#", other letter case, or underlined).
+//     The first line of the file is not "---". Between it and the block every
 //     line is either empty or starts with a letter, so no heading of any form
 //     (indented, underlined with = or -, inside a quote or a list), rule, list,
 //     quote, table or fence can come between; the line before the block is empty.
@@ -104,6 +107,11 @@ export function judgedList(cfg,cut){
 //  5. The block's bytes equal the generated block exactly (LF only, no trailing
 //     space), which fixes the header row, the delimiter row and all 42 rows.
 const html=/<[A-Za-z\/!?]/;
+// A line that reads as a heading named "Judged list": the "#" form at any level,
+// with or without leading or trailing blanks or closing "#", in any letter case,
+// or the words alone on a line underlined with "=" or "-".
+const headingAlike=(lines,i)=>/^[ \t]*#{1,6}[ \t]+judged list[ \t]*#*[ \t]*$/i.test(lines[i])||
+  /^[ \t]*judged list[ \t]*$/i.test(lines[i])&&/^[ \t]*(=+|-+)[ \t]*$/.test(lines[i+1]??'');
 // Rule 0, on the bytes, before anything is decoded. Returns nothing or throws
 // naming the first offending byte and its offset from the start of the file.
 function refuseUnsureBytes(raw){
@@ -123,14 +131,18 @@ export function matchJudgedList(progress,expected){
   const raw=Buffer.isBuffer(progress)?progress:Buffer.from(progress);
   refuseUnsureBytes(raw);
   let text;try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw);}catch{throw Error('Cannot tell that the Phase 2 judged list displays as a table: the ledger is not valid UTF-8');}
-  const lines=text.split('\n'),offset=[],heads=[];
+  const lines=text.split('\n'),offset=[],heads=[],alike=[];
   const refuse=(i,why)=>{throw Error('Cannot tell that the Phase 2 judged list displays as a table: ledger line '+(i+1)+' '+why);};
   assert(lines.filter(x=>x===begin).length===1&&lines.filter(x=>x===end).length===1,'Missing/duplicate Phase 2 ledger block');
   const a=lines.indexOf(begin),b=lines.indexOf(end);assert(b>a,'Phase 2 ledger block markers are out of order');
+  // GitHub's file page reads a file whose first line is "---" as a header block
+  // (front matter) and shows it as a table of its own above the page.
+  if(/^---[ \t]*$/.test(lines[0]))refuse(0,'is "---": the file page would read the top of the ledger as a header block, and the real ledger has none');
   let fence=null,opened=-1,at=0;
   for(const [i,s] of lines.entries()){
     offset.push(at);at+=Buffer.byteLength(s)+1;
     if(i>b){
+      if(headingAlike(lines,i))alike.push(i);
       if(s==='## Judged list')heads.push(i);
       if(html.test(s.replace(/`[^`\n]*`/g,'')))refuse(i,'holds raw HTML after the block, outside a one-line code span');
       continue;
@@ -149,9 +161,13 @@ export function matchJudgedList(progress,expected){
     }
     if(html.test(s))refuse(i,'holds raw HTML or a comment opener before the block');
     if(/^[ \t]*\$\$/.test(s))refuse(i,'starts a math block before the block');
+    if(headingAlike(lines,i))alike.push(i);
     if(s==='## Judged list')heads.push(i);
   }
-  assert.equal(heads.length,1,'Missing/duplicate Judged list section');
+  assert(heads.length===1,'Missing/duplicate Judged list section');
+  // One heading of that name in the whole file, however it is spelled: a second
+  // one with its own table above the real one would be the table a reader finds.
+  for(const i of alike)if(i!==heads[0])refuse(i,'also reads as a Judged list heading; line '+(heads[0]+1)+' is the one "## Judged list" and there must be no other');
   const start=heads[0];assert(start<a,'Phase 2 block must come after the Judged list heading');
   for(let i=start+1;i<a;i++)if(lines[i]!==''&&!/^\p{L}/u.test(lines[i]))
     refuse(i,'between the Judged list heading and the block is neither empty nor plain text starting with a letter');

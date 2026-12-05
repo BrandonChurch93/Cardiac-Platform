@@ -331,10 +331,10 @@ export function startChild(programs,env,kind,args,{runDir,timeout,cwd,receipt,ho
 // group has no member left. This stops processes; it removes no file.
 export function endGroup(pid,waitMs=10000){
   const alive=()=>{try{process.kill(-pid,0);return true;}catch(e){if(e.code==='ESRCH')return false;throw e;}};
-  if(!alive())return 'process group '+pid+' had no member left';
+  if(!alive())return 'process group '+pid+' had no member of the group left';
   try{process.kill(-pid,'SIGKILL');}catch(e){if(e.code!=='ESRCH')throw e;}
   const pause=new Int32Array(new SharedArrayBuffer(4));
-  for(let waited=0;waited<=waitMs;waited+=20){if(!alive())return 'process group '+pid+' ended; no member left';Atomics.wait(pause,0,0,20);}
+  for(let waited=0;waited<=waitMs;waited+=20){if(!alive())return 'process group '+pid+' ended; no member of the group left';Atomics.wait(pause,0,0,20);}
   return 'process group '+pid+' STILL HAS A MEMBER '+waitMs/1000+' s after SIGKILL';
 }
 // npm puts node_modules/.bin of the checkout and of every directory above it

@@ -121,11 +121,32 @@ function summary(lines,label){
   }
   assert.equal(counts.failed+counts.passed+counts.skipped+counts.todo,Number(found[0][2]),'"'+label+'" counts do not add up');
   assert(counts.failed===0&&counts.passed>0,'No completed test workload in command output');
-  return counts.passed+' passed, '+counts.skipped+' skipped, '+counts.todo+' todo ('+found[0][2]+')';
+  return {counts,text:counts.passed+' passed, '+counts.skipped+' skipped, '+counts.todo+' todo ('+found[0][2]+')'};
 }
-export function verifyCpuOutput(name,log,source){
+// The most tests the suite may leave unrun (skipped plus todo). A broken test
+// put under it.skip, or a name filter in the vitest config, still exits 0 and
+// only raises that count; above the recorded number the test line is a HOLD.
+// The number is recorded here and nowhere else. To change it, add a line below
+// with the new number and the reason. The last line is the one in force, and a
+// line without a reason makes the test line a HOLD.
+export const skippedRecord=Object.freeze([
+  Object.freeze({skipped:93,reason:'December 4, 2026: "Tests  1 failed | 455 passed | 93 skipped (549)" on agent/phase-two-gate at 5db70e9 and "Tests  578 passed | 93 skipped (671)" on agent/phase-two-subject at 2315588 and 506f328; the skipped tests are witness tests that stand aside when their private evidence is absent'}),
+]);
+export function skippedLimit(record){
+  assert(Array.isArray(record)&&record.length>0,'No recorded number of skipped tests');
+  for(const [i,line] of record.entries()){
+    assert(Number.isInteger(line?.skipped)&&line.skipped>=0,'Skipped-tests record line '+(i+1)+' holds no whole number');
+    assert(typeof line.reason==='string'&&line.reason.trim().length>=20,'Skipped-tests record line '+(i+1)+' has no reason');
+  }
+  return record.at(-1).skipped;
+}
+export function verifyCpuOutput(name,log,source,record=skippedRecord){
   const lines=log.split('\n').map(s=>s.replace(/\r$/,''));
-  if(name==='test')return 'tests '+summary(lines,'Tests')+'; test files '+summary(lines,'Test Files')+'; skipped and todo are not passes';
+  if(name==='test'){
+    const tests=summary(lines,'Tests'),files=summary(lines,'Test Files'),limit=skippedLimit(record),unrun=tests.counts.skipped+tests.counts.todo;
+    assert(unrun<=limit,'skipped or todo tests: '+unrun+', above the '+limit+' recorded in tools/phase-two-check.mjs (skippedRecord); a test may have been switched off. The number changes only with a new record line that gives the reason');
+    return 'tests '+tests.text+'; test files '+files.text+'; skipped and todo are not passes; '+unrun+' unrun, within the recorded '+limit;
+  }
   if(name==='layoutcheck'){
     // Whole lines only, so "10 failed; 0 unproven;" or a result quoted inside
     // another line cannot match, and the printed source must be this HEAD.

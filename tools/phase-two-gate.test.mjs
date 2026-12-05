@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,layoutLimitMinutes,limitMinutes,publication,refuseCallerNodeSettings,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,layoutLimitMinutes,limitMinutes,publication,refuseCallerNodeSettings,skippedLimit,skippedRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
 import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
@@ -98,6 +98,40 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
     expect(()=>matchJudgedList(Buffer.concat([Buffer.from(ok),Buffer.from([0xC3])]),block)).toThrow('Cannot tell that the Phase 2 judged list displays as a table: the ledger is not valid UTF-8');
     // A TAB is not refused by this rule, and plain text with one stays accepted.
     expect(()=>matchJudgedList(Buffer.from(top('Plan\twith a tab.\n\n')),block)).not.toThrow();
+  });
+  // Reviewer's recheck of 5db70e9 (6:27 PM): ledgers with line feeds only that were accepted. Ruling 5a.
+  it('refuses a ledger whose first line is "---", and any second line that reads as a Judged list heading',()=>{
+    const {block}=list(),ok=ledger(block),h=ok.indexOf('## Judged list\n'),other='| View | Size |\n| --- | --- |\n| stand-in | 1 |\n';
+    expect(()=>matchJudgedList(Buffer.from(ok),block)).not.toThrow();
+    const cannot='Cannot tell that the Phase 2 judged list displays as a table: ledger line ';
+    const header=n=>cannot+n+' is "---": the file page would read the top of the ledger as a header block, and the real ledger has none';
+    const second=(n,real)=>cannot+n+' also reads as a Judged list heading; line '+real+' is the one "## Judged list" and there must be no other';
+    // [ledger, the refusal]
+    const cases={
+      'a header block on top':['---\ntitle: Ledger\n---\n\n'+ok,header(1)],
+      'a header block on top that is never closed':['---\n'+ok,header(1)],
+      'a header block whose first line has trailing blanks':['--- \t\ntitle: Ledger\n---\n\n'+ok,header(1)],
+      'a second heading with a trailing space and its own table, above the real one':['## Judged list \n\n'+other+'\n'+ok,second(1,7)],
+      'the same with two trailing spaces and a tab':['## Judged list  \t\n\n'+other+'\n'+ok,second(1,7)],
+      'a second heading with a trailing space below the block':[ok+'\n## Judged list \n\n'+other,second(ok.split('\n').length+1,1)],
+      'a second heading at another level':['# Judged list\n\n'+other+'\n'+ok,second(1,7)],
+      'a second heading, indented':['  ## Judged list\n\n'+other+'\n'+ok,second(1,7)],
+      'a second heading with closing marks':['## Judged list ##\n\n'+other+'\n'+ok,second(1,7)],
+      'a second heading in other letter case':['## JUDGED LIST\n\n'+other+'\n'+ok,second(1,7)],
+      'a second heading, underlined':['Judged list\n-----------\n\n'+other+'\n'+ok,second(1,8)],
+      'the real heading given a trailing space':[ok.slice(0,h)+'## Judged list \n'+ok.slice(h+'## Judged list\n'.length),'Missing/duplicate Judged list section']
+    };
+    for(const [label,[bad,refusal]] of Object.entries(cases)){
+      expect(()=>matchJudgedList(Buffer.from(bad),block),label).toThrow(refusal);
+      const r=fakeRun({changeIO:io=>{io.ledger=()=>Buffer.from(bad);}});
+      expect(r.ok,label).toBe(false);expect(r.line('judged list written'),label).toBe('HOLD: judged list written — '+refusal);
+    }
+    // Not refused: "---" as a rule lower in the file, the words in running text, and a heading of that name inside a closed fence.
+    for(const fine of ['Ledger of the build.\n\n---\n\n'+ok,'The Judged list is below.\n\n'+ok,'```\n## Judged list \n```\n\n'+ok])
+      expect(()=>matchJudgedList(Buffer.from(fine),block),fine.slice(0,30)).not.toThrow();
+    // The committed ledger has neither.
+    expect(privateLedger.split('\n')[0]).not.toMatch(/^---/);
+    expect(privateLedger.split('\n').filter(s=>/^[ \t]*#{1,6}[ \t]+judged list[ \t]*#*[ \t]*$/i.test(s))).toEqual(['## Judged list']);
   });
   // Finding 3 of 4:05 PM: 24 altered ledgers were accepted although the table no longer displays.
   it('is accepted only where it will display as the table: raw HTML, a hidden fence or another heading before it is refused',()=>{
@@ -443,9 +477,10 @@ describe('all named lines are enforced',()=>{
       expect(()=>verifyCpuOutput(cmd,out,head)).toThrow();
   });
   it('test line: skipped and todo counts are printed beside passed and never added to it',()=>{
-    expect(verifyCpuOutput('test',testLog,head)).toBe('tests 12 passed, 3 skipped, 0 todo (15); test files 1 passed, 0 skipped, 0 todo (1); skipped and todo are not passes');
+    const limit=skippedLimit(skippedRecord);
+    expect(verifyCpuOutput('test',testLog,head)).toBe('tests 12 passed, 3 skipped, 0 todo (15); test files 1 passed, 0 skipped, 0 todo (1); skipped and todo are not passes; 3 unrun, within the recorded '+limit);
     expect(verifyCpuOutput('test',' Test Files  2 passed | 1 skipped (3)\n      Tests  7 passed | 4 skipped | 2 todo (13)',head))
-      .toBe('tests 7 passed, 4 skipped, 2 todo (13); test files 2 passed, 1 skipped, 0 todo (3); skipped and todo are not passes');
+      .toBe('tests 7 passed, 4 skipped, 2 todo (13); test files 2 passed, 1 skipped, 0 todo (3); skipped and todo are not passes; 6 unrun, within the recorded '+limit);
     for(const bad of ['Test Files 2 passed\nTests 7 passed',                                        // no totals
       ' Test Files  1 passed (1)\n      Tests  0 passed (0)',' Test Files  1 passed (1)\n      Tests  3 skipped (3)',
       ' Test Files  1 passed (1)\n      Tests  1 failed | 11 passed (12)',' Test Files  1 failed | 1 passed (2)\n      Tests  12 passed (12)',
@@ -453,6 +488,35 @@ describe('all named lines are enforced',()=>{
       ' Test Files  1 passed (1)\n      Tests  12 passed | 12 passed (24)',' Test Files  1 passed (1)',
       '      Tests  12 passed (12)',testLog+'\n      Tests  12 passed (12)','note: Tests  12 passed (12)\nnote: Test Files  1 passed (1)'])
       expect(()=>verifyCpuOutput('test',bad,head)).toThrow();
+  });
+  // Reviewer's recheck of 5db70e9 (6:27 PM): a broken test put under it.skip, or a name filter in the vitest config,
+  // still exits 0 with a clean summary; only the skipped count moves. Ruling 5b: above the recorded number is a HOLD.
+  it('test line: more skipped or todo tests than the one recorded number is a HOLD; the number changes only with a reason line',()=>{
+    const limit=skippedLimit(skippedRecord),log=(skipped,todo=0)=>' Test Files  97 passed (97)\n      Tests  578 passed | '+skipped+' skipped'+(todo?' | '+todo+' todo':'')+' ('+(578+skipped+todo)+')';
+    expect(limit).toBe(skippedRecord.at(-1).skipped);expect(Object.isFrozen(skippedRecord)).toBe(true);
+    for(const line of skippedRecord){expect(Number.isInteger(line.skipped)).toBe(true);expect(line.reason.trim().length).toBeGreaterThanOrEqual(20);expect(Object.isFrozen(line)).toBe(true);}
+    // The number is written once in the gate's sources: the record line, and nowhere else as a bare figure.
+    const text=readFileSync('tools/phase-two-check.mjs','utf8');
+    expect(text.match(/\{skipped:\d+/g)).toEqual(skippedRecord.map(l=>'{skipped:'+l.skipped));
+    expect(verifyCpuOutput('test',log(limit),head)).toContain(limit+' unrun, within the recorded '+limit);
+    const above=n=>'skipped or todo tests: '+n+', above the '+limit+' recorded in tools/phase-two-check.mjs (skippedRecord); a test may have been switched off. The number changes only with a new record line that gives the reason';
+    expect(()=>verifyCpuOutput('test',log(limit+1),head)).toThrow(above(limit+1));
+    // One test moved to todo is counted the same way.
+    expect(()=>verifyCpuOutput('test',log(limit,1),head)).toThrow(above(limit+1));
+    // Through the gate: the child exits 0, its receipts are good, and the line is still a HOLD.
+    const r=fakeRun({change:(n,p)=>{if(n==='test')p.stdout=log(limit+1);}});
+    expect(r.ok).toBe(false);
+    expect(r.line('test')).toBe('HOLD: test — npm test -- --allowOnly=false — output validation failed: '+above(limit+1));
+    expect(fakeRun({change:(n,p)=>{if(n==='test')p.stdout=log(limit);}}).line('test')).toMatch(/^VERIFIED: test — /);
+    // The record: the last line is in force, and every line must carry a reason.
+    const why='a reason of more than twenty letters';
+    expect(skippedLimit([{skipped:3,reason:why},{skipped:5,reason:why}])).toBe(5);
+    expect(verifyCpuOutput('test',testLog,head,[{skipped:3,reason:why}])).toContain('3 unrun, within the recorded 3');
+    expect(()=>verifyCpuOutput('test',testLog,head,[{skipped:2,reason:why}])).toThrow('skipped or todo tests: 3, above the 2 recorded');
+    for(const bad of [[],undefined,[{skipped:200}],[{skipped:200,reason:''}],[{skipped:200,reason:'because'}],[{skipped:3,reason:why},{skipped:200,reason:' '}],
+      [{skipped:'200',reason:why}],[{skipped:-1,reason:why}],[{skipped:1.5,reason:why}],[null]]){
+      expect(()=>skippedLimit(bad)).toThrow();expect(()=>verifyCpuOutput('test',testLog,head,bad??null)).toThrow();
+    }
   });
   it('layout line: whole anchored lines only, zero failed and zero unproven, and the printed source is HEAD',()=>{
     expect(verifyCpuOutput('layoutcheck',layoutLog(),head)).toBe('source equals HEAD; '+layoutResult);
@@ -573,9 +637,9 @@ describe('gate with injectable live-command runner',()=>{
   });
   for(const name of commands)it('a timeout of '+name+' is a HOLD, never a pass',()=>{
     const r=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'}),
-      group:'process group 123 ended; no member left'});}});
+      group:'process group 123 ended; no member of the group left'});}});
     expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
-    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after '+(name==='layoutcheck'?36:15)+' minutes; process group 123 ended; no member left; a timeout is a HOLD, never a pass$'));
+    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after '+(name==='layoutcheck'?36:15)+' minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass$'));
     // A runner that does not say what became of the group is reported as such, never as ended.
     const silent=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})});}});
     expect(silent.line(name)).toMatch(/ minutes; its process group was not ended by the gate; a timeout is a HOLD, never a pass$/);
