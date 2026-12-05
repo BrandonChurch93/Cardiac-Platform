@@ -176,6 +176,12 @@ Version 2 adds to version 1: `frame.settled`, `frame.atRest`, `heart.depthNear`,
 scene's own record of what it was asked, taken at its start and at each `priorbeat:scene` event.
 Added since without a change of version (a key added that changes no other): `quality.held` and `grab`.
 
+WHAT `frame.settled` DOES NOT SAY (lead, 9:01 AM MT, 5 December 2026). `frame.settled` and `frame.atRest` say only the scene.
+Neither says anything of the page's labels or of anything else outside the scene: what the page puts in on receiving the drawn
+event that carried the envelope comes after `frame.settled` turns true. A page is at rest for a reader only when one reading
+finds `frame.settled` true, `frame.atRest` true and the label layer's own word (`data-hairlines`, the label builder's) `held` or
+`none`.
+
 ## The drawn event: `priorbeat:drawn`, version 1
 
 Sent on the heart's element after every picture, in the call that drew it. The contract, key by key, is the header of
@@ -202,8 +208,9 @@ through the levels. The readout says so: `quality.tier` does not change, and `qu
 
 A STEP IS NOT A NEW VIEW (lead, 8:36 AM MT, 5 December 2026). The camera's proportion on a visitor's page is the proportion of
 the host's box in CSS px, not that of the picture's px. The px are whole numbers, so after a step theirs is the box's only where
-the box divides evenly. `SceneCore.size` takes the proportion as an optional fourth argument; the visitor's sizing gives the
-box's, and gives it again when the stage is put back after the cards' picture. So a step changes the picture's px and nothing of
+the box divides evenly. `SceneCore.size` takes the proportion as an optional fourth argument and `SceneCore.draw` keeps it
+through its samples (three.js would set the px' own there); the visitor's sizing gives the box's, and gives it again when the
+stage is put back after the cards' picture. So a step changes the picture's px and nothing of
 the view: the envelope of the present view stays the one already worked out, `frame.settled` does not drop, and the drawn events
 after the step carry that envelope. A box of whole px at device ratio 1 gets the same proportion as before, to the bit. A box
 with a fraction of a px now gets its own proportion and no longer that of its rounded px. The film and the capture pages call

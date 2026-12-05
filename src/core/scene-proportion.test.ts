@@ -1,6 +1,7 @@
 import {describe,expect,it} from 'vitest';
-import {PerspectiveCamera} from 'three';
+import {PerspectiveCamera,Vector3} from 'three';
 import {SceneCore} from './SceneCore';
+import {samples} from './sampling';
 import cfg from '../../config/showcase.json';
 
 /** The camera's proportion in SceneCore.size (lead, 8:36 AM MT, 5 December 2026: "YES, as priced, in SceneCore.size with the
@@ -9,15 +10,21 @@ import cfg from '../../config/showcase.json';
  * no renderer, no GPU. */
 function stand(){
   const sizes:Record<string,[number,number]>={},shapes:number[]=[];
-  const host:Record<string,unknown>={camera:new PerspectiveCamera(),fixture:{resize(aspect:number){shapes.push(aspect);}},
-    renderer:{setSize(w:number,h:number,style:boolean){sizes.renderer=[w,h];expect(style).toBe(false);}},
+  // What the camera is at each sample of a draw, as the fixture's painter receives it: its proportion and its projection.
+  const sampled:{aspect:number;projection:number[]}[]=[];
+  const camera=new PerspectiveCamera();
+  const host:Record<string,unknown>={camera,
+    fixture:{resize(aspect:number){shapes.push(aspect);},update(){},beforeSample(){sampled.push({aspect:camera.aspect,projection:[...camera.projectionMatrix.elements]});}},
+    renderer:{setSize(w:number,h:number,style:boolean){sizes.renderer=[w,h];expect(style).toBe(false);},info:{reset(){}},clear(){},setRenderTarget(){},setClearColor(){},render(){}},
     target:{setSize(w:number,h:number){sizes.target=[w,h];}},sum:{setSize(w:number,h:number){sizes.sum=[w,h];}},
-    present:{uniforms:{texel:{value:{set(x:number,y:number){sizes.texel=[x,y];}}}}}};
+    present:{uniforms:{texel:{value:{set(x:number,y:number){sizes.texel=[x,y];}}}}},
+    sampleCount:()=>1,fieldWidthMm:null,scene:{background:null},stage:{},screenCam:{},center:new Vector3(),viewElevation:0,azimuth:0,quad:{material:null},accumulate:{uniforms:{weight:{value:0}}}};
   host.size=SceneCore.prototype.size;
-  const camera=host.camera as PerspectiveCamera;
-  return {host,sizes,shapes,camera,
+  return {host,sizes,shapes,camera,sampled,
     size:(...a:unknown[])=>Reflect.apply(SceneCore.prototype.size,host,a),
-    setFormat:(name:string)=>Reflect.apply(SceneCore.prototype.setFormat,host,[name])};
+    setFormat:(name:string)=>Reflect.apply(SceneCore.prototype.setFormat,host,[name]),
+    /** One draw with `count` samples; returns what the camera was at each of them. */
+    draw:(frame:number,count:number)=>{host.sampleCount=()=>count;sampled.length=0;Reflect.apply(SceneCore.prototype.draw,host,[frame]);return [...sampled];}};
 }
 /** The projection the camera would have for a proportion, by three.js itself. */
 const projection=(aspect:number)=>{const c=new PerspectiveCamera();c.aspect=aspect;c.updateProjectionMatrix();return [...c.projectionMatrix.elements];};
@@ -52,5 +59,49 @@ describe('the camera\'s proportion in SceneCore.size',()=>{
   it('the argument is for that call only: the next call without it is today\'s again',()=>{
     const s=stand();s.size(601,301,'visitor',801/401);s.size(601,301,'visitor');
     expect(s.camera.aspect).toBe(601/301);expect(s.shapes).toEqual([801/401,601/301]);
+  });
+});
+
+/** SceneCore.draw moves the camera by a part of a px at each sample (three.js `setViewOffset`, which also sets the camera's
+ * proportion to the px it is given). A proportion asked of `size` has to live through that, or the first draw undoes it: MEASURED
+ * in the built page at 9:11 AM MT, 5 December 2026, where the envelope still changed at a step with `size` alone mended. */
+describe('the camera\'s proportion through SceneCore.draw',()=>{
+  const W=601,H=301,BOX=801/401,FRAMES=[0,7,24],COUNTS=[1,3,8];
+  /** The off-axis part of a projection: how far the frustum is moved across and down, as a share of its own width and height. */
+  const moved=(m:number[])=>[m[8],m[9]];
+  it('a proportion asked of size is the camera\'s at every sample of a draw and after it, whatever the px',()=>{
+    for(const count of COUNTS)for(const frame of FRAMES){
+      const s=stand();s.size(W,H,'visitor',BOX);const during=s.draw(frame,count);
+      expect(during).toHaveLength(count);
+      for(const at of during){expect(at.aspect,`${count} samples, frame ${frame}`).toBe(BOX);expect(at.projection[5]/at.projection[0]).toBeCloseTo(BOX,12);}
+      expect(s.camera.aspect).toBe(BOX);expect([...s.camera.projectionMatrix.elements]).toEqual(projection(BOX));
+      // And again at the next draw.
+      for(const at of s.draw(frame+1,count))expect(at.aspect).toBe(BOX);
+      expect(s.camera.aspect).toBe(BOX);
+    }
+  });
+  it('each sample is still moved by its own part of a px of the picture, as without the proportion',()=>{
+    for(const count of COUNTS)for(const frame of FRAMES){
+      const plain=stand();plain.size(W,H,'visitor');const today=plain.draw(frame,count);
+      const s=stand();s.size(W,H,'visitor',BOX);const during=s.draw(frame,count);
+      const records=samples(frame,count,cfg.film.fps,cfg.capture.shutterDeg);
+      during.forEach((at,k)=>{
+        const [x,y]=moved(at.projection),[tx,ty]=moved(today[k].projection);
+        expect(x).toBeCloseTo(tx,12);expect(y).toBeCloseTo(ty,12);
+        // By the px themselves: a sample moved s.x px across a picture W px wide moves the frustum 2 s.x / W of its width.
+        expect(x).toBeCloseTo(2*records[k].x/W,12);expect(y).toBeCloseTo(-2*records[k].y/H,12);
+      });
+    }
+  });
+  it('without the argument a draw is today\'s, to the bit: the camera three.js makes from the px alone, at every sample and after',()=>{
+    for(const [w,h] of [[W,H],[3840,2160],[1280,720],[960,540]])for(const count of COUNTS)for(const frame of FRAMES){
+      const s=stand();s.size(w,h);const during=s.draw(frame,count);
+      const records=samples(frame,count,cfg.film.fps,cfg.capture.shutterDeg),ref=new PerspectiveCamera();
+      during.forEach((at,k)=>{
+        ref.setViewOffset(w,h,records[k].x,records[k].y,w,h);
+        expect(at.aspect).toBe(w/h);expect(at.projection).toEqual([...ref.projectionMatrix.elements]);
+      });
+      expect(s.camera.aspect).toBe(w/h);expect([...s.camera.projectionMatrix.elements]).toEqual(projection(w/h));
+    }
   });
 });
