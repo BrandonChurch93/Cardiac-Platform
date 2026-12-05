@@ -16,20 +16,26 @@ import {BEAT_LENGTH_MS} from './beat-length';
 import {SPOT_SELECTOR,spotPress} from './spot-press';
 import {TURN,heartTurn} from './heart-turn';
 import {reducedMotion} from './reduced-motion';
+import {betweenCallbacks} from './between-callbacks';
 import {GLASS_ROLES} from './pointer-light';
 import {pointerLightRun,settingsFrom,type GlassLight,type LivePanel} from './pointer-light-run';
 import {pointerLightScene} from './pointer-light-scene';
 import './pointer-light.css';
 
-/** On a moving page the envelope is worked out in slices: this many ms in an animation callback that drew a frame, this many in one that
- * did not. Once the heart's shape has been worked through (once for a page), a new view is small work, and up to ENVELOPE_VIEW_MS of it
- * is done with the draw itself, so that a turned frame can carry its envelope.
- *
- * Until the page's first envelope exists no label can be placed, so that one is hurried (lead, 5:44 PM MT, 4 December 2026): from the
- * first callback on, each callback works on it until ENVELOPE_FIRST_CALLBACK_MS have passed since that callback began, its draw
- * included, and never for less than ENVELOPE_SLICE_MS. A slow draw gets less envelope work, not a longer frame. After the first
- * envelope the two slice numbers above are back in force. Held pages do the whole of it before their first event, as before. */
-const ENVELOPE_SLICE_MS=3,ENVELOPE_IDLE_SLICE_MS=8,ENVELOPE_VIEW_MS=10,ENVELOPE_FIRST_CALLBACK_MS=12;
+/** On a moving page the envelope is worked out between animation callbacks, never inside one (lead, 10:20 PM MT, 4 December 2026:
+ * "THE ENVELOPE BETWEEN CALLBACKS: YES"). A callback draws its picture and is over; then it asks for the work, which runs in tasks of
+ * its own (between-callbacks.ts), one slice a task, the page given its turn between two of them:
+ * - a slice is at most ENVELOPE_BETWEEN_MS long;
+ * - it is to end ENVELOPE_SPARE_MS before the next callback is due. That is this callback's time plus the interval from the callback
+ *   before it (a picture's length, PICTURE_MS, when there is none before);
+ * - when less than ENVELOPE_SLICE_MS would be left for it, nothing more is worked until the next callback has asked again;
+ * - but the first slice after a callback is never shorter than ENVELOPE_SLICE_MS, however slow the draw, so the envelope always goes
+ *   on. Such a forced slice is the only one that can hold a callback back; its time is taken off the interval the frame-rate
+ *   fallback measures. A slice that fits takes nothing off: it lengthens no interval.
+ * A hidden page works nothing. Once the heart's shape has been worked through (once for a page), a new view is small work, and up to
+ * ENVELOPE_VIEW_MS of it is done with the draw itself, so that a turned frame can carry its envelope. Held pages (?studyFrame=N) do the
+ * whole of it before their first event, as before; nothing here runs for them. The four numbers are named here and nowhere else. */
+const ENVELOPE_SLICE_MS=3,ENVELOPE_BETWEEN_MS=8,ENVELOPE_SPARE_MS=2,ENVELOPE_VIEW_MS=10;
 /** A moving page draws a picture at most this often. kit/02-SUBJECT.md line 90: "Quality levels: auto-probe `perf.probeFrames` frames,
  * step down below `perf.minFps`, aim for `perf.targetFps`." (60; lead, 6:42 PM MT, 4 December 2026.) The film's 30 frames a second stay
  * the scene's frame numbers; a picture between two of them is drawn at its own time (`within`), so each of the sixty differs. */
@@ -85,13 +91,25 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // `shown` is the view of the frame drawn last; `unfinished` is that view while its envelope is still being worked out.
     let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,worked=false;
-    // `firstEnvelope`: the page has had an envelope. `leftOut`: animated callbacks in which envelope work ran (the readout's
-    // quality.callbacksLeftOut). `envelopeMs`: the time that work has taken since the animation callback before last began; the
-    // fallback takes it off the interval it fell in.
+    // `leftOut`: animated callbacks with envelope work in the interval before them, or still to do at them (the readout's
+    // quality.callbacksLeftOut). `envelopeMs`: the time of the envelope work that could hold a callback back (with the draw itself, or
+    // in a forced slice) since the animation callback before last began; the fallback takes it off the interval it fell in.
     // `owed`: an envelope was finished on a held clock, where nothing more is drawn by itself, so no event has carried it yet.
-    let firstEnvelope=false,leftOut=0,owed=false,envelopeMs=0;
+    // `due`: when the next animation callback is expected. `sliced`: a slice has been worked since the last callback.
+    // `workedBetween`: envelope work has run between callbacks since the last one.
+    let leftOut=0,owed=false,envelopeMs=0,due=0,sliced=false,workedBetween=false,callbackBefore=0;
     const clock=()=>performance.now();
     const envelopeWork=(input:EnvelopeInput,budgetMs:number)=>{const from=clock(),done=envelope.work(input,budgetMs);envelopeMs+=clock()-from;return done;};
+    // One slice of the envelope, in a task between two animation callbacks. It asks for the next one itself while one fits.
+    const between=betweenCallbacks(()=>{
+      if(!unfinished||fixed!==null||document.hidden)return;
+      const fits=Math.min(ENVELOPE_BETWEEN_MS,due-clock()-ENVELOPE_SPARE_MS),forced=!sliced&&fits<ENVELOPE_SLICE_MS;
+      if(fits<ENVELOPE_SLICE_MS&&!forced)return;
+      sliced=workedBetween=true;
+      if(forced?envelopeWork(unfinished,ENVELOPE_SLICE_MS):envelope.work(unfinished,fits)){unfinished=null;owed=!controls.playing();}
+      else between.ask();
+    });
+    cleanup.push(()=>between.close());
     const sources:ReadoutSources={host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null};
@@ -104,12 +122,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     /** After every drawn frame: one event on the heart's element for the label layer. The product reads the event, never the readout. */
     const drawn=()=>{
       shown=envelopeInput();
-      // A held study frame is whole at once: its envelope is worked out before the frame is reported. A moving page does it in slices, in
-      // `tick`; only a new view of a shape already worked through is tried here, briefly.
+      // A held study frame is whole at once: its envelope is worked out before the frame is reported. A moving page does it in slices
+      // between its animation callbacks; only a new view of a shape already worked through is tried here, briefly.
       if(shown&&fixed!==null)envelope.work(shown,Infinity);
       else if(shown&&!envelope.done(shown.key)&&envelope.shaped(shown.key)){envelopeWork(shown,ENVELOPE_VIEW_MS);worked=true;}
       unfinished=shown&&!envelope.done(shown.key)?shown:null;
-      if(shown&&!unfinished){firstEnvelope=true;owed=false;}
+      if(shown&&!unfinished)owed=false;
       if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')
         host.dispatchEvent(new CustomEvent('priorbeat:drawn',{bubbles:true,detail:drawnDetail(sources,pictureMs)}));
     };
@@ -206,7 +224,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
     function tick(now:number){
       // The envelope's work since the callback before this one began: it fell in the interval that ends at this callback.
-      const began=clock(),envelopeBefore=envelopeMs;envelopeMs=0;callback=now;controls.frame(now);
+      const envelopeBefore=envelopeMs;envelopeMs=0;callback=now;controls.frame(now);
       // Reduced motion does not stop this clock (kit/02-SUBJECT.md, "Reduced motion": "The heart still beats and the wave
       // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame, or the visitor's own Pause or scrub, holds it still.
       // `moving` is a clock that advances: not a fixed study frame, and not held by the visitor's Pause or scrub.
@@ -225,12 +243,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         if(followed)t=controls.seconds(now);else if(moving&&last)t+=Math.min(.2,(now-last)/1000);
         draw();if(moving)last=now;
       }
-      // The envelope's slices are not the scene's load: their time is taken off the interval that follows, and the callback is counted.
-      const slicing=unfinished!==null;
-      if(unfinished){
-        const budget=firstEnvelope?(drawing?ENVELOPE_SLICE_MS:ENVELOPE_IDLE_SLICE_MS):Math.max(ENVELOPE_SLICE_MS,ENVELOPE_FIRST_CALLBACK_MS-(clock()-began));
-        if(envelopeWork(unfinished,budget)){unfinished=null;firstEnvelope=true;owed=!moving;}
-      }
+      // The envelope is not worked here. While one is unfinished this callback asks for it, to be worked in tasks of its own before the
+      // next callback is due. A callback with envelope work before it, or still to do, is counted for the readout.
+      const slicing=unfinished!==null||workedBetween;workedBetween=false;
+      if(unfinished){due=now+(callbackBefore?now-callbackBefore:PICTURE_MS);sliced=false;between.ask();}
+      callbackBefore=now;
       // A visitor's Pause before the envelope existed: the held frame is drawn once more, the same picture, so that one event carries
       // the envelope (lead, 6:14 PM MT, 4 December 2026). Not while off screen or hidden: then when the heart is next seen.
       if(owed&&onScreen&&!document.hidden){owed=false;draw();}

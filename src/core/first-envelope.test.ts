@@ -1,11 +1,14 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
+import {forget,pump,waiting} from './between-callbacks.double';
 import type {DrawnDetail,ReadoutV1} from './scene-readout';
 
-/** How the first envelope of a page is hurried. The envelope's worker is replaced by one that only records the time it was given and is
- * done when told; the renderer by a draw that takes a set time on a clock the test owns. */
-const state=vi.hoisted(()=>({clock:0,drawMs:0,workMs:0,budgets:[] as number[],finishAfter:Infinity,ready:new Set<string>(),order:[] as string[]}));
+/** How the envelope of a moving page is worked between its animation callbacks (lead, 10:20 PM MT, 4 December 2026), and how a held
+ * page's is not. The envelope's worker is replaced by one that only records the time it was given and is done when told; the
+ * renderer by a draw that takes a set time on a clock the test owns; the tasks between callbacks by a queue the test runs by hand
+ * (between-callbacks.double.ts). `workMs` is what a piece of work takes on that clock; `wholeBudget` makes it take all it was given. */
+const state=vi.hoisted(()=>({clock:0,drawMs:0,workMs:0,wholeBudget:false,hidden:false,budgets:[] as number[],finishAfter:Infinity,ready:new Set<string>(),order:[] as string[]}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
@@ -21,9 +24,10 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 vi.mock('./heart-envelope',async original=>({...await original<typeof import('./heart-envelope')>(),
   heartEnvelope:()=>({
-    work(input:{key:string},budgetMs:number){state.budgets.push(budgetMs);state.order.push('work');state.clock+=state.workMs;if(budgetMs===Infinity||state.budgets.length>=state.finishAfter)state.ready.add(input.key);return state.ready.has(input.key);},
+    work(input:{key:string},budgetMs:number){state.budgets.push(budgetMs);state.order.push('work');state.clock+=state.wholeBudget&&Number.isFinite(budgetMs)?budgetMs:state.workMs;if(budgetMs===Infinity||state.budgets.length>=state.finishAfter)state.ready.add(input.key);return state.ready.has(input.key);},
     read:(key:string)=>state.ready.has(key)?{l:-.5,t:.5,r:.5,b:-.5}:null,done:(key:string)=>state.ready.has(key),shaped:()=>false,cost:()=>({cells:0,times:0,exact:0}),
   })}));
 
@@ -41,7 +45,7 @@ function heart(){
 function setup(search=''){
   const raf=new Map<number,FrameRequestCallback>();let seq=0,canvas!:El,now=100000;
   vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('performance',{now:()=>state.clock});
-  vi.stubGlobal('document',{hidden:false,createElement:()=>canvas=new El()});
+  vi.stubGlobal('document',{get hidden(){return state.hidden;},createElement:()=>canvas=new El()});
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   let seen:(entries:{isIntersecting:boolean}[])=>void=()=>{};
   vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});
@@ -50,59 +54,90 @@ function setup(search=''){
   host.addEventListener('priorbeat:drawn',e=>{events.push((e as CustomEvent<DrawnDetail>).detail);state.order.push('event');});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   const read=()=>(host as unknown as {priorbeatReadout():ReadoutV1}).priorbeatReadout();
-  /** One animation callback of a 120 Hz screen, or one `ms` after the last. The scene draws sixty pictures a second, so in every
-   * second one of a 120 Hz screen. Returns the envelope budgets given in it. */
-  const tick=(ms=1000/120)=>{now+=ms;state.clock=now;const from=state.budgets.length,[id,f]=[...raf][0];raf.delete(id);f(now);return state.budgets.slice(from);};
+  /** One animation callback of a 120 Hz screen, or one `ms` after the last, and nothing after it. The scene draws sixty pictures a
+   * second, so in every second one of a 120 Hz screen. Returns the envelope budgets given INSIDE the callback. */
+  const callback=(ms=1000/120)=>{now+=ms;state.clock=now;const from=state.budgets.length,[id,f]=[...raf][0];raf.delete(id);f(now);return state.budgets.slice(from);};
+  /** The tasks between this callback and the next, run until none is asked for. Returns the budgets given in them. */
+  const between=(most?:number)=>{const from=state.budgets.length;pump(most);return state.budgets.slice(from);};
+  /** A callback and the tasks after it. Returns the budgets given in those tasks. */
+  const tick=(ms?:number)=>{callback(ms);return between();};
   const send=(detail:unknown)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
-  return {host,canvas:()=>canvas,events,read,tick,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}])};
+  return {host,canvas:()=>canvas,events,read,tick,callback,between,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}])};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.clock=0;state.drawMs=0;state.workMs=0;state.budgets.length=0;state.finishAfter=Infinity;state.ready.clear();state.order.length=0;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.clock=0;state.drawMs=0;state.workMs=0;state.wholeBudget=false;state.hidden=false;state.budgets.length=0;state.finishAfter=Infinity;state.ready.clear();state.order.length=0;});
 
-describe('the first envelope of a moving page',()=>{
-  it('is not worked before the first event, and is worked from the very first animation callback, with no wait',()=>{
+const again=()=>{state.budgets.length=0;state.ready.clear();forget();};
+describe('the envelope of a moving page is worked between animation callbacks',()=>{
+  it('is not worked before the first event, and never inside an animation callback: each callback only asks for it',()=>{
     const a=setup();
-    expect(a.events).toHaveLength(1);expect(a.events[0].envelope).toBeNull();expect(state.budgets).toEqual([]);
-    expect(a.tick()).toHaveLength(1);expect(a.tick()).toHaveLength(1);expect(a.tick()).toHaveLength(1);
+    expect(a.events).toHaveLength(1);expect(a.events[0].envelope).toBeNull();expect(state.budgets).toEqual([]);expect(waiting()).toBe(0);
+    for(let i=0;i<6;i++){expect(a.callback(),`callback ${i+1}`).toEqual([]);expect(waiting()).toBe(1);}
+    expect(state.order.filter(o=>o==='work')).toEqual([]);
+    // From the very first callback on, with no wait: the task after it works.
+    expect(a.between(1)).toHaveLength(1);
     a.dispose();
   });
-  it('gets what is left of 12 ms after the callback\'s own draw: a slow draw gets less envelope work, not a longer frame',()=>{
-    for(const [drawMs,left] of [[0,12],[2,10],[5.5,6.5],[8,4]] as const){
+  it('a slice is at most 8 ms, ends 2 ms before the next callback is due, and none is begun for less than 3 ms',()=>{
+    state.wholeBudget=true;
+    // A 60 Hz screen: the next callback is due 16.67 ms after this one. What the draw leaves is given in slices.
+    for(const [drawMs,slices] of [[0,[8,1000/60-8-2]],[2,[8,1000/60-2-8-2]],[5.5,[8]],[8,[1000/60-8-2]],[11,[1000/60-11-2]]] as const){
       state.drawMs=drawMs;const a=setup();
-      // First callback draws (the clock's mark), second does not, third draws.
-      expect(a.tick(),`draw ${drawMs}`).toEqual([left]);expect(a.tick()).toEqual([12]);expect(a.tick()).toEqual([left]);
-      a.dispose();state.budgets.length=0;state.ready.clear();
+      for(let i=0;i<3;i++){const given=a.tick(1000/60);expect(given,`draw ${drawMs}`).toHaveLength(slices.length);given.forEach((ms,k)=>expect(ms,`draw ${drawMs}`).toBeCloseTo(slices[k],6));}
+      a.dispose();again();
     }
   });
-  it('never gets less than the 3 ms of an ordinary slice, however slow the draw',()=>{
-    for(const drawMs of [9,9.5,12,20,150]){
+  it('however slow the draw, the first slice after a callback is 3 ms, and there is no second',()=>{
+    state.wholeBudget=true;
+    for(const drawMs of [12,14,16.5,20,150]){
       state.drawMs=drawMs;const a=setup();
-      expect(a.tick(),`draw ${drawMs}`).toEqual([3]);expect(a.tick()).toEqual([12]);
-      a.dispose();state.budgets.length=0;state.ready.clear();
+      expect(a.tick(1000/60),`draw ${drawMs}`).toEqual([3]);expect(a.tick(1000/60)).toEqual([3]);expect(waiting()).toBe(0);
+      a.dispose();again();
     }
   });
-  it('goes back to the ordinary slices once the page has had its first envelope: 3 ms with a draw, 8 ms without',()=>{
-    state.drawMs=2;state.finishAfter=5;const a=setup();
-    const first=[...a.tick(),...a.tick(),...a.tick(),...a.tick(),...a.tick()];
-    expect(first).toEqual([10,12,10,12,10]);
+  it('the due time is read from the callbacks themselves: slow callbacks leave room for many slices, each a task of its own',()=>{
+    state.wholeBudget=true;state.drawMs=20;const a=setup();a.tick(250);
+    // 250 ms to the next callback, 20 of them the draw, 2 kept spare: 228 ms, in 28 slices of 8 and one of 4.
+    a.callback(250);
+    expect(a.between(1)).toEqual([8]);expect(waiting()).toBe(1);expect(a.between(1)).toEqual([8]);expect(waiting()).toBe(1);
+    const rest=a.between();
+    expect(rest).toHaveLength(27);expect(rest.slice(0,26).every(ms=>ms===8)).toBe(true);expect(rest[26]).toBeCloseTo(4,6);expect(waiting()).toBe(0);
+    // On a 120 Hz screen the same rule: 8.33 ms apart, a draw of 1 ms leaves one slice of 5.33.
+    again();a.dispose();state.drawMs=1;const b=setup();b.tick();b.tick();
+    const given=b.tick();expect(given).toHaveLength(1);expect(given[0]).toBeCloseTo(1000/120-1-2,6);
+    b.dispose();
+  });
+  it('a hidden page works nothing; seen again, the next callback asks and the work goes on',()=>{
+    state.wholeBudget=true;const a=setup();a.callback(1000/60);
+    state.hidden=true;expect(a.between()).toEqual([]);expect(waiting()).toBe(0);
+    state.hidden=false;expect(a.between()).toEqual([]);
+    expect(a.tick(1000/60).length).toBeGreaterThan(0);
+    a.dispose();
+  });
+  it('is done once: no more is asked for, the next drawn frame carries the box, and a turn is a new view worked the same way',()=>{
+    state.wholeBudget=true;state.drawMs=5.5;state.finishAfter=5;const a=setup();
+    const first=[...a.tick(1000/60),...a.tick(1000/60),...a.tick(1000/60),...a.tick(1000/60),...a.tick(1000/60)];
+    expect(first).toEqual([8,8,8,8,8]);expect(a.events.at(-1)!.envelope).toBeNull();
     // Done: no more work for this view, and the drawn frames carry the box.
-    expect(a.tick()).toEqual([]);expect(a.tick()).toEqual([]);expect(a.events.at(-1)!.envelope).not.toBeNull();
-    // A turn is a new view. Its envelope is worked in the ordinary slices.
+    expect(a.tick(1000/60)).toEqual([]);expect(waiting()).toBe(0);expect(a.tick(1000/60)).toEqual([]);expect(a.events.at(-1)!.envelope).not.toBeNull();
     state.finishAfter=Infinity;a.canvas().onkeydown!({key:'ArrowRight',preventDefault(){}});
-    expect(a.events.at(-1)!.envelope).toBeNull();
-    const later=[a.tick(),a.tick(),a.tick(),a.tick()].flat();
-    expect(later.sort()).toEqual([3,3,8,8]);
+    expect(a.events.at(-1)!.envelope).toBeNull();expect(state.budgets).toHaveLength(5);
+    expect([a.tick(1000/60),a.tick(1000/60)].flat()).toEqual([8,8]);
     a.dispose();
   });
-  it('counts every animated callback it worked in, to be left out of any quoted frame rate, and says so in the readout',()=>{
-    state.finishAfter=7;const a=setup();
+  it('taken down: what was asked for does not run, and nothing is asked for again',()=>{
+    const a=setup();a.callback();expect(waiting()).toBe(1);
+    a.dispose();expect(a.between()).toEqual([]);expect(state.budgets).toEqual([]);
+  });
+  it('counts every animated callback with envelope work before it or still to do, to be left out of any quoted frame rate',()=>{
+    state.wholeBudget=true;state.drawMs=5.5;state.finishAfter=7;const a=setup();
     expect(a.read().quality.callbacksLeftOut).toBe(0);
-    for(let i=1;i<=7;i++){a.tick();expect(a.read().quality.callbacksLeftOut).toBe(i);}
-    // The envelope exists: no more work, and the count stands still.
-    for(let i=0;i<40;i++)a.tick();
-    expect(a.read().quality.callbacksLeftOut).toBe(7);expect(a.read().quality.fallbackStep).toBe(0);
+    // One slice after each callback. The seventh finishes it; the eighth callback still has that work in the interval before it.
+    for(let i=1;i<=8;i++){a.tick(1000/60);expect(a.read().quality.callbacksLeftOut).toBe(i);}
+    for(let i=0;i<40;i++)a.tick(1000/60);
+    expect(a.read().quality.callbacksLeftOut).toBe(8);expect(a.read().quality.fallbackStep).toBe(0);
     // A turn works a new view in slices: those callbacks are counted too, and the count only rises.
     state.finishAfter=Infinity;a.canvas().onkeydown!({key:'ArrowRight',preventDefault(){}});
-    a.tick();a.tick();a.tick();expect(a.read().quality.callbacksLeftOut).toBe(10);
+    a.tick(1000/60);a.tick(1000/60);a.tick(1000/60);expect(a.read().quality.callbacksLeftOut).toBe(11);
     a.dispose();
   });
 });
@@ -113,23 +148,28 @@ describe('the envelope of a held page',()=>{
     // Order of the first frame: the draw, then the whole envelope (no time limit), then the event that reports the frame.
     expect(state.order).toEqual(['draw','work','event']);expect(state.budgets).toEqual([Infinity]);
     expect(a.events).toHaveLength(1);expect(a.events[0].envelope).not.toBeNull();expect(a.events[0].frame).toEqual({index:7,frozen:true,timeMs:7*1000/30});
-    for(let i=0;i<60;i++)expect(a.tick()).toEqual([]);
+    // No callback works on it, and nothing is ever asked for between callbacks.
+    for(let i=0;i<60;i++){expect(a.callback()).toEqual([]);expect(waiting()).toBe(0);}
     expect(a.read().quality.callbacksLeftOut).toBe(0);expect(a.events).toHaveLength(1);
     // A turn of a held page: whole again, before that frame's event.
     state.order.length=0;a.canvas().onkeydown!({key:'ArrowRight',preventDefault(){}});
     expect(state.order).toEqual(['draw','work','event']);expect(state.budgets).toEqual([Infinity,Infinity]);expect(a.events[1].envelope).not.toBeNull();
+    a.callback();expect(waiting()).toBe(0);
     a.dispose();
   });
   it('a Pause before the envelope exists: when it completes, the held frame is drawn once more, unchanged, and that one event carries it',()=>{
-    state.finishAfter=4;const a=setup();a.tick();
+    state.wholeBudget=true;state.drawMs=5.5;state.finishAfter=6;const a=setup();expect(a.tick(1000/60)).toEqual([8]);
     a.send({transport:'pause',positionMs:212,speed:.25});
     const held=a.events.length,picture=(e:DrawnDetail)=>JSON.stringify({frame:e.frame,canvas:e.canvas});
     expect(a.events.at(-1)!.envelope).toBeNull();const before=picture(a.events.at(-1)!);
-    // Two callbacks of envelope work on the held clock: no draw, no event.
-    a.tick();a.tick();expect(a.events).toHaveLength(held);
-    // The fourth piece of work finishes it: one more draw of the same frame, one event, with the envelope.
+    // Two callbacks on the held clock, with envelope work after each (two slices, for there is no draw before them): no draw, no event.
+    for(let i=0;i<2;i++){const given=a.tick(1000/60);expect(given).toHaveLength(2);expect(given[0]).toBe(8);expect(given[1]).toBeCloseTo(1000/60-8-2,6);}
+    expect(a.events).toHaveLength(held);
+    // The sixth piece of work finishes it, between two callbacks: still no draw. The callback after it draws the same frame once
+    // more, one event, with the envelope.
     const draws=()=>state.order.filter(o=>o==='draw').length,drawn=draws();
-    a.tick();
+    a.callback(1000/60);expect(draws()).toBe(drawn);a.between();expect(draws()).toBe(drawn);expect(a.events).toHaveLength(held);
+    a.tick(1000/60);
     expect(draws()).toBe(drawn+1);expect(a.events).toHaveLength(held+1);
     expect(a.events.at(-1)!.envelope).not.toBeNull();expect(picture(a.events.at(-1)!)).toBe(before);
     expect(a.events.at(-1)!.frame.timeMs).toBeCloseTo(212,9);
@@ -139,9 +179,11 @@ describe('the envelope of a held page',()=>{
     a.dispose();
   });
   it('that redraw waits while the heart is off screen and comes when it is seen again',()=>{
-    state.finishAfter=3;const a=setup();a.tick();
+    state.wholeBudget=true;state.drawMs=5.5;state.finishAfter=3;const a=setup();expect(a.tick(1000/60)).toEqual([8]);
     a.send({transport:'pause',positionMs:212,speed:.25});a.screen(false);
     const held=a.events.length;
+    // The work goes on off screen and is finished after the next callback; the picture waits.
+    expect(a.tick(1000/60)).toHaveLength(2);expect(a.tick(1000/60)).toEqual([]);
     for(let i=0;i<10;i++)a.tick();
     expect(a.events).toHaveLength(held);
     a.screen(true);a.tick();
@@ -149,53 +191,62 @@ describe('the envelope of a held page',()=>{
     a.dispose();
   });
   it('a running page gets no extra draw: its next frame carries the envelope',()=>{
-    state.finishAfter=3;const a=setup();
+    state.wholeBudget=true;state.finishAfter=3;const a=setup();
     for(let i=0;i<8;i++)a.tick();
     // Callbacks 1, 3, 5 and 7 draw, as on any running page, and there is the first event from before them: five in all.
-    expect(state.order.filter(o=>o==='draw')).toHaveLength(5);expect(a.events.at(-1)!.envelope).not.toBeNull();
+    expect(state.budgets).toHaveLength(3);expect(state.order.filter(o=>o==='draw')).toHaveLength(5);expect(a.events.at(-1)!.envelope).not.toBeNull();
     a.dispose();
   });
 });
 
-/** The slow-machine cure (lead, 6:42 PM MT, 4 December 2026). Before it, a callback envelope work ran in was kept out of the fallback's
- * window and started the window again. On a machine slow enough that the envelope is never finished, every callback is one, so the
- * window was never whole and the scene never gave anything up. */
+/** The slow-machine cure (lead, 6:42 PM MT, 4 December 2026) under the envelope between callbacks (lead, 10:20 PM MT). A callback with
+ * envelope work before it is still measured by the fallback, so a machine too slow to finish the envelope still gives something up.
+ * A slice that fitted before the next callback was due takes nothing off the interval: it held no callback up. Only the slice that
+ * is worked although nothing fits, the 3 ms after a slow draw, is taken off the interval it fell in. */
 describe('the frame-rate fallback while the envelope is being worked on',()=>{
   const ratio=(a:ReturnType<typeof setup>)=>a.read().quality.log.map(e=>[e.step,e.kind,e.from,e.to]);
-  it('a slow machine steps down although envelope work runs in every callback: after two windows in a row, not one',()=>{
+  it('a slow machine steps down although envelope work runs after every callback: after two windows in a row, not one',()=>{
     state.workMs=8;const a=setup();
-    // Four pictures a second. Each interval counts for 250 ms less the 8 ms of envelope work in the callback before it.
-    // A window is 3000 ms: the callback that begins it and thirteen intervals. The first is whole at the fourteenth callback.
-    for(let i=0;i<14;i++)a.tick(250);
-    expect(ratio(a)).toEqual([]);expect(a.read().quality.callbacksLeftOut).toBe(14);
-    for(let i=0;i<13;i++)a.tick(250);expect(ratio(a)).toEqual([]);
+    // Four pictures a second, with slices that fit between them: each interval counts for its whole 250 ms.
+    // A window is 3000 ms: the callback that begins it and twelve intervals. The first is whole at the thirteenth callback, the second at the twenty-sixth.
+    for(let i=0;i<13;i++)a.tick(250);
+    expect(ratio(a)).toEqual([]);expect(a.read().quality.callbacksLeftOut).toBe(13);
+    for(let i=0;i<12;i++)a.tick(250);expect(ratio(a)).toEqual([]);
     a.tick(250);
     expect(ratio(a)).toEqual([[1,'pixel-ratio',1,.75]]);expect(a.read().canvas.pixelRatio).toBe(.75);
     // Every one of those callbacks is still counted for the judge: no frame rate may be quoted across them.
-    expect(a.read().quality.callbacksLeftOut).toBe(28);
+    expect(a.read().quality.callbacksLeftOut).toBe(26);
     // It goes on down while it stays slow, two more windows a step.
-    for(let i=0;i<27;i++)a.tick(250);expect(ratio(a)).toHaveLength(1);
+    for(let i=0;i<25;i++)a.tick(250);expect(ratio(a)).toHaveLength(1);
     a.tick(250);
     expect(ratio(a)).toEqual([[1,'pixel-ratio',1,.75],[2,'pixel-ratio',.75,.5]]);
     a.dispose();
   });
-  it('the envelope\'s own time is not the scene\'s load: a scene that holds the rate without it gives nothing up',()=>{
-    // 40 ms apart is 25 a second. With 10 ms of envelope work in every callback the scene's own share is 30 ms, 33 a second.
-    state.workMs=10;const a=setup();
-    for(let i=0;i<600;i++)a.tick(40);
+  it('a slice that fits takes nothing off: a scene at 25 a second steps, however much envelope work fits between its callbacks',()=>{
+    state.workMs=8;const a=setup();
+    for(let i=0;i<200;i++)expect(a.tick(40).length).toBeGreaterThan(1);
+    expect(ratio(a).length).toBeGreaterThan(0);
+    a.dispose();
+  });
+  it('the slice worked although nothing fits is not the scene\'s load: a scene that holds the rate without it gives nothing up',()=>{
+    // 36 ms apart is 27.8 a second, under the rate a step is taken at (34.33 ms, 29.1 a second). The draw takes 33.5 of them, so
+    // nothing fits and 3 ms are worked all the same: the scene's own share is 33 ms, 30.3 a second.
+    state.drawMs=33.5;state.workMs=3;const a=setup();
+    for(let i=0;i<600;i++)expect(a.tick(36)).toEqual([3]);
     expect(ratio(a)).toEqual([]);expect(a.read().quality.callbacksLeftOut).toBe(600);
-    a.dispose();state.budgets.length=0;state.ready.clear();
-    // The same 40 ms with envelope work that takes no time: the scene itself is at 25 a second, and it steps.
+    a.dispose();again();
+    // The same 36 ms with envelope work that takes no time: the scene itself is at 27.8 a second, and it steps.
     state.workMs=0;const b=setup();
-    for(let i=0;i<200;i++)b.tick(40);
+    for(let i=0;i<200;i++)b.tick(36);
     expect(ratio(b).length).toBeGreaterThan(0);
     b.dispose();
   });
   it('a page with its envelope done is measured as before, and a held page never steps',()=>{
     state.finishAfter=1;const a=setup();
     for(let i=0;i<200;i++)a.tick(40);
-    expect(a.read().quality.callbacksLeftOut).toBe(1);expect(ratio(a).length).toBeGreaterThan(0);
-    a.dispose();state.budgets.length=0;state.ready.clear();
+    // The callback that asked for it, and the one after the task that finished it.
+    expect(a.read().quality.callbacksLeftOut).toBe(2);expect(ratio(a).length).toBeGreaterThan(0);
+    a.dispose();again();
     state.finishAfter=Infinity;state.workMs=8;const held=setup();held.tick();held.send({transport:'pause',positionMs:212,speed:1});
     for(let i=0;i<200;i++)held.tick(250);
     expect(ratio(held)).toEqual([]);expect(held.read().quality.callbacksLeftOut).toBe(1);

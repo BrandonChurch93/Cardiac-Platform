@@ -20,8 +20,8 @@ import type {NdcBox} from './heart-envelope';
  *   outline at any frame, and it exceeds the union of the outlines of those
  *   frames by no more than 0.01 CSS px (rounding in the arithmetic only). It
  *   is null until it has been worked out for the present view: on a moving
- *   page that work is done in slices from the first animation callback on
- *   (the first envelope of a page in larger slices than later ones) and
+ *   page that work is done in slices between animation callbacks, in tasks
+ *   of its own, from the first callback on, never inside a callback, and
  *   starts again when the view, the window or the drawn meshes change; under
  *   ?studyFrame=N it is done whole before the frame is reported.
  *   A moving page draws the heart at the time of each picture, so between
@@ -91,11 +91,13 @@ import type {NdcBox} from './heart-envelope';
  * - quality.callbacksLeftOut: a whole number, 0 or more. The count, since
  *   the scene was mounted, of animation callbacks in which the scene was
  *   animating (clock running, on screen, page visible, sized) and work on
- *   heart.envelope ran. They are to be left out of any quoted frame rate: a
+ *   heart.envelope ran since the callback before, or was still to be done.
+ *   They are to be left out of any quoted frame rate: a
  *   frame rate may be quoted only over a stretch of time in which this count
  *   did not rise: read it before and after, and refuse the stretch if it
- *   rose. The fallback's own window does count them, with the ms of envelope
- *   work in a callback taken off the interval that follows it. Only the
+ *   rose. The fallback's own window does count them. A slice that ended
+ *   before the next callback was due takes nothing off; the ms of a slice
+ *   worked although none fitted are taken off the interval it fell in. Only the
  *   work's own time is taken off: on a screen with a fixed refresh the work
  *   can also push a callback past a refresh, so in one interval the scene can
  *   look to the fallback faster than it is by up to the work's ms, or slower

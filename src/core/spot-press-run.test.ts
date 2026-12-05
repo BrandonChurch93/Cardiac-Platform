@@ -1,6 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
+import {forget,pump} from './between-callbacks.double';
 import {PRESS_SLOP_PX,SPOT_SELECTOR} from './spot-press';
 
 /** The visitor's runtime with a renderer that only remembers the turn it was asked to draw, and a document that hears events. The event's
@@ -21,6 +22,8 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+// The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;captured:number[]=[];
@@ -43,7 +46,7 @@ function setup(){
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});vi.stubGlobal('IntersectionObserver',class{observe(){}disconnect(){}});
   const host=new El(),dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
-  const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);};
+  const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   let stamp=5000;
   /** A pointer event on the document. Each is 10 ms after the one before, or `stampAfterMs`. */
   const pointer=(type:string,clientX:number,clientY=300,more:Record<string,unknown>={})=>{
@@ -59,7 +62,7 @@ function setup(){
   };
   return {doc,host,tick,pointer,click,dispose,turn:()=>state.core!.azimuth,now:()=>now,stampTo:(value:number)=>{stamp=value;}};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;state.core=null;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.core=null;});
 
 describe('a press on a dwell spot, in the running scene',()=>{
   it('a drag that starts on a spot turns the heart and does not select the spot',()=>{
