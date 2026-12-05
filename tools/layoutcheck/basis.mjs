@@ -30,8 +30,11 @@ export const noStageHeart = {
   'IN-2': {approved: true, file: 'kit/02A-SCREENS.md', sentence: 'eight cases as glass cards in an arc, each with its own small heart'},
   'IN-3': {approved: true, file: 'kit/02A-SCREENS.md', sentence: 'Search line, three filters, a dense list of every case in `cases.list`'}
 };
+// angles-below-medium: approved by the lead's ruling 2 of 5 December 2026, 1:16 AM MT: "APPROVED as you state it (every text node and
+// painted surface inside a marked element, every panel measures flat, then not applicable)". A panel that does not measure flat below
+// the medium breakpoint fails the three clauses; a surface or text outside every marked element leaves them unproven (judge.mjs).
 export const notApplicableRules = {
-  'angles-below-medium': {approved: false, file: 'config/showcase.json', sentence: 'below it panels are flat sheets',
+  'angles-below-medium': {approved: true, file: 'config/showcase.json', sentence: 'below it panels are flat sheets',
     clauses: ['inward-edge-ratio-and-text-slant', 'hover-panel-facing', 'square-list-or-document'],
     census: 'every text node and painted surface is inside a marked element, and every panel measures flat'},
   'no-text-on-glass': {approved: false, file: 'config/showcase.json', sentence: 'Text on glass is medium weight, in sentence case, and numbers are set in figures of equal width.',
