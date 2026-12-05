@@ -318,6 +318,14 @@ export const fixtures = [
   fx('stage-marked', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {[stage]: stageNotBuilt}),
   fx('stage-holds-words', 'wide', {[stage]: U, [count]: F}, {[stage]: stageNotBuilt, [count]: '1 text node(s) lie outside every marked element'}),
   fx('stage-holds-words', 'phone', {[stage]: U, [count]: F, ...angles(U)}, {[count]: '1 text node(s) lie outside every marked element'}),
+  // The room's own paint (lead, 5 December 2026, 3:14 PM MT, after IN-1/wide failed the count on the stage slot of the product): "An
+  // element whose nearest mark is the stage, which holds no text node and no control other than a canvas whose nearest mark is the
+  // stage, is the room's own paint: not a panel, not counted under count." "It is not dropped silently. The audit names each such
+  // element". With a text node in it, or a button in it, it is unmarked as before and the count fails as before.
+  fx('stage-room-paint', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [wings]: U},
+    {[stage]: stageNotBuilt, [count]: "1 element(s) in the stage are the room's own paint, no panel, and are not counted: div.room at 576,64,768,522 px (no paint of its own; ::before image, its own box 584,104,752,482 px; ::after border, shadow, its own box 720,524,480,42 px)"}),
+  fx('stage-room-paint-holds-words', 'wide', {[stage]: U, [count]: F}, {[count]: '1 painted surface(s) and 1 text node(s) lie outside every marked element'}),
+  fx('stage-room-paint-holds-button', 'wide', {[stage]: U, [count]: F}, {[count]: '1 painted surface(s) and 0 text node(s) lie outside every marked element'}),
   fx('stage-cut-by-window', 'wide', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box -192,64,2304,522 px, visible box 0,64,1920,522 px'}),
   fx('stage-cut-by-window', 'medium', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box -128,64,1536,368 px, visible box 0,64,1280,368 px'}),
   fx('stage-cut-by-fixed-box', 'wide', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box 526,14,868,622 px, visible box 576,64,768,522 px'}),

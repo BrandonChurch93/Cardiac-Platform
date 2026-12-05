@@ -20,6 +20,12 @@
   .wide .right{transform:perspective(900px) rotateY(-12deg);transform-origin:right center}
   .sheets .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:40vh}
   .sheets .bottom{bottom:calc(40vh + 12px);height:44px} /* below 1024 px the bottom line stands 12 px above the sheet's resting top */
+  /* The room's own paint (lead, 5 December 2026, 3:14 PM MT): an element with no paint of its own round the heart's canvas, with a glow
+     in one layer and a ring on the floor in the other. The insets are whole px, so each layer's own box is a whole number at every size:
+     the glow 40 px down and 8 px in from each side; the ring 144 px in from each side, 20 px up, 42 px tall with its 1 px border. */
+  .room{position:absolute;inset:0}
+  .room::before{content:"";position:absolute;inset:40px 8px 0;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,rgba(238,216,169,.045),transparent 61%)}
+  .room::after{content:"";position:absolute;left:144px;right:144px;height:40px;bottom:20px;border:1px solid rgba(214,197,164,.24);border-radius:50%;box-shadow:0 10px 26px rgba(214,178,115,.035);pointer-events:none}
   @keyframes fx-in{from{opacity:0}to{opacity:1}}
   @keyframes fx-pulse{from{opacity:.2}to{opacity:1}}
   button,a.btn{min-width:56px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:inherit;background:#333;border:0;padding:0 14px;box-sizing:border-box}
@@ -47,6 +53,9 @@
   if (q === 'rest-layer-two-elements') main.querySelector('header').setAttribute('data-hairlines', 'none');
   const notice = main.querySelector('.notice');
   const host = el('div', {id: 'priorbeat-heart'}), canvas = el('canvas'); host.append(canvas); main.append(host);
+  // The stage with the room's paint in it: stage > .room (two painted layers) > canvas, the canvas a control as the product's is.
+  const room = () => { const r = el('div', {class: 'room'}); host.setAttribute('data-layout-role', 'stage'); canvas.setAttribute('tabindex', '0');
+    canvas.setAttribute('aria-label', 'Stand-in heart. Drag to turn the study.'); host.append(r); r.append(canvas); return r; };
   if (band === 'wide') { main.append(panel('main', 'left'), panel('supporting', 'right')); }
   else if (band === 'medium') main.append(panel('main', 'right'));
   else main.append(panel('main', 'left'));
@@ -311,6 +320,12 @@
     // The window may cut its box, and so may a clipping box above it; what is left is its visible box. An empty visible box fails.
     'stage-marked': () => host.setAttribute('data-layout-role', 'stage'),
     'stage-holds-words': () => { host.setAttribute('data-layout-role', 'stage'); host.append(el('p', {style: 'position:absolute;left:8px;top:8px;margin:0'}, 'Loose words')); },
+    // The room's own paint (lead, 5 December 2026, 3:14 PM MT): inside the stage an element with no mark and no paint of its own, whose
+    // two layers paint a glow and a ring, round the heart's canvas, which is a control (it is turned by dragging). It "holds no text
+    // node and no control other than a canvas whose nearest mark is the stage": the room's own paint, no panel, named in the audit.
+    // The same with words in it, and the same with a button in it (no words, so the button alone speaks): unmarked, as before.
+    'stage-room-paint': () => room(), 'stage-room-paint-holds-words': () => room().append(el('p', {style: 'position:absolute;left:8px;top:8px;margin:0'}, 'Loose words')),
+    'stage-room-paint-holds-button': () => room().append(el('button', {'aria-label': 'Reset the view', style: 'position:absolute;left:8px;top:8px'})),
     // A stage 1.2 windows wide, under everything else; the scene's host inside it, where it stands on every other page.
     'stage-cut-by-window': () => { const s = el('div', {'data-layout-role': 'stage', class: 'stage', style: 'position:absolute;left:-10%;width:120%;top:64px;height:calc(55vh - 72px)'});
       main.prepend(s); s.append(host); host.style.cssText = 'left:33.3333%;width:33.3333%;top:0;height:100%'; },
