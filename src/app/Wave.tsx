@@ -4,6 +4,7 @@ import {display} from '../copy/record';
 import css from '../ui/room.module.css';
 import {fixed,hairlineSource,type Marker} from './panelLayout';
 import {speeds} from './beat';
+import {BEAT_LENGTH_MS} from '../core/beat-length';
 
 const w=config.cases.wren;
 export const layerNames=['Wave','Scar','Channels','Vessels','Fat'];
@@ -40,7 +41,7 @@ export function WaveTransport() {
   const percent=position/duration*100;
   useEffect(()=>{
     if(!playing)return;let raf=0,last=0;
-    const tick=(now:number)=>{if(last){time.current=(time.current+(now-last)*speed)%duration;setPosition(time.current)}last=now;raf=requestAnimationFrame(tick)};
+    const tick=(now:number)=>{if(last){time.current=(time.current+(now-last)*speed)%BEAT_LENGTH_MS;setPosition(time.current)}last=now;raf=requestAnimationFrame(tick)};
     raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
   },[playing,speed,duration]);
   function setPlay(v:boolean){setPlaying(v);control({transport:v?'play':'pause',positionMs:Math.round(time.current),speed})}
