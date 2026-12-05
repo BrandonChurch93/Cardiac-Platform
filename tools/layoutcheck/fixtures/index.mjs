@@ -141,12 +141,12 @@ export const fixtures = [
   // judge must be seen to have asked more than once and waited, in each of its three visits, and then judges the page as the
   // page of version 2 above. The second never says true, with tissue.reason "worker-failed": every clause the reading spoke for
   // is unproven with that word in the sentence, and the view is listed. A page with no readout (ok-wide) says so.
-  {...fx('readout-settles-late', 'wide', {[stage]: U}), listed: [/plain: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting, \d+ ms after the mark \(asked ([2-9]|\d\d) time\(s\)\)/,
+  {...fx('readout-version-2-settles-late', 'wide', {[stage]: U}), listed: [/plain: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting, \d+ ms after the mark \(asked ([2-9]|\d\d) time\(s\)\)/,
     /held: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, /reduced: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, '"unsettled":[]', '"quietAlone":[]', '"voided":[]']},
-  {...fx('readout-never-settles', 'medium', {[runs]: U, [stage]: U}, {[runs]: 'the scene\'s readout did not say frame.settled true inside the 15000 ms the judge waits for it after the ready mark (provisional figure; plain visit): its tissue.reason was "worker-failed"',
+  {...fx('readout-version-2-never-settles', 'medium', {[runs]: U, [stage]: U}, {[runs]: 'the scene\'s readout did not say frame.settled true inside the 15000 ms the judge waits for it after the ready mark (provisional figure; plain visit): its tissue.reason was "worker-failed"',
     [stage]: 'No reading is taken again yet, so the clause is unproven. The voided reading said '}),
-    listed: [/plain: [^|]*frame\.settled: not true in 15000 ms \(asked \d+ time\(s\); tissue\.reason "worker-failed"\)/, '"unsettled":[{"id":"readout-never-settles-medium","visit":"plain","reason":"worker-failed"},{"id":"readout-never-settles-medium","visit":"held","reason":"worker-failed"},{"id":"readout-never-settles-medium","visit":"reduced","reason":"worker-failed"}]',
-      '"voided":[{"id":"readout-never-settles-medium","sentence":"the scene\'s readout did not say frame.settled true']},
+    listed: [/plain: [^|]*frame\.settled: not true in 15000 ms \(asked \d+ time\(s\); tissue\.reason "worker-failed"\)/, '"unsettled":[{"id":"readout-version-2-never-settles-medium","visit":"plain","reason":"worker-failed"},{"id":"readout-version-2-never-settles-medium","visit":"held","reason":"worker-failed"},{"id":"readout-version-2-never-settles-medium","visit":"reduced","reason":"worker-failed"}]',
+      '"voided":[{"id":"readout-version-2-never-settles-medium","sentence":"the scene\'s readout did not say frame.settled true']},
   fx('readout-off-by-ten', 'wide', {[stage]: F}, {[stage]: 'disagree by more than 2 px (provisional)'}),
   fx('readout-on-dark-canvas', 'wide', {[stage]: F}),
   fx('readout-heart-joined-to-reflection', 'wide', {[stage]: F}),

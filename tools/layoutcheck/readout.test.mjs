@@ -127,6 +127,19 @@ test('one page says version 3 and must be refused; one says version 2 and is jud
   assert.equal(fixtureRow(refusing[0], {files: []}, []).refuses, 'says version 3; this judge knows 1, 2');
 });
 
+test('a page that says version 2 says so in its name, as the live test reads the name', () => {
+  // live.test.mjs takes the version a page's visits must record from the page's name: readout-version-<n>, or 1 for any other
+  // page named readout-. The pages of the wait on frame.settled give a readout of version 2 (version 1 has no such word), so
+  // their names begin readout-version-2-. Found by the live test on d6bffc4, which had named them otherwise.
+  const page = readFileSync(new URL('./fixtures/page.html', import.meta.url), 'utf8');
+  const late = page.split('\n').find(l => l.includes('const lateMs = '));
+  assert.ok(late, 'the page has the line that makes a readout settle late');
+  const names = [...late.matchAll(/'(readout-[a-z0-9-]+)'/g)].map(m => m[1]);
+  assert.equal(names.length >= 2, true);
+  for (const n of names) assert.ok(n.startsWith('readout-version-2-'), n + ' gives a readout of version 2 and does not say so in its name');
+  for (const f of fixtures) if ((f.listed ?? []).some(w => /frame\\?\.settled: (true|not true)/.test(String(w)))) assert.ok(f.path.includes('case=readout-version-2'), f.name + ' is listed with words only version 2 gives');
+});
+
 test('the command line asks the guard on its own pages and on every view of the product', () => {
   const cli = readFileSync(new URL('./cli.mjs', import.meta.url), 'utf8');
   assert.equal(cli.split('readoutRefusal(').length - 1, 2, 'once in the self-test, once in the pass');
