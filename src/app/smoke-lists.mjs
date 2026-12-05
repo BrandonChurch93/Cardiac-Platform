@@ -10,8 +10,8 @@
 //   'new'   node <file> <a folder that does not exist yet>     (the smoke makes it)
 //   'made'  node <file> <a folder the runner has made>         (the smoke does not make it)
 //   'own'   node <file>                                        (the smoke makes a folder of its own under the temporary
-//                                                               folder; the runner points TMPDIR at the smoke's folder,
-//                                                               which those that write to /tmp by name do not follow)
+//                                                               folder; the runner sets nothing, and reads the folders
+//                                                               that appeared there while the smoke ran)
 // `why` is one line: what the smoke holds, and what its exit code stands on.
 // `judges:false` marks a smoke in whose text no exit code is set and nothing is asserted: it ends non-zero only when it
 // cannot run. It is no reading by its first line, so it stands in GATE; the runner says of each that it judges nothing.

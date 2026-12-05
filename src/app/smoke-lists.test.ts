@@ -1,4 +1,4 @@
-import {mkdtempSync,mkdirSync,readFileSync,readdirSync,statSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,mkdirSync,readFileSync,readdirSync,statSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {basename,join,relative,resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
@@ -156,20 +156,20 @@ describe('how a script ended',()=>{
 
 describe('the runner',()=>{
   it('runs each in turn, keeps every exit code, goes on after a failure and lists every failure at the end',async()=>{
-    const dir=mkdtempSync(join(tmpdir(),'smoke-run-test-')),order=join(dir,'order.txt'),runDir=join(dir,'run');
+    const dir=mkdtempSync(join(tmpdir(),'smoke-run-test-')),order=join(dir,'order.txt'),runDir=join(dir,'run'),temp=join(dir,'t');mkdirSync(temp);
     const script=(name:string,body:string)=>{const file=join(dir,name+'.mjs');writeFileSync(file,
       `import {appendFileSync,mkdirSync,writeFileSync,mkdtempSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';\n`+
       `appendFileSync(${JSON.stringify(order)},${JSON.stringify(name)}+' begins\\n');await new Promise(r=>setTimeout(r,40));\n${body}\n`+
       `appendFileSync(${JSON.stringify(order)},${JSON.stringify(name)}+' ends\\n');`);return file};
     const entries=[
       {file:script('clean',`const out=process.argv[2];mkdirSync(out,{recursive:true});writeFileSync(join(out,'receipt.json'),JSON.stringify({named:[]}));console.log('SERVE='+(process.env.PRIORBEAT_SERVE??'unset'));`),how:'new',why:'w'},
-      {file:script('fault',`const out=mkdtempSync(join(tmpdir(),'own-'));writeFileSync(join(out,'receipt.json'),JSON.stringify({named:['the sheet passes the line by 3 px']}));`),how:'own',why:'w'},
+      {file:script('fault',`console.log('TMP='+tmpdir());const out=mkdtempSync(join(tmpdir(),'own-'));writeFileSync(join(out,'receipt.json'),JSON.stringify({named:['the sheet passes the line by 3 px']}));`),how:'own',why:'w'},
       {file:script('broken',`console.error('it broke');process.exitCode=3;`),how:'made',why:'w'},
       {file:script('silent',`console.log(process.argv[2]);`),how:'made',why:'w'},
       {file:script('prints',`console.log('NaN');`),how:'made',judges:false,why:'w'},
     ];
     const printed:string[]=[];
-    const result=await run(entries,[],{runDir,whole:entries.length,print:(line:string)=>printed.push(line),env:{...process.env,PRIORBEAT_SERVE:'dev'},name:(file:string)=>basename(file,'.mjs')});
+    const result=await run(entries,[],{runDir,whole:entries.length,print:(line:string)=>printed.push(line),env:{...process.env,PRIORBEAT_SERVE:'dev',TMPDIR:temp},tmp:[temp],name:(file:string)=>basename(file,'.mjs')});
     expect(readFileSync(order,'utf8').trim().split('\n')).toEqual(['clean begins','clean ends','fault begins','fault ends','broken begins','broken ends','silent begins','silent ends','prints begins','prints ends']);
     expect(result.rows.map((r:{name:string;exit:number;cls:string;named:number|null})=>[r.name,r.exit,r.cls,r.named])).toEqual([
       ['clean',0,'PASS',0],['fault',0,'NAMED FAULTS',1],['broken',3,'FAIL',null],['silent',0,'PASS',null],['prints',0,'RAN',null]]);
@@ -183,6 +183,12 @@ describe('the runner',()=>{
     expect(all).toMatch(/prints \| gate \| RAN \| exit 0 .*judges nothing by its own exit code/);
     expect(all).not.toMatch(/prints.*PASS/);
     expect(printed.at(-1)).toMatch(/^SMOKES NOT PASSED: 2 PASS, 1 RAN .*, 1 NAMED FAULTS, 1 FAIL; 5 of 5 in the gate run$/);
+    // A smoke that makes its own folder is left its temporary folder; the runner reads the folder that appeared there.
+    const fault=result.rows[1];
+    expect(fault.folders.length).toBe(1);expect(fault.folders[0].startsWith(join(temp,'own-'))).toBe(true);
+    expect(all).toContain('    its own folder: '+fault.folders[0]);
+    expect(existsSync(join(runDir,'fault'))).toBe(false);
+    expect(readFileSync(join(runDir,'fault.log'),'utf8')).toContain('TMP='+temp+'\n');
     // The smoke's own words are kept in its log, and the shell's switches do not reach it.
     expect(readFileSync(join(runDir,'clean.log'),'utf8')).toMatch(/SERVE=unset/);
     expect(readFileSync(join(runDir,'broken.log'),'utf8')).toMatch(/it broke/);
