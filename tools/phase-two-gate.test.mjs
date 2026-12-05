@@ -1,4 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
+import {parseSync} from 'vite';
 import {execFileSync} from 'node:child_process';
 import {chmodSync,linkSync,lstatSync,mkdirSync,readFileSync,readdirSync,mkdtempSync,renameSync,symlinkSync,utimesSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -2245,39 +2246,130 @@ describe('the record in force is stated in a test',()=>{
   // one line added to tools/judged-list.mjs changed the gate while every gate test passed and plain node printed the nine hashes of the
   // table (the reader's measurement, STATED; made again by the gate's author in a form of his own, in the message of the commit that
   // added this test). The rule of this pin, in words:
-  // 1. The files are found, not listed. Start at tools/gate.mjs and follow every load. A load is the word "from" before a name in
-  //    quotes, the word "import" at the start of a line before a name in quotes, or "import(" or "require(" anywhere. This reads words
-  //    in comments and strings as loads too, which can only add a file or refuse, never leave one out.
-  // 2. A name that starts with "node:" is a part of node and is not followed. Every other name must be "./" and a file name ending in
-  //    ".mjs", a file beside the loading one under tools. A package, a file elsewhere, or a load whose name is not one quoted string
-  //    is refused: the test fails and says which file.
+  // 1. The files are found, not listed. Start at tools/gate.mjs and follow every load, in two readings of each file.
+  //    The first is the language's grammar: the file is parsed by the export parseSync of the package vite, version 8.3.8 as
+  //    package-lock.json gives it today (vite hands on the parser of rolldown, 1.2.19 there). This test file loads it, the gate
+  //    does not; if it cannot be loaded this file fails and no test of it is skipped; a file it cannot read is refused by its
+  //    name. A load is an import statement of any kind, an "export ... from" statement of either kind, an import( ) expression
+  //    and a call of require. It is followed when its name is one plain quoted string and nothing more; a name that is anything
+  //    else (worked out, joined, between backticks) is refused: in import( ) and require by the follower with the line, in a
+  //    statement by the parser, which does not read such a file. Comments between the words, the place on the line and the kind
+  //    of quote do not count.
+  //    The second is the words, on the text as it stands (the lead's condition of December 5, 2026, 6:25 AM MT): on every line
+  //    that is not a whole-line comment, every word import, every word require, and every word from that has a quote mark after
+  //    it with only spaces or comments between, must be the word of a load the grammar found at that very place, or the import of
+  //    import.meta, which loads nothing. (A whole-line comment is a line that the parser reads as one comment from its first
+  //    mark to its end. A line that starts with two slashes inside a string between backticks is not one, and neither is a
+  //    line that goes on as code behind a line end that is not a line feed.) A word that is neither is refused, so a line that holds one of those words beyond what
+  //    the loads account for fails the test. Five places are let stand, each by its file and its exact words (the list letStand
+  //    in the test), and a word is let stand only inside those words; words of the list that are not found exactly once in their
+  //    file fail the test. They are: in tools/phase-two-check.mjs a message ("not by import"), two regular expressions of its
+  //    importClosure and the reason of skippedRecord line 3 ("import closure"); and in tools/phase-two-witness.mjs the line
+  //    export const witnessOption='--import='+import.meta.url; which loads nothing into the gate: it makes the programs the gate
+  //    starts load that same file, tools/phase-two-witness.mjs, which is one of the five.
+  //    (At 131bca9 this rule was one search for words and said it could "never leave one out". It could: see the cases below.)
+  // 2. Every name is of one of three kinds. A file beside the loading one under tools, "./" and a file name ending in ".mjs": it
+  //    is followed. One of the nine parts of node the five load today (nodeParts in the test): node:assert/strict,
+  //    node:child_process, node:crypto, node:fs, node:os, node:path, node:url, node:util and node:worker_threads: it is let
+  //    through and not followed. Anything else is refused: a path starting "../" or any other path, a package, a part of node
+  //    written without "node:" or not on the list, a name starting data:, file: or http. Two of the nine are held to the names
+  //    the five bring from them today: node:worker_threads may bring isMainThread and nothing else (tools/phase-two-witness.mjs
+  //    line 11, read at its line 323), and node:child_process may bring execFileSync and spawnSync and nothing else.
+  //    Refused too, on any line that is not a whole-line comment, in code or in a string: the words eval, Function,
+  //    createRequire, getBuiltinModule, dlopen and Worker. None stands in the five today, comments included.
+  //    Every refusal fails the test with the file and the line.
+  //    What a started program loads is NOT followed. The five start today, with execFileSync and spawnSync: the browser, for
+  //    its version (tools/phase-two-witness.mjs line 355); node or npm, for each of the eight commands (line 417), which the
+  //    line that builds '--import=' makes load tools/phase-two-witness.mjs; git (line 447); ffprobe (tools/phase-two-blockout.mjs
+  //    line 59); and npm under --phase 0 alone (tools/gate.mjs line 22).
   // 3. One load is not followed: tools/gate.mjs names ./phase-one-check.mjs, which it loads for --phase 1 only. It is not under this pin.
   // 4. tools/phase-two-check.mjs is pinned by the rule of the test above: its code outside whole-line comments and the two record
   //    blocks. Each other file is pinned by every byte: its length and the SHA-256 of the file as it stands, comments and all.
   // 5. The pin's value is the SHA-256 of the lines "<path>: <figures>", in the order of the paths, joined by one line feed.
   // A commit that changes any of the five changes this table in the same commit and says so in its message; the reader reads each
   // changed line. What it does not cover: tools/phase-one-check.mjs and what it loads; the programs the gate starts (node, npm, git and
-  // the eight commands with what they load), which other checks of the gate hold or do not; files read as data; and a way of loading
-  // that uses none of the words of rule 1, which can only be written into one of the five and so moves the pin.
+  // the eight commands with what they load), which other checks of the gate hold or do not; files read by their path, which are data
+  // to the gate and are not followed; and a way of loading or running code that shows none of the words of rules 1 and 2 (a name
+  // put together from pieces, say). Such a way can only be written into one of the five, so it moves the pin at the commit that
+  // writes it and the reader reads the line; what it loads after that is not under this pin.
   it('every file the gate loads for Phase 2 is pinned, found by following the loads from tools/gate.mjs: a line added to any of the five, a sixth file, a package or a load by a name that cannot be read moves the pin or is refused (the reader\'s attack 53)',()=>{
+    const nodeParts=['node:assert/strict','node:child_process','node:crypto','node:fs','node:os','node:path','node:url','node:util','node:worker_threads'];
+    const brings={'node:worker_threads':['isMainThread'],'node:child_process':['execFileSync','spawnSync']};
+    const refusedWords=['eval','Function','createRequire','getBuiltinModule','dlopen','Worker'];
+    const letStand=[
+      ['tools/phase-two-check.mjs','a setup file is loaded by name, not by import, and the gate does not follow it'],
+      ['tools/phase-two-check.mjs','text.matchAll(/^[ \\t]*import\\s+(?:[\\w$*{},\\s]+?\\s*from\\s*)?[\'"]([^\'"\\n]*)[\'"]/gm)'],
+      ['tools/phase-two-check.mjs','text.matchAll(/\\b(?:import|require)\\s*\\(\\s*(?:([\'"])([^\'"\\n]*)\\1\\s*\\)|([^)]*))/g)'],
+      ['tools/phase-two-check.mjs','the record now holds the whole local import closure of vite.config.ts and vitest.config.ts as the gate computes it'],
+      ['tools/phase-two-witness.mjs','export const witnessOption=\'--import=\'+import.meta.url;'],
+    ];
+    const lineAt=(text,at)=>text.slice(0,at).split('\n').length,read=new Map();
     const loadsOf=(file,text)=>{
-      const names=[];
-      for(const m of text.matchAll(/\bfrom\s*(['"])([^'"\n]*)\1/g))names.push(m[2]);
-      for(const m of text.matchAll(/^[ \t]*import\s*(['"])([^'"\n]*)\1/gm))names.push(m[2]);
-      for(const m of text.matchAll(/\b(?:import|require)\s*\(\s*(?:(['"])([^'"\n]*)\1\s*\)|([^)]*))/g)){
-        if(m[2]===undefined)throw Error(file+' loads by a name that is not a quoted string');
-        names.push(m[2]);
+      const key=file+'\n'+text;if(read.has(key))return read.get(key);
+      const refuse=(at,words)=>{throw Error(file+' line '+lineAt(text,at)+' '+words);};
+      const parsed=parseSync(file,text,{lang:'js',sourceType:'module'});
+      if(parsed.errors.length)throw Error(file+' is not read by the parser: '+parsed.errors[0].message);
+      // The grammar: every load the parser finds, and the place of each word import, require and from that a load accounts for.
+      const loads=[],used=new Set();
+      const word=(at,w)=>{if(text.slice(at,at+w.length)!==w)throw Error(file+': the parser\'s place for the word '+w+' does not hold it');used.add(at);};
+      const from=node=>{
+        const m=[...text.slice(node.start,node.source.start).matchAll(/\bfrom\b/g)].at(-1);
+        if(m)word(node.start+m.index,'from');else if(node.type!=='ImportDeclaration')throw Error(file+': no word from before the name of a load');
+      };
+      const quoted=node=>node!==null&&typeof node==='object'&&node.type==='Literal'&&typeof node.value==='string';
+      const visit=node=>{
+        if(Array.isArray(node)){node.forEach(visit);return;}
+        if(node===null||typeof node!=='object'||typeof node.type!=='string')return;
+        if(['ImportDeclaration','ExportAllDeclaration','ExportNamedDeclaration'].includes(node.type)&&node.source){
+          if(node.type==='ImportDeclaration')word(node.start,'import');
+          from(node);
+          const may=Object.hasOwn(brings,node.source.value)?brings[node.source.value]:null;
+          if(may&&!(node.type==='ImportDeclaration'&&node.specifiers.every(s=>s.type==='ImportSpecifier'&&s.imported.type==='Identifier'&&may.includes(s.imported.name))))
+            refuse(node.start,'brings more from '+node.source.value+' than '+may.join(', '));
+          loads.push({name:node.source.value,line:lineAt(text,node.start)});
+        }
+        if(node.type==='ImportExpression'){
+          word(node.start,'import');if(!quoted(node.source)||node.options)refuse(node.start,'loads by a name that is not one quoted string');
+          if(Object.hasOwn(brings,node.source.value))refuse(node.start,'brings more from '+node.source.value+' than '+brings[node.source.value].join(', '));
+          loads.push({name:node.source.value,line:lineAt(text,node.start)});
+        }
+        if(node.type==='MetaProperty'&&node.meta.name==='import')word(node.start,'import');
+        if(node.type==='CallExpression'&&node.callee.type==='Identifier'&&node.callee.name==='require'){
+          word(node.callee.start,'require');
+          if(node.arguments.length!==1||!quoted(node.arguments[0]))refuse(node.start,'loads by a name that is not one quoted string');
+          if(Object.hasOwn(brings,node.arguments[0].value))refuse(node.start,'brings more from '+node.arguments[0].value+' than '+brings[node.arguments[0].value].join(', '));
+          loads.push({name:node.arguments[0].value,line:lineAt(text,node.start)});
+        }
+        for(const value of Object.values(node))visit(value);
+      };
+      visit(parsed.program);
+      // The words, on the text as it stands: outside whole-line comments each must be accounted for, or it is refused.
+      const stand=letStand.filter(([f])=>f===file).map(([,words])=>{
+        const n=text.split(words).length-1;if(n!==1)throw Error(file+' holds the words let stand "'+words+'" '+n+' times, not once');
+        const at=text.indexOf(words);return [at,at+words.length];
+      });
+      const comments=new Map(parsed.comments.filter(c=>c.type==='Line').map(c=>[c.start,c.end]));
+      const quoteNext=/(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*\n)*['"\x60]/y;let start=0;
+      for(const line of text.split('\n')){
+        if(comments.get(start+line.length-line.trimStart().length)!==start+line.length)for(const m of line.matchAll(/\b(?:import|require|from|eval|Function|createRequire|getBuiltinModule|dlopen|Worker)\b/g)){
+          const at=start+m.index,w=m[0];
+          if(refusedWords.includes(w))refuse(at,'holds the word '+w+', which can load or run code this test does not read');
+          if(w==='from'){quoteNext.lastIndex=at+4;if(!quoteNext.test(text))continue;}
+          if(!used.has(at)&&!stand.some(([a,b])=>at>=a&&at+w.length<=b))refuse(at,'holds the word '+w+' where the follower reads no load');
+        }
+        start+=line.length+1;
       }
-      return names;
+      read.set(key,loads);return loads;
     };
     const textOf=(read,file)=>{const bytes=read(file),text=bytes.toString('utf8');if(!Buffer.from(text,'utf8').equals(bytes))throw Error(file+' is not UTF-8');return text;};
     const gateFiles=read=>{
       const start='tools/gate.mjs',found=[],queue=[start];
       while(queue.length){
         const file=queue.shift();if(found.includes(file))continue;found.push(file);
-        for(const name of loadsOf(file,textOf(read,file))){
-          if(name.startsWith('node:'))continue;
-          if(!/^\.\/[\w.-]+\.mjs$/.test(name))throw Error(file+' loads '+name+', which is neither a file beside it nor a part of node');
+        for(const {name,line} of loadsOf(file,textOf(read,file))){
+          if(nodeParts.includes(name))continue;
+          if(name.startsWith('node:'))throw Error(file+' line '+line+' loads '+name+', a part of node that is not on the list of this rule');
+          if(!/^\.\/[\w.-]+\.mjs$/.test(name))throw Error(file+' line '+line+' loads '+name+', which is neither a file beside it nor a part of node');
           if(file===start&&name==='./phase-one-check.mjs')continue;
           queue.push('tools/'+name.slice(2));
         }
@@ -2316,14 +2408,81 @@ describe('the record in force is stated in a test',()=>{
     expect(names(pinOf(sixth))).toContain('tools/sixth.mjs');
     expect(names(pinOf(f=>f==='tools/sixth.mjs'?sixth(f):withLine('tools/judged-list.mjs','export {x} from "./sixth.mjs";\n')(f)))).toContain('tools/sixth.mjs');
     expect(names(pinOf(f=>f==='tools/sixth.mjs'?sixth(f):withLine('tools/gate.mjs','await import(\'./sixth.mjs\');\n')(f)))).toContain('tools/sixth.mjs');
-    // A load that cannot be followed is refused, and the file is named.
-    for(const [line,words] of [
-      ['const other=await import(name);\n','tools/judged-list.mjs loads by a name that is not a quoted string'],
-      ['const other=require(name);\n','tools/judged-list.mjs loads by a name that is not a quoted string'],
-      ['import pad from \'left-pad\';\n','tools/judged-list.mjs loads left-pad, which is neither a file beside it nor a part of node'],
-      ['import other from \'../src/other.mjs\';\n','tools/judged-list.mjs loads ../src/other.mjs, which is neither a file beside it nor a part of node'],
-      ['import other from \'/tmp/other.mjs\';\n','tools/judged-list.mjs loads /tmp/other.mjs, which is neither a file beside it nor a part of node'],
-    ])expect(()=>pinOf(withLine('tools/judged-list.mjs',line))).toThrow(words);
+    // No load is passed over, and what cannot be followed is refused with its file and its line (the lead's mails of December 5,
+    // 2026, 6:03 and 6:25 AM MT). Each case is one piece of text put at the end of one of the five, or at its front, or in the place
+    // of a piece of it; what the follower makes of the file then is written out whole: the files it adds to the five, or the words
+    // of its refusal. All cases are held at once, so that a failure prints every one of them. Cases 1 to 8 are loads that the
+    // follower of 131bca9, a search for words, passed over: 1 and 2 found by the gate's author by reading his own commit after it
+    // was pushed, 3 to 7 by the lead by reading it, 8 of their kind. Cases 9 to 16 hold the five refusals of 131bca9, now with
+    // the line. Each of these was seen to fail: against the follower of 131bca9, and with its refusal taken out of the code.
+    // Cases 18 and 22 are the two that must not be refused; they passed at 131bca9 too.
+    const six='tools/sixth.mjs',five=names(held);
+    for(const file of five)expect([file,real(file).at(-1)]).toEqual([file,10]);
+    const next=file=>real(file).toString('utf8').split('\n').length;
+    const made=read=>{try{return names(pinOf(read)).filter(n=>!five.includes(n)).join(' ')||'no file added and no refusal';}catch(e){return 'refused: '+e.message;}};
+    const seen=(file,text,front=false)=>made(f=>f===six?Buffer.from('export const x=1;\n'):f!==file?real(f):Buffer.concat(front?[Buffer.from(text),real(f)]:[real(f),Buffer.from(text)]));
+    const changed=(file,from,to)=>made(f=>{
+      if(f!==file)return real(f);
+      const text=real(f).toString('utf8');expect([file,from,text.split(from).length-1]).toEqual([file,from,1]);return Buffer.from(text.replace(from,()=>to));
+    });
+    const G='tools/gate.mjs',J='tools/judged-list.mjs',C='tools/phase-two-check.mjs',W='tools/phase-two-witness.mjs',
+      unread=' loads by a name that is not one quoted string',runs=', which can load or run code this test does not read',
+      far=', which is neither a file beside it nor a part of node',noLoad=' where the follower reads no load',at=file=>'refused: '+file+' line '+next(file);
+    const cases=[
+      ['1. an import that does not start its line',seen(W,'const zz=1;import \'./sixth.mjs\';\n'),six],
+      ['2. a comment between from and the name',seen(J,'export * from/**/\'./sixth.mjs\';\n'),six],
+      ['3. a comment between import and the bracket',seen(G,'await import/**/(\'./sixth.mjs\');\n'),six],
+      ['4. a comment between import and a bare name at a line\'s start',seen(G,'import/**/\'./sixth.mjs\';\n'),six],
+      ['5. a name that holds the other quote mark',seen(J,'export * from "./six\'th.mjs";\n'),at(J)+' loads ./six\'th.mjs'+far],
+      ['6. a name carried over the line\'s end by a backslash',seen(J,'export * from \'./six\\\nth.mjs\';\n'),six],
+      ['7. a second load on a line whose first is followed',seen(J,'import \'./phase-two-witness.mjs\';import \'./sixth.mjs\';\n'),six],
+      ['8. a comment to the line\'s end between from and the name',seen(J,'export * from // words\n\'./sixth.mjs\';\n'),six],
+      ['9. import( of a name that is not quoted',seen(J,'const zz=await import(name);\n'),at(J)+unread],
+      ['10. the same two lines lower',seen(J,'\n\nconst zz=await import(name);\n'),'refused: '+J+' line '+(next(J)+2)+unread],
+      ['11. the same at the file\'s front',seen(J,'await import(name);\n',true),'refused: '+J+' line 1'+unread],
+      ['12. import( of a name between backticks',seen(C,'const zz=await import('+String.fromCharCode(96)+'./sixth.mjs'+String.fromCharCode(96)+');\n'),at(C)+unread],
+      ['13. require( of a name that is not quoted',seen(J,'const zz=require(name);\n'),at(J)+unread],
+      ['14. a package',seen(J,'import zz from \'left-pad\';\n'),at(J)+' loads left-pad'+far],
+      ['15. a file elsewhere in the repository',seen(J,'import zz from \'../src/other.mjs\';\n'),at(J)+' loads ../src/other.mjs'+far],
+      ['16. a file by its whole path',seen(J,'import zz from \'/tmp/other.mjs\';\n'),at(J)+' loads /tmp/other.mjs'+far],
+      ['17. import( with more than the name',seen(J,'const zz=await import(\'./sixth.mjs\',{with:{type:\'json\'}});\n'),at(J)+unread],
+      ['18. require( of one quoted name',seen(J,'const zz=require(\'./sixth.mjs\');\n'),six],
+      ['19. require named and not called',seen(J,'const zz=require;\n'),at(J)+' holds the word require'+noLoad],
+      ['20. the word import in a string that the rule does not name',seen(J,'const zz=\'import\';\n'),at(J)+' holds the word import'+noLoad],
+      ['21. the word import in a comment behind code',seen(J,'const zz=1; // import later\n'),at(J)+' holds the word import'+noLoad],
+      ['22. import.meta',seen(J,'const zz=import.meta.url;\n'),'no file added and no refusal'],
+      ['23. eval',seen(J,'const zz=eval(\'1\');\n'),at(J)+' holds the word eval'+runs],
+      ['24. Function',seen(J,'const zz=new Function(\'return 1\');\n'),at(J)+' holds the word Function'+runs],
+      ['25. createRequire',seen(J,'import {createRequire} from \'node:module\';\n'),at(J)+' holds the word createRequire'+runs],
+      ['26. getBuiltinModule',seen(J,'const zz=process.getBuiltinModule(\'node:vm\');\n'),at(J)+' holds the word getBuiltinModule'+runs],
+      ['27. dlopen',seen(J,'process.dlopen(zz,\'/tmp/other.node\');\n'),at(J)+' holds the word dlopen'+runs],
+      ['28. Worker',seen(J,'const zz=new Worker(\'./sixth.mjs\');\n'),at(J)+' holds the word Worker'+runs],
+      ['29. one of those words in a string',seen(J,'const zz=\'eval\';\n'),at(J)+' holds the word eval'+runs],
+      ['30. a part of node the five do not load today',seen(J,'import zz from \'node:vm\';\n'),at(J)+' loads node:vm, a part of node that is not on the list of this rule'],
+      ['31. another name from node:worker_threads',seen(W,'import {threadId} from \'node:worker_threads\';\n'),at(W)+' brings more from node:worker_threads than isMainThread'],
+      ['32. all of node:worker_threads',seen(W,'import * as zz from \'node:worker_threads\';\n'),at(W)+' brings more from node:worker_threads than isMainThread'],
+      ['33. another name from node:child_process',seen(J,'import {fork} from \'node:child_process\';\n'),at(J)+' brings more from node:child_process than execFileSync, spawnSync'],
+      ['34. node:child_process handed on',seen(J,'export * from \'node:child_process\';\n'),at(J)+' brings more from node:child_process than execFileSync, spawnSync'],
+      ['35. a part of node written without node:',seen(J,'import zz from \'fs\';\n'),at(J)+' loads fs'+far],
+      ['36. a name starting data:',seen(J,'import zz from \'data:text/javascript,export default 1\';\n'),at(J)+' loads data:text/javascript,export default 1'+far],
+      ['37. a name starting file:',seen(J,'import zz from \'file:///tmp/other.mjs\';\n'),at(J)+' loads file:///tmp/other.mjs'+far],
+      ['38. a name starting http',seen(J,'import zz from \'https://example.com/other.mjs\';\n'),at(J)+' loads https://example.com/other.mjs'+far],
+      ['39. a file beside it that does not end in .mjs',seen(J,'import zz from \'./other.json\';\n'),at(J)+' loads ./other.json'+far],
+      ['40. words the rule lets stand, changed',changed(C,'is loaded by name, not by import, and','is loaded by name, not by an import, and'),
+        'refused: '+C+' holds the words let stand "a setup file is loaded by name, not by import, and the gate does not follow it" 0 times, not once'],
+      ['41. the line that builds --import=, changed',changed(W,'export const witnessOption=\'--import=\'+import.meta.url;','export const witnessOption=\'--import=\' +import.meta.url;'),
+        'refused: '+W+' holds the words let stand "export const witnessOption=\'--import=\'+import.meta.url;" 0 times, not once'],
+      ['42. import( of node:child_process',seen(J,'const zz=await import(\'node:child_process\');\n'),at(J)+' brings more from node:child_process than execFileSync, spawnSync'],
+      ['43. require( of node:worker_threads',seen(J,'const zz=require(\'node:worker_threads\');\n'),at(J)+' brings more from node:worker_threads than isMainThread'],
+      ['44. one of the six words on a line that starts with two slashes inside backticks',seen(J,'const zz='+String.fromCharCode(96)+'\n// $'+'{process[\'dlopen\'](zz,\'/tmp/other.node\')}'+String.fromCharCode(96)+';\n'),'refused: '+J+' line '+(next(J)+1)+' holds the word dlopen'+runs],
+      ['45. one of the six words behind a comment and a line end that is not a line feed',seen(J,'// words\u2028eval(1);\n'),at(J)+' holds the word eval'+runs],
+    ];
+    expect(cases.map(([label,got])=>label+' => '+got)).toEqual(cases.map(([label,,want])=>label+' => '+want));
+    // A file the parser does not read is refused whole, by its name. In an import statement and in "export ... from" the grammar
+    // allows nothing but one quoted string as the name, so there the follower has no refusal of its own: anything else is such a file.
+    expect(seen(J,'const zz=(;\n')).toMatch(/^refused: tools\/judged-list\.mjs is not read by the parser: ./);
+    expect(seen(J,'import zz from '+String.fromCharCode(96)+'./sixth.mjs'+String.fromCharCode(96)+';\n')).toMatch(/^refused: tools\/judged-list\.mjs is not read by the parser: ./);
+    expect(seen(J,'export * from name;\n')).toMatch(/^refused: tools\/judged-list\.mjs is not read by the parser: ./);
     // tools/phase-one-check.mjs is passed over only where tools/gate.mjs names it: named by another file it is followed.
     expect(names(pinOf(f=>f==='tools/phase-one-check.mjs'?Buffer.from('export const x=1;\n'):withLine('tools/judged-list.mjs','import \'./phase-one-check.mjs\';\n')(f)))).toContain('tools/phase-one-check.mjs');
   });
