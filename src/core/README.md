@@ -28,8 +28,10 @@ it will owe.
 - An `img` that fails is its card's word: the mark goes up, and the element says `data-cards-fault` (below).
 - A card that stood on the page before the heart is owed from the heart's first picture: the mark is not written there and
   taken off again, as it was before.
-- A visitor who comes back to the cards, the picture already made: the page builds the cards and then says the screen, and the
-  mark is off from that call until every img has answered.
+- A visitor who comes back to the cards, the picture already made: the page builds the cards and then says the screen. An
+  img that has not answered by then takes the mark off from that call until it has. In the built page every img is complete
+  already at that call (measured at d91fe98, software GL, the four sizes: 8 of 8 complete, each with a natural width), so each
+  has answered at its claim and the mark stands through the coming back.
 - On a held page (`?studyFrame=N`) it waits for the tissue's layers as well.
 - On a moving page it does not wait for the layers. KNOWN LIMIT: an instrument on a moving page reads a heart whose layers may
   not be drawn yet (measured 2.6 to 3.9 s after the mark, software GL).
