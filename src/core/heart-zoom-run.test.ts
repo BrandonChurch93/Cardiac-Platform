@@ -3,6 +3,7 @@ import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
 import {TURN} from './heart-turn';
+import type {ReadoutV2} from './scene-readout';
 import {PINCH_WHEEL_PX_PER_DOUBLING,WHEEL_PX_PER_DOUBLING,ZOOM_EDGE_PX,ZOOM_NEAREST} from './heart-zoom';
 
 /** Two fingers and the wheel in the running scene (kit/02-SUBJECT.md lines 62 and 73; lead, 9:06 PM MT, 4 December 2026). A renderer
@@ -315,5 +316,13 @@ describe('the nearest zoom keeps the heart whole in the picture',()=>{
     const e=s.wheel(-WHEEL_PX_PER_DOUBLING);expect(s.zoom()).toBe(1);expect(state.core!.fieldWidthMm).toBeNull();expect(e.defaultPrevented).toBe(true);
     s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,700);expect(s.zoom()).toBe(1);s.finger('up',2,700);s.finger('up',1,400);
     s.ticks(3);s.wheel(-WHEEL_PX_PER_DOUBLING/4);expect(s.zoom()).toBeGreaterThan(1);
+  });
+  it('the readout\'s frame.atRest is false while the zoom eases back to the approved view, and true when it is there',()=>{
+    const read=(s:{host:unknown})=>(s.host as {priorbeatReadout():ReadoutV2}).priorbeatReadout();
+    const s=setup();s.wheel(-WHEEL_PX_PER_DOUBLING);expect(s.zoom()).toBeGreaterThan(1);
+    // The wheel itself zooms at once: nothing eases.
+    expect(read(s).frame.atRest).toBe(true);
+    s.send({view:'reset'});expect(read(s).frame.atRest).toBe(false);s.ticks(6);expect(s.zoom()).toBeGreaterThan(1);expect(read(s).frame.atRest).toBe(false);
+    s.ticks(Math.ceil(TURN.resetMs/(1000/60)));expect(s.zoom()).toBe(1);expect(read(s).frame.atRest).toBe(true);
   });
 });

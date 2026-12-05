@@ -3,6 +3,7 @@ import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
 import {TURN} from './heart-turn';
+import type {ReadoutV2} from './scene-readout';
 import {PRESS_SLOP_PX} from './spot-press';
 import config from '../../config/showcase.json';
 
@@ -212,5 +213,51 @@ describe('bringing the heart back to the front view',()=>{
   it('after the scene is taken down the key does nothing',()=>{
     const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',500);s.canvas('up',500);const at=s.turn();
     s.dispose();s.key('r');expect(s.turn()).toBe(at);
+  });
+});
+
+/** The readout, version 2 (lead, 3:37 AM MT, 5 December 2026): "frame.atRest, false while a throw coasts, while the heart travels
+ * back after R or Home, or while a zoom eases; true otherwise. settled does not wait on it." And scene.drawn: "A whole number,
+ * never reset while the scene lives. Test: a settled held page reads the same number twice, two seconds apart; a turn raises it." */
+describe('the readout\'s frame.atRest and scene.drawn, in the running scene',()=>{
+  const read=(s:{host:unknown})=>(s.host as {priorbeatReadout():ReadoutV2}).priorbeatReadout();
+  const TWO_SECONDS=120;
+  for(const search of ['','?studyFrame=7'])
+    it((search?'held':'moving')+': atRest is false while a throw coasts, and true when the heart has come to rest',()=>{
+      const s=setup(search);s.ticks(3);expect(read(s).frame.atRest).toBe(true);
+      s.hurl(120);expect(read(s).frame.atRest).toBe(false);s.ticks(10);expect(read(s).frame.atRest).toBe(false);
+      s.ticks(Math.ceil(TURN.coastMaxMs/(1000/60))+2);expect(read(s).frame.atRest).toBe(true);
+    });
+  it('atRest is false while the heart travels back to the front after the reset control, and true when it is there',()=>{
+    const s=setup();s.ticks(3);for(let i=0;i<8;i++)s.doc.canvas.onkeydown!({key:'ArrowRight',preventDefault(){}});
+    expect(s.turn()).toBeGreaterThan(.5);expect(read(s).frame.atRest).toBe(true);
+    s.send({view:'reset'});expect(read(s).frame.atRest).toBe(false);s.ticks(10);expect(read(s).frame.atRest).toBe(false);
+    s.ticks(Math.ceil(TURN.resetMs/(1000/60)));expect(s.turn()).toBe(0);expect(read(s).frame.atRest).toBe(true);
+  });
+  it('a heart held in the hand, a heart turned by the keys, and the reset key (at once) are at rest: nothing coasts or travels',()=>{
+    const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',460);expect(read(s).frame.atRest).toBe(true);s.canvas('up',460);
+    s.doc.canvas.onkeydown!({key:'ArrowRight',preventDefault(){}});expect(read(s).frame.atRest).toBe(true);
+    s.key(TURN.resetKey);expect(s.turn()).toBe(0);expect(read(s).frame.atRest).toBe(true);
+  });
+  it('settled does not wait on the hand: a settled page whose heart is on its way back says settled and not at rest',()=>{
+    const s=setup('?studyFrame=7');s.ticks(3);for(let i=0;i<8;i++)s.doc.canvas.onkeydown!({key:'ArrowRight',preventDefault(){}});s.ticks(3);
+    expect(read(s).frame).toMatchObject({settled:true,atRest:true});
+    // The control is taken; no picture of the way back has been drawn yet.
+    s.send({view:'reset'});expect(read(s).frame).toMatchObject({settled:true,atRest:false});
+  });
+  it('scene.drawn: a settled held page reads the same whole number twice, two seconds apart; a turn raises it',()=>{
+    const s=setup('?studyFrame=7');s.ticks(3);
+    const first=read(s);expect(first.frame.settled).toBe(true);expect(Number.isInteger(first.scene.drawn)).toBe(true);expect(first.scene.drawn).toBe(s.draws());
+    s.ticks(TWO_SECONDS);expect(read(s).scene.drawn).toBe(first.scene.drawn);
+    s.doc.canvas.onkeydown!({key:'ArrowRight',preventDefault(){}});expect(read(s).scene.drawn).toBe(first.scene.drawn+1);
+    s.canvas('down',400);s.tick();s.canvas('move',460);s.canvas('up',460);expect(read(s).scene.drawn).toBeGreaterThan(first.scene.drawn+1);
+  });
+  it('scene.drawn is never set back: it only rises through a moving page, a pause, a scene event and a control',()=>{
+    const s=setup();let before=read(s).scene.drawn;expect(before).toBe(1);
+    const rises=()=>{const now=read(s).scene.drawn;expect(now).toBeGreaterThanOrEqual(before);before=now;};
+    s.ticks(30);rises();expect(before).toBeGreaterThan(1);
+    s.send({transport:'pause',positionMs:100,speed:1});rises();s.ticks(30);rises();
+    s.host.dispatchEvent(new CustomEvent('priorbeat:scene'));rises();s.send({view:'reset'});rises();s.send({transport:'play',positionMs:100,speed:1});s.ticks(5);rises();
+    expect(before).toBe(s.draws());
   });
 });
