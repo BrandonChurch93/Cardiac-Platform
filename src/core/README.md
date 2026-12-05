@@ -47,25 +47,39 @@ it will owe.
 - On a held page (`?studyFrame=N`) it waits for the tissue's layers as well.
 - On a moving page it does not wait for the layers. KNOWN LIMIT: an instrument on a moving page reads a heart whose layers may
   not be drawn yet (measured 2.6 to 3.9 s after the mark, software GL).
-- KNOWN LIMIT: a card that begins to watch after the mark, with nothing asked anew. Where the cards' picture is not made yet,
-  the store's ask for it takes the mark off, with no act of the visitor's, until the picture is published and every img has
-  answered. Where the picture is already made, the scene is told nothing: the mark stands while that card's img loads. Both are
-  held by tests that state them (`ready-cards-run.test.ts`). The paths of the product that put a card in with no new ask, by
-  source at 56343de (the lead rules on them):
+- A CARD THAT COMES AFTER THE MARK, WITH NOTHING ASKED ANEW. The paths of the product that put a card in with no new ask, by
+  source at 56343de:
   1. The Upcoming and Finished buttons of the cases page (`src/app/Workspace.tsx` lines 61 and 62): Finished takes the rail
-     with the pictures away, Upcoming builds it again. No `priorbeat:scene` is said. The picture is made by then unless the
-     visitor presses both within the first seconds of the page.
+     with the pictures away, Upcoming builds it again. No `priorbeat:scene` is said.
   2. A window made narrower or wider across the phone's width: the cases are built again in the other room
      (`src/app/Workspace.tsx` lines 111 and 158). No `priorbeat:scene` is said.
   3. The first coming to the cases page from another screen, the picture not yet made: the ask is said first, in the root's
      layout effect (`src/app/entry.tsx` line 105), and the rail begins to watch after it, in React's own effect of
-     `useSyncExternalStore`. So the mark is not taken off in the call that hears the ask but in the store's ask for the picture
-     that follows it.
+     `useSyncExternalStore`.
 
-  NAMED LIMIT (lead, 5:23 AM MT), as measured in the built page at d91fe98 under software GL at the four sizes. Path 1: the
-  imgs loaded 52.2 to 58.1 ms after they were put in, and the mark stood throughout. Path 2: not measured. Path 3: the mark
-  came off 3.8 to 5.8 ms after the call that says the screen had ended, inside one animation frame, and went up once after
-  the imgs' loads.
+  What the mark does (lead, 5:53 AM MT, 5 December 2026: "the mark then comes down with no press and goes up when the imgs are
+  complete: ruled so, that is the truth of the mark"). Each is held by a test that states it (`ready-cards-run.test.ts`).
+  - THE PICTURE ALREADY MADE (paths 1 and 2). Every img that is put in makes its claim, and a claim that is owed its img's
+    word tells the scene in its own call (`case-atlas-words.ts`, `whenCardClaims`): the mark comes down inside the page's
+    commit and goes up at the animation callback after every word. An img that is complete at its claim owes nothing and
+    tells nobody, and the mark is not touched.
+    AS MEASURED in the built page at 0c9990c (Chromium, software GL, the four sizes, moving and held). On both paths every
+    late img read complete with its natural width at its claim: the browser holds the picture already. The mark stood, and it
+    was true. The img's load event still came 4.8 to 742 ms after the img was put in: that event is not the img's being
+    complete, and the limit named here before (measured at d91fe98) took the one for the other. With an instrument handing
+    the page an address that no img can load, the late imgs were not complete at their claims: the mark came down 1.6 to 3.0
+    ms after the click on path 1, before the click's last listener had run, and 2.7 to 12.6 ms after the window's resize
+    event on path 2; it went up once, after the imgs' words. No message went to the scene's controls, and the wave's time
+    kept its lead on the page's clock to 0.00 ms.
+    THE RESIDUE (lead, 6:20 AM MT: "named, not a stop"). A beat line that mounts while the mark is down says its place once
+    more at the first picture after (`src/app/beat.ts` line 63, `src/app/Wave.tsx` line 57), and the scene's clock starts at
+    the animation callback after a place is said: the beat stands at that place for one callback more. So a visitor who
+    leaves the cases page while the mark is down for a late img sees one more callback at the same place on the next screen,
+    as a visitor does who leaves while the first imgs load.
+  - KNOWN LIMIT, THE PICTURE NOT YET MADE (path 3; paths 1 and 2 in the first seconds of the page). The store's ask for the
+    picture takes the mark off, with no act of the visitor's, until the picture is published and every img has answered. As
+    measured in the built page at d91fe98 on path 3: 3.8 to 5.8 ms after the call that says the screen had ended, inside one
+    animation frame; the mark went up once after the imgs' loads.
   THE RULE FOR A READER: after a change of screen or a press, wait two animation frames before trusting the mark.
 
 ## `data-cards-fault`
