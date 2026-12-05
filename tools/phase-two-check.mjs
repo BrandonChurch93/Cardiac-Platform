@@ -150,19 +150,20 @@ const plainParentKeys=Object.freeze(['constructor','__defineGetter__','__defineS
 // The SHA-256 of one record line as it was loaded, over its own keys and not over JSON, which leaves out a key that is
 // not enumerable. For every own key, in the line's own order: the name, the kind of its value and the value, each written
 // after its count of characters, so that no two lines make the same input. A line has such a hash only if it is plain
-// data: a plain object and not a Proxy, its parent the plain one and that parent holding no key but the language's,
+// data: a plain object and not a Proxy, frozen, its parent the plain one and that parent holding no key but the language's,
 // every own key a name, enumerable and a plain value, the value being words, a finite number, or one table of the same
-// kind inside the line. Anything else is a fault and is thrown.
+// kind inside the line, frozen too. Anything else is a fault and is thrown. (Frozen: a line that is not could be given
+// other figures after its hash is printed. The reader's first small thing on b870381.)
 export function recordLineHash(line){
   const hash=createHash('sha256'),feed=text=>hash.update(text,'utf16le');
   const extra=Reflect.ownKeys(Object.prototype).filter(k=>!plainParentKeys.includes(k));
   assert(extra.length===0,'the parent of every plain object holds a key that is not the language\'s, '+String(extra[0])+', which a line would give when read');
   const put=(o,where,inner)=>{
-    assert(o!==null&&typeof o==='object'&&!types.isProxy(o)&&Object.getPrototypeOf(o)===Object.prototype,where+' is not a plain object');
+    assert(o!==null&&typeof o==='object'&&!types.isProxy(o)&&Object.getPrototypeOf(o)===Object.prototype,where+' is not a plain object');assert(Object.isFrozen(o),where+' is not frozen');
     const names=Reflect.ownKeys(o);feed('{'+names.length+':');
     for(const name of names){
       assert(typeof name==='string',where+' holds a key that is not a name');
-      const d=Object.getOwnPropertyDescriptor(o,name),at=where+', key '+name+',';
+      const d=Object.getOwnPropertyDescriptor(o,name),at=where+(inner?' key ':', key ')+name+',';
       assert(d.enumerable===true,at+' is not enumerable');assert('value' in d,at+' is not a plain value');
       const v=d.value,kind=typeof v;feed(name.length+':'+name+'=');
       if(kind==='string')feed('words '+v.length+':'+v);
@@ -176,14 +177,14 @@ export function recordLineHash(line){
 }
 // What the gate prints of a record it loaded: one line for each record line, with that hash, for a reader to hold against
 // the table in tools/phase-two-gate.test.mjs (tools/PHASE-TWO-GATE.md says how). A record that is not a plain list of
-// plain data has no such hash: the fault is printed in the hash's place, the other lines still print theirs, and the
+// plain data, the list frozen too, has no such hash: the fault is printed in the hash's place, the other lines still print theirs, and the
 // first fault is returned for the gate to hold on.
 export function recordLinesLoaded(name,record){
   const lines=[];let fault=null;
   try{
     assert(Array.isArray(record)&&!types.isProxy(record)&&Object.getPrototypeOf(record)===Array.prototype,'it is not a plain list');
     const names=Reflect.ownKeys(record),n=record.length;
-    assert(names.length===n+1&&names.every((k,i)=>k===(i===n?'length':String(i))),'the list holds other keys than its lines');
+    assert(names.length===n+1&&names.every((k,i)=>k===(i===n?'length':String(i))),'the list holds other keys than its lines');assert(Object.isFrozen(record),'the list is not frozen');
     if(n===0)lines.push('Record lines loaded: '+name+' holds no line');
     for(let i=0;i<n;i++){
       const at=name+' line '+(i+1)+' of '+n,d=Object.getOwnPropertyDescriptor(record,String(i));
@@ -877,11 +878,12 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
   let preflight,ctx,built=null;
   try{for(const line of io.programs())print(line);ctx=io.context();}catch(e){preflight=e;}
   // The layout judge's two figures: the floors, or the record of its last finished full pass. Cannot tell is a HOLD on its line.
-  let needs=null,needsFault=null;
-  try{needs=layoutNeeds(layout,layout.length?io.machine():null);}catch(e){needsFault=e;}
-  // The two records as loaded, line by line. A record that is not plain data is not used: its check is a HOLD and is not started.
+  // The two records as loaded, line by line, before anything else reads them. A record that is not plain data is not used and is
+  // not read again: its check is a HOLD and is not started.
   const loaded={layout:recordLinesLoaded('layoutRecord',layout),suite:recordLinesLoaded('skippedRecord',record)};
-  if(needs&&loaded.layout.fault){needs=null;needsFault=Error(loaded.layout.fault);}
+  let needs=null,needsFault=null;
+  if(loaded.layout.fault)needsFault=Error(loaded.layout.fault);
+  else try{needs=layoutNeeds(layout,layout.length?io.machine():null);}catch(e){needsFault=e;}
   const limits={...limitMinutes,...(needs?{layoutcheck:needs.minutes}:{})};
   print('Child time limits in minutes (a timeout is a HOLD): '+Object.entries(limits).map(([n,m])=>n+' '+m).join(', ')+
     '. Free disk needed before layoutcheck is started (less is a HOLD): '+(needs?needs.bytes:layoutDiskBytes)+' bytes');
@@ -899,7 +901,7 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
       if(name==='screens'||name==='layoutcheck')args.push('--','--out='+dir);
       const usesDist=browser||['routes','layoutcheck'].includes(name),command='npm '+args.join(' ');
       // The suite is not started when its script or the files that choose its tests are not the recorded ones.
-      if(name==='test'){try{refuseChangedSuite(ctx.pkg.scripts.test,io.testConfig(),record);refuseCarriedCounts(ctx.source,c=>io.holds(c),record);assert(!loaded.suite.fault,loaded.suite.fault);}catch(e){throw Error(command+' — not started: '+e.message);}}
+      if(name==='test'){try{assert(!loaded.suite.fault,loaded.suite.fault);refuseChangedSuite(ctx.pkg.scripts.test,io.testConfig(),record);refuseCarriedCounts(ctx.source,c=>io.holds(c),record);}catch(e){throw Error(command+' — not started: '+e.message);}}
       // The layout judge is not started on a disk it would fill: read just before it, after the other checks have written.
       // Its output folder must be absent: the gate looks itself, so what it reads afterwards was written in this run.
       let judgeOut=null;

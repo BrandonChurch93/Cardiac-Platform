@@ -1036,6 +1036,17 @@ describe('all named lines are enforced',()=>{
 // These stub children are reachable only via module injection, never gate.mjs.
 // No Chromium, recorder, subprocess, network or product modification in this matrix.
 const commands=names.slice(0,8),usesBuild=['determinism','routes','screens','layoutcheck','guided'];
+// A list that a test writes as [..] is frozen here with its lines and the one table inside each, as the two records of the check
+// file are: since the reader's first small thing the gate gives no hash to a line that is not frozen. No getter is called for it.
+// A list that comes frozen, and anything that is not a plain list, is handed to the gate as it was given.
+const asRecord=list=>{
+  if(!Array.isArray(list)||types.isProxy(list)||Object.isFrozen(list))return list;
+  for(const line of list)if(line!==null&&typeof line==='object'&&!types.isProxy(line)){
+    for(const d of Object.values(Object.getOwnPropertyDescriptors(line)))if('value' in d&&d.value!==null&&typeof d.value==='object')Object.freeze(d.value);
+    Object.freeze(line);
+  }
+  return Object.freeze(list);
+};
 function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite,layout=standInLayout,judged=standInPass()}={}){
   const calls=[],prints=[],reads=[],told=[],l=list(),source=head;
   const logs={build:'Config and 2 approved hashes verified. Wrote and verified 51 physical static entry files',
@@ -1055,7 +1066,7 @@ function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite,layout=stand
     const result={pid:123,status:n==='layoutcheck'?judged.status:0,signal:null,stdout:logs[n]??'',stderr:''};change(n,result);
     return result;
   };
-  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s),record,layout});
+  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s),record:asRecord(record),layout:asRecord(layout)});
   const line=n=>prints.find(s=>s.includes(': '+n+' — '))??'';
   return {ok,calls,prints,reads,told,line,dist,index,folders};
 }
@@ -2106,7 +2117,7 @@ describe('the record in force is stated in a test',()=>{
     expect(gateOnParent).toBe('the parent of every plain object holds a key that is not the language\'s, passPin, which a line would give when read');
     // The gate refuses each kind itself: the fault is printed in the hash's place, the other lines still print their hashes, and the
     // check that the record belongs to is a HOLD and is not started. One form of each kind, on the stand-in records of these tests.
-    const plain=standInLayout[0],other2={...plain,head:'a'.repeat(40)},h=line=>ownHash(line);
+    const plain=standInLayout[0],other2=Object.freeze({...plain,head:'a'.repeat(40)}),h=line=>ownHash(line);
     const kinds={
       'a key that is not enumerable':[()=>Object.defineProperty({...plain},'passPin',{value:cs}),'the line, key passPin, is not enumerable'],
       'a key that is a symbol':[()=>({...plain,[sign]:cs}),'the line holds a key that is not a name'],
@@ -2181,6 +2192,56 @@ describe('the record in force is stated in a test',()=>{
     expect(gateCheck.recordLinesLoaded('layoutRecord',module.layoutRecord).fault).toBe('layoutRecord line '+last+' of '+last+' is not plain data: the line, key passPin, is not enumerable');
     expect(lent).toEqual(lack.map(n=>'layoutRecord line '+n+'.passPin: read from the parent, the line does not hold it'));
   });
+  // THE READER'S FOUR SMALL THINGS on b870381 (the lead's mails of December 5, 2026, 6:03 and 6:25 AM MT). The reader's own words did
+  // not reach the gate's author; the lead's four labels did, and each place was read in the check file from its label.
+  // 1. "The hash check does not require the frozen line." A line that is not frozen can be given other figures after its hash is
+  //    printed and before the gate reads it. A line, the one table inside it and the list must each be frozen, or there is no hash
+  //    and the check that the record belongs to is a HOLD and is not started.
+  // 2. "Lines 875 to 878": the gate read the layout record for its figures before it had asked whether the record was plain data.
+  //    A getter in a line was called, and a list that is a Proxy was asked for its length. Now the record is judged first, and a
+  //    record with a fault is not read again: no getter is called and no trap is entered.
+  // 3. "The order at line 896": for the suite the gate held the record against the package's script and the config files before it
+  //    asked for the record's fault. Now the fault is asked for first; a getter in a suite line is not called.
+  // 4. "A double comma at line 163": a fault at a key inside the table of a line was named "the line, key config,, key extra,".
+  //    It is named "the line, key config, key extra," now.
+  // All are held at once, so that a failure prints every one of them.
+  it('a record line, the table inside it or a list that is not frozen has no hash; a record that is not plain data is not read by the gate again, no getter called and no trap entered; a fault inside a table is named with single commas (the reader\'s four small things)',()=>{
+    const plain=standInLayout[0],suite=standInSuite[0],load=(name,list)=>gateCheck.recordLinesLoaded(name,list);
+    const layoutHold='HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: ',suiteHold='HOLD: test — npm test -- --allowOnly=false — not started: ';
+    let reads=0,traps=0;
+    const counting=from=>Object.freeze(Object.defineProperties({},Object.fromEntries(Reflect.ownKeys(from).map(k=>[k,{get(){reads++;return from[k];},enumerable:true}]))));
+    const watched=new Proxy([plain],Object.fromEntries(['get','has','ownKeys','getOwnPropertyDescriptor','getPrototypeOf'].map(trap=>[trap,(...a)=>{traps++;return Reflect[trap](...a);}])));
+    const got={},want={};
+    // 1. Frozen.
+    got.line=load('layoutRecord',Object.freeze([{...plain}]));
+    want.line={lines:['Record line loaded: layoutRecord line 1 of 1, no hash: the line is not frozen'],fault:'layoutRecord line 1 of 1 is not plain data: the line is not frozen'};
+    got.table=load('skippedRecord',Object.freeze([Object.freeze({...suite,config:{...suite.config}})]));
+    want.table={lines:['Record line loaded: skippedRecord line 1 of 1, no hash: the line, key config, is not frozen'],fault:'skippedRecord line 1 of 1 is not plain data: the line, key config, is not frozen'};
+    got.list=load('layoutRecord',[plain]);
+    want.list={lines:['Record lines loaded: none of layoutRecord: the list is not frozen'],fault:'layoutRecord was not read as a record: the list is not frozen'};
+    got.frozen=[load('layoutRecord',standInLayout).fault,load('skippedRecord',standInSuite).fault];want.frozen=[null,null];
+    const loose=fakeRun({layout:Object.freeze([{...plain}])});
+    got.lineInTheRun=[loose.ok,loose.line('layoutcheck'),loose.calls.map(c=>c.n)];
+    want.lineInTheRun=[false,layoutHold+'layoutRecord line 1 of 1 is not plain data: the line is not frozen',commands.filter(n=>n!=='layoutcheck')];
+    // 2. The layout record is not read after its fault is found.
+    const getters=fakeRun({layout:Object.freeze([counting(plain)])});
+    got.layoutGetters={ok:getters.ok,reads,line:getters.line('layoutcheck')};
+    want.layoutGetters={ok:false,reads:0,line:layoutHold+'layoutRecord line 1 of 1 is not plain data: the line, key judge, is not a plain value'};
+    const proxy=fakeRun({layout:watched});
+    got.layoutProxy={ok:proxy.ok,traps,line:proxy.line('layoutcheck')};
+    want.layoutProxy={ok:false,traps:0,line:layoutHold+'layoutRecord was not read as a record: it is not a plain list'};
+    // 3. The suite's record is asked for its fault first.
+    reads=0;const suiteGetters=fakeRun({record:Object.freeze([counting(suite)])});
+    got.suiteGetters={ok:suiteGetters.ok,reads,line:suiteGetters.line('test')};
+    want.suiteGetters={ok:false,reads:0,line:suiteHold+'skippedRecord line 1 of 1 is not plain data: the line, key skipped, is not a plain value'};
+    // A line with a fault that also names another script: the fault's words, not the script's.
+    got.suiteOrder=fakeRun({record:Object.freeze([Object.freeze(Object.defineProperty({...suite,script:'vitest run --changed'},'commit',{value:head}))])}).line('test');
+    want.suiteOrder=suiteHold+'skippedRecord line 1 of 1 is not plain data: the line, key commit, is not enumerable';
+    // 4. One comma.
+    got.commas=load('skippedRecord',Object.freeze([Object.freeze({...suite,config:Object.freeze(Object.defineProperty({...suite.config},'extra',{value:'c'.repeat(64)}))})])).fault;
+    want.commas='skippedRecord line 1 of 1 is not plain data: the line, key config, key extra, is not enumerable';
+    expect(got).toEqual(want);
+  });
   // THE CODE OUTSIDE THE RECORDS IS PINNED (the lead's orders of December 5, 2026, 4:40 AM and 4:50 AM MT). No test of text holds code
   // that asks where it runs. What holds is that the code of tools/phase-two-check.mjs is, piece for piece, the code a reader has
   // read. The rule is the reader's, in his words, made here a second time:
@@ -2217,7 +2278,7 @@ describe('the record in force is stated in a test',()=>{
       backticks:count(String.fromCharCode(96)),backslashEnds:text.split('\n').filter(line=>line.endsWith('\\')).length,slashStar:count('/*'),slashStarOutsideQuotes:kept.filter(line=>line.replace(/'(?:[^'\\\n]|\\.)*'/g,'').includes('/*')).length,slashStarPieces:kept.map((line,i)=>line.includes('/*')?i+1:0).filter(Boolean)};
   };
   it('the code of the check file outside whole-line comments and the two record blocks is pinned by its count of pieces and its SHA-256; no line end but the line feed, no backtick, no backslash at a line\'s end, slash-star only in two quoted places',()=>{
-    const pin={pieces:647,sha256:'058ea6ac849cc7f07e84ee3059b945b74bd66cb5447524110e447d58e4259464',closed:true,carriageReturns:0,lineSeparators:0,paragraphSeparators:0,backticks:0,backslashEnds:0,slashStar:2,slashStarOutsideQuotes:0,slashStarPieces:[15,158]};
+    const pin={pieces:647,sha256:'ce673e580a9d566875df42f125bf7bc34908d8af73e45f3eb1f4b752bd8f463e',closed:true,carriageReturns:0,lineSeparators:0,paragraphSeparators:0,backticks:0,backslashEnds:0,slashStar:2,slashStarOutsideQuotes:0,slashStarPieces:[15,158]};
     expect(codeOf(source)).toEqual(pin);
     // The rule on a short text, piece by piece.
     const small='a=1;\n// said\n  // said again\n\nexport const layoutRecord=Object.freeze([\n  x,\n]);\nb=2; // kept\n';
@@ -2276,7 +2337,9 @@ describe('the record in force is stated in a test',()=>{
   //    the five bring from them today: node:worker_threads may bring isMainThread and nothing else (tools/phase-two-witness.mjs
   //    line 11, read at its line 323), and node:child_process may bring execFileSync and spawnSync and nothing else.
   //    Refused too, on any line that is not a whole-line comment, in code or in a string: the words eval, Function,
-  //    createRequire, getBuiltinModule, dlopen and Worker. None stands in the five today, comments included.
+  //    createRequire, getBuiltinModule, dlopen and Worker. None stands in the five today outside whole-line comments; one whole-line
+  //    comment names them, limit 16 in tools/phase-two-check.mjs. (17dc0b3 said here "comments included", and so did its message;
+  //    that was true at 131bca9 and not at 17dc0b3, which wrote that comment.)
   //    Every refusal fails the test with the file and the line.
   //    What a started program loads is NOT followed. The five start today, with execFileSync and spawnSync: the browser, for
   //    its version (tools/phase-two-witness.mjs line 355); node or npm, for each of the eight commands (line 417), which the
@@ -2385,9 +2448,9 @@ describe('the record in force is stated in a test',()=>{
       'tools/gate.mjs: every byte, 3103 bytes, SHA-256 f2ed16c960046b79445a1d3e6ae8a425686720077a31593ee30b70f203f8db3f',
       'tools/judged-list.mjs: every byte, 16062 bytes, SHA-256 42a73ea53dac1f9e89bf932b6993df699047b6f85b190edb6ff2c34b3ad39ebd',
       'tools/phase-two-blockout.mjs: every byte, 4594 bytes, SHA-256 3593c38636b6d2c6a8a49aac05a2a696ace81e9500f4a526e88329e65a485051',
-      'tools/phase-two-check.mjs: code outside whole-line comments and the two record blocks, 647 pieces, SHA-256 058ea6ac849cc7f07e84ee3059b945b74bd66cb5447524110e447d58e4259464',
+      'tools/phase-two-check.mjs: code outside whole-line comments and the two record blocks, 647 pieces, SHA-256 ce673e580a9d566875df42f125bf7bc34908d8af73e45f3eb1f4b752bd8f463e',
       'tools/phase-two-witness.mjs: every byte, 32873 bytes, SHA-256 6598a25ac38a9031740b2bebdfedb4f3ab2fa63ddeeb3a872b650e795093a6da',
-    ],value:'d959420a67534f88b1dfcba68cd95d995ecc18eec9b4d87ea55da274b56593fb'};
+    ],value:'596d0d3716b1bdfdf7e00a868d01c5e6f2d387aa624d28d8a4b53b877684b83b'};
     // The pin as it stands.
     expect(pinOf(real)).toEqual(held);
     // Attack 53 and its kin: one line of code added to a file the gate loads, tools/judged-list.mjs first. The line asks whether the
