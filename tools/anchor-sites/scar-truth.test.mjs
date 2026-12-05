@@ -89,13 +89,21 @@ describe('the scar truth instrument',()=>{
   it('knows the scar\'s cells and the channels\' cells from the engine and the published places, not from the scene',()=>{
     // The lead's base: dead, has a place, over the main chamber. 1,533 today.
     expect(cells.count).toBe(1533);expect(cells.parts).toEqual({'dead, over the main chamber':1533});
-    // Each channel's own cells, with a place.
+    // Each channel's own cells, with a place. The entrance is channel 1's own (the lead's ruling, 5 December 2026):
+    // the engine's channel field gives its cells the number 1, and the case's channel 1 (34 by 9 mm) holds them.
     const [nx,ny,nz]=model.wall.dimensions,by={};
-    for(let v=0;v<ny;v++)for(let u=0;u<nx;u++){const t=model.wall.tissue[u+nx*(v+ny*(nz-1))];
-      expect(cells.isOwn(u,v)).toBe(t===0&&placed.rows[v][u]==='M');expect(channelCells.isOwn(u,v)).toBe(t>=4&&t<=6&&placed.rows[v][u]!=='.');
-      if(channelCells.isOwn(u,v))by['channel '+(t-3)]=(by['channel '+(t-3)]??0)+1;}
-    expect(channelCells.parts).toEqual(by);expect(Object.keys(by).sort()).toEqual(['channel 1','channel 2','channel 3']);
-    expect(channelCells.count).toBe(Object.values(by).reduce((a,b)=>a+b,0));
+    for(let v=0;v<ny;v++)for(let u=0;u<nx;u++){const at=u+nx*(v+ny*(nz-1)),t=model.wall.tissue[at],has=placed.rows[v][u]!=='.';
+      expect(cells.isOwn(u,v)).toBe(t===0&&placed.rows[v][u]==='M');
+      expect(channelCells.isOwn(u,v)).toBe(t>=3&&t<=6&&has);
+      expect(channelCells.isOwn(u,v)).toBe(model.wall.channel[at]!==0&&has);
+      if(t===3)expect(model.wall.channel[at]).toBe(1);
+      const name=t===3?'channel 1, its entrance':'channel '+(t-3);
+      if(channelCells.isOwn(u,v)){expect(channelCells.nameOf(u,v)).toBe(name);by[name]=(by[name]??0)+1;}}
+    expect(channelCells.parts).toEqual(by);
+    expect(by).toEqual({'channel 1':261,'channel 1, its entrance':45,'channel 2':126,'channel 3':85});
+    expect(channelCells.count).toBe(517);
+    expect(channelCells.channels).toEqual({'channel 1':306,'channel 2':126,'channel 3':85});
+    expect(cells.channels).toBeUndefined();
     expect(()=>layerCells(model.wall,placed,'Fat')).toThrow(/no rule/);
     expect(()=>layerCells(model.wall,{...placed,dimensions:[4,4]},'Scar')).toThrow(/not of this chart/);
   });
@@ -117,7 +125,7 @@ describe('the scar truth instrument',()=>{
   it('fails on one changed pixel of every other kind of placed cell: a channel, an entrance, weak, dead over the right chamber',()=>{
     // Every kind the key screen shows, well inside its own kind so that no neighbour can carry it.
     const kinds=Object.keys(deep).sort();
-    expect(kinds).toEqual(expect.arrayContaining(['channel 1','channel 2','channel 3','entrance','healthy','weak return']));
+    expect(kinds).toEqual(expect.arrayContaining(['channel 1','channel 1, its entrance','channel 2','channel 3','healthy','weak return']));
     for(const name of kinds){
       const r=run([...scar,deep[name]]);expect(r.pass,name).toBe(false);expect(r.byOther,name).toEqual({[name]:1});expect(r.count.own,name).toBe(scar.length);
     }
@@ -132,14 +140,16 @@ describe('the scar truth instrument',()=>{
   it('judges the Channels layer the same way, against the channels\' own cells',()=>{
     expect(channels.length).toBeGreaterThan(100);
     const go=pixels=>judge({changed:differing(blank,picture(pixels),W,H,box),unsteady:[],switched:true,carry,raster,cells:channelCells,mirror});
-    const r=go(channels);expect(r.fails).toEqual([]);expect(Object.keys(r.byPart).sort()).toEqual(['channel 1','channel 2','channel 3']);
+    const r=go(channels);expect(r.fails).toEqual([]);expect(Object.keys(r.byPart).sort()).toEqual(['channel 1','channel 1, its entrance','channel 2','channel 3']);
     expect(lines(r).at(-1)).toBe('PASS: every changed pixel is on a channel\'s own cell');
     // A scar cell, well inside the scar, is not a channel's.
     const inScar=scar.find(k=>ring(k).every(n=>kind(n)==='scar'));
     const bad=go([...channels,inScar]);expect(bad.pass).toBe(false);expect(bad.byOther).toEqual({'dead, over the main chamber':1});
     expect(lines(bad).at(-1)).toBe('FAIL: 1 changed pixels are not channels: 1 on placed cells that are not the layer\'s own (dead, over the main chamber 1), 0 on tissue with no place on the chart, 0 off the heart');
-    // And the entrance is not a channel's own cell either.
-    const e=go([...channels,deep.entrance]);expect(e.pass).toBe(false);expect(e.byOther).toEqual({entrance:1});
+    // The entrance is channel 1's own cell: paint on it alone passes, and is counted as the entrance.
+    const e=go([deep['channel 1, its entrance']]);expect(e.fails).toEqual([]);expect(e.pass).toBe(true);expect(e.byPart).toEqual({'channel 1, its entrance':1});
+    // Under Scar the same pixel fails: the entrance is not a scar cell.
+    const s=run([...scar,deep['channel 1, its entrance']]);expect(s.pass).toBe(false);expect(s.byOther).toEqual({'channel 1, its entrance':1});
     expect(go([]).fails).toEqual(['the channels are not drawn: no pixel changed between Channels on and Channels off']);
   });
   it('works out the strength itself: nothing outside the layer\'s own cells, rising from its own edge',()=>{
