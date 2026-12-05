@@ -164,16 +164,73 @@ function summary(lines,label){
 //            tests and no more skipped; below the number the line is a HOLD.
 //   script   the package's test script, as package.json at HEAD gives it.
 //   config   the SHA-256 at HEAD of each file that chooses which tests run:
-//            vitest.config.ts and vite.config.ts, which it merges in. A change
-//            to either, or to the script, is a HOLD before the suite is started.
+//            vitest.config.ts, vite.config.ts, which it merges in, and every
+//            local file those two load, directly or through another local
+//            file (importClosure above). The gate computes that list itself
+//            at every run. A file of the list that is missing here, a file
+//            here that is no longer in the list, a changed hash, or a changed
+//            script is a HOLD before the suite is started, and names the file.
 // To change any of them, add a line below with the new values and the reason.
 // The last line is the one in force and must hold all four; every line must
 // carry a reason, and a line without one makes the test line a HOLD.
 export const suiteFiles=Object.freeze(['vite.config.ts','vitest.config.ts']);
+// Every local file the two configuration files load, directly or through
+// another local file: the whole local import closure, computed here from the
+// files themselves (the lead's ruling of December 4, 2026, 8:05 PM MT; the
+// reviewer changed a file that vite.config.ts imports and the test line still
+// read VERIFIED). "has" says whether a path is a file of HEAD and "read" gives
+// its text. What is followed: import and export-from statements that begin a
+// line, and calls of import or require with one quoted name, wherever the
+// name starts with "./" or "../". Any other name is taken for an
+// installed package or a part of Node and is not followed. Cannot tell is a
+// HOLD: a call whose argument is not one quoted name, a name starting with "#",
+// a name that leaves the repository, or one that is no file of HEAD or could
+// be more than one. Returns the paths in order.
+const scriptKind=/\.(?:[cm]?[jt]s|[jt]sx)$/,endings=['.ts','.mts','.cts','.tsx','.js','.mjs','.cjs','.jsx','.json'];
+export function importClosure(roots,has,read){
+  const found=new Set(),queue=[...roots];
+  for(const f of roots)assert(has(f),f+' is not a file of HEAD');
+  while(queue.length){
+    const file=queue.shift();if(found.has(file))continue;found.add(file);
+    if(!scriptKind.test(file))continue;
+    const text=read(file);assert(typeof text==='string','No text of '+file);
+    assert(!/\b(?:setupFiles|globalSetup)\b/.test(text),file+' holds the word setupFiles or globalSetup; a setup file is loaded by name, not by import, and the gate does not follow it. It is a HOLD until the gate is taught to pin it');
+    const names=[];
+    for(const m of text.matchAll(/^[ \t]*import\s+(?:[\w$*{},\s]+?\s*from\s*)?['"]([^'"\n]*)['"]/gm))names.push(m[1]);
+    for(const m of text.matchAll(/^[ \t]*export\s+(?:type\s+)?(?:\*(?:\s*as\s+[\w$]+)?|\{[^}]*\})\s*from\s*['"]([^'"\n]*)['"]/gm))names.push(m[1]);
+    for(const m of text.matchAll(/\b(?:import|require)\s*\(\s*(?:(['"])([^'"\n]*)\1\s*\)|([^)]*))/g)){
+      // Text that builds an import statement inside a quoted string is not a call: "import {x} from '+name" has no bracket here.
+      assert(m[2]!==undefined,file+' loads a module by a name the gate cannot read ('+JSON.stringify((m[3]??'').trim().slice(0,60))+'); it cannot tell which file that is');
+      names.push(m[2]);
+    }
+    for(const name of names){
+      assert(!name.startsWith('#'),file+' imports '+JSON.stringify(name)+'; a name starting with "#" is mapped by package.json and the gate cannot tell which file that is');
+      if(!/^(?:\.\.?\/|\/|file:)/.test(name))continue;
+      assert(!/^(?:\/|file:)/.test(name),file+' imports '+JSON.stringify(name)+' by an absolute name; the gate cannot tell that it is a file of this repository');
+      const parts=file.split('/').slice(0,-1);
+      for(const part of name.split('/')){
+        if(part==='.'||part==='')continue;
+        if(part==='..'){assert(parts.length>0,file+' imports '+JSON.stringify(name)+', which leaves the repository');parts.pop();}else parts.push(part);
+      }
+      const base=parts.join('/'),tries=has(base)?[base]:[...endings.map(e=>base+e),...(/\.[cm]?js$/.test(base)?[base.replace(/js$/,'ts')]:[]),...endings.map(e=>base+'/index'+e)].filter(has);
+      assert(tries.length===1,file+' imports '+JSON.stringify(name)+', which is '+(tries.length?'more than one file of HEAD ('+tries.join(', ')+')':'no file of HEAD')+'; the gate cannot tell what the test configuration loads');
+      queue.push(tries[0]);
+    }
+  }
+  return [...found].sort();
+}
 export const skippedRecord=Object.freeze([
   Object.freeze({skipped:93,reason:'December 4, 2026: "Tests  1 failed | 455 passed | 93 skipped (549)" on agent/phase-two-gate at 5db70e9 and "Tests  578 passed | 93 skipped (671)" on agent/phase-two-subject at 2315588 and 506f328; the skipped tests are witness tests that stand aside when their private evidence is absent'}),
   Object.freeze({skipped:93,ran:467,script:'vitest run',config:Object.freeze({'vite.config.ts':'3828c3b18f95303a0fb88a78ec4746bf3d065fdb5d803bbda3f02be17efbd92e','vitest.config.ts':'884c474c47d65e13269b1e21d3d5d503b1254478dc8fe7073605d223d7ca27eb'}),
     reason:'December 4, 2026, the lead\'s Job 6b of 7:18 PM: "Tests  1 failed | 466 passed | 93 skipped (560)" measured through the gate\'s launcher on the tree of this commit (parent ba5a997 on agent/phase-two-gate), so 467 tests ran and 93 stood aside; the one failure is src/film/case-state.test.ts. The script and the two hashes are those of HEAD at ba5a997. Raise the least when a branch with more tests is merged'}),
+  Object.freeze({skipped:93,ran:467,script:'vitest run',config:Object.freeze({
+    'tools/first-heart-assets.mjs':'c659cccd0c8f775fa7afb283810ac17b1602c4fb88599b4f47bf8b4329a737d3',
+    'tools/first-site-document.mjs':'ce7d68ab5b8fa90a072c99dc82dca87a6c70459e16287171c624e4347d60084d',
+    'tools/hosted-heart.mjs':'df4967454cdca42af21b12e5757b6e2cfd5a0a4c656bb946eda3a42746f1b154',
+    'tools/pack-heart-fields.mjs':'1efa7fd4c795003d9286a04cb620068b54697168b549e35ba43a2236c70ec855',
+    'vite.config.ts':'3828c3b18f95303a0fb88a78ec4746bf3d065fdb5d803bbda3f02be17efbd92e',
+    'vitest.config.ts':'884c474c47d65e13269b1e21d3d5d503b1254478dc8fe7073605d223d7ca27eb'}),
+    reason:'December 4, 2026, the lead\'s ruling of 8:05 PM MT on the reviewer\'s finding (a file that vite.config.ts imports was changed and the test line still read VERIFIED): the record now holds the whole local import closure of vite.config.ts and vitest.config.ts as the gate computes it, six files at this commit. Neither configuration file names a setup file or a global setup (both read at 8:04 PM MT). The two counts are unchanged; 467 and 93 stand until two parties state the same count for the G7 subject commit'}),
 ]);
 export function suiteRecord(record){
   assert(Array.isArray(record)&&record.length>0,'No recorded number of skipped tests');
@@ -184,9 +241,9 @@ export function suiteRecord(record){
   const last=record.at(-1),n=record.length;
   assert(Number.isInteger(last.ran)&&last.ran>0,'Skipped-tests record line '+n+' (the one in force) holds no least number of tests that must run');
   assert(typeof last.script==='string'&&last.script.length>0,'Skipped-tests record line '+n+' (the one in force) holds no test script');
-  assert(last.config&&typeof last.config==='object'&&Object.keys(last.config).sort().join()===[...suiteFiles].sort().join()&&
-    suiteFiles.every(f=>typeof last.config[f]==='string'&&/^[a-f0-9]{64}$/.test(last.config[f])),
-    'Skipped-tests record line '+n+' (the one in force) does not hold one SHA-256 for each of '+suiteFiles.join(' and '));
+  assert(last.config&&typeof last.config==='object'&&suiteFiles.every(f=>Object.hasOwn(last.config,f))&&
+    Object.entries(last.config).every(([f,h])=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h)&&f.length>0&&!f.startsWith('/')&&!f.split('/').some(x=>x===''||x==='.'||x==='..')),
+    'Skipped-tests record line '+n+' (the one in force) does not hold one SHA-256 for each of '+suiteFiles.join(' and ')+' and for each local file they load');
   return last;
 }
 export function skippedLimit(record){return suiteRecord(record).skipped;}
@@ -195,8 +252,15 @@ export function refuseChangedSuite(script,config,record=skippedRecord){
   const line=suiteRecord(record),where='tools/phase-two-check.mjs (skippedRecord)',next='. It is a HOLD until a new record line there gives the new value and the reason';
   assert(script===line.script,'the package\'s test script is '+JSON.stringify(script)+', not the '+JSON.stringify(line.script)+' recorded in '+where+next);
   assert(config&&typeof config==='object','No reading of the files that choose which tests run');
-  for(const f of suiteFiles)assert(config[f]===line.config[f],f+' at HEAD has SHA-256 '+config[f]+', not the '+line.config[f]+' recorded in '+where+
-    '; a file that chooses which tests run has changed'+next);
+  for(const f of suiteFiles)assert(typeof config[f]==='string','No reading of '+f);
+  // The list is the gate's own reading of this HEAD; the record must hold the same files with the same hashes.
+  for(const f of Object.keys(config).sort()){
+    assert(Object.hasOwn(line.config,f),f+' is loaded by the test configuration (vite.config.ts or vitest.config.ts, directly or through another local file) and has no SHA-256 recorded in '+where+
+      '; a file that can choose which tests run is not pinned'+next);
+    assert(config[f]===line.config[f],f+' at HEAD has SHA-256 '+config[f]+', not the '+line.config[f]+' recorded in '+where+
+      '; a file that chooses which tests run has changed'+next);
+  }
+  for(const f of Object.keys(line.config).sort())assert(Object.hasOwn(config,f),f+' is recorded in '+where+' and is no longer loaded by the test configuration; the files that choose which tests run have changed'+next);
 }
 export function verifyCpuOutput(name,log,source,record=skippedRecord){
   const lines=log.split('\n').map(s=>s.replace(/\r$/,''));
@@ -272,7 +336,10 @@ const liveIO={
     return programLines(p,env,browserVersion(p,env,makeChildHome(liveDir,'browser')));
   },
   // The two files that choose which tests run, as HEAD holds them.
-  testConfig:()=>Object.fromEntries(suiteFiles.map(f=>[f,digest(committedBytes(f))])),
+  testConfig(){
+    const tracked=new Set(gitBytes(['ls-tree','-r','-z','--name-only','HEAD']).toString('utf8').split('\0').filter(Boolean));
+    return Object.fromEntries(importClosure(suiteFiles,f=>tracked.has(f),committed).map(f=>[f,digest(committedBytes(f))]));
+  },
   freeBytes(dir){assert(dir===liveDir,'Free disk is read for this run\'s directory only');return freeDiskBytes(dir);},
   context(){
     assert(liveDir,'No run directory');

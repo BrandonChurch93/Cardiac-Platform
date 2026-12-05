@@ -1,10 +1,11 @@
 import {describe,it,expect,vi} from 'vitest';
+import {execFileSync} from 'node:child_process';
 import {chmodSync,linkSync,lstatSync,mkdirSync,readFileSync,readdirSync,mkdtempSync,renameSync,symlinkSync,utimesSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,committedBytes,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,importClosure,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
 import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
@@ -742,7 +743,8 @@ describe('all named lines are enforced',()=>{
       [full('200')],[full(-1)],[full(1.5)],[null],[{skipped:3,reason:' '},full(3)],
       // Job 6b: the line in force must hold the least that must run, the script and one hash for each of the two files.
       [{skipped:3,reason:why}],[full(3,{ran:0})],[full(3,{ran:'12'})],[full(3,{ran:1.5})],[full(3,{ran:undefined})],[full(3,{script:''})],[full(3,{script:undefined})],
-      [full(3,{config:undefined})],[full(3,{config:{'vitest.config.ts':'b'.repeat(64)}})],[full(3,{config:{...standInSuite[0].config,'other.ts':'c'.repeat(64)}})],
+      [full(3,{config:undefined})],[full(3,{config:{'vitest.config.ts':'b'.repeat(64)}})],[full(3,{config:{...standInSuite[0].config,'../other.ts':'c'.repeat(64)}})],[full(3,{config:{...standInSuite[0].config,'/other.ts':'c'.repeat(64)}})],
+      [full(3,{config:{...standInSuite[0].config,'tools//other.mjs':'c'.repeat(64)}})],[full(3,{config:{...standInSuite[0].config,'tools/other.mjs':'c'.repeat(63)}})],[full(3,{config:{...standInSuite[0].config,'':'c'.repeat(64)}})],
       [full(3,{config:{'vite.config.ts':'A'.repeat(64),'vitest.config.ts':'b'.repeat(64)}})],[full(3,{config:{'vite.config.ts':'a'.repeat(63),'vitest.config.ts':'b'.repeat(64)}})],
       [full(3),{skipped:3,reason:why}]]){
       expect(()=>skippedLimit(bad),JSON.stringify(bad)).toThrow();expect(()=>verifyCpuOutput('test',testLog,head,bad??null),JSON.stringify(bad)).toThrow();
@@ -793,19 +795,23 @@ describe('all named lines are enforced',()=>{
     const line=suiteRecord(skippedRecord),sha=b=>createHash('sha256').update(b).digest('hex');
     // The record in force equals this commit: both files as HEAD holds them, and package.json's test script.
     expect([...suiteFiles]).toEqual(['vite.config.ts','vitest.config.ts']);
-    expect(line.config).toEqual(Object.fromEntries(suiteFiles.map(f=>[f,sha(committedBytes(f))])));
+    // The lead's ruling of 8:05 PM: and every local file the two load, as the gate computes the list from HEAD.
+    const tracked=new Set(execFileSync('git',['ls-tree','-r','-z','--name-only','HEAD']).toString('utf8').split('\0').filter(Boolean));
+    const closure=importClosure(suiteFiles,f=>tracked.has(f),f=>committedBytes(f).toString('utf8'));
+    expect(closure).toEqual(['tools/first-heart-assets.mjs','tools/first-site-document.mjs','tools/hosted-heart.mjs','tools/pack-heart-fields.mjs','vite.config.ts','vitest.config.ts']);
+    expect(line.config).toEqual(Object.fromEntries(closure.map(f=>[f,sha(committedBytes(f))])));
     expect(line.script).toBe(JSON.parse(committedBytes('package.json')).scripts.test);
     // vitest.config.ts merges vite.config.ts in, which is why both are pinned.
     expect(committedBytes('vitest.config.ts').toString()).toContain("import viteConfig from './vite.config.ts';");
     expect(()=>refuseChangedSuite(line.script,{...line.config})).not.toThrow();
     const where='tools/phase-two-check.mjs (skippedRecord)',next='. It is a HOLD until a new record line there gives the new value and the reason';
     const other='e'.repeat(64),file=f=>f+' at HEAD has SHA-256 '+other+', not the '+line.config[f]+' recorded in '+where+'; a file that chooses which tests run has changed'+next;
-    for(const f of suiteFiles)expect(()=>refuseChangedSuite(line.script,{...line.config,[f]:other}),f).toThrow(file(f));
+    for(const f of Object.keys(line.config))expect(()=>refuseChangedSuite(line.script,{...line.config,[f]:other}),f).toThrow(file(f));
     const script='the package\'s test script is "vitest run --exclude src/film", not the "vitest run" recorded in '+where+next;
     expect(()=>refuseChangedSuite('vitest run --exclude src/film',{...line.config})).toThrow(script);
     for(const none of [undefined,null,{},{'vitest.config.ts':line.config['vitest.config.ts']}])expect(()=>refuseChangedSuite(line.script,none)).toThrow();
     // Through the gate: the suite is not started, the other seven are, and the line is a HOLD that names the file.
-    for(const f of suiteFiles){
+    for(const f of Object.keys(line.config)){
       const r=fakeRun({record:skippedRecord,changeIO:io=>{io.testConfig=()=>({...line.config,[f]:other});}});
       expect(r.ok,f).toBe(false);expect(r.calls.map(c=>c.n),f).toEqual(commands.filter(n=>n!=='test'));
       expect(r.line('test'),f).toBe('HOLD: test — npm test -- --allowOnly=false — not started: '+file(f));
@@ -816,8 +822,73 @@ describe('all named lines are enforced',()=>{
     expect(none.line('test')).toMatch(/^HOLD: test — npm test -- --allowOnly=false — not started: /);expect(none.calls.map(c=>c.n)).not.toContain('test');
     // The live gate reads the two files from HEAD by the gate's own git, once, before the suite.
     const text=readFileSync('tools/phase-two-check.mjs','utf8');
-    expect(text).toContain("testConfig:()=>Object.fromEntries(suiteFiles.map(f=>[f,digest(committedBytes(f))])),");
+    expect(text).toContain("return Object.fromEntries(importClosure(suiteFiles,f=>tracked.has(f),committed).map(f=>[f,digest(committedBytes(f))]));");
     expect(text.match(/io\.testConfig\(/g)).toHaveLength(1);
+  });
+  it('test line: every local file the two configuration files load is pinned; the gate computes the list itself',()=>{
+    const line=suiteRecord(skippedRecord),sha=b=>createHash('sha256').update(b).digest('hex'),other='e'.repeat(64);
+    const where='tools/phase-two-check.mjs (skippedRecord)',next='. It is a HOLD until a new record line there gives the new value and the reason';
+    // Through the gate with the stand-in counts and the real list of files, so that the short stand-in output is not what holds the line.
+    const standing=[{...standInSuite[0],config:line.config}],through=config=>fakeRun({record:standing,changeIO:io=>{io.testConfig=()=>config;}}),held='HOLD: test — npm test -- --allowOnly=false — not started: ';
+    // An unchanged tree: the list read from the files as they stand equals the record, and the line is VERIFIED.
+    const tracked=new Set(execFileSync('git',['ls-tree','-r','-z','--name-only','HEAD']).toString('utf8').split('\0').filter(Boolean));
+    const now=Object.fromEntries(importClosure(suiteFiles,f=>tracked.has(f),f=>readFileSync(f,'utf8')).map(f=>[f,sha(readFileSync(f))]));
+    expect(now).toEqual(line.config);expect(()=>refuseChangedSuite(line.script,now)).not.toThrow();
+    let r=through(now);expect(r.line('test')).toMatch(/^VERIFIED: test — /);expect(r.calls.map(c=>c.n)).toContain('test');
+    // The reviewer's case: one file that vite.config.ts imports is changed. The configs themselves are untouched.
+    for(const f of ['tools/hosted-heart.mjs','tools/first-heart-assets.mjs','tools/first-site-document.mjs','tools/pack-heart-fields.mjs']){
+      const changed=f+' at HEAD has SHA-256 '+other+', not the '+line.config[f]+' recorded in '+where+'; a file that chooses which tests run has changed'+next;
+      expect(()=>refuseChangedSuite(line.script,{...now,[f]:other}),f).toThrow(changed);
+      r=through({...now,[f]:other});expect(r.ok,f).toBe(false);expect(r.line('test'),f).toBe(held+changed);expect(r.calls.map(c=>c.n),f).not.toContain('test');
+    }
+    // A new local import added to a configuration file without a pin. The stand-in tree is this commit's files with one more line in vite.config.ts.
+    const files=new Map([...Object.keys(now)].map(f=>[f,readFileSync(f,'utf8')]));
+    const grown=(extra,more={})=>{const tree=new Map([...files,...Object.entries(more)]);tree.set('vite.config.ts',extra+files.get('vite.config.ts'));return importClosure(suiteFiles,f=>tree.has(f),f=>tree.get(f));};
+    expect(grown('import {only} from \'./tools/only-these-tests.mjs\';\n',{'tools/only-these-tests.mjs':'export const only=1;\n'})).toContain('tools/only-these-tests.mjs');
+    const added={...now,'vite.config.ts':other,'tools/only-these-tests.mjs':'f'.repeat(64)};
+    const unpinned='tools/only-these-tests.mjs is loaded by the test configuration (vite.config.ts or vitest.config.ts, directly or through another local file) and has no SHA-256 recorded in '+where+'; a file that can choose which tests run is not pinned'+next;
+    expect(()=>refuseChangedSuite(line.script,added)).toThrow(unpinned);
+    // The same file reached through another local file, with every recorded hash unchanged: still named.
+    expect(()=>refuseChangedSuite(line.script,{...now,'tools/only-these-tests.mjs':'f'.repeat(64)})).toThrow(unpinned);
+    r=through({...now,'tools/only-these-tests.mjs':'f'.repeat(64)});expect(r.ok).toBe(false);expect(r.line('test')).toBe(held+unpinned);expect(r.calls.map(c=>c.n)).not.toContain('test');
+    // A recorded file that is no longer loaded is a HOLD too.
+    const {['tools/pack-heart-fields.mjs']:gone,...fewer}=now;
+    expect(()=>refuseChangedSuite(line.script,fewer)).toThrow('tools/pack-heart-fields.mjs is recorded in '+where+' and is no longer loaded by the test configuration; the files that choose which tests run have changed'+next);
+    // How the list is read. [files, the list or the refusal]
+    const tree=o=>{const m=new Map(Object.entries({'vite.config.ts':'export default {};\n','vitest.config.ts':'import base from \'./vite.config.ts\';\nexport default base;\n',...o}));return ()=>importClosure(suiteFiles,f=>m.has(f),f=>m.get(f));};
+    const both=['vite.config.ts','vitest.config.ts'];
+    expect(tree({})()).toEqual(both);
+    for(const [label,text,more,list] of [
+      ['a default import','import a from \'./a.mjs\';\n',{'a.mjs':''},['a.mjs']],
+      ['named imports over several lines','import {\n  a,\n  b as c\n} from "./lib/a.mjs";\n',{'lib/a.mjs':''},['lib/a.mjs']],
+      ['an import for its effect','import \'./a.mjs\';\n',{'a.mjs':''},['a.mjs']],
+      ['a namespace import','import * as a from \'./a.mjs\';\n',{'a.mjs':''},['a.mjs']],
+      ['an export from','export {a} from \'./a.mjs\';\nexport * from \'./b.mjs\';\n',{'a.mjs':'','b.mjs':''},['a.mjs','b.mjs']],
+      ['a call with a quoted name','const a=await import(\'./a.mjs\');\n',{'a.mjs':''},['a.mjs']],
+      ['the older call','const a=require ( "./a.cjs" );\n',{'a.cjs':''},['a.cjs']],
+      ['a file reached through another, and back again','import \'./a.mjs\';\n',{'a.mjs':'import \'./lib/b.mjs\';\n','lib/b.mjs':'import \'../a.mjs\';\nimport \'./c.json\';\n','lib/c.json':'{"import":"./d.mjs"}'},['a.mjs','lib/b.mjs','lib/c.json']],
+      ['a name without its ending','import a from \'./a\';\n',{'a.ts':''},['a.ts']],
+      ['a folder','import a from \'./lib\';\n',{'lib/index.mjs':''},['lib/index.mjs']],
+      ['a .js name for a .ts file','import a from \'./a.js\';\n',{'a.ts':''},['a.ts']],
+      ['installed packages and parts of Node are not followed','import {x} from \'vite\';\nimport fs from \'node:fs\';\nimport y from \'@scope/pkg/sub.js\';\n',{},[]],
+      ['text that builds an import inside a string is not one','const boot=\'import {x} from \'+JSON.stringify(name)+\';\';\nexport default {base:\'./\'};\n',{},[]],
+    ])expect(tree({'vite.config.ts':text,...more})(),label).toEqual([...list,...both].sort());
+    for(const [label,text,more,refusal] of [
+      ['a name that is no file','import a from \'./missing.mjs\';\n',{},'vite.config.ts imports "./missing.mjs", which is no file of HEAD; the gate cannot tell what the test configuration loads'],
+      ['a name that could be two files','import a from \'./a\';\n',{'a.ts':'','a.mjs':''},'vite.config.ts imports "./a", which is more than one file of HEAD (a.ts, a.mjs)'],
+      ['a name that leaves the repository','import a from \'../a.mjs\';\n',{},'vite.config.ts imports "../a.mjs", which leaves the repository'],
+      ['an absolute name','import a from \'/etc/a.mjs\';\n',{},'vite.config.ts imports "/etc/a.mjs" by an absolute name'],
+      ['a mapped name','import a from \'#a\';\n',{},'vite.config.ts imports "#a"; a name starting with "#" is mapped by package.json'],
+      ['a call with a name made at run time','const a=await import(which);\n',{},'vite.config.ts loads a module by a name the gate cannot read ("which")'],
+      ['a call with a joined name','const a=require(\'./a\'+ending);\n',{'a.mjs':''},'vite.config.ts loads a module by a name the gate cannot read'],
+      ['a missing file two steps away','import \'./a.mjs\';\n',{'a.mjs':'import \'./b.mjs\';\n'},'a.mjs imports "./b.mjs", which is no file of HEAD'],
+      ['a setup file named in the config','export default {test:{setupFiles:[\'./setup.mjs\']}};\n',{'setup.mjs':''},'vite.config.ts holds the word setupFiles or globalSetup'],
+      ['a global setup named in a file the config loads','import \'./a.mjs\';\n',{'a.mjs':'export const t={globalSetup:\'./g.mjs\'};\n'},'a.mjs holds the word setupFiles or globalSetup'],
+    ])expect(tree({'vite.config.ts':text,...more}),label).toThrow(refusal);
+    expect(()=>importClosure(suiteFiles,()=>false,()=>'')).toThrow('vite.config.ts is not a file of HEAD');
+    // The reader fails: the line is a HOLD and the suite is not started.
+    r=fakeRun({record:standing,changeIO:io=>{io.testConfig=()=>{throw Error('vite.config.ts imports "./missing.mjs", which is no file of HEAD');};}});
+    expect(r.line('test')).toBe(held+'vite.config.ts imports "./missing.mjs", which is no file of HEAD');expect(r.calls.map(c=>c.n)).not.toContain('test');
   });
   it('layout line: whole anchored lines only, zero failed and zero unproven, and the printed source is HEAD',()=>{
     expect(verifyCpuOutput('layoutcheck',layoutLog(),head)).toBe('source equals HEAD; '+layoutResult);
