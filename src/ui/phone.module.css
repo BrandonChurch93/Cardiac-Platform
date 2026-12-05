@@ -32,6 +32,10 @@
 .who{display:flex;flex-direction:column;align-items:flex-end;min-width:0;margin-inline-start:auto;padding-top:2px}
 .whoName{font-size:max(14px,var(--text-min));line-height:1.2;white-space:nowrap}
 .whoCase{display:flex;align-items:center;gap:8px;margin-top:-6px;font-size:max(13px,var(--text-min));color:var(--muted);white-space:nowrap}
+/* Where no name stands above it (the screens with no case), the notice's whole touch
+   box stays inside the window: nothing lifts it. */
+.who:has(>.whoCase:only-child){padding-top:0}
+.whoCase:only-child{margin-top:0}
 .headNavs{display:flex;flex-wrap:wrap;column-gap:20px;border-top:1px solid var(--line)}
 .headNavs nav{display:flex;flex:1 1 auto;justify-content:space-between;gap:4px}
 .headNavs nav+nav{flex:0 1 auto;gap:8px}
