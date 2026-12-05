@@ -69,8 +69,10 @@ export function makeChildHome(runDir,name){
 }
 // The gate cannot vouch for a process that was started with a preload or other
 // Node settings of the caller's: they run inside the gate itself.
-export function refuseCallerNodeSettings(nodeOptions=process.env.NODE_OPTIONS,execArgv=process.execArgv){
-  const set=[];
+// Called with no argument by the gate. A test passes the two values in one
+// object, so that "not set" can be said without this process's own being read.
+export function refuseCallerNodeSettings(caller={nodeOptions:process.env.NODE_OPTIONS,execArgv:process.execArgv}){
+  const {nodeOptions,execArgv}=caller,set=[];assert(Array.isArray(execArgv),'No node options list');
   if(nodeOptions!==undefined&&nodeOptions!=='')set.push('NODE_OPTIONS='+nodeOptions);
   if(execArgv.length)set.push('node was started with '+execArgv.join(' '));
   assert(set.length===0,'The caller\'s Node settings reach the gate\'s own process: '+set.join('; ')+'. Start the gate as "node tools/gate.mjs --phase 2" with NODE_OPTIONS unset');

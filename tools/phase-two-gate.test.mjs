@@ -637,15 +637,16 @@ describe('the test command refuses "only", and the gate refuses a caller\'s Node
     expect(r.line('test')).toMatch(/^VERIFIED: test — npm test -- --allowOnly=false exit 0; /);
   });
   it('refuses NODE_OPTIONS or node options of the caller, and accepts none',()=>{
-    expect(()=>refuseCallerNodeSettings(undefined,[])).not.toThrow();expect(()=>refuseCallerNodeSettings('',[])).not.toThrow();
-    expect(()=>refuseCallerNodeSettings('--require /x/preload.cjs',[])).toThrow('The caller\'s Node settings reach the gate\'s own process: NODE_OPTIONS=--require /x/preload.cjs. Start the gate as "node tools/gate.mjs --phase 2" with NODE_OPTIONS unset');
-    expect(()=>refuseCallerNodeSettings(undefined,['--import','/x/preload.mjs'])).toThrow('The caller\'s Node settings reach the gate\'s own process: node was started with --import /x/preload.mjs. Start the gate');
-    expect(()=>refuseCallerNodeSettings(' ',['--inspect'])).toThrow('NODE_OPTIONS= ; node was started with --inspect.');
+    // The values are passed in, never read from this process: under the gate this very suite runs with the gate's NODE_OPTIONS.
+    expect(()=>refuseCallerNodeSettings({nodeOptions:undefined,execArgv:[]})).not.toThrow();expect(()=>refuseCallerNodeSettings({nodeOptions:'',execArgv:[]})).not.toThrow();
+    expect(()=>refuseCallerNodeSettings({nodeOptions:'--require /x/preload.cjs',execArgv:[]})).toThrow('The caller\'s Node settings reach the gate\'s own process: NODE_OPTIONS=--require /x/preload.cjs. Start the gate as "node tools/gate.mjs --phase 2" with NODE_OPTIONS unset');
+    expect(()=>refuseCallerNodeSettings({nodeOptions:undefined,execArgv:['--import','/x/preload.mjs']})).toThrow('The caller\'s Node settings reach the gate\'s own process: node was started with --import /x/preload.mjs. Start the gate');
+    expect(()=>refuseCallerNodeSettings({nodeOptions:' ',execArgv:['--inspect']})).toThrow('NODE_OPTIONS= ; node was started with --inspect.');
     // The live gate asks before it resolves a program: the call is the first statement of its programs step.
     expect(readFileSync('tools/phase-two-check.mjs','utf8')).toContain("  programs(){\n    refuseCallerNodeSettings();\n");
   });
   it('held at the start: with the caller\'s setting present no child is started and all eight checks are a HOLD that names it',()=>{
-    const r=fakeRun({changeIO:io=>{io.programs=()=>{refuseCallerNodeSettings('--require /x/preload.cjs',[]);return ['unreachable'];};}});
+    const r=fakeRun({changeIO:io=>{io.programs=()=>{refuseCallerNodeSettings({nodeOptions:'--require /x/preload.cjs',execArgv:[]});return ['unreachable'];};}});
     expect(r.ok).toBe(false);expect(r.calls).toHaveLength(0);
     for(const n of commands)expect(r.line(n)).toMatch(new RegExp('^HOLD: '+n+' — The caller\'s Node settings reach the gate\'s own process: NODE_OPTIONS=--require /x/preload\\.cjs\\. '));
     expect(r.prints.at(-1)).toMatch(/^HOLD: Phase 2 did not pass\./);
