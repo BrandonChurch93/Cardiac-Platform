@@ -56,9 +56,11 @@ export function WaveTransport() {
   const percent=position/duration*100;
   useEffect(()=>{
     if(!playing)return;let raf=0;mark.current=0;
-    const tick=(now:number)=>{if(mark.current){time.current=(time.current+(now-mark.current)*speed)%BEAT_LENGTH_MS;setPosition(time.current)}mark.current=now;raf=requestAnimationFrame(tick)};
+    // The speed is read where it is used, so a speed change while playing does not
+    // restart this loop and drop the time since the last callback.
+    const tick=(now:number)=>{if(mark.current){time.current=(time.current+(now-mark.current)*live.current.speed)%BEAT_LENGTH_MS;setPosition(time.current)}mark.current=now;raf=requestAnimationFrame(tick)};
     raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
-  },[playing,speed,duration]);
+  },[playing]);
   function setPlay(v:boolean){setPlaying(v);control({transport:v?'play':'pause',positionMs:Math.round(time.current),speed})}
   return <section className={css.waveTransport} aria-label="Wave playback study" {...fixed('chrome')}><div className={css.rate}><span>{w.patient.restingRate.value}</span> {w.patient.restingRate.unit}<small>Resting rate</small></div>
     <div className={css.signal}><div className={css.signalTitle}><span>Lead II <b>/</b> schematic trace</span><span>{Math.round(position)} ms</span></div>
