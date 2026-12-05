@@ -19,7 +19,10 @@ export const heartId = 'priorbeat-heart';
 
 export type DrawnAnchor = {id: string, screen: Pt, rest: Pt, travel: number, facing: boolean};
 export type Drawn = {
+  /** `timeMs` is the wave's time: what a label says may follow it. No label moves by it. */
   frame: {index: number, frozen: boolean, timeMs: number | null},
+  /** The picture's own time on the page's clock, in ms. It goes on while the wave is held, and every label moves by it. */
+  pictureMs: number | null,
   envelope: Box,
   anchors: DrawnAnchor[],
   /** Whether the scene gave resting points and travel. Without them the layout follows the dots and leans on history. */
@@ -36,7 +39,7 @@ const point = (v: unknown): v is Pt => Array.isArray(v) && v.length === 2 && isP
  * with no envelope nothing is drawn (ruling of the lead). No other box is taken in its place and none is remembered.
  */
 export function readDrawn(detail: unknown): Drawn | null {
-  const d = detail as {frame?: {index?: unknown, frozen?: unknown, timeMs?: unknown}, envelope?: unknown, anchors?: unknown};
+  const d = detail as {frame?: {index?: unknown, frozen?: unknown, timeMs?: unknown}, pictureMs?: unknown, envelope?: unknown, anchors?: unknown};
   if (!d || typeof d !== 'object' || !Array.isArray(d.anchors) || !box(d.envelope)) return null;
   const envelope = d.envelope;
   const anchors: DrawnAnchor[] = [];
@@ -49,8 +52,31 @@ export function readDrawn(detail: unknown): Drawn | null {
   }
   return {
     frame: {index: number(d.frame?.index) ? d.frame.index : 0, frozen: d.frame?.frozen === true, timeMs: number(d.frame?.timeMs) ? d.frame.timeMs : null},
+    pictureMs: number(d.pictureMs) ? d.pictureMs : null,
     envelope, anchors, steady,
   };
+}
+
+
+/**
+ * Where the layer has to stand so that its box is the window's. The layer is a fixed box: it is placed from the
+ * window unless an element above it holds fixed boxes (a perspective, a transform), and then from that element.
+ * `shift` is where its style puts it now and `at` is where its box then stands in the window; the answer moves it
+ * back by that, at the window's own size. A browser places a box in steps finer than a hundredth of a pixel, but not
+ * endlessly fine: a box that close is in place, and moving it again would only step it to and fro.
+ */
+export function onWindow(shift: Pt, at: Pt, viewport: Size): {shift: Pt, width: number, height: number} {
+  const placed = Math.abs(at[0]) < 0.01 && Math.abs(at[1]) < 0.01;
+  return {shift: placed ? shift : [shift[0] - at[0], shift[1] - at[1]], width: viewport.width, height: viewport.height};
+}
+
+/**
+ * The time a frame's labels move by: the picture's own, on the page's clock. A wave that is held, slowed or sped up does
+ * not hold, slow or hurry a label. A frame held for study has no motion and needs no time. Any other frame without a
+ * picture time gives none and is not drawn: the wave's time is never taken in its place.
+ */
+export function pageTime(drawn: Drawn): number | null {
+  return drawn.pictureMs ?? (drawn.frame.frozen ? 0 : null);
 }
 
 /**
@@ -83,23 +109,33 @@ export type SourceLine = {id: string, anchor: string, /** Dot end at rest, then 
 export const sourceId = (anchor: string) => 'source:' + anchor;
 
 /**
- * Two points on a row's middle line, one near each end, found by asking which points lie on the row (`on`). The search
- * halves the gap nine times from the row's box, which is finer than a hundredth of the box's height. Null when the row
- * is too narrow to tell a slant or the middle of its box does not lie on it.
+ * Two points on a row's middle line, one near each end, found by asking the page which pixels the row touches.
+ *
+ * `touches(x, y)` says whether the row touches the square of one pixel from (x, y) to (x + 1, y + 1). MEASURED in
+ * Chromium on a level page: that is what the page answers when asked what lies at a point, at whole numbers and
+ * between them. So the smallest y that touches is one pixel above the row's top edge, and the largest is its bottom
+ * edge; and the answer belongs to the pixel's middle, half a pixel to the right of x.
+ *
+ * NAMED LIMIT, MEASURED at 1920x1080 on the turned wing: there the page answers 0.41 px higher than the row's box says,
+ * at both edges and both ends, which leaves the middle 0.4 px high. Cause UNKNOWN. See smoke-slant.mjs, which prints it.
+ *
+ * The search halves the gap nine times from the row's box, which is finer than a hundredth of the box's height. Null
+ * when the row is too narrow to tell a slant or the middle of its box does not lie on it.
  */
-export function rowMiddle(box: Box, on: (x: number, y: number) => boolean): [Pt, Pt] | null {
-  const inset = 2, steps = 9;
+export function rowMiddle(box: Box, touches: (x: number, y: number) => boolean): [Pt, Pt] | null {
+  const inset = 2, steps = 9, pixel = 1;
   if (!isBox(box) || box[2] - box[0] <= 4 * inset) return null;
   const middleAt = (x: number): number | null => {
-    const start = (box[1] + box[3]) / 2;
-    if (!on(x, start)) return null;
-    let lo = box[1] - 1, top = start, hi = box[3] + 1, bottom = start;
-    for (let i = 0; i < steps; i++) { const m = (lo + top) / 2; if (on(x, m)) top = m; else lo = m; }
-    for (let i = 0; i < steps; i++) { const m = (bottom + hi) / 2; if (on(x, m)) bottom = m; else hi = m; }
-    return (top + bottom) / 2;
+    // The pixel that lies about the middle of the box.
+    const start = (box[1] + box[3] - pixel) / 2;
+    if (!touches(x, start)) return null;
+    let lo = box[1] - 2 * pixel, top = start, hi = box[3] + pixel, bottom = start;
+    for (let i = 0; i < steps; i++) { const m = (lo + top) / 2; if (touches(x, m)) top = m; else lo = m; }
+    for (let i = 0; i < steps; i++) { const m = (bottom + hi) / 2; if (touches(x, m)) bottom = m; else hi = m; }
+    return (top + pixel + bottom) / 2;
   };
-  const x1 = box[0] + inset, x2 = box[2] - inset, y1 = middleAt(x1), y2 = middleAt(x2);
-  return y1 !== null && y2 !== null ? [[x1, y1], [x2, y2]] : null;
+  const x1 = box[0] + inset, x2 = box[2] - inset - pixel, y1 = middleAt(x1), y2 = middleAt(x2);
+  return y1 !== null && y2 !== null ? [[x1 + pixel / 2, y1], [x2 + pixel / 2, y2]] : null;
 }
 
 /**

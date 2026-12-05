@@ -26,6 +26,8 @@ export type Wish = {
   closedByKey?: boolean,
   /** The labels whose spots are pressed. One that must wait for a label that is leaving shows its dot meanwhile. */
   pressed?: readonly string[],
+  /** The labels whose dot a press has already put there whole: one that arrives on this frame begins with the dot's time spent. */
+  stands?: readonly string[],
 };
 
 const sameSlot = (a: DrawnLine, b: DrawnLine) => !!a.box && !!b.box && a.rail === b.rail && a.box.every((v, i) => Math.abs(v - b.box![i]) < 0.01);
@@ -62,7 +64,7 @@ export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[],
   const mayEnter = !plans.some(p => p.piece.life.phase === 'returning' || (leaving(p.piece.life.phase) && !p.same && p.manner !== 'instant'));
   const out: Piece[] = [], looks: Look[] = [], left: string[] = [];
   for (const {piece, target, shown, same, manner} of plans) {
-    const life = step(piece.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same, dotFirst: !!wish.pressed?.includes(piece.id)});
+    const life = step(piece.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same, dotFirst: !!wish.pressed?.includes(piece.id), dotStands: !!wish.stands?.includes(piece.id)});
     const look = lookAt(life, now);
     if (!target && life.phase === 'out' && gone(look)) { left.push(piece.id); continue; }
     out.push({...piece, label: labels.find(l => l.id === piece.id) ?? piece.label, life, shown, by: life.phase === 'held' ? null : piece.by});

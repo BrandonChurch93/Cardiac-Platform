@@ -8,21 +8,31 @@
 // has been dispatched. React renders the empty layer; the parts inside it are
 // written by hand, because they change every frame.
 //
+// A label moves by the picture's own time on the page's clock, which goes on
+// while the wave is held; while anything of the layer's is moving it asks the
+// scene for the next picture. A press on a spot is answered at the down: the
+// scene reports the press, the spot is marked, and the next picture carries
+// the dot (press.ts). The label itself opens at the release.
+//
 // Markers, agreed with the layout judge: `data-hairline-layer` on the layer;
 // on every part `data-hairline-id`, `data-hairline-part` (line, dot, label),
 // `data-hairline-kind` (label, source) and `data-hairline-state` (out, drawing,
 // held, returning). A part is in the page only while it paints something.
+// On a spot, `data-hairline-press="down"` from the scene's press to its end.
 
 import React, {useEffect, useRef} from 'react';
+import {PRESS, PRESS_END, askForPicture} from '../../core/drawn-time';
 import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, ranked, readDrawn, rowMiddle, rowSeen, separationOf, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, onWindow, pageTime, ranked, readDrawn, rowMiddle, rowSeen, separationOf, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
+import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
 import type {Size} from './solver';
+import {passWheel} from './wheel';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const viewKeys: readonly string[] = (config.motion.interactions.find(i => i.n === 23)!.values as {keys: string[]}).keys;
@@ -55,28 +65,37 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
   let wasAway: string[] = [];
   const selected = new Set<string>();
+  /** The presses being answered, by spot; how each one's dot looks in this picture; and the dot of one whose label is not in the page. */
+  const answers = new Map<string, Answer>(), answered = new Map<string, DotLook>(), lone = new Map<string, SVGCircleElement>();
+  /** How the last press that ended came to its end: a pointer's click opens a label only after "lifted". */
+  let lastEnd: Parameters<typeof selects>[1] = null;
+  const unanswered = {opens: false, own: 0};
+  /** One more picture, please: something of the layer's changed while the scene may be drawing nothing. A page that cannot name the heart has no scene to ask. */
+  const ask = () => { const heart = document.getElementById?.(heartId); if (heart) askForPicture(heart); };
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const measure = document.createElement('span');
   measure.className = css.measure;
   words.appendChild(measure);
 
   /**
-   * Keep the layer's box on the viewport, so its units are the viewport's CSS pixels and a part's numbers are where it
-   * paints. A fixed box is placed from the viewport unless something above it tilts or holds perspective, as the
-   * workspace does below the wide size; then it is placed from that element and has to be moved back.
+   * The layer's box is the window's from its mount: its units are then the window's CSS pixels and a part's numbers are
+   * where it paints, and the page lays out alike before and after the first picture. The style sheet places a fixed box
+   * from the window unless something above it holds fixed boxes, as a room that holds perspective does; then it is
+   * placed from that element and is moved back here. Done at mount, at a resize of the window and at a change of
+   * screen; never in the handler of a drawn frame, which moves only what is inside the box. A page that cannot tell
+   * where a box stands has none to fit.
    */
   let shift: Pt = [0, 0], fitted = '';
-  const align = (viewport: Size) => {
-    const box = root.getBoundingClientRect();
-    // A browser places a box in steps finer than a hundredth of a pixel, but not endlessly fine. A box that close is in
-    // place: moving it again would only step it to and fro, frame after frame.
-    const placed = Math.abs(box.left) < 0.01 && Math.abs(box.top) < 0.01;
-    const next: Pt = placed ? shift : [shift[0] - box.left, shift[1] - box.top], fit = px(next[0]) + ',' + px(next[1]) + ',' + viewport.width + ',' + viewport.height;
-    if (fit === fitted) return;
-    shift = next; fitted = fit;
-    root.style.left = next[0] + 'px'; root.style.top = next[1] + 'px';
+  const fit = () => {
+    const page = document.documentElement;
+    if (!page || typeof root.getBoundingClientRect !== 'function') return;
+    const box = root.getBoundingClientRect(), next = onWindow(shift, [box.left, box.top], {width: page.clientWidth, height: page.clientHeight});
+    const text = px(next.shift[0]) + ',' + px(next.shift[1]) + ',' + next.width + ',' + next.height;
+    if (text === fitted) return;
+    shift = next.shift; fitted = text;
+    root.style.left = shift[0] + 'px'; root.style.top = shift[1] + 'px';
     root.style.right = root.style.bottom = 'auto';
-    root.style.width = viewport.width + 'px'; root.style.height = viewport.height + 'px';
+    root.style.width = next.width + 'px'; root.style.height = next.height + 'px';
   };
 
   /** The share of the font size a capital paints, measured in the face the browser really uses here. */
@@ -130,14 +149,15 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   };
   /**
    * Two points on the row's middle line, near its two ends. A turned panel's rows slant on screen, so the middle of the
-   * row's box is not the row's height at the panel's edge. The page itself is asked which points lie on the row.
+   * row's box is not the row's height at the panel's edge. The page itself is asked which pixels the row touches: every
+   * element at the point, so that a neighbour painted over the row's edge does not hide the edge.
    * Asked again only when the row or its panel has moved.
    */
   const middles = new WeakMap<Element, {key: string, middle: [Pt, Pt] | null}>();
   const middleOf = (el: Element, box: Box, panel: Box): [Pt, Pt] | null => {
     const key = box.map(px).join() + '|' + panel.map(px).join(), known = middles.get(el);
     if (known?.key === key) return known.middle;
-    const middle = typeof document.elementFromPoint === 'function' ? rowMiddle(box, (x, y) => { const hit = document.elementFromPoint(x, y); return !!hit && el.contains(hit); }) : null;
+    const middle = typeof document.elementsFromPoint === 'function' ? rowMiddle(box, (x, y) => document.elementsFromPoint(x, y).some(hit => el.contains(hit))) : null;
     middles.set(el, {key, middle});
     return middle;
   };
@@ -180,12 +200,14 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       l.setAttribute('stroke-opacity', px(look.stroke));
       l.setAttribute('data-hairline-state', phase);
     } else drop(parts, 'line');
-    if (look.dot > 0 && look.grow > 0) {
+    // A label's own dot and the dot that answers a press on its spot are one dot.
+    const answer = item.kind === 'label' ? answered.get(item.id) : undefined, disc = answer ? mixed(look, answer) : look;
+    if (disc.dot > 0 && disc.grow > 0) {
       if (!parts.dot) { parts.dot = document.createElementNS(SVG, 'circle'); mark(parts.dot, item, 'dot'); svg.appendChild(parts.dot); }
       const c = parts.dot;
       c.setAttribute('cx', px(dot[0])); c.setAttribute('cy', px(dot[1]));
-      c.setAttribute('r', px(dotRadius(cap) * look.grow));
-      c.setAttribute('fill-opacity', px(look.dot));
+      c.setAttribute('r', px(dotRadius(cap) * disc.grow));
+      c.setAttribute('fill-opacity', px(disc.dot));
       c.setAttribute('data-hairline-state', phase);
     } else drop(parts, 'dot');
     if (item.label && g.box && (look.number > 0 || look.unit > 0)) {
@@ -206,6 +228,28 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
 
   const toggle = (id: string) => { if (selected.has(id)) selected.delete(id); else selected.add(id); };
 
+  /**
+   * The dot that answers a press where the label's own dot is not in the page: before the label opens, or where none
+   * can. It stands on the tissue, where the label's dot would. Where the label paints its dot, that dot is the answer.
+   */
+  function answerDots(at: (id: string) => Pt | null) {
+    for (const [id, look] of answered) {
+      const where = page.get(id)?.dot || !(look.dot > 0 && look.grow > 0) ? null : at(id);
+      let c = lone.get(id);
+      if (!where) { c?.remove(); lone.delete(id); continue; }
+      if (!c) {
+        c = document.createElementNS(SVG, 'circle');
+        c.setAttribute('data-hairline-id', id); c.setAttribute('data-hairline-part', 'dot'); c.setAttribute('data-hairline-kind', 'label');
+        svg.appendChild(c); lone.set(id, c);
+      }
+      c.setAttribute('cx', px(where[0])); c.setAttribute('cy', px(where[1]));
+      c.setAttribute('r', px(dotRadius(cap) * look.grow));
+      c.setAttribute('fill-opacity', px(look.dot));
+      c.setAttribute('data-hairline-state', answers.get(id)?.endAt === null || selected.has(id) ? 'drawing' : 'returning');
+    }
+    for (const [id, c] of lone) if (!answered.has(id)) { c.remove(); lone.delete(id); }
+  }
+
   /** A control on each spot whose label shows only when asked for: a click, a tap, Enter or Space. It paints nothing unless focused. */
   function reach() {
     for (const spot of reachable) {
@@ -214,8 +258,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
         const label = labels.find(l => l.id === spot.id)!;
         b = document.createElement('button'); b.type = 'button'; b.className = css.spot;
         b.setAttribute('data-hairline-spot', label.id); b.setAttribute('aria-label', label.text);
-        // The browser's own click: a press let go on the same spot, a tap, or a key. A press dragged away is no click.
-        b.addEventListener('click', () => toggle(label.id));
+        // A click selects by key, or by a pointer after a press on this spot that the scene says ended "lifted". After a
+        // press that ended any other way the browser may still send a click, and it opens nothing.
+        b.addEventListener('click', e => { if (!selects(e.detail, lastEnd, label.id)) return; lastEnd = null; toggle(label.id); ask(); });
         words.appendChild(b); spots.set(label.id, b);
       }
       b.style.left = px(spot.screen[0]) + 'px'; b.style.top = px(spot.screen[1]) + 'px';
@@ -223,6 +268,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       if (b.getAttribute('data-hairline-reach') !== by) { b.setAttribute('data-hairline-reach', by); b.style.pointerEvents = spot.keysOnly ? 'none' : ''; }
       // A spot reads pressed from the frame of the press: a selection that is let go on a frame is let go before this.
       b.setAttribute('aria-pressed', String(selected.has(spot.id)));
+      // Down, from the scene's press to its end. It says nothing of selection.
+      if (answers.get(spot.id)?.endAt === null) b.setAttribute('data-hairline-press', 'down'); else b.removeAttribute('data-hairline-press');
     }
     for (const [id, b] of spots) if (!reachable.some(s => s.id === id)) { b.remove(); spots.delete(id); }
     // The spots stand in the page in config's order, so that "the earlier one keeps the target" can be read from the page.
@@ -238,8 +285,10 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   function blank() {
     for (const id of [...page.keys()]) clear(id);
     pieces = []; layout = null; key = ''; reachable = [];
+    answered.clear(); answerDots(() => null);
     reach();
   }
+  const warn = () => { if (!warned) { warned = true; console.warn('Hairline labels: the drawn frame carries no pictureMs, so nothing is drawn.'); } };
 
   function onDrawn(event: Event) {
     if ((event.target as Element | null)?.id !== heartId) return;
@@ -248,15 +297,10 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     const drawn = readDrawn((event as CustomEvent).detail);
     if (!drawn) { afterNoEnvelope = true; blank(); return; }
     const frozen = drawn.frame.frozen;
-    // The frame's own clock, or none: a frame held for study needs no clock, and any other frame without one is not drawn,
-    // because a clock of the page's own could not be played again.
-    if (drawn.frame.timeMs === null && !frozen) {
-      if (!warned) { warned = true; console.warn('Hairline labels: the drawn frame carries no frame.timeMs, so nothing is drawn.'); }
-      blank();
-      return;
-    }
-    const now = drawn.frame.timeMs ?? 0;
-    align(viewport);
+    // The picture's own time on the page's clock, read once by the scene for this picture: every label moves by it, and
+    // the layer keeps no clock of its own. A frame held for study needs none; any other frame without one is not drawn.
+    const now = pageTime(drawn);
+    if (now === null) { warn(); blank(); return; }
 
     const wantCap = capHeight(viewport.height, drawn.envelope[3] - drawn.envelope[1]);
     if (wantCap !== cap) {
@@ -305,30 +349,74 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     // When the envelope arrives after frames that had none, the labels come in as a fade.
     const calm: Manner = calmFor(frozen, !!reduced?.matches, afterNoEnvelope);
     afterNoEnvelope = false;
-    const next = advance(pieces, linesOn(layout, drawn, asked), asked, drawn, now, {calm, closedByKey, pressed: [...selected]});
+    // The presses being answered, as this picture finds them. One whose dot stands whole hands a label that opens now a dot already drawn, however late this picture comes after the lift.
+    for (const [id, answer] of answers) answers.set(id, seenAt(answer, now));
+    const stands = [...answers].filter(([id, answer]) => standsWhole(answer, now, selected.has(id))).map(([id]) => id);
+    const next = advance(pieces, linesOn(layout, drawn, asked), asked, drawn, now, {calm, closedByKey, pressed: [...selected], stands});
     pieces = next.pieces;
     for (const id of next.left) clear(id);
+    answered.clear();
+    for (const [id, answer] of answers) {
+      const i = pieces.findIndex(p => p.id === id && p.kind === 'label');
+      const look = answerLook(answer, now, i < 0 ? unanswered : {opens: selected.has(id) && !!pieces[i].shown, own: next.looks[i].dot});
+      if (look) answered.set(id, look); else answers.delete(id);
+    }
     pieces.forEach((piece, i) => paint(piece, next.looks[i]));
+    answerDots(id => { const label = labels.find(l => l.id === id), anchor = label && drawn.anchors.find(a => a.id === label.anchor); return anchor && anchor.facing ? anchor.screen : null; });
     reach();
+    // While anything of the layer's own is still moving, the next picture is asked for: a held wave draws none by itself.
+    const moving = !frozen && (pieces.some(p => p.life.phase === 'drawing' || p.life.phase === 'returning') || [...answers.values()].some(answer => !still(answer, now))
+      || (hover.id !== null && now - hover.since < timings.dwell));
+    if (moving) askForPicture(event.target as EventTarget);
   }
 
-  const onMove = (e: PointerEvent) => { pointer = {at: [e.clientX, e.clientY], touch: e.pointerType === 'touch'}; };
+  /** The scene reports a press on a spot, inside the browser's own pointer-down: the spot is marked and a picture asked for, which carries the dot. */
+  function onPress(event: Event) {
+    const answer = began((event as CustomEvent).detail, !!reduced?.matches);
+    if (!answer) return;
+    answers.set(answer.id, answer); lastEnd = null;
+    spots.get(answer.id)?.setAttribute('data-hairline-press', 'down');
+    askForPicture(event.target as EventTarget);
+  }
+  /** The scene reports the press's end, before the browser's click: how it ended decides whether that click may open the label. */
+  function onPressEnd(event: Event) {
+    for (const [id, answer] of answers) {
+      const over = ended(answer, (event as CustomEvent).detail);
+      if (over === answer) continue;
+      answers.set(id, over); lastEnd = {id, why: over.why!};
+      spots.get(id)?.removeAttribute('data-hairline-press');
+    }
+    askForPicture(event.target as EventTarget);
+  }
+
+  const onMove = (e: PointerEvent) => {
+    pointer = {at: [e.clientX, e.clientY], touch: e.pointerType === 'touch'};
+    // On a page whose wave is held nothing is drawn unless asked: a pointer that comes to a spot, or leaves one, needs a picture.
+    if (hover.id !== null || reachable.some(s => Math.hypot(s.screen[0] - e.clientX, s.screen[1] - e.clientY) <= touchRadius)) ask();
+  };
   const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; onMove(e); };
   // A finger lifted rests on nothing.
   const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') pointer = null; };
-  const onLeave = () => { pointer = null; };
+  const onLeave = () => { pointer = null; if (hover.id !== null) ask(); };
   // The pointer left the page altogether: nothing is rested on any more.
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
-  const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') closedByKey = true; };
+  const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; ask(); } };
+  // A wheel over a spot goes to the heart's canvas, where the scene listens: the layer is the figure's sibling, so it would not get there (wheel.ts).
+  const onWheel = (e: WheelEvent) => { passWheel(e, document.getElementById?.(heartId)?.querySelector?.('canvas'), init => new WheelEvent('wheel', init)); };
 
+  fit();
   // The capture phase on the document reaches the event whenever the heart's element is made and whether or not the event bubbles.
   document.addEventListener(drawnEvent, onDrawn, true);
+  document.addEventListener(PRESS, onPress, true);
+  document.addEventListener(PRESS_END, onPressEnd, true);
   window.addEventListener('pointermove', onMove, {passive: true});
   window.addEventListener('pointerdown', onDown, {passive: true});
   window.addEventListener('pointerup', onUp, {passive: true});
   window.addEventListener('pointercancel', onLeave, {passive: true});
   window.addEventListener('pointerout', onOut, {passive: true});
   window.addEventListener('keydown', onKey, true);
+  window.addEventListener('resize', fit);
+  root.addEventListener('wheel', onWheel, {passive: false});
 
   return {
     /** The screen and heart state changed. Labels of the old view leave and those of the new arrive as the view switch says. */
@@ -347,22 +435,30 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       }
       pieces = pieces.map(p => { const l = next.find(x => x.id === p.id); return l ? {...p, label: l} : p; });
       code = nextCode; state = nextState; labels = next; first = false; key = '';
+      // Another screen may hold the layer otherwise.
+      fit();
+      ask();
     },
     stop() {
       document.removeEventListener(drawnEvent, onDrawn, true);
+      document.removeEventListener(PRESS, onPress, true);
+      document.removeEventListener(PRESS_END, onPressEnd, true);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onLeave);
       window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('resize', fit);
+      root.removeEventListener('wheel', onWheel);
       const mine: Carried = {code, state, labels, byKey: lastInputWasKey, pieces};
       carried = mine;
       queueMicrotask(() => { if (carried === mine) carried = null; });
       // Take out only what this layer put in.
       for (const id of [...page.keys()]) clear(id);
       for (const b of spots.values()) b.remove();
-      measure.remove(); spots.clear();
+      for (const c of lone.values()) c.remove();
+      measure.remove(); spots.clear(); lone.clear(); answers.clear();
     },
   };
 }
