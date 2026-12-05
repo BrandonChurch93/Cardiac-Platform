@@ -55,7 +55,7 @@ const frameFor = (slot, index) => {
   const anchors = [['speed-healthy', on(0.34, 0.40)], ['speed-channel', on(0.56, 0.60)], ['wall-thinnest', on(0.64, 0.34)], ['channel-1', on(0.48, 0.72)],
     ['speed-entrance', on(0.3, 0.8)], ['speed-channel-2', second], ['speed-channel-3', [second[0] + 10, second[1]]]]
     .map(([id, rest], k) => ({id, ...at(rest, k), travel, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
-  return {frame: {index, timeMs: index * 1000 / 60}, envelope, anchors};
+  return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, envelope, anchors};
 };
 
 try {
@@ -64,6 +64,8 @@ try {
     const touch = width < 1000;
     const row = report.sizes[name] = {viewport: [width, height], touch};
     const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch});
+    // The scene now sends its own drawn-frame events, with no anchors. A fixture run answers only its own made-up frames.
+    await context.addInitScript(() => window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) e.stopImmediatePropagation(); }, true));
     const page = await context.newPage();
     page.on('pageerror', e => report.errors.push(name + ': ' + e.message));
     await page.goto(base + path('FI-4'));

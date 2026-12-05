@@ -50,7 +50,7 @@ const frameFor = (slot, index, phase, extra = {}) => {
   const at = (u, v, k) => { const rest = [envelope[0] + w * u, envelope[1] + h * v]; return {rest, screen: [rest[0] + travel * Math.sin(2 * Math.PI * phase + k), rest[1] + travel * Math.cos(2 * Math.PI * phase + k) * 0.6]}; };
   const anchors = [['speed-healthy', 0.34, 0.40], ['speed-channel', 0.56, 0.60], ['wall-thinnest', 0.64, 0.34], ['channel-1', 0.48, 0.72], ['artery-nearest', 0.4, 0.3], ['nerve-breathing', 0.7, 0.5]]
     .map(([id, u, v], k) => ({id, ...at(u, v, k), travel, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
-  return {frame: {index, ...extra}, envelope, anchors};
+  return {FIXTURE: true, frame: {index, ...extra}, envelope, anchors};
 };
 
 const sizes = Object.entries(cfg.layout.sizes);
@@ -61,6 +61,8 @@ try {
     const row = report.sizes[name] = {viewport: [width, height], touch};
     for (const [mode, reducedMotion] of [['plain', 'no-preference'], ['reduced', 'reduce']]) {
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch, reducedMotion});
+      // The scene now sends its own drawn-frame events, with no anchors. A fixture run answers only its own made-up frames.
+      await context.addInitScript(() => window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) e.stopImmediatePropagation(); }, true));
       const page = await context.newPage();
       page.on('pageerror', e => report.errors.push(name + ' ' + mode + ': ' + e.message));
       await page.goto(base + path('FI-4') + '?studyFrame=19');
