@@ -181,6 +181,30 @@ Both layout figures above, 45 minutes and 783,117,274 bytes, come from an earlie
 
 The gate keeps nothing between runs, so its own measurement cannot replace the record by itself. Every layoutcheck line that completes already prints the seconds its child took; that figure, and from G7 on the bytes under the judge's `--out` directory, replace the record when they are entered as a new line.
 
+### The records as the gate loaded them
+
+Straight after the `Layout judge figures` line, and before the first check line, the gate prints one line for each line of `layoutRecord` and of `skippedRecord` as it loaded them, in that order (the lead's orders of December 5, 2026, 4:40 AM and 4:50 AM MT, on the reader's reading of `e4b0331`):
+
+```
+Record line loaded: layoutRecord line 4 of 4, SHA-256 <64 hex> over its own keys, names and values
+```
+
+The hash is `recordLineHash` in `tools/phase-two-check.mjs`. It is over the line's own keys and not over JSON, which leaves out a key that is not enumerable: for every own key, in the line's own order, the name, the kind of the value and the value, each written after its count of characters, and the table inside a line (`config`) the same way.
+
+How a reader holds the print against the test. The last block of `tools/phase-two-gate.test.mjs` has a table, `held`, with one pair of hashes for each line of each record: `source`, of the line as it is written in the file, and `value`, this hash, made there by a second writing of the same rule (`ownHash`). Take the lines the run printed. Each record must have as many printed lines as the table has pairs for it, and the hash on printed line n must be the `value` of pair n, character for character. A hash that differs, a line too many or too few, or the words `no hash` means that what the gate loaded is not what the test holds, whatever the tests say.
+
+To read the lines without the whole run, from the root of the repository:
+
+```
+node -e "import('./tools/phase-two-check.mjs').then(m=>{for(const [n,r] of [['layoutRecord',m.layoutRecord],['skippedRecord',m.skippedRecord]])for(const l of m.recordLinesLoaded(n,r).lines)console.log(l)})"
+```
+
+It loads the file under plain node, prints the same lines by the same function and starts no check. The lines that count are the ones the whole run prints; the short line is for reading, and code that asks how it was started can tell the two apart.
+
+A loaded line that is not plain data has no hash. That is a line that is a Proxy, whose parent is not the plain object's, or that holds a key that is not enumerable, a key that is a symbol, a getter or a setter, or a value that is neither words, a finite number nor the one table; and any line, when the parent of every plain object has been given a key beside the language's own, since a line would give that key when read. The gate prints the fault in the hash's place (`Record line loaded: layoutRecord line 4 of 4, no hash: ...`), still prints the hashes of the other lines, and does not use the record: for `layoutRecord` the layoutcheck line is a HOLD and the judge is not started, for `skippedRecord` the test line is a HOLD and the suite is not started.
+
+What this does not hold is limit 16 above the records in `tools/phase-two-check.mjs`. No test holds code that asks where it runs: the tests run under the test runner, and code in the check file can ask whether the runner is there and give the tests one record and the gate another. Two things hold that, in this order. First, the code of `tools/phase-two-check.mjs` outside whole-line comments and the two record blocks is pinned in the same test block, by its count of pieces and its SHA-256, under a rule written there in words; a commit that changes that code changes the pin in the same commit and says so in its message, and the reader reads every changed line. Second, the printed lines above, held against the table. Code in the check file could give the gate's own tools another meaning too, so the print and the refusal are a second hold and no more.
+
 ## Layout
 
 No stored audit can turn the layout line green: the environment input that used to name one has been removed. The gate runs the repository's `layoutcheck` script as it stands. Until that script itself runs a live judge and prints `complete` for HEAD with zero failed and zero unproven, the layout line is a HOLD on every real run. That is intended.

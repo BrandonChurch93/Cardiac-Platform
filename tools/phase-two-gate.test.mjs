@@ -1907,21 +1907,24 @@ describe('the record in force is stated in a test',()=>{
   const keys={layoutRecord:['judge','head','auditSha256','auditBytes','fileBytes','windowSeconds','wallSeconds','cores','platform','node','judgePin','passPin','passed','failed','unproven','notApplicable','reason'],
     skippedRecord:['skipped','ran','commit','script','config','reason']};
   // HELD. For each record: how many times its name stands in tools/phase-two-check.mjs, and for every line, the older ones
-  // and the one in force, two hashes: of the line's source as written and of its loaded value (JSON.stringify of the line).
+  // and the one in force, two hashes: of the line's source as written and of its loaded value. The second is over the line's
+  // own keys, names and values, and not over JSON (ownHash below: the rule of the gate's recordLineHash, made here a second time).
+  // It is the hash the gate prints for that line in its own run, "Record line loaded: <record> line <n> of <m>, SHA-256 <value>
+  // over its own keys, names and values"; a reader holds those printed lines against this table (tools/PHASE-TWO-GATE.md).
   // One pair for each line: a new line adds a pair and leaves the others alone; an edit of an older line changes its own pair.
   const held={
-    layoutRecord:{name:6,lines:[
-      {source:'ab30ddd23c3ea219e8690dbe155a322f041a6865eb9e0cdfb41e88f9f7b6f85d',value:'bde5e4c535465dc7673e7a1f826fcbbfa98b526ca7de3d3e02d93505c2d0db98'},
-      {source:'4b8c5118aca357bdfa6f537a53b9e3505c6d4de39ba7537e8135f69b3d1723ff',value:'09ebef485689e8334b9ba578db589346a06408ff6582a6d0fa306db00cbafce1'},
-      {source:'534d9199acd96d4824714205dbbecf1c5b7207f635bd11576b9e835b47fca8f7',value:'358024f9aae2b795244f9249ca42e706f6ec56a06992ced79ff5cb338ee7c2d0'},
-      {source:'5d203600942e977b24aa4395b5e888db3f8f49a115a85154fe66dc607721ffa3',value:'07ab032eb42da795da6737785bd66d1c82abc731a4070adfc2f61901cf491321'},
+    layoutRecord:{name:7,lines:[
+      {source:'ab30ddd23c3ea219e8690dbe155a322f041a6865eb9e0cdfb41e88f9f7b6f85d',value:'86449d1a58f08ef3e690960a1114f3228b72cf128ae85700a7d7c55752f2e503'},
+      {source:'4b8c5118aca357bdfa6f537a53b9e3505c6d4de39ba7537e8135f69b3d1723ff',value:'f9fc27dffd2e0a84ad82e388573246f1e464e7aae4796edaab379754f1a7dd6c'},
+      {source:'534d9199acd96d4824714205dbbecf1c5b7207f635bd11576b9e835b47fca8f7',value:'930f7cee72a7eb609e140b56d701a3daa99938ad4ef8e8be74a09d24b933f4cb'},
+      {source:'5d203600942e977b24aa4395b5e888db3f8f49a115a85154fe66dc607721ffa3',value:'f159c203bdd7f866451c1a453cf358bd350aa1b8d6fac44f079ac0eb53bd6ecb'},
     ]},
-    skippedRecord:{name:9,lines:[
-      {source:'16489bff0b914675b6da49306b68f6f3171b6ba20a2204efcdcd9c4728ac1024',value:'9f8325b7014870d06b7ace3229f69c489df8603a429054cfae4c403855f6f085'},
-      {source:'4db7d54b89d881e6d8a0de43c29dccfbb66520f29e01fdb0f0e4da7d9c43ddb3',value:'37ebf448b014f45385171ec6ab29e1757ca4351f038820b140c7f1756dd03da0'},
-      {source:'c465b6ed501f33c281a74deefcbc6e6e10cf187e44791bcc7322f85e4fae34ba',value:'e711888e62de3be9ea9bf38e0169b89a6f5f271717dbdee1fa2d82c319e4c005'},
-      {source:'561aaa64170b1cd69da1632e7de2a2a44d1aa8d5293689426a81348d089175b7',value:'9e01829619b32a072f161dfa7d62e6da9b46c15dd556c967f05e5e12a6c6dd20'},
-      {source:'eb0f9a9e6fc6f6782c17dd327ccda90bbf9f0a7c5f0e22cf2284775b8a54605f',value:'5b20bf5ec6951411eb177a26d4dcee18dab5c0b3eff73724914a0c10210fe0d4'},
+    skippedRecord:{name:10,lines:[
+      {source:'16489bff0b914675b6da49306b68f6f3171b6ba20a2204efcdcd9c4728ac1024',value:'a1d39d5dc69df64d8d070edce05e0943e3bc7d6a2ef7973cb610e46d2ac2c5f3'},
+      {source:'4db7d54b89d881e6d8a0de43c29dccfbb66520f29e01fdb0f0e4da7d9c43ddb3',value:'d3d9e8ad94322a2b5fc49954c81a7d9123139de66addc8e59d320f0a0e48e82f'},
+      {source:'c465b6ed501f33c281a74deefcbc6e6e10cf187e44791bcc7322f85e4fae34ba',value:'1f098a745a3581998b8d3b924c01c0b53f42ce4ccb203eb973dd7b087bc5be5f'},
+      {source:'561aaa64170b1cd69da1632e7de2a2a44d1aa8d5293689426a81348d089175b7',value:'c8c0f659e86fc551857b97106dd9a382bd2273e761259027766a984ef44a54a9'},
+      {source:'eb0f9a9e6fc6f6782c17dd327ccda90bbf9f0a7c5f0e22cf2284775b8a54605f',value:'cced0917712aaf98af6002b5095a9b8729e92bed61a5b91c97f026fef30aafc6'},
     ]},
   };
   const opening=name=>'export const '+name+'=Object.freeze([\n';
@@ -1938,8 +1941,28 @@ describe('the record in force is stated in a test',()=>{
     .replace(new RegExp('(?<![\\w$.])(?:'+keys[name].join('|')+')(?=:)','g'),'')
     .replace(/(?<![\w$.])\d+(?:\.\d+)?(?![\w$.])/g,n=>String(Number(n))===n?'':n)
     .replace(/Object\.freeze\(\{|\}\)|''|[,:\s]/g,'');
-  // A loaded record is a frozen list of frozen plain objects whose own properties are plain values under the record's keys:
-  // strings and numbers, and under config a frozen table of strings. A getter, a proxy, another key or another kind of value is a fault.
+  // The hash of a loaded line over its own keys: for every own key in the line's own order, the name, the kind of the value and
+  // the value, each after its count of characters; the table inside a line the same way. Written here apart from the gate's
+  // recordLineHash. The keys are read through Reflect.ownKeys, so a key that is not enumerable is in it; JSON would leave it out.
+  const ownHash=line=>{
+    const hash=createHash('sha256'),feed=text=>hash.update(text,'utf16le');
+    const put=o=>{
+      const names=Reflect.ownKeys(o);feed('{'+names.length+':');
+      for(const name of names){
+        const v=Object.getOwnPropertyDescriptor(o,name).value,text=typeof v==='number'?(Object.is(v,-0)?'-0':String(v)):v;
+        feed(name.length+':'+name+'=');
+        if(typeof v==='string')feed('words '+text.length+':'+text);else if(typeof v==='number')feed('number '+text.length+':'+text);else put(v);
+        feed(';');
+      }
+      feed('}');
+    };
+    put(line);return hash.digest('hex');
+  };
+  const printed=(name,values)=>values.map((value,i)=>'Record line loaded: '+name+' line '+(i+1)+' of '+values.length+', SHA-256 '+value+' over its own keys, names and values');
+  // A loaded record is a frozen list, its parent the plain list's, of frozen plain objects, their parent the plain object's, whose
+  // own properties are all enumerable plain values under the record's keys: strings and numbers, and under config a frozen table of
+  // strings. A getter, a proxy, a key that is not enumerable, another key, another kind of value or another parent is a fault. So is
+  // a key of the record that a line does not hold and that yet gives a value when it is read: it would come from the parent.
   const loadedFaults=(name,record)=>{
     const faults=[];
     const data=(o,allowed,where)=>{
@@ -1947,13 +1970,19 @@ describe('the record in force is stated in a test',()=>{
       for(const k of Reflect.ownKeys(o)){
         const d=Object.getOwnPropertyDescriptor(o,k);
         if(typeof k!=='string'||(allowed&&!allowed.includes(k)))faults.push(where+': a key the record does not have, '+String(k));
+        else if(d.enumerable!==true)faults.push(where+'.'+k+': not enumerable');
         else if(!('value' in d))faults.push(where+'.'+k+': not a plain value');
         else if(allowed&&k==='config')data(d.value,null,where+'.config');
         else if(!(typeof d.value==='string'||(allowed&&typeof d.value==='number'&&Number.isFinite(d.value))))faults.push(where+'.'+k+': not a string'+(allowed?' or a number':''));
       }
+      for(const k of allowed??[])if(!Object.hasOwn(o,k)&&o[k]!==undefined)faults.push(where+'.'+k+': read from the parent, the line does not hold it');
     };
-    if(!Array.isArray(record)||types.isProxy(record)||!Object.isFrozen(record)||Reflect.ownKeys(record).length!==record.length+1){faults.push(name+': not a frozen list of lines and no more');return faults;}
-    record.forEach((line,i)=>data(line,keys[name],name+' line '+(i+1)));return faults;
+    if(!Array.isArray(record)||types.isProxy(record)||Object.getPrototypeOf(record)!==Array.prototype||!Object.isFrozen(record)||Reflect.ownKeys(record).length!==record.length+1){faults.push(name+': not a frozen list of lines and no more');return faults;}
+    for(let i=0;i<record.length;i++){
+      const d=Object.getOwnPropertyDescriptor(record,String(i));
+      if(!d||!('value' in d))faults.push(name+' line '+(i+1)+': not a plain value of the list');else data(d.value,keys[name],name+' line '+(i+1));
+    }
+    return faults;
   };
   // The file is loaded by node itself from its text, with its three local imports named by their full addresses. Nothing is written to disk.
   const load=t=>import('data:text/javascript;base64,'+Buffer.from(t.replace(/(from\s*')(\.\/[^'\n]+)(')/g,(all,a,p,c)=>a+pathToFileURL(resolve('tools',p)).href+c)).toString('base64'));
@@ -1977,8 +2006,9 @@ describe('the record in force is stated in a test',()=>{
     for(const name of Object.keys(want)){
       const record=loaded[name],other=loadedMarked[name],before=faults.length;faults.push(...loadedFaults(name,record));if(faults.length>before)continue;
       if(record.length!==want[name].lines.length)faults.push(name+': '+record.length+' lines loaded, not '+want[name].lines.length);
-      record.forEach((line,i)=>{if(sha256(JSON.stringify(line))!==want[name].lines[i]?.value)faults.push(name+' line '+(i+1)+': the loaded value differs');});
-      const live=Array.isArray(other)&&other.length===record.length&&record.every((line,i)=>JSON.stringify(other[i])===JSON.stringify({...line,reason:mark+' '+line.reason}));
+      record.forEach((line,i)=>{if(ownHash(line)!==want[name].lines[i]?.value)faults.push(name+' line '+(i+1)+': the loaded value differs');});
+      // The marked record is held to the same rule of plain data, and every line of it by its hash over its own keys.
+      const live=loadedFaults(name,other).length===0&&other.length===record.length&&record.every((line,i)=>ownHash(other[i])===ownHash({...line,reason:mark+' '+line.reason}));
       if(!live)faults.push(name+': the source found is not the declaration that loads');
     }
     return faults;
@@ -1986,12 +2016,15 @@ describe('the record in force is stated in a test',()=>{
   it('every line of both records, older and in force, by its loaded value and by its source, one pair of hashes for each line; the line in force field by field with no other key; each record\'s name counted; the source found is the declaration that loads; a record holds data only',async()=>{
     // The file as it stands: names counted, every line by its source and by the value node loads from that source, data only, and the source found is the one that loads.
     expect(await faultsOf(source,held)).toEqual([]);
-    // The layout line in force.
+    // The layout line in force. Its own keys are named first, all of them, so that the spread below leaves none out.
     const layout=layoutRecord.at(-1),{reason:layoutReason,...layoutFigures}=layout;
+    expect(Reflect.ownKeys(layout)).toEqual(['judge','head','auditSha256','auditBytes','fileBytes','windowSeconds','wallSeconds','cores','platform','node','judgePin','passed','failed','unproven','notApplicable','reason']);expect(Object.keys(layout)).toEqual(Reflect.ownKeys(layout));
     expect(layoutFigures).toStrictEqual({judge:'8896e311798a581adc7e0acc98c99d874828f925',head:'a4beeab0db20f9eca0554592e4052fbd911936f5',auditSha256:'da7b0104f9da2320e153c8f93bc867e5993637254558cc933d7bd65daf24f5e6',auditBytes:5300202,fileBytes:574564075,windowSeconds:3589.785,wallSeconds:3590.693,cores:4,platform:'linux',node:'v20.20.2',judgePin:'eab29dee487535db27c7dcd4ebd66ea3b59add29938174e1dfb48f47568af45f',passed:45,failed:191,unproven:1436,notApplicable:0});
     expect({characters:layoutReason.length,sha256:sha256(layoutReason)}).toEqual({characters:1753,sha256:'2a3821b099964cd6676fd18d2db74b9ce9e36a83a430c277470ffbbf1f809cb1'});
     // The test line in force.
     const test=skippedRecord.at(-1),{reason:testReason,config,...testFigures}=test;
+    expect(Reflect.ownKeys(test)).toEqual(['skipped','ran','commit','script','config','reason']);expect(Object.keys(test)).toEqual(Reflect.ownKeys(test));
+    expect(Reflect.ownKeys(config)).toEqual(['tools/first-heart-assets.mjs','tools/first-site-document.mjs','tools/hosted-heart.mjs','tools/pack-heart-fields.mjs','vite.config.ts','vitest.config.ts']);expect(Object.keys(config)).toEqual(Reflect.ownKeys(config));
     expect(testFigures).toStrictEqual({skipped:95,ran:1309,commit:'504efe973b82c5e501bb6b7fece2f16fca917ced',script:'vitest run'});
     expect({...config}).toStrictEqual({
       'tools/first-heart-assets.mjs':'c659cccd0c8f775fa7afb283810ac17b1602c4fb88599b4f47bf8b4329a737d3',
@@ -2007,7 +2040,22 @@ describe('the record in force is stated in a test',()=>{
     // Every line by the value this test file itself loaded, and that value is data and nothing else.
     for(const [name,record] of [['layoutRecord',layoutRecord],['skippedRecord',skippedRecord]]){
       expect({name,faults:loadedFaults(name,record)}).toEqual({name,faults:[]});
-      expect({name,values:record.map(line=>sha256(JSON.stringify(line)))}).toEqual({name,values:held[name].lines.map(line=>line.value)});
+      const values=held[name].lines.map(line=>line.value);
+      expect({name,values:record.map(line=>ownHash(line))}).toEqual({name,values});
+      // The gate's own hash is the same hash, and the gate's printed lines carry it: which record, which line, and the hash.
+      expect({name,values:record.map(line=>gateCheck.recordLineHash(line))}).toEqual({name,values});
+      expect({name,...gateCheck.recordLinesLoaded(name,record)}).toEqual({name,lines:printed(name,values),fault:null});
+    }
+    // The gate prints those lines in its run, straight after the layout figures and before the first check line.
+    {
+      const run=fakeRun({record:skippedRecord,layout:layoutRecord}),figures=run.prints.findIndex(line=>line.startsWith('Layout judge figures: '));
+      const lines=[...printed('layoutRecord',held.layoutRecord.lines.map(line=>line.value)),...printed('skippedRecord',held.skippedRecord.lines.map(line=>line.value))];
+      expect(figures).toBeGreaterThan(0);expect(run.prints.slice(figures+1,figures+1+lines.length)).toEqual(lines);
+      expect(run.prints[figures+1+lines.length]).toMatch(/: build — /);expect(run.prints.filter(line=>line.startsWith('Record line')).length).toBe(lines.length);
+      const standIn=fakeRun(),at=standIn.prints.findIndex(line=>line.startsWith('Layout judge figures: '));
+      expect(standIn.ok).toBe(true);
+      expect(standIn.prints.slice(at+1,at+3)).toEqual([...printed('layoutRecord',[ownHash(standInLayout[0])]),...printed('skippedRecord',[ownHash(standInSuite[0])])]);
+      expect(fakeRun({layout:[]}).prints).toContain('Record lines loaded: layoutRecord holds no line');
     }
     // The reading of "data only" bites: each of these, put in place of the passed cells of the layout line in force, leaves something.
     const real=cut(source,'layoutRecord').block,was='passed:45,',at=real.lastIndexOf(was);expect(at).toBeGreaterThan(0);
@@ -2024,6 +2072,77 @@ describe('the record in force is stated in a test',()=>{
     expect(loadedFaults('layoutRecord',frozen(other))).toEqual(['layoutRecord line 3.failed: not a string or a number']);
     expect(loadedFaults('layoutRecord',Object.freeze(proxy.map((line,i)=>i?Object.freeze(line):line)))).toEqual(['layoutRecord line 1: not a frozen plain object']);
     expect(loadedFaults('layoutRecord',Object.freeze(copy()))).toHaveLength(layoutRecord.length);expect(loadedFaults('layoutRecord',copy().map(line=>Object.freeze(line)))).toEqual(['layoutRecord: not a frozen list of lines and no more']);
+    // The reader's second attack (G7, on e4b0331) and its kin, on the loaded value: a key that is not enumerable, which JSON does not
+    // write and a spread does not copy; a key that is a symbol; a list or a line whose parent is not the plain one; a line that is a
+    // getter of the list; a key that no line holds and every line gives, because the plain parent was given it.
+    const last=layoutRecord.length,cs='c'.repeat(64),sign=Symbol('passPin');
+    const hiddenKey=copy();Object.defineProperty(hiddenKey[last-1],'passPin',{value:cs});
+    expect({json:JSON.stringify(hiddenKey[last-1])===JSON.stringify(layout),spread:Object.keys({...hiddenKey[last-1]}).includes('passPin'),read:hiddenKey[last-1].passPin}).toEqual({json:true,spread:false,read:cs});
+    expect(ownHash(hiddenKey[last-1])).not.toBe(held.layoutRecord.lines[last-1].value);
+    expect(loadedFaults('layoutRecord',frozen(hiddenKey))).toEqual(['layoutRecord line '+last+'.passPin: not enumerable']);
+    const hiddenOther=copy();Object.defineProperty(hiddenOther[0],'extra',{value:1});
+    expect(loadedFaults('layoutRecord',frozen(hiddenOther))).toEqual(['layoutRecord line 1: a key the record does not have, extra']);
+    const signed=copy();signed[1][sign]=cs;
+    expect(loadedFaults('layoutRecord',frozen(signed))).toEqual(['layoutRecord line 2: a key the record does not have, Symbol(passPin)']);
+    const setter=copy();Object.defineProperty(setter[0],'passed',{set(v){},enumerable:true});
+    expect(loadedFaults('layoutRecord',frozen(setter))).toEqual(['layoutRecord line 1.passed: not a plain value']);
+    expect(loadedFaults('layoutRecord',Object.freeze(Object.setPrototypeOf(copy().map(line=>Object.freeze(line)),Object.create(Array.prototype))))).toEqual(['layoutRecord: not a frozen list of lines and no more']);
+    const child=copy();child[last-1]=Object.setPrototypeOf(child[last-1],Object.freeze({passPin:cs}));
+    expect(loadedFaults('layoutRecord',frozen(child))).toEqual(['layoutRecord line '+last+': not a frozen plain object']);
+    const bare=copy();bare[0]=Object.setPrototypeOf(bare[0],null);
+    expect(loadedFaults('layoutRecord',frozen(bare))).toEqual(['layoutRecord line 1: not a frozen plain object']);
+    const got=copy().map(line=>Object.freeze(line)),first=got[0];Object.defineProperty(got,'0',{get(){return first;},enumerable:true});
+    expect(loadedFaults('layoutRecord',Object.freeze(got))[0]).toBe('layoutRecord line 1: not a plain value of the list');
+    const lack=layoutRecord.map((line,i)=>Object.hasOwn(line,'passPin')?0:i+1).filter(Boolean);expect(lack).toContain(last);
+    let fromParent,gateOnParent;
+    try{
+      Object.defineProperty(Object.prototype,'passPin',{value:cs,configurable:true});
+      fromParent=loadedFaults('layoutRecord',layoutRecord);
+      try{gateCheck.recordLineHash(layout);gateOnParent='a hash';}catch(e){gateOnParent=e.message;}
+    }finally{delete Object.prototype.passPin;}
+    expect('passPin' in {}).toBe(false);
+    expect(fromParent).toEqual(lack.map(n=>'layoutRecord line '+n+'.passPin: read from the parent, the line does not hold it'));
+    expect(gateOnParent).toBe('the parent of every plain object holds a key that is not the language\'s, passPin, which a line would give when read');
+    // The gate refuses each kind itself: the fault is printed in the hash's place, the other lines still print their hashes, and the
+    // check that the record belongs to is a HOLD and is not started. One form of each kind, on the stand-in records of these tests.
+    const plain=standInLayout[0],other2={...plain,head:'a'.repeat(40)},h=line=>ownHash(line);
+    const kinds={
+      'a key that is not enumerable':[()=>Object.defineProperty({...plain},'passPin',{value:cs}),'the line, key passPin, is not enumerable'],
+      'a key that is a symbol':[()=>({...plain,[sign]:cs}),'the line holds a key that is not a name'],
+      'a getter':[()=>Object.defineProperty({...plain},'passed',{get(){return 1500;},enumerable:true}),'the line, key passed, is not a plain value'],
+      'a setter':[()=>Object.defineProperty({...plain},'passed',{set(v){},enumerable:true}),'the line, key passed, is not a plain value'],
+      'a Proxy':[()=>new Proxy({...plain},{}),'the line is not a plain object'],
+      'a parent that is not the plain one':[()=>Object.setPrototypeOf({...plain},{passPin:cs}),'the line is not a plain object'],
+      'no parent':[()=>Object.setPrototypeOf({...plain},null),'the line is not a plain object'],
+      'a value that is neither words nor a number':[()=>({...plain,failed:[0]}),'the line, key failed, is not a plain object'],
+      'a number that is not finite':[()=>({...plain,wallSeconds:Infinity}),'the line, key wallSeconds, is not a finite number'],
+    };
+    for(const [kind,[make,words]] of Object.entries(kinds)){
+      const bad=Object.freeze(make());
+      expect({kind,...gateCheck.recordLinesLoaded('layoutRecord',Object.freeze([other2,bad]))}).toEqual({kind,
+        lines:['Record line loaded: layoutRecord line 1 of 2, SHA-256 '+h(other2)+' over its own keys, names and values','Record line loaded: layoutRecord line 2 of 2, no hash: '+words],
+        fault:'layoutRecord line 2 of 2 is not plain data: '+words});
+    }
+    // In the gate's run: a line in force that reads well and is not plain data. Without the refusal the gate would print the figures
+    // and, for the hidden key, the sentence "ran on other judge files", which the record does not hold.
+    {
+      const hiddenLine=Object.freeze(Object.defineProperty({...plain},'passPin',{value:cs})),words='layoutRecord line 1 of 1 is not plain data: the line, key passPin, is not enumerable';
+      expect(layoutNeeds([hiddenLine],{cores:4,platform:'linux'}).line).toContain('ran on other judge files ('+cs+')');
+      const run=fakeRun({layout:Object.freeze([hiddenLine])});
+      expect(run.ok).toBe(false);expect(run.prints.some(line=>line.includes('ran on other judge files'))).toBe(false);
+      expect(run.prints).toContain('Layout judge figures: none; '+words+'. layoutcheck will not be started');
+      expect(run.prints).toContain('Record line loaded: layoutRecord line 1 of 1, no hash: the line, key passPin, is not enumerable');
+      expect(run.prints).toContain(printed('skippedRecord',[ownHash(standInSuite[0])])[0]);
+      expect(run.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: '+words);
+      expect(run.calls.map(c=>c.n)).toEqual(commands.filter(n=>n!=='layoutcheck'));expect(run.folders).toEqual([]);
+      const hiddenSuite=Object.freeze(Object.defineProperty({...standInSuite[0]},'commit',{value:head})),suiteWords='skippedRecord line 1 of 1 is not plain data: the line, key commit, is not enumerable';
+      const held2=fakeRun({record:Object.freeze([hiddenSuite])});
+      expect(held2.ok).toBe(false);expect(held2.line('test')).toBe('HOLD: test — npm test -- --allowOnly=false — not started: '+suiteWords);
+      expect(held2.prints).toContain('Record line loaded: skippedRecord line 1 of 1, no hash: the line, key commit, is not enumerable');
+      expect(held2.calls.map(c=>c.n)).toEqual(commands.filter(n=>n!=='test'));
+      for(const [list,words2] of [[new Proxy([plain],{}),'it is not a plain list'],[Object.setPrototypeOf([plain],Object.create(Array.prototype)),'it is not a plain list'],[Object.assign([plain],{extra:1}),'the list holds other keys than its lines'],[{0:plain,length:1},'it is not a plain list']])
+        expect(gateCheck.recordLinesLoaded('layoutRecord',list)).toEqual({lines:['Record lines loaded: none of layoutRecord: '+words2],fault:'layoutRecord was not read as a record: '+words2});
+    }
     // The reader's decoy (G7, on 28d9c72), on a short file that holds the two records and nothing else. The record's text as it is held
     // stands in a comment; the record that loads opens with one more space, has a figure of its oldest line altered and code in the
     // line in force. Three things refuse it, each alone: the count of the name, the loaded value of the altered line, and the mark.
@@ -2045,5 +2164,79 @@ describe('the record in force is stated in a test',()=>{
     expect(await faultsOf(opening('layoutRecord')+altered.replace('passed:(globalThis.gateDecoyRan=45),',was)+close+rest,once)).toEqual(['layoutRecord line 1: the source differs','layoutRecord line 1: the loaded value differs']);
     expect(await faultsOf(opening('layoutRecord')+coded+close+rest,once)).toEqual(['layoutRecord line '+layoutRecord.length+': the source differs','layoutRecord: the source holds more than data, (globalThis.gateDecoyRan=)']);
     delete globalThis.gateDecoyRan;
+    // The reader's second attack as a file, in the gate author's own form of it, on the short file. The record's text is not
+    // touched. One line of code above it gives Object.freeze another meaning, and through it the line in force gains a key it does
+    // not hold, passPin, not enumerable. The source is as held, the name is counted as held and the mark is carried: the loaded
+    // value alone refuses it, by the key that is not enumerable. The second form gives the key to the plain parent instead.
+    const hide='const plainFreeze=Object.freeze;Object.freeze=o=>plainFreeze(o&&o.head===\''+layout.head+'\'?Object.defineProperty(o,\'passPin\',{value:\'c\'.repeat(64)}):o);\n';
+    const lend='Object.defineProperty(Object.prototype,\'passPin\',{value:\'c\'.repeat(64),configurable:true});\n';
+    const freeze=Object.freeze;let hidden,lent,module;
+    try{hidden=await faultsOf(hide+short,once);module=await load(hide+short);}finally{Object.freeze=freeze;}
+    try{lent=await faultsOf(lend+short,once);}finally{delete Object.prototype.passPin;}
+    expect(Object.freeze).toBe(freeze);expect('passPin' in {}).toBe(false);
+    expect(hidden).toEqual(['layoutRecord line '+last+'.passPin: not enumerable']);
+    const gained=module.layoutRecord.at(-1);
+    expect({json:JSON.stringify(gained)===JSON.stringify(layout),read:gained.passPin,own:Reflect.ownKeys(gained).length-Reflect.ownKeys(layout).length}).toEqual({json:true,read:cs,own:1});
+    expect(gateCheck.recordLinesLoaded('layoutRecord',module.layoutRecord).fault).toBe('layoutRecord line '+last+' of '+last+' is not plain data: the line, key passPin, is not enumerable');
+    expect(lent).toEqual(lack.map(n=>'layoutRecord line '+n+'.passPin: read from the parent, the line does not hold it'));
+  });
+  // THE CODE OUTSIDE THE RECORDS IS PINNED (the lead's orders of December 5, 2026, 4:40 AM and 4:50 AM MT). No test of text holds code
+  // that asks where it runs. What holds is that the code of tools/phase-two-check.mjs is, piece for piece, the code a reader has
+  // read. The rule is the reader's, in his words, made here a second time:
+  // 1. The bytes of tools/phase-two-check.mjs, read as UTF-8. The reader takes them from git at the commit; this test reads the
+  //    file that it loads, which in a clean checkout holds the same bytes (the gate's line on tracked files holds that).
+  // 2. Split at every line feed and at nothing else. The file ends in a line feed, so the last piece is empty; it is kept and counted.
+  // 3. A record block begins at a line that is exactly "export const layoutRecord=Object.freeze([" or exactly
+  //    "export const skippedRecord=Object.freeze([", the whole line, no space before or after.
+  // 4. It ends at the first later line that is exactly "]);". Both end lines belong to the block.
+  // 5. Each block, whole, is put out as one piece: "<<record layoutRecord>>" or "<<record skippedRecord>>". The two blocks count as two.
+  // 6. A whole-line comment is a line, outside a block, whose first characters after any white space are two slashes. It is dropped.
+  // 7. Everything else is kept as it is: blank lines; a comment after code on the same line; a slash-star comment, kept as code.
+  // 8. The kept pieces are joined with one line feed between them, nothing added at the end. SHA-256 of that text as UTF-8.
+  // 9. The count is the number of kept pieces, the two marker pieces and the empty last piece among them.
+  // Where the rule is weak, in the reader's words: JavaScript also ends a line at a carriage return alone, at U+2028 and at U+2029,
+  // so a line that starts with two slashes and holds one of the three is a comment to the rule and code to node; and a backtick, a
+  // backslash at the end of a line or a slash-star can make a later line that looks like a comment mean something else. So the
+  // file holds none of the first five, and slash-star twice, each inside a string in single quotes (the words
+  // src/engine/*.node-test.mjs), in the kept pieces numbered below (numbered among the kept pieces, since a line's number in
+  // the file moves with every comment added).
+  // A commit that changes the code changes these figures in the same commit and says so in its message; the reader reads each
+  // changed line. At e4b0331, a4beeab and 28d9c72 the figures were 604 pieces and 5749563aded2989d4f74f04f4366b969e4bedeb94898ce422d4b288fb72a3759.
+  const codeOf=text=>{
+    const kept=[];let block=null;
+    for(const line of text.split('\n')){
+      if(block){if(line===']);')block=null;continue;}
+      const open=/^export const (layoutRecord|skippedRecord)=Object\.freeze\(\[$/.exec(line);
+      if(open){block=open[1];kept.push('<<record '+open[1]+'>>');continue;}
+      if(/^\s*\/\//.test(line))continue;
+      kept.push(line);
+    }
+    const count=mark=>text.split(mark).length-1;
+    return {pieces:kept.length,sha256:sha256(Buffer.from(kept.join('\n'),'utf8')),closed:block===null,carriageReturns:count('\r'),lineSeparators:count('\u2028'),paragraphSeparators:count('\u2029'),
+      backticks:count(String.fromCharCode(96)),backslashEnds:text.split('\n').filter(line=>line.endsWith('\\')).length,slashStar:count('/*'),slashStarOutsideQuotes:kept.filter(line=>line.replace(/'(?:[^'\\\n]|\\.)*'/g,'').includes('/*')).length,slashStarPieces:kept.map((line,i)=>line.includes('/*')?i+1:0).filter(Boolean)};
+  };
+  it('the code of the check file outside whole-line comments and the two record blocks is pinned by its count of pieces and its SHA-256; no line end but the line feed, no backtick, no backslash at a line\'s end, slash-star only in two quoted places',()=>{
+    const pin={pieces:647,sha256:'058ea6ac849cc7f07e84ee3059b945b74bd66cb5447524110e447d58e4259464',closed:true,carriageReturns:0,lineSeparators:0,paragraphSeparators:0,backticks:0,backslashEnds:0,slashStar:2,slashStarOutsideQuotes:0,slashStarPieces:[15,158]};
+    expect(codeOf(source)).toEqual(pin);
+    // The rule on a short text, piece by piece.
+    const small='a=1;\n// said\n  // said again\n\nexport const layoutRecord=Object.freeze([\n  x,\n]);\nb=2; // kept\n';
+    expect(codeOf(small)).toMatchObject({pieces:5,sha256:sha256('a=1;\n\n<<record layoutRecord>>\nb=2; // kept\n'),closed:true});
+    // It bites and it lets pass what it should. A line of code above the layout record, as in both of the reader's attacks: refused.
+    const at=source.indexOf('export const layoutRecord=Object.freeze([\n');expect(at).toBeGreaterThan(0);
+    const above=line=>source.slice(0,at)+line+source.slice(at);
+    for(const line of ['if(!process[\'env\'][\'VITEST\'])Object.freeze=o=>o;\n','Object.freeze=o=>o;\n',' \n',';\n'])
+      expect({line,...codeOf(above(line))}).toMatchObject({line,pieces:pin.pieces+1,sha256:expect.not.stringMatching(pin.sha256)});
+    // A whole-line comment added, and an edit inside a record block: the pin does not move (the record blocks are held line by line above).
+    expect(codeOf(above('// a comment\n'))).toEqual(pin);
+    expect(codeOf(source.replace('passed:45,failed:191,','passed:45,failed:190,'))).toEqual(pin);
+    // A record that opens with one more space is no block to the rule: its lines are code, and the pin moves.
+    expect(codeOf(source.replace('export const layoutRecord=Object.freeze([\n','export const layoutRecord =Object.freeze([\n')).pieces).toBeGreaterThan(pin.pieces);
+    // Code after a comment's two slashes, behind a line end that the rule does not split at: the pieces and the hash may stand, the count of that line end does not.
+    for(const [end,key] of [['\r','carriageReturns'],['\u2028','lineSeparators'],['\u2029','paragraphSeparators']])
+      expect({key,...codeOf(above('// a comment'+end+'Object.freeze=o=>o;\n'))}).toEqual({key,...pin,[key]:1});
+    expect(codeOf(above('// a comment '+String.fromCharCode(96)+'\n'))).toEqual({...pin,backticks:1});
+    expect(codeOf(above('// a comment \\\n'))).toEqual({...pin,backslashEnds:1});
+    expect(codeOf(above('// a comment /*\n'))).toEqual({...pin,slashStar:3});
+    expect(codeOf(above('/* a comment\n'))).toMatchObject({pieces:pin.pieces+1,slashStar:3,slashStarOutsideQuotes:1});
   });
 });

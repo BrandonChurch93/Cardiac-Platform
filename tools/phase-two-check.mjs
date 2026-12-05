@@ -3,6 +3,7 @@ import {createHash,randomBytes} from 'node:crypto';
 import {mkdirSync,mkdtempSync,realpathSync,statfsSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {resolve} from 'node:path';
+import {types} from 'node:util';
 import {committed,committedBytes,currentList,matchJudgedList} from './judged-list.mjs';
 import {checkPrivateFilm,Unavailable} from './phase-two-blockout.mjs';
 import {NotRun,browserVersion,callerVariables,checkoutEqualsHead,distFingerprint,fixedVariables,gitBytes,kit,npmFlags,prepareBuild,readBuild,
@@ -89,6 +90,10 @@ export function refuseShortDisk(free,where,needed=layoutDiskBytes,words=floorDis
 // 1:38 AM MT. No check
 // enforces any of them at this commit; each is to be mended after G7. The gate
 // prints neither these lines nor the reason of a record line.
+// 16 was added on the lead's orders of December 5, 2026, 4:40 AM and 4:50 AM MT,
+// in the gate author's words, after the reader's reading of e4b0331. The
+// sentence above, that no check enforces any of them, does not speak of 16:
+// what holds 16, and what does not, is named in it.
 //  1. the judge's source guard is short of what the build takes in (a worker today, src/world/heart/light-unpack.worker.ts; any file taken in by address) and does not see five spellings of a read (found by the reviewer, MEASURED); tonight's safety is the reviewer's plain search of the real tree at a4beeab (December 5, 2026); the guard is made again after G7
 //  2. under the gate both live tests are skipped, and nothing stands in for the second, 'a saved file that is altered after the visit is refused'
 //  3. the judge's source test leaves small trees under the system temp folder. Struck on December 5, 2026: that it touches node_modules/.vite-temp. At a4beeab the folder's time does not move during the test (measured by the reviewer; and by the gate's author at 1:43 AM MT, who saw it move once, as the test runner started, which it does for any test file, and saw 68 more folders named layout-source- under the system temp folder after one run of the test file).
@@ -105,6 +110,7 @@ export function refuseShortDisk(free,where,needed=layoutDiskBytes,words=floorDis
 // 13. The judge takes a screen's row (wide, medium or sheets) from the window's width alone (tools/layoutcheck/inventory.mjs line 38; tools/layoutcheck/cli.mjs line 55 does the same for the fixture pages) and visits only the four sizes of limit 9. A wide window shorter than 1080 px, K1's 1672 by 941 among them, is never judged. config's layout.breakpoints.wideMinHeight (940) is read by no file under src and by no file of the judge at this head: it is a number in config and no more. Such windows are read by hand smoke under this limit, not by a fifth size (the lead's ruling of December 4, 2026). The product at this head does not yet do what config's 'about' says of that key; the mend stands at 4d1483f, after this head, and is not in this record.
 // 14. The judge does not measure the turn of a wing. Its own words, tools/layoutcheck/judge.mjs line 471 at the pin of this record: 'both wings hold panels by their boxes; the turn of each wing is measured in slice 2'. No file of the judge names layout.panel.farEdgeRatio or layout.text.maxSlantDeg, the two keys of the limit 'angles' (far edge over near edge 0.85 to 0.92; text slant 6 degrees or less); the judge writes for that limit only below medium (line 483), and there it does not write 'not applicable': it writes unproven, in its words 'would be not applicable (...), but this rule is not approved yet' (lines 439 to 443; its rule angles-below-medium in tools/layoutcheck/basis.mjs is not approved). At the wide and medium sizes it writes nothing for the limit's three clauses. So at every size the three clauses stay unproven and are never passed (by reading the judge's files; the recorded pass has 0 cells not applicable, and the reviewer counted 228 such lines in it, which is 38 screens by 2 sizes by 3 clauses: his count, the gate's author does not hold the audit). The 'angles' figures are not read in this record. A reading by another author, the integrator, reported 'angles' figures outside the limit at 1920x1080 and 1672x941. All of it is STATED by him, by mail at 1:08 AM MT on December 5, 2026, and none of it is reproduced here: that he read at 12:37 AM MT that day, with a tool of his own that is not pushed and is not this record's, on a tree he built locally from commit 3fe67e5 with work not yet committed (the id as he named it; the tree he read has no id). Commit a4beeab was made at 1:05:48 AM MT that day (MEASURED, by git). How 3fe67e5 stands to any head named in this record is UNKNOWN to the gate's author.
 // 15. A record made on another machine is told by its cores and its platform alone (layoutNeeds). Node's version, the memory and the speed of the disk are not compared, though the record line holds node's version: a machine with the same cores and the same platform prints the recorded limits as its own and not as provisional, however else it differs. Measured at a4beeab, with the line then in force (by the reviewer on his machine, and by the gate's author on December 5, 2026): 4 cores and linux print 123 minutes and 1,157,037,172 bytes, not provisional, and, by the gate's author, the same with another version of node given; 8 cores, or darwin, print 'provisional, record from another machine'. No code is changed for it at this commit.
+// 16. No test holds code that asks where it runs. The gate's tests run under the test runner, and code in this file can ask whether the runner is there and give the tests one record and the gate another. The reader did it at e4b0331 (his, STATED): one line of code above the layout record gave Object.freeze another meaning when the runner was absent; the four gate test files passed, and plain node then loaded other figures for the line in force. The gate's author made the attack again in a form of his own (MEASURED, December 5, 2026; the figures are in the message of the commit that added this limit). Two things hold it, in this order. First: the code of this file outside whole-line comments and the two record blocks is pinned in tools/phase-two-gate.test.mjs, by its count of pieces and its SHA-256 under a rule written there in words; a commit that changes that code changes the pin in the same commit and says so in its message, and the reader reads every line of code that changed. Second: the gate prints in its own run, under plain node, one line for each record line it loaded, with the SHA-256 over that line's own keys, names and values, and a reader holds those lines against the table in the test (tools/PHASE-TWO-GATE.md says how). The gate also refuses a loaded line that is not plain data, prints the fault in the hash's place and does not start the check that the record belongs to. What the second does not hold: code in this same file can give the gate's own tools another meaning too (the hash, the print, the reading of keys), so the print and the refusal are a second hold and no more, and the pin with the reader's reading is the first. Neither holds code outside this file that the gate loads.
 export const layoutRecord=Object.freeze([
   Object.freeze({judge:'24dbdffd8884b6d2aaceddb62a6e4a3a826440b1',head:'bfc082adcd4e76f67b378ab036f76461e7aea675',
     auditSha256:'80bcf18383c34745a1fcf891de7a7839aff754d4b587929d26ae1fb967e9d535',auditBytes:4821753,fileBytes:508826768,
@@ -132,6 +138,57 @@ export const layoutRecord=Object.freeze([
     passed:45,failed:191,unproven:1436,notApplicable:0,
     reason:'December 5, 2026, the lead\'s order of 3:29 AM MT on the reader\'s finding: the pass of the line above ran at a4beeab0db20f9eca0554592e4052fbd911936f5 and that line names ba60f02 as its head, so the gate printed "on ba60f02" for a pass made at a4beeab. This line corrects the head named in the line above and nothing else. It is the same run of the whole gate by the reader (G7, item 8), the same audit.json and the same figures, field for field but for head; no second pass was made, and the sources and the labels of the figures are in the reason of the line above and are not repeated here. Why the two heads are one product: between ba60f02f5c84a1d9f5939a71fd559939a5caf88b and a4beeab 0 files differ under the 16 paths that the build reads (buildReads; MEASURED by the gate\'s author, by git diff), and by the reader\'s reading the fingerprint of dist was the same value, f18db64604a1434d9df1543d0cc2f6427f07c7b50e9701e4c4ecea6f8fdb2e34, in this pass and in the pass whose audit.json is bed0100a41c7ae8f22126b0c61b1b8b4231b5aa69e3e62bb08e85f84c1af5a26, made on ba60f02 (his, STATED). The judge is that of 8896e31: 0 files of tools/layoutcheck differ between 8896e311798a581adc7e0acc98c99d874828f925 and a4beeab (MEASURED by the gate\'s author, by git diff). This line was written on commit 28d9c7257df5cb81b487a5bba538af95bef79ae7, which differs from a4beeab in tools/phase-two-check.mjs and tools/phase-two-gate.test.mjs and in no other file; the commit that adds this line changes those two files against 28d9c72 and no other. This line says nothing of any later commit. The pass is a HOLD and is not offered as a pass: its figures are bounds for the next run and no more, the least cells judged 1672, the most not applicable 0, the time and the bytes'}),
 ]);
+// The own keys of the parent of every plain object, as the language gives them (node v20.20.2). A key beside these
+// would be read through any record line that does not hold it.
+const plainParentKeys=Object.freeze(['constructor','__defineGetter__','__defineSetter__','hasOwnProperty','__lookupGetter__','__lookupSetter__','isPrototypeOf','propertyIsEnumerable','toString','valueOf','__proto__','toLocaleString']);
+// The SHA-256 of one record line as it was loaded, over its own keys and not over JSON, which leaves out a key that is
+// not enumerable. For every own key, in the line's own order: the name, the kind of its value and the value, each written
+// after its count of characters, so that no two lines make the same input. A line has such a hash only if it is plain
+// data: a plain object and not a Proxy, its parent the plain one and that parent holding no key but the language's,
+// every own key a name, enumerable and a plain value, the value being words, a finite number, or one table of the same
+// kind inside the line. Anything else is a fault and is thrown.
+export function recordLineHash(line){
+  const hash=createHash('sha256'),feed=text=>hash.update(text,'utf16le');
+  const extra=Reflect.ownKeys(Object.prototype).filter(k=>!plainParentKeys.includes(k));
+  assert(extra.length===0,'the parent of every plain object holds a key that is not the language\'s, '+String(extra[0])+', which a line would give when read');
+  const put=(o,where,inner)=>{
+    assert(o!==null&&typeof o==='object'&&!types.isProxy(o)&&Object.getPrototypeOf(o)===Object.prototype,where+' is not a plain object');
+    const names=Reflect.ownKeys(o);feed('{'+names.length+':');
+    for(const name of names){
+      assert(typeof name==='string',where+' holds a key that is not a name');
+      const d=Object.getOwnPropertyDescriptor(o,name),at=where+', key '+name+',';
+      assert(d.enumerable===true,at+' is not enumerable');assert('value' in d,at+' is not a plain value');
+      const v=d.value,kind=typeof v;feed(name.length+':'+name+'=');
+      if(kind==='string')feed('words '+v.length+':'+v);
+      else if(kind==='number'){assert(Number.isFinite(v),at+' is not a finite number');const text=Object.is(v,-0)?'-0':String(v);feed('number '+text.length+':'+text);}
+      else{assert(kind==='object'&&!inner,at+' is neither words, a finite number nor one table');put(v,at,true);}
+      feed(';');
+    }
+    feed('}');
+  };
+  put(line,'the line',false);return hash.digest('hex');
+}
+// What the gate prints of a record it loaded: one line for each record line, with that hash, for a reader to hold against
+// the table in tools/phase-two-gate.test.mjs (tools/PHASE-TWO-GATE.md says how). A record that is not a plain list of
+// plain data has no such hash: the fault is printed in the hash's place, the other lines still print theirs, and the
+// first fault is returned for the gate to hold on.
+export function recordLinesLoaded(name,record){
+  const lines=[];let fault=null;
+  try{
+    assert(Array.isArray(record)&&!types.isProxy(record)&&Object.getPrototypeOf(record)===Array.prototype,'it is not a plain list');
+    const names=Reflect.ownKeys(record),n=record.length;
+    assert(names.length===n+1&&names.every((k,i)=>k===(i===n?'length':String(i))),'the list holds other keys than its lines');
+    if(n===0)lines.push('Record lines loaded: '+name+' holds no line');
+    for(let i=0;i<n;i++){
+      const at=name+' line '+(i+1)+' of '+n,d=Object.getOwnPropertyDescriptor(record,String(i));
+      try{
+        assert('value' in d,'the line is not a plain value of the list');
+        lines.push('Record line loaded: '+at+', SHA-256 '+recordLineHash(d.value)+' over its own keys, names and values');
+      }catch(e){fault??=at+' is not plain data: '+e.message;lines.push('Record line loaded: '+at+', no hash: '+e.message);}
+    }
+  }catch(e){fault=name+' was not read as a record: '+e.message;lines.push('Record lines loaded: none of '+name+': '+e.message);}
+  return {lines,fault};
+}
 export function layoutNeeds(record=layoutRecord,machine){
   const where='tools/phase-two-check.mjs (layoutRecord)';
   assert(Array.isArray(record),'No layout record in '+where);
@@ -816,10 +873,14 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
   // The layout judge's two figures: the floors, or the record of its last finished full pass. Cannot tell is a HOLD on its line.
   let needs=null,needsFault=null;
   try{needs=layoutNeeds(layout,layout.length?io.machine():null);}catch(e){needsFault=e;}
+  // The two records as loaded, line by line. A record that is not plain data is not used: its check is a HOLD and is not started.
+  const loaded={layout:recordLinesLoaded('layoutRecord',layout),suite:recordLinesLoaded('skippedRecord',record)};
+  if(needs&&loaded.layout.fault){needs=null;needsFault=Error(loaded.layout.fault);}
   const limits={...limitMinutes,...(needs?{layoutcheck:needs.minutes}:{})};
   print('Child time limits in minutes (a timeout is a HOLD): '+Object.entries(limits).map(([n,m])=>n+' '+m).join(', ')+
     '. Free disk needed before layoutcheck is started (less is a HOLD): '+(needs?needs.bytes:layoutDiskBytes)+' bytes');
   print(needs?needs.line:'Layout judge figures: none; '+needsFault.message+'. layoutcheck will not be started');
+  for(const line of [...loaded.layout.lines,...loaded.suite.lines])print(line);
   const clean=()=>{if(preflight)throw preflight;};
   for(const [name,script] of Object.entries(programs)){
     perform(name,()=>{
@@ -832,7 +893,7 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
       if(name==='screens'||name==='layoutcheck')args.push('--','--out='+dir);
       const usesDist=browser||['routes','layoutcheck'].includes(name),command='npm '+args.join(' ');
       // The suite is not started when its script or the files that choose its tests are not the recorded ones.
-      if(name==='test'){try{refuseChangedSuite(ctx.pkg.scripts.test,io.testConfig(),record);refuseCarriedCounts(ctx.source,c=>io.holds(c),record);}catch(e){throw Error(command+' — not started: '+e.message);}}
+      if(name==='test'){try{refuseChangedSuite(ctx.pkg.scripts.test,io.testConfig(),record);refuseCarriedCounts(ctx.source,c=>io.holds(c),record);assert(!loaded.suite.fault,loaded.suite.fault);}catch(e){throw Error(command+' — not started: '+e.message);}}
       // The layout judge is not started on a disk it would fill: read just before it, after the other checks have written.
       // Its output folder must be absent: the gate looks itself, so what it reads afterwards was written in this run.
       let judgeOut=null;
