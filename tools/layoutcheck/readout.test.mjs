@@ -61,7 +61,7 @@ test('the keys the judge takes of the readout are one list', () => {
     held: ['version', 'frame', 'heart', 'camera', 'floor', 'canvas'],
     beat: ['version', 'frame', 'heart.outline'],
     decides: ['version', 'frame.frozen', 'frame.timeMs', 'heart.outline'],
-    settles: ['version', 'frame.settled', 'tissue.reason'],
+    settles: ['version', 'frame.settled', 'frame.atRest', 'tissue.reason'],
     acts: ['version', 'frame.frozen', 'frame.atRest', 'heart.outline'],
   });
   assert.ok(Object.isFrozen(R.READOUT_TAKES) && Object.values(R.READOUT_TAKES).every(Object.isFrozen), 'the list cannot be added to while a pass runs');
@@ -102,17 +102,24 @@ test('what leaves the page is the listed keys and no other: the route and the li
   assert.deepEqual(R.takeBeat({}), {version: null, frame: null, outline: null});
 });
 
-test('the wait on frame.settled takes three keys: the version, the word, and why no layer is drawn', () => {
+test('the wait on frame.settled takes four keys: the version, the word, frame.atRest beside it, and why no layer is drawn', () => {
   // Lead, 5 December 2026, 4:38 AM MT: "the judge waits for the mark, then for frame.settled true, then for the quiet... A page
-  // with no readout, or a readout with no frame.settled, is not refused: it says so and has the quiet alone."
-  assert.deepEqual(R.takeSettled(two()), {version: 2, settled: true, reason: null});
-  assert.deepEqual(R.takeSettled({...two(), frame: {...two().frame, settled: false}, tissue: {layers: [], reason: 'loading'}}), {version: 2, settled: false, reason: 'loading'});
-  // Version 1 has no such key; a word that is not true or false is no word.
-  assert.deepEqual(R.takeSettled({version: 1, frame: {index: 0, frozen: true, timeMs: 0}, heart: {outline: [1, 2, 3, 4]}}), {version: 1, settled: null, reason: null});
-  assert.deepEqual(R.takeSettled({version: 2, frame: {settled: 'yes'}}), {version: 2, settled: null, reason: null});
-  assert.deepEqual(R.takeSettled({}), {version: null, settled: null, reason: null});
+  // with no readout, or a readout with no frame.settled, is not refused: it says so and has the quiet alone." And at 6:04 AM MT:
+  // "Print frame.atRest beside it in the view's line, as read at the reading; it decides nothing".
+  assert.deepEqual(R.takeSettled(two()), {version: 2, settled: true, atRest: true, reason: null});
+  assert.deepEqual(R.takeSettled({...two(), frame: {...two().frame, settled: false, atRest: false}, tissue: {layers: [], reason: 'loading'}}), {version: 2, settled: false, atRest: false, reason: 'loading'});
+  assert.deepEqual(R.takeSettled({...two(), frame: {...two().frame, atRest: false}}), {version: 2, settled: true, atRest: false, reason: null});
+  // Version 1 has no such keys; a word that is not true or false is no word.
+  assert.deepEqual(R.takeSettled({version: 1, frame: {index: 0, frozen: true, timeMs: 0}, heart: {outline: [1, 2, 3, 4]}}), {version: 1, settled: null, atRest: null, reason: null});
+  assert.deepEqual(R.takeSettled({version: 2, frame: {settled: 'yes', atRest: 1}}), {version: 2, settled: null, atRest: null, reason: null});
+  assert.deepEqual(R.takeSettled({}), {version: null, settled: null, atRest: null, reason: null});
   // It stands alone, as the other takers do: sent into the page as text.
   assert.equal(new Function('return (' + R.takeSettled.toString() + ')({version: 2, frame: {settled: true}, tissue: {reason: "not-asked"}})')().reason, 'not-asked');
+});
+
+test('the readout is asked once more when the reading begins, through the same wait with a bound of nothing', () => {
+  const visit = readFileSync(new URL('visit.mjs', new URL('./', import.meta.url)), 'utf8');
+  assert.ok(visit.includes('inPage(settledWait, takeSettled, 0, SETTLED_EVERY_MS)'), 'the asking at the reading is the wait with no bound: one asking, and no new call of the readout');
 });
 
 // WHO CALLS THE READOUT, AND HOW. texts: [[file, text]] of the judge's folder, tests left out, in name order. What comes back is

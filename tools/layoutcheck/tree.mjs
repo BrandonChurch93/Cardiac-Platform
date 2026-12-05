@@ -105,12 +105,14 @@ export function settle([quietMs, boundMs]) {
 // boundMs at most. take: readout.mjs's takeSettled, sent in with this function's text (readout.mjs, inPage). It ends at once
 // where the heart's element has no readout, where the readout throws, or where it has no frame.settled, and says which; and it
 // ends where the ready mark is down, since a reading begins only while the mark stands (the visit waits for the mark again).
+// With a bound of 0 it asks once and ends: that is the asking at the reading (visit.mjs, beforeReading), which brings
+// frame.atRest beside frame.settled as they stood when the reading began. frame.atRest decides nothing.
 export function settledWait(take, boundMs, everyMs) {
   return new Promise(done => {
     const t = window.__layoutcheckTree || null, began = performance.now(), r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10; let asked = 0;
     const end = (readout, got, up, error) => { const now = performance.now();
       done({asked, boundMs, everyMs, waitedMs: r(now - began), beganAtMs: r(began), endedAtMs: r(now), endedAfterReadyMs: t && t.ready !== null ? r(now - t.ready) : null,
-        readout, version: got ? got.version : null, settled: got ? got.settled : null, reason: got ? got.reason : null, markStands: up, ...(error ? {error} : {})}); };
+        readout, version: got ? got.version : null, settled: got ? got.settled : null, atRest: got ? got.atRest : null, reason: got ? got.reason : null, markStands: up, ...(error ? {error} : {})}); };
     const look = () => {
       const h = document.getElementById('priorbeat-heart'), up = !!h && h.getAttribute('data-heart-ready') === 'true';
       if (!h || typeof h.priorbeatReadout !== 'function') return end('no readout', null, up);
@@ -188,6 +190,16 @@ export function settledWord(s) {
     : 'not true in ' + s.boundMs + ' ms (' + asked + '; tissue.reason ' + (s.reason === null ? 'null' : '"' + s.reason + '"') + ')';
 }
 
+// The wait had the readout's own word, true or false: the page is one the readout is asked on again when the reading begins.
+export const hadTheWord = s => !!s && s.readout === 'frame.settled';
+// What the one asking at the reading came to, in words: frame.settled and frame.atRest as the readout gave them then.
+export function atReadingWord(a) {
+  if (a.readout === 'the readout threw') return 'the readout threw (' + a.error + ')';
+  if (a.readout !== 'frame.settled') return a.readout;
+  const word = v => v === null || v === undefined ? 'not given' : String(v);
+  return 'frame.settled ' + word(a.settled) + (a.settled === false ? ' (tissue.reason ' + (a.reason === null ? 'null' : '"' + a.reason + '"') + ')' : '') + ', frame.atRest ' + word(a.atRest);
+}
+
 // One line of the end-of-pass list for a view: per visit, the mark's rises and falls, the last counted change after the mark,
 // what was seen and not counted, and how long the page stayed open after the reading ended.
 export function treeLine(id, record) {
@@ -199,7 +211,8 @@ export function treeLine(id, record) {
     const again = tree.quiet?.waitedForTheMarkAgain ? 'waited for the mark again ' + tree.quiet.waitedForTheMarkAgain + ' time(s); ' : '';
     return visit + ': ' + restless + again + 'mark ' + mark + '; ' + (end.changesAfterReady ? end.changesAfterReady + ' counted change(s) after the mark, the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : 'no counted change after the mark')
       + '; not counted after the mark: ' + n.attributes + ' attribute(s), ' + n.characters + ' character change(s), ' + n.hiddenText + ' hidden text node(s)'
-      + '; open ' + ms(tree.openAfterReadingMs) + ' after the reading' + (tree.settled ? '; frame.settled: ' + settledWord(tree.settled) : '');
+      + '; open ' + ms(tree.openAfterReadingMs) + ' after the reading' + (tree.settled ? '; frame.settled: ' + settledWord(tree.settled) : '')
+      + (tree.atReading ? '; at the reading: ' + atReadingWord(tree.atReading) : '');
   });
   return id + ' | ' + parts.join(' | ');
 }
@@ -207,7 +220,7 @@ export function treeLine(id, record) {
 // The end-of-pass lists: views whose tree changed after their own ready mark, views whose mark did anything but rise once,
 // views with a void reading, and imgs that were not complete with a natural size when a reading began.
 export function treeLists(rows) { // rows: [{id, record}]
-  const changed = [], marks = [], voided = [], imgs = [], unsettled = [], quietAlone = [];
+  const changed = [], marks = [], voided = [], imgs = [], unsettled = [], quietAlone = [], settledNotAtRest = [], notSettledAtReading = [];
   for (const {id, record} of rows) {
     const trees = treesOf(record).filter(x => x.tree?.end?.watching);
     if (trees.some(x => x.tree.end.changesAfterReady > 0)) changed.push(id);
@@ -216,11 +229,17 @@ export function treeLists(rows) { // rows: [{id, record}]
     const waits = treesOf(record).filter(x => x.tree?.settled);
     for (const {visit, tree} of waits) if (tree.settled.readout === 'frame.settled' && tree.settled.settled === false) unsettled.push({id, visit, reason: tree.settled.reason});
     if (waits.some(x => ALONE.includes(x.tree.settled.readout))) quietAlone.push(id);
+    // The asking at the reading. Neither list decides anything: frame.atRest by the lead's word (6:04 AM MT: "it decides nothing; I
+    // rule if any view reads settled true and atRest false"), and a frame.settled that was true in the wait and is not at the
+    // reading because nothing is ruled on it.
+    for (const {visit, tree} of treesOf(record)) { const a = tree?.atReading; if (!a || a.readout !== 'frame.settled') continue;
+      if (a.settled === true && a.atRest === false) settledNotAtRest.push({id, visit});
+      if (a.settled === false && tree.settled?.settled === true) notSettledAtReading.push({id, visit, reason: a.reason}); }
     for (const {visit, tree} of trees) { const q = tree.quiet?.imgs; if (!q) continue;
       for (const a of q.notComplete) imgs.push({id, visit, address: a, state: 'not loaded when the wait ended'});
       for (const a of q.completeWithNoNaturalSize) imgs.push({id, visit, address: a, state: 'complete with no natural size'}); }
   }
-  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs, unsettled, quietAlone};
+  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs, unsettled, quietAlone, settledNotAtRest, notSettledAtReading};
 }
 
 // A fixture page may name words (or patterns) that its own line and lists must hold: `listed`. What is missing comes back.

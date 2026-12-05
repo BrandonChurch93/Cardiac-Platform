@@ -167,6 +167,9 @@ async function main() {
     console.log('Wait on the readout before a reading (' + settledSays + '). Views whose readout did not say frame.settled true inside it: '
       + (tw.unsettled.length ? tw.unsettled.length + ': ' + tw.unsettled.map(u => u.id + ' ' + u.visit + ' (tissue.reason ' + (u.reason === null ? 'null' : '"' + u.reason + '"') + ')').join('; ') : 'none'));
     console.log('Views read with the quiet alone (no readout, a readout with no frame.settled, or a readout that threw): ' + (tw.quietAlone.length ? tw.quietAlone.length + ': ' + tw.quietAlone.join(', ') : 'none'));
+    // The asking at the reading (visit.mjs, beforeReading): two lists that decide nothing.
+    console.log('At the reading (frame.atRest decides nothing). Views whose readout said frame.settled true and frame.atRest false: ' + (tw.settledNotAtRest.length ? tw.settledNotAtRest.length + ': ' + tw.settledNotAtRest.map(u => u.id + ' ' + u.visit).join('; ') : 'none')
+      + '. Views whose readout said frame.settled true in the wait and not at the reading (not ruled, nothing voided): ' + (tw.notSettledAtReading.length ? tw.notSettledAtReading.length + ': ' + tw.notSettledAtReading.map(u => u.id + ' ' + u.visit + ' (tissue.reason ' + (u.reason === null ? 'null' : '"' + u.reason + '"') + ')').join('; ') : 'none'));
     console.log('Readings voided, their views unproven: ' + (tw.voided.length ? tw.voided.length : 'none'));
     for (const x of tw.voided) console.log('  ' + x.id + ': ' + x.sentence);
     console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));

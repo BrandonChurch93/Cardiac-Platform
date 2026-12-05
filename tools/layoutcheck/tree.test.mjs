@@ -150,3 +150,45 @@ test('the line of a view says how long the wait on frame.settled took, or that i
   // A visit recorded before this wait existed says nothing of it.
   assert.equal(treeLine('X', record()).includes('frame.settled'), false);
 });
+
+// ---- frame.atRest beside frame.settled, as read at the reading (lead, 5 December 2026, 6:04 AM MT) ----
+// "Print frame.atRest beside it in the view's line, as read at the reading; it decides nothing; I rule if any view reads
+// settled true and atRest false."
+const atReading = (over = {}) => settled({asked: 1, waitedMs: 19, beganAtMs: 1700, endedAtMs: 1719, endedAfterReadyMs: 719, boundMs: 0, atRest: true, ...over});
+
+test('the line of a view says frame.settled and frame.atRest as the readout gave them when the reading began', () => {
+  const both = tree({}, {settled: settled({atRest: false}), atReading: atReading()}), moving = tree({}, {settled: settled(), atReading: atReading({atRest: false})});
+  const none = tree({}, {settled: settled(), atReading: atReading({atRest: null})});
+  const line = treeLine('FI-4/wide', record(both, moving, none));
+  assert.ok(line.includes('(asked 1 time(s)); at the reading: frame.settled true, frame.atRest true |'), line);
+  assert.ok(line.includes('(asked 1 time(s)); at the reading: frame.settled true, frame.atRest false |'), line);
+  assert.ok(line.endsWith('(asked 1 time(s)); at the reading: frame.settled true, frame.atRest not given'), line);
+  // What the wait's last asking had of frame.atRest is not what is printed: the asking at the reading is.
+  assert.equal(line.split('frame.atRest false').length - 1, 1);
+  // A page read with the quiet alone was not asked again, and says nothing of it; nor does a visit recorded before this.
+  const alone = tree({}, {settled: settled({readout: 'no readout', version: null, settled: null, asked: 0}), atReading: null});
+  assert.equal(treeLine('X', record(alone, tree({}, {settled: settled()}), tree())).includes('at the reading'), false);
+  // An asking that threw, or found the readout gone, says so.
+  assert.ok(treeLine('X', record(tree({}, {settled: settled(), atReading: atReading({readout: 'the readout threw', settled: null, atRest: null, error: 'TypeError: x'})}))).includes('at the reading: the readout threw (TypeError: x) |'));
+  assert.ok(treeLine('X', record(tree({}, {settled: settled(), atReading: atReading({readout: 'no readout', settled: null, atRest: null})}))).includes('at the reading: no readout |'));
+});
+
+test('frame.atRest decides nothing: a view that reads settled true and atRest false is listed and not voided', () => {
+  const moving = tree({}, {settled: settled(), atReading: atReading({atRest: false})}), still = tree({}, {settled: settled(), atReading: atReading()});
+  const rec = record(still, moving, still), lists = treeLists([{id: 'FI-4/wide', record: rec}, {id: 'IN-1/wide', record: record(still, still, still)}]);
+  assert.equal(voidOf(rec), null);
+  assert.deepEqual(lists.settledNotAtRest, [{id: 'FI-4/wide', visit: 'held'}]);
+  assert.deepEqual(lists.voided, []);
+  assert.deepEqual(lists.notSettledAtReading, []);
+  // frame.atRest not given (version 1 has no such key) is not "false".
+  assert.deepEqual(treeLists([{id: 'A', record: record(tree({}, {settled: settled(), atReading: atReading({atRest: null})}))}]).settledNotAtRest, []);
+});
+
+test('a readout that said frame.settled true in the wait and not at the reading is listed, with its word; not ruled, so nothing is voided', () => {
+  const fell = tree({}, {settled: settled(), atReading: atReading({settled: false, atRest: false, reason: 'loading'})});
+  const rec = record(fell), lists = treeLists([{id: 'TW-1/wide', record: rec}]);
+  assert.ok(treeLine('TW-1/wide', rec).includes('at the reading: frame.settled false (tissue.reason "loading"), frame.atRest false |'));
+  assert.deepEqual(lists.notSettledAtReading, [{id: 'TW-1/wide', visit: 'plain', reason: 'loading'}]);
+  assert.deepEqual(lists.settledNotAtRest, []);
+  assert.equal(voidOf(rec), null);
+});

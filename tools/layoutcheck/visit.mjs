@@ -27,7 +27,7 @@ import {chromium} from 'playwright-core';
 import {census, figureProbe} from './census.mjs';
 import {decode} from './ink.mjs';
 import {changedIn, seenTwice, stoodFrom, BEAT_MIN_PX, BEAT_STILL_MS} from './outline.mjs';
-import {listenForTree, settle, settledWait, treeSeen, QUIET_MS, QUIET_BOUND_MS, SETTLED_BOUND_MS, SETTLED_EVERY_MS, OWN_MARK} from './tree.mjs';
+import {hadTheWord, listenForTree, settle, settledWait, treeSeen, QUIET_MS, QUIET_BOUND_MS, SETTLED_BOUND_MS, SETTLED_EVERY_MS, OWN_MARK} from './tree.mjs';
 import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, takeSettled, inPage} from './readout.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
@@ -131,7 +131,7 @@ export const watchTree = page => page.addInitScript(listenForTree, {styles: [hid
 // readout or the readout has no such word); then the quiet. A mark that is down at either wait's end sends the visit back to
 // the mark, and both waits are taken again.
 export async function beforeReading(page, readyMs) {
-  const until = Date.now() + readyMs, ask = inPage(settledWait, takeSettled, SETTLED_BOUND_MS, SETTLED_EVERY_MS); let settled, quiet, again = 0;
+  const until = Date.now() + readyMs, ask = inPage(settledWait, takeSettled, SETTLED_BOUND_MS, SETTLED_EVERY_MS), askOnce = inPage(settledWait, takeSettled, 0, SETTLED_EVERY_MS); let settled, quiet, again = 0;
   for (;;) {
     settled = await page.evaluate(ask);
     quiet = settled.markStands ? await page.evaluate(settle, [QUIET_MS, QUIET_BOUND_MS]) : null;
@@ -139,7 +139,11 @@ export async function beforeReading(page, readyMs) {
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached', timeout: Math.max(1, until - Date.now())});
     again++;
   }
-  return {settled, quiet: {...quiet, waitedForTheMarkAgain: again}, reading: {beganAtMs: quiet.endedAtMs, endedAtMs: null}, openAfterReadingMs: null, end: null};
+  // AT THE READING (lead, 5 December 2026, 6:04 AM MT): where the wait had the readout's word, the readout is asked once more,
+  // now that the quiet has been had, and what it says of its frame then is printed in the view's line. It decides nothing here.
+  // A page read with the quiet alone is not asked again. The reading began when the quiet ended; this asking falls inside it.
+  const atReading = hadTheWord(settled) ? await page.evaluate(askOnce) : null;
+  return {settled, quiet: {...quiet, waitedForTheMarkAgain: again}, atReading, reading: {beganAtMs: quiet.endedAtMs, endedAtMs: null}, openAfterReadingMs: null, end: null};
 }
 // AFTER IT, as the last thing done on the page: when the reading ended, and everything the watch saw, with what it saw after
 // the reading began. A counted change after that moment voids the reading (tree.mjs, voidOf). The page is closed next, so a

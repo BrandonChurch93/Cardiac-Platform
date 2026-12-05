@@ -22,7 +22,9 @@ export const READOUT_VERSIONS = [1, 2];
 //   beat    - the beating check reads these beside each of its pictures (frame whole, as a kept fact).
 //   decides - the only keys a clause reads by name: the guard here (version), the beating check and the stage clause
 //             (frame.frozen, frame.timeMs, heart.outline).
-//   settles - the wait on frame.settled before a reading asks these three (tree.mjs, settledWait).
+//   settles - the wait on frame.settled before a reading asks these (tree.mjs, settledWait), and they are asked once more when
+//             the reading begins. frame.atRest is printed beside frame.settled in the view's line and decides nothing (lead,
+//             5 December 2026, 6:04 AM MT).
 //   acts    - what a reading that acts on the page may ask inside its own visit, after a key or a press (lead, 5 December
 //             2026, 6:06 AM MT: "READOUT_TAKES gets the entry "acts" naming exactly these keys: version, frame.frozen,
 //             frame.atRest, heart.outline"). That reading's file (acts.mjs, the action author's) is the one caller of the
@@ -33,7 +35,7 @@ export const READOUT_TAKES = Object.freeze({
   beat: Object.freeze(['version', 'frame', 'heart.outline']),
   decides: Object.freeze(['version', 'frame.frozen', 'frame.timeMs', 'heart.outline']),
   // The wait on frame.settled before a reading (tree.mjs, settledWait; lead, 5 December 2026, 4:38 AM MT). Version 2's words.
-  settles: Object.freeze(['version', 'frame.settled', 'tissue.reason']),
+  settles: Object.freeze(['version', 'frame.settled', 'frame.atRest', 'tissue.reason']),
   acts: Object.freeze(['version', 'frame.frozen', 'frame.atRest', 'heart.outline']),
 });
 
@@ -41,9 +43,9 @@ export const READOUT_TAKES = Object.freeze({
 // A part the readout does not give is null, never left out.
 export function takeHeld(q, keys) { const out = {}; for (const k of keys) out[k] = (q && q[k]) ?? null; return out; }
 export function takeBeat(q) { return {version: (q && q.version) ?? null, frame: (q && q.frame) ?? null, outline: (q && q.heart && q.heart.outline) || null}; }
-// settled: true or false as the readout says it; null where the readout has no such word (version 1, or a word that is neither).
-export function takeSettled(q) { const f = q && q.frame, t = q && q.tissue;
-  return {version: (q && q.version) ?? null, settled: f && typeof f.settled === 'boolean' ? f.settled : null, reason: (t && t.reason) ?? null}; }
+// settled and atRest: true or false as the readout says them; null where the readout has no such word (version 1, or a word that is neither).
+export function takeSettled(q) { const f = q && q.frame, t = q && q.tissue, word = v => typeof v === 'boolean' ? v : null;
+  return {version: (q && q.version) ?? null, settled: word(f && f.settled), atRest: word(f && f.atRest), reason: (t && t.reason) ?? null}; }
 // For a reading that acts (READOUT_TAKES.acts). frozen and atRest: true or false as the readout says them, null where it has no
 // such word (version 1 has no frame.atRest). outline: heart.outline as it came, or null.
 export function takeActs(q) { const f = q && q.frame, word = v => typeof v === 'boolean' ? v : null;
