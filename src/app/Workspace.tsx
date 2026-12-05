@@ -122,7 +122,10 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const index=<button className={css.indexButton} onClick={e=>open('index',e.currentTarget)} aria-haspopup="dialog"><span className={css.gridIcon} aria-hidden="true"/>Screen index</button>;
   const views=p&&s.group==='FI'&&<nav className={css.viewBar} aria-label="Findings views">{[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=><a key={code} href={screenPath(code,p)} aria-current={label.toLowerCase()===s.view?'page':undefined}>{label}</a>)}</nav>;
   const limits=needsLimits&&<a className={css.limitsLink} href={screenPath('SY-1',p)}>Model limits</a>;
-  const folds=chips.map(c=><button key={c.id} className={css.fold} {...marker(c)} onClick={()=>setStack(raise(stack,c.id))}>{(c.id===left.id?left:right).name} <span aria-hidden="true">+</span></button>);
+  // A folded panel's chip says its panel is closed and names the place the panel opens
+  // in; that place carries the name as its id while the panel is open.
+  const placeId=(id:string)=>'panel-'+id;
+  const folds=chips.map(c=><button key={c.id} className={css.fold} {...marker(c)} aria-expanded={false} aria-controls={placeId(c.id)} onClick={()=>setStack(raise(stack,c.id))}>{(c.id===left.id?left:right).name} <span aria-hidden="true">+</span></button>);
   const title=<><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'}</div>
       <h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1></>;
   const links=!isList&&<div className={css.workflow}><a className={css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
@@ -142,11 +145,11 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true">
       {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play} head={panelHead}/></>:
       <div className={css.wings} ref={setWings}>
-        {leftShown&&(wave?<div className={css.layerWing} data-panel-place={onLeft?'true':undefined}>{leftHead}<Layers layout={leftShown}/>{leftFoot}</div>:<aside className={css.leftWing} data-panel-place={onLeft?'true':undefined} {...leftShown}>{leftHead}<div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
+        {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined}>{leftHead}<Layers layout={leftShown}/>{leftFoot}</div>:<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown}>{leftHead}<div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>
         {leftFoot}</aside>)}
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
-        {rightShown&&<div className={css.rightWing} data-panel-place="true">{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
+        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true">{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
       </div>}
       {wave?<WaveTransport/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
     </main>
