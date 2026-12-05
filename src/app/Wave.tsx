@@ -3,7 +3,7 @@ import {config,screenPath,type Case} from './routes';
 import {display} from '../copy/record';
 import css from '../ui/room.module.css';
 import {fixed,hairlineSource,type Marker} from './panelLayout';
-import {speeds} from './beat';
+import {beatHeld,speeds} from './beat';
 import {BEAT_LENGTH_MS} from '../core/beat-length';
 
 const w=config.cases.wren;
@@ -36,12 +36,27 @@ export function Findings({patient,layout}:{patient:Case,layout:Marker}) {
 // A deliberately schematic signal, not a medical trace or a simulated case result.
 export const schematic='M0 33 C32 32 41 36 66 33 S107 33 132 32 C148 31 150 24 160 26 S172 36 182 32 L202 32 210 37 217 25 223 42 233 4 240 51 245 37 255 33 C283 34 301 36 320 32 S348 19 365 23 S389 33 411 33 S462 35 493 32 S550 34 585 32 S637 33 669 33 S731 32 766 33 S880 33 1000 32';
 export function WaveTransport() {
-  const duration=w.patient.beatLength.value;const [position,setPosition]=useState(Number(w.playhead.position.value)),[speed,setSpeed]=useState(Number(w.playhead.speed.value)),[playing,setPlaying]=useState(false);
+  const duration=w.patient.beatLength.value;const [position,setPosition]=useState(Number(w.playhead.position.value)),[speed,setSpeed]=useState(Number(w.playhead.speed.value)),[playing,setPlaying]=useState(()=>!beatHeld());
   const time=useRef(position);time.current=position;
+  // The line plays from the moment it mounts and tells the scene so, with the event
+  // the beat line sends; held under a study frame and in the film (beatHeld). On a
+  // first load the scene may not be listening yet: it is told once more, where the
+  // line then stands, when the heart is first drawn. The scene starts its clock at
+  // the next animation callback after the event, so the line's own mark starts afresh too.
+  const live=useRef({playing,speed});live.current={playing,speed};
+  const mark=useRef(0);
+  useEffect(()=>{
+    if(beatHeld())return;
+    const tell=()=>{mark.current=0;control({transport:live.current.playing?'play':'pause',positionMs:Math.round(time.current),speed:live.current.speed})};
+    tell();
+    const host=document.getElementById('priorbeat-heart');
+    if(!host||host.dataset.heartReady==='true')return;
+    host.addEventListener('priorbeat:drawn',tell,{once:true});return()=>host.removeEventListener('priorbeat:drawn',tell);
+  },[]);
   const percent=position/duration*100;
   useEffect(()=>{
-    if(!playing)return;let raf=0,last=0;
-    const tick=(now:number)=>{if(last){time.current=(time.current+(now-last)*speed)%BEAT_LENGTH_MS;setPosition(time.current)}last=now;raf=requestAnimationFrame(tick)};
+    if(!playing)return;let raf=0;mark.current=0;
+    const tick=(now:number)=>{if(mark.current){time.current=(time.current+(now-mark.current)*speed)%BEAT_LENGTH_MS;setPosition(time.current)}mark.current=now;raf=requestAnimationFrame(tick)};
     raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
   },[playing,speed,duration]);
   function setPlay(v:boolean){setPlaying(v);control({transport:v?'play':'pause',positionMs:Math.round(time.current),speed})}
