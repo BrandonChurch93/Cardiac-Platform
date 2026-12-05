@@ -50,14 +50,14 @@ const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD']
 const round = n => Math.round(n * 100) / 100;
 
 /** The made-up frame. The beat moves each anchor a little; `speed-channel-3` sits ten pixels from `speed-channel-2`. */
-const frameFor = (slot, index) => {
+const frameFor = (slot, index, turned = []) => {
   const h = Math.min(slot.height * 0.62, slot.width * 0.7), w = h * 0.86, cx = slot.left + slot.width / 2, cy = slot.top + slot.height / 2;
   const envelope = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], travel = 3, phase = (index / 60) % 1;
   const at = (rest, k) => ({rest, screen: [rest[0] + travel * Math.sin(2 * Math.PI * phase + k), rest[1] + travel * Math.cos(2 * Math.PI * phase + k) * 0.6]});
   const on = (u, v) => [envelope[0] + w * u, envelope[1] + h * v], second = on(0.5, 0.2), healthy = on(0.34, 0.40);
   const anchors = [['speed-healthy', healthy], ['speed-channel', on(0.56, 0.60)], ['wall-thinnest', on(0.64, 0.34)], ['channel-1', on(0.48, 0.72)],
     ['speed-channel-entrance', on(0.3, 0.8)], ['speed-channel-2', second], ['speed-channel-3', [second[0] + 10, second[1]]], ['speed-beside-load', [healthy[0] + 5, healthy[1]]], ['speed-extra', on(0.72, 0.78)]]
-    .map(([id, rest], k) => ({id, ...at(rest, k), travel, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
+    .map(([id, rest], k) => ({id, ...at(rest, k), travel, facing: !turned.includes(id), depth: 0, scenePoint: [0, 0, 0]}));
   return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, envelope, anchors};
 };
 
@@ -77,9 +77,9 @@ try {
     const slot = await page.evaluate(() => { const r = document.getElementById('priorbeat-heart').getBoundingClientRect(); return {left: r.left, top: r.top, width: r.width, height: r.height}; });
     // Count presses that reach the heart's canvas, where the turn begins.
     await page.evaluate(() => { window.__canvasDowns = 0; document.querySelector('#priorbeat-heart canvas').addEventListener('pointerdown', () => { window.__canvasDowns++; }); });
-    let index = 0;
+    let index = 0, turned = [];
     /** Send `n` frames a sixtieth of a second apart and read each one: which labels have parts, their states, and how many lines. */
-    const runRaw = async n => { const frames = Array.from({length: n}, () => frameFor(slot, index++)); return page.evaluate(({frames}) => {
+    const runRaw = async n => { const frames = Array.from({length: n}, () => frameFor(slot, index++, turned)); return page.evaluate(({frames}) => {
       const heart = document.getElementById('priorbeat-heart');
       return frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f}));
         const parts = [...document.querySelectorAll('[data-hairline-part]')].map(el => ({id: el.getAttribute('data-hairline-id'), part: el.getAttribute('data-hairline-part'), state: el.getAttribute('data-hairline-state')}));
@@ -104,7 +104,7 @@ try {
     row.spots = await page.evaluate(() => [...document.querySelectorAll('button[data-hairline-spot]')].map(b => {
       const r = b.getBoundingClientRect(), s = getComputedStyle(b), c = [r.left + r.width / 2, r.top + r.height / 2];
       return {id: b.getAttribute('data-hairline-spot'), reach: b.getAttribute('data-hairline-reach'), width: r.width, height: r.height, centre: c, centreHitsItself: document.elementFromPoint(c[0], c[1]) === b,
-        text: b.textContent, name: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), isPart: b.hasAttribute('data-hairline-part'), hasRole: b.hasAttribute('data-layout-role'),
+        touchAction: s.touchAction, text: b.textContent, name: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), isPart: b.hasAttribute('data-hairline-part'), hasRole: b.hasAttribute('data-layout-role'),
         inLayer: !!b.closest('[data-hairline-layer]'), background: s.backgroundColor, border: s.borderTopWidth, outline: s.outlineStyle, tabIndex: b.tabIndex};
     }));
     for (const s of row.spots) { const a = anchorNow(s.id); s.centreToAnchorPx = round(Math.hypot(s.centre[0] - a.screen[0], s.centre[1] - a.screen[1])); s.centre = s.centre.map(round); }
@@ -214,6 +214,32 @@ try {
     await page.keyboard.press('Enter'); const afterEnter = await stateOf();
     await page.keyboard.press('Space'); const afterSpace = await stateOf();
     row.tabOnly = {pageScrolledByTabPx: scrolledByTab, reachedInOrder: reached, spotsInPageOrder: inPage, notOfferedReached: reached.filter(id => row.notOffered.some(n => n.id === id)), focused: onThird, before, afterEnter, afterSpace};
+    // 10. A selected label whose tissue turns away (made-up: the anchor's `facing` goes false). The page is loaded again so
+    // that nothing of the steps above is left. The label leaves in the unpin time, its selection is kept, it is no line
+    // while away, and it comes back when the tissue faces again.
+    await page.goto(base + path('FI-4'));
+    await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 30000});
+    await page.locator('[data-hairline-layer]').waitFor({state: 'attached'});
+    const unpinMs = cfg.motion.interactions.find(i => i.n === 17).ms.unpin, spotThere = id => page.evaluate(i => !!document.querySelector('button[data-hairline-spot="' + i + '"]'), id);
+    const boxOf = id => page.evaluate(i => { const el = document.querySelector('[data-hairline-part="label"][data-hairline-id="' + i + '"]'); if (!el) return null; const r = el.getBoundingClientRect(); return [r.left, r.top].map(v => Math.round(v * 100) / 100); }, id);
+    await run(60);
+    await page.locator('button[data-hairline-spot="' + first + '"]').focus(); await page.keyboard.press('Enter');
+    const stood = await run(90), stoodAt = await boxOf(first);
+    turned = [first];
+    const leaving = await run(60), goneAt = gone(leaving, first);
+    const awayRow = {unpinMs, before: {pressed: stood.at(-1).pressed, label: stood.at(-1).labels[first] ?? 'absent', lines: stood.at(-1).lines},
+      turnedAway: {stateOnFirstFrame: leaving[0].labels[first] ?? 'absent', goneAfterMs: round(goneAt * 1000 / 60), linesAtEnd: leaving.at(-1).lines, spotInPage: await spotThere(first), partsOfItAtEnd: (leaving.at(-1).labels[first] ? 1 : 0) + (leaving.at(-1).dots.includes(first) ? 1 : 0)}};
+    turned = [];
+    const returned = await run(90);
+    awayRow.facesAgain = {firstFrameSeen: seen(returned, first), labelAtEnd: returned.at(-1).labels[first] ?? 'absent', pressedAtEnd: await pressedOf(first), linesAtEnd: returned.at(-1).lines, samePlaceAsBefore: JSON.stringify(await boxOf(first)) === JSON.stringify(stoodAt), mostLines: Math.max(...returned.map(f => f.lines))};
+    // Away again, and two more selected: three at load and two selected stand, so the limit is reached and the one that is away is let go first.
+    turned = [first]; await run(40);
+    await page.locator('button[data-hairline-spot="' + second + '"]').focus(); await page.keyboard.press('Enter'); const four = await run(90);
+    await page.locator('button[data-hairline-spot="' + extra + '"]').focus(); await page.keyboard.press('Enter'); const five = await run(90);
+    turned = [];
+    const facing = await run(120);
+    awayRow.limitReachedWhileAway = {linesWithOneMore: four.at(-1).lines, linesWithTwoMore: five.at(-1).lines, max: cfg.layout.hairlines.max, afterFacingAgain: {label: facing.at(-1).labels[first] ?? 'absent', everSeen: seen(facing, first) >= 0, pressed: await pressedOf(first), spotInPage: await spotThere(first), lines: facing.at(-1).lines, mostLines: Math.max(...facing.map(f => f.lines)), pressedStanding: [await pressedOf(second), await pressedOf(extra)]}};
+    row.away = awayRow;
     row.pressedWithNothingDrawn = {frames: bare.frames, ofFrames: bare.framesSeen, longestMs: bare.longestMs, ids: [...bare.ids]};
     await context.close();
   }

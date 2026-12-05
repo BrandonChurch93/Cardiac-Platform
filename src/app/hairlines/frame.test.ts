@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, ranked, readDrawn, readDrawnKeeping, onPanel, rowEnd, rowMiddle, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, ranked, readDrawn, onPanel, rowEnd, rowMiddle, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -30,12 +30,18 @@ describe('reading a drawn frame', () => {
     expect(drawn).toEqual({frame: {index: 7, frozen: true, timeMs: 116.7}, envelope: [10, 20, 110, 220], steady: true, anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true}]});
   });
 
-  it('falls back to the outline and to the dot itself when the steadier values are missing, and says so', () => {
-    const drawn = readDrawn({frame: {index: 0}, heart: {outline: [0, 0, 100, 100]}, anchors: [{id: 'a', screen: [5, 6], facing: true}]})!;
+  it('falls back to the dot itself when the steadier values are missing, and says so', () => {
+    const drawn = readDrawn({frame: {index: 0}, envelope: [0, 0, 100, 100], anchors: [{id: 'a', screen: [5, 6], facing: true}]})!;
     expect(drawn.envelope).toEqual([0, 0, 100, 100]);
     expect(drawn.anchors[0]).toEqual({id: 'a', screen: [5, 6], rest: [5, 6], travel: 0, facing: true});
     expect(drawn.steady).toBe(false);
     expect(drawn.frame).toEqual({index: 0, frozen: false, timeMs: null});
+  });
+
+  it('takes no other box in place of a missing envelope', () => {
+    const anchors = [{id: 'a', screen: [5, 6], facing: true}];
+    expect(readDrawn({frame: {index: 0}, envelope: null, outline: [0, 0, 100, 100], anchors})).toBeNull();
+    expect(readDrawn({frame: {index: 0}, heart: {outline: [0, 0, 100, 100], envelope: [0, 0, 100, 100]}, anchors})).toBeNull();
   });
 
   it('refuses what is not a frame and drops anchors it cannot use', () => {
@@ -296,8 +302,41 @@ describe('the spots a visitor can reach', () => {
       expect(givingWay(tight, all, selected, 1, 4)).toEqual(['p1', 'p0']);
       // A label the pointer rests on, past the limit, takes the oldest selection's place (ruling: a new line lets the oldest pinned go).
       expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'over-limit'}], kept: 0}, all, ['p0', 'p1'], 0, 4)).toEqual(['p0']);
-      // Nothing lets go for a label that is turned away: it is no line.
-      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'turned-away'}], kept: 0}, all, ['p0', 'p1'], 0, 4)).toEqual([]);
+      // Nothing that stands lets go for a label that is turned away: it is no line.
+      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'turned-away'}], kept: 0}, all, ['p0', 'p1'], 0, 5)).toEqual([]);
+    });
+    describe('a selected label whose tissue has turned away', () => {
+      const all = [label('load', '0.65 m/s'), label('load2', '0.29 m/s'), dwell('p0'), dwell('p1'), dwell('p2')];
+      const hidden = (id: string, reason: 'turned-away' | 'off-screen' | 'covered' | 'over-limit') => ({shown: [], hidden: [{id, reason}], kept: 0});
+
+      it('is away, and so is one whose dot is off the screen or under a panel; a label hidden for any other reason is not', () => {
+        const solution = {shown: [], hidden: [{id: 'p0', reason: 'turned-away' as const}, {id: 'p1', reason: 'off-screen' as const}, {id: 'p2', reason: 'covered' as const}, {id: 'load', reason: 'turned-away' as const}, {id: 'load2', reason: 'no-room' as const}], kept: 0};
+        expect(away(solution, ['p2', 'p0', 'p1'])).toEqual(['p2', 'p0', 'p1']);
+        expect(away(solution, ['p0'])).toEqual(['p0']);
+        expect(away(solution, [])).toEqual([]);
+        expect(away({shown: [], hidden: [{id: 'p0', reason: 'no-room'}, {id: 'p1', reason: 'shared-dot'}, {id: 'p2', reason: 'over-limit'}], kept: 0}, ['p0', 'p1', 'p2'])).toEqual([]);
+      });
+      it('keeps its selection while the lines that stand are under the limit, and is no line itself', () => {
+        // Two at load and two selected stand: four lines. The fifth asked for is away. Limit five: nothing lets go.
+        expect(givingWay(hidden('p2', 'turned-away'), all, ['p0', 'p1', 'p2'], 0, 5)).toEqual([]);
+        // The same with one row's line: five lines stand, the limit is reached, and the one that is away is let go. Nothing that stands is.
+        expect(givingWay(hidden('p2', 'turned-away'), all, ['p0', 'p1', 'p2'], 1, 5)).toEqual(['p2']);
+        expect(givingWay(hidden('p2', 'off-screen'), all, ['p0', 'p1', 'p2'], 1, 5)).toEqual(['p2']);
+        expect(givingWay(hidden('p2', 'covered'), all, ['p0', 'p1', 'p2'], 1, 5)).toEqual(['p2']);
+      });
+      it('is the first to be let go when the limit is reached, before the oldest that stands, however old it is', () => {
+        // p0 is the oldest selection and is away. Two at load, p1, p2 and two rows' lines: six lines for a limit of five.
+        expect(givingWay(hidden('p0', 'turned-away'), all, ['p0', 'p1', 'p2'], 2, 5)).toEqual(['p0', 'p1']);
+        // With one row's line the limit is only reached: the one that is away goes and both that stand stay.
+        expect(givingWay(hidden('p0', 'turned-away'), all, ['p0', 'p1', 'p2'], 1, 5)).toEqual(['p0']);
+        // Under the limit it stays selected, to come back when its tissue faces again.
+        expect(givingWay(hidden('p0', 'turned-away'), all, ['p0', 'p1', 'p2'], 0, 5)).toEqual([]);
+      });
+      it('is never let go twice', () => {
+        const out = givingWay({shown: [], hidden: [{id: 'p0', reason: 'turned-away'}, {id: 'p1', reason: 'turned-away'}], kept: 0}, all, ['p0', 'p1', 'p2'], 3, 5);
+        expect(out).toEqual(['p0', 'p1', 'p2']);
+        expect(new Set(out).size).toBe(out.length);
+      });
     });
     it('lets nothing go that is hidden for another reason, and nothing that is not selected', () => {
       expect(crowdedOut({shown: [], hidden: [{id: 'p1', reason: 'turned-away'}, {id: 'p2', reason: 'off-screen'}, {id: 'load', reason: 'shared-dot'}], kept: 0}, ['p1', 'p2'])).toEqual([]);
@@ -355,40 +394,21 @@ describe('which labels are asked for', () => {
 });
 
 describe('a frame the scene sends with no envelope, as it does for a while after every turn', () => {
-  const page = {width: 1280, height: 800};
   const frame = (index: number, envelope: number[] | null, x: number) => ({version: 1, frame: {index, frozen: false, timeMs: index * 1000 / 30}, envelope, anchors: [{id: 'a', screen: [x, 60], rest: [x, 60], travel: 0, facing: true, depth: 1}]});
 
-  it('is not drawn while no envelope has been reported yet', () => {
-    expect(readDrawnKeeping(frame(0, null, 50), null, page)).toEqual({drawn: null, kept: null});
-  });
-  it('goes on with the envelope reported last, and with its own anchors and time', () => {
-    const first = readDrawnKeeping(frame(31, [10, 20, 110, 220], 50), null, page);
-    expect(first.drawn!.envelope).toEqual([10, 20, 110, 220]);
-    expect(first.kept).toEqual({envelope: [10, 20, 110, 220], width: 1280, height: 800});
-    const turned = readDrawnKeeping(frame(32, null, 58), first.kept, page);
-    expect(turned.drawn!.envelope).toEqual([10, 20, 110, 220]);
-    expect(turned.drawn!.anchors[0].screen).toEqual([58, 60]);
-    expect(turned.drawn!.frame.timeMs).toBe(32 * 1000 / 30);
-    expect(turned.kept).toBe(first.kept);
-  });
-  it('takes the new envelope as soon as the scene has it', () => {
-    const first = readDrawnKeeping(frame(31, [10, 20, 110, 220], 50), null, page);
-    const settled = readDrawnKeeping(frame(90, [14, 22, 120, 218], 70), readDrawnKeeping(frame(32, null, 58), first.kept, page).kept, page);
-    expect(settled.drawn!.envelope).toEqual([14, 22, 120, 218]);
-    expect(settled.kept!.envelope).toEqual([14, 22, 120, 218]);
-  });
-  it('does not carry an envelope over to a page of another size', () => {
-    const first = readDrawnKeeping(frame(31, [10, 20, 110, 220], 50), null, page);
-    expect(readDrawnKeeping(frame(32, null, 58), first.kept, {width: 834, height: 1194})).toEqual({drawn: null, kept: null});
-  });
-  it('gives the same again when the same run of frames is played again', () => {
+  it('is not drawn, whatever was reported before it', () => {
     const run = [frame(0, null, 40), frame(31, [10, 20, 110, 220], 50), frame(32, null, 58), frame(33, null, 61), frame(90, [14, 22, 120, 218], 70)];
-    const play = () => { let kept: Parameters<typeof readDrawnKeeping>[1] = null; return run.map(f => { const r = readDrawnKeeping(f, kept, page); kept = r.kept; return r.drawn; }); };
-    expect(play()).toEqual(play());
-    expect(play().map(d => d?.envelope ?? null)).toEqual([null, [10, 20, 110, 220], [10, 20, 110, 220], [10, 20, 110, 220], [14, 22, 120, 218]]);
+    expect(run.map(f => readDrawn(f)?.envelope ?? null)).toEqual([null, [10, 20, 110, 220], null, null, [14, 22, 120, 218]]);
+    // Nothing is remembered between frames: each frame read alone gives the same as in the run.
+    expect(readDrawn(run[2])).toBeNull();
+    expect(readDrawn(run[4])).toEqual(readDrawn(JSON.parse(JSON.stringify(run[4]))));
   });
-  it('still refuses what is not a frame at all', () => {
-    const kept = {envelope: [10, 20, 110, 220] as [number, number, number, number], width: 1280, height: 800};
-    for (const bad of [null, 3, 'x', {}, {envelope: null}]) expect(readDrawnKeeping(bad, kept, page).drawn).toBeNull();
+  it('brings the labels in as a fade on the first frame that has an envelope again, and only on that frame', () => {
+    expect(calmFor(false, false, true)).toBe('reduced');
+    expect(calmFor(false, false, false)).toBe('draw');
+    expect(calmFor(false, true, false)).toBe('reduced');
+    // A frame held for study has no motion at all, whatever came before it.
+    expect(calmFor(true, false, true)).toBe('instant');
+    expect(calmFor(true, true, false)).toBe('instant');
   });
 });

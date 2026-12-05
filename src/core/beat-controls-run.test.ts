@@ -60,13 +60,27 @@ function setup(search='',reduced=false){
 afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;});
 
 describe('the time controls on the visitor\'s heart',()=>{
-  it('leaves the heart beating at its own rate from load, on whole frames, until the visitor first touches a time control',()=>{
-    const a=setup();a.ticks(60);
-    expect(state.draws.length).toBeGreaterThan(25);
-    expect(state.draws.every(([frame,within])=>Number.isInteger(frame)&&within===0)).toBe(true);
+  it('leaves the heart beating at its own rate from load, sixty pictures a second and each at its own time, until the visitor first touches a time control',()=>{
+    // kit/02-SUBJECT.md line 90: "aim for `perf.targetFps`" (60). On a 60 Hz screen every animation callback draws a picture.
+    const a=setup(),atMount=state.draws.length;a.ticks(60);
+    expect(state.draws.length-atMount).toBe(60);
+    expect(state.draws.every(([frame,within])=>Number.isInteger(frame)&&within>=0&&within<1)).toBe(true);
+    // A sixtieth of a second is half a film frame: every second picture stands between two whole frames, at its own time.
+    const times=a.events.slice(-59).map(e=>e.frame.timeMs!);
+    for(let i=1;i<times.length;i++)expect(times[i]-times[i-1]).toBeCloseTo(1000/60,6);
+    expect(state.draws.slice(-59).filter(([,within])=>Math.abs(within-.5)<1e-6).length).toBeGreaterThanOrEqual(29);
+    expect(new Set(a.events.slice(-59).map(e=>e.frame.index)).size).toBe(30);
     // About a second of scene time in a second of real time: full speed. (The first callback only sets the clock's mark.)
     expect(state.draws.at(-1)![0]).toBeGreaterThanOrEqual(27);expect(state.draws.at(-1)![0]).toBeLessThanOrEqual(30);
     expect(a.read().frame.frozen).toBe(false);
+    a.dispose();
+  });
+  it('never draws more than sixty pictures a second: every second callback of a 120 Hz screen, every callback of a 30 Hz one',()=>{
+    const a=setup();a.ticks(2);let draws=a.draws();
+    for(let i=0;i<120;i++)a.tick(1000/120);
+    expect(a.draws()-draws).toBe(60);draws=a.draws();
+    const at=a.timeMs();for(let i=0;i<30;i++)a.tick(1000/30);
+    expect(a.draws()-draws).toBe(30);expect(a.timeMs()-at).toBeCloseTo(1000,6);
     a.dispose();
   });
   it('pause holds the heart still at the control\'s time, and play runs it again from there',()=>{
@@ -137,17 +151,17 @@ describe('the time controls on the visitor\'s heart',()=>{
     const a=setup();a.send({transport:'play',positionMs:0,speed:.25});a.ticks(1);
     const times:number[]=[],outlines:string[]=[],wholeFrames:number[]=[];let draws=a.draws();
     for(let i=0;i<120;i++){a.tick();if(a.draws()>draws){draws=a.draws();const r=a.read();times.push(r.frame.timeMs!);outlines.push(JSON.stringify(r.heart.outline));wholeFrames.push(r.frame.index!);}}
-    // The scene draws at most 30 pictures a second (every second callback of a 60 Hz screen), so drawn frames are a thirtieth apart:
-    // 8.33 ms of the beat at a quarter speed, a quarter of a film frame.
-    expect(times.length).toBe(60);
-    for(let i=1;i<times.length;i++){expect(times[i]-times[i-1]).toBeCloseTo(1000/30*.25,6);expect(outlines[i]).not.toBe(outlines[i-1]);}
-    // On whole frames these 60 pictures (half a second of the beat) would have been 15 or 16 shapes; they are 60.
-    expect(new Set(wholeFrames).size).toBeLessThanOrEqual(16);expect(new Set(outlines).size).toBe(60);
+    // The scene draws at most 60 pictures a second (every callback of a 60 Hz screen), so drawn frames are a sixtieth apart:
+    // 4.17 ms of the beat at a quarter speed, an eighth of a film frame.
+    expect(times.length).toBe(120);
+    for(let i=1;i<times.length;i++){expect(times[i]-times[i-1]).toBeCloseTo(1000/60*.25,6);expect(outlines[i]).not.toBe(outlines[i-1]);}
+    // On whole frames these 120 pictures (half a second of the beat) would have been 15 or 16 shapes; they are 120.
+    expect(new Set(wholeFrames).size).toBeLessThanOrEqual(16);expect(new Set(outlines).size).toBe(120);
     a.dispose();
   });
   it('two draws one sixtieth of a second apart at a quarter speed differ',()=>{
-    // A sixtieth of a second at a quarter speed is 4.17 ms of the beat. The scene's own cadence never draws twice in a thirtieth of a
-    // second, so the two draws here are made by two scrubs that far apart; a scrub draws at once and uses the same continuous time.
+    // A sixtieth of a second at a quarter speed is 4.17 ms of the beat. The two draws here are made by two scrubs that far apart; a
+    // scrub draws at once and uses the same continuous time as the scene's own cadence in the test above.
     const a=setup();a.send({transport:'pause',positionMs:300,speed:.25});
     const first=a.read();
     a.send({positionMs:300+1000/60*.25});
@@ -185,9 +199,10 @@ describe('the time controls on the visitor\'s heart',()=>{
     expect(a.draws()).toBe(draws);expect(JSON.stringify(a.read())).toBe(picture);
     a.send({layer:'Fat',enabled:true});a.send({layer:'Wave',enabled:true});expect(a.host.dataset.layersOff).toBe('');
     a.send({layer:'muscle',enabled:false});expect(a.host.dataset.layersOff).toBe('');
-    // A layer switch alone does not make the heart follow the time controls: it goes on beating on whole frames.
+    // A layer switch alone does not make the heart follow the time controls: it goes on beating on its own clock, where a step of
+    // three seconds counts as a fifth of one (a followed clock would move the whole three seconds).
     const b=setup();b.send({layer:'Vessels',enabled:false});b.ticks(30);
-    expect(b.host.dataset.layersOff).toBe('Vessels');expect(state.draws.slice(-10).every(([,within])=>within===0)).toBe(true);
+    expect(b.host.dataset.layersOff).toBe('Vessels');const at=b.timeMs();b.tick(3000);expect(b.timeMs()-at).toBeCloseTo(200,6);
     a.dispose();b.dispose();
   });
   it('stops listening when the scene is taken down',()=>{

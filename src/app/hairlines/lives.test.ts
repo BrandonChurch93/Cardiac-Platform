@@ -1,4 +1,5 @@
 import {describe, expect, it} from 'vitest';
+import {config} from '../routes';
 import {drawnFor, fixture, sizeNames, type SizeName} from './fixtures';
 import {layOut, layoutKey, linesOn, readDrawn, type Layout, type Scene} from './frame';
 import {boxesOverlap, segmentsMeet, type Pt, type Seg} from './geometry';
@@ -191,5 +192,66 @@ describe('a change of view', () => {
       expect((frames - 1) * frameMs).toBeLessThan(ms + frameMs + 0.001);
       expect(frames * frameMs).toBeGreaterThanOrEqual(ms);
     }
+  });
+});
+
+describe('a selected label whose tissue turns away', () => {
+  const scenes = Array.from({length: 200}, (_, i) => sceneAt('wide', i)), id = scenes[0].labels[0].id;
+  // The first label's tissue is turned away from frame 80 to frame 139 and faces again from frame 140.
+  const turnedAt = 80, backAt = 140;
+  const turned = scenes.map((s, i) => i >= turnedAt && i < backAt ? {...s, drawn: {...s.drawn, anchors: s.drawn.anchors.map(a => a.id === id ? {...a, facing: false} : a)}} : s);
+  /** The layer's own steps: a piece whose label is away is marked to leave as an unpinned label does. */
+  const shots = (() => {
+    let pieces: Piece[] = [], layout: Layout | null = null, key = '';
+    return turned.map(scene => {
+      const next = layoutKey(scene);
+      if (next !== key || !layout) { layout = layOut(scene, layout?.solution ?? null); key = next; }
+      const gone = layout.solution.hidden.filter(h => h.reason === 'turned-away').map(h => h.id);
+      pieces = pieces.map(p => gone.includes(p.id) && p.by !== 'unpin' ? {...p, by: 'unpin' as Manner} : p);
+      const shot = advance(pieces, linesOn(layout, scene.drawn, scene.labels), scene.labels, scene.drawn, scene.drawn.frame.timeMs!, {calm: 'draw'});
+      pieces = shot.pieces;
+      return shot;
+    });
+  })();
+  const at = (i: number) => { const k = shots[i].pieces.findIndex(p => p.id === id); return k < 0 ? null : {piece: shots[i].pieces[k], look: shots[i].looks[k]}; };
+
+  it('leaves in the unpin time and not the leaving time of a label that was only rested on', () => {
+    expect(timings.unpin).toBeLessThan(timings.out);
+    expect(at(turnedAt - 1)!.piece.life.phase).toBe('held');
+    expect(at(turnedAt)!.piece.life).toMatchObject({phase: 'returning', manner: 'unpin'});
+    const goneAt = shots.findIndex((_, i) => i >= turnedAt && !at(i));
+    expect((goneAt - turnedAt) * frameMs).toBeGreaterThanOrEqual(timings.unpin);
+    expect((goneAt - turnedAt - 1) * frameMs).toBeLessThan(timings.unpin + frameMs);
+    // No part of it is drawn from then until its tissue faces again.
+    for (let i = goneAt; i < backAt; i++) expect(at(i)).toBeNull();
+  });
+  it('comes back when its tissue faces again, drawn out as a label is, to the place it had', () => {
+    const before = at(turnedAt - 1)!.piece.shown!.box;
+    expect(at(backAt)!.piece.life.phase).toBe('drawing');
+    const heldAt = shots.findIndex((_, i) => i >= backAt && at(i)?.piece.life.phase === 'held');
+    expect((heldAt - backAt) * frameMs).toBeGreaterThanOrEqual(timings.dot + timings.line + timings.number);
+    expect((heldAt - backAt - 1) * frameMs).toBeLessThan(timings.dot + timings.line + timings.number + frameMs);
+    expect(at(heldAt)!.piece.shown!.box).toEqual(before);
+    expect(at(heldAt)!.piece.by).toBeNull();
+  });
+  it('is no line while it is away', () => {
+    const lines = (i: number) => shots[i].pieces.filter((p, k) => painted(p, shots[i].looks[k])).length;
+    expect(lines(turnedAt - 1)).toBe(scenes[0].labels.length);
+    expect(lines(backAt - 1)).toBe(scenes[0].labels.length - 1);
+  });
+});
+
+describe('the first frame with an envelope after frames that had none', () => {
+  const scenes = Array.from({length: 60}, (_, i) => sceneAt('wide', i));
+  // The layer hands `reduced` to that one frame (frame.ts, calmFor) and `draw` to every frame after it.
+  const shots = play(scenes, scene => ({calm: scene.drawn.frame.index === 0 ? 'reduced' : 'draw'}));
+
+  it('fades every label in together over the fade time, with its line whole from the first frame', () => {
+    expect(shots[0].pieces.map(p => p.life)).toEqual(scenes[0].labels.map(() => expect.objectContaining({phase: 'drawing', manner: 'reduced'})));
+    for (const look of shots[1].looks) { expect(look.line).toBe(1); expect(look.count).toBe(1); expect(look.number).toBeGreaterThan(0); expect(look.number).toBeLessThan(1); }
+    const heldAt = shots.findIndex(s => s.pieces.every(p => p.life.phase === 'held'));
+    expect(heldAt * frameMs).toBeGreaterThanOrEqual(timings.fade);
+    expect((heldAt - 1) * frameMs).toBeLessThan(timings.fade + frameMs);
+    expect(timings.fade).toBe(config.motion.reduced.fadeMs);
   });
 });

@@ -176,7 +176,7 @@ describe('the read-only scene readout, version 1',()=>{
 });
 
 describe('the parts the readout shares with the drawn-frame event',()=>{
-  it('gives the frame\'s time as index * 1000 / fps: the scene draws whole frames and never from wall time',()=>{
+  it('gives the time of a whole frame as index * 1000 / fps',()=>{
     expect(readScene(world({frame:45}).source).frame.timeMs).toBe(1500);expect(readScene(world({frame:0}).source).frame.timeMs).toBe(0);
     expect(readScene({...world({frame:7}).source,fps:24}).frame.timeMs).toBeCloseTo(7000/24,12);
     expect(readScene({...world().source,core:{}}).frame.timeMs).toBeNull();expect(readScene({...world().source,fps:0}).frame.timeMs).toBeNull();
