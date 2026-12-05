@@ -130,14 +130,15 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   };
   /**
    * Two points on the row's middle line, near its two ends. A turned panel's rows slant on screen, so the middle of the
-   * row's box is not the row's height at the panel's edge. The page itself is asked which points lie on the row.
+   * row's box is not the row's height at the panel's edge. The page itself is asked which pixels the row touches: every
+   * element at the point, so that a neighbour painted over the row's edge does not hide the edge.
    * Asked again only when the row or its panel has moved.
    */
   const middles = new WeakMap<Element, {key: string, middle: [Pt, Pt] | null}>();
   const middleOf = (el: Element, box: Box, panel: Box): [Pt, Pt] | null => {
     const key = box.map(px).join() + '|' + panel.map(px).join(), known = middles.get(el);
     if (known?.key === key) return known.middle;
-    const middle = typeof document.elementFromPoint === 'function' ? rowMiddle(box, (x, y) => { const hit = document.elementFromPoint(x, y); return !!hit && el.contains(hit); }) : null;
+    const middle = typeof document.elementsFromPoint === 'function' ? rowMiddle(box, (x, y) => document.elementsFromPoint(x, y).some(hit => el.contains(hit))) : null;
     middles.set(el, {key, middle});
     return middle;
   };

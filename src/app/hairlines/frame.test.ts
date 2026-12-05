@@ -133,36 +133,34 @@ describe('a panel row\'s line to its source', () => {
     // Two points on top of each other say nothing about the slant.
     expect(rowEnd([1400, 300, 1800, 336], [600, 0, 1200, 900], [1380, 100, 1820, 800], [[1400, 312], [1400.5, 318]])).toEqual([1380, 318]);
   });
-  it('takes a level row\'s middle from its box, not from a page that answers a pixel high between whole numbers', () => {
-    // MEASURED in Chromium for rows that are not turned: a point at a whole number is answered for the row it lies in, and a
-    // point between two whole numbers is answered for the row one pixel further down, so a search by halves reads both of a
-    // row's edges a pixel high. The box is where the browser reports the row; rows are painted from whole pixels.
-    const page = (top: number, bottom: number) => (x: number, y: number) => {
-      const t = Math.round(top), b = Math.round(bottom);
-      return x >= 1576 && x < 1896 && (Number.isInteger(y) ? y >= t && y < b : y > t - 1 && y <= b - 1);
-    };
+  // MEASURED in Chromium on a level page: asked what lies at a point (x, y), the page answers with everything that
+  // touches the square of one pixel from (x, y) to (x + 1, y + 1). These tests hold the search to that rule.
+  const touches = (left: number, right: number, top: (x: number) => number, bottom: (x: number) => number) => (x: number, y: number) =>
+    x + 1 > left && x < right && y + 1 > Math.min(top(x), top(x + 1)) && y < Math.max(bottom(x), bottom(x + 1));
+  it('finds a level row\'s middle at the middle of its box, on a page that answers for a whole pixel at a time', () => {
     const glass: [number, number, number, number] = [1576, 80, 1896, 640], heart: [number, number, number, number] = [400, 200, 1100, 900];
     for (const [top, bottom] of [[320, 360], [320.390625, 360.390625], [100, 141]]) {
-      const row: [number, number, number, number] = [1576, top, 1896, bottom];
-      expect(rowMiddle(row, page(top, bottom)), top + ' to ' + bottom).toBeNull();
-      expect(rowEnd(row, heart, glass, rowMiddle(row, page(top, bottom))), top + ' to ' + bottom).toEqual([1576, (top + bottom) / 2]);
+      const row: [number, number, number, number] = [1576, top, 1896, bottom], middle = rowMiddle(row, touches(1576, 1896, () => top, () => bottom))!;
+      expect(middle[0][1], top + ' to ' + bottom).toBeCloseTo((top + bottom) / 2, 1);
+      expect(middle[1][1], top + ' to ' + bottom).toBeCloseTo((top + bottom) / 2, 1);
+      expect(rowEnd(row, heart, glass, middle)![1], top + ' to ' + bottom).toBeCloseTo((top + bottom) / 2, 1);
     }
-    // A page that answers exactly gives the same for a level row.
-    expect(rowMiddle([1576, 320, 1896, 360], (x, y) => x >= 1576 && x < 1896 && y >= 320 && y < 360)).toBeNull();
   });
-  it('still measures a row that is level but lies in a turned panel, where it does not fill its box', () => {
+  it('finds the middle of a row that is level but lies in a turned panel, where it does not fill its box', () => {
     // Its far end is shorter than its near end: 40 px tall at the left, 30 px at the right, about the same middle height.
-    const half = (x: number) => 20 - 5 * (x - 1400) / 400, on = (x: number, y: number) => x >= 1400 && x <= 1800 && Math.abs(y - 340) <= half(x);
-    const [a, b] = rowMiddle([1400, 320, 1800, 360], on)!;
+    const half = (x: number) => 20 - 5 * (x - 1400) / 400;
+    const [a, b] = rowMiddle([1400, 320, 1800, 360], touches(1400, 1800, x => 340 - half(x), x => 340 + half(x)))!;
     expect(a[1]).toBeCloseTo(340, 1);
     expect(b[1]).toBeCloseTo(340, 1);
   });
-  it('finds a slanting row\'s middle line by asking which points lie on it', () => {
+  it('finds a slanting row\'s middle line by asking which pixels the row touches', () => {
     // A row 30 px tall whose top falls from 300 to 306 across 400 px.
-    const top = (x: number) => 300 + 6 * (x - 1400) / 400, on = (x: number, y: number) => x >= 1400 && x <= 1800 && y >= top(x) && y <= top(x) + 30;
+    const top = (x: number) => 300 + 6 * (x - 1400) / 400, on = touches(1400, 1800, top, x => top(x) + 30);
     const [a, b] = rowMiddle([1400, 300, 1800, 336], on)!;
     expect(a[1]).toBeCloseTo(top(a[0]) + 15, 1);
     expect(b[1]).toBeCloseTo(top(b[0]) + 15, 1);
+    // The two points are a pixel's middle inside each end of the row.
+    expect(a[0]).toBeGreaterThan(1400); expect(b[0]).toBeLessThan(1800); expect(b[0] - a[0]).toBeGreaterThan(390);
     expect(rowMiddle([1400, 300, 1800, 336], () => false)).toBeNull();
     expect(rowMiddle([1400, 300, 1406, 336], on)).toBeNull();
   });

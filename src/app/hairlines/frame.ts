@@ -83,32 +83,33 @@ export type SourceLine = {id: string, anchor: string, /** Dot end at rest, then 
 export const sourceId = (anchor: string) => 'source:' + anchor;
 
 /**
- * Two points on a row's middle line, one near each end, found by asking which points lie on the row (`on`). The search
- * halves the gap nine times from the row's box, which is finer than a hundredth of the box's height. Null when the row
- * is too narrow to tell a slant or the middle of its box does not lie on it.
+ * Two points on a row's middle line, one near each end, found by asking the page which pixels the row touches.
  *
- * Null too when the row fills its box at both ends, top to bottom: it is level and not turned, and the middle of its box
- * is its middle. That is asked at whole pixels only. MEASURED in Chromium: for a row that is not turned, a point between
- * two whole numbers is answered for the pixel row below it, so the search by halves would read both edges a pixel high;
- * a point at a whole number is answered for the row it lies in. For a turned row the answer is exact at any point.
+ * `touches(x, y)` says whether the row touches the square of one pixel from (x, y) to (x + 1, y + 1). MEASURED in
+ * Chromium on a level page: that is what the page answers when asked what lies at a point, at whole numbers and
+ * between them. So the smallest y that touches is one pixel above the row's top edge, and the largest is its bottom
+ * edge; and the answer belongs to the pixel's middle, half a pixel to the right of x.
+ *
+ * NAMED LIMIT, MEASURED at 1920x1080 on the turned wing: there the page answers 0.41 px higher than the row's box says,
+ * at both edges and both ends, which leaves the middle 0.4 px high. Cause UNKNOWN. See smoke-slant.mjs, which prints it.
+ *
+ * The search halves the gap nine times from the row's box, which is finer than a hundredth of the box's height. Null
+ * when the row is too narrow to tell a slant or the middle of its box does not lie on it.
  */
-export function rowMiddle(box: Box, on: (x: number, y: number) => boolean): [Pt, Pt] | null {
-  const inset = 2, steps = 9;
+export function rowMiddle(box: Box, touches: (x: number, y: number) => boolean): [Pt, Pt] | null {
+  const inset = 2, steps = 9, pixel = 1;
   if (!isBox(box) || box[2] - box[0] <= 4 * inset) return null;
   const middleAt = (x: number): number | null => {
-    const start = (box[1] + box[3]) / 2;
-    if (!on(x, start)) return null;
-    let lo = box[1] - 1, top = start, hi = box[3] + 1, bottom = start;
-    for (let i = 0; i < steps; i++) { const m = (lo + top) / 2; if (on(x, m)) top = m; else lo = m; }
-    for (let i = 0; i < steps; i++) { const m = (bottom + hi) / 2; if (on(x, m)) bottom = m; else hi = m; }
-    return (top + bottom) / 2;
+    // The pixel that lies about the middle of the box.
+    const start = (box[1] + box[3] - pixel) / 2;
+    if (!touches(x, start)) return null;
+    let lo = box[1] - 2 * pixel, top = start, hi = box[3] + pixel, bottom = start;
+    for (let i = 0; i < steps; i++) { const m = (lo + top) / 2; if (touches(x, m)) top = m; else lo = m; }
+    for (let i = 0; i < steps; i++) { const m = (bottom + hi) / 2; if (touches(x, m)) bottom = m; else hi = m; }
+    return (top + pixel + bottom) / 2;
   };
-  const x1 = box[0] + inset, x2 = box[2] - inset;
-  const top = Math.round(box[1]), bottom = Math.round(box[3]);
-  const fills = (x: number) => !on(x, top - 1) && on(x, top) && on(x, bottom - 1) && !on(x, bottom);
-  if (bottom > top && fills(Math.ceil(x1)) && fills(Math.floor(x2))) return null;
-  const y1 = middleAt(x1), y2 = middleAt(x2);
-  return y1 !== null && y2 !== null ? [[x1, y1], [x2, y2]] : null;
+  const x1 = box[0] + inset, x2 = box[2] - inset - pixel, y1 = middleAt(x1), y2 = middleAt(x2);
+  return y1 !== null && y2 !== null ? [[x1 + pixel / 2, y1], [x2 + pixel / 2, y2]] : null;
 }
 
 /**
