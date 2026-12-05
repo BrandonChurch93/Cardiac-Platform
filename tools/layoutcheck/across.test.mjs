@@ -1,5 +1,6 @@
 // The comparison across the screens of one size: content edges of the top and the bottom line.
-import test from 'node:test';
+// Runs under `npm test` (Vitest) and under `node --test`. No browser.
+const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
 import {acrossScreens, LINE_EDGE_PX} from './judge.mjs';
 
