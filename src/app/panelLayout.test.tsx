@@ -102,7 +102,11 @@ it('marks every drawn panel on every screen in every band, within the caps',()=>
     expect(marks(h,'sheet'),b+' '+path).toBe(!list&&b==='sheet'?1:0);
     // A folded panel is a chip button with its own open order, not a hidden panel.
     const folds=[...h.matchAll(/<button\b[^>]*data-layout-role="chip"[^>]*data-layout-opened="(\d+)"[^>]*>/g)];
-    expect(folds.map(m=>m[1]),b+' '+path).toEqual(list||b==='wide'?[]:['1']);
+    // Below the medium breakpoint the Layers panel does not fold into a chip: its
+    // switches stand in the room as the layer marks, one for each layer it lists.
+    const marksRow=b==='sheet'&&/data-layer-marks="[1-9]\d*"/.test(h);
+    expect(marksRow,b+' '+path).toBe(b==='sheet'&&r.screen.code==='FI-4'&&r.patient?.data==='wren');
+    expect(folds.map(m=>m[1]),b+' '+path).toEqual(list||b==='wide'||marksRow?[]:['1']);
     // Every chip on the screen, always-shown ones included, fits the chip row.
     expect(marks(h,'chip'),b+' '+path).toBeLessThanOrEqual(cap);
     seen+=panels.length;
