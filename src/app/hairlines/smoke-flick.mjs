@@ -85,8 +85,8 @@ try {
     window.addEventListener('priorbeat:drawn', e => { if (e.detail?.FIXTURE) return; e.stopImmediatePropagation();
       const canvas = document.querySelector('#priorbeat-heart canvas'); let cells = null;
       try { pen.clearRect(0, 0, 48, 48); pen.drawImage(canvas, 0, 0, 48, 48); cells = pen.getImageData(0, 0, 48, 48).data; } catch { cells = null; }
-      window.__pics.push({t: performance.now(), cells}); }, true);
-    for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push({type, t: e.timeStamp, x: Math.round(e.clientX), kind: e.pointerType ?? ''}); }, true); });
+      window.__pics.push({t: performance.now(), ms: typeof e.detail?.pictureMs === 'number' ? e.detail.pictureMs : null, cells}); }, true);
+    for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push({type, t: e.timeStamp, at: performance.now(), x: Math.round(e.clientX), kind: e.pointerType ?? ''}); }, true); });
   const page = await context.newPage(), cdp = await context.newCDPSession(page);
   page.on('pageerror', e => report.errors.push(e.message));
   await page.goto(base + path('FI-4'));
@@ -128,11 +128,19 @@ try {
       const cellsOff = cells => { if (!still || !cells) return null; let n = 0; for (let i = 0; i < cells.length; i += 4) if (Math.abs(cells[i] - still[i]) > 8 || Math.abs(cells[i + 1] - still[i + 1]) > 8 || Math.abs(cells[i + 2] - still[i + 2]) > 8) n++; return n; };
       const lit = still ? (() => { let n = 0; for (let i = 0; i < still.length; i += 4) if (still[i] + still[i + 1] + still[i + 2] > 24) n++; return n; })() : null;
       const after = up ? pics.filter(p => p.t > up.t) : [];
+      // The coast on the page's clock. Its pictures are those the page drew after it was handed the release (the wave is held,
+      // so nothing else draws). Each is read by its own `pictureMs`, the time the scene gives the picture, less the release's
+      // time: the time written on the release, which is the one the scene's rule counts from, and beside it the moment the
+      // page was handed the release, which on this machine comes later.
+      const coast = up ? pics.filter(p => p.t > up.at && p.ms !== null) : [], r1 = v => Math.round(v * 10) / 10;
       return {hand: hand.map(h => h.type.replace('pointer', '') + '@' + (up ? Math.round((h.t - up.t) * 10) / 10 : Math.round(h.t)) + ':' + h.x).join(' '), kinds: [...new Set(hand.map(h => h.kind).filter(Boolean))].join(','),
         movesHeard: moves.length, cancels: hand.filter(h => h.type === 'pointercancel').length, clicks: hand.filter(h => h.type === 'click').length,
         downToMoveMs: down && moves[0] ? moves[0].t - down.t : null, downToUpMs: down && up ? up.t - down.t : null,
         picturesFromDownToRelease: up && down ? pics.filter(p => p.t >= down.t && p.t <= up.t).length : null, picturesAfterRelease: after.length, lastPictureMsAfterRelease: after.length ? Math.round(after.at(-1).t - up.t) : null,
-        cellsOfTheSmallCopyThatHoldTheHeart: lit, cellsChangedInEachPictureAfterTheDown: pics.map(p => cellsOff(p.cells)), };
+        cellsOfTheSmallCopyThatHoldTheHeart: lit, cellsChangedInEachPictureAfterTheDown: pics.map(p => cellsOff(p.cells)),
+        picturesWithoutPictureMs: pics.filter(p => p.ms === null).length, releaseHandedAfterItsStampMs: up ? r1(up.at - up.t) : null,
+        coastPictureMsAfterRelease: coast.map(p => r1(p.ms - up.t)), coastCellsChanged: coast.map(p => cellsOff(p.cells)),
+        coastMs: coast.length ? r1(coast.at(-1).ms - up.t) : null, coastMsFromHanded: coast.length ? r1(coast.at(-1).ms - up.at) : null};
     }, mark);
     const cells = seen.cellsChangedInEachPictureAfterTheDown.filter(c => c !== null), turns = forecast(seen.downToUpMs);
     report.runs.push({downToUpMsAsked: stamped ?? 'timers', run: n, heartPixelsChangedAtRest: differ(before, settled), heartPixelsChangedAfterRest: differ(settled, later), movesHeard: seen.movesHeard, picturesAfterRelease: seen.picturesAfterRelease,
@@ -140,6 +148,10 @@ try {
       cellsChangedInTheLastPicture: cells.length ? cells.at(-1) : null, cellsOfTheSmallCopyThatHoldTheHeart: seen.cellsOfTheSmallCopyThatHoldTheHeart, cellsChangedInEachPicture: seen.cellsChangedInEachPictureAfterTheDown,
       downToMoveMs: seen.downToMoveMs === null ? null : round(seen.downToMoveMs), downToUpMs: seen.downToUpMs === null ? null : round(seen.downToUpMs),
       forecastWholeTurns: turns === null ? null : round(turns, 1000), forecastDegreesFromWhereItBegan: turns === null ? null : round(Math.abs(turns - Math.round(turns)) * 360, 10),
+      // The coast's length on the page's clock: the last coasting picture's pictureMs less the release's time, against config's limit.
+      coastMsOnThePageClock: seen.coastMs, coastMaxMsFromConfig: TURN.coastMaxMs, coastOverTheLimitMs: seen.coastMs === null ? null : round(Math.max(0, seen.coastMs - TURN.coastMaxMs), 10),
+      coastMsFromTheMomentThePageWasHandedTheRelease: seen.coastMsFromHanded, releaseHandedAfterItsStampMs: seen.releaseHandedAfterItsStampMs, coastPictures: seen.coastPictureMsAfterRelease.length,
+      picturesWithoutPictureMs: seen.picturesWithoutPictureMs, coastPictureMsAfterRelease: seen.coastPictureMsAfterRelease, coastCellsChanged: seen.coastCellsChanged,
       cancels: seen.cancels, clicks: seen.clicks, pointerKinds: seen.kinds, spotPressedAfter: pressed, hand: seen.hand});
     await wait(afterTurnMs + 200);
   }
@@ -149,6 +161,7 @@ try {
 finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
 writeFileSync(join(out, 'FIXTURE-flick-report.json'), JSON.stringify(report, null, 1));
 console.log('==', sizeName, JSON.stringify({viewport: report.viewport, gapMs: gap, downToUpMsAsked: asked, waveHeld: report.waveHeld, heartPixels: report.heartPixels, changedWithNoHand: report.changedWithNoHand, fromTheScene: report.fromTheScene}));
-for (const r of report.runs) { const {cellsChangedInEachPicture, hand, ...line} = r; console.log('   run', JSON.stringify(line)); console.log('      hand', hand, '| cells changed in each picture', JSON.stringify(cellsChangedInEachPicture)); }
+for (const r of report.runs) { const {cellsChangedInEachPicture, hand, coastPictureMsAfterRelease, coastCellsChanged, ...line} = r; console.log('   run', JSON.stringify(line)); console.log('      hand', hand, '| cells changed in each picture', JSON.stringify(cellsChangedInEachPicture));
+  console.log('      coast: each picture\'s pictureMs less the release\'s time', JSON.stringify(coastPictureMsAfterRelease), '| cells changed in each', JSON.stringify(coastCellsChanged)); }
 console.log('errors', JSON.stringify(report.errors));
 console.log('FIXTURE flick smoke written to', out);
