@@ -41,6 +41,8 @@
 .workmain{position:relative;min-height:calc(100svh - 193px);padding-top:clamp(8px,2vh,32px);padding-bottom:20px;max-width:2300px;margin:auto}
 .screenHead,.boardHead{display:flex;justify-content:space-between;gap:1.5rem;align-items:flex-end}
 .eyebrow,.instrument,.cardMeta,.stage figcaption,.guideSteps{font-size:max(clamp(11px,.78vw,15px),var(--text-min));font-weight:610;letter-spacing:.13em;text-transform:uppercase}
+/* The case lists' heading line is text on glass: sentence case at every size. */
+.boardHead .eyebrow{text-transform:none}
 .eyebrow,.instrument,.stage figcaption{color:var(--muted)}
 .eyebrow .light{margin-right:8px;vertical-align:middle}
 .screenHead h1{font-size:clamp(34px,3.2vw,68px);font-weight:470;letter-spacing:-.065em;line-height:1.04;margin-top:8px;max-width:22ch;text-wrap:balance}
