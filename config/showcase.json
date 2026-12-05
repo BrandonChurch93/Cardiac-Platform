@@ -5248,11 +5248,11 @@
       }
     },
     "layers": {
-      "about": "How the layers in the tissue look. Every value is PROVISIONAL until the look sample. scar.color is the pale of the scar and scar.amount how far the muscle's own color goes to it where the scar is full. edgeMm is the width in millimetres over which a layer rises from its own edge. patchFadeMm is the width over which every layer fades to nothing where the wall's chart runs off its patch of the heart. channels.glow is the light a channel gives in the view's accent at level 1. channels.level is how lit a channel is: unpicked when none is chosen, chosen for the chosen one, others for the rest while one is chosen.",
+      "about": "How the layers in the tissue look. Every value is PROVISIONAL until the look sample. scar.color is the pale of the scar and scar.amount how far the muscle's own color goes to it where the scar is full. scar.edgeMm is the radius in millimetres of the disc round a cell over which the scar's strength is taken: the share of scar cells among the chart's cells in it. channels.edgeMm is the width in millimetres over which a channel rises from its own edge. patchFadeMm is the width over which every layer fades to nothing where the wall's chart runs off its patch of the heart. channels.glow is the light a channel gives in the view's accent at level 1. channels.level is how lit a channel is: unpicked when none is chosen, chosen for the chosen one, others for the rest while one is chosen.",
       "scar": {
         "color": "#d8c2ad",
         "amount": 0.7,
-        "edgeMm": 1.5
+        "edgeMm": 3
       },
       "patchFadeMm": 6,
       "channels": {
