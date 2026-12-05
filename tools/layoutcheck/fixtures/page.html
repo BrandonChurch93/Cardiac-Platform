@@ -34,10 +34,11 @@
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
   const main = el('main', {'data-screen': 'FX-1', class: band});
   // THE LABEL LAYER'S WORD (rest.mjs; lead, 5 December 2026, 9:01 AM MT: "`data-hairlines` = `none` | `pending` | `held`"). Every page
-  // here says `none`, on its main, but five. 'rest-layer-no-word' has no such attribute: unstated. 'rest-layer-two-elements' says
+  // here says `none`, on its main, but seven. 'rest-layer-no-word' has no such attribute, ever: waited for the whole bound, then unstated.
+  // 'readout-version-2-layer-word-comes-late' has none until the readout has been asked three times: waited for, then judged. 'rest-layer-two-elements' says
   // `none` on its main and on its top line: unstated, with the count. 'rest-layer-pending-for-ever' says `pending` and no more: void
-  // when the bound runs out. The two with a readout change their word by the asking of the readout (below, at the readout).
-  const layerSays = {'rest-layer-no-word': null, 'rest-layer-pending-for-ever': 'pending', 'readout-version-2-layer-pending-then-held': 'pending', 'readout-version-2-layer-held-then-pending': 'held'};
+  // when the bound runs out. The three with a readout that begin at `pending` or `held` change their word by the asking of the readout (below, at the readout).
+  const layerSays = {'rest-layer-no-word': null, 'readout-version-2-layer-word-comes-late': null, 'rest-layer-pending-for-ever': 'pending', 'readout-version-2-layer-pending-then-held': 'pending', 'readout-version-2-layer-held-then-pending': 'held', 'readout-version-2-layer-held-pending-held': 'held'};
   if (layerSays[q] !== null) main.setAttribute('data-hairlines', layerSays[q] ?? 'none');
   const words = 'Rate 72 a minute. Interval 418 ms. Cycle 369 ms. Count 1050.';
   const panel = (role, side, text = words) => el('section', {'data-layout-role': role, 'data-layout-opened': '1', class: 'panel ' + side, 'aria-label': role}, '<h2 style="font:inherit;margin:0 0 8px">Findings</h2><p style="margin:0 0 8px">' + text + '</p><button>Open</button>');
@@ -280,7 +281,7 @@
     'heart-small-in-tall-canvas': () => { host.style.height = '70vh'; },
     'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {},
     // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
-    'rest-layer-no-word': () => {}, 'rest-layer-two-elements': () => {}, 'rest-layer-pending-for-ever': () => {}, 'readout-version-2-layer-pending-then-held': () => {}, 'readout-version-2-layer-held-then-pending': () => {},
+    'rest-layer-no-word': () => {}, 'rest-layer-two-elements': () => {}, 'rest-layer-pending-for-ever': () => {}, 'readout-version-2-layer-pending-then-held': () => {}, 'readout-version-2-layer-held-then-pending': () => {}, 'readout-version-2-layer-held-pending-held': () => {}, 'readout-version-2-layer-word-comes-late': () => {},
     'readout-agrees': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-level-held': () => {}, 'readout-version-2-level-not-held': () => {}, 'readout-version-2-level-steps': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-version-2-animation-after-the-rest-wait': () => {}, 'readout-version-2-animation-outlasts-the-quiet': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
@@ -374,11 +375,18 @@
     // these two pages tell the judge's askings apart on any machine. Both say version 2, frame.settled true and frame.atRest true.
     // 'readout-version-2-layer-pending-then-held' says `pending` until the readout has been asked three times, and `held` from
     // then on: the judge's wait must be seen to ask four times in each visit, and then judges the page.
+    // 'readout-version-2-layer-word-comes-late' has no element with the word until the readout has been asked three times, and
+    // says `held` from then on (lead, 10:30 AM MT: "an absent element waits under the same bound"): four askings, then judged.
     // 'readout-version-2-layer-held-then-pending' says `held` until the third asking (the wait's one, the level's look, then the
     // reader's look, which is the last thing before the reading) and `pending` from the next turn of the page on: the look
     // after the reading finds it, and the reading is void. A changed attribute is not a counted change, so nothing else voids it.
-    if (layered) { const plain = host.priorbeatReadout, late = q.endsWith('pending-then-held'); let asked = 0;
-      host.priorbeatReadout = (...given) => { if (++asked === 3) { if (late) main.setAttribute('data-hairlines', 'held'); else setTimeout(() => main.setAttribute('data-hairlines', 'pending'), 0); } return plain(...given); }; }
+    // 'readout-version-2-layer-held-pending-held' says `held`, and at the third asking (the reader's look before the reading, which
+    // has read the word by then and asks the readout next) says `pending` and at once `held` again: both looks find `held`, the
+    // word changed twice after the reading began, and the reading is void by that alone (lead, 11:05 AM MT: "A change of
+    // data-hairlines after a reading began voids that reading"). By the asking and by no clock, so it falls the same on any machine.
+    if (layered) { const plain = host.priorbeatReadout, late = q.endsWith('pending-then-held') || q.endsWith('word-comes-late'), back = q.endsWith('held-pending-held'); let asked = 0;
+      host.priorbeatReadout = (...given) => { if (++asked === 3) { if (late) main.setAttribute('data-hairlines', 'held'); else if (back) { main.setAttribute('data-hairlines', 'pending'); main.setAttribute('data-hairlines', 'held'); }
+        else setTimeout(() => main.setAttribute('data-hairlines', 'pending'), 0); } return plain(...given); }; }
     // One arrival, and no beat (lead, 5 December 2026, 3:37 AM MT: "a heart that stands with one arrival"). The judge asks the readout
     // once in its wait for rest (this page's readout is version 1 and has no frame.settled, and the layer's word is none, so once), once for its first look
     // at the level when the reading begins (lead, 5 December 2026, 8:11 AM MT; tree.mjs, levelSeen), once for the rest reader's look, the last

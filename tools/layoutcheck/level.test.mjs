@@ -16,7 +16,9 @@ const text = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const at = (over = {}) => ({atMs: 905, path: '/app/sign-in/?tier=balanced', named: true, readout: 'said', pixelRatio: 1, logLength: 0, held: true, ...over});
 const fb = (start = {}, end = {}) => ({atStart: at(start), atEnd: at({atMs: 1901, ...end})});
 // One visit's tree with nothing in it that voids, and the level's two looks.
-const tree = (fallback, end = {}) => ({settled: null, quiet: {watching: true, quiet: true, quietMs: 200, boundMs: 5000, changes: 5, origin: 7, endedAtMs: 900}, atReading: null,
+// rest: the rest reader's two looks (rest.mjs), which every visit holds: one with none is void (lead, 5 December 2026, 11:05 and 11:17 AM MT).
+const rested = {atMs: 904, markStands: true, layer: {word: 'none', elements: 1}, readout: 'no readout', version: null, settled: null, atRest: null, reason: null};
+const tree = (fallback, end = {}) => ({settled: null, quiet: {watching: true, quiet: true, quietMs: 200, boundMs: 5000, changes: 5, origin: 7, endedAtMs: 900}, atReading: null, rest: {atStart: rested, atEnd: {...rested, atMs: 1901}, boundMs: 15000, backToTheWait: 0},
   reading: {beganAtMs: 900, endedAtMs: 1900}, openAfterReadingMs: 1, fallback,
   end: {watching: true, origin: 7, changes: 5, changesSince: 0, since: [], changesAfterReady: 0, lastChangeAfterReadyMs: null, mark: [{atMs: 100, to: 'up', waits: null}], notCounted: {attributes: 0, characters: 0, hiddenText: 0}, rowsKept: 5, rowsDropped: 0, ...end}});
 const record = (plain = tree(fb()), held = tree(fb({named: false}, {named: false})), reduced = tree(fb())) => ({load: {tree: plain}, still: {load: {tree: held}}, reduced: {load: {tree: reduced}}});
@@ -145,9 +147,9 @@ test('the three addresses: the plain and the reduced name the level, the held on
 });
 
 test('the command line and the audit name the word', () => {
-  const cli = text('./cli.mjs');
-  assert.ok(cli.includes('level: {...LEVEL, says: levelSays}'));
-  assert.ok(cli.includes("console.log('Level: ' + levelSays)"));
+  const ending = text('./ending.mjs'); // the pass's end, which cli.mjs calls
+  assert.ok(ending.includes('level: {...LEVEL, says: levelSays}'));
+  assert.ok(ending.includes("print('Level: ' + levelSays)"));
   assert.equal(R.levelSays, 'the plain and reduced visits open the screen\'s address with its level named, tier=balanced; the held visit names none; a visit that names it is refused unless the readout says quality.held true');
   const readme = text('./README.md');
   for (const words of ['tier=balanced', 'quality.held', 'took a step during the reading']) assert.equal(readme.includes(words), true, words);

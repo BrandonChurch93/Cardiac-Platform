@@ -61,7 +61,7 @@ import {join} from 'node:path';
 import {fixtures} from './fixtures/index.mjs';
 import {READING_NAME} from './reading-kit.mjs';
 import {reducedVisit, stillVisit, visit} from './visit.mjs';
-import {readingUnstated, readingVoid} from './tree.mjs';
+import {readingUnstated, readingVoid, unstatedWhere} from './tree.mjs';
 
 const RESULTS = ['satisfied', 'failed', 'unproven', 'not-applicable'], PART_RESULTS = ['satisfied', 'failed', 'unproven'], PART_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/, BANDS = ['wide', 'medium', 'sheets'], sha = b => createHash('sha256').update(b).digest('hex');
 const refuse = why => { throw Error('reading refused: ' + why); };
@@ -200,7 +200,7 @@ export async function judgeReadings({dir, record, tuple, config, configText, bas
     const v = asked && own ? readingVoid(own) : null, u = asked && own ? readingUnstated(own) : null;
     const held = o => (!v && !u) || o.result === 'not-applicable' ? o
       : v ? {...o, result: 'unproven', reason: v.sentence + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + o.result + ': ' + o.reason, facts: {...o.facts, voided: {by: v.voids.map(x => x.sentence), said: o.result}, ...(u ? {unstated: {by: u.unstated.map(x => x.sentence), said: o.result}} : {})}}
-      : {...o, result: 'unproven', reason: u.sentence + '. A reading begins only at rest, and rest is not known where the layer does not say its word, so the clause is unproven. The reading said ' + o.result + ': ' + o.reason, facts: {...o.facts, unstated: {by: u.unstated.map(x => x.sentence), said: o.result}}};
+      : {...o, result: 'unproven', reason: u.sentence + '. A reading begins only at rest, and rest is not known ' + unstatedWhere(u.unstated.map(x => x.sentence)) + ', so the clause is unproven. The reading said ' + o.result + ': ' + o.reason, facts: {...o.facts, unstated: {by: u.unstated.map(x => x.sentence), said: o.result}}};
     for (const o of got) {
       const id = o?.limit + '/' + o?.clause;
       if (o?.part !== undefined) {

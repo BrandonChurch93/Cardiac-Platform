@@ -102,10 +102,13 @@ test('the lines printed of the behaviours: the list with each kit line and its c
 });
 
 test('the command line holds readings to the limits and the behaviours together, keeps the behaviours out of the cells, and prints them', () => {
-  const cli = readFileSync(new URL('./cli.mjs', import.meta.url), 'utf8');
+  // The pass's end stands in ending.mjs, which cli.mjs calls (ending.test.mjs shows by what it does that a behaviour no
+  // reading spoke for keeps the pass from complete).
+  const cli = readFileSync(new URL('./cli.mjs', import.meta.url), 'utf8'), ending = readFileSync(new URL('./ending.mjs', import.meta.url), 'utf8');
   assert.ok(cli.includes('checkReadings(readings, knownClauses(cells))'));
-  assert.ok(cli.includes('behavioursOf(judged)'));
-  assert.ok(cli.includes('for (const line of behaviourLines(report.behaviours)) console.log(line)'));
-  assert.ok(cli.includes('voided: treeWatch.voided.length, behaviours: behaved})'), 'the verdict is given the behaviours\' counts');
-  assert.ok(cli.includes("throw Error('observation for an unknown clause '"), 'the refusal of an unknown clause stays');
+  assert.ok(cli.includes('return endOfPass({'));
+  assert.ok(ending.includes('behavioursOf(judged)'));
+  assert.ok(ending.includes('for (const line of behaviourLines(report.behaviours)) print(line)'));
+  assert.ok(ending.includes('voided: treeWatch.voided.length, behaviours: behaved})'), 'the verdict is given the behaviours\' counts');
+  assert.ok(ending.includes("throw Error('observation for an unknown clause '"), 'the refusal of an unknown clause stays');
 });
