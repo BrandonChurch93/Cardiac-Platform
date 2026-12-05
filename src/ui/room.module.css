@@ -411,6 +411,16 @@
 .topline>.context>span:first-child{color:var(--ink)}
 .folds{position:absolute;top:100%;right:clamp(20px,3.8vw,82px);display:flex;gap:8px;z-index:1}
 .folds .fold{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding-inline:8px;color:var(--ink);font-size:max(clamp(13px,.9vw,16px),var(--text-min))}
+/* Nothing in the top line passes the right margin at any width from 1024 px. From
+   1280 px it is one line, its groups 20 px apart until the wider gap fits. Below
+   that the view words hang under its left end, as the fold chips hang under its
+   right, and the groups left stand 16 px apart (the lead's ruling B, 6:42 PM). */
+@media(min-width:1024px) and (max-width:1279px){
+  .topline[data-room]{gap:16px}
+  .topline[data-room] .viewBar{position:absolute;top:100%;left:clamp(20px,3.8vw,82px);height:var(--touch);z-index:1}
+  .surface:has(>.topline>.viewBar)>.workmain[data-room]>.wings{padding-top:var(--touch)}
+}
+@media(min-width:1280px) and (max-width:1321px){.topline[data-room]{gap:20px}}
 .panelHead,.panelHead *,.panelFoot,.panelFoot *{font-weight:var(--weight-glass)!important;text-transform:none!important}
 .panelHead{flex:none;margin-bottom:clamp(10px,1.4vh,18px)}
 .panelHead h1{font-size:clamp(25px,2vw,40px);letter-spacing:-.065em;line-height:1.04;margin-top:3px;text-wrap:balance}
