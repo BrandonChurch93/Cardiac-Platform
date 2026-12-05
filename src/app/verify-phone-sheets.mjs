@@ -82,7 +82,7 @@ function measure(){
     headEnds:hb?.bottom??null,headRows:head?.getAttribute('data-phone-head'),
     viewsRowTop:box(q('[data-head-views]'))?.top??null,stagesRowTop:box(q('[data-phone-head] nav'))?.top??null,
     nameWhole:whole(q('[data-head-name]')),name:q('[data-head-name]')?.textContent??null,caseWhole:whole(q('[data-head-case]')),caseNumber:q('[data-head-case]')?.textContent??null,
-    row1:{brand:box(q('[data-phone-head] a'))?.width,index:box(q('[data-phone-head] button'))?.width,who:box(q('[data-head-name]')?.parentElement??q('[data-phone-head] [data-layout-role=chip]'))?.width,name:box(q('[data-head-name]'))?.width,caseLine:box(q('[data-head-case]')?.parentElement)?.width},
+    row1:{brand:box(q('[data-phone-head] a'))?.width,index:box(q('[data-phone-head] button'))?.width,who:box(q('[data-head-name]')?.parentElement??q('[data-phone-head] :is([data-layout-role=notice],[data-layout-role=chip])'))?.width,name:box(q('[data-head-name]'))?.width,caseLine:box(q('[data-head-case]')?.parentElement)?.width},
     headTargets:targets.map(t=>[t.name,t.width,t.height]),headTargetsUnderTouch:targets.filter(t=>t.width<44-0.5||t.height<44-0.5).map(t=>t.name),headOverlaps:overlaps,
     outline,outlineHeight:outline?+(outline[3]-outline[1]).toFixed(1):null,outlineShare:outline?+((outline[3]-outline[1])/H).toFixed(4):null,
     outlineTopShare:outline?+(outline[1]/H).toFixed(4):null,outlineBottomShare:outline?+(outline[3]/H).toFixed(4):null,
