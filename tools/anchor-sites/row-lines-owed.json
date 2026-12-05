@@ -1,0 +1,19 @@
+{
+  "about": "Which rows owe a line at rest: the lead's ruling of 5 December 2026, 9:25 AM MT, on the surveyor's reading by eye of the approved key screen (K1) and of three drawings. This file holds the ruling's words and rules nothing of its own. The drawings are drawings, not targets. row-sites.mjs prints the ruling's word beside each row named here; it moves no exit code and no other count.",
+  "ruledBy": "the lead, 5 December 2026, 9:25 AM MT",
+  "rule": "A panel's row owes a line at rest only when it is the lit row, names a site, lies in the window at rest, and the size is wide or medium.",
+  "sizes": ["wide", "medium"],
+  "sources": {
+    "K1": { "standing": "approved picture", "file": "references/approved/Cardiac Platform - Round 5 K1 - 1672x941.png", "sha256Prefix": "fab1ba64cb6ca33b" },
+    "Round 5 FI-3": { "standing": "drawing", "file": "references/drafts/Cardiac Platform - Round 5 FI-3 - 1672x941.png", "sha256Prefix": "9b1421d1247642db" },
+    "Round 6 FI-5": { "standing": "drawing", "file": "references/drafts/Cardiac Platform - Round 6 FI-5 - 1672x941.png", "sha256Prefix": "782bd2152977372b" },
+    "Round 6 FI-1b": { "standing": "drawing", "file": "references/drafts/Cardiac Platform - Round 6 FI-1b - 1672x941.png", "sha256Prefix": "a77f11db147e560a" }
+  },
+  "rows": [
+    { "screen": "FI-1", "words": "Thinnest wall", "owes": "label", "source": "Round 6 FI-1b", "note": "one of five labels beside the heart; each draws" },
+    { "screen": "FI-3", "words": "Channel 1", "owes": "row", "source": "Round 5 FI-3", "note": "the lit row" },
+    { "screen": "FI-4", "words": "Channel 1", "owes": "row", "source": "K1", "note": "the lit row" },
+    { "screen": "FI-4", "words": "Thinnest wall", "owes": "label", "source": "K1", "note": "the label \"2.1 mm\" beside the heart draws" },
+    { "screen": "FI-5", "words": "Thinnest wall", "owes": "label", "source": "Round 6 FI-5", "note": "the label \"Thinnest wall 2.1 mm\" beside the heart draws; the panel's row draws nothing" }
+  ]
+}

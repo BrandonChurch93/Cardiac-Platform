@@ -140,13 +140,45 @@ export function viewOf(at){
 const viewWords=v=>v.word+(v.by?` (the box: ${v.by})`:'')
   +(v.cut?`, cut at an edge (${v.cuts.map(c=>`the ${c.edge} edge of ${c.by} (${c.scrolls==='not read'?'scrolls: not read':c.scrolls}) hides ${c.px.toFixed(1)} px of its ${c.of.toFixed(1)} px ${c.edge==='top'||c.edge==='bottom'?'height':'width'}`).join('; ')})`:'');
 
+/** The config's own name for a size (config.layout.sizes), by its width and height exactly; null where it names none. */
+export function sizeNameOf(sizes,w,h){
+  for(const [name,z] of Object.entries(sizes??{}))if(z?.width===w&&z?.height===h)return name;
+  return null;
+}
+
+const plain=w=>String(w??'').trim().replace(/\s+/g,' ').toLowerCase();
+export const OWED={row:'owes a row line',label:'its label owes the line',none:'owes none at this size',
+  noSize:'not said: the size is none of the config\'s sizes',noSource:'not said: the table\'s source is not the file this tree holds'};
+/**
+ * The ruling's word for one row, from the table (row-lines-owed.json). It holds the lead's ruling and rules nothing of its own.
+ * A row is found by its screen and its words (letters' case and runs of blanks apart). "Lit" is not read on the page: the table
+ * says which rows are the lit ones. named: the config names a site for the row. view: what viewOf gives. sizeName: what
+ * sizeNameOf gives. sourcesOk: {<source>:false} where the tree's file is not the one the table names by its hash.
+ * {ruled:false} where the table has no such row.
+ */
+export function owedOf(table,{screen,words,named,view,sizeName,sourcesOk}){
+  const row=(table?.rows??[]).find(r=>r.screen===screen&&plain(r.words)===plain(words));
+  if(!row)return {ruled:false};
+  const src=table.sources?.[row.source]??{};
+  const source=`${row.source} (${src.standing==='approved picture'?'approved picture':`${src.standing}, ${src.file}`}, SHA-256 prefix ${src.sha256Prefix})`;
+  if(sourcesOk?.[row.source]===false)return {ruled:true,word:OWED.noSource,source};
+  if(row.owes==='label')return {ruled:true,word:OWED.label,source};
+  if(sizeName===null||sizeName===undefined)return {ruled:true,word:OWED.noSize,source};
+  const why=[];
+  if(!named)why.push('the config names no site for the row');
+  if(view?.word!==VIEW.window)why.push('the row does not lie in the window at rest');
+  if(!(table.sizes??[]).includes(sizeName))why.push(`the size is ${sizeName}, not ${(table.sizes??[]).join(' or ')}`);
+  return why.length?{ruled:true,word:OWED.none,why:why.join('; '),source}:{ruled:true,word:OWED.row,source};
+}
+
 /**
  * The survey of the pages read. pages: [{code,address,case,state,ready,anchors:[{id,screen}],marks:[{id,part,kind,state,x1,y1,x2,y2}],
  * rows:[{words,value,source,at:{box,clips} (for viewOf; a row without it is "not read")}],window:[w,h],picture (what pictureOf gives; a page without it counts as not read),notDrawn:[{words,value,source,hiddenBy}] (rows in the page that are not drawn; absent when none),
  * ends:{<row's number>:words}}]. A row at rest is a row the page draws; a row that is not drawn is listed apart and counted apart.
- * It makes no verdict.
+ * It makes no verdict. owed: {table,sizeName,sourcesOk} (optional): the ruling on which rows owe a line at rest; with it each row
+ * the table names carries the ruling's word, and the rows are counted. Without it nothing of the ruling is said.
  */
-export function surveyOf(config,pages){
+export function surveyOf(config,pages,{owed}={}){
   const screens=pages.map(p=>{const caseKey=caseKeyOf(config,p.case);
     return {code:p.code,address:p.address,case:p.case||'',caseKey,state:p.state,ready:p.ready,carried:(p.anchors??[]).map(a=>a.id),picture:p.picture?.read?p.picture:{read:false},
       labelled:(p.marks??[]).filter(m=>m.part==='line'&&m.kind==='label').map(m=>m.id),
@@ -173,10 +205,31 @@ export function surveyOf(config,pages){
   // Where the rows drawn at rest lie. It moves no other count.
   const lies=word=>all.filter(({r})=>r.view.word===word).length;
   const view={rows:all.length,inWindow:lies(VIEW.window),inBox:lies(VIEW.box),outside:lies(VIEW.outside),none:lies(VIEW.none),notRead:lies(VIEW.notRead),cut:all.filter(({r})=>r.view.cut).length};
-  return {screens,lineNoSite,sitesNoRow,notReadAtRest,notDrawn,picture,view,
+  // The ruling on which rows owe a line at rest: its word beside each row, and the counts. It moves no other count.
+  let ruling;
+  if(owed){
+    for(const {s,r} of all){
+      r.owed=owedOf(owed.table,{screen:s.code,words:r.words,named:r.site.named.length>0,view:r.view,sizeName:owed.sizeName,sourcesOk:owed.sourcesOk});
+      if(r.owed.ruled&&r.owed.word===OWED.label){const id=r.site.named[0]?.id??null;r.owed.label={site:id,drawn:id!==null&&s.labelled.includes(id)};}
+    }
+    const of=f=>all.filter(({r})=>r.owed.ruled&&f(r)),name=({s,r})=>({screen:s.code,words:r.words});
+    const oweRow=of(r=>r.owed.word===OWED.row),byLabel=of(r=>r.owed.word===OWED.label),bySize=of(r=>r.owed.word===OWED.none),oweNone=of(r=>r.owed.word===OWED.label||r.owed.word===OWED.none);
+    const read=new Set(screens.map(s=>s.code));
+    ruling={sizeName:owed.sizeName,ruledBy:owed.table.ruledBy,oweRow:oweRow.length,oweRowDrawNone:oweRow.filter(({r})=>!r.line.drawn).map(name),
+      oweNone:oweNone.length,byLabel:byLabel.length,bySize:bySize.length,oweNoneDrawOne:oweNone.filter(({r})=>r.line.drawn).map(name),
+      notSaid:of(r=>r.owed.word.startsWith('not said')).map(name),noRuling:all.filter(({r})=>!r.owed.ruled&&r.site.named.length).map(name),
+      notAtRest:(owed.table.rows??[]).filter(t=>read.has(t.screen)&&!all.some(({s,r})=>s.code===t.screen&&plain(r.words)===plain(t.words))).map(t=>({screen:t.screen,words:t.words}))};
+  }
+  return {screens,lineNoSite,sitesNoRow,notReadAtRest,notDrawn,picture,view,...(ruling?{owed:ruling}:{}),
     counts:{screens:screens.length,rows:all.length,notDrawn:notDrawn.length,lines:all.filter(({r})=>r.line.drawn).length,named:all.filter(({r})=>r.site.named.length).length,notReadAtRest:notReadAtRest.length}};
 }
 
+/** The ruling's words at the end of a row's line: none where no table was given, or where the table has no such row and the config names no site for it. */
+const owedWords=r=>{const o=r.owed;
+  if(!o)return '';
+  if(!o.ruled)return r.site.named.length?'; the ruling: none for this row':'';
+  return `; the ruling: ${o.word} (${o.why?o.why+'; ':''}source: ${o.source})`
+    +(o.label?(o.label.site===null?'; a label\'s line at rest: not asked (the config names no site for the row)':`; a label's line to ${o.label.site} at rest: ${o.label.drawn?'yes':'no'}`):'');};
 const xy=p=>`[${p.map(v=>v.toFixed(2)).join(', ')}]`,on=list=>list.length?'on '+list.join(', '):'on no screen';
 /** The survey's lines, every one headed "survey, nothing judged". The first names the limits; the last counts, and says no verdict is made. */
 export function surveyLines(s,{limits}){
@@ -190,7 +243,7 @@ export function surveyLines(s,{limits}){
       const named=r.site.named.map(n=>`${n.id} (${n.by}${n.listed?'':'; not in the list of sites'})`).join(', ')||'none';
       const line=r.line.drawn?`yes, from ${xy(r.line.heartEnd)} at the heart to ${xy(r.line.rowEnd)} at the row (${r.line.endBy}); the heart's end: ${r.end??'not read'}`
         :'no'+(r.line.marked?' (the row carries the source "'+r.source+'")':'')+(r.site.named.length?'; NOT READ AT REST':'');
-      out.push(`  row "${r.words}" = "${r.value}": config: ${config}; site named: ${named}; line at rest: ${line}; where it lies at rest: ${viewWords(r.view)}`);
+      out.push(`  row "${r.words}" = "${r.value}": config: ${config}; site named: ${named}; line at rest: ${line}; where it lies at rest: ${viewWords(r.view)}${owedWords(r)}`);
     }
     for(const r of sc.notDrawn)out.push(`  not drawn, and not counted as a row at rest: "${r.words}" = "${r.value}": hidden by${r.hiddenBy.startsWith('not found')?': ':' '}${r.hiddenBy}; site named: ${r.site.named.map(n=>n.id).join(', ')||'none'}`);
   }
@@ -205,6 +258,13 @@ export function surveyLines(s,{limits}){
     +`; not stepped down on ${pic.notStepped.length}${codes(pic.notStepped)}; not read on ${pic.notRead.length}${pic.notRead.length?' (the page gave no readout that says)':''}${codes(pic.notRead)}`);
   const v=s.view;
   out.push(`where the ${v.rows} rows drawn at rest lie (each row's own box, its words and its value together, by its middle; what lies on top of it is not asked): ${v.inWindow} ${VIEW.window}; ${v.inBox} ${VIEW.box}; ${v.outside} ${VIEW.outside}; ${v.none} none of the three; ${v.notRead} not read; an edge cuts ${v.cut} of the ${v.rows}`);
+  if(s.owed){const o=s.owed,rows=list=>list.length?': '+list.map(x=>`${x.screen} "${x.words}"`).join(', '):'',draw=n=>n===1?'draws':'draw';
+    out.push(`the ruling on which rows owe a line at rest (row-lines-owed.json: ${o.ruledBy}; which row is the lit one is taken from that table and is not read on the page), `
+      +`${o.sizeName===null||o.sizeName===undefined?'at a size that is none of the config\'s sizes':`at the size "${o.sizeName}"`}: `
+      +`${o.oweRow} rows owe a row line and ${o.oweRowDrawNone.length} of them ${draw(o.oweRowDrawNone.length)} none${rows(o.oweRowDrawNone)}; `
+      +`${o.oweNone} rows owe none as rows (${o.byLabel} by "${OWED.label}", ${o.bySize} by "${OWED.none}") and ${o.oweNoneDrawOne.length} of them ${draw(o.oweNoneDrawOne.length)} one${rows(o.oweNoneDrawOne)}; `
+      +`${o.notSaid.length} not said${rows(o.notSaid)}; ${o.noRuling.length} rows with a site named and no ruling${rows(o.noRuling)}; `
+      +`${o.notAtRest.length} of the table's rows are not rows at rest on the screens read${rows(o.notAtRest)}`);}
   const c=s.counts;
   out.push(`${c.screens} screens, ${c.rows} rows drawn at rest and ${c.notDrawn} not drawn (${c.rows+c.notDrawn} in the page), ${c.lines} lines from a row at rest, ${c.named} rows with a site named, ${c.notReadAtRest} NOT READ AT REST. No verdict is made and no check hangs on this`);
   return out.map(l=>HEAD+l);

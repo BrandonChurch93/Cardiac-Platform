@@ -25,9 +25,12 @@
 // whether that cell is the Scar layer's own or the Channels layer's own (src/core/placed-cells.json and the engine's tissue).
 // The config it reads is the one of the tree it stands in (row-sites-core.mjs says how a row is found in it).
 // It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
+// Beside each row the lead's ruling names (row-lines-owed.json) it prints the ruling's word, with the ruling's source; one
+// line counts the rows that owe a row line and draw none, and the rows that owe none and draw one. It rules nothing itself.
 // Every line is headed "survey, nothing judged". Exit code: 4 always when the survey was made (nothing judged);
 // 2 when it could not be made. No check hangs on it.
 // Limits, printed with it: one size, one frame, the PIN camera (?studyFrame), software drawing.
+import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,readdirSync,readFileSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname} from 'node:path';
@@ -37,7 +40,7 @@ import {build} from 'vite';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {sceneView,screenVertices,outlineOf,rasterFaces,carrier,layerCells,readoutVersionOf} from './scar-truth-core.mjs';
-import {SURVEY_CODE,endWordsOf,pictureOf,surveyLines,surveyOf} from './row-sites-core.mjs';
+import {SURVEY_CODE,endWordsOf,pictureOf,sizeNameOf,surveyLines,surveyOf} from './row-sites-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -172,7 +175,15 @@ try{
     pages.push(p);
     await page.close();
   }
-  const survey=surveyOf(M.config,pages);
+  // The ruling on which rows owe a line at rest (row-lines-owed.json). Each source it names is held to the file of this tree
+  // by the first 16 digits of its SHA-256; a source whose file is missing or is another file makes its rows "not said".
+  const table=JSON.parse(readFileSync(new URL('./row-lines-owed.json',import.meta.url),'utf8')),sourcesOk={};
+  for(const [key,src] of Object.entries(table.sources??{})){
+    const file=resolve(root,src.file),got=existsSync(file)?createHash('sha256').update(readFileSync(file)).digest('hex').slice(0,16):null;
+    sourcesOk[key]=got===src.sha256Prefix;
+    say(`the ruling's source ${key} (${src.standing}): ${src.file}: ${got===null?'no such file in this tree':got===src.sha256Prefix?'this tree\'s file has the SHA-256 prefix '+got+', as the table says':'this tree\'s file has the SHA-256 prefix '+got+'; the table says '+src.sha256Prefix}`);
+  }
+  const survey=surveyOf(M.config,pages,{owed:{table,sizeName:sizeNameOf(M.config.layout.sizes,vw,vh),sourcesOk}});
   for(const line of surveyLines(survey,{limits:`${vw}x${vh}: `+'one size, frame '+frame+', PIN camera, software drawing'}))say(line);
   made=true;
 }finally{

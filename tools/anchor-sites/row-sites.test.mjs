@@ -2,7 +2,7 @@
 // Asked by the lead, 5 December 2026, 6:51 and 6:58 AM MT.
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
-import {SURVEY_CODE,caseKeyOf,endWordsOf,entriesOf,lineOfRow,pictureOf,siteOfRow,sitesOf,surveyLines,surveyOf,valueEntriesOf,viewOf} from './row-sites-core.mjs';
+import {SURVEY_CODE,caseKeyOf,endWordsOf,entriesOf,lineOfRow,pictureOf,siteOfRow,sitesOf,surveyLines,surveyOf,valueEntriesOf,owedOf,sizeNameOf,viewOf} from './row-sites-core.mjs';
 
 const config={cases:{about:'words',wren:{
   patient:{caseNumber:{value:'C-0417',label:'Case'},pumpingStrength:{value:32,unit:'%',label:'Pumping strength now'}},
@@ -283,5 +283,99 @@ describe('where a row drawn at rest lies',()=>{
     const tool=readFileSync(new URL('./row-sites.mjs',import.meta.url),'utf8');
     for(const word of ['at:atOf(','window:read.window','overflowX','overflowY','clientWidth','clientHeight'])expect(tool.includes(word),word).toBe(true);
     for(const word of ['.click(','.hover(','mouse.','keyboard.','.tap(','dispatchEvent','scrollTo','scrollBy','scrollIntoView','scrollTop=','scrollLeft=','.wheel('])expect(tool.includes(word),word).toBe(false);
+  });
+});
+
+// Ordered by the lead, 5 December 2026, 9:25 AM MT: beside each of the five rows the tool says the ruling's word, from a table in
+// the tool's own data that names its source; one line counts the rows that owe a row line and draw none, and the rows that owe
+// none and draw one. Exit codes stay as they are; nothing is loosened. The ruling: "A panel's row owes a line at rest only when
+// it is the lit row, names a site, lies in the window at rest, and the size is wide or medium."
+describe('the ruling on which rows owe a line at rest',()=>{
+  const table=JSON.parse(readFileSync(new URL('./row-lines-owed.json',import.meta.url),'utf8'));
+  const ROW='owes a row line',LABEL='its label owes the line',NONE='owes none at this size';
+  const IN={word:'in the window',cut:false},BOX={word:'in a scrolling box but outside what that box shows at rest',cut:false,by:'div.sheetBody'};
+  it('is held in the tool\'s own data, each row with a source that is named: K1, or a drawing\'s file and hash prefix',()=>{
+    expect(table.rows.map(r=>[r.screen,r.words,r.owes,r.source])).toEqual([['FI-1','Thinnest wall','label','Round 6 FI-1b'],['FI-3','Channel 1','row','Round 5 FI-3'],
+      ['FI-4','Channel 1','row','K1'],['FI-4','Thinnest wall','label','K1'],['FI-5','Thinnest wall','label','Round 6 FI-5']]);
+    expect(table.sizes).toEqual(['wide','medium']);
+    expect(table.sources.K1).toEqual({standing:'approved picture',file:'references/approved/Cardiac Platform - Round 5 K1 - 1672x941.png',sha256Prefix:'fab1ba64cb6ca33b'});
+    for(const r of table.rows){const src=table.sources[r.source];expect(src.file.endsWith('.png')&&/^[0-9a-f]{16}$/.test(src.sha256Prefix)&&['approved picture','drawing'].includes(src.standing),r.source).toBe(true);}
+    expect(Object.entries(table.sources).filter(([,v])=>v.standing==='approved picture').map(([k])=>k)).toEqual(['K1']);
+  });
+  it('names the size by the config\'s own sizes, and by nothing else',()=>{
+    const sizes={wide:{width:1920,height:1080},medium:{width:1280,height:800},phone:{width:390,height:844}};
+    expect([sizeNameOf(sizes,1920,1080),sizeNameOf(sizes,1280,800),sizeNameOf(sizes,390,844),sizeNameOf(sizes,1600,900),sizeNameOf(undefined,1920,1080)]).toEqual(['wide','medium','phone',null,null]);
+  });
+  const ask=(screen,words,more={})=>owedOf(table,{screen,words,named:true,view:IN,sizeName:'wide',sourcesOk:{},...more});
+  it('gives a row the ruling\'s word: a row line only for a row the table calls a row, with a site named, in the window, at wide or medium',()=>{
+    const k1='K1 (approved picture, SHA-256 prefix fab1ba64cb6ca33b)';
+    expect(ask('FI-4','Channel 1')).toEqual({ruled:true,word:ROW,source:k1});
+    expect(ask('FI-4','channel  1',{sizeName:'medium'}).word).toBe(ROW);
+    expect(ask('FI-3','Channel 1')).toEqual({ruled:true,word:ROW,source:'Round 5 FI-3 (drawing, references/drafts/Cardiac Platform - Round 5 FI-3 - 1672x941.png, SHA-256 prefix 9b1421d1247642db)'});
+    expect(ask('FI-4','Channel 1',{sizeName:'tablet'})).toEqual({ruled:true,word:NONE,why:'the size is tablet, not wide or medium',source:k1});
+    expect(ask('FI-4','Channel 1',{view:BOX})).toEqual({ruled:true,word:NONE,why:'the row does not lie in the window at rest',source:k1});
+    expect(ask('FI-4','Channel 1',{named:false})).toEqual({ruled:true,word:NONE,why:'the config names no site for the row',source:k1});
+    // Every reason is given, in the rule's own order.
+    expect(ask('FI-4','Channel 1',{named:false,view:BOX,sizeName:'phone'}).why).toBe('the config names no site for the row; the row does not lie in the window at rest; the size is phone, not wide or medium');
+  });
+  it('gives a row whose line belongs to a label its own word, at every size: the ruling sets no size for a label',()=>{
+    for(const sizeName of ['wide','medium','tablet','phone'])for(const [screen,src] of [['FI-1','Round 6 FI-1b'],['FI-4','K1'],['FI-5','Round 6 FI-5']]){
+      const got=ask(screen,'Thinnest wall',{sizeName,view:BOX});expect([got.ruled,got.word,got.source.startsWith(src+' (')]).toEqual([true,LABEL,true]);}
+  });
+  it('says nothing it cannot: no row in the table, a size that is none of the config\'s, a source that is not the file the tree holds',()=>{
+    expect(ask('FI-2','Dense scar')).toEqual({ruled:false});
+    expect(ask('FI-5','Channel 1')).toEqual({ruled:false});
+    expect(ask('FI-4','Channel 1',{sizeName:null}).word).toBe('not said: the size is none of the config\'s sizes');
+    expect(ask('FI-4','Channel 1',{sourcesOk:{K1:false}}).word).toBe('not said: the table\'s source is not the file this tree holds');
+    expect(ask('FI-4','Thinnest wall',{sourcesOk:{K1:false}}).word).toBe('not said: the table\'s source is not the file this tree holds');
+    expect(ask('FI-4','Channel 1',{sourcesOk:{K1:true}}).word).toBe(ROW);
+  });
+  const at=box=>({box,clips:[]}),line=(id,kind)=>({id:kind==='source'?'source:'+id:id,part:'line',kind,state:'held',x1:10,y1:10,x2:90,y2:20});
+  const page=(code,rows,marks=[])=>({code,address:'x/',case:'c-0417',state:'rest',ready:true,anchors:[],marks,window:[800,600],rows});
+  const pages=[
+    page('FI-1',[{words:'Thinnest wall',value:'2.1 mm',source:null,at:at([10,10,100,20])}],[line('wall-thinnest','label')]),
+    page('FI-3',[{words:'Channel 1',value:'34 mm × 9 mm',source:'entrance',at:at([10,10,100,20])},{words:'Channel 2',value:'21 mm × 6 mm',source:null,at:at([10,40,100,20])}]),
+    page('FI-4',[{words:'Channel 1',value:'34 × 9 mm',source:'entrance',at:at([10,10,100,20])},{words:'Thinnest wall',value:'2.1 mm',source:'wall-thinnest',at:at([10,40,100,20])}],
+      [line('entrance','source'),line('wall-thinnest','source')])];
+  const run=(sizeName,list=pages)=>{const s=surveyOf(config,list,{owed:{table,sizeName,sourcesOk:{}}});return {s,out:surveyLines(s,{limits:'x'}).map(l=>l.slice('survey, nothing judged: '.length))};};
+  it('is printed beside each row it names, with its source; a label\'s row also says whether a label\'s line goes to its site',()=>{
+    const {out}=run('wide'),tail=(code,words)=>out.slice(out.findIndex(l=>l.startsWith(code+', state'))).find(l=>l.startsWith(`  row "${words}"`)).split('; the ruling: ')[1];
+    expect(tail('FI-3','Channel 1')).toBe('owes a row line (source: Round 5 FI-3 (drawing, references/drafts/Cardiac Platform - Round 5 FI-3 - 1672x941.png, SHA-256 prefix 9b1421d1247642db))');
+    expect(tail('FI-4','Channel 1')).toBe('owes a row line (source: K1 (approved picture, SHA-256 prefix fab1ba64cb6ca33b))');
+    expect(tail('FI-4','Thinnest wall')).toBe('its label owes the line (source: K1 (approved picture, SHA-256 prefix fab1ba64cb6ca33b)); a label\'s line to wall-thinnest at rest: no');
+    expect(tail('FI-1','Thinnest wall')).toBe('its label owes the line (source: Round 6 FI-1b (drawing, references/drafts/Cardiac Platform - Round 6 FI-1b - 1672x941.png, SHA-256 prefix a77f11db147e560a)); a label\'s line to wall-thinnest at rest: yes');
+    // A row the table does not name carries no such words; a row with a site named and no ruling would say so.
+    expect(tail('FI-3','Channel 2')).toBe(undefined);
+    const stray=run('wide',[page('FI-9',[{words:'Thinnest wall',value:'2.1 mm',source:null,at:at([10,10,100,20])}])]).out;
+    expect(stray.find(l=>l.startsWith('  row "Thinnest wall"')).split('; the ruling: ')[1]).toBe('none for this row');
+    expect(run('tablet').out.find(l=>l.includes('row "Channel 1" = "34 × 9 mm"')).split('; the ruling: ')[1]).toBe('owes none at this size (the size is tablet, not wide or medium; source: K1 (approved picture, SHA-256 prefix fab1ba64cb6ca33b))');
+  });
+  it('is counted in one line: the rows that owe a row line and draw none, and the rows that owe none and draw one',()=>{
+    const wide=run('wide');
+    expect(wide.s.owed).toEqual({sizeName:'wide',ruledBy:'the lead, 5 December 2026, 9:25 AM MT',oweRow:2,oweRowDrawNone:[{screen:'FI-3',words:'Channel 1'}],oweNone:2,byLabel:2,bySize:0,
+      oweNoneDrawOne:[{screen:'FI-4',words:'Thinnest wall'}],notSaid:[],noRuling:[],notAtRest:[]});
+    expect(wide.out.at(-2)).toBe('the ruling on which rows owe a line at rest (row-lines-owed.json: the lead, 5 December 2026, 9:25 AM MT; which row is the lit one is taken from that table and is not read on the page), at the size "wide": 2 rows owe a row line and 1 of them draws none: FI-3 "Channel 1"; '
+      +'2 rows owe none as rows (2 by "its label owes the line", 0 by "owes none at this size") and 1 of them draws one: FI-4 "Thinnest wall"; 0 not said; 0 rows with a site named and no ruling; 0 of the table\'s rows are not rows at rest on the screens read');
+    // The line's own words say the limit: "lit" is the table's word, not a thing read on the page (the lead, 9:27 AM MT).
+    expect(run('wide',pages.slice(0,1)).out.at(-2).includes('0 rows owe a row line and 0 of them draw none; 1 rows owe none as rows')).toBe(true);
+    expect(surveyLines(surveyOf(config,pages,{owed:{table,sizeName:null,sourcesOk:{}}}),{limits:'x'}).at(-2).includes(', at a size that is none of the config\'s sizes: 0 rows owe a row line')).toBe(true);
+    const tablet=run('tablet');
+    expect([tablet.s.owed.oweRow,tablet.s.owed.oweNone,tablet.s.owed.byLabel,tablet.s.owed.bySize,tablet.s.owed.oweNoneDrawOne]).toEqual([0,4,2,2,[{screen:'FI-4',words:'Channel 1'},{screen:'FI-4',words:'Thinnest wall'}]]);
+    // A row of the table that is not a row at rest on a screen that was read is listed; a screen that was not read is not asked about.
+    const gone=run('wide',[page('FI-4',[{words:'Channel 1',value:'34 × 9 mm',source:null,at:at([10,10,100,20])}])]);
+    expect(gone.s.owed.notAtRest).toEqual([{screen:'FI-4',words:'Thinnest wall'}]);
+    expect(gone.out.at(-2).endsWith('1 of the table\'s rows are not rows at rest on the screens read: FI-4 "Thinnest wall"')).toBe(true);
+  });
+  it('moves no other line and no count, makes no verdict, and is left out where no table is given',()=>{
+    const {s,out}=run('wide'),bare=surveyOf(config,pages),plain=surveyLines(bare,{limits:'x'}).map(l=>l.slice('survey, nothing judged: '.length));
+    expect(s.counts).toEqual(bare.counts);expect(bare.owed).toBe(undefined);
+    expect(out.at(-1)).toBe(plain.at(-1));expect(out.length).toBe(plain.length+1);
+    expect(plain.some(l=>l.includes('the ruling'))).toBe(false);
+    expect(SURVEY_CODE).toBe(4);
+  });
+  it('is read by the instrument with its sources checked against the files of the tree it stands in',()=>{
+    const tool=readFileSync(new URL('./row-sites.mjs',import.meta.url),'utf8');
+    for(const word of ['row-lines-owed.json','createHash(\'sha256\')','sha256Prefix','sizeNameOf(M.config.layout.sizes,vw,vh)','owed:{table','process.exitCode=SURVEY_CODE'])expect(tool.includes(word),word).toBe(true);
+    expect((tool.match(/process\.exit\(/g)??[]).length).toBe(1);
   });
 });

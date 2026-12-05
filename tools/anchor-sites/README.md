@@ -547,6 +547,24 @@ it stands at rest. It presses nothing and moves no pointer.
   - Nothing is moved to find it out: no scroll, no press, no pointer. What lies on top of a row is not asked.
   - It moves no other count: "rows drawn at rest" is what it was. Ordered by the lead, 5 December 2026, 9:00 AM MT,
     after the rows of the bottom sheet's foot were found below what the sheet shows (BUILT efa3a01, 834x1194).
+- The ruling on which rows owe a line at rest. `row-lines-owed.json` holds the lead's ruling of 5 December 2026,
+  9:25 AM MT, row by row, each with its source: K1 (the approved picture) or a drawing's file and hash prefix.
+  The tool holds the ruling's words and rules nothing of its own. The drawings are drawings, not targets.
+  - The rule: "A panel's row owes a line at rest only when it is the lit row, names a site, lies in the window at
+    rest, and the size is wide or medium."
+  - Beside each row the table names, the row's line ends with the ruling's word and its source: "owes a row
+    line"; "its label owes the line" (then whether a label's line to the row's site is drawn at rest); or "owes
+    none at this size", with every reason (no site named; not in the window at rest; the size).
+  - One line near the end counts: the rows that owe a row line and how many draw none; the rows that owe none as
+    rows (by label, by size) and how many draw one; those not said; rows with a site named and no ruling; the
+    table's rows that are not rows at rest on the screens read.
+  - Its limits. Which row is the lit one is taken from the table; it is not read on the page. The size is named by
+    the config's own sizes (width and height exactly); at any other size a row's word is "not said". A row whose
+    line belongs to a label gets that word at every size: the ruling sets no size for a label. Each source is held
+    to this tree's file by the first 16 digits of its SHA-256, one line each; where the file is missing or is
+    another file, its rows are "not said".
+  - It moves no exit code, no verdict and no other count. Without the table (`surveyOf` with two arguments) no
+    word of it is printed. Ordered by the lead, 9:25 AM MT.
 - The scene's picture when each screen was read: the steps its frame-rate fallback had taken (their count, each
   step as the scene logs it), the tier and the pixel ratio, from the scene's own readout (`quality.fallbackStep`,
   `quality.log`, `quality.tier`, `canvas.pixelRatio`). Printed under each screen and in one line near the end.
