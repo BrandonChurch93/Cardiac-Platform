@@ -10,7 +10,7 @@
 // the first finding's label and value are whole above the safe line at rest; the
 // sheet's last content can be brought above the safe line; the handle works by key
 // and by finger. Plain, the rows must equal what verify-phone-sheets.mjs reads.
-// Each screen is read a third time with a top safe inset (a notch; TOP_INSET, default
+// Each screen is read a third time with a top safe inset (a notch: a fixed
 // 36, the largest of the three that verify-intake-ring.mjs sets). It fails unless, with
 // it: the page is no longer than the window; nothing in the head stands above the
 // inset's line, and the head ends one inset lower than plain; the Demo data mark's box
@@ -32,7 +32,7 @@ mkdirSync(out,{recursive:true});
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8'));
 const codes=(process.env.SCREENS??'FI-4,PL-2,PL-4,TW-3,HO-3,IN-1,PO-1,SY-3,IN-2,IN-3').split(',');
 const sizes=['phone','tablet'].filter(n=>!process.env.SIZES||process.env.SIZES.split(',').includes(n)).map(n=>[n,cfg.layout.sizes[n]]);
-const inset=Number(process.env.SAFE_INSET??34),topInset=Number(process.env.TOP_INSET??36);
+const inset=Number(process.env.SAFE_INSET??34),topInset=36;
 const demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
 const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)+'?studyFrame=19'};
 const site=await serve();
