@@ -38,7 +38,9 @@ both. `smoke-surface.mjs` runs the layer in a page with the marked stage present
 `node src/app/hairlines/<smoke>.mjs <new folder outside the repo>`. Each says at its head what it reads and what in it
 is FIXTURE or SURVEY COPY. None is the judge (`tools/layoutcheck`), and none is product evidence where it says so.
 
-A smoke that builds for itself runs the build's real steps, read by name from the `build` line of `package.json`
-(`smoke-build.mjs`), into its run folder, and prints each step with its exit code. A step it does not know, or a step
-that fails, stops the smoke. `smoke.mjs`, `smoke-real.mjs` and `smoke-box.mjs` read the `dist` that `npm run build` wrote.
+A smoke that builds for itself builds through the one helper every smoke under `src` uses, `buildInto` of
+`src/app/smoke-build.mjs`: the build's real steps, read by name from the `build` line of `package.json`, into its run
+folder. A step the helper does not know, or a step that fails, stops the smoke before a page is opened; past the build
+the smoke prints the build line with exit 0. `src/app/smoke-build.test.ts` holds every smoke under `src` to that.
+`smoke.mjs`, `smoke-real.mjs` and `smoke-box.mjs` read the `dist` that `npm run build` wrote.
 No smoke removes anything.

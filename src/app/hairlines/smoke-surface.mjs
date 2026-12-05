@@ -5,7 +5,7 @@
 // Why it is here: the layer's own tests read its source, not a page. When the stage first carried a mark, the layer
 // took the stage itself for a surface that nothing may stand under and drew nothing on it; no test said so.
 //
-// The page is the product's key screen, BUILT by the build's real steps (smoke-build.mjs) into the run folder. The
+// The page is the product's key screen, BUILT by the build's real steps (src/app/smoke-build.mjs) into the run folder. The
 // sites are the surveyor's five as the lead stated them (as in smoke-sites.mjs), written into the scene's own drawn
 // events; the labels are added to config in memory, the first three shown from the load (words and a line) and the
 // last two waiting for a press (a spot each). No file in config/ is touched.
@@ -25,12 +25,12 @@
 // HAIRLINE_SURFACE_LAYER_AT=<commit>: build with that commit's index.tsx, to show the test fails on an older layer.
 // Ends with exit 1 on an error or a failure, exit 3 where the frame does not fit the sites.
 
-import {build, preview} from 'vite';
+import {preview} from 'vite';
 import {chromium} from 'playwright-core';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {realBuild} from './smoke-build.mjs';
+import {buildInto, buildSteps} from '../smoke-build.mjs';
 
 const out = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
@@ -82,11 +82,13 @@ const read = mark => { const box = el => { const r = el.getBoundingClientRect();
     notWritten: !!window.__notWritten}; };
 
 const dist = join(out, 'dist');
-const built = await realBuild(out, () => build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'survey-copy-labels', enforce: 'pre', transform(code, id) {
+await buildInto(out, {logLevel: 'error', plugins: [{name: 'survey-copy-labels', enforce: 'pre', transform(code, id) {
   if (!id.split('?')[0].endsWith('/config/showcase.json')) return null;
   const c = JSON.parse(code); c.layout.hairlines.labels = {[screen]: sites.map(s => ({id: s.id, anchor: s.id, value: s.value, ...(shown.includes(s) ? {} : {show: 'dwell'})}))}; return JSON.stringify(c);
-}}, ...(older === null ? [] : [{name: 'older-layer', enforce: 'pre', load(id) { return id.split('?')[0].endsWith('/src/app/hairlines/index.tsx') ? older : null; }}])]}),
-  'vite\'s build() into the run folder\'s dist, with this smoke\'s labels added to config in memory' + (older === null ? '' : ' and index.tsx of ' + layerAt));
+}}, ...(older === null ? [] : [{name: 'older-layer', enforce: 'pre', load(id) { return id.split('?')[0].endsWith('/src/app/hairlines/index.tsx') ? older : null; }}])]});
+// buildInto runs the build line of package.json step by step and stops at the first step that fails: past this line every step has exited 0.
+const built = {command: buildSteps().map(s => s.step).join(' && '), by: 'buildInto of src/app/smoke-build.mjs', bundle: 'the bundle into the run folder\'s dist, with this smoke\'s labels added to config in memory' + (older === null ? '' : ' and index.tsx of ' + layerAt), exit: 0};
+console.log('build |', built.command, '| by', built.by, '|', built.bundle, '| exit', built.exit);
 report.built = built;
 const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
