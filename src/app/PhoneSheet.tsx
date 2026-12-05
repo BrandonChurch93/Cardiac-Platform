@@ -1,0 +1,88 @@
+import React,{useId,useRef} from 'react';
+import css from '../ui/phone.module.css';
+import {phoneKeys,type PhoneKeys} from './phoneKeys';
+import {sheetMotion,reducedMotion} from './phoneMotion';
+import {dragged,keyed,offsetAt,other,pressed,released,sheetBox,type SheetAt} from './sheetPosition';
+// The sheet below the medium breakpoint: flat, risen from the bottom, with a
+// handle. It has two positions (sheetPosition.ts) and its height is all that
+// changes between them, so no part of it ever lies below the window; what does
+// not fit scrolls inside it. The handle is a button: pressed, it switches
+// position; dragged, the sheet follows the hand one to one and, let go, keeps its
+// speed and settles on the nearer position; by key it moves with no motion. With
+// reduced motion travel becomes a fade of motion.reduced.fadeMs.
+export const sheetOffsetVar='--sheet-offset';
+// The window's bottom safe inset, a length the style sheet registers (phone.module.css).
+export const sheetSafeVar='--safe-inset';
+type How='rise'|'lower'|'settle'|'key';
+type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNode,children:React.ReactNode,foot:React.ReactNode,panelId?:string,
+  // A sheet that stays at the heart's line (the case lists): it has no handle, since it has nowhere to go.
+  held?:boolean,keys?:PhoneKeys};
+export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=false,keys=phoneKeys()}:Props){
+  const sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),bodyId=useId();
+  const hand=useRef<{id:number,y:number,offset:number,now:number,lastY:number,lastNow:number,speed:number,moved:number}|null>(null),byHand=useRef(false);
+  const box=()=>{
+    // The shares are of the window's height, as in the style sheet, also where a guide bar or strip shortens the room.
+    const el=sheet.current!,safe=parseFloat(getComputedStyle(el).getPropertyValue(sheetSafeVar));
+    return sheetBox(el.ownerDocument.documentElement.clientHeight,keys.heartTopShare,keys.sheetRestTopShare,Number.isFinite(safe)?safe:0);
+  };
+  function go(to:SheetAt,how:How){
+    const el=sheet.current!;
+    el.getAnimations().forEach(a=>a.cancel());
+    if(how==='key'){el.style.transition='none'}
+    else if(reducedMotion()){
+      el.style.transition='none';
+      if(to!==at||el.style.getPropertyValue(sheetOffsetVar))el.animate([{opacity:0},{opacity:1}],{duration:sheetMotion.fadeMs,easing:'linear'});
+    }else{
+      const {ms,easing}=sheetMotion[how];
+      el.style.transition='height '+ms+'ms '+easing;
+    }
+    el.style.removeProperty(sheetOffsetVar);
+    el.dataset.sheetAt=to;
+    if(to==='rest'&&body.current)body.current.scrollTop=0;
+    move(to);
+  }
+  const down=(e:React.PointerEvent<HTMLButtonElement>)=>{
+    if(e.button!==0&&e.pointerType==='mouse')return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    hand.current={id:e.pointerId,y:e.clientY,offset:offsetAt(at,box()),now:e.timeStamp,lastY:e.clientY,lastNow:e.timeStamp,speed:0,moved:0};
+  };
+  const drag=(e:React.PointerEvent<HTMLButtonElement>)=>{
+    const h=hand.current;if(!h||h.id!==e.pointerId)return;
+    const by=e.clientY-h.y;h.moved=Math.max(h.moved,Math.abs(by));
+    if(e.timeStamp>h.lastNow){h.speed=(e.clientY-h.lastY)/(e.timeStamp-h.lastNow);h.lastY=e.clientY;h.lastNow=e.timeStamp}
+    // A press that has not left the handle's own touch size is not a drag yet.
+    if(pressed(h.moved,keys.minTouchPx/4))return;
+    const el=sheet.current!;
+    el.style.transition='none';
+    el.style.setProperty(sheetOffsetVar,dragged(h.offset,by,box())+'px');
+  };
+  const up=(e:React.PointerEvent<HTMLButtonElement>)=>{
+    const h=hand.current;if(!h||h.id!==e.pointerId)return;
+    hand.current=null;byHand.current=true;setTimeout(()=>{byHand.current=false});
+    if(e.type==='pointercancel'){go(at,'settle');return}
+    if(pressed(h.moved,keys.minTouchPx/4)){const to=other(at);go(to,to==='raised'?'rise':'lower');return}
+    const b=box();
+    go(released(dragged(h.offset,e.clientY-h.y,b),e.timeStamp-h.lastNow>sheetMotion.coastHalfLifeMs?0:h.speed,sheetMotion.coastHalfLifeMs,b),'settle');
+  };
+  // Keyboard focus inside the sheet: the focused thing is brought whole into view,
+  // across (a card in the case gallery) and down. If the sheet is at rest and the
+  // focus is below its heading, the sheet rises first, so the thing can be seen.
+  const focus=(e:React.FocusEvent<HTMLDivElement>)=>{
+    const el=e.target as HTMLElement;if(!el.matches(':focus-visible'))return;
+    // The browser itself leaves a half-seen thing where it is; this does not.
+    const show=()=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    if(!held&&at==='rest'&&!el.closest('header')){go('raised','key');requestAnimationFrame(show)}else show();
+  };
+  // Enter and Space reach the button as a click with no pointer before it.
+  const click=()=>{if(byHand.current){byHand.current=false;return}go(other(at),'key')};
+  const key=(e:React.KeyboardEvent)=>{const to=keyed(e.key,at);if(to){e.preventDefault();if(to!==at)go(to,'key')}};
+  return <section ref={sheet} className={css.sheet} aria-label={name+' sheet'} data-phone-sheet="true" data-sheet-at={at} data-sheet-held={held?'true':undefined}>
+    {!held&&<button type="button" className={css.handle} aria-label={name+' sheet'} aria-expanded={at==='raised'} aria-controls={bodyId}
+      onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onClick={click} onKeyDown={key}><i aria-hidden="true"/></button>}
+    <div ref={body} id={bodyId} className={css.sheetBody} data-sheet-body="true" onFocus={focus}>
+      <header className={css.sheetHead}>{heading}</header>
+      <div id={panelId} className={css.sheetPanel}>{children}</div>
+      <footer className={css.sheetFoot}>{foot}</footer>
+    </div>
+  </section>;
+}

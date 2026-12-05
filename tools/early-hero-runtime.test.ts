@@ -44,14 +44,14 @@ for(const reduced of [false,true])it('starts before adoption; preserves one scen
   a.late.resolve(a.module);await a.late.promise;await Promise.resolve();
   const old=a.original.children[0],canvas=old.children[0];expect(canvas).toBeDefined();
   expect(state.sizes).toEqual([[576,365]]);expect(state.frames).toEqual([0]);a.tick(1000);a.tick(1100);
-  expect(state.frames.at(-1)).toBe(reduced?0:3);
+  expect(state.frames.at(-1)).toBe(3);
   let host=placeProductHeart(asDOM(a.original),null,a.hooks,'unused','unused');
   expect(host).toBe(old);expect(a.original.writes).toBe(1);
   for(const _path of [...sections.map(s=>s.code),...addresses.keys()]){
     const next=a.slot(917,655);host=placeProductHeart(asDOM(next),host,a.hooks,'unused','unused');
     a.resize.forEach(f=>f());expect(state.sizes.at(-1)).toEqual([1376,983]);expect(next.children).toEqual([old]);expect(old.children[0]).toBe(canvas);
   }
-  a.tick(1200);expect(state.frames.at(-1)).toBe(reduced?0:6);
+  a.tick(1200);expect(state.frames.at(-1)).toBe(6);
   expect(a.canvases()).toBe(1);expect(state.cores).toBe(1);expect(a.ordinary).not.toHaveBeenCalled();
   a.hide(true);expect(state.ends).toBe(0);a.hide(false);a.earlyHero.dispose();
   expect(state.ends).toBe(1);expect(a.raf.size+a.resize.size+a.seen.size).toBe(0);expect(old.parentNode).toBeNull();

@@ -1,0 +1,46 @@
+import React,{useEffect} from 'react';
+import css from '../ui/phone.module.css';
+import {fixed} from './panelLayout';
+import {useBeatState,type Beat} from './beat';
+// The bottom line in one row: the heartbeat trace and the time scrubber on one
+// time axis, with play, pause and speed, and the resting rate where the record
+// has one. The scrubber is a native range input laid over the trace, so the hand,
+// the keyboard and a screen reader all work the same axis. It takes no size from
+// the band it is in: it fills the row it is given.
+const figure=(n:number)=>String(Math.round(n));
+export function BeatLine({beat,trace}:{beat:Beat,trace:string}){
+  const {position,speed,playing}=useBeatState(beat),{duration,rate,speeds}=beat.setup;
+  const share=position/duration;
+  // The line runs from the moment it mounts, and tells the scene so; held under a study frame.
+  useEffect(()=>{beat.start()},[beat]);
+  return <section className={css.beat} aria-label="Wave playback" data-beat-line={playing?'playing':'paused'} {...fixed('chrome')}>
+    <button type="button" className={css.beatPlay} onClick={()=>beat.play(!playing)} aria-label={playing?'Pause wave':'Play wave'}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">{playing?<path d="M8 5v14M16 5v14"/>:<path d="M8 5l11 7-11 7z"/>}</svg>
+    </button>
+    <label className={css.beatAxis}>
+      <span className={css.sr}>Scrub wave time in milliseconds</span>
+      <svg className={css.beatTrace} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={trace}/></svg>
+      <i className={css.beatHead} aria-hidden="true" style={{left:share*100+'%'}}/>
+      <input type="range" min="0" max={figure(duration)} step="1" value={Math.round(position)} aria-valuetext={figure(position)+' of '+figure(duration)+' ms'}
+        onChange={e=>beat.seek(Number(e.target.value))}/>
+    </label>
+    {rate&&<span className={css.beatRate} data-beat-rate="true">{rate.value} {rate.unit}</span>}
+    <label className={css.beatSpeed}><span className={css.sr}>Playback speed</span>
+      <select value={speed} onChange={e=>beat.setSpeed(+e.target.value)}>{speeds.map(n=><option key={n} value={n}>{n}×</option>)}</select>
+    </label>
+  </section>;
+}
+// What the wide transport says beside its trace and the one row has no place for.
+// It stands in the sheet: what the trace is, where the beat is on it, and the rate by name.
+export function BeatFacts({beat}:{beat:Beat}){
+  const {position}=useBeatState(beat),{duration,rate}=beat.setup;
+  return <section className={css.beatFacts} aria-label="Wave playback readout" data-beat-facts="true">
+    <h2>Heartbeat trace</h2>
+    <dl>
+      <div><dt>Trace</dt><dd>Lead II, schematic</dd></div>
+      <div><dt>Position</dt><dd>{figure(position)} ms</dd></div>
+      <div><dt>Scale</dt><dd>0 to {figure(duration)} ms</dd></div>
+      {rate&&<div><dt>Resting rate</dt><dd>{rate.value} {rate.unit}</dd></div>}
+    </dl>
+  </section>;
+}

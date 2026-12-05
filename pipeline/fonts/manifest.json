@@ -1,0 +1,102 @@
+{
+ "about": "Written by pipeline/fonts/subset.py. The test in this folder reads it. Do not edit by hand.",
+ "source": {
+  "url": "https://raw.githubusercontent.com/rsms/inter/e3a3d4c57d5ecc01453a575621882a384c1995a3/docs/font-files/InterVariable.woff2",
+  "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+  "bytes": 352240,
+  "glyphs": 2937,
+  "characters": 2852,
+  "version": "Inter Variable 4.1 (name table: Version 4.001;git-9221beed3), tag v4.1, commit e3a3d4c57d5ecc01453a575621882a384c1995a3"
+ },
+ "licence": {
+  "url": "https://raw.githubusercontent.com/rsms/inter/e3a3d4c57d5ecc01453a575621882a384c1995a3/LICENSE.txt",
+  "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+  "bytes": 4380,
+  "file": "public/fonts/OFL.txt"
+ },
+ "shipped": {
+  "file": "public/fonts/CardiacPlatformUI-Variable.woff2",
+  "family": "Cardiac Platform UI",
+  "sha256": "82aea4277f6ed3f0c045008316d23cbb6fa65235168a20b03ff7753c7bafeac9",
+  "bytes": 55632,
+  "modified": true,
+  "glyphs": 488,
+  "characters": 234,
+  "axes": {
+   "opsz": {
+    "min": 14.0,
+    "default": 14.0,
+    "max": 32.0
+   },
+   "wght": {
+    "min": 400,
+    "default": 400,
+    "max": 700
+   }
+  },
+  "features": [
+   "calt",
+   "case",
+   "cpsp",
+   "dnom",
+   "frac",
+   "kern",
+   "locl",
+   "numr",
+   "subs",
+   "sups",
+   "tnum",
+   "zero"
+  ],
+  "unitsPerEm": 2048,
+  "capHeight": 1490,
+  "capRatio": 0.727539,
+  "tabularFigureAdvance": {
+   "opsz14-wght400": 1328,
+   "opsz14-wght420": 1328,
+   "opsz14-wght500": 1327,
+   "opsz14-wght650": 1325,
+   "opsz14-wght700": 1324,
+   "opsz32-wght400": 1320,
+   "opsz32-wght420": 1320,
+   "opsz32-wght500": 1320,
+   "opsz32-wght650": 1320,
+   "opsz32-wght700": 1320
+  }
+ },
+ "notice": "public/fonts/NOTICE.txt",
+ "scanned": [
+  "config/showcase.json",
+  "src/copy/record.ts"
+ ],
+ "requestedButAbsentUpstream": [
+  "U+00AD"
+ ],
+ "ranges": [
+  "U+0020-007E",
+  "U+00A0-00AC",
+  "U+00AE-00FF",
+  "U+0394",
+  "U+03A9",
+  "U+03BC",
+  "U+2009-200A",
+  "U+2010-2015",
+  "U+2018-201E",
+  "U+2020-2022",
+  "U+2026",
+  "U+202F-2030",
+  "U+2032-2033",
+  "U+2039-203A",
+  "U+2044",
+  "U+20AC",
+  "U+2122",
+  "U+2190-2193",
+  "U+2212",
+  "U+221E",
+  "U+2248",
+  "U+2260",
+  "U+2264-2265",
+  "U+25B6-25B7",
+  "U+2713"
+ ]
+}

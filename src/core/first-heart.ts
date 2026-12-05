@@ -7,9 +7,10 @@ import {startLightPrep} from './light-prep';
 import {readFields} from '../world/heart/read-fields';
 import {mountVisitor} from './visitor-runtime';
 import {detailAfterLight} from './first-detail-step';
+import {reducedMotion} from './reduced-motion';
 
 export function prepareFirstHeart(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.hasAttribute('data-opening-skipped'))
+  if(reducedMotion()||document.documentElement.hasAttribute('data-opening-skipped'))
     return {mountFirstHeart,dispose(){}};
   const prep=startLightPrep(body[0]);
   return {mountFirstHeart:(host:HTMLElement,firstLight?:()=>void)=>mountWith(host,firstLight,prep.take()),dispose:prep.dispose};
@@ -34,7 +35,7 @@ function mountWith(host:HTMLElement,firstLight?:()=>void,raw?:Uint8Array){
     void detailAfterLight(()=>import('../world/heart/first-detail'),()=>live,
       ({detail})=>queue({apply:()=>refine(detail),presented:()=>{host.dataset.surfaceDetail='full';},failed}),failed);
     if(firstLight)firstLight();
-    else if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.dispatchEvent(new Event('pb:first-resolved'));
+    else if(reducedMotion())document.dispatchEvent(new Event('pb:first-resolved'));
   });}catch(error){live=false;throw error;}
   return ()=>{live=false;dispose();};
 }

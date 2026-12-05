@@ -17,7 +17,7 @@ const sha=(data:string|Uint8Array)=>createHash('sha256').update(data).digest('he
 // Retained source oracles from 0e159e4; the frozen 86c5a82 reducer replaces
 // the old 6eb60a7e... (see cut/CASE-STATE.md). Never regenerate at test time.
 const pins:Record<string,string>={
- 'config/showcase.json':'bc7400fe2c978ec2efe559c54fb08d54b6501f6957bec0deea7441a6f3dafcda',
+ 'config/showcase.json':'6c17e2d866e2f7126f0298d2b45a061f28e08020706e174e602bb1cca4211881',
  'cut/DEFAULT-GRID.json':'df83a8d077ccb523dd07a3e6f70b0f504c71abd3c9b82794855861eb87f1fdf6',
  'src/film/timeline.ts':'1b4529a69504da99e98deec7fd036142f415d8b446d346ac00e6cb347571cd81',
  'src/film/blocking.ts':'b2cfa7816718f7d77797d0f0dcff93fd5a0b122061f0809bc24aef3036e6d735',
@@ -28,7 +28,7 @@ const pins:Record<string,string>={
  'src/app/TwinIntake.tsx':'4ee9ff3964a39d985258659ebd6c4de1b979fd16ca8de580b093bf786cb83953',
  [atlasPath]:'923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc',
  'src/app/guideActions.ts':'ced227676bced22d16f307749a894737e915b1b3d160fa548e719114a4c9a70d',
- 'src/copy/record.ts':'b19ef2882fe07b9b133a116bb8cbd38b8a0d38ec6c7fe59f03446ad0d3b0c416',
+ 'src/copy/record.ts':'9cbbb28d6e567d7d3e77e509b68ad2c80de701ec765b3779674d198a72645ddf',
  'src/engine/README.md':'d04d7d9c9b7bc130fe845880cf5ca9cbd1844e8e8e4d0ae5d9bcfaea5bedb740',
  'src/engine/index.mjs':'d6b8a78f84d7a644dc2eb706a39330924da377fef6dea2663e29b1856373b2e3',
  'src/engine/worker.mjs':'b984a7cc439c4b4cf6d9c311e8dad47da26d9af77f49d9403fea1ce71901a711',

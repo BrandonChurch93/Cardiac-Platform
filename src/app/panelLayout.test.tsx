@@ -1,0 +1,135 @@
+import React from 'react';
+import {renderToStaticMarkup as render} from 'react-dom/server';
+import {beforeEach,expect,it,vi} from 'vitest';
+import {addresses,config} from './routes';
+import {emptyBook} from './caseSession';
+import {wallBookReducer} from './wallPoint';
+import {arrange,bandOf,chipRoom,raise,settle,type Band,type Open} from './panelLayout';
+
+let band:Band='wide';
+vi.mock('./useBand',()=>({useBand:()=>band}));
+vi.mock('react',async original=>{
+  const react=await original<typeof import('react')>();
+  return {...react,useSyncExternalStore:<T,>(subscribe:(cb:()=>void)=>()=>void,read:()=>T,server?:()=>T)=>
+    react.useSyncExternalStore(subscribe,read,server??read)};
+});
+const {Workspace}=await import('./Workspace');
+const {CaseContext}=await import('./SessionPanels');
+beforeEach(()=>{band='wide'});
+
+const caps=config.layout.panels,bp=config.layout.breakpoints,cap=config.layout.chips.max;
+const open=(...kinds:Open['kind'][]):Open[]=>kinds.map((kind,i)=>({id:'p'+(i+1),kind}));
+const ids=(list:{id:string}[])=>list.map(p=>p.id);
+
+it('names the band from the configured breakpoints',()=>{
+  expect([bp.wide,bp.wide-1,bp.medium,bp.medium-1].map(w=>bandOf(w,bp))).toEqual(['wide','medium','medium','sheet']);
+  for(const [name,size] of Object.entries(config.layout.sizes))
+    expect(bandOf(size.width,bp),name).toBe({wide:'wide',medium:'medium',tablet:'sheet',phone:'sheet'}[name]);
+});
+it('keeps one main and the configured supporting panels at wide and folds the oldest into chips',()=>{
+  expect(caps).toMatchObject({main:1,supporting:2});
+  const full=arrange(open('supporting','supporting','main'),'wide',caps,99);
+  expect(full.panels.map(p=>[p.id,p.role,p.opened])).toEqual([['p1','supporting',1],['p2','supporting',2],['p3','main',3]]);
+  expect(full.chips).toEqual([]);
+  const over=arrange(open('supporting','supporting','main','supporting'),'wide',caps,99);
+  expect(ids(over.panels)).toEqual(['p2','p3','p4']);
+  expect(over.chips).toEqual([{id:'p1',role:'chip',opened:1}]);
+  const twoMains=arrange(open('main','supporting','main'),'wide',caps,99);
+  expect(ids(twoMains.panels)).toEqual(['p2','p3']);expect(ids(twoMains.chips)).toEqual(['p1']);
+});
+it('shows the newest panel alone at medium, and as a sheet below it',()=>{
+  const list=open('supporting','main','supporting');
+  const medium=arrange(list,'medium',caps,99),sheet=arrange(list,'sheet',caps,99);
+  expect(medium.panels).toEqual([{id:'p3',role:'supporting',opened:3}]);
+  expect(sheet.panels).toEqual([{id:'p3',role:'sheet',opened:3}]);
+  for(const r of [medium,sheet])expect(r.chips.map(p=>[p.id,p.role,p.opened])).toEqual([['p1','chip',1],['p2','chip',2]]);
+  expect(arrange(raise(list,'p2'),'medium',caps,99).panels).toEqual([{id:'p2',role:'main',opened:3}]);
+});
+it('never loses or repeats a panel, whatever is open',()=>{
+  const kinds:Open['kind'][]=['main','supporting'];
+  for(const b of ['wide','medium','sheet'] as Band[])for(let n=0;n<64;n++){
+    const list=open(...[0,1,2,3,4,5].slice(0,n%7).map(i=>kinds[(n>>i)&1])),r=arrange(list,b,caps,99),all=[...r.panels,...r.chips];
+    expect(r.closed).toEqual([]);
+    expect(ids(all).sort()).toEqual(ids(list).sort());
+    expect(all.map(p=>p.opened).sort()).toEqual(list.map((_,i)=>i+1));
+    expect(r.panels.filter(p=>p.role==='main').length).toBeLessThanOrEqual(caps.main);
+    expect(r.panels.filter(p=>p.role==='supporting').length).toBeLessThanOrEqual(caps.supporting);
+    if(b!=='wide')expect(r.panels.length).toBe(Math.min(1,list.length));
+    expect(r.panels.every(p=>(p.role==='sheet')===(b==='sheet'))).toBe(true);
+  }
+  expect(raise(open('main','supporting'),'missing')).toEqual(open('main','supporting'));
+});
+it('never returns more chips than the chip row has room for, and closes the oldest folded panel first',()=>{
+  expect(cap).toBe(3);
+  // Chips that are always shown take their places first; Demo data is one of them.
+  expect([chipRoom(cap,1),chipRoom(cap,2),chipRoom(cap,3),chipRoom(cap,4)]).toEqual([2,1,0,0]);
+  const list=open('supporting','main','supporting','main','supporting');
+  const one=arrange(list,'medium',caps,chipRoom(cap,2));
+  expect(ids(one.panels)).toEqual(['p5']);expect(ids(one.chips)).toEqual(['p4']);expect(ids(one.closed)).toEqual(['p1','p2','p3']);
+  expect(ids(settle(list,one.closed))).toEqual(['p4','p5']);
+  expect(arrange(list,'sheet',caps,0).chips).toEqual([]);
+  const kinds:Open['kind'][]=['main','supporting'];
+  for(const always of [1,2,3])for(const b of ['wide','medium','sheet'] as Band[])for(let n=0;n<128;n++){
+    const all=open(...[0,1,2,3,4,5,6].slice(0,n%8).map(i=>kinds[(n>>i)&1])),r=arrange(all,b,caps,chipRoom(cap,always));
+    expect(r.chips.length+always).toBeLessThanOrEqual(cap);
+    // What closes is older than every chip that stays, and nothing is lost or repeated.
+    if(r.closed.length&&r.chips.length)expect(Math.max(...r.closed.map(p=>p.opened))).toBeLessThan(Math.min(...r.chips.map(p=>p.opened)));
+    expect(ids([...r.panels,...r.chips,...r.closed]).sort()).toEqual(ids(all).sort());
+    // Once settled, the same arrangement closes nothing more.
+    const after=arrange(settle(all,r.closed),b,caps,chipRoom(cap,always));
+    expect(after.closed).toEqual([]);expect(ids(after.panels)).toEqual(ids(r.panels));expect(ids(after.chips)).toEqual(ids(r.chips));
+  }
+});
+
+// Every element drawn as a glass panel carries the marker the arrangement gave it.
+const glass=/<(section|aside)\b[^>]*class="[^"]*(?:_pane_|_leftWing_|_layers_|_findings_)[^"]*"[^>]*>/g;
+const marks=(h:string,role:string)=>[...h.matchAll(new RegExp('data-layout-role="'+role+'"','g'))].length;
+function screen(path:string){
+  const r=addresses.get(path)!;if(r.kind!=='screen')throw Error(path);
+  const book=wallBookReducer(emptyBook(),{type:'enter',code:r.screen.code});
+  return render(<CaseContext.Provider value={{book,dispatch:()=>{}}}><Workspace screen={r.screen} patient={r.patient}
+    dockedTools={false} slot={()=>{}} open={()=>{}} play={()=>{}} previousStage=""/></CaseContext.Provider>);
+}
+it('marks every drawn panel on every screen in every band, within the caps',()=>{
+  let seen=0;
+  for(const b of ['wide','medium','sheet'] as Band[])for(const [path,r] of addresses){
+    if(r.kind!=='screen')continue;band=b;const h=screen(path),panels=[...h.matchAll(glass)].map(m=>m[0]);
+    for(const tag of panels){expect(tag,b+' '+path).toMatch(/data-layout-role="(main|supporting|sheet)"/);expect(tag,b+' '+path).toMatch(/data-layout-opened="[1-9]\d*"/);}
+    const list=['IN-2','IN-3'].includes(r.screen.code);
+    expect(panels.length,b+' '+path).toBe(list?0:b==='wide'?2:1);
+    expect(marks(h,'main'),b+' '+path).toBe(list||b==='sheet'?0:1);
+    expect(marks(h,'supporting'),b+' '+path).toBe(!list&&b==='wide'?1:0);
+    expect(marks(h,'sheet'),b+' '+path).toBe(!list&&b==='sheet'?1:0);
+    // A folded panel is a chip button with its own open order, not a hidden panel.
+    const folds=[...h.matchAll(/<button\b[^>]*data-layout-role="chip"[^>]*data-layout-opened="(\d+)"[^>]*>/g)];
+    // Below the medium breakpoint the Layers panel does not fold into a chip: its
+    // switches stand in the room as the layer marks, one for each layer it lists.
+    const marksRow=b==='sheet'&&/data-layer-marks="[1-9]\d*"/.test(h);
+    expect(marksRow,b+' '+path).toBe(b==='sheet'&&r.screen.code==='FI-4'&&r.patient?.data==='wren');
+    expect(folds.map(m=>m[1]),b+' '+path).toEqual(list||b==='wide'||marksRow?[]:['1']);
+    // Every chip on the screen, always-shown ones included, fits the chip row.
+    expect(marks(h,'chip'),b+' '+path).toBeLessThanOrEqual(cap);
+    seen+=panels.length;
+  }
+  expect(seen).toBeGreaterThan(100);
+});
+it('marks the top line, the context row and the bottom line as chrome and each case card as a card',()=>{
+  const wave=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='FI-4'&&r.patient?.data==='wren')![0]);
+  for(const cls of ['_topline_','_context_','_bottomline_','_waveTransport_'])expect(wave).toMatch(new RegExp('class="[^"]*'+cls+'[^"]*"[^>]*data-layout-role="chrome"'));
+  expect(wave).toMatch(/<button class="[^"]*_demo_[^"]*" data-layout-role="notice"/);
+  const cases=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='IN-3')![0]);
+  const cards=[...cases.matchAll(/<a\b[^>]*class="[^"]*_caseCard_[^"]*"[^>]*>/g)];
+  expect(cards.length).toBeGreaterThan(0);for(const [tag] of cards)expect(tag).toContain('data-layout-role="card"');
+});
+it('marks a surface opened from a chip or the top line as a popover, and the guide pointer as chrome',async()=>{
+  const {Dialog}=await import('../ui/chrome');
+  const dialog=render(<Dialog title="Screen index" close={()=>{}}>Body</Dialog>);
+  expect(dialog).toMatch(/^<dialog\b[^>]*data-layout-role="popover"/);
+  // A popover is not a panel: it carries no open order and takes no place in the caps.
+  expect(dialog).not.toContain('data-layout-opened');
+  const {readFileSync}=await import('node:fs');
+  const entry=readFileSync('src/app/entry.tsx','utf8');
+  // The Demo data notice and the Screen index open through that one component.
+  expect(entry.match(/<Dialog\b/g)).toHaveLength(1);expect(entry).not.toMatch(/<dialog\b/);
+  expect(entry).toMatch(/className=\{css\.guidePointer\} \{\.\.\.fixed\('chrome'\)\}/);
+});

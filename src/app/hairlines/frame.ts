@@ -1,0 +1,331 @@
+// From one drawn frame of the heart to what the hairline layer draws. Pure:
+// the page is read elsewhere and handed in as plain boxes.
+//
+// The scene reports each frame it has drawn with one event on the heart's
+// element. Its payload holds the heart's envelope (the box that contains the
+// outline at every phase of the beat), and for each anchor where its dot is now
+// (`screen`), where it rests (`rest`), how far the beat carries it (`travel`) and
+// whether its tissue faces the visitor. Labels are placed from the resting values,
+// so the layout depends on the pose alone; only a line's dot end follows the beat.
+
+import {config} from '../routes';
+import {isBox, isPoint, pointInBox, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
+import type {Label} from './labels';
+import {dotCovered, dotsShare, follow, resolveSpacing, solve, type Rail, type Size, type Solution, type SolveInput} from './solver';
+
+/** The name of the scene's event, dispatched on the heart's element after each frame it draws. */
+export const drawnEvent = 'priorbeat:drawn';
+export const heartId = 'priorbeat-heart';
+
+export type DrawnAnchor = {id: string, screen: Pt, rest: Pt, travel: number, facing: boolean};
+export type Drawn = {
+  frame: {index: number, frozen: boolean, timeMs: number | null},
+  envelope: Box,
+  anchors: DrawnAnchor[],
+  /** Whether the scene gave resting points and travel. Without them the layout follows the dots and leans on history. */
+  steady: boolean,
+};
+
+const number = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const box = (v: unknown): v is Box => Array.isArray(v) && v.length === 4 && isBox(v as unknown as Box);
+const point = (v: unknown): v is Pt => Array.isArray(v) && v.length === 2 && isPoint(v as unknown as Pt);
+
+/**
+ * The payload of a drawn-frame event, checked. Null when it is not one, and null when it carries no envelope: the scene
+ * sends none until it has worked out the view's (the first frames of a moving page, and a while after every turn), and
+ * with no envelope nothing is drawn (ruling of the lead). No other box is taken in its place and none is remembered.
+ */
+export function readDrawn(detail: unknown): Drawn | null {
+  const d = detail as {frame?: {index?: unknown, frozen?: unknown, timeMs?: unknown}, envelope?: unknown, anchors?: unknown};
+  if (!d || typeof d !== 'object' || !Array.isArray(d.anchors) || !box(d.envelope)) return null;
+  const envelope = d.envelope;
+  const anchors: DrawnAnchor[] = [];
+  let steady = true;
+  for (const raw of d.anchors as {id?: unknown, screen?: unknown, rest?: unknown, travel?: unknown, facing?: unknown}[]) {
+    if (!raw || typeof raw.id !== 'string' || !raw.id || !point(raw.screen) || anchors.some(a => a.id === raw.id)) continue;
+    const given = point(raw.rest) && number(raw.travel) && raw.travel >= 0;
+    if (!given) steady = false;
+    anchors.push({id: raw.id, screen: raw.screen, rest: given ? raw.rest as Pt : raw.screen, travel: given ? raw.travel as number : 0, facing: raw.facing === true});
+  }
+  return {
+    frame: {index: number(d.frame?.index) ? d.frame.index : 0, frozen: d.frame?.frozen === true, timeMs: number(d.frame?.timeMs) ? d.frame.timeMs : null},
+    envelope, anchors, steady,
+  };
+}
+
+/**
+ * The manner of whatever begins to move on this frame. A frame held for study has no motion. A visitor who asked for
+ * less motion gets fades. And on the first frame that carries an envelope after frames that carried none, the labels
+ * come in as a fade of `motion.reduced.fadeMs` and are not drawn out one part after another (ruling of the lead).
+ */
+export function calmFor(frozen: boolean, reducedMotion: boolean, afterNoEnvelope: boolean): 'instant' | 'reduced' | 'draw' {
+  return frozen ? 'instant' : reducedMotion || afterNoEnvelope ? 'reduced' : 'draw';
+}
+
+/**
+ * The size of a label's capitals in CSS pixels, a whole number. Ruling of the lead, provisional until the look sample:
+ * the larger of the text limit (`layout.text.minCapShare` of the screen's height) and the key picture's own proportion
+ * scaled with the heart. On K1 (1672 x 941, measured to 2 px) a label's capital is 20 px tall beside a heart 640 px tall.
+ */
+export const k1 = {capPx: 20, heartPx: 640, dotPx: 10} as const;
+export function capHeight(viewportHeight: number, heartHeight: number): number {
+  return Math.ceil(Math.max(config.layout.text.minCapShare * viewportHeight, k1.capPx / k1.heartPx * heartHeight));
+}
+/** The dot's radius for a capital height: K1's dot is 10 px across beside 20 px capitals. */
+export const dotRadius = (cap: number) => cap * k1.dotPx / k1.capPx / 2;
+
+export type PanelBox = {role: string, box: Box};
+/** A panel row that owns a line to the tissue: the anchor it names and the row's box on screen. */
+export type SourceRow = {anchor: string, box: Box, /** The box of the panel the row lies in, as it shows on screen. */ panel?: Box | null,
+  /** Two points on the row's middle line, near its two ends, when the page measured them (a turned panel's rows slant on screen). */ middle?: readonly [Pt, Pt] | null};
+export type SourceLine = {id: string, anchor: string, /** Dot end at rest, then the end on the row. */ line: Seg, travel: number};
+
+export const sourceId = (anchor: string) => 'source:' + anchor;
+
+/**
+ * Two points on a row's middle line, one near each end, found by asking which points lie on the row (`on`). The search
+ * halves the gap nine times from the row's box, which is finer than a hundredth of the box's height. Null when the row
+ * is too narrow to tell a slant or the middle of its box does not lie on it.
+ */
+export function rowMiddle(box: Box, on: (x: number, y: number) => boolean): [Pt, Pt] | null {
+  const inset = 2, steps = 9;
+  if (!isBox(box) || box[2] - box[0] <= 4 * inset) return null;
+  const middleAt = (x: number): number | null => {
+    const start = (box[1] + box[3]) / 2;
+    if (!on(x, start)) return null;
+    let lo = box[1] - 1, top = start, hi = box[3] + 1, bottom = start;
+    for (let i = 0; i < steps; i++) { const m = (lo + top) / 2; if (on(x, m)) top = m; else lo = m; }
+    for (let i = 0; i < steps; i++) { const m = (bottom + hi) / 2; if (on(x, m)) bottom = m; else hi = m; }
+    return (top + bottom) / 2;
+  };
+  const x1 = box[0] + inset, x2 = box[2] - inset, y1 = middleAt(x1), y2 = middleAt(x2);
+  return y1 !== null && y2 !== null ? [[x1, y1], [x2, y2]] : null;
+}
+
+/**
+ * Where a row's line ends: on the outer edge of the row's panel that faces the heart, at the row's height, so that no
+ * part of the line lies under the panel's glass (ruling of the lead, read from the key picture K1). Null when the panel
+ * is not beside the heart: a sheet that lies across the heart's middle has no such edge.
+ */
+export function rowEnd(row: Box, envelope: Box, panel?: Box | null, middle?: readonly [Pt, Pt] | null): Pt | null {
+  const surface = panel && isBox(panel) ? panel : row, centre = (envelope[0] + envelope[2]) / 2;
+  const x = surface[0] >= centre ? surface[0] : surface[2] <= centre ? surface[2] : null;
+  if (x === null) return null;
+  // The row's middle line carried out to the edge; without a measured line, the middle of the row's box.
+  const [a, b] = middle && isPoint(middle[0]) && isPoint(middle[1]) && Math.abs(middle[1][0] - middle[0][0]) > 1 ? middle : [null, null];
+  return [x, a && b ? a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) : (row[1] + row[3]) / 2];
+}
+
+/**
+ * The lines from panel rows to their sources that can be drawn on this frame: facing, on screen, no two crossing, within
+ * the limit. Below `layout.breakpoints.medium`, where panels are flat sheets, there is none (ruling of the lead).
+ */
+export function sourceLines(drawn: Drawn, rows: readonly SourceRow[], viewport: Size, max = config.layout.hairlines.max): SourceLine[] {
+  const screen: Box = [0, 0, viewport.width, viewport.height], out: SourceLine[] = [];
+  if (viewport.width < config.layout.breakpoints.medium) return out;
+  for (const row of rows) {
+    const anchor = drawn.anchors.find(a => a.id === row.anchor);
+    if (!anchor || !anchor.facing || !isBox(row.box) || !pointInBox(anchor.rest, screen) || out.length >= max || out.some(o => o.anchor === row.anchor)) continue;
+    const end = rowEnd(row.box, drawn.envelope, row.panel, row.middle);
+    if (!end) continue;
+    const line: Seg = [anchor.rest, end];
+    if (!pointInBox(line[1], screen) || out.some(o => segmentsMeet(o.line, line))) continue;
+    out.push({id: sourceId(row.anchor), anchor: row.anchor, line, travel: anchor.travel});
+  }
+  return out;
+}
+
+export type Scene = {
+  viewport: Size,
+  drawn: Drawn,
+  /** The labels wanted on this frame, most important first. */
+  labels: readonly Label[],
+  /** Each label's measured text box, by label id. */
+  sizes: Readonly<Record<string, Size>>,
+  panels: readonly PanelBox[],
+  rows: readonly SourceRow[],
+  rails?: readonly Rail[],
+};
+export type Layout = {
+  input: SolveInput,
+  /** Solved from resting values: label boxes, label ends, and each line's dot end at rest. */
+  solution: Solution,
+  sources: SourceLine[],
+};
+
+/** The two rails beside the heart, then a row above and below it where a rail has no room (ruling of the lead, provisional). */
+export const rails: readonly Rail[] = ['left', 'right', 'above', 'below'];
+
+/** Everything about a frame that the layout depends on, as one string. Equal strings give equal layouts, so a layout is solved once per pose. */
+export function layoutKey(scene: Scene): string {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const {drawn} = scene;
+  return JSON.stringify([
+    scene.viewport.width, scene.viewport.height, drawn.envelope.map(round),
+    scene.labels.map(l => { const a = drawn.anchors.find(x => x.id === l.anchor); return [l.id, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null, scene.sizes[l.id]?.width, scene.sizes[l.id]?.height]; }),
+    scene.panels.map(p => [p.role, ...p.box.map(round)]),
+    scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), r.panel ? r.panel.map(round) : null, r.middle ? r.middle.flat().map(round) : null, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null]; }),
+    scene.rails ?? rails,
+  ]);
+}
+
+/** The layout for a frame. With no `previous` it depends on the frame alone. */
+export function layOut(scene: Scene, previous: Solution | null = null): Layout {
+  const {drawn, viewport} = scene, [l, t, r, b] = drawn.envelope;
+  const sources = sourceLines(drawn, scene.rows, viewport);
+  const anchors = scene.labels.flatMap(label => {
+    const a = drawn.anchors.find(x => x.id === label.anchor);
+    return a ? [{id: label.id, screen: a.rest, facing: a.facing, travel: a.travel}] : [];
+  });
+  const input: SolveInput = {
+    viewport, heart: {outline: drawn.envelope, centre: [(l + r) / 2, (t + b) / 2]}, anchors, sizes: scene.sizes,
+    obstacles: scene.panels.filter(p => isBox(p.box)), reserved: sources.map(s => s.line), reservedTravel: sources.map(s => s.travel),
+    limits: {max: config.layout.hairlines.max, widthPx: config.layout.hairlines.widthPx}, rails: scene.rails ?? rails,
+  };
+  return {input, solution: solve(input, previous), sources};
+}
+
+export type DrawnLine = {id: string, kind: 'label' | 'source', anchor: string, /** The dot, where the scene drew its tissue on this frame; then the far end. */ line: Seg, box: Box | null, rail: Rail | null};
+
+/** The lines of a layout with every dot end where its dot is on this frame. Label boxes and far ends are the layout's. */
+export function linesOn(layout: Layout, drawn: Drawn, labels: readonly Label[]): DrawnLine[] {
+  const dot = (anchor: string) => drawn.anchors.find(a => a.id === anchor)?.screen;
+  const dots: Record<string, Pt> = {};
+  for (const label of labels) { const at = dot(label.anchor); if (at) dots[label.id] = at; }
+  const out: DrawnLine[] = layout.sources.map(s => ({id: s.id, kind: 'source', anchor: s.anchor, line: [dot(s.anchor) ?? s.line[0], s.line[1]], box: null, rail: null}));
+  for (const p of follow(layout.solution, dots).shown) out.push({id: p.id, kind: 'label', anchor: labels.find(l => l.id === p.id)?.anchor ?? p.id, line: p.line, box: p.box, rail: p.rail});
+  return out;
+}
+
+/** The anchor whose dot lies within `radius` of a point, nearest first; null when none does. */
+export function spotAt(point: Pt, anchors: readonly {id: string, screen: Pt}[], radius: number): string | null {
+  let best: string | null = null, bestD = Infinity;
+  for (const a of anchors) {
+    const d = Math.hypot(a.screen[0] - point[0], a.screen[1] - point[1]);
+    if (d <= radius && d < bestD) { best = a.id; bestD = d; }
+  }
+  return best;
+}
+
+export type Spot = {id: string, screen: Pt, /** Reached by keyboard alone: an earlier spot closer than a fingertip keeps the pointer and the finger. */ keysOnly: boolean};
+type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean};
+/** What already holds places on the tissue: how close two dots may come, and the dots of the panel rows' lines. */
+export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number}[]};
+
+/** The smallest distance between two dots for these labels at their measured sizes: the solver's own. */
+export function separationOf(labels: readonly Label[], sizes: Readonly<Record<string, Size>>): number {
+  return resolveSpacing({anchors: labels.map(l => ({id: l.id, screen: [0, 0] as Pt, facing: true})), sizes}).dotSeparation;
+}
+
+/**
+ * The spots a visitor can reach on this frame, in config's order: one for each label that waits to be asked for, where
+ * its label could stand if asked. So none where the tissue is turned away, off screen or under a panel, and none where
+ * a label the screen shows at load, or a panel row's line, already holds the dot's place: a spot is never offered that
+ * would have to refuse (ruling of the lead). The test is the solver's, made on resting points, so a spot does not come
+ * and go with the beat. Of two closer than `radius`, the earlier keeps the pointer and the finger; the later is still
+ * reached by keyboard (ruling of the lead).
+ */
+export function spotsFor(labels: readonly Label[], anchors: readonly SpotAnchor[], panels: readonly PanelBox[], viewport: Size, radius: number, held: Held = {separation: 0}): Spot[] {
+  const screen: Box = [0, 0, viewport.width, viewport.height], out: Spot[] = [];
+  const obstacles = panels.filter(p => isBox(p.box));
+  const resting = (a: SpotAnchor) => ({screen: a.rest ?? a.screen, travel: a.travel});
+  const stands = (a: SpotAnchor | undefined): a is SpotAnchor => !!a && a.facing !== false && isPoint(a.screen) && isPoint(resting(a).screen) && pointInBox(resting(a).screen, screen) && !dotCovered(resting(a), obstacles);
+  // The dots whose place is taken before any spot is asked for, in the solver's order: labels at load, then rows' lines.
+  const taken: {screen: Pt, travel?: number}[] = [];
+  const seen = new Set<string>();
+  for (const label of labels) {
+    if (label.show !== 'load' || seen.has(label.id)) continue;
+    seen.add(label.id);
+    const a = anchors.find(x => x.id === label.anchor);
+    if (stands(a) && !taken.some(t => dotsShare(t, resting(a), held.separation))) taken.push(resting(a));
+  }
+  for (const s of held.sources ?? []) taken.push({screen: s.at, travel: s.travel});
+  for (const label of labels) {
+    if (label.show !== 'dwell' || out.some(o => o.id === label.id)) continue;
+    const a = anchors.find(x => x.id === label.anchor);
+    if (!stands(a) || taken.some(t => dotsShare(t, resting(a), held.separation))) continue;
+    out.push({id: label.id, screen: a.screen, keysOnly: out.some(o => !o.keysOnly && Math.hypot(o.screen[0] - a.screen[0], o.screen[1] - a.screen[1]) < radius)});
+  }
+  return out;
+}
+
+/**
+ * The labels asked for, in the order the solver gives way: those the screen shows at load first, in config's order; then
+ * the selected, newest first; then the one the pointer rests on; then a selection that was away on the frame before.
+ * So when two dots would share a place or there is no room, a newly pressed spot's label stands and an older one gives
+ * way, a rest never displaces a selection, and a selection that comes back takes no place from a label that stands.
+ * `selected` is in the order the visitor selected them; `wasAway` are the selections that were away after the last layout.
+ */
+export function ranked(asked: readonly Label[], selected: readonly string[], wasAway: readonly string[] = []): Label[] {
+  const rank = (l: Label) => l.show === 'load' ? 0 : !selected.includes(l.id) ? selected.length + 1 : wasAway.includes(l.id) ? selected.length + 2 : selected.length - selected.indexOf(l.id);
+  return asked.map((label, i) => ({label, i})).sort((a, b) => rank(a.label) - rank(b.label) || a.i - b.i).map(x => x.label);
+}
+
+/**
+ * The selected labels the layout could not show because another dot holds their place or no slot is free. They let go,
+ * so that a pressed spot always has its label drawn (ruling of the lead: "pressed must always mean shown").
+ */
+export function crowdedOut(solution: Solution, selected: readonly string[]): string[] {
+  return selected.filter(id => solution.hidden.some(h => h.id === id && (h.reason === 'shared-dot' || h.reason === 'no-room')));
+}
+
+/**
+ * The selected labels that cannot be pointed at on this frame: their tissue has turned away, or their dot lies off the
+ * screen or under a panel. Such a label leaves in the unpin time and its selection is kept, so it comes back when the
+ * tissue faces again (ruling of the lead). While away it is no line and it blocks no new line.
+ */
+export function away(solution: Solution, selected: readonly string[]): string[] {
+  return selected.filter(id => solution.hidden.some(h => h.id === id && (h.reason === 'turned-away' || h.reason === 'off-screen' || h.reason === 'covered')));
+}
+
+/**
+ * The selected labels that let go after a layout, so that pressed always means shown and the limit holds. First those
+ * whose place another dot holds or that have no slot. Then, when the labels that could stand pass the limit, a
+ * selection that was away and faces again on this frame: it is let go only at that moment and only if no line is free
+ * (ruling of the lead), the oldest of them first. Then the oldest selected for each line still past the limit. In that
+ * order: a label that gives its place to a newer one beside it is not a line, so it costs no other selection its place.
+ * A selection that is still away is never let go here. `wasAway` are the selections that were away after the last layout.
+ */
+export function givingWay(solution: Solution, asked: readonly Label[], selected: readonly string[], sources: number, wasAway: readonly string[] = [], max = config.layout.hairlines.max): string[] {
+  const crowded = crowdedOut(solution, selected);
+  const standing = asked.filter(l => !crowded.includes(l.id) && !solution.hidden.some(h => h.id === l.id && h.reason !== 'over-limit'));
+  const over = Math.max(0, standing.length + sources - Math.floor(max));
+  const refused = selected.filter(id => wasAway.includes(id) && standing.some(l => l.id === id)).slice(0, over);
+  return [...crowded, ...refused, ...letGo(standing.filter(l => !refused.includes(l.id)), selected.filter(id => !crowded.includes(id) && !refused.includes(id)), sources, max)];
+}
+
+/**
+ * Which selected labels let go so that the lines stay within the limit: the oldest selected first (ruling of the lead:
+ * "the limit of 5 lines holds at every moment: if a new line would pass it, the oldest pinned label lets go").
+ * `selected` is in the order the visitor selected them; `asked` are the labels wanted on this frame.
+ */
+export function letGo(asked: readonly Label[], selected: readonly string[], sources: number, max = config.layout.hairlines.max): string[] {
+  const out: string[] = [];
+  let over = asked.length + sources - Math.floor(max);
+  for (const id of selected) {
+    if (over <= 0) break;
+    if (asked.some(l => l.id === id && l.show !== 'load')) { out.push(id); over--; }
+  }
+  return out;
+}
+
+/** Whether a point lies on a panel. A pointer resting on a panel rests on nothing beneath it. */
+export const onPanel = (point: Pt, panels: readonly PanelBox[]) => panels.some(p => isBox(p.box) && pointInBox(point, p.box));
+
+/** What the pointer is resting on: a spot's label id and the time it came there. */
+export type Hover = {id: string | null, since: number};
+
+/** The pointer's spot on this frame. Coming to a new spot starts its dwell; staying keeps the time it came. A touch never dwells. */
+export function hoverAt(hover: Hover, pointer: {at: Pt, touch: boolean} | null, spots: readonly {id: string, screen: Pt}[], radius: number, now: number): Hover {
+  const under = pointer && !pointer.touch ? spotAt(pointer.at, spots, radius) : null;
+  return under === hover.id ? hover : {id: under, since: now};
+}
+
+/**
+ * The labels asked for on this frame, in config's order: those the screen shows at load, those selected, and the one
+ * the pointer has rested on for the dwell time. A frame held for study has no clock, so a rest counts at once there.
+ */
+export function askedFor(labels: readonly Label[], selected: ReadonlySet<string>, hover: Hover, now: number, frozen: boolean, dwellMs: number): Label[] {
+  const rested = hover.id !== null && (frozen || now - hover.since >= dwellMs) ? hover.id : null;
+  return labels.filter(l => l.show === 'load' || selected.has(l.id) || l.id === rested);
+}
