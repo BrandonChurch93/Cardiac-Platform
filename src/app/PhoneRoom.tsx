@@ -10,7 +10,7 @@ import {PhoneHead,type HeadLink} from './PhoneHead';
 import {PhoneSheet} from './PhoneSheet';
 import {LayerMarks,type LayerMark} from './LayerMarks';
 import {BeatLine,BeatFacts} from './BeatLine';
-import {useBeat} from './beat';
+import {type Beat} from './beat';
 import {heartAimVar,heartFillVar,heartMeasure,heartMiddleVar} from './heartFit';
 import {type SheetAt} from './sheetPosition';
 // The application's room below the medium breakpoint, on a phone and on a tablet.
@@ -38,15 +38,14 @@ export type PhoneRoomProps={
   // The heartbeat trace's path.
   trace:string,
   // The sheet's foot.
-  previous?:Step,next?:Step,limits?:string,tools:React.ReactNode,
+  previous?:Step,next?:Step,limits?:string,tools:React.ReactNode,beat:Beat,
   // A case list: the sheet stays at the heart's line and the bottom line stands above it.
   list?:boolean,
   slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,
   keys?:PhoneKeys,
 };
-export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,list=false,slot,open,keys=phoneKeys()}:PhoneRoomProps){
+export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,beat,list=false,slot,open,keys=phoneKeys()}:PhoneRoomProps){
   const [moved,setAt]=useState<SheetAt>('rest'),at:SheetAt=list?'raised':moved;
-  const beat=useBeat(p);
   const raised=at==='raised'&&!list;
   // A folded panel's chip opens its panel in the sheet's panel box: the chip names that box and says its own panel is not open.
   const panelId=useId();
@@ -57,8 +56,9 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
         <div className={css.slot} data-heart-slot="true"/>
         <figure className={css.heartBox} aria-label={'Heart workspace, '+s.heartState}>
           <div className={css.heartSlot} ref={slot}/>
-          <HairlineLayer code={s.code} state={s.heartState}/>
         </figure>
+        {/* The labels are the figure's next sibling, outside its mask, as at the wider sizes. */}
+        <HairlineLayer code={s.code} state={s.heartState}/>
         {chips.length>0&&<div className={css.folds}>{chips.map(c=><button key={c.id} type="button" className={css.fold} {...c.marker} aria-controls={panelId} aria-expanded={false} onClick={c.open}>{c.name} <span aria-hidden="true">+</span></button>)}</div>}
       </div>
       <div className={css.low} inert={raised}>

@@ -1,4 +1,5 @@
 import React from 'react';
+import {readFileSync} from 'node:fs';
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import {afterEach,expect,it,vi} from 'vitest';
 import {addresses,config,demo} from './routes';
@@ -10,7 +11,9 @@ import {PhoneHead} from './PhoneHead';
 import {PhoneSheet} from './PhoneSheet';
 import {LayerMarks} from './LayerMarks';
 import {BeatLine,BeatFacts} from './BeatLine';
-import {beatSetup,createBeat,speeds} from './beat';
+import {beatHeld,beatSetup,createBeat,speeds} from './beat';
+import {reducedMotion} from './phoneMotion';
+import {reducedMotion as sharedReducedMotion} from '../core/reduced-motion';
 import {layerNames,schematic} from './Wave';
 import {sheetMotion,springPath,settledWithin} from './phoneMotion';
 
@@ -81,8 +84,8 @@ it('draws one mark for each layer the Layers panel lists, in its order, as contr
 it('draws the bottom line in one row on one axis, with the rate only where the record has one',()=>{
   const beat=createBeat(beatSetup(demo)),w=config.cases.wren;
   const h=render(<BeatLine beat={beat} trace={schematic}/>);
-  expect(h).toMatch(/^<section[^>]*aria-label="Wave playback" data-beat-line="paused" data-layout-role="chrome"/);
-  expect(h).toContain('aria-label="Play wave"');
+  expect(h).toMatch(/^<section[^>]*aria-label="Wave playback" data-beat-line="playing" data-layout-role="chrome"/);
+  expect(h).toContain('aria-label="Pause wave"');expect(h).not.toContain('Play wave');
   expect(h).toMatch(new RegExp('<input type="range" min="0" max="'+w.patient.beatLength.value+'" step="1" aria-valuetext="'+w.playhead.position.value+' of '+w.patient.beatLength.value+' ms"'));
   // The trace and the scrubber share one label box: one time axis.
   expect(h).toMatch(/<label[^>]*>(?:(?!<\/label>).)*<svg(?:(?!<\/label>).)*<input type="range"(?:(?!<\/label>).)*<\/label>/);
@@ -111,6 +114,82 @@ it('sends the scene exactly the four payloads the wave transport sends',()=>{
     {transport:'pause',positionMs:400,speed:1},{positionMs:w.patient.beatLength.value},
   ]);
   expect(beat.read()).toEqual({position:w.patient.beatLength.value,speed:1,playing:false});
+});
+// The lead's order of 4 December, 6:14 PM: "on an ordinary visit every screen's beat
+// line starts PLAYING when it mounts. The Wren case starts from its playhead (212 ms at
+// 0.25x, config playhead.position and playhead.speed); every other case from 0 at 1x.
+// The app sends its play event at mount and the button reads Pause. Under ?studyFrame
+// and in the film: held and silent, exactly as today."
+const heartHost=(sent:unknown[],ready:boolean)=>{
+  const heard:Record<string,()=>void>={};
+  const host={dataset:ready?{heartReady:'true'}:{},dispatchEvent:(e:CustomEvent)=>{sent.push(e.detail);return true},
+    addEventListener:(type:string,tell:()=>void)=>{heard[type]=tell},removeEventListener:(type:string)=>{delete heard[type]}};
+  vi.stubGlobal('document',{getElementById:(id:string)=>id==='priorbeat-heart'?host:null});
+  vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  return heard;
+};
+it('starts playing when its line mounts on an ordinary visit, and says so to the scene once',()=>{
+  const sent:unknown[]=[],w=config.cases.wren;heartHost(sent,true);
+  expect(beatHeld('')).toBe(false);
+  const beat=createBeat(beatSetup(demo),false);
+  // Before the line has mounted it already reads as running: no picture of it says Play.
+  expect(beat.read()).toEqual({position:w.playhead.position.value,speed:w.playhead.speed.value,playing:true});
+  const h=render(<BeatLine beat={beat} trace={schematic}/>);
+  expect(h).toContain('data-beat-line="playing"');expect(h).toContain('aria-label="Pause wave"');
+  expect(sent).toEqual([]);
+  beat.start();beat.start();
+  expect(sent).toEqual([{transport:'play',positionMs:w.playhead.position.value,speed:w.playhead.speed.value}]);
+  // Every other case, and a screen with no case: from 0 at full speed.
+  for(const patient of [config.cases.list.find(p=>p.data!=='wren')!,undefined]){
+    const plain:unknown[]=[];heartHost(plain,true);
+    const other=createBeat(beatSetup(patient),false);other.start();
+    expect(plain).toEqual([{transport:'play',positionMs:0,speed:1}]);expect(other.read().playing).toBe(true);other.stop();
+  }
+  // The line's own code starts it when it mounts, and nothing else does.
+  const source=readFileSync(new URL('./BeatLine.tsx',import.meta.url),'utf8');
+  expect(source).toContain('useEffect(()=>{beat.start()},[beat]);');
+  beat.stop();
+});
+it('says where it is once more when the heart is first drawn, if the scene was not ready at mount',()=>{
+  const sent:unknown[]=[],w=config.cases.wren,heard=heartHost(sent,false);
+  const beat=createBeat(beatSetup(demo),false);beat.start();
+  const play={transport:'play',positionMs:w.playhead.position.value,speed:w.playhead.speed.value};
+  expect(sent).toEqual([play]);expect(Object.keys(heard)).toEqual(['priorbeat:drawn']);
+  heard['priorbeat:drawn']();
+  expect(sent).toEqual([play,play]);
+  // Leaving the screen stops listening.
+  beat.stop();expect(Object.keys(heard)).toEqual([]);
+  // A scene that is ready at mount is told once.
+  const once:unknown[]=[],none=heartHost(once,true);
+  const ready=createBeat(beatSetup(demo),false);ready.start();
+  expect(once).toEqual([play]);expect(Object.keys(none)).toEqual([]);ready.stop();
+});
+it('is held and silent under a study frame and in the film',()=>{
+  for(const held of ['?studyFrame=19','?studyFrame=0','?mode=capture','?fixture=atlas','?a=1&studyFrame=7'])expect(beatHeld(held),held).toBe(true);
+  // As the scene reads it: a study frame that is not a number holds nothing.
+  for(const free of ['','?studyFrame=abc','?mode=live','?frame=3'])expect(beatHeld(free),free).toBe(false);
+  const sent:unknown[]=[],w=config.cases.wren;heartHost(sent,false);
+  const beat=createBeat(beatSetup(demo),true);
+  expect(beat.read()).toEqual({position:w.playhead.position.value,speed:w.playhead.speed.value,playing:false});
+  beat.start();
+  expect(sent).toEqual([]);expect(beat.read().playing).toBe(false);
+  const h=render(<BeatLine beat={beat} trace={schematic}/>);
+  expect(h).toContain('data-beat-line="paused"');expect(h).toContain('aria-label="Play wave"');
+  // The visitor can still work it: then it speaks.
+  beat.play(true);
+  expect(sent).toEqual([{transport:'play',positionMs:w.playhead.position.value,speed:w.playhead.speed.value}]);beat.stop();
+});
+it('reads reduced motion from the one shared place',()=>{
+  expect(reducedMotion).toBe(sharedReducedMotion);
+});
+it('draws the labels as the heart figure\'s next sibling, outside its mask',()=>{
+  const source=readFileSync(new URL('./PhoneRoom.tsx',import.meta.url),'utf8');
+  expect(source).toMatch(/<figure className=\{css\.heartBox\}[^>]*>\s*<div className=\{css\.heartSlot\} ref=\{slot\}\/>\s*<\/figure>\s*\{\/\*[^*]*\*\/\}\s*<HairlineLayer code=\{s\.code\} state=\{s\.heartState\}\/>/);
+  expect(count(source,/<HairlineLayer /g)).toBe(1);
+  // The mask is the figure's; the stage the labels now stand in has none.
+  const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
+  expect(rules).toMatch(/\.heartBox\{[^}]*mask-image:/);
+  for(const rule of rules.matchAll(/(?:^|\n)\.stage[^{]*\{([^}]*)\}/g))expect(rule[1]).not.toMatch(/mask/);
 });
 it('draws the sheet with a handle that is a named button and says whether it is raised',()=>{
   const sheet=(at:'rest'|'raised')=>render(<PhoneSheet name="Findings" at={at} move={()=>{}} heading={<h1>Wave</h1>} foot={<p>foot</p>}><section>panel</section></PhoneSheet>);

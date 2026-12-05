@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useEffect} from 'react';
 import css from '../ui/phone.module.css';
 import {fixed} from './panelLayout';
 import {useBeatState,type Beat} from './beat';
@@ -11,6 +11,8 @@ const figure=(n:number)=>String(Math.round(n));
 export function BeatLine({beat,trace}:{beat:Beat,trace:string}){
   const {position,speed,playing}=useBeatState(beat),{duration,rate,speeds}=beat.setup;
   const share=position/duration;
+  // The line runs from the moment it mounts, and tells the scene so; held under a study frame.
+  useEffect(()=>{beat.start()},[beat]);
   return <section className={css.beat} aria-label="Wave playback" data-beat-line={playing?'playing':'paused'} {...fixed('chrome')}>
     <button type="button" className={css.beatPlay} onClick={()=>beat.play(!playing)} aria-label={playing?'Pause wave':'Play wave'}>
       <svg viewBox="0 0 24 24" aria-hidden="true">{playing?<path d="M8 5v14M16 5v14"/>:<path d="M8 5l11 7-11 7z"/>}</svg>
