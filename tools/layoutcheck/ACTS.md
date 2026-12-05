@@ -144,6 +144,14 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     (`acts.test.mjs`), and a test there without a browser holds it: the registered list is exactly those thirteen, and every
     list of pages in `fixtures/acts.mjs`, every case `fixtures/acts.html` knows and every page of the reading on disk is
     judged in a real browser by a test of that file or is registered. One in neither is red. Ruling 24 stands as written.
+48. Rest is the judge owner's (`rest.mjs`; his README, "Rest"): a reading begins only when one look finds `frame.settled` true,
+    `frame.atRest` true and the label layer's word `data-hairlines` `held` or `none`. The waits his kit takes before this
+    reading and after each of its acts and loads are that reader's; this reading adds no wait for rest of its own to them
+    and judges nothing of it. A view whose layer says no word reads unstated by his seam and every clause of this reading there
+    is unproven, in his sentence. This reading's part is its fixture page alone: `fixtures/acts.html` says
+    `data-hairlines="none"` on its main, one element, and its readout (version 1, no `frame.settled`) is read by the quiet
+    alone, as his reader reads such a page. What this reading reads at a time bound to a gesture it still reads inside the
+    gesture's act, by its own bounds (ruling 43): the rest reader must not be what lets a slow page pass.
 
 Numbers 40 to 42, 44 and 45 are the lead's rulings on the page's bound, the points not on top, the Pause's name, the drag
 and the reset; each is written here with its build.

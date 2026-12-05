@@ -21,7 +21,7 @@ import {readoutRefusal} from './readout.mjs';
 import {fixtureTuple, inventory} from './inventory.mjs';
 import {checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
-import {readingVoid} from './tree.mjs';
+import {readingUnstated, readingVoid} from './tree.mjs';
 import {browserPath, launch} from './visit.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText);
@@ -46,6 +46,9 @@ test('the reading acts is on the list, owns its four clauses, and each is bitten
   const html = readFileSync(join(fixtureDir, 'acts.html'), 'utf8');
   assert.ok(html.includes("readout: named.startsWith('readout-')"), 'the page gives a readout where its address says case=readout-, and nowhere else');
   assert.ok(!/\breadout: (true|false)\b/.test(html), 'no case of the page sets the readout by itself');
+  // The rest reader's word: one element of the page, its main, says data-hairlines="none"; the attribute is written once.
+  assert.ok(html.includes("const main = el('main', {'data-screen': 'FX-1', class: band, 'data-hairlines': 'none'});"), 'the page\'s main says data-hairlines none');
+  assert.equal(html.split("'data-hairlines'").length - 1, 1, 'one element of the page carries the layer\'s word');
   // The level: the page says quality.held as its address names the level, and no page of the reading's lists writes the word into its own address.
   assert.ok(html.includes("held: levelNamed, log: []") && html.includes("const levelNamed = new URLSearchParams(location.search).get('tier') === 'balanced';"), 'the page says quality.held where its address names the level');
   for (const f of [...actsFixtures, ...actsGlassPages]) assert.ok(!/[?&]tier=/.test(f.path), f.name + ' adds no word to its address');
@@ -498,6 +501,10 @@ test(liveHere[1].test, {skip, timeout: 900000}, async t => {
       // His guard, asked as a pass asks it: at an address that names the level the page's readout says quality.held true, at both looks.
       const refused = readoutRefusal({readings: {actsglass: rec}}, id);
       if (refused) wrong.push(f.name + ': ' + refused);
+      // His rest reader, asked as his seam asks it: the label layer said its word at the look before the reading and after every act.
+      const unstated = readingUnstated(rec);
+      if (unstated) wrong.push(f.name + ': ' + unstated.sentence);
+      if (!rec.load.tree.rest?.atStart) wrong.push(f.name + ': the visit\'s record holds no look of the rest reader before the reading');
       if (level?.inTheAddress && !(rec.load.tree.fallback?.atStart?.named && rec.load.tree.fallback?.atEnd?.named)) wrong.push(f.name + ': the kit named the level in the address and its two looks do not say so: ' + JSON.stringify(rec.load.tree.fallback));
       const png = async (suffix, clip) => { const file = rec.files.find(x => x.name === id + '.actsglass' + suffix); return file ? {...await decode(readFileSync(join(dir, file.name))), x: clip?.x ?? 0, y: clip?.y ?? 0} : null; };
       const rows = live.glass ? await glassRows(live.glass, png) : [];

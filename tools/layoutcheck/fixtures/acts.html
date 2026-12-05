@@ -87,7 +87,9 @@
   // fold-width-alone lays itself out by the width alone, as a page would that never heard of the height.
   const band = innerWidth >= 1440 && (o.widthAlone || innerHeight >= 940) ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
-  const main = el('main', {'data-screen': 'FX-1', class: band});
+  // The label layer's word (the judge owner's rest.mjs): this page draws no hairline and no label, and says so on one element,
+  // its main, always there: data-hairlines="none". Without the word his reader calls every view of the page unstated.
+  const main = el('main', {'data-screen': 'FX-1', class: band, 'data-hairlines': 'none'});
   const header = el('header', {'data-layout-role': 'chrome', class: 'top'}, '<span data-layout-role="notice" class="notice">Demo data</span>');
   main.append(header);
   const host = el('div', {id: 'priorbeat-heart'}), canvas = el('canvas'); host.append(canvas); main.append(host);
