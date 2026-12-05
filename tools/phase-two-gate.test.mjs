@@ -2481,7 +2481,7 @@ describe('the record in force is stated in a test',()=>{
       backticks:count(String.fromCharCode(96)),backslashEnds:text.split('\n').filter(line=>line.endsWith('\\')).length,slashStar:count('/*'),slashStarOutsideQuotes:kept.filter(line=>line.replace(/'(?:[^'\\\n]|\\.)*'/g,'').includes('/*')).length,slashStarPieces:kept.map((line,i)=>line.includes('/*')?i+1:0).filter(Boolean)};
   };
   it('the code of the check file outside whole-line comments and the two record blocks is pinned by its count of pieces and its SHA-256; no line end but the line feed, no backtick, no backslash at a line\'s end, slash-star only in two quoted places',()=>{
-    const pin={pieces:647,sha256:'ce673e580a9d566875df42f125bf7bc34908d8af73e45f3eb1f4b752bd8f463e',closed:true,carriageReturns:0,lineSeparators:0,paragraphSeparators:0,backticks:0,backslashEnds:0,slashStar:2,slashStarOutsideQuotes:0,slashStarPieces:[15,158]};
+    const pin={pieces:728,sha256:'4950e1614c6f17a3b65227ad3e42d164076dae844002e735ae9d0e32d358da70',closed:true,carriageReturns:0,lineSeparators:0,paragraphSeparators:0,backticks:0,backslashEnds:0,slashStar:2,slashStarOutsideQuotes:0,slashStarPieces:[15,158]};
     expect(codeOf(source)).toEqual(pin);
     // The rule on a short text, piece by piece.
     const small='a=1;\n// said\n  // said again\n\nexport const layoutRecord=Object.freeze([\n  x,\n]);\nb=2; // kept\n';
@@ -2651,9 +2651,9 @@ describe('the record in force is stated in a test',()=>{
       'tools/gate.mjs: every byte, 3103 bytes, SHA-256 f2ed16c960046b79445a1d3e6ae8a425686720077a31593ee30b70f203f8db3f',
       'tools/judged-list.mjs: every byte, 16062 bytes, SHA-256 42a73ea53dac1f9e89bf932b6993df699047b6f85b190edb6ff2c34b3ad39ebd',
       'tools/phase-two-blockout.mjs: every byte, 4594 bytes, SHA-256 3593c38636b6d2c6a8a49aac05a2a696ace81e9500f4a526e88329e65a485051',
-      'tools/phase-two-check.mjs: code outside whole-line comments and the two record blocks, 647 pieces, SHA-256 ce673e580a9d566875df42f125bf7bc34908d8af73e45f3eb1f4b752bd8f463e',
+      'tools/phase-two-check.mjs: code outside whole-line comments and the two record blocks, 728 pieces, SHA-256 4950e1614c6f17a3b65227ad3e42d164076dae844002e735ae9d0e32d358da70',
       'tools/phase-two-witness.mjs: every byte, 32873 bytes, SHA-256 6598a25ac38a9031740b2bebdfedb4f3ab2fa63ddeeb3a872b650e795093a6da',
-    ],value:'596d0d3716b1bdfdf7e00a868d01c5e6f2d387aa624d28d8a4b53b877684b83b'};
+    ],value:'964cf5e5c72ae095a10886a82fd0f9084bece7eb9473eda11838c9f8bc272b28'};
     // The pin as it stands.
     expect(pinOf(real)).toEqual(held);
     // Attack 53 and its kin: one line of code added to a file the gate loads, tools/judged-list.mjs first. The line asks whether the
