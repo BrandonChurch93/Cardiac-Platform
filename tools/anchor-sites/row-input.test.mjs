@@ -3,7 +3,7 @@
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {SURVEY_CODE} from './row-sites-core.mjs';
-import {changesOf,headOf,inputLines,inputOf,keyOf,pageChangeOf} from './row-input-core.mjs';
+import {changesOf,headOf,inputLines,inputOf,keyOf,pageChangeOf,restWords} from './row-input-core.mjs';
 
 const line=(id,state='held',kind='label')=>({id,part:'line',kind,state}),dot=(id,state='held',kind='label')=>({id,part:'dot',kind,state});
 const rest={address:'/app/x/?studyFrame=0',marks:[line('speed-healthy'),dot('speed-healthy'),{id:'speed-healthy',part:'label',kind:'label',state:'held'}],
@@ -28,6 +28,32 @@ describe('what is read each time',()=>{
   it('says whether a press changed the page: the address, the focus, or something open',()=>{
     expect(pageChangeOf(rest,rest)).toEqual([]);
     expect(pageChangeOf(rest,{...rest,address:'/app/y/',focus:'a "Model limits"',open:1})).toEqual(['the address changed to /app/y/','the focus moved from body to a "Model limits"','open things: 0, then 1']);
+  });
+});
+
+// Ordered by the lead, 5 December 2026, 7:41 AM MT: the tool prints its own rest reading for each screen, so the control sits inside the run.
+describe('the reader\'s own control',()=>{
+  const fi4={address:'/a',marks:[line('source:speed-channel-entrance','held','source'),dot('source:speed-channel-entrance','held','source'),line('speed-healthy'),dot('speed-healthy'),line('speed-channel'),dot('speed-channel'),
+    {id:'speed-healthy',part:'label',kind:'label',state:'held'},{id:'speed-channel',part:'label',kind:'label',state:'held'}],anchors:[{id:'a',facing:true},{id:'b',facing:true},{id:'c',facing:false}]};
+  it('says for one screen what the pass read at rest: the marks counted by part, the sites of the drawn event counted with how many face',()=>{
+    expect(restWords(fi4)).toBe('at rest it read 8 marks (3 lines, 3 dots, 2 others) and 3 sites in the drawn event (2 facing)');
+    expect(restWords({address:'/a',marks:[],anchors:[]})).toBe('at rest it read 0 marks and 0 sites in the drawn event');
+    expect(restWords({address:'/a'})).toBe('at rest it read 0 marks and 0 sites in the drawn event');
+    expect(restWords({address:'/a',marks:[line('x')],anchors:[{id:'a',facing:true}]})).toBe('at rest it read 1 marks (1 lines, 0 dots, 0 others) and 1 sites in the drawn event (1 facing)');
+  });
+  it('sums it over the screens in one line of the pass, and says it is the instrument\'s proof and no reading of the rows',()=>{
+    const none={address:'/b',marks:[],anchors:[]},pages=[{code:'FI-4',atRest:fi4,rows:[]},{code:'FI-1',atRest:{...none,anchors:fi4.anchors},rows:[]},{code:'IN-2',atRest:none,rows:[]}];
+    const r=inputOf(pages);
+    expect(r.control).toEqual({screens:3,withMarks:1,marks:8,withSites:2,sites:6});
+    const body=inputLines(r,{built:'5294fe8',limits:'x'}).map(l=>l.slice(headOf('5294fe8').length));
+    expect(body[1]).toBe('the reader\'s own control: at rest it read marks on 1 of 3 screens (8 marks in all) and sites in the drawn event on 2 of 3 (6 in all). This is the instrument\'s proof that it can read, not a reading of the rows');
+    // A pass given no rest readings says so, and does not print a zero as if it had looked.
+    expect(inputLines(inputOf([{code:'X',rows:[]}]),{built:'5294fe8',limits:'x'})[1].endsWith('the reader\'s own control: no rest reading was kept for 1 of 1 screens')).toBe(true);
+  });
+  it('is printed by the instrument on each screen\'s line',()=>{
+    const tool=readFileSync(new URL('./row-input.mjs',import.meta.url),'utf8');
+    expect(tool.includes('restWords(atRest)')).toBe(true);
+    expect(tool.includes('atRest,rows:[]')).toBe(true);
   });
 });
 

@@ -38,6 +38,16 @@ export function pageChangeOf(before,after){
   return out;
 }
 
+/**
+ * The reader's own control, for one screen: what the pass read at rest, counted. Marks by part (lines, dots, the rest),
+ * the sites of the drawn event and how many of them face. It is the instrument's proof that it can read, not a reading of the rows.
+ */
+export function restWords(reading){
+  const marks=reading?.marks??[],sites=reading?.anchors??[],n=part=>marks.filter(m=>m.part===part).length;
+  return `at rest it read ${marks.length} marks`+(marks.length?` (${n('line')} lines, ${n('dot')} dots, ${marks.length-n('line')-n('dot')} others)`:'')+
+    ` and ${sites.length} sites in the drawn event`+(sites.length?` (${sites.filter(a=>a.facing).length} facing)`:'');
+}
+
 /** What one row did under input, step by step, and whether it answered in any way. */
 function rowOf(row){
   const s=row.steps,did=[];let answered=false,pagePress=false;
@@ -55,20 +65,26 @@ function rowOf(row){
 }
 
 /**
- * The pass, sorted. pages: [{code,rows:[{words,value,named:[site ids],lineAtRest,reach,takesFocus,steps:{rest,over,away,press,pressAway?,focus?}|null}]}].
+ * The pass, sorted. pages: [{code,atRest:the screen's reading at rest,rows:[{words,value,named:[site ids],lineAtRest,reach,takesFocus,steps:{rest,over,away,press,pressAway?,focus?}|null}]}].
  * It makes no verdict.
  */
 export function inputOf(pages){
   const all=pages.flatMap(p=>p.rows.map(row=>({screen:p.code,words:row.words,sites:row.named??[],lineAtRest:!!row.lineAtRest,reach:row.reach,focused:!!row.steps?.focus,...rowOf(row)})));
   const tried=all.filter(r=>r.tried),answered=tried.filter(r=>r.answered);
+  const kept=pages.filter(p=>p.atRest),sum=f=>kept.reduce((n,p)=>n+f(p.atRest),0),nMarks=r=>(r.marks??[]).length,nSites=r=>(r.anchors??[]).length;
   return {rows:all,answered,notReached:all.filter(r=>!r.tried),notReadAtRest:all.filter(r=>r.sites.length&&!r.lineAtRest),
+    control:kept.length===pages.length?{screens:pages.length,withMarks:kept.filter(p=>nMarks(p.atRest)).length,marks:sum(nMarks),withSites:kept.filter(p=>nSites(p.atRest)).length,sites:sum(nSites)}
+      :{screens:pages.length,notKept:pages.length-kept.length},
     counts:{screens:pages.length,rows:all.length,tried:tried.length,answered:answered.length,nothing:tried.length-answered.length,notReached:all.length-tried.length,
       pressesChangedPage:tried.filter(r=>r.pagePress).length,focused:all.filter(r=>r.focused).length}};
 }
 
-/** The pass's lines, every one headed with the survey's name and the build. The first names the limits; the last counts, and says no verdict is made. */
+/** The pass's lines, every one headed with the survey's name and the build. The first names the limits, the second is the reader's own control; the last counts, and says no verdict is made. */
 export function inputLines(r,{built,limits}){
   const out=['limits: '+limits],show=x=>x.tried?x.did.join(' | '):x.reach;
+  const k=r.control;
+  out.push('the reader\'s own control: '+(k.notKept?`no rest reading was kept for ${k.notKept} of ${k.screens} screens`
+    :`at rest it read marks on ${k.withMarks} of ${k.screens} screens (${k.marks} marks in all) and sites in the drawn event on ${k.withSites} of ${k.screens} (${k.sites} in all). This is the instrument's proof that it can read, not a reading of the rows`));
   out.push('rows that answered input in any way: '+r.answered.length);
   for(const x of r.answered)out.push(`  ${x.screen} "${x.words}": ${show(x)}`);
   out.push('the rows NOT READ AT REST in the first pass (a site named, no line at rest): '+r.notReadAtRest.length);

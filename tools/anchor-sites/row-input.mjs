@@ -15,7 +15,9 @@
 // A row whose middle is outside the picture or under something else is not tried, and is listed. Nothing is scrolled.
 // After any row that answered in any way, and after every focus, the screen is loaded fresh, so that no row colours another's reading.
 // Its own proof, printed: on how many rows the pointer arrived (the row answered :hover) and the press landed (the page's
-// own pointer-down was heard on the row). A row where it did not is named.
+// own pointer-down was heard on the row). A row where it did not is named. And the reader's own control: on each screen's
+// line, what the pass read at rest (marks and sites counted), and one line that sums it. That is proof that the reader
+// can read, not a reading of the rows.
 // The build's id is the runner's word (--built): it is printed on every line and not checked against the dist.
 // It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
 // Exit code: 4 when the pass was made (nothing judged); 2 when it could not be made. No verdict; no check hangs on it.
@@ -28,7 +30,7 @@ import {chromium} from 'playwright-core';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {SURVEY_CODE,caseKeyOf,lineOfRow,siteOfRow} from './row-sites-core.mjs';
-import {changesOf,headOf,inputLines,inputOf,pageChangeOf} from './row-input-core.mjs';
+import {changesOf,headOf,inputLines,inputOf,pageChangeOf,restWords} from './row-input-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -93,7 +95,7 @@ try{
           takesFocus:r.focus?window.__rowInputName(r.focus):null};})};},[vw,vh]);
     const ready=await load();
     if(!ready)say(`${screen.code}: the heart did not say it was ready within ${waitS} s; the page is read as it stood`);
-    const first=await rowsNow(),atRest=await read(),caseKey=caseKeyOf(M.config,first.case),p={code:screen.code,rows:[]};
+    const first=await rowsNow(),atRest=await read(),caseKey=caseKeyOf(M.config,first.case),p={code:screen.code,atRest,rows:[]};
     for(let i=0;i<first.rows.length;i++){
       const now=await rowsNow(),row=now.rows[i],was=first.rows[i];
       const base={words:was.words,value:was.value,named:siteOfRow(M.config,caseKey,was).named.map(n=>n.id),lineAtRest:lineOfRow(was,atRest.marks).drawn,takesFocus:was.takesFocus};
@@ -119,7 +121,7 @@ try{
       }
       p.rows.push({...base,reach:'reached',steps});
     }
-    say(`${screen.code}: ${first.rows.length} rows; the screen was loaded ${loads} times`);
+    say(`${screen.code}: ${restWords(atRest)}; ${first.rows.length} rows; the screen was loaded ${loads} times`);
     pages.push(p);
     await page.close();
   }

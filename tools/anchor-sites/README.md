@@ -562,6 +562,11 @@ The instrument's own proof is printed before the lists: on how many of the rows 
 answered `:hover`) and the press landed (the page's own pointer-down was heard on the row; listened for, never
 sent). A row where it did not is named there.
 
+The reader's own control sits inside the run as well. Each screen's line says what the pass read at rest on that
+screen: the marks counted (lines, dots, the others) and the sites of the drawn event counted, with how many face.
+One line of the pass sums it over the screens. It is the instrument's proof that its reader can read, so that
+"nothing answered" is not the word of a reader that sees nothing. It is not a reading of the rows.
+
 Limits, printed with it: one size, one frame, the PIN camera (`?studyFrame`), software drawing. A change that
 comes and goes inside the wait (two frames and 700 ms) is not seen. A change in anything that is not read
 (a row's own highlight, a label's words, the picture of the heart) is not seen.
