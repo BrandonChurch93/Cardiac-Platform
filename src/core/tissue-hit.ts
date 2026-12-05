@@ -74,8 +74,9 @@ export function hitTriangle(triangles:Float32Array,t:number,origin:Point,directi
   return along>=0?along:Infinity;
 }
 
-/** The nearest point of the surface along the ray from `origin`, or null. `along` is in units of `direction`'s length. */
-export function hitTissue(grid:TissueGrid,origin:Point,direction:Point):{along:number;point:[number,number,number]}|null{
+/** The nearest point of the surface along the ray from `origin`, or null. `along` is in units of `direction`'s length;
+ * `triangle` is the one met, counted as `grid.triangles` counts them. */
+export function hitTissue(grid:TissueGrid,origin:Point,direction:Point):{along:number;point:[number,number,number];triangle:number}|null{
   if(![...origin,...direction].every(Number.isFinite)||(direction[0]===0&&direction[1]===0&&direction[2]===0))return null;
   // Where the ray is inside the grid's own box.
   let enter=0,leave=Infinity;
@@ -96,7 +97,7 @@ export function hitTissue(grid:TissueGrid,origin:Point,direction:Point):{along:n
     nextAt[a]=(wall-origin[a])/d;
   }
   if(++grid.ray>=0xffffffff){grid.seen.fill(0);grid.ray=1;}
-  let best=Infinity;
+  let best=Infinity,met=-1;
   for(;;){
     const box=at[0]!+grid.cells[0]*(at[1]!+grid.cells[1]*at[2]!);
     for(let k=grid.start[box]!;k<grid.start[box+1]!;k++){
@@ -104,7 +105,7 @@ export function hitTissue(grid:TissueGrid,origin:Point,direction:Point):{along:n
       if(grid.seen[t]===grid.ray)continue;
       grid.seen[t]=grid.ray;
       const along=hitTriangle(grid.triangles,t,origin,direction);
-      if(along<best)best=along;
+      if(along<best){best=along;met=t;}
     }
     const a=nextAt[0]!<=nextAt[1]!?(nextAt[0]!<=nextAt[2]!?0:2):(nextAt[1]!<=nextAt[2]!?1:2),out=nextAt[a]!;
     // A hit before this box ends is the nearest: every triangle nearer lies in a box already passed.
@@ -114,5 +115,5 @@ export function hitTissue(grid:TissueGrid,origin:Point,direction:Point):{along:n
     nextAt[a]=out+perBox[a]!;
   }
   if(best===Infinity)return null;
-  return {along:best,point:[origin[0]+direction[0]*best,origin[1]+direction[1]*best,origin[2]+direction[2]*best]};
+  return {along:best,point:[origin[0]+direction[0]*best,origin[1]+direction[1]*best,origin[2]+direction[2]*best],triangle:met};
 }

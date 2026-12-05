@@ -1,4 +1,5 @@
-import {Matrix4,PointLight,Vector3,type BufferGeometry,type Mesh,type Object3D,type PerspectiveCamera,type Scene} from 'three';
+import {Matrix3,Matrix4,PointLight,Vector3,type BufferGeometry,type Mesh,type Object3D,type PerspectiveCamera,type Scene} from 'three';
+import {blendedNormal} from './pointer-ring';
 import {hitTissue,tissueGrid,type Point,type TissueGrid} from './tissue-hit';
 
 /** The pointer's light in the scene: the one lamp, and the point of the heart under the pointer.
@@ -40,9 +41,41 @@ export function organTriangles(organ:Object3D,meshes:readonly Mesh<BufferGeometr
   return out;
 }
 
+/** The surface's smoothed normal at a point of triangle `triangle` (counted as `organTriangles` counts them), in the organ's own
+ * rest space: the mesh's own normals at the triangle's three corners, blended at the point (pointer-ring.ts, `blendedNormal`; lead,
+ * 10:32 AM MT, 5 December 2026: "the mesh's own normals blended at the point met will do; the beat's change not followed"). A mesh
+ * with no normals of its own, or a blend with no length, gives the triangle's own flat normal. Null when there is no such triangle. */
+export function organNormalAt(organ:Object3D,meshes:readonly Mesh<BufferGeometry>[],triangles:Float32Array,triangle:number,point:Point):Point|null{
+  if(!(triangle>=0)||triangle*9+8>=triangles.length)return null;
+  const corners=triangles.subarray(triangle*9,triangle*9+9);
+  let before=0;
+  for(const mesh of meshes){
+    const position=mesh.geometry.attributes.position,index=mesh.geometry.index;
+    if(!position)continue;
+    const here=Math.floor((index?index.count:position.count)/3);
+    if(triangle>=before+here){before+=here;continue;}
+    const normal=mesh.geometry.attributes.normal;
+    if(!normal)break;
+    organ.updateWorldMatrix(true,true);
+    const local=new Matrix4().copy(organ.matrixWorld).invert().multiply(mesh.matrixWorld),turn=new Matrix3().getNormalMatrix(local),v=new Vector3(),own=new Float32Array(9);
+    for(let k=0;k<3;k++){
+      const corner=(triangle-before)*3+k;
+      v.fromBufferAttribute(normal,index?index.getX(corner):corner).applyMatrix3(turn).normalize();
+      own[k*3]=v.x;own[k*3+1]=v.y;own[k*3+2]=v.z;
+    }
+    const blended=blendedNormal(corners,own,point);
+    if(blended)return blended;
+    break;
+  }
+  const e1=new Vector3(corners[3]!-corners[0]!,corners[4]!-corners[1]!,corners[5]!-corners[2]!),flat=e1.cross(new Vector3(corners[6]!-corners[0]!,corners[7]!-corners[1]!,corners[8]!-corners[2]!));
+  return flat.lengthSq()>0?[...flat.normalize().toArray()] as unknown as Point:null;
+}
+
 export function pointerLightScene(scene:Scene){
   // `grid`: undefined until the triangles are sorted; null when the sort found none.
   let lamp:PointLight|null=null,grid:TissueGrid|null|undefined,gridKey='';
+  // The surface's smoothed normal at the point the last ray met, in the organ's rest space; null when it met none.
+  let normal:Point|null=null;
   /** What tells one set of drawn meshes from another. */
   const sortKey=(meshes:readonly Mesh<BufferGeometry>[])=>meshes.map(m=>m.uuid+':'+(m.geometry.index?.count??m.geometry.attributes.position?.count??0)).join(' ');
   const origin=new Vector3(),through=new Vector3(),toOrgan=new Matrix4(),spot=new Vector3(),eye=new Vector3();
@@ -62,14 +95,19 @@ export function pointerLightScene(scene:Scene){
     /** The point of the heart at rest under the view point (x and y from -1 to 1, y up), or null. The triangles are sorted first
      * if they are not sorted for these meshes (`sort`). */
     hit(organ:Object3D,meshes:readonly Mesh<BufferGeometry>[],camera:PerspectiveCamera,x:number,y:number):Point|null{
-      sort(organ,meshes);
+      sort(organ,meshes);normal=null;
       if(!grid)return null;
       camera.updateMatrixWorld();organ.updateWorldMatrix(true,false);
       toOrgan.copy(organ.matrixWorld).invert();
       origin.setFromMatrixPosition(camera.matrixWorld);through.set(x,y,.5).unproject(camera);
       origin.applyMatrix4(toOrgan);through.applyMatrix4(toOrgan).sub(origin);
-      return hitTissue(grid,[origin.x,origin.y,origin.z],[through.x,through.y,through.z])?.point??null;
+      const met=hitTissue(grid,[origin.x,origin.y,origin.z],[through.x,through.y,through.z]);
+      if(!met)return null;
+      normal=organNormalAt(organ,meshes,grid.triangles,met.triangle,met.point);
+      return met.point;
     },
+    /** The surface's smoothed normal at the point the last `hit` met, in the organ's rest space; null when it met none. For the ring. */
+    normal:()=>normal,
     /** Light the tissue at `rest` (a point of the heart at rest), moved as the beat moves it at `seconds`. Level 0 or no point: no light. */
     show(level:number,rest:Point|null,organ:Object3D,deform:Deform,seconds:number,camera:PerspectiveCamera){
       if(!(level>0)||!rest){if(lamp)lamp.visible=false;return;}
@@ -83,6 +121,6 @@ export function pointerLightScene(scene:Scene){
     },
     /** For tests and the smoke: the lamp as it stands. */
     lamp:()=>lamp,
-    dispose(){if(lamp){scene.remove(lamp);lamp.dispose();lamp=null;}grid=undefined;gridKey='';}
+    dispose(){if(lamp){scene.remove(lamp);lamp.dispose();lamp=null;}grid=undefined;gridKey='';normal=null;}
   };
 }
