@@ -467,4 +467,6 @@
   .workmain[data-room]>.directoryStage{margin-top:59px}
   /* The bottom line stands in front of the labels and of the panels. */
   .workmain>.waveTransport,.workmain>.beatRow{position:relative;z-index:2}
+  /* The case lists' board is a panel like the others: in front of the labels. */
+  .workmain[data-room]>.caseBoard{position:relative;z-index:1}
 }
