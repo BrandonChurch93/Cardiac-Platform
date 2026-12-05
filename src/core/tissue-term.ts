@@ -16,11 +16,14 @@ import {patchFade} from './tissue-place';
  *   turns it into a place on the wall's chart;
  * - `hPlace`, how far inside the chart's patch the point is (tissue-place.ts): 0 wherever the registration gives no place, so
  *   the back wall, a second sheet and a grazing face get nothing, and every layer fades to nothing at the patch's rim;
- * - the tissue map (tissue-map.ts): the scar's strength at the point (the share rule, read between cells), which channel the
- *   point's own cell belongs to, and how far inside it.
+ * - the tissue map (tissue-map.ts): which layer the point's own cell belongs to, and how far inside it.
  *
  * WHAT IT DOES: the muscle's colour goes toward the scar's pale by the scar's strength; a channel adds light in the view's
- * accent by its level, less under fat. A cell that is not of a channel is never lit by it.
+ * accent by its level, less under fat.
+ *
+ * EVERY LAYER PAINTS ITS OWN CELLS ONLY (lead, 1:22 AM MT, 5 December 2026). The point's own cell is asked outright, with no
+ * reading between cells: a cell that is not of a layer gets nothing of it, to the pixel. Inside its own cells a layer rises
+ * from nought at its own edge: the map's field, read between cells, passes nought on that edge.
  *
  * WITH NO LAYER SHOWN the whole term is skipped (`tissueOn` is 0): the picture is the tissue's own, to the pixel.
  *
@@ -48,7 +51,7 @@ export const LEAST_EDGE_MM=1e-3;
 const glsl=(n:number)=>Number.isInteger(n)?n+'.':String(n);
 const head=`
 uniform float tissueOn;uniform sampler2D tissueMap;uniform vec2 tissueSize;uniform vec4 tissueChartU;uniform vec4 tissueChartV;
-uniform vec4 tissueScar;uniform vec2 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
+uniform vec4 tissueScar;uniform vec3 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
 `;
 const body=`
       // The layers in the tissue (src/core/tissue-term.ts). Skipped whole when no layer is shown.
@@ -56,12 +59,11 @@ const body=`
         vec2 tPlace=vec2(dot(vec4(hRest,1.),tissueChartU),dot(vec4(hRest,1.),tissueChartV));
         ivec2 tCell=ivec2(floor(tPlace+${glsl(HALF_CELL)}));
         if(tCell.x>=0&&tCell.y>=0&&tCell.x<int(tissueSize.x)&&tCell.y<int(tissueSize.y)){
-          vec4 tRead=texture2D(tissueMap,(tPlace+${glsl(HALF_CELL)})/tissueSize);
-          vec3 tOf=step(${glsl(toByte(0)/BYTE)},texelFetch(tissueMap,tCell,0).gba);
-          vec3 tDepth=tRead.gba*${glsl(FIELD_MAX_MM-FIELD_MIN_MM)}+(${glsl(FIELD_MIN_MM)});
-          float tPatch=smoothstep(0.,tissueEdge.y,hPlace);
-          muscle=mix(muscle,tissueScar.rgb,tRead.r*tPatch*tissueScar.a);
-          vec3 tLit=tOf*smoothstep(vec3(0.),vec3(tissueEdge.x),tDepth)*tissueChannels*tPatch;
+          vec4 tOf=step(${glsl(toByte(0)/BYTE)},texelFetch(tissueMap,tCell,0));
+          vec4 tDepth=texture2D(tissueMap,(tPlace+${glsl(HALF_CELL)})/tissueSize)*${glsl(FIELD_MAX_MM-FIELD_MIN_MM)}+(${glsl(FIELD_MIN_MM)});
+          float tPatch=smoothstep(0.,tissueEdge.z,hPlace);
+          muscle=mix(muscle,tissueScar.rgb,tOf.r*smoothstep(0.,tissueEdge.x,tDepth.r)*tPatch*tissueScar.a);
+          vec3 tLit=tOf.gba*smoothstep(vec3(0.),vec3(tissueEdge.y),tDepth.gba)*tissueChannels*tPatch;
           totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
         }
       }
@@ -90,8 +92,8 @@ export type TermUniforms={
   tissueChartU:{value:[number,number,number,number]};tissueChartV:{value:[number,number,number,number]};
   /** The scar's pale (linear red, green, blue) and, fourth, its strength now: look.layers.scar.amount times its level. */
   tissueScar:{value:[number,number,number,number]};
-  /** Widths in mm: the channels' soft edge, the fade at the patch's rim. */
-  tissueEdge:{value:[number,number]};
+  /** Widths in mm: the scar's soft edge, the channels' soft edge, the fade at the patch's rim. */
+  tissueEdge:{value:[number,number,number]};
   /** The view's accent (linear red, green, blue). */
   tissueAccent:{value:[number,number,number]};
   /** The light of each channel now: look.layers.channels.glow times the channel's level. */
@@ -99,7 +101,7 @@ export type TermUniforms={
 };
 export function termUniforms():TermUniforms{
   return {tissueOn:{value:0},tissueMap:{value:null},tissueSize:{value:[1,1]},tissueChartU:{value:[0,0,0,0]},tissueChartV:{value:[0,0,0,0]},
-    tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]}};
+    tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]}};
 }
 /** The chart's frame as the program takes it: axis and what to add, so that dot((rest,1),it) is the place on the chart. */
 export function chartUniform(frame:ChartFrame):{u:[number,number,number,number];v:[number,number,number,number]}{
@@ -136,15 +138,14 @@ const smooth=(edge:number,x:number)=>{const t=Math.min(1,Math.max(0,x/edge));ret
 /** The same term in TypeScript: what the program adds at a place on the chart, `insideMm` inside the patch.
  * `scar` is how far the muscle's colour goes to the scar's pale (0 to 1 before the scar's strength); `channels` how lit each
  * channel is (0 to 1 before its level). The fat is the tissue's own and is not counted here. */
-export function termAt(map:TissueMap,place:readonly [number,number],insideMm:number,edges:{channelMm:number;patchFadeMm:number}){
+export function termAt(map:TissueMap,place:readonly [number,number],insideMm:number,edges:{scarMm:number;channelMm:number;patchFadeMm:number}){
   const none={scar:0,channels:[0,0,0] as [number,number,number]};
   if(!(insideMm>0))return none;
   const [u,v]=cellOf(place);if(u<0||v<0||u>=map.width||v>=map.height)return none;
   // Read between cells as the texture is: four cells, each as far as the place is from it, held at the chart's edge.
   const x0=Math.floor(place[0]),y0=Math.floor(place[1]),fx=place[0]-x0,fy=place[1]-y0;
   const byte=(f:number,x:number,y:number)=>map.data[(Math.min(map.height-1,Math.max(0,y))*map.width+Math.min(map.width-1,Math.max(0,x)))*FIELDS+f];
-  const read=(f:number)=>((byte(f,x0,y0)*(1-fx)+byte(f,x0+1,y0)*fx)*(1-fy)+(byte(f,x0,y0+1)*(1-fx)+byte(f,x0+1,y0+1)*fx)*fy)/BYTE;
-  const patch=patchFade(insideMm,edges.patchFadeMm);
-  const lit=(k:number)=>map.member(k,u,v)?smooth(edgeMm(edges.channelMm),read(k)*(FIELD_MAX_MM-FIELD_MIN_MM)+FIELD_MIN_MM)*patch:0;
-  return {scar:read(0)*patch,channels:[lit(1),lit(2),lit(3)] as [number,number,number]};
+  const depth=(f:number)=>((byte(f,x0,y0)*(1-fx)+byte(f,x0+1,y0)*fx)*(1-fy)+(byte(f,x0,y0+1)*(1-fx)+byte(f,x0+1,y0+1)*fx)*fy)/BYTE*(FIELD_MAX_MM-FIELD_MIN_MM)+FIELD_MIN_MM;
+  const patch=patchFade(insideMm,edges.patchFadeMm),at=(f:number,edge:number)=>map.member(f,u,v)?smooth(edgeMm(edge),depth(f))*patch:0;
+  return {scar:at(0,edges.scarMm),channels:[at(1,edges.channelMm),at(2,edges.channelMm),at(3,edges.channelMm)] as [number,number,number]};
 }

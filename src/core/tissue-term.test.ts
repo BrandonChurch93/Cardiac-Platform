@@ -15,7 +15,7 @@ function real(){
   return {material,shader};
 }
 const count=(text:string,part:string)=>text.split(part).length-1;
-const edges={channelMm:config.look.layers.channels.edgeMm,patchFadeMm:config.look.layers.patchFadeMm},radius=config.look.layers.scar.edgeMm;
+const edges={scarMm:config.look.layers.scar.edgeMm,channelMm:config.look.layers.channels.edgeMm,patchFadeMm:config.look.layers.patchFadeMm};
 
 describe('the term in the tissue\'s own program',()=>{
   it('ANCHOR: the heart\'s real program holds each line the term hangs on exactly once',()=>{
@@ -71,51 +71,50 @@ describe('the term in the tissue\'s own program',()=>{
 describe('what the term adds, on the engine\'s wall',()=>{
   const wall=inspectWall(caseId) as unknown as Wall,[nx,ny,nz]=wall.dimensions,outer=(nz-1)*nx*ny;
   // A base for the tests: every dead cell (the engine's byte 0). The product's base is data that comes from elsewhere.
-  const base=Uint8Array.from({length:nx*ny},(_,i)=>wall.tissue[outer+i]===0?1:0),map=tissueMap(wall,base,radius);
+  const map=tissueMap(wall,Uint8Array.from({length:nx*ny},(_,i)=>wall.tissue[outer+i]===0?1:0));
   const deep=99,STEPS=4;
-  it('lights a channel only in its own cells, and the scar is never more than the share rule gives between its four cells',()=>{
-    const wrong:string[]=[];let lit=0;
+  it('adds nothing anywhere in a healthy cell, and nothing of a layer in a cell that is not of it',()=>{
+    let healthy=0,other=0;const wrong:string[]=[];
     for(let v=0;v<ny;v++)for(let u=0;u<nx;u++){
-      const channel=wall.channel[outer+v*nx+u];
+      const tissue=wall.tissue[outer+v*nx+u],channel=wall.channel[outer+v*nx+u];
       // Every part of the cell, to its very edge: a cell reaches half a cell each way.
       for(let a=0;a<=STEPS;a++)for(let b=0;b<=STEPS;b++){
         const place:[number,number]=[u-.5+a/STEPS*.999,v-.5+b/STEPS*.999],t=termAt(map,place,deep,edges),at=`${place[0]},${place[1]}`;
+        if(tissue===1&&(t.scar!==0||t.channels.some(c=>c!==0)))wrong.push('healthy '+at);
+        // Every cell that is not a scar cell, alive paths and channels too: no scar on it anywhere, to its very edge.
+        if(!map.member(0,u,v)&&t.scar!==0)wrong.push('scar outside its cells '+at);
         if(t.channels.some((c,k)=>c!==0&&channel!==k+1))wrong.push('a channel outside its cells '+at);
-        if(t.channels.some(c=>c>0))lit++;
         if(!(t.scar>=0&&t.scar<=1&&t.channels.every(c=>c>=0&&c<=1)))wrong.push('out of range '+at);
-        const x0=Math.floor(place[0]),y0=Math.floor(place[1]),near=[[x0,y0],[x0+1,y0],[x0,y0+1],[x0+1,y0+1]].map(([x,y])=>map.share(Math.min(nx-1,Math.max(0,x)),Math.min(ny-1,Math.max(0,y))));
-        if(t.scar>Math.max(...near)+1e-12||t.scar<Math.min(...near)-1e-12)wrong.push('scar outside its four cells '+at);
       }
+      if(tissue===1)healthy++;else if(!map.member(0,u,v)&&!channel)other++;
     }
-    expect(wrong).toEqual([]);expect(lit).toBeGreaterThan(0);
+    // The wall has cells that are neither healthy, scar nor channel (the weak return paths): they were checked too.
+    expect(other).toBeGreaterThan(0);
+    expect(wrong).toEqual([]);
+    expect(healthy).toBeGreaterThan(0);
   });
-  it('at a cell\'s middle the scar is the map\'s share for that cell, and every channel cell is lit',()=>{
-    const wrong:string[]=[];let channels=0,scar=0;
+  it('shows every dead cell and every channel cell at its middle, and rises from nothing at a layer\'s own edge',()=>{
+    let dead_=0,channels=0;
     for(let v=0;v<ny;v++)for(let u=0;u<nx;u++){
-      const channel=wall.channel[outer+v*nx+u],t=termAt(map,[u,v],deep,edges);
-      if(Math.abs(t.scar-map.share(u,v))>1e-12)wrong.push(`scar ${u},${v}`);if(t.scar>0)scar++;
-      if(channel){channels++;if(!(t.channels[channel-1]>0))wrong.push(`channel ${u},${v}`);}
+      const tissue=wall.tissue[outer+v*nx+u],channel=wall.channel[outer+v*nx+u],t=termAt(map,[u,v],deep,edges);
+      if(tissue===0){dead_++;expect(t.scar,`dead ${u},${v}`).toBeGreaterThan(0);}
+      if(channel){channels++;expect(t.channels[channel-1],`channel ${u},${v}`).toBeGreaterThan(0);}
     }
-    expect(wrong).toEqual([]);expect(channels).toBeGreaterThan(0);expect(scar).toBeGreaterThan(0);
-  });
-  it('a channel rises from nothing at its own edge',()=>{
+    expect(dead_).toBeGreaterThan(0);expect(channels).toBeGreaterThan(0);
+    // Across a dead cell that has a healthy neighbour on its left, toward that neighbour: less and less, and next to nothing at the edge.
     let found=false;
-    for(let v=1;v<ny-1&&!found;v++)for(let u=1;u<nx-1&&!found;u++){
-      const k=wall.channel[outer+v*nx+u];
-      if(!k||wall.channel[outer+(v-1)*nx+u]===k||wall.channel[outer+(v+1)*nx+u]!==k||wall.channel[outer+v*nx+u-1]!==k||wall.channel[outer+v*nx+u+1]!==k)continue;
+    for(let v=1;v<ny-1&&!found;v++)for(let u=1;u<nx-1&&!found;u++)if(wall.tissue[outer+v*nx+u]===0&&wall.tissue[outer+v*nx+u-1]===1&&wall.tissue[outer+(v-1)*nx+u-1]===1&&wall.tissue[outer+(v+1)*nx+u-1]===1){
       found=true;let last=Infinity;
-      // From the middle of a cell on the channel's upper edge toward that edge: less and less, next to nothing at the edge, nothing past it.
-      for(let y=v;y>=v-.499;y-=.05){const c=termAt(map,[u,y],deep,edges).channels[k-1];expect(c).toBeLessThanOrEqual(last+1e-12);last=c;}
-      expect(termAt(map,[u,v-.499],deep,edges).channels[k-1]).toBeLessThan(.05);expect(termAt(map,[u,v-.501],deep,edges).channels[k-1]).toBe(0);
+      for(let x=u;x>=u-.499;x-=.05){const s=termAt(map,[x,v],deep,edges).scar;expect(s).toBeLessThanOrEqual(last+1e-12);last=s;}
+      expect(termAt(map,[u-.499,v],deep,edges).scar).toBeLessThan(.05);
     }
     expect(found).toBe(true);
   });
   it('gives nothing where the registration gives no place, and fades in from the patch\'s rim',()=>{
-    let u=0,v=0;for(let i=0;i<nx*ny;i++)if(map.share(i%nx,Math.floor(i/nx))===1){u=i%nx;v=Math.floor(i/nx);break;}
-    expect(map.share(u,v)).toBe(1);
+    let u=0,v=0;for(let i=0;i<nx*ny;i++)if(map.depthMm(0,i%nx,Math.floor(i/nx))>=edges.scarMm){u=i%nx;v=Math.floor(i/nx);break;}
     expect(termAt(map,[u,v],0,edges).scar).toBe(0);expect(termAt(map,[u,v],-1,edges).scar).toBe(0);
     expect(termAt(map,[u,v],edges.patchFadeMm,edges).scar).toBe(1);
-    expect(termAt(map,[u,v],edges.patchFadeMm/2,edges).scar).toBeCloseTo(.5,6);
+    const half=termAt(map,[u,v],edges.patchFadeMm/2,edges).scar;expect(half).toBeCloseTo(.5,6);
     expect(termAt(map,[-1,5],deep,edges)).toEqual({scar:0,channels:[0,0,0]});expect(termAt(map,[nx,5],deep,edges)).toEqual({scar:0,channels:[0,0,0]});
   });
 });
