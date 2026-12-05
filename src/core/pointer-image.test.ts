@@ -1,0 +1,90 @@
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe,expect,it} from 'vitest';
+import {POINTER_IMAGE,POINTER_RING_MARK,pointerImages,pointerRules} from './pointer-image';
+
+/** THE PAGE'S POINTER (lead, 8:54 and 10:32 AM MT, 5 December 2026). kit/02-SUBJECT.md line 41: "A small bright dot in a thin
+ * ring. Never a mouse arrow, never a pen, never a hand". The images and the rules are made in pointer-image.ts from named sizes;
+ * the pages carry the rules as text, so that they are there at first paint. This test reads the pages. */
+const root=resolve(__dirname,'..','..');
+const page=readFileSync(resolve(root,'index.html'),'utf8'),sheet=readFileSync(resolve(__dirname,'pointer-light.css'),'utf8');
+/** The shell's own inline style (the lead's "index.html line 14"): the page's one style element whose tag stands on a line of its own. */
+const SHELL_STYLE='\n<style>\n';
+const shellStyle=(html:string)=>{const from=html.indexOf(SHELL_STYLE),to=html.indexOf('</style>',from);return from<0||to<0?'':html.slice(from,to);};
+const svgOf=(uri:string)=>{expect(uri.startsWith('data:image/svg+xml,')).toBe(true);return decodeURIComponent(uri.slice('data:image/svg+xml,'.length));};
+const circles=(svg:string)=>[...svg.matchAll(/<circle ([^>]*)\/>/g)].map(m=>Object.fromEntries([...m[1].matchAll(/([\w-]+)='([^']*)'/g)].map(a=>[a[1],a[2]])));
+const count=(text:string,part:string)=>text.split(part).length-1;
+
+describe('the page\'s pointer: two images',()=>{
+  const {sizePx,hotPx,dotRadiusPx,rimPx,ringRadiusPx,ringPx}=POINTER_IMAGE;
+  it('each is a square of the named size with its middle on the hot spot',()=>{
+    expect(Number.isInteger(sizePx)&&sizePx%2===1).toBe(true);
+    expect(hotPx).toBe((sizePx-1)/2);
+    for(const uri of [pointerImages.dotInRing,pointerImages.dotAlone]){
+      const svg=svgOf(uri);
+      expect(svg).toContain(`width='${sizePx}' height='${sizePx}'`);
+      const drawn=circles(svg);expect(drawn.length).toBeGreaterThan(0);
+      for(const c of drawn){expect(+c.cx).toBe(sizePx/2);expect(+c.cy).toBe(sizePx/2);}
+      // Text a stylesheet can carry inside double quotes: nothing that ends the url or begins a fragment.
+      expect(uri).not.toMatch(/["#<>\n]/);
+    }
+  });
+  it('the dot is bright with a hair of dark rim, the same in both',()=>{
+    const dots=[pointerImages.dotInRing,pointerImages.dotAlone].map(uri=>circles(svgOf(uri)).filter(c=>c.fill!=='none'));
+    expect(dots[0]).toEqual(dots[1]);
+    expect(dots[0].map(c=>+c.r)).toEqual([dotRadiusPx+rimPx,dotRadiusPx]);
+    expect(dots[0][0].fill).toBe(POINTER_IMAGE.dark);expect(dots[0][1].fill).toBe(POINTER_IMAGE.bright);
+    expect(rimPx).toBeGreaterThan(0);expect(rimPx).toBeLessThan(dotRadiusPx);
+  });
+  it('one carries the thin ring, drawn whole inside the image and clear of the dot; the other carries none',()=>{
+    const rings=(uri:string)=>circles(svgOf(uri)).filter(c=>c.fill==='none');
+    expect(rings(pointerImages.dotAlone)).toEqual([]);
+    const ring=rings(pointerImages.dotInRing);expect(ring).toHaveLength(1);
+    expect(+ring[0].r).toBe(ringRadiusPx);expect(+ring[0]['stroke-width']).toBe(ringPx);expect(ring[0].stroke).toBe(POINTER_IMAGE.bright);
+    expect(ringRadiusPx+ringPx/2).toBeLessThanOrEqual(sizePx/2);
+    expect(ringRadiusPx-ringPx/2).toBeGreaterThan(dotRadiusPx+rimPx);
+    expect(ringPx).toBeLessThan(dotRadiusPx);
+  });
+});
+
+describe('the page\'s pointer: two rules',()=>{
+  const QUERY='@media (forced-colors:none){';
+  /** The one rule inside the query. */
+  const inside=(rules:string)=>rules.slice(QUERY.length,-1);
+  const product=inside(pointerRules.product),mark=inside(pointerRules.mark);
+  const hot=`${POINTER_IMAGE.hotPx} ${POINTER_IMAGE.hotPx}`;
+  it('each is one line, inside the query that leaves forced colours alone',()=>{
+    for(const rules of [pointerRules.product,pointerRules.mark]){
+      expect(rules.startsWith(QUERY)).toBe(true);expect(rules.endsWith('}}')).toBe(true);
+      expect(rules).not.toMatch(/[\n\r`]|\$\{/);
+      expect(count(rules,'{')).toBe(2);expect(count(rules,'}')).toBe(2);
+    }
+  });
+  it('the product\'s rule: every element but a typed field, the dot in its ring, ending in auto, with !important',()=>{
+    expect(product).toBe(`*:not(:read-write){cursor:url("${pointerImages.dotInRing}") ${hot},auto!important}`);
+  });
+  it('the mark\'s rule, for the canvas: the dot alone, ending in the hand the canvas has, with !important',()=>{
+    expect(POINTER_RING_MARK).toBe('data-pointer-ring');
+    expect(mark).toBe(`[${POINTER_RING_MARK}] canvas{cursor:url("${pointerImages.dotAlone}") ${hot},grab!important}`);
+  });
+  it('they hide no pointer and name no arrow, pen or hand of their own',()=>{
+    for(const rules of [pointerRules.product,pointerRules.mark]){
+      expect(rules).not.toMatch(/cursor:\s*none/);
+      expect(count(rules,'cursor:')).toBe(1);
+      expect(rules).not.toMatch(/default|pointer!|crosshair|text!/);
+    }
+  });
+});
+
+describe('the page\'s pointer: the pages carry the rules as they are made',()=>{
+  it('the shell\'s inline style carries the product\'s rule once, word for word, and no other page text sets a pointer image',()=>{
+    expect(count(page,SHELL_STYLE)).toBe(1);
+    expect(count(shellStyle(page),pointerRules.product)).toBe(1);
+    expect(count(page,pointerRules.product)).toBe(1);
+    expect(count(page,'cursor:url(')).toBe(1);
+  });
+  it('the runtime\'s stylesheet carries the mark\'s rule once, word for word, and sets no other pointer',()=>{
+    expect(count(sheet,pointerRules.mark)).toBe(1);
+    expect(count(sheet,'cursor')).toBe(1);
+  });
+});
