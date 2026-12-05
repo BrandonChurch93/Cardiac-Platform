@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,committedBytes,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,importClosure,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,importClosure,layoutNeeds,layoutRecord,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
 import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
@@ -953,13 +953,13 @@ describe('all named lines are enforced',()=>{
 // These stub children are reachable only via module injection, never gate.mjs.
 // No Chromium, recorder, subprocess, network or product modification in this matrix.
 const commands=names.slice(0,8),usesBuild=['determinism','routes','screens','layoutcheck','guided'];
-function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite}={}){
+function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite,layout=[]}={}){
   const calls=[],prints=[],reads=[],told=[],l=list(),source=head;
   const logs={build:'Config and 2 approved hashes verified. Wrote and verified 51 physical static entry files',
     test:testLog,enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
     routes:'Verified 51 physical static entry files',layoutcheck:layoutLog()};
   const dist='c'.repeat(64),index='d'.repeat(64);
-  const io={programs:()=>['Programs: stand-ins for this test'],freeBytes:()=>layoutDiskBytes,testConfig:()=>standInSuite[0].config,
+  const io={programs:()=>['Programs: stand-ins for this test'],freeBytes:()=>layoutDiskBytes,machine:()=>({cores:4,platform:'linux',node:'v20.20.2'}),testConfig:()=>standInSuite[0].config,
     context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),recheck:()=>'stand-in comparison with HEAD',
     prepare:(n,dir)=>({name:n,dir}),prepareReceipts:(dir,n)=>({path:dir+'/receipts/'+n+'.jsonl'}),
     readReceipts:(n,q,extra)=>{told.push({n,path:q.path,extra});return 'stand-in process receipts';},prepareBuild:()=>({}),readBuild:()=>({fingerprint:dist,index,files:1,how:'1 created'}),fingerprint:()=>dist,
@@ -971,7 +971,7 @@ function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite}={}){
     const result={pid:123,status:0,signal:null,stdout:logs[n]??'',stderr:''};change(n,result);
     return result;
   };
-  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s),record});
+  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s),record,layout});
   const line=n=>prints.find(s=>s.includes(': '+n+' — '))??'';
   return {ok,calls,prints,reads,told,line,dist,index};
 }
@@ -1000,7 +1000,7 @@ describe('gate with injectable live-command runner',()=>{
     for(const n of commands)expect(limitMinutes[n]).toBe(n==='layoutcheck'?layoutLimitMinutes:15);
     // The figure is written once: the table reads the constant, and no other line of the gate holds it.
     const text=readFileSync('tools/phase-two-check.mjs','utf8');
-    expect(text.match(/layoutLimitMinutes/g)).toHaveLength(2);expect(text).toContain('layoutcheck:layoutLimitMinutes,');
+    expect(text.match(/layoutLimitMinutes/g)).toHaveLength(3);expect(text).toContain('layoutcheck:layoutLimitMinutes,');
     expect(text.match(/(?<![\w.])45(?![\w.])/g)).toHaveLength(2);expect(text).not.toMatch(/(?<![\w.])36(?![\w.])/);
     const r=fakeRun();
     expect(r.prints).toContain('Child time limits in minutes (a timeout is a HOLD): '+commands.map(n=>n+' '+limitMinutes[n]).join(', ')+
@@ -1010,13 +1010,102 @@ describe('gate with injectable live-command runner',()=>{
     for(const c of r.calls)expect(c.timeout).toBe(limitMinutes[c.n]*60*1000);
     expect(r.calls.find(c=>c.n==='layoutcheck').timeout).toBe(2700000);
   });
+  // The lead's rulings of 7:46 PM and 7:57 PM, item 5: the record of finished full passes of the layout judge.
+  it('layout figures: the floors, printed provisional, until a finished full pass is recorded; then the larger of the floor and twice the record',()=>{
+    const where='tools/phase-two-check.mjs (layoutRecord)',here={cores:4,platform:'linux',node:'v20.20.2'};
+    const timed=(n,r)=>{r.error={code:'ETIMEDOUT'};r.status=null;r.signal='SIGKILL';r.group='process group 123 ended; no member of the group left';};
+    const late=o=>fakeRun({...o,change:(n,r)=>{if(n==='layoutcheck')timed(n,r);}});
+    // Today the record is empty: no pass of the present judge has been reported.
+    expect(layoutRecord).toEqual([]);expect(Object.isFrozen(layoutRecord)).toBe(true);
+    const none=layoutNeeds([]);
+    expect(none.minutes).toBe(45);expect(none.bytes).toBe(783117274);
+    expect(none.line).toBe('Layout judge figures: a time limit of 45 minutes and 783117274 bytes of free disk are the provisional floors; no finished full pass of the judge is recorded in '+where);
+    let r=fakeRun();expect(r.prints).toContain(none.line);expect(r.calls.find(c=>c.n==='layoutcheck').timeout).toBe(2700000);
+    // With no record the machine is not asked for.
+    r=fakeRun({changeIO:io=>{io.machine=()=>{throw Error('not asked');};}});expect(r.line('layoutcheck')).toMatch(/^VERIFIED: /);
+    // Both HOLDs that come from the figures say the figure used was the provisional floor.
+    r=fakeRun({changeIO:io=>{io.freeBytes=()=>783117273;}});
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: 783117273 bytes free under out/work/test-unique, 783117274 needed (the provisional floor: twice the 391558637 bytes one measured full pass of an earlier layout judge wrote; no finished full pass of the judge is recorded in '+where+'); short disk is a HOLD');
+    r=late({});
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — timed out after 45 minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass. The limit used was the provisional floor; no finished full pass of the judge is recorded in '+where);
+    // A record line from this machine, larger than the floors: twice the record, and not provisional.
+    const pass=(o={})=>({judge:'24dbdff',head:'b'.repeat(40),auditSha256:'a'.repeat(64),auditBytes:1000000,fileBytes:599000000,windowSeconds:1790.5,wallSeconds:1800.25,cores:4,platform:'linux',node:'v20.20.2',
+      reason:'STATED by the judge\'s author, a stand-in line for this test',...o});
+    const named='the full pass of judge 24dbdff on bbbbbbb recorded in '+where+' (1800.25 s, 600000000 bytes, 4 cores, linux)';
+    let n=layoutNeeds([pass()],here);
+    expect(n.minutes).toBe(61);expect(n.bytes).toBe(1200000000);expect(n.timeWords).toBe('twice '+named);expect(n.diskWords).toBe('twice '+named);
+    expect(n.line).toBe('Layout judge figures: a time limit of 61 minutes (twice '+named+') and 1200000000 bytes of free disk (twice '+named+')');
+    expect(n.line).not.toContain('provisional');
+    r=fakeRun({layout:[pass()],changeIO:io=>{io.freeBytes=()=>1200000000;}});
+    expect(r.prints).toContain(n.line);expect(r.prints).toContain('Child time limits in minutes (a timeout is a HOLD): '+commands.map(c=>c+' '+(c==='layoutcheck'?61:15)).join(', ')+'. Free disk needed before layoutcheck is started (less is a HOLD): 1200000000 bytes');
+    expect(r.calls.find(c=>c.n==='layoutcheck').timeout).toBe(61*60*1000);expect(r.line('layoutcheck')).toMatch(/^VERIFIED: /);
+    for(const c of r.calls)if(c.n!=='layoutcheck')expect(c.timeout).toBe(900000);
+    // The floor's bytes are no longer enough.
+    r=fakeRun({layout:[pass()],changeIO:io=>{io.freeBytes=()=>1199999999;}});
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: 1199999999 bytes free under out/work/test-unique, 1200000000 needed (twice '+named+'); short disk is a HOLD');
+    expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    r=late({layout:[pass()],changeIO:io=>{io.freeBytes=()=>1200000000;}});
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — timed out after 61 minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass. The limit used was twice '+named);
+    // The longer of the two times is the one doubled; the last line is the one in force.
+    expect(layoutNeeds([pass({windowSeconds:2000,wallSeconds:1900})],here).minutes).toBe(67);
+    expect(layoutNeeds([pass({fileBytes:1}),pass()],here).bytes).toBe(1200000000);expect(layoutNeeds([pass(),pass({fileBytes:699000000})],here).bytes).toBe(1400000000);
+    // A record smaller than the floors: the floor stands, and is still said to be provisional.
+    n=layoutNeeds([pass({fileBytes:99000000,windowSeconds:590,wallSeconds:600})],here);
+    const small='the full pass of judge 24dbdff on bbbbbbb recorded in '+where+' (600 s, 100000000 bytes, 4 cores, linux)';
+    expect(n.minutes).toBe(45);expect(n.bytes).toBe(783117274);expect(n.timeWords).toBe('the provisional floor, which is larger than twice '+small);expect(n.diskWords).toBe(n.timeWords);
+    // Exactly at the floor is the record's figure.
+    expect(layoutNeeds([pass({windowSeconds:1,wallSeconds:1350})],here).timeWords).toBe('twice the full pass of judge 24dbdff on bbbbbbb recorded in '+where+' (1350 s, 600000000 bytes, 4 cores, linux)');
+    // A record from a machine with other cores or another platform: never the bare floor. The larger of the floor and twice the record, printed provisional with the words "record from another machine".
+    for(const [o,was,its] of [[{cores:8},'8 cores, linux','4 cores, linux'],[{platform:'darwin'},'4 cores, darwin','4 cores, linux']]){
+      const from='the full pass of judge 24dbdff on bbbbbbb recorded in '+where+' (1800.25 s, 600000000 bytes, '+was+')';
+      const words='provisional, record from another machine (this machine: '+its+'): the larger of the floor and twice '+from;
+      n=layoutNeeds([pass(o)],here);expect(n.minutes).toBe(61);expect(n.bytes).toBe(1200000000);expect(n.timeWords).toBe(words);expect(n.diskWords).toBe(words);
+      expect(n.line).toBe('Layout judge figures: a time limit of 61 minutes ('+words+') and 1200000000 bytes of free disk ('+words+')');
+      r=fakeRun({layout:[pass(o)],changeIO:io=>{io.freeBytes=()=>783117274;}});
+      expect(r.prints).toContain(n.line);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+      expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: 783117274 bytes free under out/work/test-unique, 1200000000 needed ('+words+'); short disk is a HOLD');
+      // A small record from another machine: the floor, with the same words.
+      n=layoutNeeds([pass({...o,fileBytes:99000000,windowSeconds:590,wallSeconds:600})],here);
+      expect(n.minutes).toBe(45);expect(n.bytes).toBe(783117274);expect(n.timeWords).toContain('provisional, record from another machine (this machine: '+its+'): the larger of the floor and twice ');
+    }
+    // Another node on the same cores and platform is the same machine by the ruling's words.
+    expect(layoutNeeds([pass({node:'v22.1.0'})],here).line).not.toContain('provisional');
+    // A line that cannot be read is a HOLD: the judge is not started, the other seven are, and the gate says why at the top.
+    const at='Line 1 of '+where;
+    for(const [o,fault] of [
+      [{reason:''},at+' gives no reason; a figure without one is a HOLD'],[{reason:'too short'},at+' gives no reason'],[{reason:undefined},at+' gives no reason'],
+      [{judge:'24dbdf'},at+' does not name the judge commit and the 40-character head it judged'],[{judge:undefined},at+' does not name the judge commit'],[{head:'bfc082a'},at+' does not name the judge commit'],
+      [{auditSha256:'a'.repeat(63)},at+' does not give the SHA-256 and the length of audit.json'],[{auditBytes:0},at+' does not give the SHA-256 and the length of audit.json'],[{auditBytes:'1000000'},at+' does not give the SHA-256'],
+      [{fileBytes:0},at+' does not give the sum of the per-file byte counts'],[{fileBytes:1.5},at+' does not give the sum'],[{fileBytes:Number.MAX_SAFE_INTEGER},at+' does not give the sum'],[{fileBytes:undefined},at+' does not give the sum'],
+      [{windowSeconds:0},at+' does not give window.seconds and the seconds of the whole command'],[{wallSeconds:NaN},at+' does not give window.seconds'],[{wallSeconds:'1800'},at+' does not give window.seconds'],[{wallSeconds:Infinity},at+' does not give window.seconds'],[{wallSeconds:undefined},at+' does not give window.seconds'],
+      [{cores:0},at+' does not give the cores, platform and node of the machine that ran the pass'],[{platform:''},at+' does not give the cores'],[{node:'20.20.2'},at+' does not give the cores'],[{node:undefined},at+' does not give the cores'],
+    ]){
+      expect(()=>layoutNeeds([pass(o)],here),JSON.stringify(o)).toThrow(fault);
+      // An earlier line that cannot be read holds too, though a later one is in force.
+      expect(()=>layoutNeeds([pass(o),pass()],here),JSON.stringify(o)).toThrow(fault);
+    }
+    for(const bad of [[null],['x'],[[]],null,{}])expect(()=>layoutNeeds(bad,here)).toThrow();
+    for(const m of [undefined,null,{},{cores:0,platform:'linux'},{cores:4},{cores:4,platform:''},{cores:'4',platform:'linux'}])expect(()=>layoutNeeds([pass()],m)).toThrow('No reading of this machine\'s cores and platform');
+    r=fakeRun({layout:[pass({reason:''})]});
+    expect(r.ok).toBe(false);expect(r.prints).toContain('Layout judge figures: none; '+at+' gives no reason; a figure without one is a HOLD. layoutcheck will not be started');
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: '+at+' gives no reason; a figure without one is a HOLD');
+    expect(r.calls.map(c=>c.n)).toEqual(commands.filter(c=>c!=='layoutcheck'));
+    r=fakeRun({layout:[pass()],changeIO:io=>{io.machine=()=>{throw Error('no reading');};}});
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: no reading');expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    r=fakeRun({layout:[pass()],changeIO:io=>{delete io.machine;}});
+    expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck — not started: /);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    // The live reading is the machine's own, read the way the judge writes it in audit.json.
+    const text=readFileSync('tools/phase-two-check.mjs','utf8');
+    expect(text).toContain("machine:()=>({cores:availableParallelism(),platform:process.platform,node:process.version}),");
+    expect(text.match(/io\.machine\(/g)).toHaveLength(1);
+  });
   // Ruling of 6:10 PM, item 2.4, built with G7: the layout judge is not started on a disk it would fill.
   it('layoutcheck is not started with less free disk than twice a measured full pass: a HOLD naming the bytes free and the bytes needed',()=>{
     expect(layoutPassBytes).toBe(391558637);expect(layoutDiskBytes).toBe(783117274);expect(layoutDiskBytes).toBe(2*layoutPassBytes);
     // The two figures are written once each: the measured pass, and twice that.
     const text=readFileSync('tools/phase-two-check.mjs','utf8');
     expect(text.match(/391558637|783117274/g)).toEqual(['391558637']);expect(text).toContain('export const layoutDiskBytes=2*layoutPassBytes;');
-    const short=free=>'HOLD: layoutcheck — npm run layoutcheck — not started: '+free+' bytes free under out/work/test-unique, 783117274 needed (twice the 391558637 bytes one measured full pass of the layout judge wrote); short disk is a HOLD';
+    const short=free=>'HOLD: layoutcheck — npm run layoutcheck — not started: '+free+' bytes free under out/work/test-unique, 783117274 needed (the provisional floor: twice the 391558637 bytes one measured full pass of an earlier layout judge wrote; no finished full pass of the judge is recorded in tools/phase-two-check.mjs (layoutRecord)); short disk is a HOLD';
     for(const free of [0,1,358400,783117273]){
       const asked=[],r=fakeRun({changeIO:io=>{io.freeBytes=dir=>{asked.push(dir);return free;};}});
       expect(r.ok,String(free)).toBe(false);expect(r.line('layoutcheck')).toBe(short(free));
@@ -1050,10 +1139,12 @@ describe('gate with injectable live-command runner',()=>{
     const r=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'}),
       group:'process group 123 ended; no member of the group left'});}});
     expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
-    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after '+(name==='layoutcheck'?45:15)+' minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass$'));
+    // The lead's ruling of 7:57 PM, item 5: a HOLD that comes from the layout time limit says that the figure used was the provisional floor.
+    const floorWords=name==='layoutcheck'?'. The limit used was the provisional floor; no finished full pass of the judge is recorded in tools/phase-two-check.mjs (layoutRecord)':'';
+    expect(r.line(name)).toBe('HOLD: '+name+' — npm '+r.calls.find(c=>c.n===name).args.join(' ')+' — timed out after '+(name==='layoutcheck'?45:15)+' minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass'+floorWords);
     // A runner that does not say what became of the group is reported as such, never as ended.
     const silent=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})});}});
-    expect(silent.line(name)).toMatch(/ minutes; its process group was not ended by the gate; a timeout is a HOLD, never a pass$/);
+    expect(silent.line(name).endsWith(' minutes; its process group was not ended by the gate; a timeout is a HOLD, never a pass'+floorWords)).toBe(true);
     expect(r.prints.at(-1)).toMatch(/^HOLD: Phase 2 did not pass\./);
   });
   for(const name of commands)it('cannot pass when '+name+' exits non-zero, and still attempts the rest',()=>{

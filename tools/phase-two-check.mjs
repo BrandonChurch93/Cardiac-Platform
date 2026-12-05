@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash,randomBytes} from 'node:crypto';
 import {mkdirSync,mkdtempSync,realpathSync,statfsSync} from 'node:fs';
+import {availableParallelism} from 'node:os';
 import {resolve} from 'node:path';
 import {committed,committedBytes,currentList,matchJudgedList} from './judged-list.mjs';
 import {checkPrivateFilm,Unavailable} from './phase-two-blockout.mjs';
@@ -35,11 +36,62 @@ export function freeDiskBytes(dir){
   const s=statfsSync(dir,{bigint:true}),free=s.bavail*s.bsize;
   assert(free<=BigInt(Number.MAX_SAFE_INTEGER),'Free-disk reading out of range');return Number(free);
 }
-export function refuseShortDisk(free,where,needed=layoutDiskBytes){
+const floorDiskWords='the provisional floor: twice the '+layoutPassBytes+' bytes one measured full pass of an earlier layout judge wrote';
+export function refuseShortDisk(free,where,needed=layoutDiskBytes,words=floorDiskWords){
   assert(Number.isSafeInteger(free)&&free>=0,'No reading of free disk under '+where);
   assert(Number.isSafeInteger(needed)&&needed>0,'No figure for the disk the layout judge needs');
-  assert(free>=needed,free+' bytes free under '+where+', '+needed+' needed (twice the '+layoutPassBytes+' bytes one measured full pass of the layout judge wrote); short disk is a HOLD');
+  assert(free>=needed,free+' bytes free under '+where+', '+needed+' needed ('+words+'); short disk is a HOLD');
   return free;
+}
+// The record of finished full passes of the layout judge (the lead's rulings
+// of December 4, 2026, 7:46 PM and 7:57 PM MT). The two figures above are
+// floors and provisional: they come from an earlier judge. One line here per
+// finished full pass; the last line is the one in force. A line holds:
+//   judge        the judge's commit      head         the commit it judged
+//   auditSha256, auditBytes              audit.json of that pass
+//   fileBytes    the sum of the per-file byte counts audit.json gives
+//   windowSeconds  window.seconds of audit.json
+//   wallSeconds  the seconds the whole command took
+//   cores, platform, node                the machine that ran it
+//   reason       who measured it and when
+// With a line in force the gate asks, before the judge is started, for the
+// larger of the floor and twice the record: twice (fileBytes + auditBytes) free
+// and twice the longer of the two times, rounded up to a whole minute. When the
+// record is from a machine with other cores or another platform the figures
+// are the same but are printed provisional with the words "record from
+// another machine". The gate keeps nothing between runs: after a full pass
+// it prints what it measured, and that replaces the record only when it is
+// entered here as a new line.
+export const layoutRecord=Object.freeze([]);
+export function layoutNeeds(record=layoutRecord,machine){
+  const where='tools/phase-two-check.mjs (layoutRecord)';
+  assert(Array.isArray(record),'No layout record in '+where);
+  const floor={minutes:layoutLimitMinutes,bytes:layoutDiskBytes};
+  if(record.length===0){
+    const none='; no finished full pass of the judge is recorded in '+where;
+    return {...floor,timeWords:'the provisional floor'+none,diskWords:floorDiskWords+none,
+      line:'Layout judge figures: a time limit of '+floor.minutes+' minutes and '+floor.bytes+' bytes of free disk are the provisional floors'+none};
+  }
+  const whole=n=>Number.isSafeInteger(n)&&n>0,seconds=n=>typeof n==='number'&&Number.isFinite(n)&&n>0&&n<=7*24*3600;
+  record.forEach((l,i)=>{
+    const at='Line '+(i+1)+' of '+where;
+    assert(l&&typeof l==='object'&&!Array.isArray(l),at+' is not a record line');
+    assert(typeof l.reason==='string'&&l.reason.trim().length>=20,at+' gives no reason; a figure without one is a HOLD');
+    assert(typeof l.judge==='string'&&/^[a-f0-9]{7,40}$/.test(l.judge)&&typeof l.head==='string'&&/^[a-f0-9]{40}$/.test(l.head),at+' does not name the judge commit and the 40-character head it judged');
+    assert(typeof l.auditSha256==='string'&&/^[a-f0-9]{64}$/.test(l.auditSha256)&&whole(l.auditBytes),at+' does not give the SHA-256 and the length of audit.json');
+    assert(whole(l.fileBytes)&&whole(l.fileBytes+l.auditBytes)&&whole(2*(l.fileBytes+l.auditBytes)),at+' does not give the sum of the per-file byte counts');
+    assert(seconds(l.windowSeconds)&&seconds(l.wallSeconds),at+' does not give window.seconds and the seconds of the whole command');
+    assert(whole(l.cores)&&typeof l.platform==='string'&&l.platform.length>0&&typeof l.node==='string'&&/^v\d+\.\d+\.\d+$/.test(l.node),at+' does not give the cores, platform and node of the machine that ran the pass');
+  });
+  assert(machine&&whole(machine.cores)&&typeof machine.platform==='string'&&machine.platform.length>0,'No reading of this machine\'s cores and platform');
+  const l=record[record.length-1],passBytes=l.fileBytes+l.auditBytes,passSeconds=Math.max(l.windowSeconds,l.wallSeconds);
+  const minutes=Math.max(floor.minutes,Math.ceil(2*passSeconds/60)),bytes=Math.max(floor.bytes,2*passBytes);
+  const pass='the full pass of judge '+l.judge.slice(0,7)+' on '+l.head.slice(0,7)+' recorded in '+where+' ('+passSeconds+' s, '+passBytes+' bytes, '+l.cores+' cores, '+l.platform+')';
+  const other=l.cores!==machine.cores||l.platform!==machine.platform;
+  const words=(used,isFloor)=>other?'provisional, record from another machine (this machine: '+machine.cores+' cores, '+machine.platform+'): the larger of the floor and twice '+pass
+    :isFloor?'the provisional floor, which is larger than twice '+pass:'twice '+pass;
+  const timeWords=words(minutes,minutes===floor.minutes&&Math.ceil(2*passSeconds/60)<floor.minutes),diskWords=words(bytes,2*passBytes<floor.bytes);
+  return {minutes,bytes,timeWords,diskWords,line:'Layout judge figures: a time limit of '+minutes+' minutes ('+timeWords+') and '+bytes+' bytes of free disk ('+diskWords+')'};
 }
 export const limitMinutes=Object.freeze({build:15,test:15,determinism:15,enginecheck:15,routes:15,screens:15,layoutcheck:layoutLimitMinutes,guided:15});
 const partsMinutes=15;
@@ -113,12 +165,12 @@ export function expectedProcesses(name,extra,engineTests){
     return engineTests;
   });
 }
-function completed(cmd,args,runner,minutes,receipt,home){
+function completed(cmd,args,runner,minutes,receipt,home,limitWords=''){
   assert(Number.isFinite(minutes)&&minutes>0,'No time limit for '+cmd+' '+args.join(' '));
   const command=cmd+' '+args.join(' '),r=runner(cmd,args,{timeout:minutes*60*1000,receipt,home});
   if(!r||!Number.isInteger(r.pid)||r.pid<=0)throw new NotRun(command+' — child did not start: '+(r?.error?.message??'no process'));
   const output=((r.stdout??'')+'\n'+(r.stderr??'')).replace(/\x1b\[[0-9;]*m/g,'');
-  if(r.error?.code==='ETIMEDOUT')throw Error(command+' — timed out after '+minutes+' minutes; '+(typeof r.group==='string'&&r.group?r.group:'its process group was not ended by the gate')+'; a timeout is a HOLD, never a pass');
+  if(r.error?.code==='ETIMEDOUT')throw Error(command+' — timed out after '+minutes+' minutes; '+(typeof r.group==='string'&&r.group?r.group:'its process group was not ended by the gate')+'; a timeout is a HOLD, never a pass'+(limitWords?'. The limit used was '+limitWords:''));
   if(r.error)throw Error(command+' — '+r.error.message);
   if(r.signal||r.status!==0){
     const lines=output.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -341,6 +393,7 @@ const liveIO={
     return Object.fromEntries(importClosure(suiteFiles,f=>tracked.has(f),committed).map(f=>[f,digest(committedBytes(f))]));
   },
   freeBytes(dir){assert(dir===liveDir,'Free disk is read for this run\'s directory only');return freeDiskBytes(dir);},
+  machine:()=>({cores:availableParallelism(),platform:process.platform,node:process.version}),
   context(){
     assert(liveDir,'No run directory');
     const root=process.cwd(),before=checkoutEqualsHead(root);refuseLocalOverrides(root);
@@ -362,7 +415,7 @@ const liveIO={
 };
 // Injection is a module-level testing seam only. The CLI has no fake-runner
 // flag, configuration selector or receipt-only alternative to the eight commands.
-export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,record=skippedRecord}={}){
+export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,record=skippedRecord,layout=layoutRecord}={}){
   const rows=[];const emit=(name,state,detail)=>{rows.push({name,state});print(state+': '+name+' — '+detail);};
   const perform=(name,fn,state='VERIFIED')=>{
     try{const detail=fn();assert(typeof detail==='string'&&detail.length>0,'Missing synchronous check result');emit(name,state,detail);}
@@ -370,8 +423,13 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
   };
   let preflight,ctx,built=null;
   try{for(const line of io.programs())print(line);ctx=io.context();}catch(e){preflight=e;}
-  print('Child time limits in minutes (a timeout is a HOLD): '+Object.entries(limitMinutes).map(([n,m])=>n+' '+m).join(', ')+
-    '. Free disk needed before layoutcheck is started (less is a HOLD): '+layoutDiskBytes+' bytes');
+  // The layout judge's two figures: the floors, or the record of its last finished full pass. Cannot tell is a HOLD on its line.
+  let needs=null,needsFault=null;
+  try{needs=layoutNeeds(layout,layout.length?io.machine():null);}catch(e){needsFault=e;}
+  const limits={...limitMinutes,...(needs?{layoutcheck:needs.minutes}:{})};
+  print('Child time limits in minutes (a timeout is a HOLD): '+Object.entries(limits).map(([n,m])=>n+' '+m).join(', ')+
+    '. Free disk needed before layoutcheck is started (less is a HOLD): '+(needs?needs.bytes:layoutDiskBytes)+' bytes');
+  print(needs?needs.line:'Layout judge figures: none; '+needsFault.message+'. layoutcheck will not be started');
   const clean=()=>{if(preflight)throw preflight;};
   for(const [name,script] of Object.entries(programs)){
     perform(name,()=>{
@@ -387,7 +445,7 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
       if(name==='test'){try{refuseChangedSuite(ctx.pkg.scripts.test,io.testConfig(),record);}catch(e){throw Error(command+' — not started: '+e.message);}}
       // The layout judge is not started on a disk it would fill: read just before it, after the other checks have written.
       if(name==='layoutcheck'){
-        let free;try{free=io.freeBytes(ctx.dir);refuseShortDisk(free,ctx.dir);}catch(e){throw Error(command+' — not started: '+e.message);}
+        let free;try{if(needsFault)throw needsFault;free=io.freeBytes(ctx.dir);refuseShortDisk(free,ctx.dir,needs.bytes,needs.diskWords);}catch(e){throw Error(command+' — not started: '+e.message);}
       }
       const observation=browser?io.prepare(name,dir,ctx.cfg):name==='build'?io.prepareBuild():null;
       let receipts=null;
@@ -395,7 +453,7 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
         receipts=io.prepareReceipts(ctx.dir,name);
         // The distribution is fingerprinted before and after every check that uses it.
         const distBefore=usesDist&&built?io.fingerprint():null,start=Date.now();
-        const log=completed('npm',args,runner,limitMinutes[name],receipts.path,receipts.home),finish=Date.now();
+        const log=completed('npm',args,runner,limits[name],receipts.path,receipts.home,name==='layoutcheck'?needs.timeWords:''),finish=Date.now();
         // Run the named commands even after a failure, but never credit stale dist.
         if(usesDist){
           assert(built&&rows.some(r=>r.name==='build'&&r.state==='VERIFIED'),command+' — current build did not pass');
