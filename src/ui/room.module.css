@@ -102,7 +102,7 @@
 .cardMiddle i{width:12px;height:12px;border:2px solid #8c7657;border-right-color:var(--accent);border-radius:50%}
 .cardMiddle strong{font-weight:520;font-size:max(clamp(17px,1.37vw,27px),var(--text-min));line-height:1.12;letter-spacing:-.045em}
 .cardProcedure,.cardFoot{font-size:max(13px,var(--text-min));color:var(--muted)}.cardFoot{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}.cardFoot .arrow{color:var(--accent);width:16px}
-.filters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:20px 0}.filters label{flex:1;min-width:110px;font-size:max(13px,var(--text-min));color:var(--muted)}.filters input,.filters select{margin-top:4px;width:100%}
+.filters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:20px 0}.filters label{flex:1;min-width:110px;font-size:max(13px,var(--text-min));color:var(--muted)}.filters input,.filters select{margin-top:4px;width:100%}.filters input{min-height:var(--touch)}
 .caseList{grid-template-columns:1fr}.caseList .caseCard{display:grid;grid-template-columns:1fr 1.6fr 1.2fr 1.1fr;gap:9px;align-items:center}.caseList .cardMeta span:last-child,.caseList .cardMiddle i{display:none}.caseList .cardMiddle,.caseList .cardFoot{margin:0}.caseList .cardFoot{border:0;padding:0}
 .dialog{background:#201f1b;color:var(--ink);border:1px solid #827767;border-radius:12px;width:min(760px,calc(100vw - 30px));max-height:82svh;padding:0;box-shadow:0 30px 90px #0009}
 .dialog::backdrop{background:#080807bc}.dialog>div{padding:clamp(20px,3vw,40px)}.dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog h2{font-size:clamp(28px,3vw,48px);font-weight:480;letter-spacing:-.06em}.dialog p{margin:10px 0;color:var(--muted)}
