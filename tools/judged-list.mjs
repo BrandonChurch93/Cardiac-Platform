@@ -80,6 +80,12 @@ export function judgedList(cfg,cut){
 // for GitHub's view of the ledger (GitHub Flavored Markdown, then GitHub's HTML
 // filter). The gate does not try to understand Markdown in general. It accepts
 // one plain shape and refuses, with the line number, whatever it cannot place:
+//  0. The whole ledger is UTF-8 with LF line ends only: no carriage-return
+//     byte anywhere, no byte-order mark, no other control character except
+//     TAB, no Unicode line or paragraph separator. GitHub ends a line at a
+//     carriage return and skips a leading byte-order mark; the gate splits on
+//     LF only, so with either in the file the two would not be reading the
+//     same lines. The refusal names the byte and its offset in the file.
 //  1. Up to the end of the block, outside code fences, no line may hold "<"
 //     followed by a letter, "/", "!" or "?", except the two marker lines. That
 //     rules out every raw HTML element, comment, declaration and literal
@@ -98,9 +104,26 @@ export function judgedList(cfg,cut){
 //  5. The block's bytes equal the generated block exactly (LF only, no trailing
 //     space), which fixes the header row, the delimiter row and all 42 rows.
 const html=/<[A-Za-z\/!?]/;
+// Rule 0, on the bytes, before anything is decoded. Returns nothing or throws
+// naming the first offending byte and its offset from the start of the file.
+function refuseUnsureBytes(raw){
+  const hex=n=>'0x'+n.toString(16).toUpperCase().padStart(2,'0');
+  const no=(i,what)=>{throw Error('Cannot tell that the Phase 2 judged list displays as a table: ledger byte offset '+i+' is '+what+
+    '; the ledger must be UTF-8 with LF line ends only, no byte-order mark and no other control character');};
+  for(let i=0;i<raw.length;i++){
+    const c=raw[i];
+    if(c===0x0D)no(i,'a carriage return ('+hex(c)+')');
+    if(c<0x20&&c!==0x0A&&c!==0x09||c===0x7F)no(i,'a control character ('+hex(c)+')');
+    if(c===0xEF&&raw[i+1]===0xBB&&raw[i+2]===0xBF)no(i,'a byte-order mark (0xEF 0xBB 0xBF)');
+    if(c===0xC2&&raw[i+1]>=0x80&&raw[i+1]<=0x9F)no(i,'a control character (0xC2 '+hex(raw[i+1])+')');
+    if(c===0xE2&&raw[i+1]===0x80&&(raw[i+2]===0xA8||raw[i+2]===0xA9))no(i,'a line or paragraph separator (0xE2 0x80 '+hex(raw[i+2])+')');
+  }
+}
 export function matchJudgedList(progress,expected){
   const raw=Buffer.isBuffer(progress)?progress:Buffer.from(progress);
-  const lines=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw).split('\n'),offset=[],heads=[];
+  refuseUnsureBytes(raw);
+  let text;try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw);}catch{throw Error('Cannot tell that the Phase 2 judged list displays as a table: the ledger is not valid UTF-8');}
+  const lines=text.split('\n'),offset=[],heads=[];
   const refuse=(i,why)=>{throw Error('Cannot tell that the Phase 2 judged list displays as a table: ledger line '+(i+1)+' '+why);};
   assert(lines.filter(x=>x===begin).length===1&&lines.filter(x=>x===end).length===1,'Missing/duplicate Phase 2 ledger block');
   const a=lines.indexOf(begin),b=lines.indexOf(end);assert(b>a,'Phase 2 ledger block markers are out of order');

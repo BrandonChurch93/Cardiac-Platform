@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {committed,committedBytes,currentList,matchJudgedList} from './judged-list.mjs';
 import {checkPrivateFilm,Unavailable} from './phase-two-blockout.mjs';
 import {NotRun,browserVersion,callerVariables,checkoutEqualsHead,distFingerprint,fixedVariables,gitBytes,kit,npmFlags,prepareBuild,readBuild,
-  prepareObservation,prepareReceipts,readObservation,readReceipts,receiptVariable,refuseLocalOverrides,scriptShell,startChild,systemPath} from './phase-two-witness.mjs';
+  prepareObservation,prepareReceipts,readObservation,readReceipts,receiptVariable,refuseLocalOverrides,scriptShell,startChild,systemPath,homeFolders,homeVariables} from './phase-two-witness.mjs';
 
 const programs=Object.freeze({
   build:'node tools/validate.mjs && vite build && node tools/credits.mjs && node tools/route-files.mjs --emit',
@@ -61,9 +61,23 @@ export function publication(tree,policy,log){
 // beside node, with flags that pin the script shell and switch off user and
 // global config. The environment is built from the fixed list, not inherited.
 let liveDir=null;
-const liveRunner=(cmd,args,{timeout,receipt})=>{
-  assert(liveDir,'No run directory');const {programs:p,env}=kit();
-  return startChild(p,env,cmd,args,{runDir:liveDir,timeout,receipt});
+// The home of one child: a new directory with the empty config, cache and data
+// folders, made by the gate. Fails if the name is already there.
+export function makeChildHome(runDir,name){
+  const home=resolve(runDir,'home',name);mkdirSync(home);for(const d of homeFolders)mkdirSync(resolve(home,d));
+  return home;
+}
+// The gate cannot vouch for a process that was started with a preload or other
+// Node settings of the caller's: they run inside the gate itself.
+export function refuseCallerNodeSettings(nodeOptions=process.env.NODE_OPTIONS,execArgv=process.execArgv){
+  const set=[];
+  if(nodeOptions!==undefined&&nodeOptions!=='')set.push('NODE_OPTIONS='+nodeOptions);
+  if(execArgv.length)set.push('node was started with '+execArgv.join(' '));
+  assert(set.length===0,'The caller\'s Node settings reach the gate\'s own process: '+set.join('; ')+'. Start the gate as "node tools/gate.mjs --phase 2" with NODE_OPTIONS unset');
+}
+const liveRunner=(cmd,args,{timeout,receipt,home})=>{
+  assert(liveDir,'No run directory');assert(home,'No home directory for the child');const {programs:p,env}=kit();
+  return startChild(p,env,cmd,args,{runDir:liveDir,timeout,receipt,home});
 };
 // The node processes a script must have run, one per command of the reviewed
 // script text: the script path and its arguments as the process itself reports
@@ -77,12 +91,12 @@ export function expectedProcesses(name,extra,engineTests){
     return engineTests;
   });
 }
-function completed(cmd,args,runner,minutes,receipt){
+function completed(cmd,args,runner,minutes,receipt,home){
   assert(Number.isFinite(minutes)&&minutes>0,'No time limit for '+cmd+' '+args.join(' '));
-  const command=cmd+' '+args.join(' '),r=runner(cmd,args,{timeout:minutes*60*1000,receipt});
+  const command=cmd+' '+args.join(' '),r=runner(cmd,args,{timeout:minutes*60*1000,receipt,home});
   if(!r||!Number.isInteger(r.pid)||r.pid<=0)throw new NotRun(command+' — child did not start: '+(r?.error?.message??'no process'));
   const output=((r.stdout??'')+'\n'+(r.stderr??'')).replace(/\x1b\[[0-9;]*m/g,'');
-  if(r.error?.code==='ETIMEDOUT')throw Error(command+' — timed out after '+minutes+' minutes; a timeout is a HOLD, never a pass');
+  if(r.error?.code==='ETIMEDOUT')throw Error(command+' — timed out after '+minutes+' minutes; '+(typeof r.group==='string'&&r.group?r.group:'its process group was not ended by the gate')+'; a timeout is a HOLD, never a pass');
   if(r.error)throw Error(command+' — '+r.error.message);
   if(r.signal||r.status!==0){
     const lines=output.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -144,30 +158,40 @@ function parts(){
   const baseline='f1bb547d2c83a203fd79dd62936315ee328b6aec';
   assert.equal(r.baseline.revision,baseline,'Unregistered parts baseline');
   validatePartRoster(r,cfg,JSON.parse(git('show',baseline+':config/showcase.json')));
-  const log=completed('node',['tools/parts.mjs','--phase=2','--source-proof'],liveRunner,partsMinutes);
+  const log=completed('node',['tools/parts.mjs','--phase=2','--source-proof'],liveRunner,partsMinutes,undefined,makeChildHome(liveDir,'parts'));
   const first=log.split('\n')[0];assert(first.startsWith('Inventory: '+r.parts.length+' stand-ins across '+cfg.units.length+' units;'));
   return first+' Registration only, not a finished-parts claim.';
+}
+// The lines printed before the first child: the programs and the complete child environment.
+export function programLines(p,env,browser){
+  return ['Programs (absolute, resolved before the first child): node '+p.node+' '+process.version+'; npm '+p.npm+' '+p.npmVersion+
+        '; git '+p.git+'; script shell '+scriptShell+'; ffprobe '+(p.ffprobe??'not found in '+systemPath.join(', '))+'; browser '+browser,
+      'Child environment (complete; npm adds its own npm_* variables): '+Object.entries(env).map(([k,v])=>k+'='+v).join(' ')+
+        '. From the caller by name: '+(callerVariables.join(', ')||'nothing')+'. Fixed: PATH (node directory, '+systemPath.join(', ')+'), '+Object.keys(fixedVariables).join(', ')+
+        '. For each npm or node child, and for the browser asked for its version above, '+Object.keys(homeVariables('')).join(', ')+
+        ' are replaced: HOME is out/work/gate-two-<run>/home/<check>, a new directory the gate makes holding only empty .config, .cache and .local/share folders, and it is left in place. '+
+        'The caller\'s home directory, XDG_* variables, FONTCONFIG_FILE, FONTCONFIG_PATH and every other font variable reach no child. git and ffprobe run with HOME='+fixedVariables.HOME+'.',
+      'Each "npm ..." below is started as: '+p.node+' '+p.npm+' '+npmFlags('out/work/gate-two-<run>').join(' ')+' ...',
+      'Process receipts: every node process a script starts loads tools/phase-two-witness.mjs first ('+receiptVariable+
+        '=out/work/gate-two-<run>/receipts/<check>-<nonce>.jsonl) and appends its arguments and exit code there when it exits. No check is VERIFIED on printed words or an exit code alone.'];
 }
 const ignoredOutputs=['out/work/gate-two-x','out/work/guide-visitor-x','dist/index.html'];
 const liveIO={
   // Resolved and printed before the first child. Throws when node, npm or git
   // cannot be pinned, and then no check runs.
   programs(){
+    refuseCallerNodeSettings();
     const {programs:p,env}=kit();
-    return ['Programs (absolute, resolved before the first child): node '+p.node+' '+process.version+'; npm '+p.npm+' '+p.npmVersion+
-        '; git '+p.git+'; script shell '+scriptShell+'; ffprobe '+(p.ffprobe??'not found in '+systemPath.join(', '))+'; browser '+browserVersion(p,env),
-      'Child environment (complete; npm adds its own npm_* variables): '+Object.entries(env).map(([k,v])=>k+'='+v).join(' ')+
-        '. From the caller by name only: '+callerVariables.join(', ')+'. Fixed: PATH (node directory, '+systemPath.join(', ')+'), '+Object.keys(fixedVariables).join(', ')+'.',
-      'Each "npm ..." below is started as: '+p.node+' '+p.npm+' '+npmFlags('out/work/gate-two-<run>').join(' ')+' ...',
-      'Process receipts: every node process a script starts loads tools/phase-two-witness.mjs first ('+receiptVariable+
-        '=out/work/gate-two-<run>/receipts/<check>-<nonce>.jsonl) and appends its arguments and exit code there when it exits. No check is VERIFIED on printed words or an exit code alone.'];
-  },
-  context(){
-    const root=process.cwd(),before=checkoutEqualsHead(root);refuseLocalOverrides(root);
+    // The run directory is made here, before the browser is asked for its version: that child gets a home too.
     // The gate writes only under ignored paths and removes nothing.
     assert.equal(git('check-ignore',...ignoredOutputs),ignoredOutputs.join('\n'),'Gate output paths are not all ignored');
     mkdirSync('out/work',{recursive:true});assert.equal(realpathSync('out/work'),resolve('out/work'),'Redirected private work directory');
-    liveDir=mkdtempSync('out/work/gate-two-');mkdirSync(liveDir+'/receipts');
+    liveDir=mkdtempSync('out/work/gate-two-');mkdirSync(liveDir+'/receipts');mkdirSync(liveDir+'/home');
+    return programLines(p,env,browserVersion(p,env,makeChildHome(liveDir,'browser')));
+  },
+  context(){
+    assert(liveDir,'No run directory');
+    const root=process.cwd(),before=checkoutEqualsHead(root);refuseLocalOverrides(root);
     return {pkg:JSON.parse(committed('package.json')),cfg:JSON.parse(committed('config/showcase.json')),source:before.head,dir:liveDir,before};
   },
   recheck(ctx){
@@ -175,7 +199,8 @@ const liveIO={
     return after.files+' tracked working files hashed against HEAD '+after.head+' before the first child and after the last; no assume-unchanged or skip-worktree bit; ignored directories such as node_modules are not covered';
   },
   prepare:prepareObservation,read:readObservation,parts,
-  prepareReceipts:(dir,name)=>prepareReceipts(dir,name,randomBytes(16).toString('hex')),
+  // One new home directory per check, beside its receipt file.
+  prepareReceipts:(dir,name)=>Object.assign(prepareReceipts(dir,name,randomBytes(16).toString('hex')),{home:makeChildHome(dir,name)}),
   readReceipts:(name,q,extra)=>readReceipts(q,process.cwd(),expectedProcesses(name,extra,
     gitBytes(['ls-tree','-z','--name-only','HEAD','src/engine/']).toString('utf8').split('\0').filter(n=>n.endsWith('.node-test.mjs')))),list:currentList,ledger:()=>committedBytes('kit/PROGRESS.md'),
   prepareBuild,readBuild,fingerprint:()=>distFingerprint('dist'),
@@ -201,6 +226,8 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
       const browser=graphics.has(name),args=name==='test'?['test']:['run',name];
       const dir=name==='guided'?'out/work/guide-visitor-'+ctx.source.slice(0,7)+'-native':ctx.dir+'/'+name;
       if(name==='determinism')args.push('--','--fixture=proof','--out='+dir);
+      // A test marked "only" at HEAD fails the run instead of quietly skipping the rest.
+      if(name==='test')args.push('--','--allowOnly=false');
       if(name==='screens')args.push('--','--out='+dir);
       const usesDist=browser||['routes','layoutcheck'].includes(name),command='npm '+args.join(' ');
       const observation=browser?io.prepare(name,dir,ctx.cfg):name==='build'?io.prepareBuild():null;
@@ -209,7 +236,7 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
         receipts=io.prepareReceipts(ctx.dir,name);
         // The distribution is fingerprinted before and after every check that uses it.
         const distBefore=usesDist&&built?io.fingerprint():null,start=Date.now();
-        const log=completed('npm',args,runner,limitMinutes[name],receipts.path),finish=Date.now();
+        const log=completed('npm',args,runner,limitMinutes[name],receipts.path,receipts.home),finish=Date.now();
         // Run the named commands even after a failure, but never credit stale dist.
         if(usesDist){
           assert(built&&rows.some(r=>r.name==='build'&&r.state==='VERIFIED'),command+' — current build did not pass');
@@ -241,7 +268,7 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
   const resolved=()=>{if(error)throw error;return list;};
   perform(informational[0],()=>resolved().nulls.length+' explicit null value(s): '+list.nulls.join(', '),'INFO');
   perform(informational[1],()=>resolved().unspecifiedCount+' fields in two recordings: pixel size, capture rate and frame count, each.','INFO');
-  perform('judged list written',()=>{const l=resolved();matchJudgedList(io.ledger(),l.block);return l.rows.length+' exact planned views; ledger SHA-256 '+digest(l.block)+'; not actual judgments';});
+  perform('judged list written',()=>{const l=resolved();matchJudgedList(io.ledger(),l.block);return l.rows.length+' exact planned views; judged-list block SHA-256 '+digest(l.block)+' (the generated block, which the ledger\'s block equals byte for byte; not a hash of the ledger file); not actual judgments';});
   const ok=disposition(rows);
   print((ok?'Phase 2 obligations satisfied with publication WITHHELD; no live playback claim.':'HOLD: Phase 2 did not pass.')+' Private blockout checked without recording or re-encoding; no public address started.');
   return ok;

@@ -240,16 +240,27 @@ export function readReceipts(q,root,expected){
 // the gate; npm is the npm-cli.js installed beside it; git, sh and ffprobe come
 // from the fixed directories below.
 export const systemPath=Object.freeze(['/usr/local/bin','/usr/bin','/bin']);
-export const callerVariables=Object.freeze(['HOME']);
+// Nothing is copied from the caller, HOME included. Fonts and font settings,
+// git attributes and ignore lists, npm files and browser folders under the
+// caller's home directory would otherwise reach a child. The gate's own git
+// and ffprobe calls get HOME=/dev/null, under which no file can be found.
+// Every other child (npm, node, the browser asked for its version) gets a new
+// directory of this run instead (see startChild), because the browser needs a
+// home it can write to. No XDG_* or font variable is in the list either.
+export const callerVariables=Object.freeze([]);
+export const noHome='/dev/null';
 // git reads no user or system config in the gate or in any child. The
 // repository's own .git/config is still read.
-export const fixedVariables=Object.freeze({GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',
+export const fixedVariables=Object.freeze({HOME:noHome,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',
   GIT_NO_REPLACE_OBJECTS:'1',NO_COLOR:'1'});
 // The kit's browser. No environment variable can select another one.
 export const browserPath='/opt/pplx-chromium/chrome';
-export function browserVersion(programs,env){
+// home: a new directory of this run with the empty folders, as for every other
+// child that is or starts a browser.
+export function browserVersion(programs,env,home){
+  assert(typeof home==='string'&&emptyHome(home),'Browser home is not a new empty directory: '+home);
   if(!runnable(browserPath))return 'not found at '+browserPath+' (browser checks will not run)';
-  const r=spawnSync(browserPath,['--version'],{encoding:'utf8',timeout:60000,env});
+  const r=spawnSync(browserPath,['--version'],{encoding:'utf8',timeout:60000,env:{...env,...homeVariables(home)}});
   return browserPath+' '+(r.status===0&&r.stdout.trim()?r.stdout.trim().split('\n')[0]:'gave no version line');
 }
 export const scriptShell='/bin/sh';
@@ -273,7 +284,8 @@ export function resolvePrograms(execPath=process.execPath){
     git,ffprobe:onSystemPath('ffprobe'),path:[...new Set([bin,...systemPath])].join(':')});
 }
 // The complete environment of a child. Only the names in callerVariables are
-// copied from the caller; npm then adds its own npm_* variables.
+// copied from the caller, and that list is empty; npm then adds its own npm_*
+// variables.
 export function childEnv(programs,caller=process.env){
   const env={PATH:programs.path,...fixedVariables};
   for(const k of callerVariables)if(typeof caller[k]==='string'&&caller[k])env[k]=caller[k];
@@ -281,17 +293,49 @@ export function childEnv(programs,caller=process.env){
 }
 // Command-line flags outrank npm's environment variables and every npmrc. The
 // user and global config are pointed at two names inside this run's new
-// directory, which the gate never writes.
+// directory, which the gate never writes. --workspaces=false stops npm from
+// walking above the checkout: without it a package.json with "workspaces" in a
+// parent folder makes that folder the project, its .npmrc is read, and
+// "workspace=<other>" there runs another package's scripts in place of these.
 export const npmFlags=runDir=>['--script-shell='+scriptShell,'--node-options='+witnessOption,
   '--userconfig='+join(resolve(runDir),'no-npm-user-config'),'--globalconfig='+join(resolve(runDir),'no-npm-global-config'),
-  '--ignore-scripts','--no-update-notifier'];
-export function startChild(programs,env,kind,args,{runDir,timeout,cwd,receipt}={}){
+  '--workspaces=false','--ignore-scripts','--no-update-notifier'];
+// home: the child's HOME, a new directory <run>/home/<check> that the gate made
+// for this one child, holding only the empty folders of homeFolders. The three
+// XDG variables point at those folders. Without it HOME stays /dev/null.
+export const homeFolders=Object.freeze(['.config','.cache','.local','.local/share']);
+export const homeVariables=home=>({HOME:home,XDG_CONFIG_HOME:join(home,'.config'),XDG_CACHE_HOME:join(home,'.cache'),XDG_DATA_HOME:join(home,'.local','share')});
+const emptyHome=home=>{
+  const names=d=>readdirSync(join(home,d)).sort().join(' '),folder=d=>lstatSync(join(home,d)).isDirectory();
+  try{return lstatSync(home).isDirectory()&&names('.')==='.cache .config .local'&&homeFolders.every(folder)&&names('.config')===''&&names('.cache')===''&&names('.local')==='share'&&names('.local/share')==='';}
+  catch{return false;}
+};
+export function startChild(programs,env,kind,args,{runDir,timeout,cwd,receipt,home}={}){
   if(receipt){assert(receiptName.test(receipt),'Receipt path is not inside this run\'s directory');env={...env,[receiptVariable]:receipt};}
+  if(home!==undefined){
+    assert(typeof home==='string'&&/^[a-z]+$/.test(basename(home))&&home===join(resolve(runDir),'home',basename(home)),'Child home is not inside this run\'s directory');
+    assert(realpathSync(home)===realpathSync(resolve(runDir))+'/home/'+basename(home)&&emptyHome(home),'Child home is not a new empty directory: '+home);
+    env={...env,...homeVariables(home)};
+  }
   assert(kind==='npm'||kind==='node','Unknown child kind');
   if(kind==='npm')for(const n of ['no-npm-user-config','no-npm-global-config'])
     assert(!lstatSync(join(resolve(runDir),n),{throwIfNoEntry:false}),'npm config stand-in exists: '+n);
-  return spawnSync(programs.node,kind==='npm'?[programs.npm,...npmFlags(runDir),...args]:args,
-    {encoding:'utf8',timeout,maxBuffer:24<<20,env,cwd});
+  // detached: the child leads a process group of its own, so that everything it
+  // started can be ended with it when the time limit cuts it off.
+  const r=spawnSync(programs.node,kind==='npm'?[programs.npm,...npmFlags(runDir),...args]:args,
+    {encoding:'utf8',timeout,maxBuffer:24<<20,env,cwd,detached:true});
+  if(r.error?.code==='ETIMEDOUT'&&Number.isInteger(r.pid)&&r.pid>1)r.group=endGroup(r.pid);
+  return r;
+}
+// Ends every process of the group the cut-off child led and waits until the
+// group has no member left. This stops processes; it removes no file.
+export function endGroup(pid,waitMs=10000){
+  const alive=()=>{try{process.kill(-pid,0);return true;}catch(e){if(e.code==='ESRCH')return false;throw e;}};
+  if(!alive())return 'process group '+pid+' had no member left';
+  try{process.kill(-pid,'SIGKILL');}catch(e){if(e.code!=='ESRCH')throw e;}
+  const pause=new Int32Array(new SharedArrayBuffer(4));
+  for(let waited=0;waited<=waitMs;waited+=20){if(!alive())return 'process group '+pid+' ended; no member left';Atomics.wait(pause,0,0,20);}
+  return 'process group '+pid+' STILL HAS A MEMBER '+waitMs/1000+' s after SIGKILL';
 }
 // npm puts node_modules/.bin of the checkout and of every directory above it
 // in front of PATH. None of them may carry a program the checks call by name,

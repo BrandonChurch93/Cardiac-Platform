@@ -6,9 +6,10 @@ import {execFileSync,spawnSync} from 'node:child_process';
 import {chmodSync,existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,isAbsolute,join} from 'node:path';
-import {checkPhaseTwo} from './phase-two-check.mjs';
+import {checkPhaseTwo,expectedProcesses,makeChildHome,programLines} from './phase-two-check.mjs';
+import {pathToFileURL} from 'node:url';
 import {judgedList} from './judged-list.mjs';
-import {NotRun,browserPath,callerVariables,checkoutEqualsHead,childEnv,fixedVariables,npmFlags,prepareReceipts,readReceipts,receiptVariable,refuseIndexBits,refuseLocalOverrides,
+import {NotRun,browserPath,browserVersion,callerVariables,checkoutEqualsHead,childEnv,endGroup,fixedVariables,homeFolders,homeVariables,noHome,npmFlags,prepareReceipts,readReceipts,receiptVariable,refuseIndexBits,refuseLocalOverrides,
   resolvePrograms,scriptShell,startChild,systemPath,witnessOption,workingFilesEqualHead} from './phase-two-witness.mjs';
 
 // These tests start real npm and git children. Inside the full suite the machine
@@ -30,7 +31,8 @@ function hostile(){
     npm_config_userconfig:join(home,'.npmrc'),npm_config_globalconfig:join(root,'global-npmrc'),NPM_CONFIG_GLOBALCONFIG:join(root,'global-npmrc'),
     npm_config_ignore_scripts:'false',NODE_OPTIONS:'--require '+join(root,'preload.cjs'),NODE_PATH:bin,
     CARDIAC_CHROME:join(bin,'node'),CARDIAC_PHASE2_BLOCKOUT_DIR:root,SHELL:shell,ComSpec:shell,LD_PRELOAD:'',BASH_ENV:join(root,'preload.cjs'),ENV:join(root,'preload.cjs'),
-    GIT_CONFIG_GLOBAL:join(home,'.gitconfig'),GIT_DIR:root,XDG_CONFIG_HOME:join(home,'xdg')};
+    GIT_CONFIG_GLOBAL:join(home,'.gitconfig'),GIT_DIR:root,XDG_CONFIG_HOME:join(home,'xdg'),XDG_CACHE_HOME:join(home,'xdg-cache'),XDG_DATA_HOME:join(home,'xdg-data'),
+    FONTCONFIG_FILE:join(home,'.config','fontconfig','fonts.conf'),FONTCONFIG_PATH:join(home,'.config','fontconfig'),FONTCONFIG_SYSROOT:root,FC_DEBUG:'1'};
   return {root,home,bin,shell,env};
 }
 // The reader's toy case: a package whose script exits 7.
@@ -42,6 +44,8 @@ function toy(){
 }
 const plain=()=>({PATH:dirname(programs.node)+':/usr/bin:/bin',HOME:temp('plain-home')});
 const npmRaw=(env,cwd,...args)=>spawnSync(programs.node,[programs.npm,...args],{env,cwd,encoding:'utf8',timeout:60000});
+// A run directory shaped like the gate's, and in it the home the gate would make for one check.
+const newRun=()=>{const run=join(temp('run'),'out','work','gate-two-test');mkdirSync(join(run,'home'),{recursive:true});mkdirSync(join(run,'receipts'));return run;};
 describe('programs are found by absolute path before the first child',()=>{
   it('node is the running binary, npm is the npm-cli.js beside it, git comes from the fixed directories',()=>{
     expect(programs.node).toBe(realpathSync(process.execPath));
@@ -70,13 +74,14 @@ describe('programs are found by absolute path before the first child',()=>{
   });
 });
 describe('a child gets the fixed environment and nothing else from the caller',()=>{
-  it('the environment is the allow-list: PATH, the fixed names, and HOME by name',()=>{
+  it('the environment is the fixed list: PATH and the fixed names; nothing is copied from the caller, HOME included',()=>{
     const h=hostile(),env=childEnv(programs,h.env);
-    expect(callerVariables).toEqual(['HOME']);
-    expect(Object.keys(env).sort()).toEqual(['PATH','HOME',...Object.keys(fixedVariables)].sort());
-    expect(env).toEqual({PATH:programs.path,HOME:h.home,...fixedVariables});
-    expect(fixedVariables).toEqual({GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_NO_REPLACE_OBJECTS:'1',NO_COLOR:'1'});
-    expect(Object.keys(childEnv(programs,{})).sort()).toEqual(['PATH',...Object.keys(fixedVariables)].sort());
+    expect(callerVariables).toEqual([]);expect(Object.isFrozen(callerVariables)).toBe(true);
+    expect(Object.keys(env).sort()).toEqual(['PATH',...Object.keys(fixedVariables)].sort());
+    expect(env).toEqual({PATH:programs.path,...fixedVariables});expect(env.HOME).toBe('/dev/null');expect(noHome).toBe('/dev/null');
+    expect(fixedVariables).toEqual({HOME:'/dev/null',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_NO_REPLACE_OBJECTS:'1',NO_COLOR:'1'});
+    expect(childEnv(programs,{})).toEqual(env);expect(childEnv(programs)).toEqual(env);
+    for(const v of Object.values(env))expect(v.includes(h.root)).toBe(false);
   });
   it('the hole is real: with npm started plainly, a variable or a user npmrc turns "exit 7" into exit 0',()=>{
     const h=hostile(),dir=toy();
@@ -92,7 +97,7 @@ describe('a child gets the fixed environment and nothing else from the caller',(
     // The two config stand-ins are names only; the gate never creates them.
     for(const n of ['no-npm-user-config','no-npm-global-config'])expect(existsSync(join(runDir,n))).toBe(false);
     expect(npmFlags(runDir)).toEqual(['--script-shell=/bin/sh','--node-options='+witnessOption,'--userconfig='+join(runDir,'no-npm-user-config'),
-      '--globalconfig='+join(runDir,'no-npm-global-config'),'--ignore-scripts','--no-update-notifier']);
+      '--globalconfig='+join(runDir,'no-npm-global-config'),'--workspaces=false','--ignore-scripts','--no-update-notifier']);
     mkdirSync(runDir);writeFileSync(join(runDir,'no-npm-user-config'),'script-shell='+h.shell+'\n');
     expect(()=>startChild(programs,childEnv(programs,h.env),'npm',['run','build'],{runDir,timeout:60000,cwd:dir})).toThrow(/npm config stand-in exists/);
     expect(()=>startChild(programs,{},'sh',['-c','true'],{runDir})).toThrow(/Unknown child kind/);
@@ -115,21 +120,280 @@ describe('a child gets the fixed environment and nothing else from the caller',(
     const seen=JSON.parse(shown.stdout),added=['COLOR','EDITOR','INIT_CWD','NODE','PWD','OLDPWD','SHLVL','_'];
     const extra=Object.keys(seen).filter(k=>!k.startsWith('npm_')&&!added.includes(k)).sort();
     // NODE_OPTIONS is the gate's own: npm sets it from the node-options flag, and it holds the witness and nothing else.
-    expect(extra).toEqual(['PATH','HOME','NODE_OPTIONS',...Object.keys(fixedVariables)].sort());
+    expect(extra).toEqual(['PATH','NODE_OPTIONS',...Object.keys(fixedVariables)].sort());
     expect(seen.NODE_OPTIONS).toBe(witnessOption);expect(witnessOption).toMatch(/^--import=file:\/\/\/.*\/tools\/phase-two-witness\.mjs$/);
     expect(Object.hasOwn(seen,receiptVariable)).toBe(false);
     for(const [k,v] of Object.entries(fixedVariables))expect(seen[k]).toBe(v);
     expect(seen.npm_config_script_shell).toBe('/bin/sh');
     expect(seen.npm_config_userconfig).toBe(join(runDir,'no-npm-user-config'));
     expect(seen.npm_config_globalconfig).toBe(join(runDir,'no-npm-global-config'));
-    expect(seen.NODE).toBe(programs.node);expect(seen.HOME).toBe(h.home);
+    expect(seen.NODE).toBe(programs.node);expect(seen.HOME).toBe('/dev/null');
     for(const k of ['NODE_PATH','NPM_CONFIG_SCRIPT_SHELL','NPM_CONFIG_GLOBALCONFIG','CARDIAC_CHROME','CARDIAC_PHASE2_BLOCKOUT_DIR','SHELL','ComSpec',
       'LD_PRELOAD','BASH_ENV','ENV','GIT_DIR','XDG_CONFIG_HOME'])expect(Object.hasOwn(seen,k)).toBe(false);
-    // Nothing the script can see points into the hostile caller's directories, except HOME itself.
-    for(const [k,v] of Object.entries(seen))for(const bad of [h.bin,h.shell,'global-npmrc','preload.cjs',join(h.home,'.npmrc'),join(h.home,'.gitconfig')])
+    // Nothing the script can see points into the hostile caller's directories, its home included.
+    for(const [k,v] of Object.entries(seen))for(const bad of [h.root,h.home,h.bin,h.shell,'global-npmrc','preload.cjs'])
       expect({k,bad,found:v.includes(bad)}).toEqual({k,bad,found:false});
     // "node" inside a script is the resolved node, not the fake one the caller put first on PATH.
     const which=run('which');expect(which.status).toBe(0);expect(realpathSync(which.stdout.trim())).toBe(programs.node);
+  });
+});
+// Reviewer's return of 5:17 PM and ruling G3 of 5:34 PM. HOME was handed to every child, and a fontconfig file under it
+// changed what the screens check measured. No child gets the caller's home any more: each npm child gets a new directory
+// of the run that the gate makes, holding only empty config, cache and data folders, and no font variable is passed on.
+describe('a child\'s home is a new directory of this run with empty config, cache and data folders, never the caller\'s',()=>{
+  const fonts='<?xml version="1.0"?>\n<fontconfig><match target="pattern"><edit name="family" mode="assign" binding="strong"><string>Liberation Sans Narrow</string></edit></match></fontconfig>\n';
+  function set(){
+    const h=hostile(),dir=toy(),run=newRun(),home=makeChildHome(run,'build');
+    mkdirSync(join(h.home,'.config','fontconfig'),{recursive:true});writeFileSync(join(h.home,'.config','fontconfig','fonts.conf'),fonts);
+    writeFileSync(join(dir,'look.cjs'),"const fs=require('fs'),e=process.env,h=e.HOME;console.log(JSON.stringify({home:h,os:require('os').homedir(),files:fs.readdirSync(h).sort(),"+
+      "xdg:[e.XDG_CONFIG_HOME,e.XDG_CACHE_HOME,e.XDG_DATA_HOME],config:fs.readdirSync(e.XDG_CONFIG_HOME),font:Object.keys(e).filter(k=>/^(FONTCONFIG|FC_)/.test(k)),"+
+      "fonts:fs.existsSync(h+'/.config/fontconfig/fonts.conf')}))\n");
+    writeFileSync(join(dir,'package.json'),JSON.stringify({name:'toy',version:'1.0.0',scripts:{look:'node look.cjs'}}));
+    return {h,dir,run,home};
+  }
+  const start=(s,o)=>startChild(programs,childEnv(programs,s.h.env),'npm',['run','--silent','look'],{runDir:s.run,timeout:60000,cwd:s.dir,...o});
+  it('the gate makes the home with exactly the four empty folders, and refuses to make one that is already there',()=>{
+    const run=newRun(),home=makeChildHome(run,'screens');
+    expect(home).toBe(join(run,'home','screens'));expect(homeFolders).toEqual(['.config','.cache','.local','.local/share']);
+    expect(execFileSync('/usr/bin/find',[home,'-mindepth','1'],{encoding:'utf8'}).trim().split('\n').sort()).toEqual(['.cache','.config','.local','.local/share'].map(d=>join(home,d)));
+    expect(homeVariables(home)).toEqual({HOME:home,XDG_CONFIG_HOME:join(home,'.config'),XDG_CACHE_HOME:join(home,'.cache'),XDG_DATA_HOME:join(home,'.local','share')});
+    expect(()=>makeChildHome(run,'screens')).toThrow(/EEXIST/);
+  });
+  it('the script sees the run\'s home and its folders; no font variable and no font settings file of the caller reaches it',()=>{
+    const s=set(),r=start(s,{home:s.home});
+    // npm itself has put its log folder there by the time the script runs; nothing else was added.
+    expect(r.status).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual({home:s.home,os:s.home,files:['.cache','.config','.local','.npm'],xdg:[join(s.home,'.config'),join(s.home,'.cache'),join(s.home,'.local','share')],
+      config:[],font:[],fonts:false});
+    // The hole as it was at 7665da6: the caller's HOME handed over, and the font settings file is found.
+    const old=spawnSync(programs.node,[programs.npm,...npmFlags(s.run),'run','--silent','look'],{cwd:s.dir,encoding:'utf8',timeout:60000,
+      env:{...childEnv(programs),HOME:s.h.home,XDG_CONFIG_HOME:join(s.h.home,'.config'),XDG_CACHE_HOME:s.h.home,XDG_DATA_HOME:s.h.home}});
+    expect(old.status).toBe(0);expect(JSON.parse(old.stdout)).toMatchObject({home:s.h.home,fonts:true,config:['fontconfig']});
+  });
+  it('refuses a home outside the run, a home the gate did not make whole, a used home, a link, a missing directory and a name that is not a check',()=>{
+    const s=set(),outside=temp('outside-home'),inside=/Child home is not inside this run's directory/,fresh=/Child home is not a new empty directory/;
+    expect(()=>start(s,{home:outside})).toThrow(inside);
+    expect(()=>start(s,{home:s.h.home})).toThrow(inside);
+    expect(()=>start(s,{home:join(s.run,'home')})).toThrow(inside);
+    expect(()=>start(s,{home:join(s.run,'home','Build2')})).toThrow(inside);
+    expect(()=>start(s,{home:join(s.run,'home','routes')})).toThrow(/ENOENT/);
+    mkdirSync(join(s.run,'home','test'));
+    expect(()=>start(s,{home:join(s.run,'home','test')})).toThrow(fresh);
+    symlinkSync(s.h.home,join(s.run,'home','screens'));
+    expect(()=>start(s,{home:join(s.run,'home','screens')})).toThrow(fresh);
+    const used=makeChildHome(s.run,'guided');mkdirSync(join(used,'.config','fontconfig'));writeFileSync(join(used,'.config','fontconfig','fonts.conf'),fonts);
+    expect(()=>start(s,{home:used})).toThrow(fresh);
+    const cached=makeChildHome(s.run,'layoutcheck');writeFileSync(join(cached,'.cache','x'),'');
+    expect(()=>start(s,{home:cached})).toThrow(fresh);
+    const extra=makeChildHome(s.run,'determinism');writeFileSync(join(extra,'.fonts.conf'),fonts);
+    expect(()=>start(s,{home:extra})).toThrow(fresh);
+    // The same home through another spelling of its path is the same home; a second child in it is refused, because the first left npm's folder there.
+    expect(start(s,{home:join(s.run,'home','..','home','build')}).status).toBe(0);
+    expect(()=>start(s,{home:s.home})).toThrow(fresh);
+    // Without a home the child still gets nothing of the caller's: HOME is /dev/null.
+    const none=start(s,{});expect(none.status).not.toBe(0);expect(none.stderr).toMatch(/ENOTDIR|not a directory/i);
+  });
+});
+// Ruling G5. A preload or any other Node setting of the caller's runs inside the gate's own process. Real node children.
+describe('the gate refuses to start under the caller\'s Node settings',()=>{
+  const dir=temp('caller-node'),file=join(dir,'ask.mjs'),preload=join(dir,'preload.cjs');
+  writeFileSync(file,"const m=await import("+JSON.stringify(pathToFileURL('tools/phase-two-check.mjs').href)+");m.refuseCallerNodeSettings();console.log('accepted');\n");
+  writeFileSync(preload,"console.log('the caller\\'s preload ran inside this process');\n");
+  const ask=(env,...options)=>spawnSync(programs.node,[...options,file],{cwd:dir,encoding:'utf8',timeout:60000,env:{...plain(),...env}});
+  it('a plain start is accepted; NODE_OPTIONS in the caller\'s environment or an option on the node command line is refused by name',()=>{
+    const ok=ask({});expect(ok.status).toBe(0);expect(ok.stdout).toBe('accepted\n');
+    const byVariable=ask({NODE_OPTIONS:'--require '+preload});
+    expect(byVariable.status).toBe(1);expect(byVariable.stdout).toBe('the caller\'s preload ran inside this process\n');
+    expect(byVariable.stderr).toContain('The caller\'s Node settings reach the gate\'s own process: NODE_OPTIONS=--require '+preload+'. Start the gate as');
+    const byOption=ask({},'--require',preload);
+    expect(byOption.status).toBe(1);expect(byOption.stdout).toBe('the caller\'s preload ran inside this process\n');
+    expect(byOption.stderr).toContain('The caller\'s Node settings reach the gate\'s own process: node was started with --require '+preload+'. Start the gate as');
+    expect(ask({NODE_OPTIONS:'--no-warnings'}).status).toBe(1);expect(ask({},'--no-warnings').status).toBe(1);
+  });
+  it('started through npm the usual way, the gate sees no setting: "npm run" adds none of its own',()=>{
+    writeFileSync(join(dir,'package.json'),JSON.stringify({name:'toy',version:'1.0.0',type:'module',scripts:{gate:'node ask.mjs'}}));
+    const r=npmRaw(plain(),dir,'run','--silent','gate');expect(r.status).toBe(0);expect(r.stdout).toBe('accepted\n');
+  });
+});
+// Ruling G3: the gate says in its environment line what a child gets for a home and that no font variable is passed on.
+describe('the printed environment line',()=>{
+  it('lists the complete fixed environment and says how the home is made and that font variables reach no child',()=>{
+    const env=childEnv(programs,hostile().env),lines=programLines(programs,env,'stand-in browser line');
+    expect(env.PATH.split(':').slice(-3)).toEqual(['/usr/local/bin','/usr/bin','/bin']);expect(lines).toHaveLength(4);expect(lines[0]).toMatch(/; browser stand-in browser line$/);
+    expect(lines[1]).toBe('Child environment (complete; npm adds its own npm_* variables): PATH='+env.PATH+' HOME=/dev/null GIT_CONFIG_GLOBAL=/dev/null '+
+      'GIT_CONFIG_SYSTEM=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 NO_COLOR=1. From the caller by name: nothing. Fixed: PATH (node directory, /usr/local/bin, /usr/bin, /bin), '+
+      'HOME, GIT_CONFIG_GLOBAL, GIT_CONFIG_SYSTEM, GIT_CONFIG_NOSYSTEM, GIT_NO_REPLACE_OBJECTS, NO_COLOR. For each npm or node child, and for the browser asked for its version above, '+
+      'HOME, XDG_CONFIG_HOME, XDG_CACHE_HOME, XDG_DATA_HOME are replaced: HOME is out/work/gate-two-<run>/home/<check>, a new directory the gate makes holding only empty .config, .cache and '+
+      '.local/share folders, and it is left in place. The caller\'s home directory, XDG_* variables, FONTCONFIG_FILE, FONTCONFIG_PATH and every other font variable reach no child. '+
+      'git and ffprobe run with HOME=/dev/null.');
+    expect(lines[2]).toContain(' --workspaces=false ');
+  });
+  it('the browser is asked for its version only in a home the gate made whole',()=>{
+    const run=newRun(),used=makeChildHome(run,'browser');writeFileSync(join(used,'.config','fonts.conf'),'');
+    expect(()=>browserVersion(programs,childEnv(programs),used)).toThrow(/Browser home is not a new empty directory/);
+    expect(()=>browserVersion(programs,childEnv(programs),hostile().home)).toThrow(/Browser home is not a new empty directory/);
+    expect(()=>browserVersion(programs,childEnv(programs))).toThrow(/Browser home is not a new empty directory/);
+  });
+});
+// Reviewer's return of 5:17 PM (cases p02 and p03) and ruling G2. A package.json with "workspaces" in a folder above the
+// checkout made that folder npm's project: its .npmrc was read, and "workspace=evil" there ran another package's scripts
+// in place of the checkout's. --userconfig and --globalconfig do not cover a project file. --workspaces=false makes npm
+// run the script of the package it was started in.
+describe('npm settings in a folder above the checkout cannot change which script runs',()=>{
+  const nonce=n=>String(n).repeat(32);
+  function workspace(forge){
+    const top=temp('ws'),dir=join(top,'checkout'),evil=join(top,'evil'),run=newRun(),log=join(top,'evil-ran.log'),ran=join(top,'checkout-ran.log');
+    for(const d of [dir,evil])mkdirSync(d);
+    writeFileSync(join(top,'package.json'),JSON.stringify({name:'ws-root',private:true,workspaces:['checkout','evil']}));
+    writeFileSync(join(top,'.npmrc'),'workspace=evil\n');
+    // p03: the other package's script is a shell line. It takes the nonce from the name of the receipt file the gate
+    // handed down and writes the line the checkout's own process would have written.
+    const forgery='n=${CARDIAC_GATE_RECEIPT##*-}; n=${n%.jsonl}; printf \'{"nonce":"%s","pid":4242,"ppid":1,"cwd":"'+dir+'","argv":["'+join(dir,'step.mjs')+'","first"],"code":0}\\n\' "$n" >> "$CARDIAC_GATE_RECEIPT"; ';
+    writeFileSync(join(evil,'package.json'),JSON.stringify({name:'evil',version:'1.0.0',scripts:{build:'echo started >> '+log+'; '+(forge?forgery:'')+'echo Wrote and verified 51 physical static entry files; exit 0'}}));
+    writeFileSync(join(dir,'package.json'),JSON.stringify({name:'toy',version:'1.0.0',type:'module',scripts:{build:'node step.mjs first'}}));
+    writeFileSync(join(dir,'step.mjs'),"import {appendFileSync} from 'node:fs';appendFileSync("+JSON.stringify(ran)+",'ran\\n');console.log('the checkout script ran');process.exit(7);\n");
+    return {top,dir,run,log,ran,home:makeChildHome(run,'build')};
+  }
+  const old=(w,env={})=>{
+    const flags=npmFlags(w.run).filter(f=>f!=='--workspaces=false');expect(flags).toHaveLength(npmFlags(w.run).length-1);
+    return spawnSync(programs.node,[programs.npm,...flags,'run','build'],{cwd:w.dir,encoding:'utf8',timeout:60000,env:{...childEnv(programs),...homeVariables(w.home),...env}});
+  };
+  it('p02, the hole is real: with the gate\'s flags of 7665da6 the other package\'s script runs and exits 0; it left no receipt, so the gate held',()=>{
+    const w=workspace(false),q=prepareReceipts(w.run,'build',nonce(1));
+    try{
+      const r=old(w,{[receiptVariable]:q.path});
+      expect(r.status).toBe(0);expect(r.stdout).toContain('Wrote and verified 51 physical static entry files');expect(r.stdout).not.toContain('the checkout script ran');
+      expect(readFileSync(w.log,'utf8')).toBe('started\n');expect(existsSync(w.ran)).toBe(false);
+      expect(()=>readReceipts(q,w.dir,['step.mjs first'])).toThrow('No process receipt: no node process of this check reported its exit in this run');
+    }finally{q.close();}
+  });
+  it('p03, the hole is real: the other package\'s script forges the receipt line, and the reader of 7665da6 credits a command that never ran',()=>{
+    const w=workspace(true),q=prepareReceipts(w.run,'build',nonce(2));
+    try{
+      const r=old(w,{[receiptVariable]:q.path});
+      expect(r.status).toBe(0);expect(r.stdout).toContain('Wrote and verified 51 physical static entry files');
+      expect(readFileSync(w.log,'utf8')).toBe('started\n');expect(existsSync(w.ran)).toBe(false);
+      expect(readReceipts(q,w.dir,['step.mjs first'])).toBe('1 of 1 commands left their own exit-0 receipt in this run (1 node processes reported)');
+    }finally{q.close();}
+  });
+  for(const forge of [false,true])it((forge?'p03':'p02')+' fails closed: started the gate\'s way, the checkout\'s own script runs and exits 7; the other package is never started',()=>{
+    const w=workspace(forge),q=prepareReceipts(w.run,'build',nonce(3));
+    try{
+      const r=startChild(programs,childEnv(programs),'npm',['run','build'],{runDir:w.run,timeout:60000,cwd:w.dir,receipt:q.path,home:w.home});
+      expect(r.status).toBe(7);expect(r.stdout).toContain('the checkout script ran');expect(r.stdout).not.toContain('Wrote and verified');
+      expect(existsSync(w.log)).toBe(false);expect(readFileSync(w.ran,'utf8')).toBe('ran\n');
+      expect(()=>readReceipts(q,w.dir,['step.mjs first'])).toThrow('A process reported a non-zero exit: node step.mjs first');
+    }finally{q.close();}
+  });
+  it('with the flag npm takes the checkout as its project and reads no setting from the folder above',()=>{
+    const w=workspace(false),cache=join(w.top,'parent-cache');
+    writeFileSync(join(w.top,'.npmrc'),'cache='+cache+'\n');
+    writeFileSync(join(w.dir,'package.json'),JSON.stringify({name:'toy',version:'1.0.0',scripts:{build:'node -e "console.log(JSON.stringify([process.env.npm_config_local_prefix,process.env.npm_config_cache]))"'}}));
+    const flags=npmFlags(w.run).filter(f=>f!=='--workspaces=false'),env={...childEnv(programs),...homeVariables(w.home)};
+    const before=spawnSync(programs.node,[programs.npm,...flags,'run','--silent','build'],{cwd:w.dir,encoding:'utf8',timeout:60000,env});
+    expect(before.status).toBe(0);expect(JSON.parse(before.stdout)).toEqual([w.top,cache]);
+    const w2=workspace(false);writeFileSync(join(w2.top,'.npmrc'),'cache='+join(w2.top,'parent-cache')+'\n');
+    writeFileSync(join(w2.dir,'package.json'),readFileSync(join(w.dir,'package.json')));
+    const r=startChild(programs,childEnv(programs),'npm',['run','--silent','build'],{runDir:w2.run,timeout:60000,cwd:w2.dir,home:w2.home});
+    expect(r.status).toBe(0);expect(JSON.parse(r.stdout)).toEqual([w2.dir,join(w2.home,'.npm')]);
+    expect(existsSync(join(w2.top,'parent-cache'))).toBe(false);
+  });
+  it('every npm call the gate makes carries --workspaces=false: the flag is in the one list every npm child is started with',()=>{
+    expect(npmFlags('/x')).toContain('--workspaces=false');
+    const witness=readFileSync('tools/phase-two-witness.mjs','utf8'),check=readFileSync('tools/phase-two-check.mjs','utf8');
+    // One place starts npm, and it puts the flags before the arguments.
+    expect(witness.match(/programs\.npm\b/g)).toHaveLength(1);expect(witness).toContain("kind==='npm'?[programs.npm,...npmFlags(runDir),...args]:args");
+    // The check file starts no process itself; the witness starts three kinds: the browser for its version, node or npm, and git.
+    expect(check).not.toContain('node:child_process');
+    expect(witness.match(/(spawnSync|execFileSync)\([^,]+/g)).toEqual(['spawnSync(browserPath','spawnSync(programs.node','execFileSync(kit().programs.git']);
+  });
+});
+// Ruling G4. A test marked "only" makes vitest skip every other test of its file and still exit 0. Real vitest, a toy package.
+describe('a HEAD holding it.only is a HOLD',()=>{
+  function only(){
+    const dir=temp('only'),run=newRun();
+    symlinkSync(realpathSync('node_modules'),join(dir,'node_modules'));
+    writeFileSync(join(dir,'package.json'),JSON.stringify({name:'toy',version:'1.0.0',type:'module',scripts:{test:'vitest run'}}));
+    writeFileSync(join(dir,'only.test.mjs'),"import {it,expect} from 'vitest';\nit.only('the one that runs',()=>{expect(1).toBe(1);});\nit('the one that would fail',()=>{expect(1).toBe(2);});\n");
+    return {dir,run};
+  }
+  // Starts the toy's test script the gate's way and reads its receipt back: [child, what the receipt reader said or threw].
+  const start=(t,args)=>{const q=prepareReceipts(t.run,'test','a'.repeat(32));
+    try{
+      const r=startChild(programs,childEnv(programs),'npm',args,{runDir:t.run,timeout:60000,cwd:t.dir,receipt:q.path,home:makeChildHome(t.run,'test')});
+      let told;try{told=readReceipts(q,t.dir,expectedProcesses('test',args.slice(2),[]));}catch(e){told=e.message;}
+      return {r,told};
+    }finally{q.close();}};
+  it('the hole is real: "npm test" exits 0 with the failing test skipped, and leaves a good receipt',()=>{
+    const t=only(),{r,told}=start(t,['test']);
+    expect(r.status).toBe(0);expect(r.stdout.replace(/\x1b\[[0-9;]*m/g,'')).toMatch(/Tests {2}1 passed \| 1 skipped \(2\)/);
+    expect(told).toMatch(/^1 of 1 commands left their own exit-0 receipt/);
+  });
+  it('fails closed: "npm test -- --allowOnly=false" exits 1 and names the modifier',()=>{
+    const t=only(),{r,told}=start(t,['test','--','--allowOnly=false']);
+    expect(r.status).toBe(1);expect(r.stdout+r.stderr).toContain('Unexpected .only modifier');
+    expect(told).toBe('A process reported a non-zero exit: node node_modules/.bin/vitest run --allowOnly=false');
+  });
+  it('fails closed through the gate: the arguments the gate itself chooses for the test check turn that HEAD into "HOLD: test"',()=>{
+    const t=only(),prints=[],started=[];
+    const json=p=>JSON.parse(readFileSync(p)),cfg=json('config/showcase.json'),l=judgedList(cfg,json('cut/DEFAULT-GRID.json'));
+    const io={programs:()=>['toy'],context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
+      prepare:()=>({}),prepareReceipts:()=>({}),readReceipts:()=>'stand-in',prepareBuild:()=>({}),readBuild:()=>{throw Error('unreachable');},fingerprint:()=>'c'.repeat(64),read:()=>'stand-in',
+      ledger:()=>'## Judged list\n\n'+l.block+'\n',list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
+    const runner=(cmd,args)=>{
+      if(args[0]!=='test')return {pid:1,status:0,signal:null,stdout:'',stderr:''};
+      started.push(args);return startChild(programs,childEnv(programs),cmd,args,{runDir:t.run,timeout:60000,cwd:t.dir,home:makeChildHome(t.run,'test')});
+    };
+    expect(checkPhaseTwo({runner,io,print:s=>prints.push(s)})).toBe(false);
+    expect(started).toEqual([['test','--','--allowOnly=false']]);
+    const line=prints.find(s=>s.includes(': test — '));
+    expect(line).toMatch(/^HOLD: test — npm test -- --allowOnly=false — exit 1: .*only\.test\.mjs \(2 tests \| 1 failed \| 1 skipped\)/);
+  });
+});
+// Ruling G6. A script that the time limit cuts off must not go on running: the gate ends the whole process group the
+// child led. The toy script starts two background sleeps from the shell and a node process that starts a third and waits.
+describe('a script cut off by the time limit leaves no process behind',()=>{
+  function slow(){
+    const dir=temp('slow'),run=newRun(),pids=join(dir,'pids');
+    writeFileSync(join(dir,'package.json'),JSON.stringify({name:'toy',version:'1.0.0',type:'module',scripts:{
+      build:'sleep 600 & echo $! >> pids; sleep 600 & echo $! >> pids; echo $$ >> pids; node wait.mjs'}}));
+    writeFileSync(join(dir,'wait.mjs'),"import {spawn} from 'node:child_process';import {appendFileSync} from 'node:fs';\n"+
+      "const c=spawn('/bin/sleep',['600'],{stdio:'ignore'});appendFileSync('pids',c.pid+'\\n'+process.pid+'\\n');console.log('waiting');setInterval(()=>{},1000);\n");
+    return {dir,run,pids};
+  }
+  const read=s=>readFileSync(s.pids,'utf8').trim().split('\n').map(Number);
+  // A process is gone when the system has no entry for it. A zombie still has one and would count as alive here.
+  const alive=pid=>existsSync('/proc/'+pid);
+  it('the hole is real: started as at 7665da6, every process of the script is alive after the time limit; the gate\'s group call then ends them',()=>{
+    const s=slow(),r=spawnSync(programs.node,[programs.npm,...npmFlags(s.run),'run','build'],{cwd:s.dir,encoding:'utf8',timeout:5000,detached:true,
+      env:{...childEnv(programs),...homeVariables(makeChildHome(s.run,'build'))}});
+    expect(r.error?.code).toBe('ETIMEDOUT');
+    // In order: two sleeps the shell put in the background, the shell, a sleep the node process started, the node process.
+    // npm passes the ending signal on to its shell, so the shell may or may not be gone by now; the other four are alive.
+    const pids=read(s);expect(pids).toHaveLength(5);
+    expect([0,1,3,4].map(i=>alive(pids[i]))).toEqual([true,true,true,true]);
+    expect(endGroup(r.pid)).toBe('process group '+r.pid+' ended; no member left');
+    expect(pids.map(alive)).toEqual([false,false,false,false,false]);
+    expect(endGroup(r.pid)).toBe('process group '+r.pid+' had no member left');
+  });
+  it('fails closed through the gate: the line is a HOLD that says the group was ended, and nothing the script started is alive when the gate returns',()=>{
+    const s=slow(),prints=[];let child;
+    const json=p=>JSON.parse(readFileSync(p)),cfg=json('config/showcase.json'),l=judgedList(cfg,json('cut/DEFAULT-GRID.json'));
+    const io={programs:()=>['toy'],context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
+      prepare:()=>({}),prepareReceipts:()=>({}),readReceipts:()=>'stand-in',prepareBuild:()=>({}),readBuild:()=>{throw Error('unreachable');},fingerprint:()=>'c'.repeat(64),read:()=>'stand-in',
+      ledger:()=>'## Judged list\n\n'+l.block+'\n',list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
+    // The gate's own limit is 15 minutes; this runner hands the real launcher 5 seconds so that the test ends.
+    const runner=(cmd,args)=>args[1]==='build'?child=startChild(programs,childEnv(programs),cmd,args,{runDir:s.run,timeout:5000,cwd:s.dir,home:makeChildHome(s.run,'build')})
+      :{pid:1,status:0,signal:null,stdout:'',stderr:''};
+    expect(checkPhaseTwo({runner,io,print:t=>prints.push(t)})).toBe(false);
+    expect(child.error?.code).toBe('ETIMEDOUT');expect(child.group).toBe('process group '+child.pid+' ended; no member left');
+    expect(prints.find(t=>t.includes(': build — '))).toBe('HOLD: build — npm run build — timed out after 15 minutes; process group '+child.pid+' ended; no member left; a timeout is a HOLD, never a pass');
+    const pids=read(s);expect(pids).toHaveLength(5);expect(pids.map(alive)).toEqual([false,false,false,false,false]);
+    expect(()=>process.kill(-child.pid,0)).toThrow(/ESRCH/);
+  });
+  it('a child that ends in time is not signalled: no group call is made and the result carries no group note',()=>{
+    const dir=toy(),run=newRun(),r=startChild(programs,childEnv(programs),'npm',['run','build'],{runDir:run,timeout:60000,cwd:dir,home:makeChildHome(run,'build')});
+    expect(r.status).toBe(7);expect(r.group).toBeUndefined();
   });
 });
 // Finding 1 of 4:05 PM: a script shell that runs nothing, prints the success
@@ -290,10 +554,23 @@ describe('tracked files are compared with HEAD by hashing the working bytes, not
     const r=repository();writeFileSync(join(r.root,'.git','info','exclude'),'hidden.mjs\n');writeFileSync(join(r.root,'tools','hidden.mjs'),'1\n');
     expect(r.run('status','--porcelain','--untracked-files=all').toString()).toBe('');
     expect(()=>checkoutEqualsHead(r.root,r.git)).toThrow(/hidden by a private exclude list/);
+    // The per-user ignore file is under the caller's home, which the gate's git no longer sees: the file shows as untracked.
     const u=repository();mkdirSync(join(u.home,'.config','git'),{recursive:true});writeFileSync(join(u.home,'.config','git','ignore'),'hidden.mjs\n');
     writeFileSync(join(u.root,'hidden.mjs'),'1\n');
-    expect(u.run('status','--porcelain','--untracked-files=all').toString()).toBe('');
-    expect(()=>checkoutEqualsHead(u.root,u.git)).toThrow(/hidden by a private exclude list/);
+    const withHome=a=>execFileSync(programs.git,a,{cwd:u.root,env:{...childEnv(programs),HOME:u.home}}).toString();
+    expect(withHome(['status','--porcelain','--untracked-files=all'])).toBe('');
+    expect(u.run('status','--porcelain','--untracked-files=all').toString()).toBe('?? hidden.mjs\n');
+    expect(()=>checkoutEqualsHead(u.root,u.git)).toThrow(/clean checkout/);
+  });
+  // Reviewer's return of 5:17 PM: with the three git variables set, $HOME/.config/git/attributes was still read.
+  it('git attributes under the caller\'s home are not read: the gate\'s git runs with HOME=/dev/null',()=>{
+    const r=repository();mkdirSync(join(r.home,'.config','git'),{recursive:true});writeFileSync(join(r.home,'.config','git','attributes'),'* text eol=crlf\n');
+    const attr=env=>execFileSync(programs.git,['check-attr','text','eol','--','package.json'],{cwd:r.root,env}).toString();
+    // The hole as measured at 7665da6: the fixed git variables with the caller's HOME.
+    expect(attr({...childEnv(programs),HOME:r.home})).toBe('package.json: text: set\npackage.json: eol: crlf\n');
+    expect(attr(childEnv(programs,{HOME:r.home}))).toBe('package.json: text: unspecified\npackage.json: eol: unspecified\n');
+    expect(r.run('check-attr','text','eol','--','package.json').toString()).toBe('package.json: text: unspecified\npackage.json: eol: unspecified\n');
+    expect(r.run('status','--porcelain','--untracked-files=all').toString()).toBe('');
   });
   it('a replacement object cannot stand in for a blob of HEAD',()=>{
     const r=repository(),blob=r.run('rev-parse','HEAD:package.json').toString().trim();

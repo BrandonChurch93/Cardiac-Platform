@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,layoutLimitMinutes,limitMinutes,publication,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,layoutLimitMinutes,limitMinutes,publication,refuseCallerNodeSettings,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
 import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
@@ -58,6 +58,47 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
     // A comment before the block is refused even when it is closed on its own line.
     expect(()=>matchJudgedList(Buffer.from(ledger('<!--closed-->\n\n'+block)),block)).toThrow(/Cannot tell that the Phase 2 judged list displays as a table: ledger line 5 /);
   });
+  // Reviewer's return of 5:17 PM: eight ledgers accepted at 7665da6. GitHub ends a line at a carriage return and skips a
+  // leading byte-order mark; the gate split on LF only, so a fence or a heading after a bare carriage return was not seen.
+  it('refuses a carriage return, any other control character, a line separator or a byte-order mark anywhere in the ledger',()=>{
+    const {block}=list(),ok=ledger(block),h=ok.indexOf('## Judged list\n'),a=ok.indexOf(begin);
+    const top=s=>s+ok,beforeHeading=s=>ok.slice(0,h)+s+ok.slice(h),between=s=>ok.slice(0,a)+s+ok.slice(a),after=s=>ok+s;
+    expect(()=>matchJudgedList(Buffer.from(ok),block)).not.toThrow();
+    const CR='a carriage return (0x0D)',BOM='a byte-order mark (0xEF 0xBB 0xBF)',control=h=>'a control character ('+h+')';
+    // [ledger, the first offending bytes, how the refusal names them]
+    const cases={
+      'k02 byte-order mark, then a fence as line 1':[top('\uFEFF```\n'),'\uFEFF',BOM],
+      'k03 Note<CR>``` as line 1':[top('Note\r```\n\n'),'\r',CR],
+      'k04 a fence closed by ```<CR>, then details, then a fence':[top('```\n```\r\n<details>\n```\n\n'),'\r',CR],
+      'k07 Note<CR>``` between the heading and the block':[between('Note\r```\n\n'),'\r',CR],
+      'k24 <CR>``` inside line 1':[ok.replace('\n','\r```\n'),'\r',CR],
+      'k06 a tilde fence closed by ~~~<CR>, then a hidden div':[beforeHeading('~~~\n~~~\r\n<div hidden>\n~~~\n\n'),'\r',CR],
+      'k08 a second heading after a bare carriage return':[between('Note\r## Other plans\n\n'),'\r',CR],
+      'k29 a fence closed by ```<CR>, then an unclosed comment':[beforeHeading('```\n```\r\n<!--\n```\n\n'),'\r',CR],
+      'a byte-order mark alone':[top('\uFEFF'),'\uFEFF',BOM],'a byte-order mark after the block':[after('\uFEFFLater\n'),'\uFEFF',BOM],
+      'a bare carriage return after the block':[after('Later\rtext\n'),'\r',CR],'CRLF on the last line only':[ok.slice(0,-1)+'\r\n','\r',CR],
+      'a carriage return inside a closed first-column fence':[top('```\nx\r\n```\n\n'),'\r',CR],
+      'form feed':[top('Note\f```\n\n'),'\f',control('0x0C')],'vertical tab':[top('Note\v```\n\n'),'\v',control('0x0B')],'NUL':[top('Note\0\n\n'),'\0',control('0x00')],
+      'escape':[top('\x1b[8m\n\n'),'\x1b',control('0x1B')],'delete':[top('Note\x7f\n\n'),'\x7f',control('0x7F')],
+      'next line U+0085':[top('Note\u0085```\n\n'),'\u0085',control('0xC2 0x85')],
+      'line separator U+2028':[top('Note\u2028```\n\n'),'\u2028','a line or paragraph separator (0xE2 0x80 0xA8)'],
+      'paragraph separator U+2029':[between('Note\u2029## Other\n\n'),'\u2029','a line or paragraph separator (0xE2 0x80 0xA9)']
+    };
+    for(const [label,[bad,bytes,what]] of Object.entries(cases)){
+      const raw=Buffer.from(bad),offset=raw.indexOf(Buffer.from(bytes));expect(offset,label).toBeGreaterThanOrEqual(0);
+      const refusal='Cannot tell that the Phase 2 judged list displays as a table: ledger byte offset '+offset+' is '+what+
+        '; the ledger must be UTF-8 with LF line ends only, no byte-order mark and no other control character';
+      expect(()=>matchJudgedList(raw,block),label).toThrow(refusal);
+      // Through the gate: the line is a HOLD that carries the byte and its offset, and the run does not pass.
+      const r=fakeRun({changeIO:io=>{io.ledger=()=>raw;}});
+      expect(r.ok,label).toBe(false);expect(r.line('judged list written'),label).toBe('HOLD: judged list written — '+refusal);
+    }
+    // The same ledger without the added bytes passes the line, so the HOLDs above are the bytes' doing.
+    expect(fakeRun({changeIO:io=>{io.ledger=()=>Buffer.from(ok);}}).line('judged list written')).toMatch(/^VERIFIED: judged list written — /);
+    expect(()=>matchJudgedList(Buffer.concat([Buffer.from(ok),Buffer.from([0xC3])]),block)).toThrow('Cannot tell that the Phase 2 judged list displays as a table: the ledger is not valid UTF-8');
+    // A TAB is not refused by this rule, and plain text with one stays accepted.
+    expect(()=>matchJudgedList(Buffer.from(top('Plan\twith a tab.\n\n')),block)).not.toThrow();
+  });
   // Finding 3 of 4:05 PM: 24 altered ledgers were accepted although the table no longer displays.
   it('is accepted only where it will display as the table: raw HTML, a hidden fence or another heading before it is refused',()=>{
     const {block}=list(),ok=ledger(block),cannot=/^Cannot tell that the Phase 2 judged list displays as a table: ledger line \d+ /;
@@ -79,7 +120,8 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
       'indented underline':ledger('Other plans\n   ===\n\n'+block),'indented heading':ledger('   ## Other plans\n\n'+block),
       'one-space heading':ledger(' # Other plans\n\n'+block),'heading level 3':ledger('### Other plans\n\n'+block),
       'heading in a quote':ledger('> ## Other plans\n\n'+block),'heading in a list':ledger('- ## Other plans\n\n'+block),
-      'heading in a numbered list':ledger('1. ## Other plans\n\n'+block),'rule':ledger('***\n\n'+block),
+      'heading in a numbered list':ledger('1. ## Other plans\n\n'+block),'a second level-2 heading':ledger('## Other plans\n\n'+block),
+      'a level-1 heading':ledger('# Other plans\n\n'+block),'rule':ledger('***\n\n'+block),
       'math block':'$$\n\n'+ok+'\n$$\n','no empty line before the block':'## Judged list\n\nPhase 1 / heart test 01.\n'+block+'\n',
       'html after the block':ok+'\n<style>table{display:none}</style>\n'
     };
@@ -435,8 +477,9 @@ describe('all named lines are enforced',()=>{
     // The only environment name the gate itself reads is the private blockout directory, an input.
     const reads=['tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs']
       .flatMap(f=>[...readFileSync(f,'utf8').matchAll(/process\.env\.([A-Za-z0-9_]+)/g)].map(m=>m[1]));
-    // NODE_OPTIONS is read only to see whether a child process was started with the witness preloaded.
-    expect(reads).toEqual(['CARDIAC_PHASE2_BLOCKOUT_DIR','NODE_OPTIONS']);
+    // NODE_OPTIONS is read twice: by the gate at the start, to refuse a caller that set it, and inside a child, to see
+    // whether it was started with the witness preloaded.
+    expect(reads.sort()).toEqual(['CARDIAC_PHASE2_BLOCKOUT_DIR','NODE_OPTIONS','NODE_OPTIONS']);
   });
   it('the gate sources can create a directory and append one receipt line, and nothing else: no remove, rename, write, copy or link call',()=>{
     const allowed=new Set(['accessSync','closeSync','constants','fstatSync','lstatSync','openSync','readdirSync','readFileSync','realpathSync','statSync']);
@@ -451,8 +494,15 @@ describe('all named lines are enforced',()=>{
       expect(text).not.toMatch(/O_(WRONLY|RDWR|CREAT|TRUNC|APPEND)/);
     }
     const check=readFileSync('tools/phase-two-check.mjs','utf8');
-    expect(check.match(/mkdirSync\(/g)).toHaveLength(2);expect(check).toContain("mkdirSync('out/work',{recursive:true})");
-    expect(check).toContain("liveDir=mkdtempSync('out/work/gate-two-');mkdirSync(liveDir+'/receipts');");
+    // Five directory creations, all under out/work: the work directory; inside this run's new directory the receipts
+    // folder and the home folder; and per check one home with its empty config, cache and data folders.
+    expect(check.match(/mkdirSync\(/g)).toHaveLength(5);expect(check).toContain("mkdirSync('out/work',{recursive:true})");
+    expect(check).toContain("liveDir=mkdtempSync('out/work/gate-two-');mkdirSync(liveDir+'/receipts');mkdirSync(liveDir+'/home');");
+    expect(check).toContain("const home=resolve(runDir,'home',name);mkdirSync(home);for(const d of homeFolders)mkdirSync(resolve(home,d));");
+    // One signal call: SIGKILL to the process group of a child the time limit cut off. It stops processes and removes no file.
+    for(const f of ['tools/gate.mjs','tools/judged-list.mjs','tools/phase-two-blockout.mjs','tools/phase-two-check.mjs'])expect(readFileSync(f,'utf8')).not.toMatch(/\.kill\(/);
+    const signals=readFileSync('tools/phase-two-witness.mjs','utf8').match(/process\.kill\([^)]*\)/g);
+    expect(signals).toEqual(['process.kill(-pid,0)',"process.kill(-pid,'SIGKILL')"]);
     // The one append: a receipt line, only into a receipts file under out/work/gate-two-*.
     const witness=readFileSync('tools/phase-two-witness.mjs','utf8');
     expect(witness.match(/appendFileSync\(/g)).toHaveLength(1);
@@ -492,6 +542,9 @@ function fakeRun({change=()=>{},changeIO=()=>{}}={}){
 describe('gate with injectable live-command runner',()=>{
   it('requires 8 actual invocations in kit order; exact proof fixture/output; WITHHELD stays non-green and nonblocking',()=>{
     const r=fakeRun();expect(r.ok).toBe(true);expect(r.calls.map(c=>c.n)).toEqual(commands);
+    // The number on the judged-list line is the hash of the generated block, and the line says so (it used to say "ledger SHA-256").
+    expect(r.line('judged list written')).toBe('VERIFIED: judged list written — 42 exact planned views; judged-list block SHA-256 '+
+      createHash('sha256').update(list().block).digest('hex')+' (the generated block, which the ledger\'s block equals byte for byte; not a hash of the ledger file); not actual judgments');
     expect(r.calls[2].args).toEqual(['run','determinism','--','--fixture=proof','--out=out/work/test-unique/determinism']);
     expect(r.calls[5].args).toEqual(['run','screens','--','--out=out/work/test-unique/screens']);expect(r.calls[7].args).toEqual(['run','guided']);
     expect(r.line('determinism')).toContain('npm run determinism -- --fixture=proof --out=out/work/test-unique/determinism exit 0;');
@@ -519,9 +572,13 @@ describe('gate with injectable live-command runner',()=>{
     expect(r.calls.find(c=>c.n==='layoutcheck').timeout).toBe(2160000);
   });
   for(const name of commands)it('a timeout of '+name+' is a HOLD, never a pass',()=>{
-    const r=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})});}});
+    const r=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'}),
+      group:'process group 123 ended; no member left'});}});
     expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
-    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after '+(name==='layoutcheck'?36:15)+' minutes; a timeout is a HOLD, never a pass$'));
+    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after '+(name==='layoutcheck'?36:15)+' minutes; process group 123 ended; no member left; a timeout is a HOLD, never a pass$'));
+    // A runner that does not say what became of the group is reported as such, never as ended.
+    const silent=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})});}});
+    expect(silent.line(name)).toMatch(/ minutes; its process group was not ended by the gate; a timeout is a HOLD, never a pass$/);
     expect(r.prints.at(-1)).toMatch(/^HOLD: Phase 2 did not pass\./);
   });
   for(const name of commands)it('cannot pass when '+name+' exits non-zero, and still attempts the rest',()=>{
@@ -570,6 +627,30 @@ describe('gate with injectable live-command runner',()=>{
     expect(after.line(names[8])).toBe('HOLD: '+names[8]+' — Working file differs from HEAD: package.json');
   });
 });
+// Rulings G4 and G5 of 5:34 PM.
+describe('the test command refuses "only", and the gate refuses a caller\'s Node settings',()=>{
+  it('starts npm test as "npm test -- --allowOnly=false" and expects a receipt for exactly that vitest run',()=>{
+    const r=fakeRun();
+    expect(r.calls.find(c=>c.n==='test').args).toEqual(['test','--','--allowOnly=false']);
+    expect(r.told.find(t=>t.n==='test').extra).toEqual(['--allowOnly=false']);
+    expect(expectedProcesses('test',['--allowOnly=false'],[])).toEqual(['node_modules/.bin/vitest run --allowOnly=false']);
+    expect(r.line('test')).toMatch(/^VERIFIED: test — npm test -- --allowOnly=false exit 0; /);
+  });
+  it('refuses NODE_OPTIONS or node options of the caller, and accepts none',()=>{
+    expect(()=>refuseCallerNodeSettings(undefined,[])).not.toThrow();expect(()=>refuseCallerNodeSettings('',[])).not.toThrow();
+    expect(()=>refuseCallerNodeSettings('--require /x/preload.cjs',[])).toThrow('The caller\'s Node settings reach the gate\'s own process: NODE_OPTIONS=--require /x/preload.cjs. Start the gate as "node tools/gate.mjs --phase 2" with NODE_OPTIONS unset');
+    expect(()=>refuseCallerNodeSettings(undefined,['--import','/x/preload.mjs'])).toThrow('The caller\'s Node settings reach the gate\'s own process: node was started with --import /x/preload.mjs. Start the gate');
+    expect(()=>refuseCallerNodeSettings(' ',['--inspect'])).toThrow('NODE_OPTIONS= ; node was started with --inspect.');
+    // The live gate asks before it resolves a program: the call is the first statement of its programs step.
+    expect(readFileSync('tools/phase-two-check.mjs','utf8')).toContain("  programs(){\n    refuseCallerNodeSettings();\n");
+  });
+  it('held at the start: with the caller\'s setting present no child is started and all eight checks are a HOLD that names it',()=>{
+    const r=fakeRun({changeIO:io=>{io.programs=()=>{refuseCallerNodeSettings('--require /x/preload.cjs',[]);return ['unreachable'];};}});
+    expect(r.ok).toBe(false);expect(r.calls).toHaveLength(0);
+    for(const n of commands)expect(r.line(n)).toMatch(new RegExp('^HOLD: '+n+' — The caller\'s Node settings reach the gate\'s own process: NODE_OPTIONS=--require /x/preload\\.cjs\\. '));
+    expect(r.prints.at(-1)).toMatch(/^HOLD: Phase 2 did not pass\./);
+  });
+});
 // Ruling of 4:05 PM: no check is VERIFIED on a child's printed words or exit code alone.
 describe('each of the eight checks needs its own process receipts',()=>{
   it('names the node processes each reviewed script must have run, with the arguments the gate appends',()=>{
@@ -584,7 +665,7 @@ describe('each of the eight checks needs its own process receipts',()=>{
     const r=fakeRun();expect(r.ok).toBe(true);
     expect(r.calls.map(c=>c.receipt)).toEqual(commands.map(n=>'out/work/test-unique/receipts/'+n+'.jsonl'));
     expect(r.told.map(t=>[t.n,t.path,t.extra])).toEqual(commands.map(n=>[n,'out/work/test-unique/receipts/'+n+'.jsonl',
-      n==='determinism'?['--fixture=proof','--out=out/work/test-unique/determinism']:n==='screens'?['--out=out/work/test-unique/screens']:[]]));
+      n==='determinism'?['--fixture=proof','--out=out/work/test-unique/determinism']:n==='screens'?['--out=out/work/test-unique/screens']:n==='test'?['--allowOnly=false']:[]]));
     for(const n of commands)expect(r.line(n)).toContain(' s; stand-in process receipts');
   });
   for(const name of commands)it(name+': exit 0 and every expected printed line is a HOLD when its processes left no receipt',()=>{
