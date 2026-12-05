@@ -31,7 +31,7 @@ export const settledSays = 'provisional: frame.settled waited for at most ' + SE
 
 // Set before any script of the page runs. styles: the exact text of each style tag the judge itself puts in.
 export function listenForTree({styles, mark}) {
-  const log = {ready: null, up: false, n: 0, last: null, rows: [], dropped: 0, mark: [], notCounted: {attributes: 0, characters: 0, hiddenText: 0}};
+  const log = {ready: null, atReady: null, up: false, n: 0, last: null, rows: [], dropped: 0, mark: [], notCounted: {attributes: 0, characters: 0, hiddenText: 0}};
   Object.defineProperty(window, '__layoutcheckTree', {value: log, enumerable: false});
   const KEEP = 400, HOST = 'priorbeat-heart', READY = 'data-heart-ready', WAITS = 'data-heart-waits';
   const say = n => n.nodeType === 1 ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className.trim() ? '.' + n.className.trim().split(/\s+/)[0] : '')
@@ -51,7 +51,7 @@ export function listenForTree({styles, mark}) {
   // Every rise and fall of the ready mark. The first rise is the mark the visits wait for; a fall is a counted change.
   const turn = (at, up) => { if (up === log.up) return; log.up = up;
     const w = waits(); log.mark.push({at, to: up ? 'up' : 'down', waits: w});
-    if (up) { if (log.ready === null) log.ready = at; } else put(at, 'ready mark withdrawn', 'data-heart-waits: ' + (w === null ? 'not there' : '"' + w + '"')); };
+    if (up) { if (log.ready === null) { log.ready = at; log.atReady = log.n; } } else put(at, 'ready mark withdrawn', 'data-heart-waits: ' + (w === null ? 'not there' : '"' + w + '"')); };
   new MutationObserver(list => {
     const at = performance.now(), marks = [];
     for (const m of list) {
@@ -83,17 +83,38 @@ export function listenForTree({styles, mark}) {
   document.addEventListener('error', img('img failed'), true);
 }
 
-// Runs in the page, before a reading: waits until the mark stands, nothing counted has changed for quietMs and every img in the
-// document is complete, or for boundMs, and says which. It proves nothing about what is still to come (README).
-export function settle([quietMs, boundMs]) {
+// Runs in the page, before a reading: waits until the mark stands, nothing counted has changed for quietMs, every img in the
+// document is complete and no animation with an end is running, or for boundMs, and says which. It proves nothing about what
+// is still to come (README).
+// ANIMATIONS WITH AN END (lead, 5 December 2026, 6:34 AM MT: "The product pass is not made on a judge that can begin a reading
+// while an animation that started after the rest wait still runs... A bound that runs out voids the view and prints the count
+// and the names of what ran... The bound is not lengthened and no animation is excepted without my word"). The page is asked
+// for its running animations (CSS animations, CSS transitions and those a script makes with Element.animate) at every look;
+// one whose timing has an end holds the wait. An endless one does not: it never ends, and the older rest wait (visit.mjs,
+// atRest) records it. Motion a script draws frame by frame is not an animation the page can be asked for, and is not seen here.
+// AFTER A PRESS (the watch round a reading's work, below): `from` is {atMs, origin}, the moment just before the press on the
+// clock of the document it was made on. The quiet is then counted from that moment at the earliest, so a press whose effect
+// comes a little after it (a frame later, a timer, an answer from the server) is waited for as long as a change would be. On
+// another document (the press went elsewhere) the moment means nothing and is not used.
+export function settle([quietMs, boundMs, from = null]) {
   return new Promise(done => {
     const t = window.__layoutcheckTree || null, began = performance.now(), r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10;
     const address = i => String(i.currentSrc || i.src || '(no address)').slice(0, 200);
+    const timing = a => { try { return a.effect.getComputedTiming(); } catch { return {}; } };
+    const nameOf = a => { const on = a.effect && a.effect.target;
+      return String(a.animationName || a.transitionProperty || a.id || 'unnamed').slice(0, 60) + ' on ' + (on ? on.tagName.toLowerCase() + (on.id ? '#' + on.id : '') + (a.effect.pseudoElement || '') : 'no element'); };
+    const press = from && from.origin === performance.timeOrigin && typeof from.atMs === 'number' ? from.atMs : -Infinity;
+    const seen = new Map(); // each animation with an end seen running at a look of this wait, and its name
     const look = () => {
-      const now = performance.now(), imgs = [...document.images], open = imgs.filter(i => !i.complete), since = t && t.last !== null ? now - t.last : Infinity;
+      const now = performance.now(), imgs = [...document.images], open = imgs.filter(i => !i.complete), since = now - Math.max(t && t.last !== null ? t.last : -Infinity, press);
       const h = document.getElementById('priorbeat-heart'), up = !!h && h.getAttribute('data-heart-ready') === 'true';
-      if (!((since >= quietMs && !open.length && up) || now - began >= boundMs)) return setTimeout(look, 20);
-      done({watching: !!t, quietMs, boundMs, waitedMs: r(now - began), quiet: since >= quietMs, markStands: up, sinceLastChangeMs: since === Infinity ? null : r(since),
+      const run = document.getAnimations().filter(a => a.playState === 'running' && Number.isFinite(timing(a).endTime));
+      for (const a of run) if (!seen.has(a)) seen.set(a, nameOf(a));
+      if (!((since >= quietMs && !open.length && up && !run.length) || now - began >= boundMs)) return setTimeout(look, 20);
+      // changes: the watch's own count of counted changes when the wait ended; origin: this document's own start on the machine's
+      // clock, by which a later look tells whether it is still the same document (the watch round a reading's work, below).
+      done({animations: {withAnEnd: {waitedFor: seen.size, names: [...seen.values()].slice(0, 20), stillRunning: run.length, stillRunningNames: run.slice(0, 20).map(nameOf)}},
+        changes: t ? t.n : null, origin: performance.timeOrigin, countedFromMs: press === -Infinity ? null : r(press), watching: !!t, quietMs, boundMs, waitedMs: r(now - began), quiet: since >= quietMs, markStands: up, sinceLastChangeMs: since === Infinity ? null : r(since),
         beganAtMs: r(began), endedAtMs: r(now), beganAfterReadyMs: t && t.ready !== null ? r(began - t.ready) : null,
         imgs: {inTheDocument: imgs.length, notComplete: open.map(address), completeWithNoNaturalSize: imgs.filter(i => i.complete && !(i.naturalWidth > 0)).map(address)}});
     };
@@ -130,12 +151,15 @@ export function settledWait(take, boundMs, everyMs) {
 // clock (the moment the reading began; null where the visit took no quiet wait).
 export function treeSeen(sinceMs) {
   const t = window.__layoutcheckTree || null, r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10;
-  if (!t) return {watching: false};
+  if (!t) return {watching: false, origin: performance.timeOrigin};
   const after = t.ready === null ? [] : t.rows.filter(x => x.at > t.ready), since = sinceMs === null ? [] : t.rows.filter(x => x.at > sinceMs);
   const row = x => ({atMs: r(x.at), afterReadyMs: t.ready === null ? null : r(x.at - t.ready), kind: x.kind, what: x.what, ...(x.where ? {where: x.where} : {})});
-  return {watching: true, nowMs: r(performance.now()), readyAtMs: r(t.ready), markStands: t.up,
+  // After the mark, by the watch's own count (atReady: the count as it stood when the mark first rose): the rows it keeps are
+  // bounded, and a change that came after they were full is in the count and not among them. The first is told only from a row.
+  const counted = t.ready === null ? 0 : Math.max(after.length, typeof t.atReady === 'number' ? t.n - t.atReady : 0), lastAfter = counted && t.last !== null && t.last > t.ready ? r(t.last - t.ready) : null;
+  return {watching: true, origin: performance.timeOrigin, nowMs: r(performance.now()), readyAtMs: r(t.ready), markStands: t.up,
     mark: t.mark.map(m => ({atMs: r(m.at), to: m.to, waits: m.waits})),
-    changes: t.n, changesAfterReady: after.length, firstChangeAfterReadyMs: after.length ? r(after[0].at - t.ready) : null, lastChangeAfterReadyMs: after.length ? r(after[after.length - 1].at - t.ready) : null,
+    changes: t.n, changesAfterReady: counted, firstChangeAfterReadyMs: after.length ? r(after[0].at - t.ready) : null, lastChangeAfterReadyMs: lastAfter,
     afterReady: after.slice(0, 6).map(row), sinceMs, changesSince: since.length, since: since.slice(0, 12).map(row),
     notCounted: {...t.notCounted}, rowsKept: t.rows.length, rowsDropped: t.dropped};
 }
@@ -152,23 +176,109 @@ const change = c => c.kind + ' (' + c.what + (c.where ? ' in ' + c.where : '') +
 // unproven with "the page changed after the reading ended" and what changed and when, and the view is listed"). The first
 // visit of the three that is void speaks; the others are in the facts. A reading begun when the quiet was not reached inside
 // its bound is void the same way (Q1: "its clauses read unproven with the sentence, the pass goes on, the view is listed").
+// What the waits before a reading came to, where one of them ran out: the sentences, in the order the waits are taken.
+// where: whose visit it was, in words. Used for the judge's own visits here and for a reading's own visit (readingVoid).
+function waitVoids(where, s, q) {
+  const out = [];
+  // The readout did not say frame.settled true inside the bound (lead, 4:38 AM MT: "A view whose bound runs out is UNPROVEN
+  // with the readout's tissue.reason in the sentence, and listed"): the reading was begun on a page that still owed its picture.
+  if (s && s.readout === 'frame.settled' && s.settled === false) out.push('the scene\'s readout did not say frame.settled true inside the ' + s.boundMs
+    + ' ms the judge waits for it after the ready mark (provisional figure; ' + where + '): its tissue.reason was ' + (s.reason === null ? 'null' : '"' + s.reason + '"'));
+  // The quiet not reached inside its bound (Q1): the reading was begun on a page that had not stopped changing.
+  if (q?.watching && q.quiet === false) out.push('the page was not quiet for ' + q.quietMs + ' ms inside the ' + q.boundMs
+    + ' ms the judge waits before a reading (provisional figures; ' + where + '): its last counted change came ' + ms(q.sinceLastChangeMs) + ' before the wait ended');
+  // An animation with an end still running when the quiet's bound ran out (lead, 6:34 AM MT: "A bound that runs out voids the
+  // view and prints the count and the names of what ran"): the reading was begun on a page that was still moving. Asked of the
+  // page itself, so it holds with no watch on the tree too.
+  const an = q?.animations?.withAnEnd;
+  if (an && an.stillRunning > 0) out.push(an.stillRunning + ' animation(s) with an end still ran when the ' + q.boundMs
+    + ' ms the judge waits before a reading ran out (provisional figure; ' + where + '): ' + an.stillRunningNames.join(', '));
+  return out;
+}
 export function voidOf(record) {
   const voids = [];
   for (const {visit, tree} of treesOf(record)) {
     const end = tree?.end, began = tree?.reading?.beganAtMs, ended = tree?.reading?.endedAtMs, q = tree?.quiet, s = tree?.settled;
-    // The readout did not say frame.settled true inside the bound (lead, 4:38 AM MT: "A view whose bound runs out is UNPROVEN
-    // with the readout's tissue.reason in the sentence, and listed"): the reading was begun on a page that still owed its picture.
-    if (s && s.readout === 'frame.settled' && s.settled === false) voids.push({visit, changes: null, first: null, sentence: 'the scene\'s readout did not say frame.settled true inside the ' + s.boundMs
-      + ' ms the judge waits for it after the ready mark (provisional figure; ' + visit + ' visit): its tissue.reason was ' + (s.reason === null ? 'null' : '"' + s.reason + '"')});
-    // The quiet not reached inside its bound (Q1): the reading was begun on a page that had not stopped changing.
-    if (q?.watching && q.quiet === false) voids.push({visit, changes: null, first: null, sentence: 'the page was not quiet for ' + q.quietMs + ' ms inside the ' + q.boundMs
-      + ' ms the judge waits before a reading (provisional figures; ' + visit + ' visit): its last counted change came ' + ms(q.sinceLastChangeMs) + ' before the wait ended'});
-    if (!end?.watching || !(end.changesSince > 0) || began === null || began === undefined) continue;
-    const first = end.since[0], after = ended !== null && ended !== undefined && first.atMs > ended;
-    voids.push({visit, changes: end.changesSince, first, sentence: 'the page changed ' + (after ? 'after the reading ended' : 'during the reading') + ' (' + visit + ' visit): '
-      + change(first) + (end.changesSince > 1 ? ', and ' + (end.changesSince - 1) + ' more change(s), the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : '')});
+    for (const sentence of waitVoids(visit + ' visit', s, q)) voids.push({visit, changes: null, first: null, sentence});
+    if (!end?.watching || began === null || began === undefined) continue;
+    // The document the watch speaks of at the end is not the one the reading began on: the page went elsewhere meanwhile.
+    const known = typeof q?.origin === 'number' && typeof end.origin === 'number';
+    if (known && end.origin !== q.origin) { voids.push({visit, changes: null, first: null, sentence: 'the document was replaced after the reading began (' + visit + ' visit): the watch at the end is another document\'s'}); continue; }
+    // Counted by the watch's own count where the record holds it: the rows it keeps are bounded, and a change that came after
+    // they were full is in the count and not among them.
+    const byCount = known && typeof q.changes === 'number' ? end.changes - q.changes : 0, n = Math.max(end.changesSince ?? 0, byCount);
+    if (!(n > 0)) continue;
+    const first = end.since[0] ?? null;
+    if (!first) { voids.push({visit, changes: n, first: null, sentence: 'the page changed after the reading began (' + visit + ' visit): ' + n + ' counted change(s), none of them among the ' + end.rowsKept + ' rows the watch kept (' + end.rowsDropped + ' not kept)'}); continue; }
+    const after = ended !== null && ended !== undefined && first.atMs > ended;
+    voids.push({visit, changes: n, first, sentence: 'the page changed ' + (after ? 'after the reading ended' : 'during the reading') + ' (' + visit + ' visit): '
+      + change(first) + (n > 1 ? ', and ' + (n - 1) + ' more change(s), the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : '')});
   }
   return voids.length ? {sentence: voids[0].sentence, voids} : null;
+}
+
+// THE WATCH ROUND A READING'S OWN WORK (lead, 5 December 2026, 6:34 AM MT: "each press through the kit's act, each second load
+// through the kit's load; what changes between a press and the quiet after it is the press's; anything outside those windows
+// voids the reading's own clauses"). A reading that acts on the page changes it itself, so the rule of the judge's own visits
+// (any counted change after the reading began voids) cannot hold it. This keeps the books instead: from the quiet before the
+// reading on, every counted change is either inside an act's window (from just before the press to the end of the waits taken
+// again after it) or it is outside all of them, and then it voids. The waits after a press are the ones before a reading: the
+// mark, frame.settled, the quiet with its animations. Changes are counted by the watch's own count, never by the rows it kept.
+//   first    what the waits before the reading returned (visit.mjs, beforeReading)
+//   see      async sinceMs => what the watch has seen (treeSeen in the page)
+//   wait     async from => the waits, taken again (beforeReading on the page), the quiet counted from the press at the earliest
+// Returns act, close and reopen, and `work`, which goes into the visit's record as load.tree.work: steps, in the order they
+// were taken: {kind: 'act' | 'load' | 'stray' | 'replaced', ...}.
+// THREE LIMITS (README). A change the page makes by itself inside an act's window is taken as the act's. An effect of a press
+// that lands after the quiet that follows it reads as not the press's own, and voids. A press that is not made through act voids.
+export function workWatch(first, see, wait) {
+  const work = {steps: []}, edgeOf = (q, what) => ({atMs: q.endedAtMs, changes: q.changes, origin: q.origin, what});
+  let edge = edgeOf(first.quiet, 'the quiet before the reading');
+  // What the page did since the last edge, outside every act: counted changes, or another document in its place.
+  const close = async before => {
+    const now = await see(edge.atMs);
+    if (!now.watching) throw Error('the page is not watched, so the reading\'s work cannot be held to its acts');
+    if (now.origin !== edge.origin) work.steps.push({kind: 'replaced', after: edge.what, before});
+    else if (now.changes - edge.changes > 0) work.steps.push({kind: 'stray', after: edge.what, before, changes: now.changes - edge.changes, first: now.since.slice(0, 3)});
+    return now;
+  };
+  const act = async (name, press) => {
+    if (typeof name !== 'string' || !name.trim()) throw Error('an act needs a name in words');
+    if (typeof press !== 'function') throw Error('an act needs a press: a function that does the one thing to the page');
+    const before = await close('the act ' + name);
+    await press();
+    const tree = await wait({atMs: before.nowMs, origin: before.origin}), replaced = tree.quiet.origin !== before.origin, rows = (await see(replaced ? null : before.nowMs)).since ?? [];
+    const step = {kind: 'act', name, beganAtMs: before.nowMs, endedAtMs: tree.quiet.endedAtMs, changes: replaced ? tree.quiet.changes : tree.quiet.changes - before.changes,
+      first: rows.slice(0, 3), replacedTheDocument: replaced, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading};
+    work.steps.push(step); edge = edgeOf(tree.quiet, 'the act ' + name);
+    return {changes: step.changes, replacedTheDocument: replaced, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading};
+  };
+  // After a second load made through the kit (which closed what went before): the books begin again on the new document.
+  const reopen = (tree, what, facts = {}) => { work.steps.push({kind: 'load', what, ...facts, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading}); edge = edgeOf(tree.quiet, what); };
+  return {work, act, close, reopen};
+}
+
+// Whether a reading's own visit is void, from its record (reading-kit.mjs, opened): a wait that ran out, before the reading or
+// after an act or a load; a counted change outside every act; the document replaced outside every act and load. The first in
+// the order of the visit speaks. A void here touches that reading's own clauses and no other (readings.mjs, judgeReadings).
+export function readingVoid(x) {
+  const tree = x?.load?.tree; if (!tree?.quiet) return null;
+  const who = 'the visit of the reading ' + x.reading, voids = waitVoids(who + ', before the reading', tree.settled, tree.quiet).map(sentence => ({step: 'before the reading', sentence}));
+  for (const s of tree.work?.steps ?? []) {
+    if (s.kind === 'act' || s.kind === 'load') { const when = s.kind === 'act' ? 'the act ' + s.name : s.what;
+      for (const sentence of waitVoids(who + ', after ' + when, s.settled, s.quiet)) voids.push({step: when, sentence}); }
+    else if (s.kind === 'stray') voids.push({step: s.before, changes: s.changes, first: s.first[0] ?? null, sentence: 'the page changed outside the acts of the reading ' + x.reading + ': ' + s.changes + ' counted change(s) after ' + s.after + ' and before ' + s.before
+      + (s.first[0] ? ', the first ' + change(s.first[0]) : ', none of them among the rows the watch kept')});
+    else if (s.kind === 'replaced') voids.push({step: s.before, sentence: 'the document was replaced outside the acts and loads of the reading ' + x.reading + ', after ' + s.after + ' and before ' + s.before});
+  }
+  return voids.length ? {sentence: voids[0].sentence, voids} : null;
+}
+// One part of a view's line for a reading's own visit: its acts with what each changed, and what changed outside them.
+export function readingPart(name, x) {
+  const steps = x?.load?.tree?.work?.steps; if (!steps) return 'reading ' + name + ': not watched';
+  const acts = steps.filter(s => s.kind === 'act'), loads = steps.filter(s => s.kind === 'load'), v = readingVoid(x);
+  return 'reading ' + name + ': ' + (acts.length ? acts.length + ' act(s) (' + acts.map(a => a.name + ': ' + (a.replacedTheDocument ? 'another document, ' : '') + a.changes + ' counted change(s)').join('; ') + ')' : 'no act')
+    + (loads.length ? ', ' + loads.length + ' more load(s)' : '') + '; ' + (v ? 'VOID: ' + v.sentence : 'no counted change outside them');
 }
 
 // What a void does to a view's observations: every clause the reading spoke for reads unproven with the sentence, and what the
@@ -209,23 +319,32 @@ export function treeLine(id, record) {
     const mark = end.mark.length ? end.mark.map(m => m.to + ' ' + Math.round(m.atMs) + (m.to === 'down' ? ' (data-heart-waits: ' + (m.waits === null ? 'not there' : '"' + m.waits + '"') + ')' : '')).join(', ') : 'never up';
     const n = end.notCounted, restless = tree.quiet && tree.quiet.quiet === false ? 'quiet not reached in ' + tree.quiet.boundMs + ' ms; ' : '';
     const again = tree.quiet?.waitedForTheMarkAgain ? 'waited for the mark again ' + tree.quiet.waitedForTheMarkAgain + ' time(s); ' : '';
-    return visit + ': ' + restless + again + 'mark ' + mark + '; ' + (end.changesAfterReady ? end.changesAfterReady + ' counted change(s) after the mark, the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : 'no counted change after the mark')
+    // What the quiet waited for of the page's animations with an end, or what still ran when its bound ran out (and voids the view).
+    const an = tree.quiet?.animations?.withAnEnd, moved = !an ? '' : an.stillRunning > 0 ? an.stillRunning + ' animation(s) with an end still ran at the quiet\'s bound of ' + tree.quiet.boundMs + ' ms (' + an.stillRunningNames.join(', ') + '); '
+      : an.waitedFor > 0 ? 'the quiet waited for ' + an.waitedFor + ' animation(s) with an end (' + an.names.join(', ') + '); ' : '';
+    return visit + ': ' + moved + restless + again + 'mark ' + mark + '; ' + (end.changesAfterReady ? end.changesAfterReady + ' counted change(s) after the mark, the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : 'no counted change after the mark')
       + '; not counted after the mark: ' + n.attributes + ' attribute(s), ' + n.characters + ' character change(s), ' + n.hiddenText + ' hidden text node(s)'
       + '; open ' + ms(tree.openAfterReadingMs) + ' after the reading' + (tree.settled ? '; frame.settled: ' + settledWord(tree.settled) : '')
       + (tree.atReading ? '; at the reading: ' + atReadingWord(tree.atReading) : '');
   });
+  // Each reading's own visit after the judge's three (the watch round a reading's work).
+  for (const [name, x] of Object.entries(record.readings ?? {})) parts.push(readingPart(name, x));
   return id + ' | ' + parts.join(' | ');
 }
 
 // The end-of-pass lists: views whose tree changed after their own ready mark, views whose mark did anything but rise once,
 // views with a void reading, and imgs that were not complete with a natural size when a reading began.
 export function treeLists(rows) { // rows: [{id, record}]
-  const changed = [], marks = [], voided = [], imgs = [], unsettled = [], quietAlone = [], settledNotAtRest = [], notSettledAtReading = [];
+  const changed = [], marks = [], voided = [], imgs = [], unsettled = [], quietAlone = [], settledNotAtRest = [], notSettledAtReading = [], animationsOutlastedTheQuiet = [], readingsVoided = [];
   for (const {id, record} of rows) {
+    // A reading's own visit that is void: that reading's own clauses are unproven on the view, and the view's others stand.
+    for (const [reading, x] of Object.entries(record.readings ?? {})) { const v = readingVoid(x); if (v) readingsVoided.push({id, reading, sentence: v.sentence}); }
     const trees = treesOf(record).filter(x => x.tree?.end?.watching);
     if (trees.some(x => x.tree.end.changesAfterReady > 0)) changed.push(id);
     if (trees.some(x => x.tree.end.mark.length !== 1 || x.tree.end.mark[0].to !== 'up')) marks.push(id);
     const v = voidOf(record); if (v) voided.push({id, sentence: v.sentence});
+    // Each visit whose quiet ran out with an animation with an end still running: voided above, and named here with the count and the names.
+    for (const {visit, tree} of treesOf(record)) { const an = tree?.quiet?.animations?.withAnEnd; if (an && an.stillRunning > 0) animationsOutlastedTheQuiet.push({id, visit, count: an.stillRunning, names: an.stillRunningNames}); }
     const waits = treesOf(record).filter(x => x.tree?.settled);
     for (const {visit, tree} of waits) if (tree.settled.readout === 'frame.settled' && tree.settled.settled === false) unsettled.push({id, visit, reason: tree.settled.reason});
     if (waits.some(x => ALONE.includes(x.tree.settled.readout))) quietAlone.push(id);
@@ -239,7 +358,7 @@ export function treeLists(rows) { // rows: [{id, record}]
       for (const a of q.notComplete) imgs.push({id, visit, address: a, state: 'not loaded when the wait ended'});
       for (const a of q.completeWithNoNaturalSize) imgs.push({id, visit, address: a, state: 'complete with no natural size'}); }
   }
-  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs, unsettled, quietAlone, settledNotAtRest, notSettledAtReading};
+  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs, unsettled, quietAlone, settledNotAtRest, notSettledAtReading, animationsOutlastedTheQuiet, readingsVoided};
 }
 
 // A fixture page may name words (or patterns) that its own line and lists must hold: `listed`. What is missing comes back.

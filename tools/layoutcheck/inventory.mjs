@@ -61,6 +61,7 @@ export function behavioursOf(judged) {
     }
     for (const b of behaviours) {
       const o = said.find(x => x.clause === b.id), status = o ? BEHAVIOUR_RESULTS[o.result] : 'unproven';
+      // Unproven where no reading spoke: provisional, the lead's, 6:40 AM MT 5 December ("it is the strict side"); which views owe each behaviour he rules later.
       rows.push({view: j.tuple.id, behaviour: b.id, status, reason: o ? o.reason : 'no reading speaks for this behaviour on this view',
         ...(o ? {facts: o.facts, ...(o.basis ? {basis: o.basis} : {}), ...(o.facts?.address ? {address: o.facts.address} : {})} : {})});
       counts[b.id][status]++; if (!o) counts[b.id].unspoken++;
@@ -68,7 +69,7 @@ export function behavioursOf(judged) {
   }
   const total = k => rows.filter(r => r.status === k).length;
   return {list: behaviours, views: judged.length, rows, counts, failed: total('failed'), unproven: total('unproven'), forCells,
-    note: 'a list beside the limits (lead, 5 December 2026, 6:25 AM MT): in no cell and no count of the cells; a behaviour failed or unproven on a view visited keeps the pass from reading complete (the judge\'s own choice, not ruled)'};
+    note: 'a list beside the limits (lead, 5 December 2026, 6:25 AM MT): in no cell and no count of the cells; a behaviour failed or unproven on a view visited keeps the pass from reading complete, as a cell does (ruled, the lead, 6:37 AM MT 5 December 2026); a behaviour no reading spoke for on a view is unproven there (provisional, the lead\'s, 6:40 AM MT 5 December)'};
 }
 // The lines the command prints of them: the list with each kit line and its counts, every failure whole, the unproven that a
 // reading spoke for by their reasons (the first view named).

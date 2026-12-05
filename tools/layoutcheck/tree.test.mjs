@@ -192,3 +192,48 @@ test('a readout that said frame.settled true in the wait and not at the reading 
   assert.deepEqual(lists.settledNotAtRest, []);
   assert.equal(voidOf(rec), null);
 });
+
+// ---- animations with an end, in the quiet before a reading (lead, 5 December 2026, 6:34 AM MT) ----
+// "The product pass is not made on a judge that can begin a reading while an animation that started after the rest wait still
+// runs... A bound that runs out voids the view and prints the count and the names of what ran... The bound is not lengthened
+// and no animation is excepted without my word."
+const quietWith = animations => ({watching: true, quiet: true, markStands: true, quietMs: 200, boundMs: 5000, waitedMs: 5004, sinceLastChangeMs: 4100, imgs: {inTheDocument: 0, notComplete: [], completeWithNoNaturalSize: []}, animations});
+const ran = (n, names) => ({withAnEnd: {waitedFor: n, names, stillRunning: 0, stillRunningNames: []}});
+const runsOn = (n, names) => ({withAnEnd: {waitedFor: n, names, stillRunning: n, stillRunningNames: names}});
+
+test('an animation with an end still running when the quiet\'s bound runs out voids the reading, with the count and the names', () => {
+  const flight = tree({}, {quiet: quietWith(runsOn(2, ['case-flight on img', 'fade on canvas#priorbeat-heart']))});
+  const v = voidOf(record(tree(), tree(), flight));
+  assert.equal(v.sentence, '2 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; reduced visit): case-flight on img, fade on canvas#priorbeat-heart');
+  assert.deepEqual(v.voids.map(x => x.visit), ['reduced']);
+  // The view is listed among the voided, and in a list of its own with the names.
+  const lists = treeLists([{id: 'IN-2/wide', record: record(tree(), tree(), flight)}, {id: 'IN-1/wide', record: record()}]);
+  assert.deepEqual(lists.voided.map(x => x.id), ['IN-2/wide']);
+  assert.deepEqual(lists.animationsOutlastedTheQuiet, [{id: 'IN-2/wide', visit: 'reduced', count: 2, names: ['case-flight on img', 'fade on canvas#priorbeat-heart']}]);
+  // It voids with no watch on the tree too: the animations are asked of the page itself.
+  const unwatched = tree({}, {quiet: {...quietWith(runsOn(1, ['x on p'])), watching: false}});
+  assert.ok(voidOf(record(unwatched)).sentence.startsWith('1 animation(s) with an end still ran when the 5000 ms'));
+  // Both grounds are said where both hold: the tree not quiet, and an animation still running.
+  const both = tree({}, {quiet: {...quietWith(runsOn(1, ['x on p'])), quiet: false, sinceLastChangeMs: 31}});
+  assert.deepEqual(voidOf(record(both)).voids.map(x => x.sentence.slice(0, 22)), ['the page was not quiet', '1 animation(s) with an']);
+});
+
+test('an animation that ended inside the bound voids nothing; the line says what the quiet waited for', () => {
+  const waited = tree({}, {quiet: quietWith(ran(1, ['fx-late on p']))});
+  assert.equal(voidOf(record(waited)), null);
+  const lists = treeLists([{id: 'IN-2/wide', record: record(waited)}]);
+  assert.deepEqual([lists.voided, lists.animationsOutlastedTheQuiet], [[], []]);
+  const line = treeLine('IN-2/wide', record(waited, tree({}, {quiet: quietWith(runsOn(1, ['fx-too-long on p']))}), tree({}, {quiet: quietWith(ran(0, []))})));
+  assert.ok(line.includes('plain: the quiet waited for 1 animation(s) with an end (fx-late on p); mark up 1000'), line);
+  assert.ok(line.includes('held: 1 animation(s) with an end still ran at the quiet\'s bound of 5000 ms (fx-too-long on p); mark up 1000'), line);
+  assert.ok(line.includes('reduced: mark up 1000'), line);
+  // A record made before this was asked (no animations in its quiet) reads as it did.
+  assert.equal(voidOf(record()), null); assert.ok(treeLine('IN-1/wide', record()).includes('plain: mark up 1000'));
+});
+
+test('the quiet asks the page for its animations with an end, and the README names what it cannot see', () => {
+  const src = readFileSync(new URL('./tree.mjs', import.meta.url), 'utf8'), settleText = src.slice(src.indexOf('export function settle('), src.indexOf('export function settledWait('));
+  assert.ok(settleText.includes('document.getAnimations()') && settleText.includes('endTime'), 'the quiet looks at the running animations and their end');
+  const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+  assert.ok(readme.includes('Motion a script draws frame by frame is not seen by this wait.'));
+});

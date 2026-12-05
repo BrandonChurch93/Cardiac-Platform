@@ -122,7 +122,7 @@ async function main() {
   // The watch on the tree, for the record: the numbers are provisional and say so. A void reading makes the pass INCOMPLETE.
   const watched = chosen.map((t, n) => ({id: t.id, record: records[n]}));
   const treeWatch = {provisional: true, quietMs: QUIET_MS, boundMs: QUIET_BOUND_MS, says: quietSays, settledBoundMs: SETTLED_BOUND_MS, settledEveryMs: SETTLED_EVERY_MS, settledSays, lines: watched.map(w => treeLine(w.id, w.record)), ...treeLists(watched)};
-  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed, voided: treeWatch.voided.length, behaviours: behaved});
+  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed, readingsVoided: treeWatch.readingsVoided.length, voided: treeWatch.voided.length, behaviours: behaved});
   const clauseCounts = {};
   for (const c of cells) for (const k of c.clauses) { const row = clauseCounts[c.limit + '/' + k.id] ??= {passed: 0, failed: 0, unproven: 0, notApplicable: 0}; row[k.status]++; }
   const report = {schema: 'cardiac-layout-live/1', scope: 'live layout judgement of committed source; not overall Phase 2 acceptance',
@@ -170,8 +170,14 @@ async function main() {
     // The asking at the reading (visit.mjs, beforeReading): two lists that decide nothing.
     console.log('At the reading (frame.atRest decides nothing). Views whose readout said frame.settled true and frame.atRest false: ' + (tw.settledNotAtRest.length ? tw.settledNotAtRest.length + ': ' + tw.settledNotAtRest.map(u => u.id + ' ' + u.visit).join('; ') : 'none')
       + '. Views whose readout said frame.settled true in the wait and not at the reading (not ruled, nothing voided): ' + (tw.notSettledAtReading.length ? tw.notSettledAtReading.length + ': ' + tw.notSettledAtReading.map(u => u.id + ' ' + u.visit + ' (tissue.reason ' + (u.reason === null ? 'null' : '"' + u.reason + '"') + ')').join('; ') : 'none'));
+    // Animations with an end in the quiet (tree.mjs, settle): every visit whose bound ran out with one still running. Each is voided below.
+    console.log('Visits with an animation with an end still running when the quiet\'s bound of ' + QUIET_BOUND_MS + ' ms ran out (provisional; voided; no animation is excepted): '
+      + (tw.animationsOutlastedTheQuiet.length ? tw.animationsOutlastedTheQuiet.length + ': ' + tw.animationsOutlastedTheQuiet.map(u => u.id + ' ' + u.visit + ' ' + u.count + ' (' + u.names.join(', ') + ')').join('; ') : 'none'));
     console.log('Readings voided, their views unproven: ' + (tw.voided.length ? tw.voided.length : 'none'));
     for (const x of tw.voided) console.log('  ' + x.id + ': ' + x.sentence);
+    // The watch round a reading's own work (tree.mjs, readingVoid): a reading's visit that is void leaves that reading's own clauses unproven on the view.
+    console.log('Readings\' own visits voided, that reading\'s clauses unproven on the view: ' + (tw.readingsVoided.length ? tw.readingsVoided.length : 'none'));
+    for (const x of tw.readingsVoided) console.log('  ' + x.id + ', reading ' + x.reading + ': ' + x.sentence);
     console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));
     console.log('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');
   }

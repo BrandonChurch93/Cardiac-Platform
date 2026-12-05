@@ -149,6 +149,18 @@ export const fixtures = [
   // is unproven with that word in the sentence, and the view is listed. A page with no readout (ok-wide) says so.
   {...fx('readout-version-2-settles-late', 'wide', {[stage]: U}), listed: [/plain: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting, \d+ ms after the mark \(asked ([2-9]|\d\d) time\(s\)\)/,
     /held: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, /reduced: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, '"unsettled":[]', '"quietAlone":[]', '"voided":[]', /plain: [^|]*at the reading: frame\.settled true, frame\.atRest true/]},
+  // ANIMATIONS WITH AN END, IN THE QUIET (lead, 5 December 2026, 6:34 AM MT). Both pages begin an animation with an end, by script,
+  // at the judge's first asking of the readout: after the older rest wait, which found nothing running, and so in the wait on
+  // frame.settled, on any machine. It changes nothing in the tree. On the first it lasts 1,200 ms: the quiet must be seen to wait
+  // for it in all three visits, and the page is judged as it stands afterwards. On the second it lasts 60 s: the quiet's bound
+  // runs out, the view is voided with the count and the name, and it is listed.
+  // (On the judge before this wait the first page's painted cap height read unproven, "1 moving ... inside a running animation": the reading was begun in it.)
+  {...fx('readout-version-2-animation-after-the-rest-wait', 'wide', {[stage]: U, [runs]: S, [cap]: S}), listed: [/plain: the quiet waited for 1 animation\(s\) with an end \(fx-late on p\); mark up/,
+    /held: the quiet waited for 1 animation\(s\) with an end \(fx-late on p\); mark up/, /reduced: the quiet waited for 1 animation\(s\) with an end \(fx-late on p\); mark up/, '"voided":[]', '"animationsOutlastedTheQuiet":[]']},
+  {...fx('readout-version-2-animation-outlasts-the-quiet', 'medium', {[runs]: U, [stage]: U}, {[runs]: '1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; plain visit): fx-too-long on p'}),
+    listed: [/plain: 1 animation\(s\) with an end still ran at the quiet's bound of 5000 ms \(fx-too-long on p\); mark up/,
+      '"animationsOutlastedTheQuiet":[{"id":"readout-version-2-animation-outlasts-the-quiet-medium","visit":"plain","count":1,"names":["fx-too-long on p"]},{"id":"readout-version-2-animation-outlasts-the-quiet-medium","visit":"held","count":1,"names":["fx-too-long on p"]},{"id":"readout-version-2-animation-outlasts-the-quiet-medium","visit":"reduced","count":1,"names":["fx-too-long on p"]}]',
+      '"voided":[{"id":"readout-version-2-animation-outlasts-the-quiet-medium","sentence":"1 animation(s) with an end still ran when']},
   {...fx('readout-version-2-never-settles', 'medium', {[runs]: U, [stage]: U}, {[runs]: 'the scene\'s readout did not say frame.settled true inside the 15000 ms the judge waits for it after the ready mark (provisional figure; plain visit): its tissue.reason was "worker-failed"',
     [stage]: 'No reading is taken again yet, so the clause is unproven. The voided reading said '}),
     listed: [/plain: [^|]*frame\.settled: not true in 15000 ms \(asked \d+ time\(s\); tissue\.reason "worker-failed"\)/, '"unsettled":[{"id":"readout-version-2-never-settles-medium","visit":"plain","reason":"worker-failed"},{"id":"readout-version-2-never-settles-medium","visit":"held","reason":"worker-failed"},{"id":"readout-version-2-never-settles-medium","visit":"reduced","reason":"worker-failed"}]',
@@ -175,7 +187,8 @@ export const fixtures = [
   fx('no-capitals-small', 'wide', {[cap]: F}),
   fx('slow-opening', 'wide', {[cap]: S, [runs]: S}),
   fx('never-rests', 'medium', {[cap]: U, [runs]: S}),
-  fx('opening-too-long', 'medium', {[cap]: U, [runs]: U}),
+  // An animation with an end that runs from load for 60 s outlasts the older rest wait and the quiet's bound alike: the view is voided, and what the voided reading said is kept.
+  {...fx('opening-too-long', 'medium', {[cap]: U, [runs]: U}, {[runs]: 'The voided reading said unproven: the page did not come to rest within 5000 ms'}), listed: ['"voided":[{"id":"opening-too-long-medium","sentence":"1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; plain visit): fx-in on p']},
   fx('cut-by-window', 'medium', {[cap]: F}),
   fx('span-rule', 'wide', {[cap]: S, [text]: S}),
   fx('closed-details', 'medium', {[cap]: S}),
@@ -208,6 +221,8 @@ export const fixtures = [
   // A page that changes while it is read: the reading is void and every clause of the view is unproven, with what changed.
   fx('tree-changes-during', 'wide', {[runs]: U, [count]: U, [chips]: U, [text]: U, [cap]: U}, {[runs]: 'the page changed during the reading', [count]: 'No reading is taken again yet, so the clause is unproven. The voided reading said '}),
   {...fx('tree-changes-during', 'phone', {[runs]: U, ...angles(N)}, {[runs]: 'element put in (span in body)'}), listed: ['"voided":[{"id":"tree-changes-during-phone","sentence":"the page changed during the reading']},
+  // The watch keeps 400 rows. A change that comes after they are full is in its count and not among them: the view is voided by the count.
+  {...fx('tree-rows-full-then-changes', 'medium', {[runs]: U}, {[runs]: 'none of them among the 400 rows the watch kept'}), listed: ['"voided":[{"id":"tree-rows-full-then-changes-medium","sentence":"the page changed after the reading began (plain visit): ', '"changedAfterReady":["tree-rows-full-then-changes-medium"]', /plain: mark up \d+; \d+ counted change\(s\) after the mark, the last /]},
   // A page that never stays still for the quiet count: the wait is bounded, says that it was not reached, and the reading is void.
   {...fx('tree-never-still', 'medium', {[runs]: U}, {[runs]: 'the page was not quiet for 200 ms inside the 5000 ms the judge waits before a reading (provisional figures; plain visit)'}), listed: ['quiet not reached in 5000 ms', '"voided":[{"id":"tree-never-still-medium","sentence":"the page was not quiet for 200 ms']},
   // The ready mark taken down under the reading: a change by name, with what the page said it waited for.
