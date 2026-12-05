@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsAtRest, spotsFor, mediumQuery, touchSize, type Scene, type SourceRow, onWindow} from './frame';
+import {askedFor, away, calmFor, seen, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsAtRest, spotsFor, mediumQuery, touchSize, type Scene, type SourceRow, onWindow} from './frame';
 import {bandQueries} from '../panelLayout';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
@@ -29,13 +29,13 @@ function asDrawn(scene: Scene, input: SolveInput, sources: ReturnType<typeof lay
 describe('reading a drawn frame', () => {
   it('takes the envelope and each anchor\'s dot, rest, travel and facing', () => {
     const drawn = readDrawn({frame: {index: 7, frozen: true, timeMs: 116.7}, envelope: [10, 20, 110, 220], anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true, depth: 3}]})!;
-    expect(drawn).toEqual({frame: {index: 7, frozen: true, timeMs: 116.7}, pictureMs: null, envelope: [10, 20, 110, 220], steady: true, anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true}]});
+    expect(drawn).toEqual({frame: {index: 7, frozen: true, timeMs: 116.7}, pictureMs: null, envelope: [10, 20, 110, 220], steady: true, anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true, visible: null}]});
   });
 
   it('falls back to the dot itself when the steadier values are missing, and says so', () => {
     const drawn = readDrawn({frame: {index: 0}, envelope: [0, 0, 100, 100], anchors: [{id: 'a', screen: [5, 6], facing: true}]})!;
     expect(drawn.envelope).toEqual([0, 0, 100, 100]);
-    expect(drawn.anchors[0]).toEqual({id: 'a', screen: [5, 6], rest: [5, 6], travel: 0, facing: true});
+    expect(drawn.anchors[0]).toEqual({id: 'a', screen: [5, 6], rest: [5, 6], travel: 0, facing: true, visible: null});
     expect(drawn.steady).toBe(false);
     expect(drawn.frame).toEqual({index: 0, frozen: false, timeMs: null});
   });
@@ -49,7 +49,7 @@ describe('reading a drawn frame', () => {
   it('refuses what is not a frame and drops anchors it cannot use', () => {
     for (const bad of [null, 3, 'x', {}, {anchors: []}, {envelope: [0, 0, 1], anchors: []}, {envelope: [5, 5, 1, 1], anchors: []}]) expect(readDrawn(bad)).toBeNull();
     const drawn = readDrawn({envelope: [0, 0, 9, 9], anchors: [null, {id: 'a'}, {id: '', screen: [1, 1]}, {id: 'b', screen: [1, NaN]}, {id: 'c', screen: [1, 2], facing: 'yes'}, {id: 'c', screen: [3, 4], facing: true}]})!;
-    expect(drawn.anchors).toEqual([{id: 'c', screen: [1, 2], rest: [1, 2], travel: 0, facing: false}]);
+    expect(drawn.anchors).toEqual([{id: 'c', screen: [1, 2], rest: [1, 2], travel: 0, facing: false, visible: null}]);
   });
 });
 
@@ -504,7 +504,7 @@ describe('the time a drawn frame\'s labels move by', () => {
   });
   it('drops a site the reader sends with no place on screen, as it does for one behind the eye', () => {
     const d = readDrawn(frame({pictureMs: 1, anchors: [{id: 'behind', screen: null, rest: null, travel: null, depth: null, facing: false}, {id: 'seen', screen: [5, 6], rest: null, travel: null, facing: true}]}))!;
-    expect(d.anchors).toEqual([{id: 'seen', screen: [5, 6], rest: [5, 6], travel: 0, facing: true}]);
+    expect(d.anchors).toEqual([{id: 'seen', screen: [5, 6], rest: [5, 6], travel: 0, facing: true, visible: null}]);
     expect(d.steady).toBe(false);
   });
 });
@@ -612,5 +612,67 @@ describe('what the layout tells the solver about spots and touch', () => {
     expect(layoutKey({...scene, spots: [spot]})).not.toBe(key);
     expect(layoutKey({...scene, spots: [{...spot, screen: [701, 400]}]})).not.toBe(layoutKey({...scene, spots: [spot]}));
     expect(layoutKey({...scene, spots: [{...spot, travel: 3}]})).not.toBe(layoutKey({...scene, spots: [spot]}));
+  });
+});
+
+// Ruling of the lead (5:46 AM MT, 5 December 2026): a label goes by the scene's `visible`, not by `facing`. A site that
+// faces the visitor behind nearer tissue is not seen: no label, no line of a row, no spot.
+describe('a site the scene says is not seen', () => {
+  const name: SizeName = 'wide';
+  const raw = (visible?: unknown, facing = true) => ({frame: {index: 3, frozen: false, timeMs: 100}, pictureMs: 5, envelope: [10, 20, 110, 220],
+    anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing, depth: 3, ...(visible === undefined ? {} : {visible})}]});
+  /** The scene of a size with the scene's word on every site of it set to `visible`. */
+  const said = (visible: boolean | null, phase = 0): Scene => { const scene = sceneFor(name, phase); return {...scene, drawn: {...scene.drawn, anchors: scene.drawn.anchors.map(a => ({...a, visible}))}}; };
+
+  it('reads the scene\'s word with each site, and null where the scene gave none', () => {
+    expect(readDrawn(raw(false))!.anchors[0]).toEqual({id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true, visible: false});
+    expect(readDrawn(raw(true))!.anchors[0].visible).toBe(true);
+    for (const none of [undefined, null, 'yes', 1]) expect(readDrawn(raw(none))!.anchors[0].visible).toBeNull();
+  });
+
+  it('goes by that word and not by facing; only where the scene gave no word does facing stand in', () => {
+    expect(seen({facing: true, visible: false})).toBe(false);
+    expect(seen({facing: true, visible: true})).toBe(true);
+    expect(seen({facing: false, visible: true})).toBe(true);
+    expect(seen({facing: true, visible: null})).toBe(true);
+    expect(seen({facing: false, visible: null})).toBe(false);
+    expect(seen({facing: true})).toBe(true);
+    expect(seen({facing: false})).toBe(false);
+  });
+
+  it('shows no label on it, though its tissue faces the visitor', () => {
+    const open = layOut(said(true)), hidden = layOut(said(false));
+    expect(open.solution.shown.length).toBeGreaterThan(0);
+    expect(hidden.solution.shown).toEqual([]);
+    expect(hidden.solution.hidden.map(h => h.reason)).toEqual(open.solution.shown.map(() => 'turned-away'));
+    expect(linesOn(hidden, said(false).drawn, said(false).labels).filter(l => l.kind === 'label')).toEqual([]);
+  });
+
+  it('draws no line of a row to it', () => {
+    expect(sourceLines(said(true).drawn, said(true).rows, said(true).viewport)).toHaveLength(1);
+    expect(sourceLines(said(false).drawn, said(false).rows, said(false).viewport)).toEqual([]);
+    expect(layOut(said(false)).sources).toEqual([]);
+  });
+
+  it('offers no spot on it', () => {
+    const dwell: Label = {...label('s', '0.08 m/s'), show: 'dwell'}, at = {id: 's', screen: [600, 400] as [number, number], facing: true};
+    expect(spotsFor([dwell], [{...at, visible: true}], [], {width: 1280, height: 800}).map(s => s.id)).toEqual(['s']);
+    expect(spotsFor([dwell], [{...at, visible: false}], [], {width: 1280, height: 800})).toEqual([]);
+    expect(spotsFor([dwell], [at], [], {width: 1280, height: 800}).map(s => s.id)).toEqual(['s']);
+  });
+
+  it('solves again when the word changes, and gives the same answer for the same frame whatever came before', () => {
+    expect(layoutKey(said(false))).not.toBe(layoutKey(said(true)));
+    // Nothing is remembered: seen, then hidden, then seen again gives what seen alone gives; and so for hidden.
+    const first = layOut(said(true)), between = layOut(said(false)), again = layOut(said(true));
+    expect(again).toEqual(first);
+    expect(layOut(said(false))).toEqual(between);
+  });
+
+  it('is where the layer asks, and nowhere else: no other line of the layer reads facing', () => {
+    for (const file of ['src/app/hairlines/frame.ts', 'src/app/hairlines/index.tsx']) {
+      const code = readFileSync(file, 'utf8').split('\n').filter(line => !/^\s*(\*|\/\/|\/\*)/.test(line) && !/^export const seen\b/.test(line));
+      expect(code.filter(line => /\b(a|anchor|x)\.facing\b/.test(line)), file).toEqual([]);
+    }
   });
 });
