@@ -453,18 +453,24 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     askForPicture(event.target as EventTarget);
   }
 
+  /**
+   * The next picture is asked for because of something the visitor did, and until it comes the labels do not stand: the
+   * word is pending from the asking (ruling of the lead, 5 December 2026: everywhere, a page held for study too; one
+   * rule). Where there is no scene, no picture can come and nothing is said.
+   */
+  const soon = () => { if (!sceneThere()) return; say(true); ask(); };
   const onMove = (e: PointerEvent) => {
     pointer = {at: [e.clientX, e.clientY], touch: e.pointerType === 'touch'};
     // On a page whose wave is held nothing is drawn unless asked: a pointer that comes to a spot, or leaves one, needs a picture.
-    if (hover.id !== null || reachable.some(s => Math.hypot(s.screen[0] - e.clientX, s.screen[1] - e.clientY) <= touchRadius)) ask();
+    if (hover.id !== null || reachable.some(s => Math.hypot(s.screen[0] - e.clientX, s.screen[1] - e.clientY) <= touchRadius)) soon();
   };
   const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; onMove(e); };
   // A finger lifted rests on nothing.
   const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') pointer = null; };
-  const onLeave = () => { pointer = null; if (hover.id !== null) ask(); };
+  const onLeave = () => { pointer = null; if (hover.id !== null) soon(); };
   // The pointer left the page altogether: nothing is rested on any more.
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
-  const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; ask(); } };
+  const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; soon(); } };
   // A wheel over a spot goes to the heart's canvas, where the scene listens: the layer is the figure's sibling, so it would not get there (wheel.ts).
   const onWheel = (e: WheelEvent) => { passWheel(e, document.getElementById?.(heartId)?.querySelector?.('canvas'), init => new WheelEvent('wheel', init)); };
 

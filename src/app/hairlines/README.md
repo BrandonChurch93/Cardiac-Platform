@@ -96,7 +96,10 @@ when it stands; let go, `pending` while it draws back.
 
 The markup says `pending` before the layer has read anything, and React writes the word once only. The layer writes it
 as the last thing it does with each picture, at a change of screen, at a press and its end, and at a click that opens
-or lets go.
+or lets go. It says `pending` at once, before the picture it asks for, when a pointer comes to a spot or leaves one,
+when the pointer goes out of the page, and at Escape, wherever there is a scene to ask: on a page held for study too
+(lead, 5 December 2026: one rule). The scene draws no picture for the asking on a page held for study, so there the
+word stays `pending` until a picture comes for another reason.
 
 The page has no word of its own for a scene that could not start. `failed` of `src/bootstrap.ts` makes the heart's
 element a status (`role="status"`) with the words that say so; the layer reads that role and watches it, and

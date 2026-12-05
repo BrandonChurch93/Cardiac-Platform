@@ -226,6 +226,9 @@ it('writes the word and never takes it off: at each picture, at a picture withou
   // A press and its end, and a click that opens or lets go: the next picture will differ.
   expect(source.match(/say\(\);\s*askForPicture\(event\.target as EventTarget\);\s*\}/g)).toHaveLength(2);
   expect(source).toMatch(/toggle\(label\.id\); say\(true\); ask\(\);/);
+  // A pointer that comes to a spot or leaves one, and Escape: pending from the asking, where there is a scene to ask (layer.test.ts holds what it does).
+  expect(source).toMatch(/const soon = \(\) => \{ if \(!sceneThere\(\)\) return; say\(true\); ask\(\); \};/);
+  expect(source.match(/\bsoon\(\);/g)).toHaveLength(3);
 });
 
 it('says its word on a page that cannot be asked for its rows: mounted where there is no scene, the layer still mounts', () => {

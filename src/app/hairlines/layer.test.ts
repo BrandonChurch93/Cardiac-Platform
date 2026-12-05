@@ -155,3 +155,48 @@ it('goes by the scene\'s visibleThroughBeat and not by the facing of the moment:
   expect(second(3000, false)).toEqual({said: ['held'], lines: [0]});
   expect(second(4000, false)).toEqual({said: ['held'], lines: [0]});
 });
+
+// The lead, 10:49 AM MT, 5 December 2026: "`pending` everywhere, the study frame too… One rule, no second case."
+it('says pending from the moment it asks for a picture: when a pointer comes to a spot, leaves it, goes out of the page, or Escape is pressed, on a page whose clock runs and on a page held for study alike', () => {
+  for (const frozen of [false, true]) {
+    oneWaits();
+    const p = mount('FI-4', fi4.heartState);
+    let now = 0;
+    // Pictures until the labels stand, the heart as it rests in each (in the fixture's beat a spot goes further than a
+    // pointer's reach, and a pointer that stays is left behind by it: that is the fixture's beat and not what is held here).
+    // On a page held for study the scene draws no picture for the asking (the scene's own rule, not read here): the word
+    // then stays pending until a picture comes for another reason. Here each picture is given by hand.
+    const stand = () => { for (let n = 0; n < 60; n++) { now += tick; rested(p, now, frozen); } expect(word(p)).toBe('held'); };
+    const does = (act: () => void) => { const before = p.asked(); act(); return [word(p), p.asked() - before]; };
+    stand();
+    expect(labelsIn(p)).toEqual([['speed-healthy', 'held']]);
+    // A move that comes to nothing of the layer's: the word stands and nothing is asked for.
+    expect(does(() => p.sendToWindow('pointermove', {clientX: 5, clientY: 5, pointerType: 'mouse'}))).toEqual(['held', 0]);
+    // To the spot: its label will come.
+    expect(does(() => p.sendToWindow('pointermove', over('wall-thinnest')))).toEqual(['pending', 1]);
+    stand();
+    expect(labelsIn(p)).toEqual([['speed-healthy', 'held'], ['wall-thinnest', 'held']]);
+    // The browser takes the pointer away: the label will go.
+    expect(does(() => p.sendToWindow('pointercancel'))).toEqual(['pending', 1]);
+    stand();
+    expect(labelsIn(p)).toEqual([['speed-healthy', 'held']]);
+    // Back, and then out of the page altogether.
+    p.sendToWindow('pointermove', over('wall-thinnest'));
+    stand();
+    expect(does(() => p.sendToWindow('pointerout', {relatedTarget: {}}))).toEqual(['held', 0]);
+    expect(does(() => p.sendToWindow('pointerout', {relatedTarget: null}))).toEqual(['pending', 1]);
+    stand();
+    expect(labelsIn(p)).toEqual([['speed-healthy', 'held']]);
+    // Escape: whatever it closes is closed in the next picture.
+    expect(does(() => p.sendToWindow('keydown', {key: 'Escape'}))).toEqual(['pending', 1]);
+    stand();
+    layer!.stop(); p.leave(); layer = page = null;
+  }
+});
+
+it('asks for nothing and says nothing new at Escape where there is no scene to draw the next picture', () => {
+  const p = mount('FI-4', fi4.heartState, false);
+  expect(word(p)).toBe('none');
+  p.sendToWindow('keydown', {key: 'Escape'});
+  expect(word(p)).toBe('none');
+});
