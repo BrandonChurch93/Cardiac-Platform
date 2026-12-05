@@ -4,11 +4,15 @@
 import {fileURLToPath} from 'node:url';
 
 export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
-const S = 'satisfied', F = 'failed', U = 'unproven';
+const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
   chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings';
 // A fourth argument: words that the reason of a named clause must hold, so what the judge prints is itself held to a fixture.
 const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
+// The three clauses of the angles limit, which are not applicable below the medium breakpoint (lead's ruling 2, 5 December 2026, 1:16 AM MT:
+// "APPROVED as you state it (every text node and painted surface inside a marked element, every panel measures flat, then not applicable)").
+const edge = 'inward-edge-ratio-and-text-slant', hover = 'hover-panel-facing', square = 'square-list-or-document', angles = r => ({[edge]: r, [hover]: r, [square]: r});
+const flatSheets = 'every text node and painted surface is inside a marked element, and every panel measures flat';
 const zero = {[cap]: 'elements let off as following time: 0'}; // a screen with none says zero
 export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter(([clause, words]) => !observations.some(o => o.clause === clause && o.reason.includes(words)))
   .map(([clause, words]) => ({clause, want: 'reason holding: ' + words, got: observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
@@ -16,8 +20,8 @@ export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter((
 export const fixtures = [
   fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),
   fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
-  fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}, zero),
-  fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}, zero),
+  fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets, [hover]: flatSheets, [square]: flatSheets}),
+  fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets}),
   fx('unmarked-panel', 'wide', {[count]: F, [chips]: U, [wings]: U}),
   fx('unmarked-text', 'wide', {[count]: F}),
   fx('too-many-supporting', 'wide', {[count]: F}),
@@ -52,7 +56,9 @@ export const fixtures = [
   fx('four-chips', 'wide', {[chips]: F}),
   fx('chip-left', 'wide', {[chips]: F, [count]: S}),
   fx('chrome-wrapper', 'wide', {[count]: F, [chips]: F}),
-  fx('turned-sheet', 'phone', {[sheets]: F, [count]: F}),
+  fx('turned-sheet', 'phone', {[sheets]: F, [count]: F, ...angles(F)}),
+  // Below the medium breakpoint the angles are not applicable only from a whole census: words outside every marked element leave them unproven.
+  fx('unmarked-text', 'phone', angles(U)),
   fx('floating-sheet', 'phone', {[sheets]: F}),
   fx('sheet-role-above-medium', 'wide', {[count]: F}),
   fx('sheet-role-above-medium', 'medium', {[count]: F}),
