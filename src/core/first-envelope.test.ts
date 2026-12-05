@@ -50,8 +50,9 @@ function setup(search=''){
   host.addEventListener('priorbeat:drawn',e=>{events.push((e as CustomEvent<DrawnDetail>).detail);state.order.push('event');});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   const read=()=>(host as unknown as {priorbeatReadout():ReadoutV1}).priorbeatReadout();
-  /** One animation callback of a 60 Hz screen. The scene draws in every second one. Returns the envelope budgets given in it. */
-  const tick=()=>{now+=1000/60;state.clock=now;const from=state.budgets.length,[id,f]=[...raf][0];raf.delete(id);f(now);return state.budgets.slice(from);};
+  /** One animation callback of a 120 Hz screen. The scene draws sixty pictures a second, so in every second one. Returns the envelope
+   * budgets given in it. */
+  const tick=()=>{now+=1000/120;state.clock=now;const from=state.budgets.length,[id,f]=[...raf][0];raf.delete(id);f(now);return state.budgets.slice(from);};
   const send=(detail:unknown)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
   return {host,canvas:()=>canvas,events,read,tick,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}])};
 }
