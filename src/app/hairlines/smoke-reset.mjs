@@ -3,7 +3,7 @@
 //
 // At each of the four sizes, on a held page (?studyFrame) and a moving one, it reads:
 //   - the control: one in the room, the last control of the bottom line, right of the speed control; words or glyph; its
-//     accessible name; its box; whether it is disabled; whether the drawn event carries the fact `atHome`;
+//     accessible name; its box; its font size, which must be the speed control's wherever both stand; whether it is disabled; whether the drawn event carries the fact `atHome`;
 //   - a press by pointer, by Enter and by Space: after a turn and a zoom by hand, each must send the reset exactly once, and
 //     the view must come home. A pointer's press sends {view:'reset'} and keeps the row's time; a key-made press sends
 //     {view:'reset',atOnce:true}. Whether the scene of this build lands a key-made press at once is printed, and listed
@@ -86,7 +86,7 @@ try {
           return {count: all.length, kind: el.dataset.resetView, text: el.textContent, name: el.getAttribute('aria-label') ?? el.textContent, disabled: el.disabled || el.getAttribute('aria-disabled') === 'true', native: el.disabled, aria: el.getAttribute('aria-disabled'), box: b, line: line.getAttribute('aria-label'), lineBox: box(line),
             last: controls.at(-1) === el, lastChild: el.parentElement.lastElementChild === el, speedBox: speed ? box(speed) : null, others: controls.filter(c => c !== el).map(c => [c.tagName.toLowerCase(), ...box(c)]),
             hit: at === el || el.contains(at), opacity: look.opacity, font: look.fontSize, border: ['Top', 'Right', 'Bottom', 'Left'].map(s => look['border' + s + 'Width'] + ' ' + look['border' + s + 'Style'] + ' ' + look['border' + s + 'Color']).filter((v, i, a) => a.indexOf(v) === i).join(' / '),
-            speedBorder: speed ? (l => l.borderTopWidth + ' ' + l.borderTopStyle + ' ' + l.borderTopColor)(getComputedStyle(speed)) : null, cursor: look.cursor, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, radius: look.borderTopLeftRadius, glyph: stroke(svg), otherGlyph: stroke(other),
+            speedBorder: speed ? (l => l.borderTopWidth + ' ' + l.borderTopStyle + ' ' + l.borderTopColor)(getComputedStyle(speed)) : null, speedFont: speed ? getComputedStyle(speed).fontSize : null, cursor: look.cursor, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, radius: look.borderTopLeftRadius, glyph: stroke(svg), otherGlyph: stroke(other),
             window: [innerWidth, innerHeight], drawnKeys: window.__d.at(-1)?.keys ?? null, atHome: window.__d.at(-1)?.atHome};
         });
         const c = await read();
@@ -95,11 +95,12 @@ try {
         if (c.count !== 1) { fault(where, 'controls in the room: ' + c.count); continue; }
         const w = c.box[2] - c.box[0], h = c.box[3] - c.box[1], hasFact = c.drawnKeys?.includes('atHome') ?? false;
         console.log(where, '| line "' + c.line + '" | the control:', c.kind, JSON.stringify(c.text), '| accessible name', JSON.stringify(c.name), '| box', JSON.stringify(c.box), '(' + round(w) + ' by ' + round(h) + ')',
-          '| last control of the line', c.last, '| speed control', JSON.stringify(c.speedBox), '| font', c.font, '| border', c.border, 'radius', c.radius, '(the speed control\'s border ' + c.speedBorder + ')', '| opacity', c.opacity, '| disabled', c.disabled, '(native ' + c.native + ', aria-disabled ' + JSON.stringify(c.aria) + ')', reduced ? '| the page says reduce motion: ' + c.reduced : '');
+          '| last control of the line', c.last, '| speed control', JSON.stringify(c.speedBox), '| font', c.font, '(the speed control\'s font ' + c.speedFont + ')', '| border', c.border, 'radius', c.radius, '(the speed control\'s border ' + c.speedBorder + ')', '| opacity', c.opacity, '| disabled', c.disabled, '(native ' + c.native + ', aria-disabled ' + JSON.stringify(c.aria) + ')', reduced ? '| the page says reduce motion: ' + c.reduced : '');
         console.log('   the line', JSON.stringify(c.lineBox), '| its other controls', JSON.stringify(c.others), c.glyph ? '| glyph ' + JSON.stringify(c.glyph) + ' | the row\'s other glyph ' + JSON.stringify(c.otherGlyph) : '');
         console.log('   the drawn event\'s detail keys', JSON.stringify(c.drawnKeys), '|', hasFact ? 'it carries atHome = ' + c.atHome + ' at home' : 'it carries NO atHome: the disabled state cannot be read here, the control must be enabled');
         if (!c.last || !c.lastChild) fault(where, 'not the last control of the line');
         if (!c.speedBox || c.box[0] < c.speedBox[2]) fault(where, 'not right of the speed control');
+        if (c.speedFont && c.font !== c.speedFont) fault(where, 'the control\'s font size ' + c.font + ' is not the speed control\'s ' + c.speedFont);
         if (c.name !== word) fault(where, 'accessible name ' + JSON.stringify(c.name));
         if ((c.kind === 'glyph') !== wantGlyph) fault(where, 'shows ' + c.kind);
         if (c.kind === 'words' && c.text !== word) fault(where, 'words ' + JSON.stringify(c.text));
