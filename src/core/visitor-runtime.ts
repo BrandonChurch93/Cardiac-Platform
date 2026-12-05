@@ -12,6 +12,8 @@ import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-en
 import {beatControls} from './beat-controls';
 import {BEAT_LENGTH_MS} from './beat-length';
 import {SPOT_SELECTOR,spotPress} from './spot-press';
+import {TURN,heartTurn} from './heart-turn';
+import {reducedMotion} from './reduced-motion';
 
 /** On a moving page the envelope is worked out in slices: this many ms in an animation callback that drew a frame, this many in one that
  * did not. Once the heart's shape has been worked through (once for a page), a new view is small work, and up to ENVELOPE_VIEW_MS of it
@@ -51,16 +53,18 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     core.setTier('balanced');
     const freeze=new URLSearchParams(location.search).get('studyFrame');
     const fixed=freeze!==null&&Number.isFinite(Number(freeze))?Number(freeze):null;
-    let t=0,last=0,raf=0,onScreen=true,drag:number|null=null,baseAz=0;
+    let t=0,last=0,lastTurn=0,raf=0,onScreen=true,drag:number|null=null,baseAz=0;
+    // Throw, coast and settle, and the way back to the front view (src/core/heart-turn.ts).
+    const turn=heartTurn();
     // The frame-rate fallback. `ratioCap` only ever falls; `ratio` is what the last sizing applied.
     let ratioCap=Infinity,ratio:number|null=null;
     const frame=()=>fixed??Math.floor(t*config.film.fps);
     // The time controls (play and pause, scrub, speed). kit/02-SUBJECT.md line 49: "The heart never disappears, never jumps in size and
     // never stops beating, with three exceptions: it starts beating only when whole on the build screen, the time scrubber can hold it
     // still, and reduced motion slows nothing but removes travel." So the heart beats at its own rate from load, and from the visitor's
-    // first transport, scrub or speed event (`followed`) it follows the control, under reduced motion too. From then on the scene's time
-    // is continuous: `within` is the part of a frame past the whole frame, so that a slowed beat changes shape on every drawn frame.
-    // And from then on it is worked from real time since the last control event, not from a sum of per-frame steps and with no limit
+    // first transport, scrub or speed event (`followed`) it follows the control, under reduced motion too. The scene's time is
+    // continuous: `within` is the part of a frame past the whole frame, so that every picture of the sixty a second, and of a slowed
+    // beat, has its own shape. From the first control event on it is worked from real time since the last control event, not from a sum of per-frame steps and with no limit
     // on one step (lead, 6:07 PM MT, 4 December 2026): after time off screen, a hidden tab or a long frame the next picture is where
     // the beat has got to, in step with the page's own beat line, with no new event. Nothing is drawn while off screen, as before.
     const controls=beatControls(BEAT_LENGTH_MS);let followed=false;
@@ -126,8 +130,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame, or the visitor's own Pause or scrub, holds it still.
       // `moving` is a clock that advances: not a fixed study frame, and not held by the visitor's Pause or scrub.
       const moving=fixed===null&&controls.playing();
-      const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:step.dirty());
+      // A thrown heart coasting, or on its way back to the front: a picture each time one is due, on a held page too (`lastTurn`).
+      const turning=turn.moving();
+      const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:turning?now-lastTurn>=PICTURE_MS-1:step.dirty());
       if(drawing){
+        if(turning){core.azimuth=turn.at(now)??core.azimuth;lastTurn=now;}
         // The heart's own clock, before any control: a sum of steps, none longer than a fifth of a second. A followed clock: real time.
         if(followed)t=controls.seconds(now);else if(moving&&last)t+=Math.min(.2,(now-last)/1000);
         draw();if(moving)last=now;
@@ -147,7 +154,16 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       rate.frame(now,animating&&!enveloping);worked=false;
       raf=requestAnimationFrame(tick);
     }
+    // Back to the front view. By the key, and under reduced motion, at once; by the page's reset control in TURN.resetMs.
+    const reset=(atOnce:boolean,timeMs:number)=>{
+      const from=core.azimuth,next=turn.reset(from,timeMs,atOnce||reducedMotion());
+      core.azimuth=next;lastTurn=0;
+      // At once: one picture now. Otherwise the next animation callbacks draw the way back; nothing is drawn for a heart already there.
+      if(!turn.moving()&&next!==from&&host.dataset.heartReady==='true')draw();
+    };
     const control=(event:Event)=>{
+      // The reset control's payload, {view:'reset'}: the same as a turn by hand, it works on a held study frame too.
+      if(((event as CustomEvent<unknown>).detail as {view?:unknown}|null)?.view==='reset'){reset(false,event.timeStamp);return;}
       // Under ?studyFrame=N the held frame wins: the controls change nothing, not the clock, not the element, not a pixel.
       if(fixed!==null)return;
       const change=controls.apply((event as CustomEvent<unknown>).detail,t);
@@ -161,30 +177,49 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(change.seekSeconds!==undefined&&host.dataset.heartReady==='true')draw();
     };
     host.addEventListener('priorbeat:controls',control);cleanup.push(()=>host.removeEventListener('priorbeat:controls',control));
-    canvas.onpointerdown=e=>{drag=e.clientX;baseAz=core.azimuth;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
-    canvas.onpointermove=e=>{if(drag!==null){core.azimuth=baseAz+(e.clientX-drag)*TURN_RADIANS_PER_PX;draw();}};
-    canvas.onpointercancel=canvas.onpointerup=()=>{drag=null;canvas.style.cursor='grab';};
+    canvas.onpointerdown=e=>{turn.grab();drag=e.clientX;baseAz=core.azimuth;turn.track(baseAz,e.timeStamp);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
+    canvas.onpointermove=e=>{if(drag!==null){core.azimuth=baseAz+(e.clientX-drag)*TURN_RADIANS_PER_PX;turn.track(core.azimuth,e.timeStamp);draw();}};
+    // Let go: the heart keeps the hand's speed and coasts. A gesture the browser took away throws nothing.
+    canvas.onpointercancel=canvas.onpointerup=e=>{
+      if(drag!==null){if(e.type==='pointerup'){turn.release(core.azimuth,e.timeStamp,reducedMotion());lastTurn=0;}else turn.grab();}
+      drag=null;canvas.style.cursor='grab';
+    };
     // A press that starts on a dwell spot (a button of the label layer, over the canvas) and moves turns the heart; one that does not
     // move is the spot's own click (src/core/spot-press.ts). The spots are not inside the heart's element or its figure, so the
     // presses are heard on the document. The click that follows a turn is cancelled before the page hears it.
     if(typeof document.addEventListener==='function'){
-      const spots=spotPress({azimuth:()=>core.azimuth,turnTo:a=>{core.azimuth=a;draw();}},TURN_RADIANS_PER_PX);
+      let spotTime=0;
+      const spots=spotPress({azimuth:()=>core.azimuth,turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},TURN_RADIANS_PER_PX);
       const onSpot=(e:Event)=>{const target=e.target as {closest?(selector:string):unknown}|null;return typeof target?.closest==='function'&&!!target.closest(SPOT_SELECTOR);};
       const down=(e:PointerEvent)=>{if(e.isPrimary!==false&&!(e.pointerType==='mouse'&&e.button!==0)&&host.dataset.heartReady==='true'&&onSpot(e))spots.down(e);};
       const move=(e:PointerEvent)=>{
+        spotTime=e.timeStamp;
         if(spots.move(e)!=='began')return;
+        turn.grab();turn.track(core.azimuth,e.timeStamp);
         // From here the hand has the heart: moves and the release come to the canvas wherever the pointer goes.
         canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId);}catch{/* the pointer is already gone */}
       };
-      const up=(e:PointerEvent)=>{if(spots.up(e,e.type==='pointercancel'))canvas.style.cursor='grab';};
+      const up=(e:PointerEvent)=>{
+        if(!spots.up(e,e.type==='pointercancel'))return;
+        canvas.style.cursor='grab';
+        if(e.type==='pointerup'){turn.release(core.azimuth,e.timeStamp,reducedMotion());lastTurn=0;}else turn.grab();
+      };
       const click=(e:MouseEvent)=>{if(spots.swallows(e)){e.preventDefault();e.stopPropagation();}};
-      const heard:[string,EventListener,boolean][]=[['pointerdown',down as EventListener,false],['pointermove',move as EventListener,false],['pointerup',up as EventListener,false],
+      // The key in TURN.resetKey (R) brings the heart back at once, from anywhere on the page except while the visitor is typing or
+      // holds a modifier (those are the browser's or another control's keys).
+      const key=(e:KeyboardEvent)=>{
+        if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||typeof e.key!=='string'||e.key.toLowerCase()!==TURN.resetKey.toLowerCase())return;
+        const target=e.target as {closest?(selector:string):unknown;isContentEditable?:boolean}|null;
+        if(target?.isContentEditable||(typeof target?.closest==='function'&&target.closest('input,textarea,select,[contenteditable]')))return;
+        reset(true,e.timeStamp);
+      };
+      const heard:[string,EventListener,boolean][]=[['keydown',key as EventListener,false],['pointerdown',down as EventListener,false],['pointermove',move as EventListener,false],['pointerup',up as EventListener,false],
         ['pointercancel',up as EventListener,false],['click',click as EventListener,true]];
       for(const [type,listener,capture] of heard)document.addEventListener(type,listener,capture);
       cleanup.push(()=>{for(const [type,listener,capture] of heard)document.removeEventListener(type,listener,capture);});
     }
     canvas.tabIndex=0;
-    canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();core.azimuth=e.key==='Home'?0:core.azimuth+(e.key==='ArrowRight'?.09:-.09);draw();};
+    canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();turn.grab();core.azimuth=e.key==='Home'?0:core.azimuth+(e.key==='ArrowRight'?.09:-.09);draw();};
     fit();raf=requestAnimationFrame(tick);cleanup.push(()=>cancelAnimationFrame(raf));
     const removePreview=installCaseAtlasSource(()=>new Promise<Blob>((resolve,reject)=>{
       // Same renderer, atlas fixture, camera and material pipeline. Draw a
