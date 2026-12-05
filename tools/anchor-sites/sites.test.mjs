@@ -16,13 +16,13 @@ import {makeAtlasHeart} from '../../src/world/heart';
 import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
-import {labels,metricAt,sitesFile,survey,toleranceFor} from './survey.mjs';
+import {labels,metricAt,placedCellsFile,sitesFile,survey,toleranceFor} from './survey.mjs';
 
 vi.mock('three',async original=>({...await original(),WebGLRenderer:class {
   info={reset(){},render:{calls:0,triangles:0},memory:{textures:0}};
   setPixelRatio(){} setClearColor(){} setSize(){} setRenderTarget(){} clear(){} render(){} dispose(){}
 }}));
-const file=new URL('./sites.json',import.meta.url),write=process.env.ANCHOR_SITES_WRITE==='1';
+const file=new URL('./sites.json',import.meta.url),cellsFile=new URL('./placed-cells.json',import.meta.url),write=process.env.ANCHOR_SITES_WRITE==='1';
 // The product's own beat (src/world/heart/atlas-scene.ts, pointAtTime) at the resting rate and reference strength.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
 
@@ -45,16 +45,22 @@ function modelValue(model,site){
     expect(new Set(through).size,`${site.id}: the wall is one tissue through its depth at the site`).toBe(1);
     return model.speedAt(u,v); // mm/ms, the same number as m/s
   }
+  if(site.value==='cases.wren.wall.thinnest'){
+    // A recorded number. The engine has one thickness for the whole chart; the site is in the scar, so every layer there is dead.
+    const [u,v]=site.chart;
+    for(let layer=0;layer<model.nz;layer++)expect(model.tissueAt(u,v,layer),`${site.id}: dead through the wall at the site`).toBe(0);
+    return model.engineWallThicknessMm;
+  }
   throw Error(`${site.id}: the model has no value for ${site.value}. See "unplaced" in tools/anchor-sites/sites.json.`);
 }
 
 describe('hairline label sites against the conduction model and the drawn heart',()=>{
-  let s,stored;
+  let s,stored,cells;
   beforeAll(async()=>{
     s=await survey(beat);
-    if(write)writeFileSync(file,JSON.stringify(sitesFile(s),null,2)+'\n');
-    stored=JSON.parse(readFileSync(file,'utf8'));
-  },120000);
+    if(write){writeFileSync(file,JSON.stringify(sitesFile(s),null,2)+'\n');writeFileSync(cellsFile,JSON.stringify(placedCellsFile(s),null,2)+'\n');}
+    stored=JSON.parse(readFileSync(file,'utf8'));cells=JSON.parse(readFileSync(cellsFile,'utf8'));
+  },240000);
 
   it('gives every label a number equal to the model\'s value at its site, on the surface',()=>{
     const fromConfig=cfg.cases.wren.sites,sites=fromConfig??stored.config['cases.wren.sites'];
@@ -95,8 +101,9 @@ describe('hairline label sites against the conduction model and the drawn heart'
   it('places a label or says why not, and the reason still holds',()=>{
     const placed=s.sites.map(x=>x.id),un=s.unplaced;
     expect([...placed,...Object.keys(un)].sort()).toEqual(labels.map(l=>l.id).sort());
-    // Thinnest wall: one thickness for the whole chart in the engine; the drawn main chamber wall is thicker everywhere.
-    const wall=un['wall-thinnest'];
+    // Thinnest wall: placed by rule in the scar. The number is recorded, not measured: the engine has one
+    // thickness for the whole chart, and the drawn main chamber wall is thicker everywhere.
+    const wall=s.measured['wall-thinnest'];
     expect(wall.engine.thicknessMm).toBeCloseTo(wall.label,9);
     expect(new Set(s.model.wall.tissue).size).toBeGreaterThan(1); // many tissues, one thickness: thickness tells no place apart
     expect(wall.drawnHeart.mainChamber.thinnestMm-wall.label).toBeGreaterThan(wall.tolerance);
@@ -105,6 +112,74 @@ describe('hairline label sites against the conduction model and the drawn heart'
     expect(Math.abs(artery.modelValue-artery.label)).toBeGreaterThan(artery.tolerance);
     // Breathing nerve: nothing to measure to.
     expect(un['nerve-breathing'].nerveMeshes).toEqual([]);
+  });
+
+  it('publishes, for every cell, whether it has a place and which chamber it lies over',()=>{
+    const {model}=s,[nx,ny]=cells.dimensions;
+    expect([nx,ny]).toEqual([model.nx,model.ny]);expect(cells.glbSha256).toBe(model.atlas.sha);expect(cells.rows.length).toBe(ny);
+    // The file against the model, cell by cell: a place is the registration's own answer; the chamber is the nearer shell, worked out here.
+    const shell=name=>M.surface(model.atlas.meshes.find(x=>x.name===name&&x.layer==='cavity'),4),lv=shell('LV'),rv=shell('RV'),count={'.':0,M:0,R:0};
+    let nearest=Infinity;
+    for(let v=0;v<ny;v++){
+      expect(cells.rows[v].length).toBe(nx);
+      for(let u=0;u<nx;u++){
+        const h=model.reg.toSurface([u,v]),letter=cells.rows[v][u];count[letter]++;
+        if(!h.ok){expect(letter,`chart ${u},${v}`).toBe('.');continue;}
+        const a=lv.nearest(h.rest).distance,b=rv.nearest(h.rest).distance;nearest=Math.min(nearest,Math.abs(a-b));
+        expect(letter,`chart ${u},${v}: main shell ${a} mm, right shell ${b} mm`).toBe(a<b?'M':'R');
+      }
+    }
+    // The counts, pinned: 3,035 cells have a place, 2,494 over the main chamber and 541 over the right.
+    expect(count).toEqual({'.':2085,M:2494,R:541});
+    expect(cells.count).toEqual({noPlace:2085,overTheMainChamber:2494,overTheRightChamber:541,placed:3035});
+    // No cell stands on the line between the two: the nearest call is not a rounding matter.
+    console.log(`placed cells: the closest call between the two shells is ${nearest.toFixed(4)} mm`);
+    expect(nearest).toBeGreaterThan(1e-6);
+  });
+
+  it('puts the thinnest wall in the scar by the rule: dead, over the main chamber, in sight, farthest from the scar\'s bounds',()=>{
+    const {model}=s,site=s.sites.find(x=>x.id==='wall-thinnest'),[su,sv]=site.chart,m=s.measured['wall-thinnest'],{nx,ny}=model;
+    expect(site.chart).toEqual([27,41]);
+    // Worked out here again, apart from model.mjs, from the published cells: a scar cell is dead and over the main chamber.
+    const scar=(u,v)=>u>=0&&v>=0&&u<nx&&v<ny&&model.tissueAt(u,v)===0&&cells.rows[v][u]==='M';
+    const depth=(u,v)=>{let d=Math.min(u+1,v+1,nx-u,ny-v);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(!scar(x,y))d=Math.min(d,Math.hypot(x-u,y-v));return d;};
+    const sight=new Map(s.scarSight.map(c=>[c.u+nx*c.v,c])),seen=(u,v)=>{const c=sight.get(u+nx*v);return c.clear[0]&&c.leastCos[0]>=.3;};
+    expect(scar(su,sv)).toBe(true);expect(seen(su,sv)).toBe(true);
+    const mine=depth(su,sv);expect(mine).toBeCloseTo(4,9);expect(m.place.distanceMm).toBeCloseTo(mine,4);
+    let all=0,inSight=0,pu=0,pv=0,pn=0;const tied=[];
+    for(let v=0;v<ny;v++)for(let u=0;u<nx;u++){
+      if(model.tissueAt(u,v)===0&&cells.rows[v][u]!=='.'){pn++;pu+=u;pv+=v;}
+      if(!scar(u,v))continue;all++;
+      if(!seen(u,v))continue;inSight++;
+      const d=depth(u,v);
+      expect(d,`scar cell ${u},${v} in sight lies ${d} mm from the bounds; the site lies ${mine}`).toBeLessThanOrEqual(mine+1e-9);
+      if(Math.abs(d-mine)<=1e-9)tied.push([u,v]);
+    }
+    pu/=pn;pv/=pn;
+    // 1,533 dead cells lie over the main chamber today.
+    expect(all).toBe(1533);expect(all).toBe(m.place.deadCellsOverTheMainChamber);expect(inSight).toBe(m.place.ofTheseInSightAndFacing);expect(tied.length).toBe(m.place.tiedCells);
+    for(const [u,v] of tied)expect(Math.hypot(su-pu,sv-pv),`tie ${u},${v}`).toBeLessThanOrEqual(Math.hypot(u-pu,v-pv)+1e-9);
+    // In sight at every frame, with a least cosine of 0.3 or more, at each of the seven turns of the product's camera.
+    const t=m.productCameraTurns;
+    expect(t.azimuthDeg).toEqual([0,8,16,24,32,40,48]);
+    console.log(`wall-thinnest: least facing cosine at the product camera's turns ${t.azimuthDeg.map((a,i)=>a+': '+t.leastFacingCos[i]).join(', ')}`);
+    for(let i=0;i<7;i++){expect(t.inSightAtEveryFrame[i],`turn ${t.azimuthDeg[i]}`).toBe(true);expect(t.leastFacingCos[i],`turn ${t.azimuthDeg[i]}`).toBeGreaterThanOrEqual(.3);}
+    // The quick sight test against the plain one (surface().blocked, every triangle), at the first stand: the same answers for every site.
+    for(const x of s.sites){const f=s.measured[x.id].frames,q=s.measured[x.id].productCameraTurns;
+      expect(q.inSightAtEveryFrame[0],x.id).toBe(f.facesCameraAtEveryFrame&&f.clearLineOfSightFrames===f.count);expect(q.leastFacingCos[0],x.id).toBeCloseTo(f.leastFacingCos,4);}
+  });
+
+  it('shows every site to the default camera at every frame of one beat, with a clear line of sight, over the main chamber',()=>{
+    expect(s.sites.map(x=>x.id)).toEqual(labels.filter(l=>l.tissue!==undefined||l.rule).map(l=>l.id));
+    for(const x of s.sites){
+      const m=s.measured[x.id],f=m.frames;
+      console.log(`${x.id}: least facing cosine over ${f.count} frames ${f.leastFacingCos}; clear line of sight at ${f.clearLineOfSightFrames} of ${f.count}`);
+      expect(f.count).toBe(Math.round(60/cfg.heart.beat.restBpm*cfg.film.fps));
+      expect(f.facesCameraAtEveryFrame,`${x.id}: faces the default camera at every frame (least cosine ${f.leastFacingCos})`).toBe(true);
+      expect(f.clearLineOfSightFrames,`${x.id}: clear line of sight at every frame`).toBe(f.count);
+      // Nearer the main pumping chamber's shell than the right chamber's: the label speaks of the main chamber's wall.
+      expect(m.nearestChamberMm.LV,`${x.id}: over the main chamber (LV ${m.nearestChamberMm.LV} mm, RV ${m.nearestChamberMm.RV} mm)`).toBeLessThan(m.nearestChamberMm.RV);
+    }
   });
 
   it('stands the survey camera where the product scene stands its own',()=>{

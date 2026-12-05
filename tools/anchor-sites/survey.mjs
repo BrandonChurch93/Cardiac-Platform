@@ -10,10 +10,10 @@ const round=(x,n)=>+x.toFixed(n),r4=a=>a.map(x=>round(x,4));
 export const labels=[
   {id:'speed-healthy',screen:'FI-4',show:'load',value:'cases.wren.speeds.healthyMuscle',tissue:1},
   {id:'speed-channel',screen:'FI-4',show:'load',value:'cases.wren.speeds.channel1',tissue:4},
-  {id:'wall-thinnest',screen:'FI-4',show:'load',value:'cases.wren.wall.thinnest'},
   {id:'speed-channel-entrance',screen:'FI-4',show:'dwell',value:'cases.wren.speeds.channel1Entrance',tissue:3},
   {id:'speed-channel-2',screen:'FI-4',show:'dwell',value:'cases.wren.speeds.channel2',tissue:5},
   {id:'speed-channel-3',screen:'FI-4',show:'dwell',value:'cases.wren.speeds.channel3',tissue:6},
+  {id:'wall-thinnest',screen:'FI-4',show:'load',value:'cases.wren.wall.thinnest',rule:'scar-site'},
   {id:'artery-nearest',screen:'PL-5',show:'load',value:'cases.wren.safety.nearestArtery'},
   {id:'nerve-breathing',screen:'PL-5',show:'load',value:'cases.wren.safety.breathingNerve'},
 ];
@@ -30,10 +30,12 @@ export function toleranceFor(metric){
   return metric.unit==='mm'?Math.min(half,config.checks.measureToleranceMm):half;
 }
 
-/** The canvas boxes measured on this branch in the product's own page (see README.md), CSS px [left,top,width,height]. */
+/** The canvas boxes read on this branch from the BUILT page (npm run build, served dist, `priorbeatReadout().canvas.cssBox`
+ * under ?studyFrame=0; see README.md), CSS px [left,top,width,height]. Local merge of subject ed1d764, 5 December 2026. */
 export const measuredCanvas={
-  'FI-4':{'1920x1080':[489.59375,-93.421875,940.796875,1058.390625],'390x844':[16,264.84375,358,161.8125]},
-  'PL-5':{'1920x1080':[489.59375,-93.421875,940.796875,1058.390625],'390x844':[16,249.96875,358,176.6875]},
+  'FI-4':{'1920x1080':[490,-93,940,1058],'390x844':[0,72,390,455]},
+  'PL-4':{'1920x1080':[490,-93,940,1058],'390x844':[0,72,390,455]},
+  'PL-5':{'1920x1080':[490,-93,940,1058],'390x844':[0,72,390,455]},
 };
 
 const beatSamples=240;
@@ -69,24 +71,70 @@ function ranges(list){
 export async function survey(beat){
   const model=await M.loadModel(),ext=M.surface(model.ext,4),seconds=60/config.heart.beat.restBpm,cam=M.defaultCamera();
   const sites=[],measured={},unplaced={};
-  for(const l of labels){
-    if(l.tissue===undefined)continue;
-    const metric=metricAt(l.value),cell=M.deepestCell(model,l.tissue);
-    if(!cell){unplaced[l.id]={label:metric.value,unit:metric.unit,why:'No cell of this tissue has a place on the drawn heart.'};continue;}
-    const a=model.reg.toSurface([cell.u,cell.v]),value=model.speedAt(cell.u,cell.v),m=measureSite(model,ext,beat,a,seconds);
+  // One placed site: its lines for config, and what was measured there.
+  const place=(l,cell,value,code)=>{
+    const metric=metricAt(l.value),a=model.reg.toSurface([cell.u,cell.v]),m=measureSite(model,ext,beat,a,seconds);
     sites.push({id:l.id,value:l.value,chart:[cell.u,cell.v],holdsWithinMm:cell.depthCells,face:a.faceIndex,bary:[...a.bary],restMm:r4(a.rest),normal:m.normal});
     const screens={};
     for(const [size,box] of Object.entries(measuredCanvas[l.screen])){const p=M.project(a.rest,box),px=box[3]/(2*p.depth*Math.tan(cam.fovDeg*Math.PI/360));
       screens[size]={facesCamera:m.facesDefaultCamera,restScreenPx:p.screen.map(x=>round(x,1)),insideCanvas:p.inside,pxPerMm:round(px,3),travelSpanPx:round(m.travelSpanMm*px,1)};}
     measured[l.id]={screen:l.screen,show:l.show,label:metric.value,unit:metric.unit,modelValue:value,difference:round(Math.abs(value-metric.value),6),
-      tolerance:toleranceFor(metric),tissueCode:l.tissue,cellsOfThisTissueOnTheHeart:cell.cells,
+      tolerance:toleranceFor(metric),tissueCode:code,cellsOfThisTissueOnTheHeart:cell.cells,
       nearestChamberMm:Object.fromEntries(model.atlas.meshes.filter(x=>x.layer==='cavity').map(x=>[x.name,round(M.surface(x,4).nearest(a.rest).distance,2)])),
       ...m,screens};
+  };
+  for(const l of labels){
+    if(l.tissue===undefined)continue;
+    const cell=M.deepestCell(model,l.tissue);
+    if(!cell){const metric=metricAt(l.value);unplaced[l.id]={label:metric.value,unit:metric.unit,why:'No cell of this tissue has a place on the drawn heart.'};continue;}
+    place(l,cell,model.speedAt(cell.u,cell.v),l.tissue);
   }
+  // Which chamber every placed cell lies over, and the frames of one beat at the film's rate.
+  const chamberOf=M.chambers(model),frames=Math.round(seconds*config.film.fps),fps=config.film.fps;
+  // The thinnest wall. Its place is a rule, not a measurement: the scar's site (model.mjs, scarSite). Its number is the
+  // engine's one thickness, the same at every cell.
+  const wallLabel=labels.find(l=>l.rule==='scar-site'),scarCells=[];
+  for(let v=0;v<model.ny;v++)for(let u=0;u<model.nx;u++)if(model.tissueAt(u,v)===0&&chamberOf.at(u,v)===M.MAIN)scarCells.push([u,v]);
+  const scarSight=M.sightOverBeat(model,beat,scarCells,[0],frames,fps),core=M.scarSite(model,chamberOf,scarSight);
+  if(core)place(wallLabel,{u:core.u,v:core.v,depthCells:core.holdsCells,cells:core.cells},model.engineWallThicknessMm,0);
+  // Every frame of one beat at the film's rate: does each site face the default camera, and is the straight
+  // line from the site to the camera clear of the moved outside mesh?
+  const per=Object.fromEntries(sites.map(x=>[x.id,{cos:[],clear:0}]));
+  for(let i=0;i<frames;i++){const moved=M.surface(model.ext,4,p=>beat(p,i/config.film.fps));
+    for(const x of sites){const p=moved.at(x.face,x.bary);per[x.id].cos.push(M.dot(moved.faceNormal(x.face),M.unit(M.sub(cam.position,p))));
+      if(moved.blocked(p,cam.position,x.face)===null)per[x.id].clear++;}}
+  for(const x of sites){const q=per[x.id];measured[x.id].frames={count:frames,fps:config.film.fps,leastFacingCos:round(Math.min(...q.cos),4),mostFacingCos:round(Math.max(...q.cos),4),
+    facesCameraAtEveryFrame:q.cos.every(c=>c>0),clearLineOfSightFrames:q.clear};}
+  // The same two questions at the product camera's turns (the scene's azimuth, level), every frame of the beat.
+  const turnsDeg=[0,8,16,24,32,40,48],atTurns=M.sightOverBeat(model,beat,sites.map(x=>x.chart),turnsDeg,frames,fps);
+  sites.forEach((x,i)=>{measured[x.id].productCameraTurns={azimuthDeg:turnsDeg,leastFacingCos:atTurns[i].leastCos.map(c=>round(c,4)),inSightAtEveryFrame:atTurns[i].clear,
+    note:'In sight: at every one of the '+frames+' frames the site faces the eye and the straight line to the eye is clear of the moved outside mesh.'};});
+  // Where the whole outside mesh falls in each measured canvas, so a site can be given as a share of the heart's box.
+  const heartBox={};
+  for(const [screen,boxes] of Object.entries(measuredCanvas)){heartBox[screen]={};
+    for(const [size,box] of Object.entries(boxes)){const P=model.ext.positions;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+      for(let i=0;i<P.length;i+=3){const q=M.project([P[i],P[i+1],P[i+2]],box).screen;x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}
+      heartBox[screen][size]=[round(x0,1),round(y0,1),round(x1,1),round(y1,1)];
+      for(const x of sites){const q=M.project(x.restMm,box).screen;(measured[x.id].onScreen??={})[screen+' '+size]={restScreenPx:q.map(v=>round(v,1)),shareOfHeartBox:[round((q[0]-x0)/(x1-x0),3),round((q[1]-y0)/(y1-y0),3)]};}}}
+
+  // Where the tissue that is not healthy and the ends of the recorded plan lines fall in each measured canvas, at rest.
+  // Not-healthy: every accepted cell of the outer layer whose tissue code is not 1. Middle: the mean of the cells' places on screen.
+  const sick=[];for(let v=0;v<model.ny;v++)for(let u=0;u<model.nx;u++){if(model.tissueAt(u,v)===1)continue;const h=model.reg.toSurface([u,v]);if(h.ok)sick.push(h.rest);}
+  const planEnds={};for(const plan of ['v1','v2'])planEnds[plan]=model.fixturePaths(plan).map(path=>[path[0],path[path.length-1]].map(uv=>({chart:uv,hit:model.reg.toSurface(uv)})));
+  const places={};
+  for(const [screen,boxes] of Object.entries(measuredCanvas)){places[screen]={};
+    for(const [size,box] of Object.entries(boxes)){const [x0,y0,x1,y1]=heartBox[screen][size],share=q=>[round((q[0]-x0)/(x1-x0),3),round((q[1]-y0)/(y1-y0),3)];
+      const px=sick.map(p=>M.project(p,box).screen),mid=[px.reduce((a,q)=>a+q[0],0)/px.length,px.reduce((a,q)=>a+q[1],0)/px.length];
+      const lo=[Math.min(...px.map(q=>q[0])),Math.min(...px.map(q=>q[1]))],hi=[Math.max(...px.map(q=>q[0])),Math.max(...px.map(q=>q[1]))];
+      places[screen][size]={notHealthy:{cells:sick.length,middlePx:mid.map(v=>round(v,1)),middleShareOfHeartBox:share(mid),boxPx:[...lo,...hi].map(v=>round(v,1)),boxShareOfHeartBox:[...share(lo),...share(hi)]},
+        planLineEnds:Object.fromEntries(Object.entries(planEnds).map(([plan,lines])=>[plan,lines.map(ends=>ends.map(e=>{
+          if(!e.hit.ok)return {chart:e.chart,placed:false,reason:e.hit.reason};
+          const q=M.project(e.hit.rest,box).screen;return {chart:e.chart,placed:true,restPx:q.map(v=>round(v,1)),shareOfHeartBox:share(q)};}))]))};}}
+
   // How many cells of each labelled tissue face the default camera at rest: can any site of that tissue face it?
   const facingCells={};
-  for(const l of labels){if(l.tissue===undefined)continue;let n=0,f=0;
-    for(let v=0;v<model.ny;v++)for(let u=0;u<model.nx;u++){if(model.tissueAt(u,v)!==l.tissue)continue;const h=model.reg.toSurface([u,v]);if(!h.ok)continue;n++;
+  for(const l of labels){const code=l.rule==='scar-site'?0:l.tissue;if(code===undefined)continue;let n=0,f=0;
+    for(let v=0;v<model.ny;v++)for(let u=0;u<model.nx;u++){if(model.tissueAt(u,v)!==code)continue;const h=model.reg.toSurface([u,v]);if(!h.ok)continue;n++;
       if(M.dot(ext.faceNormal(h.faceIndex),M.sub(cam.position,h.rest))>0)f++;}
     facingCells[l.id]={onTheHeart:n,facingDefaultCamera:f};}
 
@@ -98,13 +146,23 @@ export async function survey(beat){
       const h=s.nearest(p,Math.min(best.distance,12));if(h.distance<best.distance)best={distance:h.distance,vertex:i,at:p,chamberPoint:h.point};}
     chamber[name]={thinnestMm:round(best.distance,3),outsidePointMm:r4(best.at),chamberPointMm:r4(best.chamberPoint),vertex:best.vertex};
   }
-  unplaced['wall-thinnest']={label:wallMetric.value,unit:wallMetric.unit,tolerance:toleranceFor(wallMetric),
+  const wallFacts={label:wallMetric.value,unit:wallMetric.unit,tolerance:toleranceFor(wallMetric),
     engine:{thicknessMm:model.engineWallThicknessMm,sameAtEveryCell:true,
       note:'src/engine/grid.mjs sets the layer spacing from cases.wren.wall.thinnest for the whole chart. It is one number, not a map: no cell is thinner than another, and healthy muscle gets the same 2.1 mm.'},
     drawnHeart:{mainChamber:chamber.LV,rightChamber:chamber.RV,
       note:'Shortest distance from each outside vertex to the chamber shell in the GLB. Sampled at the vertices of the outside mesh.'},
-    difference:round(Math.abs(chamber.LV.thinnestMm-wallMetric.value),3),
-    why:'No place on the wall of the main pumping chamber is 2.1 mm thick. Its thinnest drawn wall is '+chamber.LV.thinnestMm+' mm.'};
+    difference:round(Math.abs(chamber.LV.thinnestMm-wallMetric.value),3)};
+  if(core){const k=core.u+model.nx*core.v;Object.assign(measured['wall-thinnest'],{
+    place:{rule:'The scar\'s site. Among the cells that are dead, have a place, lie over the main chamber and are in sight of the product\'s camera at its first stand at every frame of one beat with a facing cosine of '+M.scarSiteLeastCos+' or more: the one farthest from the nearest of a cell that is not dead, a cell with no place, a cell over the right chamber, the chart\'s edge. Straight line on the chart, 1 mm a cell. Ties go to the cell nearest the middle of the dead cells that have a place.',
+      distanceMm:round(core.distanceMm,4),nearestBound:core.nearestBound,nearestBoundCell:core.nearestBoundCell,tiedCells:core.tiedCells,
+      deadCellsOverTheMainChamber:core.cells,ofTheseInSightAndFacing:core.candidates,deadCellsWithAPlace:core.deadCellsWithAPlace,middleOfDeadCellsWithAPlace:core.middle.map(x=>round(x,3)),
+      chartRows:model.ny,chartColumns:model.nx},
+    recorded:'The 2.1 mm is a recorded number. The engine has one thickness for the whole chart, so the number holds at this cell as at every other; the place is the rule\'s, not a thinnest point that was measured.',
+    drawnWallAtTheSiteMm:{toTheMainChambersShell:round(chamberOf.mainMm[k],3),toTheRightChambersShell:round(chamberOf.rightMm[k],3),
+      note:'The drawn heart\'s own wall at the site: the shortest distance, at rest, from the site to each chamber\'s shell in the GLB.'},
+    engine:wallFacts.engine,drawnHeart:wallFacts.drawnHeart,drawnWallDifference:wallFacts.difference,
+    drawnWall:'No place on the drawn wall of the main pumping chamber is 2.1 mm thick. Its thinnest drawn wall is '+chamber.LV.thinnestMm+' mm.'});}
+  else unplaced['wall-thinnest']={...wallFacts,why:'No dead cell over the main chamber is in sight of the product\'s camera through the beat.'};
 
   // PL-5. The treatment is plan v2's two lines (src/engine/wall.json planPaths.v2), lifted onto the heart by the registration.
   const lines=model.fixturePaths('v2'),points=[];
@@ -141,8 +199,8 @@ export async function survey(beat){
     sites:Object.fromEntries(sites.map(x=>[x.id,{facingCos:round(cosAt(x,turn.azimuthDeg),4),clearLineOfSight:ext.blocked(x.restMm,eyeAt(turn.azimuthDeg),x.face)===null}])),
     note:'Rest pose. Not a product view: no screen has its own camera pose in config today.'};
   const hidden=Object.fromEntries(sites.map(x=>[x.id,ext.blocked(x.restMm,cam.position,x.face)!==null]));
-  return {model,ext,sites,measured,unplaced,facingCells,arteries,
-    view:{bestTurn,hiddenBehindTheHeartAtDefaultView:hidden,camera:{fovDeg:cam.fovDeg,positionMm:r4(cam.position),targetMm:cam.target,azimuthDeg:0,elevationDeg:0},canvas:measuredCanvas,
+  return {model,ext,sites,measured,unplaced,facingCells,arteries,chamberOf,scarSight,
+    view:{bestTurn,hiddenBehindTheHeartAtDefaultView:hidden,camera:{fovDeg:cam.fovDeg,positionMm:r4(cam.position),targetMm:cam.target,azimuthDeg:0,elevationDeg:0},canvas:measuredCanvas,heartBoxPx:heartBox,places,
       beat:{bpm:config.heart.beat.restBpm,strength:config.heart.beat.referencePumpingStrength,samples:beatSamples}}};
 }
 
@@ -160,4 +218,19 @@ export function sitesFile(s){
         'PL-5':[]}},
     measured:{view:s.view,sites:s.measured,cellsFacingTheDefaultCamera:s.facingCells,arteries:s.arteries},
     unplaced:s.unplaced};
+}
+
+/**
+ * The registration's cells as data: one letter a cell, beside "has a place". Row v of `rows` is chart row v, and
+ * its u-th letter is chart column u. sites.test.mjs holds this file to the model.
+ */
+export function placedCellsFile(s){
+  const {model,chamberOf}=s,letter=['.','M','R'],rows=[];
+  for(let v=0;v<model.ny;v++){let row='';for(let u=0;u<model.nx;u++)row+=letter[chamberOf.at(u,v)];rows.push(row);}
+  return {
+    about:'Every cell of the conduction model\'s chart (src/engine/wall.json), as the registration places it on the drawn heart. One letter a cell: "." has no place; "M" has a place and lies over the main pumping chamber; "R" has a place and lies over the right chamber. rows[v][u] is the cell at chart column u, row v. Over the main chamber: the cell\'s place, at rest, is nearer the main chamber\'s shell (GLB cavity mesh "LV") than the right chamber\'s (cavity mesh "RV"). Written by tools/anchor-sites/sites.test.mjs with ANCHOR_SITES_WRITE=1; the same test holds it to the model.',
+    chart:M.pin.space,mesh:M.pin.mesh,glbSha256:M.pin.glbSha256,dimensions:[model.nx,model.ny],
+    letters:{'.':'no place','M':'has a place, over the main chamber','R':'has a place, over the right chamber'},
+    count:{noPlace:chamberOf.count.noPlace,overTheMainChamber:chamberOf.count.main,overTheRightChamber:chamberOf.count.right,placed:chamberOf.count.main+chamberOf.count.right},
+    rows};
 }

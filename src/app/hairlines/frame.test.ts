@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow, onWindow} from './frame';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -27,7 +27,7 @@ function asDrawn(scene: Scene, input: SolveInput, sources: ReturnType<typeof lay
 describe('reading a drawn frame', () => {
   it('takes the envelope and each anchor\'s dot, rest, travel and facing', () => {
     const drawn = readDrawn({frame: {index: 7, frozen: true, timeMs: 116.7}, envelope: [10, 20, 110, 220], anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true, depth: 3}]})!;
-    expect(drawn).toEqual({frame: {index: 7, frozen: true, timeMs: 116.7}, envelope: [10, 20, 110, 220], steady: true, anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true}]});
+    expect(drawn).toEqual({frame: {index: 7, frozen: true, timeMs: 116.7}, pictureMs: null, envelope: [10, 20, 110, 220], steady: true, anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true}]});
   });
 
   it('falls back to the dot itself when the steadier values are missing, and says so', () => {
@@ -133,12 +133,34 @@ describe('a panel row\'s line to its source', () => {
     // Two points on top of each other say nothing about the slant.
     expect(rowEnd([1400, 300, 1800, 336], [600, 0, 1200, 900], [1380, 100, 1820, 800], [[1400, 312], [1400.5, 318]])).toEqual([1380, 318]);
   });
-  it('finds a slanting row\'s middle line by asking which points lie on it', () => {
+  // MEASURED in Chromium on a level page: asked what lies at a point (x, y), the page answers with everything that
+  // touches the square of one pixel from (x, y) to (x + 1, y + 1). These tests hold the search to that rule.
+  const touches = (left: number, right: number, top: (x: number) => number, bottom: (x: number) => number) => (x: number, y: number) =>
+    x + 1 > left && x < right && y + 1 > Math.min(top(x), top(x + 1)) && y < Math.max(bottom(x), bottom(x + 1));
+  it('finds a level row\'s middle at the middle of its box, on a page that answers for a whole pixel at a time', () => {
+    const glass: [number, number, number, number] = [1576, 80, 1896, 640], heart: [number, number, number, number] = [400, 200, 1100, 900];
+    for (const [top, bottom] of [[320, 360], [320.390625, 360.390625], [100, 141]]) {
+      const row: [number, number, number, number] = [1576, top, 1896, bottom], middle = rowMiddle(row, touches(1576, 1896, () => top, () => bottom))!;
+      expect(middle[0][1], top + ' to ' + bottom).toBeCloseTo((top + bottom) / 2, 1);
+      expect(middle[1][1], top + ' to ' + bottom).toBeCloseTo((top + bottom) / 2, 1);
+      expect(rowEnd(row, heart, glass, middle)![1], top + ' to ' + bottom).toBeCloseTo((top + bottom) / 2, 1);
+    }
+  });
+  it('finds the middle of a row that is level but lies in a turned panel, where it does not fill its box', () => {
+    // Its far end is shorter than its near end: 40 px tall at the left, 30 px at the right, about the same middle height.
+    const half = (x: number) => 20 - 5 * (x - 1400) / 400;
+    const [a, b] = rowMiddle([1400, 320, 1800, 360], touches(1400, 1800, x => 340 - half(x), x => 340 + half(x)))!;
+    expect(a[1]).toBeCloseTo(340, 1);
+    expect(b[1]).toBeCloseTo(340, 1);
+  });
+  it('finds a slanting row\'s middle line by asking which pixels the row touches', () => {
     // A row 30 px tall whose top falls from 300 to 306 across 400 px.
-    const top = (x: number) => 300 + 6 * (x - 1400) / 400, on = (x: number, y: number) => x >= 1400 && x <= 1800 && y >= top(x) && y <= top(x) + 30;
+    const top = (x: number) => 300 + 6 * (x - 1400) / 400, on = touches(1400, 1800, top, x => top(x) + 30);
     const [a, b] = rowMiddle([1400, 300, 1800, 336], on)!;
     expect(a[1]).toBeCloseTo(top(a[0]) + 15, 1);
     expect(b[1]).toBeCloseTo(top(b[0]) + 15, 1);
+    // The two points are a pixel's middle inside each end of the row.
+    expect(a[0]).toBeGreaterThan(1400); expect(b[0]).toBeLessThan(1800); expect(b[0] - a[0]).toBeGreaterThan(390);
     expect(rowMiddle([1400, 300, 1800, 336], () => false)).toBeNull();
     expect(rowMiddle([1400, 300, 1406, 336], on)).toBeNull();
   });
@@ -437,6 +459,30 @@ describe('which labels are asked for', () => {
   });
 });
 
+describe('the time a drawn frame\'s labels move by', () => {
+  const frame = (extra: object) => ({frame: {index: 3, timeMs: 50}, envelope: [0, 0, 100, 100], anchors: [], ...extra});
+  it('is the picture\'s own time on the page\'s clock, and never the wave\'s', () => {
+    expect(readDrawn(frame({pictureMs: 81234.5}))!.pictureMs).toBe(81234.5);
+    expect(pageTime(readDrawn(frame({pictureMs: 81234.5}))!)).toBe(81234.5);
+    // Two pictures of a held wave: the wave's time stands still and the labels' time goes on.
+    const held = [81234.5, 81251.2].map(pictureMs => readDrawn(frame({pictureMs}))!);
+    expect(held.map(d => d.frame.timeMs)).toEqual([50, 50]);
+    expect(held.map(pageTime)).toEqual([81234.5, 81251.2]);
+  });
+  it('is none when the frame carries no picture time: such a frame is not drawn, and the wave\'s time is not taken in its place', () => {
+    for (const bad of [{}, {pictureMs: null}, {pictureMs: NaN}, {pictureMs: '5'}, {pictureMs: Infinity}]) { const d = readDrawn(frame(bad))!; expect(d.pictureMs).toBeNull(); expect(pageTime(d)).toBeNull(); }
+  });
+  it('is not needed on a frame held for study, which has no motion', () => {
+    expect(pageTime(readDrawn({frame: {index: 19, frozen: true}, envelope: [0, 0, 100, 100], anchors: []})!)).toBe(0);
+    expect(pageTime(readDrawn({frame: {index: 19, frozen: true}, pictureMs: 633.3, envelope: [0, 0, 100, 100], anchors: []})!)).toBe(633.3);
+  });
+  it('drops a site the reader sends with no place on screen, as it does for one behind the eye', () => {
+    const d = readDrawn(frame({pictureMs: 1, anchors: [{id: 'behind', screen: null, rest: null, travel: null, depth: null, facing: false}, {id: 'seen', screen: [5, 6], rest: null, travel: null, facing: true}]}))!;
+    expect(d.anchors).toEqual([{id: 'seen', screen: [5, 6], rest: [5, 6], travel: 0, facing: true}]);
+    expect(d.steady).toBe(false);
+  });
+});
+
 describe('a frame the scene sends with no envelope, as it does for a while after every turn', () => {
   const frame = (index: number, envelope: number[] | null, x: number) => ({version: 1, frame: {index, frozen: false, timeMs: index * 1000 / 30}, envelope, anchors: [{id: 'a', screen: [x, 60], rest: [x, 60], travel: 0, facing: true, depth: 1}]});
 
@@ -454,5 +500,23 @@ describe('a frame the scene sends with no envelope, as it does for a while after
     // A frame held for study has no motion at all, whatever came before it.
     expect(calmFor(true, false, true)).toBe('instant');
     expect(calmFor(true, true, false)).toBe('instant');
+  });
+});
+
+describe('the layer\'s box on the window', () => {
+  // The layer is a fixed box. Where an element above it holds fixed boxes it is placed from that element, and has to be
+  // moved back by where it stands; its size is the window's whatever holds it.
+  it('is the window\'s box at 1920x1080 where a holder stands at 73,72, and stays there once placed', () => {
+    const wide = {width: 1920, height: 1080};
+    const first = onWindow([0, 0], [73, 72], wide);
+    expect(first).toEqual({shift: [-73, -72], width: 1920, height: 1080});
+    expect(onWindow(first.shift, [0, 0], wide)).toEqual(first);
+  });
+  it('is the window\'s box at 1280x800 where nothing holds it', () => {
+    expect(onWindow([0, 0], [0, 0], {width: 1280, height: 800})).toEqual({shift: [0, 0], width: 1280, height: 800});
+  });
+  it('comes back when the holder lets go, and does not step to and fro over less than a hundredth of a pixel', () => {
+    expect(onWindow([-73, -72], [-73, -72], {width: 1280, height: 800})).toEqual({shift: [0, 0], width: 1280, height: 800});
+    expect(onWindow([-73, -72], [0.004, -0.004], {width: 1920, height: 1080}).shift).toEqual([-73, -72]);
   });
 });
