@@ -21,12 +21,20 @@
 // share of the envelope (the surveyor's five sites as shares of the envelope at 1920x1080, read by smoke-sites.mjs),
 // because the survey has figures at two sizes only. Only the times are the reading; no place here is evidence.
 //
+// A site held by a panel row's line (the lead, 1:59 PM MT, 5 December 2026). Config's Channel 1 row now names one of the
+// five (speed-channel-entrance). Where a row names a site and the band draws rows' lines, the layer places no label
+// there: the row's line holds the site. So a site is accounted for by its label reading held, or by the row's line:
+// in the page, at rest, its site end within 0.5 px (the layout check's own) of the place this script wrote into that
+// picture, read from what the page gives. "Every label held" is the moment all five are accounted for, one way or the
+// other; a site accounted for neither way in the time waited fails, and is named.
+//
 // Run from the repo root:
 //   node src/app/hairlines/smoke-mark.mjs <new folder outside the repo>
 // Sizes: all four, or those named in HAIRLINE_SMOKE_SIZES (wide,medium,tablet,phone). Pages: both, or the one named in
 // HAIRLINE_SMOKE_CASE (held, moving). Loads per size and page: two, the first in a browser context that has never seen
 // the page, the second a reload in the same context.
-// Ends with exit 1 on an error or where the mark or a label never came in the time waited.
+// Ends with exit 1 on an error, where the mark or a label never came in the time waited, or where a site was accounted
+// for neither by a label that reads held nor by a row's line that holds it.
 
 import {preview} from 'vite';
 import {chromium} from 'playwright-core';
@@ -60,8 +68,12 @@ const report = {SURVEY_COPY: 'five labels shown at the load, added to config in 
 
 /** What the page is made to note, before any of its own code runs. Times are the page's own clock (performance.now()). */
 const inPage = shares => {
-  const t = window.__mark = {mark: null, firstDrawn: null, firstEnvelope: null, firstPart: null, partsAtTheMark: null, firstLabel: null, allHeld: null, drawn: 0, withEnvelope: 0, drawnBeforeTheMark: 0, envelopesBeforeTheMark: 0, labelsAtTheMark: null, markDown: 0, notWritten: false};
+  const t = window.__mark = {mark: null, firstDrawn: null, firstEnvelope: null, firstPart: null, partsAtTheMark: null, firstLabel: null, allHeld: null, byARowsLine: [], unaccounted: null, places: null, drawn: 0, withEnvelope: 0, drawnBeforeTheMark: 0, envelopesBeforeTheMark: 0, labelsAtTheMark: null, markDown: 0, notWritten: false};
   const labels = () => [...document.querySelectorAll('[data-hairline-part="label"][data-hairline-kind="label"]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  // A row's line that holds a site, as the page gives it: the line carries the site's id, it is at rest, and its first end (the layer's own px, put into
+  // the window's by the layer's box) stands within 0.5 px of the place written into the last picture.
+  const rowHolds = id => { const l = document.querySelector('[data-hairline-layer] line[data-hairline-part="line"][data-hairline-kind="source"][data-hairline-id="source:' + id + '"]'), at = t.places?.[id], box = document.querySelector('[data-hairline-layer]')?.getBoundingClientRect();
+    return !!l && !!at && !!box && l.getAttribute('data-hairline-state') === 'held' && Math.hypot(Number(l.getAttribute('x1')) + box.left - at[0], Number(l.getAttribute('y1')) + box.top - at[1]) <= 0.5; };
   const look = () => {
     const now = performance.now();
     const up = !!document.querySelector('#priorbeat-heart[data-heart-ready="true"]');
@@ -73,7 +85,10 @@ const inPage = shares => {
     if (t.firstLabel === null || t.allHeld === null) {
       const seen = labels();
       if (t.firstLabel === null && seen.length) t.firstLabel = now;
-      if (t.allHeld === null && seen.length === shares.length && seen.every(el => el.getAttribute('data-hairline-state') === 'held')) t.allHeld = now;
+      // Every site accounted for: by its label reading held, or by a row's line that holds it.
+      const own = seen.map(el => el.getAttribute('data-hairline-id')), byRow = shares.map(s => s[0]).filter(id => !own.includes(id) && rowHolds(id));
+      if (t.allHeld === null) { t.unaccounted = shares.map(s => s[0]).filter(id => !byRow.includes(id) && !seen.some(el => el.getAttribute('data-hairline-id') === id && el.getAttribute('data-hairline-state') === 'held'));
+        if (seen.length + byRow.length === shares.length && t.unaccounted.length === 0) { t.allHeld = now; t.byARowsLine = byRow; } }
     }
   };
   window.addEventListener('priorbeat:drawn', e => {
@@ -83,6 +98,7 @@ const inPage = shares => {
     t.withEnvelope++; if (t.firstEnvelope === null) t.firstEnvelope = now;
     const [l, top, r, b] = d.envelope, made = shares.map(([id, x, y]) => { const at = [l + x * (r - l), top + y * (b - top)]; return {id, screen: at, rest: at, travel: 0, depth: 0, facing: true}; });
     try { d.anchors = made; d.SURVEY_COPY = 'stand-in places'; } catch { /* read below */ }
+    t.places = Object.fromEntries(made.map(m => [m.id, m.rest]));
     if (d.anchors !== made) t.notWritten = true;
   }, true);
   new MutationObserver(look).observe(document, {subtree: true, childList: true, attributes: true, attributeFilter: ['data-heart-ready', 'data-hairline-state', 'style', 'class']});
@@ -128,10 +144,12 @@ try {
           afterTheMarkMs: {firstDrawnEvent: after(t.firstDrawn), firstDrawnEventWithAnEnvelope: after(t.firstEnvelope), firstPartOfALabelInThePage: after(t.firstPart), firstLabelsWordsInThePage: after(t.firstLabel), everyLabelHeld: after(t.allHeld)},
           atTheMark: {labelsWithWordsInThePage: t.labelsAtTheMark, partsOfLabelsInThePage: t.partsAtTheMark, drawnEventsBefore: t.drawnBeforeTheMark, withAnEnvelopeBefore: t.envelopesBeforeTheMark},
           drawnEventsInAll: t.drawn, withAnEnvelopeInAll: t.withEnvelope,
+          // The sites a row's line held at the moment every site was accounted for; and, where that moment never came, the sites accounted for neither way at the last look.
+          heldByARowsLine: t.byARowsLine, labelsWanted: places.length - t.byARowsLine.length, accountedForNeitherWay: t.allHeld === null ? t.unaccounted : [],
         });
         if (t.mark === null) report.failed.push(kind + ', ' + name + ', load ' + n + ': the mark did not come in ' + waitedMs + ' ms');
         else if (t.firstLabel === null) report.failed.push(kind + ', ' + name + ', load ' + n + ': no label was placed in ' + waitedMs + ' ms');
-        else if (!came) report.failed.push(kind + ', ' + name + ', load ' + n + ': not every label read held in ' + waitedMs + ' ms');
+        else if (!came) report.failed.push(kind + ', ' + name + ', load ' + n + ': not every site was accounted for in ' + waitedMs + ' ms (a label that reads held, or a row\'s line that holds it); neither way: ' + JSON.stringify(t.unaccounted));
       }
     } catch (e) {
       report.errors.push(kind + ', ' + name + ': ' + e.message);
@@ -146,6 +164,7 @@ writeFileSync(join(out, 'SURVEY-COPY-mark-report.json'), JSON.stringify(report, 
 console.log('SURVEY COPY, BUILT at', report.commit.slice(0, 7), '(not a product reading; the places are stand-ins, the times are the reading)');
 console.log(screen, JSON.stringify(report.pages), '| the mark:', report.theMark);
 for (const r of report.loads) console.log('mark to label |', screen, r.page, '|', r.size, r.viewport.join('x'), '| load', r.load, '(' + r.how + ') | the mark', r.theMarkMsAfterThePageBegan, 'ms after the page began | after the mark, ms:', JSON.stringify(r.afterTheMarkMs), '| at the mark:', JSON.stringify(r.atTheMark), '| drawn events in all', r.drawnEventsInAll, 'with an envelope', r.withAnEnvelopeInAll, '| the mark came down', r.theMarkCameDown, 'times after it was up | rendered', JSON.stringify(r.rendered));
+for (const r of report.loads) console.log('held by a row\'s line |', screen, r.page, '|', r.size, '| load', r.load, '|', JSON.stringify(r.heldByARowsLine ?? null), '| labels wanted', r.labelsWanted ?? null, '| accounted for neither way', JSON.stringify(r.accountedForNeitherWay ?? null));
 console.log('failed', JSON.stringify(report.failed));
 console.log('errors', JSON.stringify(report.errors));
 console.log('Mark smoke written to', out);

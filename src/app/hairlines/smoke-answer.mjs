@@ -34,8 +34,15 @@
 // holds the words in HAIRLINE_SMOKE_CASE.
 // Ends with exit 1 on any error, on a press with no painted difference, or on one painted later than motion.feedbackMs;
 // with exit 2 where the only shortfall is that the machine gave the page its first picture after the down later than
-// motion.feedbackMs, and the dot was in that picture, or that a label had no time to open because the scene's own pictures
-// after the lift carried one time (each such press printed, with their count). NOT SHOWN here, and not a pass.
+// motion.feedbackMs, and the dot was in that picture; or that the scene's own record has a picture in which the press's
+// answer had begun (the dot's radius changed) at or under motion.feedbackMs after the down, every captured picture
+// without the answer is stamped before motion.feedbackMs after the down, and the first one with it after (the lead,
+// 3:01 PM MT, 5 December 2026: a captured picture without the answer shows only that the answer was not on the screen
+// at that stamp); or that a label had no time to open because the scene's own pictures after the lift carried one time
+// (each such press printed, with their count). NOT SHOWN here, and not a pass. It fails where a captured picture
+// stamped at or after motion.feedbackMs still lacks the answer, where no captured picture ever holds it, and where
+// the scene drew no picture with the answer begun inside the time. In every case the last stamp without the answer and
+// the first stamp with it are printed.
 
 import {preview} from 'vite';
 import {chromium} from 'playwright-core';
@@ -53,10 +60,10 @@ const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).add
 const row6 = cfg.motion.interactions.find(i => i.n === 6), feedbackMs = cfg.motion.feedbackMs, fingertip = cfg.layout.minTouchPx;
 const wanted = (process.env.HAIRLINE_SMOKE_SIZES ?? 'wide,medium,tablet,phone').split(','), only = process.env.HAIRLINE_SMOKE_CASE ?? '';
 
-const spot = 'speed-channel-entrance';
+const spot = 'speed-channel-2';
 const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
-  {id: spot, anchor: spot, value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
+  {id: spot, anchor: spot, value: 'cases.wren.speeds.channel2', show: 'dwell'},
 ]};
 const dist = join(out, 'dist');
 await buildInto(out, {logLevel: 'error', plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {
@@ -82,6 +89,9 @@ const until = async (ready, capMs) => { const end = Date.now() + capMs; while (D
 /** What the page is made to note, before any of its own code runs. */
 const inPage = spot => {
   window.__hand = []; window.__press = []; window.__drawn = []; window.__sites = null;
+  // The browser's own report of its long tasks (the main thread held for 50 ms or more), from the load on. Printed only.
+  window.__long = [];
+  try { new PerformanceObserver(list => { for (const e of list.getEntries()) window.__long.push({start: e.startTime, ms: e.duration}); }).observe({type: 'longtask', buffered: true}); } catch { window.__long = null; }
   const part = (id, p) => document.querySelector('[data-hairline-part="' + p + '"][data-hairline-id="' + id + '"]');
   // FIXTURE: the made-up sites, placed on the picture's own envelope, written into the scene's own event before the layer hears it.
   window.addEventListener('priorbeat:drawn', e => {
@@ -115,8 +125,11 @@ const inPage = spot => {
 // `judge`: which reading in the pixels counts as the first painted difference.
 // 'any': the page is otherwise still, so any pixel at the place that differs from the picture before the down is the answer's.
 // 'middle': the page changes by itself at the place (the wave runs, or the light follows the mouse), so the answer is read
-//   at the pixel in the spot's middle, which the dot covers whole: it has gone towards the dot's own colour by more than
-//   `clearLevels`, or, where that pixel changes as much by itself before the down, it has the dot's colour to within them.
+//   at the pixel in the spot's middle, which the dot covers whole: a picture counts only where that pixel has the dot's
+//   own colour to within `clearLevels` and went towards it (the lead, 3:01 PM MT, 5 December 2026). Going towards it by
+//   more than `clearLevels` was taken before, and another light passed for the dot: with the dot's write taken away the
+//   pixel still went 14 to 16 levels towards the dot's colour and stood 179 levels from it. Under full motion the dot
+//   stands at full strength in its first picture (press.ts), so its colour is not waited for; the reduced fade is read by 'any'.
 const cases = [
   {name: 'wave held, finger', by: 'touch', held: true, reduced: false, judge: 'any'},
   {name: 'wave held, mouse, down as it arrives', by: 'mouse', held: true, reduced: false, judge: 'middle'},
@@ -182,7 +195,7 @@ try {
         if (!kind.held) await until(() => page.evaluate(() => { const up = window.__hand.findLast(h => h.type === 'pointerup'); return !!up && window.__drawn.some(d => d.at >= up.handed && d.label && d.line); }), patienceMs);
         await cdp.send('Page.stopScreencast');
 
-        const seen = await page.evaluate(m => ({hand: window.__hand.slice(m.hand), press: window.__press.slice(m.press), drawn: window.__drawn.slice(m.drawn), drawnBefore: window.__drawn.slice(Math.max(0, m.drawn - 3), m.drawn)}), mark);
+        const seen = await page.evaluate(m => ({hand: window.__hand.slice(m.hand), press: window.__press.slice(m.press), drawn: window.__drawn.slice(m.drawn), drawnBefore: window.__drawn.slice(Math.max(0, m.drawn - 3), m.drawn), long: window.__long}), mark);
         const down = seen.hand.find(h => h.type === 'pointerdown'), up = seen.hand.find(h => h.type === 'pointerup'), click = seen.hand.find(h => h.type === 'click' && h.onSpot);
         const press = seen.press.find(p => p.type === 'press'), end = seen.press.find(p => p.type === 'press-end');
         if (!down || !press) throw Error('the down was not handed to the page or the scene reported no press: ' + JSON.stringify({hand: seen.hand, press: seen.press}));
@@ -204,8 +217,7 @@ try {
         if (before) { const baseline = await region(before);
           // How much the middle pixel changes by itself: the pictures before the down against the last of them.
           byItself = 0; for (const p of earlier.slice(-6, -1)) byItself = Math.max(byItself, Math.abs(differ(baseline, await region(p)).towards));
-          if (kind.judge === 'middle' && byItself > clearLevels) judgedBy = 'middle, has the dot\'s colour';
-          const is = d => judgedBy === 'any' ? d.any > 0 : judgedBy === 'middle' ? d.towards > clearLevels : d.middleFromTheDotsColour <= clearLevels && d.towards > 0;
+          const is = d => judgedBy === 'any' ? d.any > 0 : d.middleFromTheDotsColour <= clearLevels && d.towards > 0;
           for (let i = 0; i < after.length; i++) { const d = differ(baseline, await region(after[i])); if (is(d)) { first = {i, t: after[i].t, ...d}; break; } }
           // The last picture while the pointer was still down: the down's own time has run by then.
           const last = after.filter(p => p.t < lifted).at(-1); if (last) whileDown = differ(baseline, await region(last));
@@ -218,12 +230,21 @@ try {
         const drawnAfter = seen.drawn.filter(d => d.at >= handed), withDot = drawnAfter.findIndex(d => d.dot), firstDot = withDot < 0 ? null : drawnAfter[withDot];
         const downDots = drawnAfter.filter(d => d.dot && d.at < lifted), lastDown = downDots.at(-1), afterLift = seen.drawn.filter(d => d.at >= lifted);
         const capturedAfterTheDot = firstDot ? after.filter(p => p.t > firstDot.done && p.t < lifted).length : 0;
+        // The press's answer in the scene's own record: the first picture after the down in which the dot's radius is not the one the page held before
+        // the down (no dot before the down: the first with a dot), and when the layer had written it. And the pictures captured from then to feedbackMs after the down.
+        const dotBefore = [...seen.drawnBefore, ...seen.drawn].filter(d => d.at < handed && d.done !== undefined).at(-1)?.dot ?? null;
+        const begun = drawnAfter.find(d => d.dot && d.done !== undefined && (!dotBefore || d.dot.r !== dotBefore.r)) ?? null;
+        const begunInTime = !!begun && begun.done - handed <= feedbackMs, capturedInTime = begun ? after.filter(p => p.t > begun.done && p.t - handed <= feedbackMs) : [];
+        // Of the captured pictures after the down: the last one without the answer before the first one with it (every one, where none holds it).
+        const lastWithout = first ? (first.i ? after[first.i - 1] : null) : after.at(-1) ?? null;
+        const stamps = {lastWithoutTheAnswerMsAfterHanded: lastWithout ? round(lastWithout.t - handed) : null, firstWithTheAnswerMsAfterHanded: first ? round(first.t - handed) : null};
         const far = (a, b) => kind.judge === 'any' ? Math.max(a.farthest, b?.farthest ?? 0) : Math.max(a.farthestClear, b?.farthestClear ?? 0);
         const sinceLift = is => { const d = afterLift.find(is); return d ? round(d.done - lifted) : null; };
         Object.assign(line, {
           handedTheDown: {machineDelayFromTheBrowsersStampMs: round(handed - down.stamp), pressReportedMsAfterHanded: round(press.heard - handed), pressPageMsIsTheBrowsersStamp: Math.abs(press.pageMs - down.stamp) < 0.01},
           firstPaintedDifference: first ? {judgedBy, msAfterTheDownWasHanded: round(first.t - handed), msAfterTheBrowsersStamp: round(first.t - down.stamp), picturesFromTheDownToIt: first.i + 1, insideFeedbackMs: first.t - handed <= feedbackMs,
             pixelsThatDiffer: first.any, pixelsThatDifferClearly: first.clear, middlePixelLevelsFromTheDotsColour: first.middleFromTheDotsColour, middlePixelWentTowardsItByLevels: first.towards} : {judgedBy, none: true},
+          capturedStamps: stamps,
           hadPictureBeforeTheDown: !!before, picturesCapturedAfterTheDown: after.length, machine: {aCapturedPictureEveryMsBeforeTheDown: round(pictureEveryMs), middlePixelChangesByItselfByLevels: byItself},
           fromTheScenesPictures: {drawnAfterTheDown: drawnAfter.length, firstWithTheDot: firstDot ? {nth: withDot + 1, pictureMsAfterTheBrowsersStamp: round(firstDot.pictureMs - down.stamp), writtenMsAfterHanded: round(firstDot.done - handed), strength: firstDot.dot.strength, radiusPx: firstDot.dot.r, state: firstDot.dot.state} : null,
             // The machine's: how long the scene took to draw the first picture after the down (from the handing to that picture's event).
@@ -233,6 +254,14 @@ try {
             waveTimeStoodStill: kind.held ? new Set(seen.drawn.map(d => d.waveMs)).size <= 1 : null},
           // Each of the scene's pictures while the pointer was down: [ms after the down was handed, its own time in ms after the browser's stamp, the dot's radius, its strength, whether it carried an envelope, whether the made-up sites were in it, whether the spot's button is still the one pressed]; and when each captured picture came, in ms after the handing.
           trace: {scene: drawnAfter.filter(d => d.at < lifted).slice(0, 12).map(d => [round(d.at - handed), round(d.pictureMs - down.stamp), d.dot?.r ?? null, d.dot?.strength ?? null, d.envelope ? 'envelope' : 'NO ENVELOPE', d.sites ? 'the made-up sites' : 'NOT THE MADE-UP SITES', d.button ?? null]), captured: after.slice(0, 12).map(p => round(p.t - handed)), capturedBetweenTheDotAndTheLift: capturedAfterTheDot, liftedAfterMs: round(lifted - handed)},
+          // Printed, and nothing passes on it (the lead, 1:23 PM MT, 5 December 2026): from the down's handing to the lift, when each of the scene's
+          // pictures came, and every long task the browser reports that ran in that time (one that began before the down and ended after it is among them).
+          // A long task in the gap before the first painted difference says the page's own work held the picture; none says the machine gave no picture.
+          afterTheDown: {untilTheLiftMs: Number.isFinite(lifted) ? round(lifted - handed) : null, scenePicturesMsAfterHanded: drawnAfter.filter(d => d.at < lifted).map(d => round(d.at - handed)), capturedPicturesMsAfterHanded: after.filter(p => p.t < lifted).map(p => round(p.t - handed)),
+            longTasks: seen.long === null ? 'this browser gave no longtask observer' : seen.long.filter(t => t.start + t.ms >= handed && t.start < lifted).map(t => ({beganMsAfterHanded: round(t.start - handed), lengthMs: round(t.ms)})),
+            longTasksSinceTheLoad: seen.long === null ? null : seen.long.length,
+            // What the NOT SHOWN rule reads: the dot's radius before the down; the scene's first picture after it with another radius, and when the layer had written it; the captured pictures from then to feedbackMs after the down.
+            answerBegun: {radiusBeforeTheDownPx: dotBefore?.r ?? null, radiusPx: begun?.dot.r ?? null, writtenMsAfterHanded: begun ? round(begun.done - handed) : null, atOrUnderFeedbackMs: begunInTime, capturedFromItToFeedbackMs: capturedInTime.map(p => round(p.t - handed))}},
           // Printed, and nothing passes on it.
           theMark: {afterThePressWasReported: press.markAfter, afterItsEnd: end?.markAfter ?? null},
           // After the lift, from the scene's pictures: when the spot first read selected, and when the label's line and its text were first in the page.
@@ -256,7 +285,11 @@ try {
         else if (!first) report.failed.push(where + 'no painted difference at the place after the down' + (firstDot ? ', in ' + capturedAfterTheDot + ' captured pictures stamped after the dot was written' : ''));
         // Over the time, where the dot was in the scene's very first picture after the down and the machine gave the page that picture only after the time: not shown here, and not a pass.
         else if (first.t - handed > feedbackMs && withDot === 0 && drawnAfter[0].at - handed > feedbackMs) report.notShownOnThisMachine.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs + '; the dot was in the scene\'s first picture after the down, and this machine gave the page that picture ' + round(drawnAfter[0].at - handed) + ' ms after the down');
-        else if (first.t - handed > feedbackMs) report.failed.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs);
+        // Over the time, where the scene's own record has a picture in which the answer had begun (the dot's radius changed) at or under the time after the down (the lead, 3:01 PM MT, 5 December 2026):
+        // a captured picture stamped at or after the time that still lacks the answer is a failure; where every captured picture without it is stamped before the time and the first one with it after, the machine captured none by which it could be told. Not shown here, and not a pass.
+        else if (first.t - handed > feedbackMs && begunInTime && lastWithout && lastWithout.t - handed >= feedbackMs) report.failed.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs + '; a captured picture stamped ' + round(lastWithout.t - handed) + ' ms after the down, at or after ' + feedbackMs + ', still lacks the answer (the scene\'s own record has it begun ' + round(begun.done - handed) + ' ms after the down)');
+        else if (first.t - handed > feedbackMs && begunInTime) report.notShownOnThisMachine.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs + '; the scene\'s own record has the answer begun ' + round(begun.done - handed) + ' ms after the down (the dot\'s radius ' + (dotBefore ? dotBefore.r + ' px before it, ' : 'none before it, ') + begun.dot.r + ' px in that picture); ' + (lastWithout ? 'the last captured picture without the answer is stamped ' + round(lastWithout.t - handed) + ' ms after the down, before ' + feedbackMs : 'no captured picture after the down is without the answer') + ', and the first with it ' + round(first.t - handed) + ' ms');
+        else if (first.t - handed > feedbackMs) report.failed.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs + '; the scene\'s own record has no picture with the answer begun inside the time');
         if (!kind.hover && (!firstDot || withDot !== 0)) report.failed.push(where + 'the dot was not in the page in the scene\'s first picture after the down');
         if (line.selection.readsSelectedWhileDown) report.failed.push(where + 'the spot read selected before the lift');
         // A label moves by the pictures' own times. Only where the scene's own pictures carry one time (the picture in which the spot first read selected, then at least one more, none with a later time on the page's clock) has the label had no time to open: not shown here, and not a pass. Each such press is printed, with their count. A label not shown for any other reason is a failure.
@@ -276,6 +309,10 @@ report.built = built;
 writeFileSync(join(out, 'FIXTURE-answer-report.json'), JSON.stringify(report, null, 1));
 console.log('FIXTURE as to the spot; the pictures, their times, the press and its end are the scene\'s. BUILT. commit', report.commit, '| from config', JSON.stringify(report.fromConfig));
 for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name, row.viewport.join('x')); for (const c of row.cases) console.log('  ', JSON.stringify(c)); }
+// The same again by itself, printed only: nothing passes on it.
+for (const [name, row] of Object.entries(report.sizes)) for (const c of row.cases) if (c.afterTheDown) console.log('after the down |', name + ', ' + c.case, '| the lift', c.afterTheDown.untilTheLiftMs, 'ms after | the scene\'s pictures at ms', JSON.stringify(c.afterTheDown.scenePicturesMsAfterHanded),
+  '| captured pictures at ms', JSON.stringify(c.afterTheDown.capturedPicturesMsAfterHanded), '| first painted difference at ms', c.firstPaintedDifference?.msAfterTheDownWasHanded ?? null,
+  '| the last captured stamp without the answer', c.capturedStamps?.lastWithoutTheAnswerMsAfterHanded ?? null, '| the first with it', c.capturedStamps?.firstWithTheAnswerMsAfterHanded ?? null, '| long tasks in that time', JSON.stringify(c.afterTheDown.longTasks), '| long tasks since the load', c.afterTheDown.longTasksSinceTheLoad, '| the answer begun', JSON.stringify(c.afterTheDown.answerBegun));
 console.log('errors', JSON.stringify(report.errors));
 console.log('failed', JSON.stringify(report.failed));
 console.log('NOT SHOWN on this machine (not a pass)', JSON.stringify(report.notShownOnThisMachine));

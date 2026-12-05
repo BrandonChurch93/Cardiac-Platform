@@ -59,7 +59,10 @@
 .pointEditor .field{margin:8px 0}.pointEditor.pointEditor select{max-width:100%}.pointEditor button{margin-right:5px}
 /* The scope, stationary drawing and real route action own separate rows.
    Only the controls pane scrolls when the phone or text size needs it. */
-[data-wall-workspace="phone"]{display:grid;grid-template-rows:auto auto clamp(100px,19.5dvh,186px) minmax(0,1fr) auto;gap:4px;min-height:0;margin:0;padding:8px 0 0;border:0}
+[data-wall-workspace="phone"]{--wall-chart-row:19.5dvh;display:grid;grid-template-rows:auto auto clamp(100px,var(--wall-chart-row),186px) minmax(0,1fr) auto;gap:4px;min-height:0;margin:0;padding:8px 0 0;border:0}
+/* A short window: the drawing's row gives height to the controls pane, so that the pane's last control
+   ends inside it. The row is never under its own 100 px. Taller windows keep the row above as it is. */
+@media(max-height:700px){[data-wall-workspace="phone"]{--wall-chart-row:17.8dvh}}
 [data-wall-workspace] [data-wall-scope]{margin:0}
 .chartTitle,.chartFooter{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .chartTitle.chartTitle h3,.panel .chartTitle button{margin:0}

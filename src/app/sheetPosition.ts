@@ -94,6 +94,27 @@ export function guideAimed(at:SheetAt,targetHeight:number,restRoom:number,byGuid
   if(at==='raised')return {to:null,byGuide};
   return targetHeight>restRoom+0.5?{to:'raised',byGuide:true}:{to:null,byGuide:false};
 }
+// The resting sheet's rule for a lit row (the lead, 11:45 AM MT, 5 December 2026). Where the body
+// cannot show its lit row whole from 0, it stands scrolled by the least whole px that shows the row
+// whole, taken on to the end of any line of text that amount would cut at the body's top edge, so
+// that no line stands cut under the handle. Never further than the row's own top, and never
+// further than the body can scroll. `lit` and `lines` are tops and bottoms measured from the top
+// of the body's content, `room` is the height of the body that is seen, `most` how far the body can
+// scroll. Half a px either way is a line's edge on the body's edge, not a cut. null: the room is
+// lower than the row, so no amount shows it whole.
+export type Line={top:number,bottom:number};
+export function standing(lit:Line,lines:readonly Line[],room:number,most:number):number|null{
+  if(lit.bottom-lit.top>room)return null;
+  const least=Math.ceil(lit.bottom-room),reach=Math.floor(most),last=Math.min(Math.floor(lit.top),reach);
+  if(least<=0)return 0;
+  if(least>last)return Math.max(0,Math.min(least,reach));
+  for(let at=least;;){
+    const cut=lines.filter(l=>l.top<at-0.5&&l.bottom>at+0.5);
+    if(!cut.length)return at;
+    at=Math.ceil(Math.max(...cut.map(l=>l.bottom))-0.5);
+    if(at>last)return last;
+  }
+}
 // The guide left the screen or ended: the sheet lowers only if the guide raised it and the
 // visitor has not moved it since (a move by the visitor clears `byGuide`).
 export const guideLeft=(at:SheetAt,byGuide:boolean):SheetAt|null=>byGuide&&at==='raised'?'rest':null;
