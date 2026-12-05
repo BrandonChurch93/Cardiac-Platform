@@ -10,7 +10,7 @@
 // the first finding's label and value are whole above the safe line at rest; the
 // sheet's last content can be brought above the safe line; the handle works by key
 // and by finger. Plain, the rows must equal what verify-phone-sheets.mjs reads.
-import {createServer} from 'vite';
+import {serve} from './smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -25,11 +25,11 @@ const sizes=['phone','tablet'].filter(n=>!process.env.SIZES||process.env.SIZES.s
 const inset=Number(process.env.SAFE_INSET??34);
 const demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
 const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)+'?studyFrame=19'};
-const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'warn'});await server.listen();
+const site=await serve();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const base='http://127.0.0.1:'+server.httpServer.address().port;
-const receipt={failures:0,inset,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--short'],{encoding:'utf8'}).trim().split('\n').filter(Boolean),browser:browser.version(),rows:[]};
+const base=site.base;
+const receipt={served:site.kind,failures:0,inset,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--short'],{encoding:'utf8'}).trim().split('\n').filter(Boolean),browser:browser.version(),rows:[]};
 function measure(){
   const r=e=>{if(!e)return null;const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom].map(n=>+n.toFixed(1))};
   const q=s=>document.querySelector(s),H=innerHeight;
@@ -117,7 +117,7 @@ try{
   }
 }finally{
   writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,1));
-  await browser.close();await server.close();
+  await browser.close();await site.close();
 }
 console.log(receipt.failures?receipt.failures+' failures':'no failures');
 if(receipt.failures)process.exitCode=1;
