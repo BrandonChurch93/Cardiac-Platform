@@ -1689,12 +1689,19 @@ describe('the live layout judge: the line is read from this run\'s audit.json, n
     expect(fixtureNames(list([row,'  // The beating check (lead\'s ruling 14).','  // fx(\'gone\', \'wide\', {[cap]: S}),',row.replace('wide','phone')]))).toEqual(['ok-wide','ok-phone']);
     // The last row may stand without its comma, as it does in the judge's file.
     expect(fixtureNames(list([row,row.replace('wide','phone').slice(0,-1)]))).toEqual(['ok-wide','ok-phone']);
-    for(const bad of [list([row,'  ...more,']),list([row,'']),list([row,row]),list([]),list(['  // fx(\'gone\', \'wide\', {[cap]: S}),']),list([row])+'fixtures.length = 0;\n',list([row]).replace('export const fixtures = [','export const fixtures = [ '),
-      list([row])+list([row]),'',undefined,
-      // A row hidden behind a comment's end, a row that opens a string or a comment, a row with a call in it, a row with no comma, a comment not on its own line.
-      list([row,'  // note\u2028  fx(\'hidden\', \'wide\', {[cap]: S}),']),list([row,'  // note\r  fx(\'hidden\', \'wide\', {[cap]: S}),']),list([row,'  /* fx(\'gone\', \'wide\', {[cap]: S}), */']),
-      list([row,"  fx('open', 'wide', {[cap]: `}),",row.replace('wide','phone'),'  // `}),']),list([row,"  fx('call', 'wide', {[cap]: more()}),"]),list([row,row.replace('wide','phone').slice(0,-1)+';']),
-      list([row,row.replace('wide','phone')+' // fx(\'x\', \'wide\', {}),']),list([row,"  fx('spread', 'wide', {...S}),"])])expect(()=>fixtureNames(bad),String(bad)).toThrow();
+    const phone=row.replace('wide','phone');
+    for(const [bad,why] of [
+      [list([row,'  ...more,']),oldRowAt(17)],[list([row,'']),oldRowAt(17)],[list([row,row]),duplicateOrEmpty],
+      // No intervening line; a blank line is a separate row error. A comment-only body parses but has no names.
+      [gFixturePrelude+'export const fixtures = [\n];\n',endOfList],[list(['  // '+row.trim()]),duplicateOrEmpty],
+      [list([row])+'fixtures.length = 0;\n',endOfList],[list([row]).replace('export const fixtures = [','export const fixtures = [ '),endOfList],
+      [list([row])+list([row]),oldRowAt(17)],['',endOfList],[undefined,'No '+fixtureFile+' at HEAD'],
+      [list([row,'  // note\u2028  '+phone.trim()]),nonPlain],[list([row,'  // note\r  '+phone.trim()]),nonPlain],
+      [list([row,'  /* '+phone.trim()+' */']),oldRowAt(17)],[list([row,"  fx('open', 'wide', {[cap]: `}),",phone,'  // `}),']),oldRowAt(17)],
+      [list([row,"  fx('call', 'wide', {[cap]: more()}),"]),oldRowAt(17)],
+      [list([row,phone.slice(0,-1)+';']),oldRowAt(17)],[list([row.slice(0,-1),phone]),oldRowAt(17)],
+      [list([row,phone+' // '+row.trim()]),oldRowAt(17)],[list([row,"  fx('spread', 'wide', {...S}),"]),oldRowAt(17)]
+    ])expect(()=>fixtureNames(bad),String(bad)).toThrow(why);
   });
   it('the recount: every cell of the configuration once, settled from its own clauses, and three counts equal',()=>{
     const cell=k=>r=>r.cells[k];
