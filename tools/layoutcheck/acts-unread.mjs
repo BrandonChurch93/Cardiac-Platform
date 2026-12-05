@@ -1,7 +1,7 @@
 // The views of a pass on which the reading "acts" could not read the glass half of
 // light/pointer-light-on-tissue-and-nearest-glass: the tissue lit and followed the pointer, and no panel was open, so there was no
 // edge of glass to light. Such a view reads unproven. The lead rules on "not applicable" only with this list before him
-// (the lead's later ruling of December 5, 2026 (the ink and the corner)).
+// (ACTS.md, ruling 26).
 //
 //   node tools/layoutcheck/acts-unread.mjs <the pass's audit.json>
 //
