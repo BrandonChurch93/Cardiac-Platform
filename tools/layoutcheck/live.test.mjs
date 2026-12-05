@@ -19,16 +19,19 @@ import {opened} from './reading-kit.mjs';
 import {allFixtures, judgeReadings, readingsFor, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
 import {readingVoid, treeLine, treeLists, unlisted} from './tree.mjs';
+import {own} from './one-browser.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText);
 const have = existsSync(browserPath()), fixtures = allFixtures(); // the judge's own pages, then each registered reading's
 const asked = process.env.LAYOUTCHECK_LIVE_FIXTURES === '1';
+// ONE BROWSER AT A TIME (lead, 5 December 2026, 9:17 AM MT; one-browser.mjs). Each test opens its browser through `own` with
+// its own signal: a test that times out has its browser closed then, and the next test opens none before that close has ended.
 const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1; every pass of the judge begins with the fixture pages and records them in audit.json' : have ? false : 'no browser at ' + browserPath();
 
-test('every fixture page is judged as written, in a real browser', {skip, timeout: 1200000}, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'layout-fixtures-')), browser = await launch(), fx = await serve(fixtureDir), wrong = [];
+test('every fixture page is judged as written, in a real browser', {skip, timeout: 1200000}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-fixtures-')), {browser, close} = await own(t.signal, launch), fx = await serve(fixtureDir), wrong = [];
   try {
     for (const f of fixtures) {
       const tuple = fixtureTuple(f, config);
@@ -49,12 +52,12 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
       for (const u of unsaid(f, got.observations)) wrong.push(f.name + ' ' + u.clause + ': wanted a ' + u.want + ', got ' + (u.got.join(' | ') || 'nothing'));
       for (const u of unlisted(f, record)) wrong.push(f.name + ' tree watch: wanted the view\'s line and lists to hold ' + u.want + ', got ' + u.got);
     }
-  } finally { await browser.close(); await fx.close(); }
+  } finally { await close(); await fx.close(); }
   assert.deepEqual(wrong, []);
 });
 
-test('a saved file that is altered after the visit is refused', {skip, timeout: 120000}, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'layout-tamper-')), browser = await launch(), fx = await serve(fixtureDir);
+test('a saved file that is altered after the visit is refused', {skip, timeout: 120000}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-tamper-')), {browser, close} = await own(t.signal, launch), fx = await serve(fixtureDir);
   try {
     const f = fixtures[0], tuple = fixtureTuple(f, config);
     const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
@@ -66,13 +69,13 @@ test('a saved file that is altered after the visit is refused', {skip, timeout: 
     writeFileSync(file, readFileSync(file, 'utf8').replace('"chrome"', '"main"')); // put the census back as it was
     writeFileSync(picture, readFileSync(join(dir, record.still.files.find(x => x.name.endsWith('.still.a1.png')).name)));
     await assert.rejects(judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)}), /file changed after it was written/);
-  } finally { await browser.close(); await fx.close(); }
+  } finally { await close(); await fx.close(); }
 });
 
 // The seam (readings.mjs), in the browser: a reading made here, never registered, visits a fixture page through the judge's own
 // opening of a page, saves a file, and reads it back by its digest. Its visit is one more record beside the judge's three.
-test('a reading\'s own visit runs after the judge\'s three, under the same guards, and its files are named, listed and read back', {skip, timeout: 120000}, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'layout-reading-')), browser = await launch(), fx = await serve(fixtureDir);
+test('a reading\'s own visit runs after the judge\'s three, under the same guards, and its files are named, listed and read back', {skip, timeout: 120000}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-reading-')), {browser, close} = await own(t.signal, launch), fx = await serve(fixtureDir);
   try {
     const f = fixtures[0], tuple = fixtureTuple(f, config);
     const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
@@ -102,14 +105,14 @@ test('a reading\'s own visit runs after the judge\'s three, under the same guard
     const twice = {...reading, name: 'twice', visit: (b, where) => opened(b, where, 'twice', async (page, save) => { save('.a.json', Buffer.from('1')); save('.a.json', Buffer.from('2')); })};
     const again = await visitAll(browser, {...at, dir: mkdtempSync(join(tmpdir(), 'layout-reading-'))}, [twice]);
     assert.equal(again.readings.twice.faults.length, 1); assert.match(again.readings.twice.faults[0], /EEXIST/);
-  } finally { await browser.close(); await fx.close(); }
+  } finally { await close(); await fx.close(); }
 });
 
 // The watch round a reading's work (tree.mjs, workWatch; reading-kit.mjs, opened), in the browser. No reading is registered, so
 // these pages are pressed by a reading made here. Each line of the README's rule is shown on a page that keeps it and on one
 // that breaks it. The pages are fixtures/page.html's cases whose names begin act-.
-test('the watch round a reading\'s work: what a press changes is the press\'s own, and anything outside an act voids that reading', {skip, timeout: 240000}, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'layout-acts-')), browser = await launch(), fx = await serve(fixtureDir); let n = 0;
+test('the watch round a reading\'s work: what a press changes is the press\'s own, and anything outside an act voids that reading', {skip, timeout: 240000}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-acts-')), {browser, close} = await own(t.signal, launch), fx = await serve(fixtureDir); let n = 0;
   try {
     const at = name => ({origin: fx.origin, path: '/page.html?case=' + name, code: 'FX-1', viewport: {width: 1280, height: 800}, id: 'fixture-' + name + '-' + (++n), dir, readyMs: 20000});
     const button = page => page.locator('main .panel button').first().click(), link = page => page.locator('main a.btn').first().click();
@@ -176,6 +179,6 @@ test('the watch round a reading\'s work: what a press changes is the press\'s ow
     const out = await judgeReadings({dir, record, tuple, config, configText, basis: quoteFinder(root), census: {elements: []}, still: null, judged: []}, [said('probe', 'accentColor/red-confined-to-heart'), said('other', 'light/other-panels-dim')]);
     assert.deepEqual(out.map(o => o.result), ['unproven', 'satisfied']);
     assert.match(out[0].reason, /^the page changed outside the acts of the reading probe: 1 counted change\(s\) after the act press the button .*\. No reading is taken again yet, so the clause is unproven\. The voided reading said satisfied: as it should be$/);
-  } finally { await browser.close(); await fx.close(); }
+  } finally { await close(); await fx.close(); }
 });
 
