@@ -79,9 +79,13 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // `shown` is the view of the frame drawn last; `unfinished` is that view while its envelope is still being worked out.
     let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,worked=false;
-    // `firstEnvelope`: the page has had an envelope. `leftOut`: animated callbacks kept out of the frame-rate window by envelope work.
+    // `firstEnvelope`: the page has had an envelope. `leftOut`: animated callbacks in which envelope work ran (the readout's
+    // quality.callbacksLeftOut). `envelopeMs`: the time that work has taken since the animation callback before last began; the
+    // fallback takes it off the interval it fell in.
     // `owed`: an envelope was finished on a held clock, where nothing more is drawn by itself, so no event has carried it yet.
-    let firstEnvelope=false,leftOut=0,owed=false;
+    let firstEnvelope=false,leftOut=0,owed=false,envelopeMs=0;
+    const clock=()=>performance.now();
+    const envelopeWork=(input:EnvelopeInput,budgetMs:number)=>{const from=clock(),done=envelope.work(input,budgetMs);envelopeMs+=clock()-from;return done;};
     const sources:ReadoutSources={host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null};
@@ -91,7 +95,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // A held study frame is whole at once: its envelope is worked out before the frame is reported. A moving page does it in slices, in
       // `tick`; only a new view of a shape already worked through is tried here, briefly.
       if(shown&&fixed!==null)envelope.work(shown,Infinity);
-      else if(shown&&!envelope.done(shown.key)&&envelope.shaped(shown.key)){envelope.work(shown,ENVELOPE_VIEW_MS);worked=true;}
+      else if(shown&&!envelope.done(shown.key)&&envelope.shaped(shown.key)){envelopeWork(shown,ENVELOPE_VIEW_MS);worked=true;}
       unfinished=shown&&!envelope.done(shown.key)?shown:null;
       if(shown&&!unfinished){firstEnvelope=true;owed=false;}
       if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')
@@ -123,9 +127,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     host.addEventListener('priorbeat:scene',beat);cleanup.push(()=>host.removeEventListener('priorbeat:scene',beat));beat();
     const ro=new ResizeObserver(fit);cleanup.push(()=>ro.disconnect());ro.observe(host);
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
-    const clock=()=>performance.now();
     function tick(now:number){
-      const began=clock();controls.frame(now);
+      // The envelope's work since the callback before this one began: it fell in the interval that ends at this callback.
+      const began=clock(),envelopeBefore=envelopeMs;envelopeMs=0;controls.frame(now);
       // Reduced motion does not stop this clock (kit/02-SUBJECT.md, "Reduced motion": "The heart still beats and the wave
       // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame, or the visitor's own Pause or scrub, holds it still.
       // `moving` is a clock that advances: not a fixed study frame, and not held by the visitor's Pause or scrub.
@@ -139,11 +143,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         if(followed)t=controls.seconds(now);else if(moving&&last)t+=Math.min(.2,(now-last)/1000);
         draw();if(moving)last=now;
       }
-      // The envelope's slices are not the scene's load: a callback they ran in is left out of the frame-rate window, and counted as left out.
+      // The envelope's slices are not the scene's load: their time is taken off the interval that follows, and the callback is counted.
       const slicing=unfinished!==null;
       if(unfinished){
         const budget=firstEnvelope?(drawing?ENVELOPE_SLICE_MS:ENVELOPE_IDLE_SLICE_MS):Math.max(ENVELOPE_SLICE_MS,ENVELOPE_FIRST_CALLBACK_MS-(clock()-began));
-        if(envelope.work(unfinished,budget)){unfinished=null;firstEnvelope=true;owed=!moving;}
+        if(envelopeWork(unfinished,budget)){unfinished=null;firstEnvelope=true;owed=!moving;}
       }
       // A visitor's Pause before the envelope existed: the held frame is drawn once more, the same picture, so that one event carries
       // the envelope (lead, 6:14 PM MT, 4 December 2026). Not while off screen or hidden: then when the heart is next seen.
@@ -151,7 +155,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
       const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked;
       if(animating&&enveloping)leftOut++;
-      rate.frame(now,animating&&!enveloping);worked=false;
+      rate.frame(now,animating,envelopeBefore);worked=false;
       raf=requestAnimationFrame(tick);
     }
     // Back to the front view. By the key, and under reduced motion, at once; by the page's reset control in TURN.resetMs.
