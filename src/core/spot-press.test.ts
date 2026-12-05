@@ -159,4 +159,14 @@ describe('a press that starts on a dwell spot',()=>{
     const before=azimuth;expect(p.move(at(300,300,{timeStamp:1040}))).toBe('turned');expect(azimuth).toBeGreaterThan(before);
     expect(p.up(at(300,300,{timeStamp:1060}))).toBe(true);
   });
+  it('a press the heart is taken from is over, turned or not: nothing turns for it again, its lift is not a turn\'s, no click is waited for',()=>{
+    let azimuth=0;
+    const p=spotPress({azimuth:()=>azimuth,turnTo:a=>{azimuth=a;}},.008);
+    p.down(at(200,300,{timeStamp:1000}));expect(p.move(at(260,300,{timeStamp:1020}))).toBe('began');
+    const turned=azimuth;p.stop();expect(p.turning()).toBe(false);
+    expect(p.move(at(400,300,{timeStamp:1040}))).toBeNull();expect(azimuth).toBe(turned);
+    expect(p.up(at(400,300,{timeStamp:1060}))).toBe(false);expect(p.swallows({timeStamp:1065,detail:1})).toBe(false);
+    // Before it turned, and with no press at all.
+    p.down(at(200,300,{timeStamp:2000}));p.stop();expect(p.move(at(300,300,{timeStamp:2020}))).toBeNull();expect(azimuth).toBe(turned);p.stop();
+  });
 });

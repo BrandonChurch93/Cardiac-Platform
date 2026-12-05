@@ -246,6 +246,9 @@ export function heartEnvelope(){
     done:(forKey:string)=>ready&&forKey===key,
     /** True when the shape this view needs is ready, so only the view's own (small) work is left. */
     shaped:(forKey:string)=>shaped&&forKey.slice(0,forKey.indexOf('@'))===shape,
+    /** The balls that hold each cell through the whole beat, mesh by mesh in the order the view gave them: x, y, z and radius,
+     * four numbers a ball, in the mesh's own space. Null until the shape this view needs is ready. Not to be written to. */
+    whole:(forKey:string):readonly Float32Array[]|null=>shaped&&forKey.slice(0,forKey.indexOf('@'))===shape?cells.map(c=>c.whole):null,
     /** For measurement: the cells kept, and how many vertex-times the last finished view worked exactly. */
     cost:()=>({cells:cells.reduce((n,c)=>n+c.count,0),times:times.length,exact:exactWork}),
   };

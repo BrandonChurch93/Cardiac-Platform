@@ -35,7 +35,7 @@ const branch=`
       layers={wave?__layerNames.map((name,i)=>({name,icon:<__LayerIcon n={i}/>})):[]} trace={__schematic}
       previous={{href:prev?target(prev):screenPath('IN-2'),label:prev?prev.name:'Cases'}}
       next={{href:s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2'),label:s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}}
-      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s}/>:null} slot={slot} open={open}/>;
+      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s} inPanel/>:null} slot={slot} open={open}/>;
   }
 `;
 const plugin={name:'phone-room-preview',enforce:'pre',transform(code,id){
@@ -78,7 +78,9 @@ function measure(){
   const whole=e=>{if(!e)return null;const r=e.getBoundingClientRect();return e.scrollWidth<=e.clientWidth+1&&r.left>=0&&r.right<=W+0.5&&getComputedStyle(e).textOverflow!=='ellipsis'};
   const inView=b=>!!b&&b.top>=0&&b.bottom<=H+0.5&&b.left>=0&&b.right<=W+0.5;
   const sb=box(sheet),bb=box(beat),hb=box(head);
-  const below=all('[data-phone-room] *').filter(e=>!e.closest('[data-sheet-body]')&&!e.closest('#priorbeat-heart')&&!e.closest('figure')).map(e=>({e,r:e.getBoundingClientRect()})).filter(({r})=>r.height>0&&r.bottom>H+0.5).map(({e})=>e.tagName+'.'+String(e.className).slice(0,30));
+  // What scrolls inside the sheet's body is not judged here, and nor is what a closed <details> keeps a box
+  // for and does not draw (checkVisibility tells). The sheet's last row and what it shows are judged.
+  const below=all('[data-phone-room] *').filter(e=>!e.closest('[data-sheet-body]')&&(e.checkVisibility?.()??true)&&!e.closest('#priorbeat-heart')&&!e.closest('figure')).map(e=>({e,r:e.getBoundingClientRect()})).filter(({r})=>r.height>0&&r.bottom>H+0.5).map(({e})=>e.tagName+'.'+String(e.className).slice(0,30));
   const texts=all('[data-phone-room] *').filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&e.getClientRects().length&&!e.closest('[class*="_sr_"]'));
   const sizesPx=texts.map(e=>parseFloat(getComputedStyle(e).fontSize)),probe=document.createElement('i');probe.style.cssText='position:absolute;width:var(--text-min)';q('[data-phone-room]').append(probe);const floor=parseFloat(getComputedStyle(probe).width)||null;probe.remove();
   return {

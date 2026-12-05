@@ -16,7 +16,8 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'
 export function builtIsStale(root='dist'){
   const index=join(root,'index.html');if(!existsSync(index))return 'there is no '+index+'; run npm run build';
   const built=statSync(index).mtimeMs,files=execFileSync('git',['ls-files','src','config','index.html','vite.config.ts','vite.config.js','package.json'],{encoding:'utf8'}).split('\n').filter(Boolean);
-  const newer=files.filter(f=>existsSync(f)&&statSync(f).mtimeMs>built);
+  // Tests and the smokes themselves are not read by the build.
+  const newer=files.filter(f=>!/\.test\.[a-z]+$|\/verify-[^/]+\.mjs$|\/smoke-server\.mjs$/.test(f)&&existsSync(f)&&statSync(f).mtimeMs>built);
   return newer.length?newer.length+' tracked file(s) are newer than '+index+' (first: '+newer[0]+'); run npm run build':null;
 }
 // `kept` names a build kept from an earlier revision (to read one build against another): it is not checked for staleness.
