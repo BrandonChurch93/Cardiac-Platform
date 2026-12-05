@@ -23,10 +23,22 @@
 // press's reading, not at every picture: one read takes tens of ms here and would itself lower the rate it asks about. A step
 // is placed by the picture at which the canvas's size first differs, and by the log's new entries with their own `atFrame`
 // beside the frame index of each picture counted.
+// Beside each counted picture that came without an envelope (the lead, 5 December 2026): the canvas's box, the readout's word on
+// the canvas (buffer and ratio), read at that picture and only there, while a press is read. The heart's own word for the
+// surface's detail is not read here: a smoke reads the page as the product does, and nothing in the product reads that word.
+// The cursor: disabled, the control's computed cursor must be the enabled control's and the product's dot (index.html's, read
+// on the page's root element), a picture by address; 'default' or an arrow is a fault. The disabled look is opacity 0.35 alone.
+// The scale (the lead's order C, 5 December 2026): where the control stands in the heartbeat line, the width of the line's scale
+// (the trace and the scrubber) is read and printed beside the least (config layout.phone.beatScaleMinPx), with whether the
+// rate's words are drawn, their own width and the line's gap. Faults: a scale under the least; words not drawn where the line
+// would hold them and the least; words not drawn that are no longer in the page; and the words read both ways in the frames
+// since the load (each frame is asked before it is painted: words drawn and then taken away would show there). Drawn or
+// not is read from the words' own box (in the line's flow, or held out of it); the page carries no mark for this smoke.
 //
 // Run after `npm run build`, from the repo root:
 //   node src/app/hairlines/smoke-reset.mjs <new folder outside the repo>
 // HAIRLINE_SMOKE_SIZES (wide,medium,tablet,phone), HAIRLINE_SMOKE_SCREENS (codes) and HAIRLINE_SMOKE_PAGES (held,moving) narrow it.
+// HAIRLINE_SMOKE_MORE_SIZES (as 375x667,360x640) adds sizes the config does not name; they are read after the config's own.
 import {preview} from 'vite';
 import {chromium} from 'playwright-core';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -52,8 +64,8 @@ console.log('BUILT, dist of', commit, '| home = the heart\'s envelope in the dra
 const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).address;
 
 try {
-  for (const [name, size] of Object.entries(cfg.layout.sizes)) {
-    if (!sizes.includes(name)) continue;
+  const more = list('HAIRLINE_SMOKE_MORE_SIZES', '').map(s => [s, s.split('x').map(Number)]);
+  for (const [name, size] of [...Object.entries(cfg.layout.sizes).filter(([name]) => sizes.includes(name)), ...more]) {
     const [width, height] = Array.isArray(size) ? size : [size.width, size.height], wantGlyph = width < medium;
     const runs = codes.flatMap(code => kinds.map(kind => ({code, kind, reduced: false})));
     runs.push({code: codes[0], kind: kinds.includes('moving') ? 'moving' : kinds[0], reduced: true});
@@ -61,11 +73,20 @@ try {
       const where = [name + ' ' + width + 'x' + height, code, kind, ...(reduced ? ['REDUCED MOTION'] : [])].join(' | ');
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference'});
       await context.addInitScript(() => {
-        window.__d = []; window.__k = [];
+        window.__d = []; window.__k = []; window.__marks = [];
+        // The rate's words in every frame, asked before the frame is painted: whether they lie in the line's flow (drawn) or are held out of it
+        // (the sheet's rule for a screen reader's words). Each change is kept, in order.
+        const frame = () => { const el = document.querySelector('[data-beat-rate]'), m = !el ? null : getComputedStyle(el).position === 'absolute' ? 'not drawn' : 'drawn'; if (m !== null && window.__marks.at(-1) !== m) window.__marks.push(m); requestAnimationFrame(frame); };
+        requestAnimationFrame(frame);
         // The window hears a picture before the page does. While the fixture is on, every picture is made to say "at home".
         window.addEventListener('priorbeat:drawn', e => { if (window.__fix && e.detail && typeof e.detail === 'object') e.detail.atHome = true; window.__last = e.detail; }, true);
         window.addEventListener('priorbeat:drawn', e => { const c = document.querySelector('#priorbeat-heart canvas');
-          window.__d.push({at: performance.now(), envelope: Array.isArray(e.detail?.envelope) ? [...e.detail.envelope] : null, keys: Object.keys(e.detail ?? {}), atHome: e.detail?.atHome, frame: e.detail?.frame?.index ?? null, canvas: c ? [c.width, c.height] : null}); }, true);
+          const envelope = Array.isArray(e.detail?.envelope) ? [...e.detail.envelope] : null;
+          // Beside a picture that came without an envelope, while a press is read (the lead, 5 December 2026): the canvas's box, the readout's
+          // word on the canvas (its buffer and ratio), both at that picture. Printed; nothing is judged on it.
+          const bare = envelope || !window.__watch ? null : (() => { const heart = document.getElementById('priorbeat-heart'), b = c?.getBoundingClientRect(); let r = null; try { r = heart?.priorbeatReadout?.() ?? null; } catch (error) { r = {error: String(error)}; }
+            return {box: b ? [b.left, b.top, b.width, b.height].map(v => Math.round(v * 10) / 10) : null, readoutCanvas: r?.error ? r : r?.canvas ? JSON.parse(JSON.stringify(r.canvas)) : null}; })();
+          window.__d.push({at: performance.now(), envelope, keys: Object.keys(e.detail ?? {}), atHome: e.detail?.atHome, frame: e.detail?.frame?.index ?? null, canvas: c ? [c.width, c.height] : null, bare}); }, true);
         window.addEventListener('keydown', e => window.__k.push({at: performance.now(), what: 'key ' + e.key}), true);
         window.addEventListener('priorbeat:controls', e => window.__k.push({at: performance.now(), what: JSON.stringify(e.detail)}), true);
       });
@@ -99,6 +120,9 @@ try {
             last: controls.at(-1) === el, lastChild: el.parentElement.lastElementChild === el, speedBox: speed ? box(speed) : null, others: controls.filter(c => c !== el).map(c => [c.tagName.toLowerCase(), ...box(c)]),
             hit: at === el || el.contains(at), opacity: look.opacity, font: look.fontSize, border: ['Top', 'Right', 'Bottom', 'Left'].map(s => look['border' + s + 'Width'] + ' ' + look['border' + s + 'Style'] + ' ' + look['border' + s + 'Color']).filter((v, i, a) => a.indexOf(v) === i).join(' / '),
             speedBorder: speed ? (l => l.borderTopWidth + ' ' + l.borderTopStyle + ' ' + l.borderTopColor)(getComputedStyle(speed)) : null, speedFont: speed ? getComputedStyle(speed).fontSize : null, cursor: look.cursor, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, radius: look.borderTopLeftRadius, glyph: stroke(svg), otherGlyph: stroke(other),
+            beat: (() => { if (!line.hasAttribute('data-beat-line')) return null; const scale = line.querySelector('input[type="range"]')?.closest('label'), rate = line.querySelector('[data-beat-rate]'), range = rate ? document.createRange() : null; range?.selectNodeContents(rate);
+              return {scalePx: scale ? scale.getBoundingClientRect().width : null, mark: !rate ? null : getComputedStyle(rate).position === 'absolute' ? 'not drawn' : 'drawn', words: rate?.textContent ?? null, wordsPx: range ? range.getBoundingClientRect().width : null, boxPx: rate ? rate.getBoundingClientRect().width : null,
+                gapPx: parseFloat(getComputedStyle(line).columnGap) || 0, linePx: line.getBoundingClientRect().width, marks: [...window.__marks]}; })(),
             window: [innerWidth, innerHeight], drawnKeys: window.__d.at(-1)?.keys ?? null, atHome: window.__d.at(-1)?.atHome};
         });
         const c = await read();
@@ -111,6 +135,15 @@ try {
           '| last control of the line', c.last, '| speed control', JSON.stringify(c.speedBox), '| font', c.font, '(the speed control\'s font ' + c.speedFont + ')', '| border', c.border, 'radius', c.radius, '(the speed control\'s border ' + c.speedBorder + ')', '| opacity', c.opacity, '| disabled', c.disabled, '(native ' + c.native + ', aria-disabled ' + JSON.stringify(c.aria) + ')', reduced ? '| the page says reduce motion: ' + c.reduced : '');
         console.log('   the line', JSON.stringify(c.lineBox), '| its other controls', JSON.stringify(c.others), c.glyph ? '| glyph ' + JSON.stringify(c.glyph) + ' | the row\'s other glyph ' + JSON.stringify(c.otherGlyph) : '');
         console.log('   the drawn event\'s detail keys', JSON.stringify(c.drawnKeys), '|', hasFact ? 'it carries atHome = ' + c.atHome + ' at home' : 'it carries NO atHome: the disabled state cannot be read here, the control must be enabled');
+        if (c.beat) { const b = c.beat, least = cfg.layout.phone?.beatScaleMinPx, r2 = n => n === null ? null : Math.round(n * 100) / 100;
+          console.log('   the scale of the line', r2(b.scalePx), 'px wide | the least (config layout.phone.beatScaleMinPx)', least, '| the line', r2(b.linePx), 'px, its gap', b.gapPx, 'px | the rate\'s words', JSON.stringify(b.words),
+            b.mark === null ? '| the record has no rate' : b.mark === 'drawn' ? '| DRAWN, ' + r2(b.wordsPx) + ' px wide' : '| NOT DRAWN, in the page for a screen reader in a box ' + r2(b.boxPx) + ' px wide; drawn they would take ' + r2(b.wordsPx) + ' px and leave the scale ' + r2(b.scalePx - b.wordsPx - b.gapPx) + ' px',
+            '| the words in the frames since the load', JSON.stringify(b.marks));
+          if (typeof least !== 'number') fault(where, 'config key layout.phone.beatScaleMinPx is missing');
+          else { if (b.scalePx === null || b.scalePx < least) fault(where, 'the scale is ' + r2(b.scalePx) + ' px wide, under the least ' + least);
+            if (b.mark === 'not drawn' && b.scalePx - b.wordsPx - b.gapPx >= least) fault(where, 'the rate\'s words are not drawn though the line would hold them and a scale of ' + r2(b.scalePx - b.wordsPx - b.gapPx) + ' px');
+            if (b.mark === 'not drawn' && !b.words) fault(where, 'the rate\'s words are not drawn and not in the page'); }
+          if (b.marks.length > 1) fault(where, 'the rate\'s words were drawn one way and then the other in the frames since the load, at one size: ' + JSON.stringify(b.marks)); }
         if (!c.last || !c.lastChild) fault(where, 'not the last control of the line');
         if (!c.speedBox || c.box[0] < c.speedBox[2]) fault(where, 'not right of the speed control');
         if (c.speedFont && c.font !== c.speedFont) fault(where, 'the control\'s font size ' + c.font + ' is not the speed control\'s ' + c.speedFont);
@@ -130,7 +163,7 @@ try {
         if (reduced && !c.reduced) fault(where, 'the page does not say reduce motion');
         if (c.native) fault(where, 'carries the native disabled');
         const state = () => page.evaluate(() => { const el = document.querySelector('[data-reset-view]'), look = getComputedStyle(el), a = document.activeElement;
-          return {focus: a === el ? 'the control' : a?.tagName.toLowerCase() ?? null, native: el.disabled, aria: el.getAttribute('aria-disabled'), opacity: look.opacity, cursor: look.cursor, tabIndex: el.tabIndex, sent: window.__k.filter(k => k.what.includes('"view"')).length}; });
+          return {focus: a === el ? 'the control' : a?.tagName.toLowerCase() ?? null, native: el.disabled, aria: el.getAttribute('aria-disabled'), opacity: look.opacity, cursor: look.cursor, dot: getComputedStyle(document.documentElement).cursor, tabIndex: el.tabIndex, sent: window.__k.filter(k => k.what.includes('"view"')).length}; });
         const all = [['the control, by pointer', async () => { await page.mouse.click((c.box[0] + c.box[2]) / 2, (c.box[1] + c.box[3]) / 2); }],
           ['the control, by Enter', async () => { await page.locator('[data-reset-view]').focus(); await page.keyboard.press('Enter'); }],
           ['the control, by Space', async () => { await page.locator('[data-reset-view]').focus(); await page.keyboard.press('Space'); }],
@@ -143,6 +176,7 @@ try {
           const away = await rest(), moved = away ? round(Math.max(...away.map((v, i) => Math.abs(v - home[i])))) : null;
           const q0 = await quality();
           const before = await page.evaluate(() => ({d: window.__d.length, k: window.__k.length, disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome}));
+          await page.evaluate(() => { window.__watch = true; });
           await press();
           const end = Date.now() + 20000; let back = null;
           while (Date.now() < end) {
@@ -153,14 +187,15 @@ try {
           await wait(700);
           const after = await page.evaluate(m => ({said: window.__k.slice(m.k).map(k => k.what), focus: document.activeElement?.hasAttribute('data-reset-view') ? 'the control' : document.activeElement?.tagName.toLowerCase() ?? null,
             disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome, late: window.__d.slice(m.d).map(d => d.envelope),
-            all: (t => t === null ? [] : window.__d.slice(m.d).filter(d => d.at >= t).map(d => ({ms: Math.round((d.at - t) * 10) / 10, frame: d.frame, canvas: d.canvas, envelope: d.envelope})))(window.__k[m.k]?.at ?? null)}), before);
+            all: (t => t === null ? [] : window.__d.slice(m.d).filter(d => d.at >= t).map(d => ({ms: Math.round((d.at - t) * 10) / 10, frame: d.frame, canvas: d.canvas, envelope: d.envelope, bare: d.bare})))(window.__k[m.k]?.at ?? null)}), before);
+          await page.evaluate(() => { window.__watch = false; });
           const q1 = await quality();
           // The pictures the count rests on: up to the home picture, or every picture since the press where it never came home.
           const counted = back ? after.all.slice(0, back.i + 1) : after.all, newSteps = q1.log.slice(q0.log.length);
           const changed = counted.findIndex((d, i) => size(d.canvas) !== size(i ? counted[i - 1].canvas : q0.canvas));
           // A step of the pixel ratio is told by the canvas's size alone; any other kind by its atFrame against the pictures' frame indices.
           const stepIn = changed >= 0 || newSteps.some(e => e.kind !== 'pixel-ratio' && counted.some(d => d.frame !== null && d.frame >= e.atFrame));
-          const stepLine = 'canvas at the press ' + size(q0.canvas) + ', pixelRatio ' + q0.ratio + ', quality.log ' + q0.log.length + ' | the counted pictures: ' + counted.map((d, i) => '#' + (i + 1) + ' +' + d.ms + ' ms frame ' + d.frame + ' canvas ' + size(d.canvas) + (d.envelope ? '' : ' NO ENVELOPE')).slice(0, 12).join(', ') + (counted.length > 12 ? ', and ' + (counted.length - 12) + ' more' : '')
+          const stepLine = 'canvas at the press ' + size(q0.canvas) + ', pixelRatio ' + q0.ratio + ', quality.log ' + q0.log.length + ' | the counted pictures: ' + counted.map((d, i) => '#' + (i + 1) + ' +' + d.ms + ' ms frame ' + d.frame + ' canvas ' + size(d.canvas) + (d.envelope ? '' : ' NO ENVELOPE' + (d.bare ? ' (the canvas\'s box ' + JSON.stringify(d.bare.box) + ', the readout\'s canvas ' + JSON.stringify(d.bare.readoutCanvas) + ')' : ' (nothing read beside it)'))).slice(0, 12).join(', ') + (counted.length > 12 ? ', and ' + (counted.length - 12) + ' more' : '')
             + ' | after the reading: canvas ' + size(q1.canvas) + ', pixelRatio ' + q1.ratio + ', quality.log ' + q1.log.length + (newSteps.length ? ' (new: ' + newSteps.map(step).join('; ') + ')' : '')
             + ' | A STEP BETWEEN THE PRESS AND THE ' + (back ? 'HOME PICTURE' : 'LAST PICTURE') + ': ' + (stepIn ? 'YES' + (changed >= 0 ? ', the canvas\'s size first differs at picture #' + (changed + 1) : ', by the log\'s atFrame alone') : 'no' + (newSteps.length ? ' (the new step fell after the counted pictures)' : ''));
           const byKey = how.includes('Enter') || how.includes('Space'), want = byKey ? '{"view":"reset","atOnce":true}' : '{"view":"reset"}';
@@ -221,7 +256,14 @@ try {
           if (f0.aria === 'true' || f0.native) fault(where, tag + ': disabled before the view came home');
           if (f1.aria !== 'true' || f1.native) fault(where, tag + ': turned disabled it carries native disabled ' + f1.native + ', aria-disabled ' + JSON.stringify(f1.aria));
           if (f1.focus !== 'the control') fault(where, tag + ': the focused control turned disabled and is no longer document.activeElement (the focus is on ' + f1.focus + ')');
-          if (f1.opacity !== '0.35' || f1.cursor !== 'default') fault(where, tag + ': the disabled look is opacity ' + f1.opacity + ', cursor ' + f1.cursor);
+          if (f1.opacity !== '0.35') fault(where, tag + ': the disabled look is opacity ' + f1.opacity);
+          // The cursor (the lead's ruling, 5 December 2026): disabled, the control's computed cursor is the enabled control's and is the product's
+          // dot (index.html's, read on the page's root element): a picture by address, not 'default', not an arrow.
+          const short = c => c.length > 60 ? c.slice(0, 24) + '…' + c.slice(-24) : c;
+          console.log('   ' + tag, 'the cursor | enabled (focused, away)', short(f0.cursor), '| disabled', short(f1.cursor), '| enabled again', short(f4.cursor), '| the product\'s dot on the root element', short(f1.dot),
+            '| disabled = enabled:', f1.cursor === f0.cursor && f1.cursor === f4.cursor, '| disabled = the dot:', f1.cursor === f1.dot, '| the dot is a picture:', f1.dot.startsWith('url('));
+          if (f1.cursor !== f0.cursor || f1.cursor !== f4.cursor) fault(where, tag + ': the disabled control\'s cursor ' + short(f1.cursor) + ' is not the enabled control\'s (' + short(f0.cursor) + ' before, ' + short(f4.cursor) + ' after)');
+          if (f1.cursor !== f1.dot || !f1.dot.startsWith('url(')) fault(where, tag + ': the disabled control\'s cursor ' + short(f1.cursor) + ' is not the product\'s dot (' + short(f1.dot) + ')');
           if (hasFact && f1.sent - f0.sent !== 1) fault(where, tag + ': Enter on the focused control sent ' + (f1.sent - f0.sent) + ' reset(s)');
           if (f2.sent !== f1.sent) fault(where, tag + ': a press on the disabled control sent ' + (f2.sent - f1.sent) + ' reset(s)');
           if (f2.focus !== 'the control') fault(where, tag + ': a press on the disabled control moved the focus to ' + f2.focus);
