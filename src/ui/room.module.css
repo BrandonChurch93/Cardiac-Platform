@@ -313,6 +313,9 @@
   .workmain>.wings>.stage .heart:has(>canvas){pointer-events:auto}
   .workmain>.wings>.stage figcaption{position:absolute;inset:100% 0 auto;border:0;pointer-events:none;justify-content:center;flex-wrap:wrap;gap:0 20px}
   .workmain>.wings>:not(.stage){grid-column:2;position:relative;z-index:1}
+  /* The label layer stands beside the stage figure in this row and is not a panel:
+     it keeps the place and the level its own sheet gives it. */
+  .workmain>.wings>[data-hairline-layer]{grid-column:auto;position:fixed;z-index:0}
 }
 /* Limit "smallerScreens", below the medium breakpoint. The heart keeps the top
    --heart-share of the screen (config layout.phone.heartTopShare, written on the
@@ -421,7 +424,7 @@
   .surface:has(>.workmain[data-room])>.bottomline{display:none}
   .surface>.workmain[data-room]{display:flex;flex-direction:column;min-height:0;padding-block:0}
   .workmain[data-room]>.wings{flex:1 1 0;min-height:0!important;margin-top:0;grid-template-rows:minmax(0,1fr)}
-  .workmain[data-room]>.wings>:not(.stage){max-height:100%;min-height:0}
+  .workmain[data-room]>.wings>:not(.stage,[data-hairline-layer]){max-height:100%;min-height:0}
   /* The place is the glass; the section inside it is bare and scrolls. */
   .workmain[data-room] [data-panel-place]:not(.leftWing){
     display:flex;flex-direction:column;
@@ -451,5 +454,5 @@
   .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings>.stage{margin-top:calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px))}
 }
 @media(min-width:1024px){
-  .workmain[data-room]>.directoryStage{translate:0 59px}
+  .workmain[data-room]>.directoryStage{margin-top:59px}
 }
