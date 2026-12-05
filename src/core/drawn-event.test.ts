@@ -107,13 +107,15 @@ describe('the drawn-frame event',()=>{
     expect(a.events[3].envelope).toEqual(before.envelope);
     a.dispose();
   });
-  it('still fires while the envelope is not ready on a moving page, with the envelope null, and never in the first frames',()=>{
+  it('still fires while the envelope is not ready on a moving page, with the envelope null, and has it within the first callbacks',()=>{
     const a=setup();
+    // Nothing is worked before a moving page's first event: it says so with null.
     expect(a.events).toHaveLength(1);expect(a.events[0]).toEqual({version:1,frame:{index:0,frozen:false,timeMs:0},envelope:null,anchors:[]});
-    for(let i=1;i<=30;i++)a.tick(i*40);
-    // Thirty animation callbacks have passed: every frame so far was reported, and none had the envelope.
-    expect(a.events.length).toBeGreaterThan(25);expect(a.events.every(e=>e.envelope===null)).toBe(true);
-    for(let i=31;i<=40;i++)a.tick(i*40);
+    // The work starts in the first animation callback, after that callback's draw; this small heart is done in one. The frame drawn in
+    // that callback was reported before the work, so it still says null; the next drawn frame carries the box.
+    a.tick(40);expect(a.events).toHaveLength(2);expect(a.events[1].envelope).toBeNull();
+    a.tick(80);expect(a.events).toHaveLength(3);expect(a.events[2].envelope).not.toBeNull();
+    for(let i=3;i<=40;i++)a.tick(i*40);
     const last=a.events.at(-1)!;
     expect(last.envelope).not.toBeNull();expect(last.frame.frozen).toBe(false);expect(last.frame.timeMs).toBe(last.frame.index!*1000/30);
     // It does not move with the beat: every later frame of this view carries the same box.
