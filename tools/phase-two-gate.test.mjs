@@ -1155,7 +1155,7 @@ const asRecord=list=>{
   }
   return Object.freeze(list);
 };
-function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite,layout=standInLayout,judged=standInPass()}={}){
+function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite,layout=standInLayout,judged=standInPass(),layoutAsItIs=false}={}){ // layoutAsItIs: the layout list goes to the gate unfrozen if it came so
   const calls=[],prints=[],reads=[],told=[],l=list(),source=head;
   const logs={build:'Config and 2 approved hashes verified. Wrote and verified 51 physical static entry files',
     test:testLog,enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
@@ -1174,7 +1174,7 @@ function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite,layout=stand
     const result={pid:123,status:n==='layoutcheck'?judged.status:0,signal:null,stdout:logs[n]??'',stderr:''};change(n,result);
     return result;
   };
-  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s),record:asRecord(record),layout:asRecord(layout)});
+  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s),record:asRecord(record),layout:layoutAsItIs?layout:asRecord(layout)});
   const line=n=>prints.find(s=>s.includes(': '+n+' — '))??'';
   return {ok,calls,prints,reads,told,line,dist,index,folders};
 }
@@ -2378,9 +2378,9 @@ describe('the record in force is stated in a test',()=>{
     got.list=load('layoutRecord',[plain]);
     want.list={lines:['Record lines loaded: none of layoutRecord: the list is not frozen'],fault:'layoutRecord was not read as a record: the list is not frozen'};
     got.frozen=[load('layoutRecord',standInLayout).fault,load('skippedRecord',standInSuite).fault];want.frozen=[null,null];
-    const loose=fakeRun({layout:Object.freeze([{...plain}])});
-    got.lineInTheRun=[loose.ok,loose.line('layoutcheck'),loose.calls.map(c=>c.n)];
-    want.lineInTheRun=[false,layoutHold+'layoutRecord line 1 of 1 is not plain data: the line is not frozen',commands.filter(n=>n!=='layoutcheck')];
+    const loose=fakeRun({layout:Object.freeze([{...plain}])}),open=[plain],openRun=fakeRun({layout:open,layoutAsItIs:true});
+    got.lineInTheRun=[loose.ok,loose.line('layoutcheck'),loose.calls.map(c=>c.n)];got.listInTheRun=[Object.isFrozen(open),openRun.ok,openRun.line('layoutcheck'),openRun.calls.map(c=>c.n)];
+    want.lineInTheRun=[false,layoutHold+'layoutRecord line 1 of 1 is not plain data: the line is not frozen',commands.filter(n=>n!=='layoutcheck')];want.listInTheRun=[false,false,layoutHold+'layoutRecord was not read as a record: the list is not frozen',commands.filter(n=>n!=='layoutcheck')];
     // 2. The layout record is not read after its fault is found.
     const getters=fakeRun({layout:Object.freeze([counting(plain)])});
     got.layoutGetters={ok:getters.ok,reads,line:getters.line('layoutcheck')};
