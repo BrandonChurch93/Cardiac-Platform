@@ -26,7 +26,7 @@ export const GATE=[
   {file:'src/app/verify-case-handoff.mjs',how:'own',why:'a visitor\'s walk through the handoff, with history and a real download, on a build of its own; stops at its first failed assert'},
   {file:'src/app/verify-demo-safe-inset.mjs',how:'own',why:'the demo under a real safe-area inset, by wheel, touch and keys; stops at its first failed assert'},
   {file:'src/app/verify-dialog-return.mjs',how:'own',why:'where focus and scroll return to when a dialog closes, by real input; stops at its first failed assert'},
-  {file:'src/app/verify-flow.mjs',how:'own',why:'the flow through the screens on the development server with a local fixture; stops at its first failed assert'},
+  {file:'src/app/verify-flow.mjs',how:'own',why:'the flow through the screens on a build of its own, of a local fixture page; stops at its first failed assert'},
   {file:'src/app/verify-guided-case.mjs',how:'own',why:'the guided case played in real time on a build of its own; stops at its first failed assert'},
   {file:'src/app/verify-intake-ring.mjs',how:'own',why:'UI-015, the intake\'s focus ring by real input; stops at its first failed assert'},
   {file:'src/app/verify-phone-beat.mjs',how:'new',why:'the bottom line and the heart on an ordinary visit below the medium breakpoint; exit 1 on a failure it lists'},
