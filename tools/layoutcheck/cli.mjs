@@ -13,7 +13,8 @@ import {judgeFromDisk} from './disk.mjs';
 import {acrossScreens} from './judge.mjs';
 import {serve} from './serve.mjs';
 import {browserFlags, browserPath, launch, reducedVisit, stillVisit, visit} from './visit.mjs';
-import {fixtures, fixtureDir} from './fixtures/index.mjs';
+import {fixtures, fixtureDir, unsaid} from './fixtures/index.mjs';
+import {fixtureRow, listing, verdictOf} from './listing.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
 
@@ -56,8 +57,8 @@ async function main() {
       const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis});
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
-        .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
-      selfTest.push({fixture: f.name, size: f.size, expected: f.expect, ok: !wrong.length, wrong, files: record.files});
+        .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations));
+      selfTest.push(fixtureRow(f, record, wrong));
     }
     const broken = selfTest.filter(t => !t.ok);
     if (broken.length) {
@@ -93,11 +94,14 @@ async function main() {
   const distAfter = distFingerprint(dist), again = subject(), ended = new Date();
   const counts = summarize(cells), faulted = tupleRows.filter(t => t.faults.length).map(t => t.id);
   const bound = distAfter === distBefore && again.commit === s.commit && again.tree === s.tree;
-  const complete = !partial && bound && !faulted.length && counts.unproven === 0 && counts.failed === 0;
+  // Every file in the output folder is named in the audit with its bytes and SHA-256, and every file named is there, once.
+  // A mismatch is written into the audit and printed, and the pass is then INCOMPLETE whatever the cells say (see verdictOf).
+  const listed = listing({selfTest, tuples: tupleRows}, readdirSync(dir).filter(n => statSync(join(dir, n)).isFile()));
+  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed});
   const clauseCounts = {};
   for (const c of cells) for (const k of c.clauses) { const row = clauseCounts[c.limit + '/' + k.id] ??= {passed: 0, failed: 0, unproven: 0, notApplicable: 0}; row[k.status]++; }
   const report = {schema: 'cardiac-layout-live/1', scope: 'live layout judgement of committed source; not overall Phase 2 acceptance',
-    verdict: partial ? 'PARTIAL RUN, NOT A VERDICT' : complete ? 'complete' : 'INCOMPLETE', partial, complete,
+    verdict, partial, complete,
     subject: {commit: s.commit, tree: s.tree, configBlob: s.configBlob, configSha256: s.configSha256}, judge: s.judgeFiles,
     dist: {before: distBefore, after: distAfter, unchanged: distAfter === distBefore, note: 'this command does not build; it shows the dist was the same before and after the pass'},
     window: {started: started.toISOString(), ended: ended.toISOString(), seconds: (ended - started) / 1000},
@@ -106,7 +110,8 @@ async function main() {
     limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells};
   // What the pass wrote, for the gate's free-disk figure: every file in the output folder but the audit, then the audit itself.
   const written = readdirSync(dir).map(f => statSync(join(dir, f))).filter(st => st.isFile());
-  report.written = {filesBeforeTheAudit: written.length, bytesBeforeTheAudit: written.reduce((n, st) => n + st.size, 0), note: 'the audit file itself is one file more; its bytes are printed at the end of the pass'};
+  report.written = {filesBeforeTheAudit: written.length, bytesBeforeTheAudit: written.reduce((n, st) => n + st.size, 0), note: 'the audit file itself is one file more; its bytes are printed at the end of the pass', ...listed, asListed,
+    listedIn: 'selfTest[].files, selfTest[].still.files, selfTest[].reduced.files, tuples[].files, tuples[].still.files, tuples[].reduced.files'};
   const auditBytes = Buffer.from(JSON.stringify(report));
   writeFileSync(join(dir, 'audit.json'), auditBytes, {flag: 'wx'});
   if (v.json) console.log(JSON.stringify(report));
@@ -119,6 +124,7 @@ async function main() {
     console.log(counts.passed + ' passed; ' + counts.failed + ' failed; ' + counts.unproven + ' unproven; ' + counts.notApplicable + ' not applicable.');
     for (const [k, c] of Object.entries(clauseCounts)) if (c.passed || c.failed) console.log('  ' + k + ': ' + c.passed + ' passed, ' + c.failed + ' failed, ' + c.unproven + ' unproven, ' + c.notApplicable + ' outside this size by the inventory or not applicable');
     if (faulted.length) console.log('Load faults: ' + faulted.join(', '));
+    if (!asListed) console.log('Files not as the audit lists them: ' + listed.inTheFolderAndNotListed.length + ' in the folder and not listed, ' + listed.listedAndNotInTheFolder.length + ' listed and not in the folder, ' + listed.listedTwice.length + ' listed twice.');
     if (partial) console.log('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
     console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));
     console.log('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');

@@ -7,13 +7,17 @@ export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
 const S = 'satisfied', F = 'failed', U = 'unproven';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
   chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings';
-const fx = (name, size, expect) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect});
+// A fourth argument: words that the reason of a named clause must hold, so what the judge prints is itself held to a fixture.
+const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
+const zero = {[cap]: 'elements let off as following time: 0'}; // a screen with none says zero
+export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter(([clause, words]) => !observations.some(o => o.clause === clause && o.reason.includes(words)))
+  .map(([clause, words]) => ({clause, want: 'reason holding: ' + words, got: observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
 
 export const fixtures = [
-  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}),
-  fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}),
-  fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}),
-  fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}),
+  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),
+  fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
+  fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}, zero),
+  fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}, zero),
   fx('unmarked-panel', 'wide', {[count]: F, [chips]: U, [wings]: U}),
   fx('unmarked-text', 'wide', {[count]: F}),
   fx('too-many-supporting', 'wide', {[count]: F}),
@@ -22,7 +26,7 @@ export const fixtures = [
   fx('weight-400', 'wide', {[text]: F, [count]: S}),
   fx('uppercase', 'medium', {[text]: F}),
   fx('shouting', 'phone', {[text]: F}),
-  fx('title-case', 'wide', {[text]: F}),
+  fx('title-case', 'wide', {[text]: F}, {[text]: 'only by the rule "every word capitalised", whose numbers 3 words and 4 letters are provisional'}),
   fx('unequal-figures', 'wide', {[text]: F}),
   fx('unequal-figures', 'phone', {[text]: F}),
   fx('small-target', 'phone', {[touch]: F}),
@@ -82,9 +86,17 @@ export const fixtures = [
   fx('card-cut-by-window', 'wide', {[runs]: F}),
   fx('card-cut-by-window', 'medium', {[runs]: F}),
   fx('line-below-window', 'wide', {[runs]: F}),
-  fx('rows-cut-by-scroller', 'wide', {[runs]: U, [cap]: U}),
-  fx('figure-out-of-view-in-scroller', 'wide', {[runs]: U}),
-  fx('figure-out-of-view-in-scroller', 'medium', {[runs]: U}),
+  fx('rows-cut-by-scroller', 'wide', {[runs]: S, [cap]: S}),
+  fx('rows-cut-by-scroller', 'medium', {[runs]: S, [cap]: S}),
+  fx('rows-cut-by-scroller', 'phone', {[runs]: S, [cap]: S}),
+  fx('scroller-in-top-line', 'medium', {[runs]: F}),
+  fx('scroller-starts-part-way', 'medium', {[runs]: F}),
+  fx('scroller-in-panel-with-no-heading', 'medium', {[runs]: U}),
+  fx('unseen-text-in-scroller', 'medium', {[cap]: F}),
+  fx('scroller-in-scroller', 'medium', {[cap]: U}),
+  fx('scroller-too-long', 'medium', {[cap]: U}),
+  fx('figure-out-of-view-in-scroller', 'wide', {[runs]: S}),
+  fx('figure-out-of-view-in-scroller', 'medium', {[runs]: S}),
   fx('figure-taller-than-scroller', 'wide', {[runs]: F}),
   fx('figure-taller-than-scroller', 'medium', {[runs]: F}),
   fx('cut-by-fixed-box', 'wide', {[runs]: F, [cap]: F}),
@@ -98,13 +110,20 @@ export const fixtures = [
   fx('fill-changes-under-judge', 'wide', {[cap]: U}),
   fx('readout-agrees', 'wide', {[stage]: U}),
   fx('readout-agrees', 'phone', {[stage]: U}),
-  fx('readout-off-by-ten', 'wide', {[stage]: F}),
+  fx('readout-off-by-ten', 'wide', {[stage]: F}, {[stage]: 'disagree by more than 2 px (provisional)'}),
   fx('readout-on-dark-canvas', 'wide', {[stage]: F}),
   fx('readout-heart-joined-to-reflection', 'wide', {[stage]: F}),
   fx('readout-changes', 'wide', {[stage]: U}),
   fx('readout-not-frozen', 'wide', {[stage]: U}),
   fx('text-hidden-in-fixed-box', 'wide', {[cap]: F}),
-  fx('text-scrolled-out', 'wide', {[cap]: U}),
+  fx('text-scrolled-out', 'wide', {[cap]: S}),
+  fx('text-scrolled-out', 'medium', {[cap]: S}),
+  // The edge ruling: the ink decides, not the font's box. Both truths, and what the judge must say of each.
+  fx('row-box-above-scroller-top', 'medium', {[runs]: S, [cap]: S}, {[cap]: 'held whole though a character box stood over a scrolling box\'s edge'}),
+  fx('row-ink-at-scroller-top', 'medium', {[runs]: F, [cap]: F}, {[cap]: 'ink reaches the edge row; the picture cannot tell cut from touching'}),
+  fx('row-pulled-above-scroller-top', 'medium', {[runs]: F, [cap]: F}, {[cap]: 'never came whole into view'}),
+  fx('marked-capital-at-scroller-top', 'medium', {[runs]: U, [cap]: U}, {[cap]: 'not plain letters, digits or signs'}),
+  fx('page-changes-at-scroller-top', 'medium', {[runs]: U, [cap]: U}, {[cap]: 'the page changes without the text'}),
   fx('text-in-closed-box', 'wide', {[cap]: S}),
   fx('small-text-in-inline-overflow', 'wide', {[cap]: F}),
   fx('page-longer', 'wide', {[runs]: F}),
@@ -138,5 +157,17 @@ export const fixtures = [
   fx('page-error', 'wide', {[runs]: F}),
   fx('console-error', 'medium', {[runs]: F}),
   fx('missing-file', 'phone', {[runs]: F}),
-  fx('outside-request', 'tablet', {[runs]: F})
+  fx('outside-request', 'tablet', {[runs]: F}),
+  // Elements that follow time (data-follows-time), measured at the plain address and the still one. Each screen says how many were let off.
+  fx('follows-place', 'wide', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked place: div.follower)'}),
+  fx('follows-place', 'phone', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked place: div.follower)'}),
+  fx('follows-words', 'wide', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked words: div.follower)'}),
+  fx('follows-words', 'medium', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked words: div.follower)'}),
+  fx('follows-place-with-text', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "place" holds no text'}),
+  fx('follows-place-size-differs', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "place" keeps its width and height'}),
+  fx('follows-place-child-moves', 'wide', {[cap]: U}, {[cap]: 'elements let off as following time: 1 (1 marked place: div.follower)'}),
+  fx('mover-unmarked', 'wide', {[cap]: U}, zero),
+  fx('follows-words-box-differs', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "words" keeps its box'}),
+  fx('follows-unknown-value', 'wide', {[cap]: U}, {[cap]: 'is not one of "place" and "words"'}),
+  fx('follows-marked-at-one-address', 'wide', {[cap]: U}, {[cap]: 'carries the mark at one address only'})
 ];

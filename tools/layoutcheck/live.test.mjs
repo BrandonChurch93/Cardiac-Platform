@@ -13,7 +13,7 @@ import {join} from 'node:path';
 import {quoteFinder} from './basis.mjs';
 import {root} from './bind.mjs';
 import {judgeFromDisk} from './disk.mjs';
-import {fixtures, fixtureDir} from './fixtures/index.mjs';
+import {fixtures, fixtureDir, unsaid} from './fixtures/index.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch, reducedVisit, stillVisit, visit} from './visit.mjs';
 
@@ -23,7 +23,7 @@ const have = existsSync(browserPath());
 const asked = process.env.LAYOUTCHECK_LIVE_FIXTURES === '1';
 const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1; every pass of the judge begins with the fixture pages and records them in audit.json' : have ? false : 'no browser at ' + browserPath();
 
-test('every fixture page is judged as written, in a real browser', {skip, timeout: 600000}, async () => {
+test('every fixture page is judged as written, in a real browser', {skip, timeout: 1200000}, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-fixtures-')), browser = await launch(), fx = await serve(fixtureDir), wrong = [];
   try {
     for (const f of fixtures) {
@@ -35,6 +35,7 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
         const seen = got.observations.filter(o => o.clause === clause);
         if (seen.length !== 1 || seen[0].result !== want) wrong.push(f.name + ' ' + clause + ': wanted ' + want + ', got ' + (seen.map(o => o.result + ' (' + o.reason + ')').join(' | ') || 'nothing'));
       }
+      for (const u of unsaid(f, got.observations)) wrong.push(f.name + ' ' + u.clause + ': wanted a ' + u.want + ', got ' + (u.got.join(' | ') || 'nothing'));
     }
   } finally { await browser.close(); await fx.close(); }
   assert.deepEqual(wrong, []);

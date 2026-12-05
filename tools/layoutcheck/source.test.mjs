@@ -27,10 +27,12 @@ const install = "import {buildReadout} from './scene-readout';\nhost.priorbeatRe
 // every module the bundler parses. A file is product source when it is in that list, or under public (which the build copies
 // whole). A file found reading the readout is set aside only when it is in neither. If the build cannot be run, nothing is
 // set aside and the test fails. What this does not cover: the other steps of the build script, which bundle nothing.
+// configLoader 'runner': Vite reads the tree's own config without writing its bundled copy into node_modules/.vite-temp,
+// so the build leaves the tree as it found it (lead, 4 December 2026, 9:36 PM MT).
 const LISTER = `
 const {build} = await import(process.argv[1]);
 const ids = new Set();
-await build({root: process.argv[2], logLevel: 'silent', build: {write: false}, plugins: [{name: 'layoutcheck-what-the-build-takes-in', moduleParsed(info) { ids.add(info.id); }}]});
+await build({root: process.argv[2], configLoader: 'runner', logLevel: 'silent', build: {write: false}, plugins: [{name: 'layoutcheck-what-the-build-takes-in', moduleParsed(info) { ids.add(info.id); }}]});
 process.stdout.write('\\n@@taken-in@@' + JSON.stringify([...ids]));
 `;
 const slashed = p => p.split('\\').join('/');

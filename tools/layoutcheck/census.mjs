@@ -100,7 +100,9 @@ export function census(opts) {
     const part = e.getAttribute('data-hairline-part');
     const role = e.getAttribute('data-layout-role') ?? (part !== null ? 'hairline' : null), isTarget = targets.has(e), [p, layerPaint, paintsOfItsOwn] = paint(e), painted = Object.values(p).some(Boolean);
     // Figures, pictures and charts are listed whether or not they paint a fill of their own: each must be seen whole (see judge.mjs).
-    if (role === null && !isTarget && !painted && !['CANVAS', 'MAIN', 'FIGURE', 'IMG', 'PICTURE', 'SVG', 'VIDEO'].includes(e.tagName.toUpperCase())) continue;
+    // An element that claims to follow time is listed whatever it paints: the claim is measured at both addresses (ink.mjs, sameLayout).
+    const followsTime = e.getAttribute('data-follows-time');
+    if (role === null && followsTime === null && !isTarget && !painted && !['CANVAS', 'MAIN', 'FIGURE', 'IMG', 'PICTURE', 'SVG', 'VIDEO'].includes(e.tagName.toUpperCase())) continue;
     const s = cs(e); let r = e.getBoundingClientRect();
     // The box of a drawn SVG shape leaves out its stroke, so a level or upright line has a box of no height or width.
     // Its box here is widened by half the stroke on every side: the stroke's own box, taken with square ends.
@@ -113,7 +115,8 @@ export function census(opts) {
       markedBy: marked(e), parent: e.parentElement ? index.get(e.parentElement) ?? -1 : -1, paint: p, ...(Object.keys(layerPaint).length ? {paintFromLayers: layerPaint, paintsOfItsOwn} : {}), transforms: chain(e), opacity: Math.round(opacity(e) * 1000) / 1000,
       pointerEvents: s.pointerEvents, ...(by.length ? {clippedBy: by} : {}), ...(part !== null ? {hairline: {part, kind: e.getAttribute('data-hairline-kind'), state: (e.closest('[data-hairline-state]') ?? e).getAttribute('data-hairline-state'),
         id: (e.closest('[data-hairline-id]') ?? e).getAttribute('data-hairline-id'), inLayer: !!e.closest('[data-hairline-layer]'), alsoLayoutRole: e.getAttribute('data-layout-role')}} : {}),
-      position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: []};
+      position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: [],
+      ...(followsTime !== null ? {followsTime, holdsText: (e.textContent ?? '').trim() !== ''} : {})};
     for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) row.ancestors.push(index.get(n));
     if (isTarget) {
       const cx = c ? c[0] + c[2] / 2 : -1, cy = c ? c[1] + c[3] / 2 : -1, hit = c ? document.elementFromPoint(cx, cy) : null;
@@ -130,8 +133,13 @@ export function census(opts) {
   }
   // Text: one row per text node that paints inside the viewport.
   const runs = [], clippedToNothing = [], outOfView = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+  const up = parent => { const a = []; for (let n = parent; n && n !== document.body; n = n.parentElement) a.push(index.get(n)); return a; };
+  const styleOf = s => ({fontFamily: s.fontFamily, fontSize: parseFloat(s.fontSize), fontWeight: Number(s.fontWeight), fontStyle: s.fontStyle, textTransform: s.textTransform,
+    fontVariantNumeric: s.fontVariantNumeric, fontFeatureSettings: s.fontFeatureSettings, letterSpacing: s.letterSpacing, color: s.color});
+  let order = -1;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement, text = node.data;
+    order++;
     if (!parent || !text.trim() || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName) || !rendered(parent)) continue;
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
@@ -144,7 +152,8 @@ export function census(opts) {
     if (!c) {
       // No part of this text is in view. It is never dropped unseen: it is listed with what hides it.
       const name = text.replace(/\s+/g, ' ').trim().slice(0, 80), h = hiddenBy(parent, r);
-      outOfView.push({text: name, in: desc(parent), rect: box(r), fontSize: parseFloat(cs(parent).fontSize), by: h ? (h.scrolls ? 'scrolling box' : 'box that cannot scroll') : 'window', ...(h ? {box: h.desc} : {})});
+      outOfView.push({text: name, in: desc(parent), rect: box(r), fontSize: parseFloat(cs(parent).fontSize), by: h ? (h.scrolls ? 'scrolling box' : 'box that cannot scroll') : 'window', ...(h ? {box: h.desc} : {}),
+        style: styleOf(cs(parent)), order, parent: index.get(parent), ancestors: up(parent), heading: !!parent.closest('h1,h2,h3,h4,h5,h6,[role=heading]'), markedBy: marked(parent)});
       continue;
     }
     const s = cs(parent), digits = {};
@@ -167,17 +176,26 @@ export function census(opts) {
     }
     runs.push({text: text.replace(/\s+/g, ' ').trim(), rect: box(r), ...(by.length ? {clippedBy: by} : {}), ...(chars ? {chars, opacity: opacity(parent)} : {}), visible: c, parent: index.get(parent), parentDesc: desc(parent), markedBy: marked(parent),
       inTarget: !!parent.closest(targetSel), transforms: chain(parent).length,
-      ancestors: (() => { const a = []; for (let n = parent; n && n !== document.body; n = n.parentElement) a.push(index.get(n)); return a; })(),
-      style: {fontFamily: s.fontFamily, fontSize: parseFloat(s.fontSize), fontWeight: Number(s.fontWeight), fontStyle: s.fontStyle, textTransform: s.textTransform,
-        fontVariantNumeric: s.fontVariantNumeric, fontFeatureSettings: s.fontFeatureSettings, letterSpacing: s.letterSpacing, color: s.color},
+      ancestors: up(parent), order, heading: !!parent.closest('h1,h2,h3,h4,h5,h6,[role=heading]'),
+      style: styleOf(s),
+      // The line height of the text's own element in px, or null where it is not a number of px ("normal"). Read for the edge ruling.
+      lineHeightPx: /^[\d.]+px$/.test(s.lineHeight) ? Math.round(parseFloat(s.lineHeight) * 1000) / 1000 : null,
       digits});
   }
+  // Every box that scrolls: where it stands, how far it can go and where it is now. The judge scrolls these itself, last of all.
+  const scrollers = [];
+  for (const n of all) { const s = cs(n); if (!rendered(n) || !scrolls(n, s)) continue; const q = n.getBoundingClientRect();
+    scrollers.push({i: index.get(n), desc: desc(n), role: n.getAttribute('data-layout-role'), markedBy: marked(n), box: [q.left, q.top, q.right, q.bottom].map(v => Math.round(v * 1000) / 1000), laid: laid(n),
+      // The top and bottom of what the box shows, inside its border and above any scroll bar of its own. Null for a box that is turned or scaled.
+      inner: (() => { const bt = parseFloat(s.borderTopWidth) || 0, bb = parseFloat(s.borderBottomWidth) || 0, bar = Math.max(0, n.offsetHeight - n.clientHeight - Math.round(bt) - Math.round(bb));
+        return Math.abs(q.width - n.offsetWidth) <= 0.5 && Math.abs(q.height - n.offsetHeight) <= 0.5 ? [q.top + bt, q.bottom - bb - bar].map(v => Math.round(v * 1000) / 1000) : null; })(),
+      client: [n.clientWidth, n.clientHeight], content: [n.scrollWidth, n.scrollHeight], at: [n.scrollLeft, n.scrollTop], overflow: [s.overflowX, s.overflowY], ancestors: up(n.parentElement)}); }
   const host = document.getElementById('priorbeat-heart');
   return {schema: 'cardiac-layout-census/1', href: location.href, viewport: [vw, vh], devicePixelRatio, scroll: [scrollX, scrollY],
     document: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, pointerFine: matchMedia('(pointer: fine)').matches,
     host: host ? {i: index.get(host) ?? -1, data: {...host.dataset}, rect: box(host.getBoundingClientRect())} : null,
-    readout: host && typeof host.priorbeatReadout === 'function', elementCount: all.length, elements, runs, clippedToNothing, outOfView};
+    readout: host && typeof host.priorbeatReadout === 'function', elementCount: all.length, elements, runs, clippedToNothing, outOfView, scrollers};
 }
 
 // Last step of a visit, after the census and the picture: a hidden line is

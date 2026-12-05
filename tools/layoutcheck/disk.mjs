@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {decode, inkOf, sameLayout} from './ink.mjs';
 import {outlineOf, changedIn} from './outline.mjs';
 import {judgeTuple} from './judge.mjs';
+import {mergeStops} from './scroll.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 export async function judgeFromDisk({dir, record, tuple, config, configText, basis}) {
@@ -22,13 +23,33 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   let still = null;
   if (record.still) {
     const r = reader(record.still), sc = r('.still.census.json'), a1 = r('.still.a1.png'), a2 = r('.still.a2.png'), b = r('.still.b.png'), c = r('.still.c.png'), a3 = r('.still.a3.png'), said = r('.still.readout.json');
-    still = {record: record.still, census: sc && JSON.parse(sc), readout: said ? JSON.parse(said) : null, ink: null, layout: null, outline: null, error: null};
+    still = {record: record.still, census: sc && JSON.parse(sc), readout: said ? JSON.parse(said) : null, ink: null, layout: null, outline: null, scrolled: null, error: null};
     try {
       const B = b && await decode(b);
       if (still.census && a1 && a2 && a3 && B) still.ink = inkOf({a1: await decode(a1), a2: await decode(a2), a3: await decode(a3), b: B, census: still.census});
       if (B && c && still.census) still.outline = outlineOf({b: B, c: await decode(c), canvases: still.census.elements.filter(e => e.tag === 'canvas' && e.rect && e.rect[2] > 0 && e.rect[3] > 0).map(e => e.rect)});
       if (still.census && census) still.layout = sameLayout(census, still.census);
     } catch (e) { still.error = String(e.message ?? e).slice(0, 200); }
+    // What the judge's own scrolling of each scrolling box showed: at each stop, the ink of each character inside the box,
+    // read from that stop's two pictures (the box as it is, and with the text hidden). The pictures are cut to the box.
+    const sj = r('.still.scroll.json');
+    if (sj) {
+      still.scrolled = {found: 0, boxes: [], error: null};
+      try {
+        const rec = JSON.parse(sj); still.scrolled.found = rec.found; still.scrolled.boxesMax = rec.boxesMax; still.scrolled.stopsMax = rec.stopsMax;
+        for (const box of rec.boxes) {
+          for (const stop of box.stops) {
+            const sa = stop.shown && r(stop.shown), sb = stop.hidden && r(stop.hidden); if (!sa || !sb || !stop.clip) { stop.shown = stop.hidden = null; continue; }
+            const A = await decode(sa), [dx, dy] = [stop.clip.x, stop.clip.y];
+            const moved = {runs: stop.runs.map(run => ({...run, visible: [run.visible[0] - dx, run.visible[1] - dy, run.visible[2], run.visible[3]], chars: run.chars?.map(([ch, x, y, w, h]) => [ch, x - dx, y - dy, w, h])}))};
+            // The box's own top and bottom edge, in the picture's pixels: read for the edge ruling (see ink.mjs).
+            const again = stop.hiddenAgain && r(stop.hiddenAgain);
+            stop.ink = inkOf({a1: A, a2: A, a3: A, b: await decode(sb), b2: again ? await decode(again) : null, census: moved, perChar: true, edge: Array.isArray(stop.inner) ? [stop.inner[0] - dy, stop.inner[1] - dy] : null});
+          }
+          still.scrolled.boxes.push(mergeStops(box));
+        }
+      } catch (e) { still.scrolled.error = String(e.message ?? e).slice(0, 200); }
+    }
   }
   // The beating check: two pictures of the untouched plain page and what the scene's own events said between them, once
   // as the page comes and once in a page that asks for reduced motion. The box to compare inside is the scene's own heart
