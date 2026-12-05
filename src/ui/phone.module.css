@@ -110,10 +110,11 @@
 .beatSpeed{flex:none;display:block}
 .room .beatSpeed select{height:var(--touch);padding:0 8px;font-size:max(14px,var(--text-min));background:transparent;border:1px solid var(--line);border-radius:22px}
 /* The reset control, the last in the line: its words from the medium breakpoint up, its glyph below it, in the stroke of the play
-   glyph; the target is the touch size at least either way. Disabled as the room's other controls are (room.module.css, .railControls). */
+   glyph; the target is the touch size at least either way. Disabled it looks as the room's other controls do (room.module.css,
+   .railControls), but it says so with aria-disabled and stays in the tab order, so the look hangs on that attribute. */
 .beatReset{flex:none;display:grid;place-items:center;min-width:var(--touch);height:var(--touch);padding:0 12px;border:1px solid var(--line)!important;border-radius:22px;font-size:max(14px,var(--text-min));white-space:nowrap}
 .beatReset svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.beatReset:disabled{opacity:.35;cursor:default}
+.beatReset[aria-disabled="true"]{opacity:.35;cursor:default}
 
 /* The sheet. Its bottom is the room's bottom; only its height changes, never a transform. */
 .sheet{--sheet-offset:0px;position:absolute;z-index:3;left:0;right:0;bottom:0;height:calc(var(--box) - var(--room)*var(--heart-share) - var(--sheet-offset));display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line);font-weight:var(--weight-glass)}

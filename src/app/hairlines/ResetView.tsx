@@ -4,7 +4,8 @@
 // `atOnce`, for the scene to land it at once as its own key does (lead, 6:03 AM MT; kit/02B-SITE-AND-MOTION.md, "by key, instant").
 // The control keeps no state of the view and listens for no key: it reads one fact from
 // the scene's drawn event, "the view is at home" (`detail.atHome`), and where the event says so it is disabled and sends nothing.
-// Where the event carries no such fact, it is enabled.
+// Where the event carries no such fact, it is enabled. Disabled is said with aria-disabled="true", never the native attribute:
+// the control stays in the tab order and keeps the focus it holds when the view comes home under it (lead, 6:03 AM MT).
 import React, {useSyncExternalStore} from 'react';
 import {DRAWN} from '../../core/drawn-time';
 import {resetView} from '../../copy/copy';
@@ -55,7 +56,7 @@ const glyphPath = 'M5.9 15.5A7 7 0 1 0 5.9 8.5M10.2 7L5.9 8.5L5.2 4.1';
 /** The button itself, told what it needs: words, or the glyph with the accessible name. */
 export function ResetButton({home, glyph, className, send}: {home: boolean, glyph: boolean, className?: string, send: (detail: Reset) => void}) {
   return <button type="button" className={className} data-reset-view={glyph ? 'glyph' : 'words'} aria-label={glyph ? resetView : undefined}
-    disabled={home} onClick={e => { if (!home) send(e.detail === 0 ? RESET_AT_ONCE : RESET); }}>
+    aria-disabled={home ? 'true' : undefined} onClick={e => { if (!home) send(e.detail === 0 ? RESET_AT_ONCE : RESET); }}>
     {glyph ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={glyphPath}/></svg> : resetView}
   </button>;
 }

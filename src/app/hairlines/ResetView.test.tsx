@@ -102,13 +102,28 @@ it('a press by the keyboard asks the scene to land at once, as the key R does: t
   expect(RESET_AT_ONCE).toEqual({view: 'reset', atOnce: true});
 });
 
-it('disabled where the event says home, as the product disables a control, and a press sends nothing', () => {
-  const send = vi.fn(), el = button({home: true, glyph: true, send});
-  expect(el.props.disabled).toBe(true);
-  el.props.onClick(byPointer);
-  el.props.onClick(byKey);
-  expect(send).not.toHaveBeenCalled();
-  expect(render(<ResetButton home glyph={false} send={send}/>)).toMatch(/^<button type="button"[^>]* disabled=""/);
+it('never carries the native disabled, so it never leaves the tab order: enabled, it says nothing of disabled at all', () => {
+  for (const glyph of [false, true]) {
+    const el = button({home: false, glyph, send: () => {}}), html = render(<ResetButton home={false} glyph={glyph} send={() => {}}/>);
+    expect(el.props.disabled).toBeUndefined();
+    expect(el.props['aria-disabled']).toBeUndefined();
+    expect(html).not.toMatch(/disabled/);
+    expect(html).not.toMatch(/tabindex/i);
+  }
+});
+
+it('where the event says home it is aria-disabled="true", still a button in the tab order, and a press by pointer or key sends nothing', () => {
+  for (const glyph of [false, true]) {
+    const send = vi.fn(), el = button({home: true, glyph, send}), html = render(<ResetButton home glyph={glyph} send={send}/>);
+    expect(el.props.disabled).toBeUndefined();
+    expect(el.props['aria-disabled']).toBe('true');
+    el.props.onClick(byPointer);
+    el.props.onClick(byKey);
+    expect(send).not.toHaveBeenCalled();
+    expect(html).toMatch(/^<button type="button"[^>]* aria-disabled="true"/);
+    expect(html).not.toMatch(/ disabled(?:=|>| )/);
+    expect(html).not.toMatch(/tabindex/i);
+  }
 });
 
 it('is a real button, so Enter and Space press it, and it listens for no key of its own', () => {
@@ -154,7 +169,12 @@ it('is drawn in the stroke of the row\'s other glyphs, on a target of the touch 
   expect(of(target, 'min-width')).toBe('var(--touch)');
   expect(of(target, 'height')).toBe('var(--touch)');
   expect(config.layout.minTouchPx).toBeGreaterThanOrEqual(44);
-  expect(phone).toMatch(/\.beatReset:disabled\{/);
+});
+
+it('hangs the disabled look on aria-disabled="true" in both stylesheets, and on nothing native', () => {
+  expect(phone).toMatch(/\.beatReset\[aria-disabled="true"\]\{opacity:\.35;cursor:default\}/);
+  expect(strip(room)).toMatch(/\.transportTools \.resetView\[aria-disabled="true"\]\{opacity:\.35;cursor:default\}/);
+  for (const sheet of [phone, strip(room)]) expect(sheet).not.toMatch(/\.(?:beatReset|resetView)[^{,]*:disabled/);
 });
 
 it('keeps its rules for the wide transport in one block at the end of the room\'s stylesheet', () => {
@@ -163,7 +183,7 @@ it('keeps its rules for the wide transport in one block at the end of the room\'
   const block = room.slice(at);
   expect(strip(block).trim().split('\n').every(line => /^\.transportTools \.resetView\b/.test(line.trim()))).toBe(true);
   expect(room.slice(0, at)).not.toMatch(/resetView/);
-  expect(strip(block)).toMatch(/\.transportTools \.resetView:disabled\{/);
+  expect(strip(block)).toMatch(/\.transportTools \.resetView\[aria-disabled="true"\]\{/);
 });
 
 // One address for each screen code: the demo case's where it has the screen, else the first case that has it.
