@@ -23,7 +23,8 @@ const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
 const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).address;
 const touchPx = cfg.layout.minTouchPx, dwellMs = cfg.motion.interactions.find(i => i.n === 16).ms.dwell;
 
-/** FIXTURE: the screen's three labels at load and three that wait to be asked for. The last two anchors are put closer than a fingertip. */
+/** FIXTURE: the screen's three labels at load and five that wait to be asked for. `speed-channel-3` is put ten pixels from `speed-channel-2`, and
+ * `speed-beside-load` five pixels from a label the screen shows at load, where no spot may be offered. */
 const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
   {id: 'speed-channel', anchor: 'speed-channel', value: 'cases.wren.speeds.channel1'},
@@ -31,6 +32,8 @@ const fixtureLabels = {'FI-4': [
   {id: 'speed-channel-entrance', anchor: 'speed-channel-entrance', value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
   {id: 'speed-channel-2', anchor: 'speed-channel-2', value: 'cases.wren.speeds.channel2', show: 'dwell'},
   {id: 'speed-channel-3', anchor: 'speed-channel-3', value: 'cases.wren.speeds.channel3', show: 'dwell'},
+  {id: 'speed-beside-load', anchor: 'speed-beside-load', value: 'cases.wren.speeds.channel3', show: 'dwell'},
+  {id: 'speed-extra', anchor: 'speed-extra', value: 'cases.wren.speeds.channel2', show: 'dwell'},
 ]};
 const dist = join(out, 'dist');
 await build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {
@@ -51,9 +54,9 @@ const frameFor = (slot, index) => {
   const h = Math.min(slot.height * 0.62, slot.width * 0.7), w = h * 0.86, cx = slot.left + slot.width / 2, cy = slot.top + slot.height / 2;
   const envelope = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], travel = 3, phase = (index / 60) % 1;
   const at = (rest, k) => ({rest, screen: [rest[0] + travel * Math.sin(2 * Math.PI * phase + k), rest[1] + travel * Math.cos(2 * Math.PI * phase + k) * 0.6]});
-  const on = (u, v) => [envelope[0] + w * u, envelope[1] + h * v], second = on(0.5, 0.2);
-  const anchors = [['speed-healthy', on(0.34, 0.40)], ['speed-channel', on(0.56, 0.60)], ['wall-thinnest', on(0.64, 0.34)], ['channel-1', on(0.48, 0.72)],
-    ['speed-channel-entrance', on(0.3, 0.8)], ['speed-channel-2', second], ['speed-channel-3', [second[0] + 10, second[1]]]]
+  const on = (u, v) => [envelope[0] + w * u, envelope[1] + h * v], second = on(0.5, 0.2), healthy = on(0.34, 0.40);
+  const anchors = [['speed-healthy', healthy], ['speed-channel', on(0.56, 0.60)], ['wall-thinnest', on(0.64, 0.34)], ['channel-1', on(0.48, 0.72)],
+    ['speed-channel-entrance', on(0.3, 0.8)], ['speed-channel-2', second], ['speed-channel-3', [second[0] + 10, second[1]]], ['speed-beside-load', [healthy[0] + 5, healthy[1]]], ['speed-extra', on(0.72, 0.78)]]
     .map(([id, rest], k) => ({id, ...at(rest, k), travel, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
   return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, envelope, anchors};
 };
@@ -76,13 +79,18 @@ try {
     await page.evaluate(() => { window.__canvasDowns = 0; document.querySelector('#priorbeat-heart canvas').addEventListener('pointerdown', () => { window.__canvasDowns++; }); });
     let index = 0;
     /** Send `n` frames a sixtieth of a second apart and read each one: which labels have parts, their states, and how many lines. */
-    const run = async n => { const frames = Array.from({length: n}, () => frameFor(slot, index++)); return page.evaluate(({frames}) => {
+    const runRaw = async n => { const frames = Array.from({length: n}, () => frameFor(slot, index++)); return page.evaluate(({frames}) => {
       const heart = document.getElementById('priorbeat-heart');
       return frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f}));
         const parts = [...document.querySelectorAll('[data-hairline-part]')].map(el => ({id: el.getAttribute('data-hairline-id'), part: el.getAttribute('data-hairline-part'), state: el.getAttribute('data-hairline-state')}));
-        return {t: f.frame.timeMs, lines: new Set(parts.filter(p => p.part === 'line').map(p => p.id)).size, labels: Object.fromEntries(parts.filter(p => p.part === 'label').map(p => [p.id, p.state])), dots: parts.filter(p => p.part === 'dot').map(p => p.id)};
+        return {t: f.frame.timeMs, lines: new Set(parts.filter(p => p.part === 'line').map(p => p.id)).size, labels: Object.fromEntries(parts.filter(p => p.part === 'label').map(p => [p.id, p.state])), dots: parts.filter(p => p.part === 'dot').map(p => p.id),
+          pressed: [...document.querySelectorAll('button[data-hairline-spot][aria-pressed="true"]')].map(b => b.getAttribute('data-hairline-spot'))};
       });
     }, {frames}); };
+    // "Pressed must always mean shown": on every frame of the whole run, a pressed spot with no part of its label drawn is counted.
+    const bare = {frames: 0, framesSeen: 0, longestMs: 0, ids: new Set()}; let streak = 0;
+    const run = async n => { const trace = await runRaw(n); for (const f of trace) { bare.framesSeen++; const none = f.pressed.filter(id => !f.labels[id] && !f.dots.includes(id));
+      if (none.length) { bare.frames++; streak++; none.forEach(id => bare.ids.add(id)); bare.longestMs = Math.max(bare.longestMs, round(streak * 1000 / 60)); } else streak = 0; } return trace; };
     const seen = (trace, id) => trace.findIndex(f => f.labels[id] || f.dots.includes(id));
     const gone = (trace, id) => trace.findIndex(f => !f.labels[id] && !f.dots.includes(id));
     const pressedOf = id => page.evaluate(i => document.querySelector('button[data-hairline-spot="' + i + '"]')?.getAttribute('aria-pressed') ?? null, id);
@@ -101,6 +109,18 @@ try {
     }));
     for (const s of row.spots) { const a = anchorNow(s.id); s.centreToAnchorPx = round(Math.hypot(s.centre[0] - a.screen[0], s.centre[1] - a.screen[1])); s.centre = s.centre.map(round); }
     row.spotIds = row.spots.map(s => s.id + ':' + s.reach);
+    // Spots that are not offered at this size because a label the screen shows at load holds the dot's place: counted and listed.
+    { const now = frameFor(slot, index - 1), load = fixtureLabels['FI-4'].filter(l => l.show !== 'dwell'), offered = row.spots.map(s => s.id);
+      row.notOffered = fixtureLabels['FI-4'].filter(l => l.show === 'dwell' && !offered.includes(l.id)).map(l => { const a = now.anchors.find(x => x.id === l.anchor);
+        const near = load.map(o => { const b = now.anchors.find(x => x.id === o.anchor); return {id: o.id, px: round(Math.hypot(a.rest[0] - b.rest[0], a.rest[1] - b.rest[1]))}; }).sort((p, q) => p.px - q.px)[0];
+        return {id: l.id, facing: a.facing, nearestLabelAtLoad: near.id, dotsApartAtRestPx: near.px}; });
+      row.notOfferedCount = row.notOffered.length;
+      // A press where such a spot would have been selects nothing and goes to the heart.
+      const at = now.anchors.find(x => x.id === 'speed-beside-load').rest, before = await page.evaluate(() => window.__canvasDowns);
+      const under = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el.tagName + (el.hasAttribute('data-hairline-spot') ? '[spot ' + el.getAttribute('data-hairline-spot') + ']' : ''); }, at);
+      if (touch) await page.touchscreen.tap(at[0], at[1]); else { await page.mouse.click(at[0], at[1]); await page.mouse.move(3, 3); }
+      const after = await run(40);
+      row.pressWhereNotOffered = {elementUnder: under, canvasPresses: (await page.evaluate(() => window.__canvasDowns)) - before, pressedSpots: after.at(-1).pressed, labelsAtEnd: Object.keys(after.at(-1).labels)}; }
     // Hiding the spots must change no pixel: they paint nothing.
     const shown = await page.screenshot({path: join(out, name + '-FIXTURE-spots.png')});
     const style = await page.addStyleTag({content: 'button[data-hairline-spot]{visibility:hidden!important}'});
@@ -154,13 +174,20 @@ try {
     row.keyboard = {focus: focusRing, ringAfterKey: ring, pressedAfterEnter: keyOn, labelAfterEnter: keyed.at(-1).labels[first] ?? 'absent', bothPressed: [await pressedOf(first), await pressedOf(second)],
       linesWithBoth: both.at(-1).lines, mostLinesWithBoth: Math.max(...both.map(f => f.lines)), labelsWithBoth: Object.keys(both.at(-1).labels), max: cfg.layout.hairlines.max};
     await page.screenshot({path: join(out, name + '-FIXTURE-both-selected.png')});
-    // 7. The third spot lies ten pixels from the second and is reached by keyboard alone. With a third selection a sixth
-    // line would be wanted (three at load and three selected): the oldest selected must let go and the limit hold on every frame.
-    const third = 'speed-channel-3';
+    // 7. The third spot lies ten pixels from the second: their dots would read as one, so both labels cannot stand. It is
+    // reached by keyboard alone. Selecting it lets the second go (the newest stands) and the second is no longer pressed.
+    const third = 'speed-channel-3', extra = 'speed-extra';
     await page.locator('button[data-hairline-spot="' + third + '"]').focus(); await page.keyboard.press('Enter');
+    const shared = await run(120);
+    row.sharedPlace = {pressed: {[second]: await pressedOf(second), [third]: await pressedOf(third)}, olderStateOnFirstFrame: shared[0].labels[second] ?? 'absent', olderGoneAfterMs: round(gone(shared, second) * 1000 / 60),
+      newerFirstFrame: seen(shared, third), newerAtEnd: shared.at(-1).labels[third] ?? 'absent', mostLines: Math.max(...shared.map(f => f.lines)), labelsAtEnd: Object.keys(shared.at(-1).labels)};
+    await page.screenshot({path: join(out, name + '-FIXTURE-shared-place.png')});
+    // 7b. The limit: three at load and two selected stand; a further selection would be a sixth line. The oldest selected
+    // lets go and the limit holds on every frame.
+    await page.locator('button[data-hairline-spot="' + extra + '"]').focus(); await page.keyboard.press('Enter');
     const three = await run(120);
-    row.limit = {max: cfg.layout.hairlines.max, mostLines: Math.max(...three.map(f => f.lines)), pressed: {[first]: await pressedOf(first), [second]: await pressedOf(second), [third]: await pressedOf(third)},
-      oldestStateOnFirstFrame: three[1].labels[first] ?? 'absent', oldestGoneAfterMs: round(gone(three, first) * 1000 / 60), labelsAtEnd: Object.keys(three.at(-1).labels), hiddenAtEnd: [first, second, third].filter(id => !three.at(-1).labels[id])};
+    row.limit = {max: cfg.layout.hairlines.max, mostLines: Math.max(...three.map(f => f.lines)), pressed: {[first]: await pressedOf(first), [third]: await pressedOf(third), [extra]: await pressedOf(extra)},
+      oldestStateOnFirstFrame: three[0].labels[first] ?? 'absent', oldestGoneAfterMs: round(gone(three, first) * 1000 / 60), labelsAtEnd: Object.keys(three.at(-1).labels), pressedButNotShownAtEnd: three.at(-1).pressed.filter(id => !three.at(-1).labels[id])};
     // 8. A panel row's line to its source, and Esc. FIXTURE: the script names the row's anchor, as the row's own hook will.
     const marked = await page.evaluate(() => { const el = document.querySelector('[data-layout-role] [data-highlight="true"]'); if (!el) return false; el.setAttribute('data-hairline-source', 'channel-1'); return true; });
     const sourceOf = f => f.dots.includes('source:channel-1');
@@ -175,19 +202,19 @@ try {
     // 9. The Tab key alone, from the top of the page: every spot is reached, in config's order, the keyboard-only one too;
     // Enter and Space each toggle it.
     await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
-    const reached = [];
-    for (let i = 0; i < 300 && !reached.includes(third); i++) {
-      await page.keyboard.press('Tab');
-      const id = await page.evaluate(() => document.activeElement?.getAttribute?.('data-hairline-spot') ?? null);
-      if (id && !reached.includes(id)) reached.push(id);
-    }
     const inPage = await page.evaluate(() => [...document.querySelectorAll('button[data-hairline-spot]')].map(b => b.getAttribute('data-hairline-spot')));
+    const reached = [], focusedSpot = () => page.evaluate(() => document.activeElement?.getAttribute?.('data-hairline-spot') ?? null);
+    for (let i = 0; i < 300 && reached.length < inPage.length; i++) { await page.keyboard.press('Tab'); const id = await focusedSpot(); if (id && !reached.includes(id)) reached.push(id); }
+    for (let i = 0; i < 20 && await focusedSpot() !== third; i++) await page.keyboard.press('Shift+Tab');
+    // FIXTURE: the made-up anchors do not move with the page, so the page is put back where they were made before the next frames.
+    const scrolledByTab = await page.evaluate(() => { const y = window.scrollY; window.scrollTo(0, 0); return y; });
     const stateOf = async () => { const trace = await run(40); return {pressed: await pressedOf(third), label: trace.at(-1).labels[third] ?? 'absent', dot: trace.at(-1).dots.includes(third)}; };
     const onThird = await page.evaluate(() => ({id: document.activeElement?.getAttribute?.('data-hairline-spot') ?? null, reach: document.activeElement?.getAttribute?.('data-hairline-reach') ?? null, pointerEvents: getComputedStyle(document.activeElement).pointerEvents, tabIndex: document.activeElement.tabIndex}));
     const before = await stateOf();
     await page.keyboard.press('Enter'); const afterEnter = await stateOf();
     await page.keyboard.press('Space'); const afterSpace = await stateOf();
-    row.tabOnly = {reachedInOrder: reached, spotsInPageOrder: inPage, focused: onThird, before, afterEnter, afterSpace};
+    row.tabOnly = {pageScrolledByTabPx: scrolledByTab, reachedInOrder: reached, spotsInPageOrder: inPage, notOfferedReached: reached.filter(id => row.notOffered.some(n => n.id === id)), focused: onThird, before, afterEnter, afterSpace};
+    row.pressedWithNothingDrawn = {frames: bare.frames, ofFrames: bare.framesSeen, longestMs: bare.longestMs, ids: [...bare.ids]};
     await context.close();
   }
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }

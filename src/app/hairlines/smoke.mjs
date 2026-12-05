@@ -204,7 +204,8 @@ try {
       live.statesSeen = [...new Set(trace.flatMap(f => f.parts.map(p => p.state)))].sort();
       // 3. Leave the screen by its own next link (no reload). The old screen's labels must go, by the view switch's timing.
       const from = await fresh.locator('main[data-screen]').getAttribute('data-screen');
-      await fresh.locator('main[data-screen] a[class*="next"]').first().click();
+      // The link to the next screen: beside the heart at the wider sizes, in the sheet (which may lie below the fold) at the narrower.
+      await fresh.evaluate(() => (document.querySelector('main[data-screen] a[class*="next"]') ?? document.querySelector('main[data-screen] a[class*="stepOn"]')).click());
       await fresh.waitForFunction(code => document.querySelector('main[data-screen]')?.getAttribute('data-screen') !== code, from);
       const heartKept = await fresh.evaluate(() => !!document.getElementById('priorbeat-heart'));
       const after = heartKept ? await fresh.evaluate(({frames}) => { const heart = document.getElementById('priorbeat-heart'); return frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f})); return [...document.querySelectorAll('[data-hairline-part]')].map(el => el.getAttribute('data-hairline-state')); }); },
@@ -269,6 +270,28 @@ try {
       const textMoved = (from, to) => { let n = 0; for (let i = Math.max(1, from); i < to; i++) for (const l of drifted[i]) { const b = drifted[i - 1].find(x => x.id === l.id); if (b && Math.hypot(l.box[0] - b.box[0], l.box[1] - b.box[1]) > 0.02) n++; } return n; };
       row[mode + 'NullEnvelope'] = {FIXTURE: true, driftPx: round(driftPx), widen, settled: meets(0, settle), whileNull: {...meets(settle, settle + nulls), labelMovesWhileNull: textMoved(settle + 1, settle + nulls)}, afterNewEnvelope: {...meets(settle + nulls, settle + nulls + tail), framesUntilClear: (() => { const k = drifted.slice(settle + nulls).findIndex((ls, j) => ls.length && !ls.some(l => hit(l.box, driftFrames[settle + nulls + j].liveBox))); return k; })()}, lastFrame: meets(settle + nulls + tail - 1, settle + nulls + tail)};
       await drifter.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-null-envelope-end.png')});
+      // 6. Paint order, by pixels. A small opaque block is put into the layer (the smoke's own, taken out again) over the
+      // heart and over each thing with a layout role, at a point where that thing is the topmost. If the picture shows the
+      // block's own colour there the layer paints above that thing; if not, beneath it.
+      if (mode === 'plain') {
+        const targets = await drifter.evaluate(() => {
+          const out = [], add = (role, el) => { const r = el.getBoundingClientRect(); if (r.width < 14 || r.height < 14 || getComputedStyle(el).visibility === 'hidden') return;
+            for (let j = 1; j < 8; j++) for (let i = 1; i < 8; i++) { const x = Math.round(r.left + r.width * i / 8), y = Math.round(r.top + r.height * j / 8);
+              if (x < 8 || y < 8 || x > innerWidth - 8 || y > innerHeight - 8) continue; const top = document.elementFromPoint(x, y);
+              if (top && (top === el || el.contains(top)) && !out.some(o => Math.abs(o.at[0] - x) < 16 && Math.abs(o.at[1] - y) < 16)) { out.push({role, at: [x, y], name: (el.getAttribute('aria-label') ?? el.className ?? '').toString().slice(0, 40)}); return; } } };
+          const canvas = document.querySelector('#priorbeat-heart canvas'); if (canvas) add('heart', canvas);
+          for (const el of document.querySelectorAll('[data-layout-role]')) add(el.getAttribute('data-layout-role'), el);
+          return out;
+        });
+        const bare = await pixels(await drifter.screenshot());
+        await drifter.evaluate(points => { const layer = document.querySelector('[data-hairline-layer]'), box = layer.getBoundingClientRect();
+          for (const [x, y] of points) { const b = document.createElement('i'); b.setAttribute('data-smoke-block', ''); b.style.cssText = 'position:absolute;width:12px;height:12px;background:rgb(0,255,0);left:' + (x - 6 - box.left) + 'px;top:' + (y - 6 - box.top) + 'px'; layer.appendChild(b); } }, targets.map(t => t.at));
+        const blocked = await pixels(await drifter.screenshot({path: join(out, name + '-FIXTURE-paint-order-blocks.png')}));
+        await drifter.evaluate(() => { for (const b of document.querySelectorAll('[data-smoke-block]')) b.parentNode.removeChild(b); });
+        const px = (pic, [x, y]) => [0, 1, 2].map(c => pic.data[(y * pic.w + x) * 4 + c]);
+        row.paintOrder = targets.map(t => { const shown = px(blocked, t.at), was = px(bare, t.at), change = Math.max(...shown.map((v, c) => Math.abs(v - was[c]))), own = Math.max(Math.abs(shown[0]), Math.abs(shown[1] - 255), Math.abs(shown[2])) <= 2;
+          return {...t, layer: own ? 'above' : change > 3 ? 'beneath, shows through' : 'beneath, hidden', shown, was}; });
+      }
       await turner.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-turn-end.png')});
       await fresh.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-live-end.png')});
       await context.close();
