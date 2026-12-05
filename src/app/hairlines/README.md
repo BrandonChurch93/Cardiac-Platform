@@ -54,6 +54,68 @@ that an answer breaks, and the tests judge the search by the audit.
   Whether row lines are drawn at all (none below the medium breakpoint) is asked by the same `mediumQuery`, not by the
   layer's width (`sourceLines`, `Scene.mediumOrWider`).
 
+## Sites that are seen
+
+A label, a row's line and a spot go to a site only while the site is seen (`seen` in `frame.ts`), asked of each frame
+alone. The scene's word for it is `visibleThroughBeat` on each anchor of the drawn event: true only if the site faces
+the eye now and at every frame of the beat, for the picture's eye; false when not. It says nothing of tissue in front.
+The layer reads the word when it is true or false; where it is null or absent, `facing` stands in.
+
+A label on a site that is not seen leaves with one reason (`HiddenReason` in `solver.ts`): `turned-away`. It means: the
+site does not face the eye at every frame of the beat. The site may face at the moment and be turned away at another
+frame of the same beat; that is `turned-away` too (lead, 5 December 2026: the layer is told nothing of tissue, so it
+names none). A selected label keeps its selection and comes back when its site is seen again. No reason is shown or
+spoken to a visitor: the reasons are read by the layer's own code and by its smokes.
+
+A named limit: the solver keeps a line clear of other labels' dots, of surfaces and of rows' lines, not of bare sites.
+A site with no label and no row's line paints nothing of this layer's, so a line may pass over its place.
+
+## The layer's word
+
+The layer's own element (`data-hairline-layer`) carries `data-hairlines`, always, with one of three words (`word.ts`;
+ordered by the lead, 5 December 2026). It is never taken off, and no other element carries it. A reader that must not
+begin while parts are still put in (the layout judge, the film's capture) waits for `held` or `none`.
+
+How it is read (the lead, 9:10 AM MT, 5 December 2026): a reader begins only when the scene's `frame.settled` and
+`frame.atRest` are true and the word is `held` or `none`, and looks again when its reading ends; if the word has gone
+to `pending` in between, that reading is void.
+
+- `none`: this screen owes nothing at rest and nothing of the layer is in the page. Where there is no scene, nothing
+  is owed, whatever the screen would show: the heart's element is not in the page, or it has said that it could not
+  start (WebGL refused).
+- `pending`: something is owed and does not all stand. No picture with an envelope has been laid out for the screen now
+  shown (none has come yet, or the last picture came without one); or a part is drawing or returning, the fade
+  included; or the dot that answers a press is still changing.
+- `held`: a picture with an envelope has been laid out, every part that picture's layout gives is in the page, and
+  nothing of the layer is drawing or returning. It stays `held` while the dots' ends follow the tissue on a playing
+  page: following is not drawing.
+
+Owed at rest: a label the screen shows at load, a selected label, and, at medium and wider, a panel row's line. A label
+opened by a press or a rest makes the word `pending` from the press, or from the picture the rest is up, and `held`
+when it stands; let go, `pending` while it draws back.
+
+The markup says `pending` before the layer has read anything, and React writes the word once only. The layer writes it
+as the last thing it does with each picture, at a change of screen, at a press and its end, and at a click that opens
+or lets go.
+
+The page has no word of its own for a scene that could not start. `failed` of `src/bootstrap.ts` makes the heart's
+element a status (`role="status"`) with the words that say so; the layer reads that role and watches it, and
+`index.test.tsx` fails if that file stops writing it. PROVISIONAL (lead, 5 December 2026): the reading of `role="status"`
+stands only until the heart's element carries a named mark for a scene that could not start; that mark is owed by the
+lead, is not this folder's to add, and the layer reads it instead from the day it exists.
+
+What the word does NOT say:
+
+- That nothing moves. On a moving page the dot's end of every line, and every dot, follows the tissue on each picture
+  while the word is `held`. Only a page held for study is still.
+- That every label owed is shown. A label whose site is not seen, or that the solver gives no place, is not in the
+  page, and the word is `held`: nothing more will come by itself.
+- That it will last. A later picture without an envelope takes every part out and the word goes back to `pending`.
+- That a pointer is not resting. While a rest on a spot is being counted nothing of the layer changes and the word
+  stays; it turns `pending` on the picture the label begins.
+- Anything of the scene. The scene's own mark (the heart ready, `frame.settled`) does not wait for the word: it comes
+  with the first picture that carries the view's envelope, and the layer puts its parts in after that.
+
 ## Smokes
 
 `node src/app/hairlines/<smoke>.mjs <new folder outside the repo>`. Each says at its head what it reads and what in it
@@ -66,6 +128,14 @@ the smoke prints the build line with exit 0. `src/app/smoke-build.test.ts` holds
 `smoke.mjs`, `smoke-real.mjs` and `smoke-box.mjs` read the `dist` that `npm run build` wrote.
 
 `smoke-mark.mjs` reads, on a held page and on a moving one, how long after the judge's mark (the heart ready) the first label is placed.
-The layer places nothing before a drawn event carries an envelope, so a page read at the mark may hold no label. Its
+The layer places nothing before a drawn event carries an envelope, so a page read at the mark may hold no label: a
+reader waits for the layer's word, `held` or `none`, not for the mark. Its
 places are stand-ins; only its times are a reading.
+
+`smoke-word.mjs` reads the layer's word in the built page (after `npm run build`) at the four sizes, on a screen with
+labels at rest and one with none, moving and held, plain and with less motion: after every picture the word against the
+envelope and the parts' states, and between pictures every part put in, taken out or changed while the word said
+`held` or `none`. It also opens the screen with labels in a browser that refuses WebGL, where the word must be `none`, and counts the
+elements that carry the word after every picture: one. It makes nothing up. It does not open a label by a press: the
+product has no spot of its own yet.
 No smoke removes anything.

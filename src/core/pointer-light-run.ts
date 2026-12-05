@@ -59,7 +59,7 @@ export interface PointerLightRead {
 }
 
 export function pointerLightRun<E>(settings:PointerLightSettings,hooks:PointerLightHooks<E>){
-  let pointer:[number,number]|null=null,overCanvas=false,moved=false,again=false;
+  let pointer:[number,number]|null=null,overCanvas=false,bare=false,moved=false,again=false;
   let hit:readonly [number,number,number]|null=null;
   // The panel whose edge is lit; kept while its light fades away.
   let lit:{panel:LivePanel<E>;x:number;y:number;strength:number;edge:Edge}|null=null;
@@ -74,10 +74,11 @@ export function pointerLightRun<E>(settings:PointerLightSettings,hooks:PointerLi
   const idle=()=>pointer===null&&!moved&&shownTissue===0&&shownGlass===''&&dims.size===0;
   const to=(fade:Fade,level:number,now:number,inMs:number,outMs:number)=>fadeTo(fade,level,now,inMs,outMs,settings.ease);
 
-  /** A pointer moved. Only remembered here; the work is done in `frame`. */
-  function move(x:number,y:number,pointerType:string,onCanvas:boolean){
+  /** A pointer moved. Only remembered here; the work is done in `frame`. `onBare`: the canvas itself is what the pointer is on, with
+   * no element of the page over it (for the ring; the light does not ask). */
+  function move(x:number,y:number,pointerType:string,onCanvas:boolean,onBare=false){
     if(!carriesLight(pointerType)||!Number.isFinite(x)||!Number.isFinite(y)){leave();return;}
-    pointer=[x,y];overCanvas=onCanvas;moved=true;
+    pointer=[x,y];overCanvas=onCanvas;bare=onCanvas&&onBare;moved=true;
   }
   /** The pointer left the window, or a finger took over. */
   function leave(){if(pointer!==null){pointer=null;moved=true;}}
@@ -145,6 +146,11 @@ export function pointerLightRun<E>(settings:PointerLightSettings,hooks:PointerLi
       nearestPanel:lit?lit.panel.id:null,nearestPanelBox:box?[box[0],box[1],box[2],box[3]]:null,
       othersDim:Math.max(0,...[...dims.values()].map(entry=>entry.shown))};
   }
+  /** For the ring, read after `frame`: where the pointer is (the same array until it moves again), whether it is on the bare canvas
+   * and on no glass, and the point of the tissue under it. It reads nothing from the page and changes nothing. */
+  function where():{at:readonly [number,number]|null;bare:boolean;hit:readonly [number,number,number]|null}{
+    return {at:pointer,bare:pointer!==null&&bare&&rest.holder===null,hit:pointer!==null?hit:null};
+  }
   /** Everything off, at once. */
   function dispose(){
     pointer=null;moved=false;again=false;hit=null;lit=null;others=[];rest=noDwell<E>();tissue=noFade();glass=noFade();
@@ -153,5 +159,5 @@ export function pointerLightRun<E>(settings:PointerLightSettings,hooks:PointerLi
     for(const [element,entry] of dims)if(entry.shown!==0)hooks.dimPanel(element,0);
     dims.clear();
   }
-  return {move,leave,stale,sceneMoved,frame,read,dispose};
+  return {move,leave,stale,sceneMoved,frame,read,where,dispose};
 }

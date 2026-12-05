@@ -20,11 +20,13 @@ import {hitTriangle} from './tissue-hit';
  *   behind the eye.
  * - facing: the tissue at the site faces the eye. The normal moves with the tissue: the site and two points NORMAL_STEP_MM from it
  *   along the surface are moved by the beat, and the normal is what stands on the three. A site that faces the eye behind other
- *   tissue still says facing; whether it is hidden is `sitesSeen` below, worked only when a read of the readout asks for it. */
+ *   tissue still says facing; whether it is hidden is `sitesSeen` below, worked only when a read of the readout asks for it.
+ * - visibleThroughBeat (lead, 10:56 and 11:05 AM MT, 5 December 2026): true only if the site is `facing` now and at every frame
+ *   of the beat, for this picture's eye. It says nothing of tissue in front. */
 export interface AnchorSite {id:string;restMm:[number,number,number];normal:[number,number,number]}
 /** What the scene says of one site (the readout's `anchors`, and the drawn event's without `scenePoint`). */
 export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean;
-  rest:[number,number]|null;travel:number|null}
+  rest:[number,number]|null;travel:number|null;visibleThroughBeat:boolean}
 /** How far from the site the two points stand that the moved normal is felt with, in mm. A stand-in, named here only. */
 export const NORMAL_STEP_MM=.5;
 
@@ -61,7 +63,7 @@ export interface AnchorView {
   /** The time of every frame of one beat, s (heart-envelope.ts, `beatTimes`). */
   times:readonly number[];
 }
-const unknown=(site:AnchorSite):ReadoutAnchor=>({id:site.id,scenePoint:[site.restMm[0],site.restMm[1],site.restMm[2]],screen:null,depth:null,facing:false,rest:null,travel:null});
+const unknown=(site:AnchorSite):ReadoutAnchor=>({id:site.id,scenePoint:[site.restMm[0],site.restMm[1],site.restMm[2]],screen:null,depth:null,facing:false,rest:null,travel:null,visibleThroughBeat:false});
 /** The sites with nothing known of them: a scene with no heart, no eye or no picture yet. */
 export const anchorsUnknown=(sites:readonly AnchorSite[]):ReadoutAnchor[]=>sites.map(unknown);
 
@@ -93,16 +95,26 @@ export function anchorsOf(sites:readonly AnchorSite[],view:AnchorView):ReadoutAn
     // second is the normal. The site and a step along each are moved with the tissue; what stands on the three is the moved normal.
     n.set(site.normal[0],site.normal[1],site.normal[2]).normalize();
     t1.set(Math.abs(n.x)<.9?1:0,Math.abs(n.x)<.9?0:1,0).cross(n).normalize();t2.crossVectors(n,t1);
-    place(a.copy(rest).addScaledVector(t1,NORMAL_STEP_MM),seconds,a).sub(room);place(b.copy(rest).addScaledVector(t2,NORMAL_STEP_MM),seconds,b).sub(room);
-    n.crossVectors(a,b);
-    const toward=n.x*(w[12]-room.x)+n.y*(w[13]-room.y)+n.z*(w[14]-room.z);
-    out.facing=finite(toward)&&toward>0;
+    /** Does the tissue at the site face the eye with the beat at `at`? `centre`: the site at that time, in the room. */
+    const faces=(at:number,centre:Vector3)=>{
+      place(a.copy(rest).addScaledVector(t1,NORMAL_STEP_MM),at,a).sub(centre);place(b.copy(rest).addScaledVector(t2,NORMAL_STEP_MM),at,b).sub(centre);
+      n.crossVectors(a,b);
+      const toward=n.x*(w[12]-centre.x)+n.y*(w[13]-centre.y)+n.z*(w[14]-centre.z);
+      return finite(toward)&&toward>0;
+    };
+    out.facing=faces(seconds,room);
     out.rest=drawn(place(rest,null,room));
-    if(out.rest){
-      let most:number|null=0;
-      for(const at of times){const q=drawn(place(rest,at,moved));if(!q){most=null;break;}most=Math.max(most,Math.hypot(q[0]-out.rest[0],q[1]-out.rest[1]));}
-      out.travel=most!==null&&finite(most)?most:null;
+    // One walk through the frames of the beat for both: how far the site is drawn from its rest, and whether it faces the eye at
+    // every frame. Each is given up at the first frame that settles it.
+    let most:number|null=out.rest?0:null,through=out.facing;
+    for(const at of times){
+      if(most===null&&!through)break;
+      place(rest,at,moved);
+      if(most!==null){const q=drawn(moved);most=q?Math.max(most,Math.hypot(q[0]-out.rest![0],q[1]-out.rest![1])):null;}
+      if(through)through=faces(at,moved);
     }
+    out.travel=most!==null&&finite(most)?most:null;
+    out.visibleThroughBeat=through;
     return out;
   });
 }

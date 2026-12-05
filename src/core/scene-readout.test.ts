@@ -62,15 +62,15 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
   it('grab is null until the scene says a hand has taken hold, then the radius that served, its word and which grab it was, unaltered',()=>{
     const {source}=world();
     expect(readScene(source).grab).toBe(null);expect(readScene({...source,grab:()=>null}).grab).toBe(null);
-    for(const by of ['tissue','outline','canvas'] as const){
+    for(const by of ['tissue','envelope','envelope-kept','outline','canvas'] as const){
       const said={px:116.21484375,by,count:3},read=readScene({...source,grab:()=>said}).grab;
       expect(read).toEqual({radiusPx:116.21484375,by,count:3});expect(Object.keys(read!)).toEqual(['radiusPx','by','count']);
     }
     // The readout hands out its own copy: a reader that writes into it changes nothing in the scene.
     const kept={px:40,by:'outline' as const,count:1},first=readScene({...source,grab:()=>kept}).grab!;first.radiusPx=1;
     expect(kept).toEqual({px:40,by:'outline',count:1});
-    // A pair that is no pair reads as no grab: no radius that is no length, no word but the three, no count but a whole number from 1.
-    const bad=[{px:0,by:'tissue',count:1},{px:-4,by:'tissue',count:1},{px:Number.NaN,by:'tissue',count:1},{px:Infinity,by:'outline',count:1},{px:40,by:'hand',count:1},
+    // A pair that is no pair reads as no grab: no radius that is no length, no word but the five, no count but a whole number from 1.
+    const bad=[{px:0,by:'tissue',count:1},{px:-4,by:'tissue',count:1},{px:Number.NaN,by:'tissue',count:1},{px:Infinity,by:'outline',count:1},{px:40,by:'hand',count:1},{px:40,by:'envelope kept',count:1},{px:40,by:'kept',count:1},
       {px:40,by:'tissue',count:0},{px:40,by:'tissue',count:1.5},{px:40,by:'tissue'},{by:'tissue',count:1}];
     for(const said of bad)expect(readScene({...source,grab:()=>said as never}).grab).toBe(null);
   });
@@ -259,7 +259,13 @@ describe('the read-only scene readout, version 2: what it adds',()=>{
     expect(readScene(world().source).light).toBeNull();expect(readScene({...world().source,light:()=>null}).light).toBeNull();
     const applied={active:true,screen:[412,300] as [number,number],onTissue:false,nearestPanel:'reading',nearestPanelBox:[1,2,3,4],othersDim:.35};
     const r=readScene({...world().source,light:()=>applied});
-    expect(r.light).toEqual({active:true,screen:[412,300],onTissue:false,nearestPanel:'reading',othersDim:.35});expect(r.light!.screen).not.toBe(applied.screen);
+    expect(r.light).toEqual({active:true,screen:[412,300],onTissue:false,nearestPanel:'reading',othersDim:.35,ring:null});expect(r.light!.screen).not.toBe(applied.screen);
+    // light.ring (lead, 8:54 AM MT, 5 December 2026: "One key: `light.ring`, null when not drawn in the last picture, else
+    // `{at:[x,y], on:'tissue'|'canvas'}`"): a copy of what the scene says, and nothing beside it.
+    const ring={at:[410.5,298.25] as [number,number],on:'tissue' as const,more:1},ringed=readScene({...world().source,light:()=>({...applied,ring})}).light!;
+    expect(ringed.ring).toEqual({at:[410.5,298.25],on:'tissue'});expect(ringed.ring!.at).not.toBe(ring.at);
+    expect(Object.keys(ringed)).toEqual(['active','screen','onTissue','nearestPanel','othersDim','ring']);
+    expect(readScene({...world().source,light:()=>({...applied,ring:null})}).light!.ring).toBeNull();
   });
   it('route is what the scene was asked and the scene\'s own word for what it draws: never the element',()=>{
     const {source}=world();

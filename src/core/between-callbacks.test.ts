@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {betweenCallbacks} from './between-callbacks';
+import {betweenCallbacks,waitThen} from './between-callbacks';
 
 /** The real thing, on the real MessageChannel of the machine that runs the test. A task is waited for as a page would: by letting
  * the loop turn. */
@@ -40,5 +40,50 @@ describe('work between animation callbacks',()=>{
     globalThis.MessageChannel=class extends real{constructor(){super();opened++;}};
     try{const b=betweenCallbacks(()=>{});b.close();expect(opened).toBe(0);const c=betweenCallbacks(()=>{});c.ask();expect(opened).toBe(1);c.ask();expect(opened).toBe(1);c.close();}
     finally{globalThis.MessageChannel=real;}
+  });
+});
+
+/** A wait, on the machine's own timers. */
+const WAIT_MS=20,LONG_MS=60;
+const pass=(ms:number)=>new Promise<void>(done=>setTimeout(done,ms));
+describe('a wait before work between callbacks',()=>{
+  it('runs once when the time has passed, never inside the call that asked, and not before',async()=>{
+    let ran=0;const w=waitThen(()=>{ran++;});
+    w.wait(WAIT_MS);expect(ran).toBe(0);
+    await turn();expect(ran).toBe(0);
+    await pass(LONG_MS);expect(ran).toBe(1);
+    await pass(LONG_MS);expect(ran).toBe(1);
+    w.close();
+  });
+  it('a wait asked for while one stands takes its place: one run, not two',async()=>{
+    let ran=0;const w=waitThen(()=>{ran++;});
+    w.wait(WAIT_MS);w.wait(WAIT_MS);w.wait(WAIT_MS);
+    await pass(LONG_MS);expect(ran).toBe(1);
+    w.close();
+  });
+  it('a wait that is over, or less than nothing, still runs in a task of its own',async()=>{
+    let ran=0;const w=waitThen(()=>{ran++;});
+    w.wait(-WAIT_MS);expect(ran).toBe(0);
+    await pass(WAIT_MS);expect(ran).toBe(1);
+    w.close();
+  });
+  it('cancelled: the one that stood does not run, and a later one does',async()=>{
+    let ran=0;const w=waitThen(()=>{ran++;});
+    w.wait(WAIT_MS);w.cancel();w.cancel();
+    await pass(LONG_MS);expect(ran).toBe(0);
+    w.wait(WAIT_MS);await pass(LONG_MS);expect(ran).toBe(1);
+    w.close();
+  });
+  it('closed: nothing waited for runs, before or after, and it can be closed twice',async()=>{
+    let ran=0;const w=waitThen(()=>{ran++;});
+    w.wait(WAIT_MS);w.close();await pass(LONG_MS);expect(ran).toBe(0);
+    w.wait(WAIT_MS);await pass(LONG_MS);expect(ran).toBe(0);
+    w.close();
+  });
+  it('holds no timer where no wait stands',()=>{
+    const real=globalThis.setTimeout;let set=0;
+    globalThis.setTimeout=((...a:Parameters<typeof setTimeout>)=>{set++;return real(...a);}) as typeof setTimeout;
+    try{const w=waitThen(()=>{});w.cancel();w.close();expect(set).toBe(0);}
+    finally{globalThis.setTimeout=real;}
   });
 });
