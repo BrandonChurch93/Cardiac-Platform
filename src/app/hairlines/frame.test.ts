@@ -296,14 +296,14 @@ describe('the spots a visitor can reach', () => {
       const scene: Scene = {viewport, drawn: readDrawn({frame: {index: 0, frozen: true}, envelope: [540, 250, 740, 550], anchors: [...anchors, far, second]})!,
         labels: ranked(all, selected), sizes: {...sizes, p0: size, load2: size}, panels: [], rows: []};
       const solution = layOut(scene).solution;
-      expect(givingWay(solution, all, selected, 0, 4)).toEqual(['p1']);
+      expect(givingWay(solution, all, selected, 0, [], 4)).toEqual(['p1']);
       // With one line fewer allowed, the oldest selection lets go as well: the limit is counted on the labels that could stand.
       const tight = layOut({...scene, labels: ranked(all, selected)}).solution;
-      expect(givingWay(tight, all, selected, 1, 4)).toEqual(['p1', 'p0']);
+      expect(givingWay(tight, all, selected, 1, [], 4)).toEqual(['p1', 'p0']);
       // A label the pointer rests on, past the limit, takes the oldest selection's place (ruling: a new line lets the oldest pinned go).
-      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'over-limit'}], kept: 0}, all, ['p0', 'p1'], 0, 4)).toEqual(['p0']);
+      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'over-limit'}], kept: 0}, all, ['p0', 'p1'], 0, [], 4)).toEqual(['p0']);
       // Nothing that stands lets go for a label that is turned away: it is no line.
-      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'turned-away'}], kept: 0}, all, ['p0', 'p1'], 0, 5)).toEqual([]);
+      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'turned-away'}], kept: 0}, all, ['p0', 'p1'], 0, [], 5)).toEqual([]);
     });
     describe('a selected label whose tissue has turned away', () => {
       const all = [label('load', '0.65 m/s'), label('load2', '0.29 m/s'), dwell('p0'), dwell('p1'), dwell('p2')];
@@ -316,26 +316,52 @@ describe('the spots a visitor can reach', () => {
         expect(away(solution, [])).toEqual([]);
         expect(away({shown: [], hidden: [{id: 'p0', reason: 'no-room'}, {id: 'p1', reason: 'shared-dot'}, {id: 'p2', reason: 'over-limit'}], kept: 0}, ['p0', 'p1', 'p2'])).toEqual([]);
       });
-      it('keeps its selection while the lines that stand are under the limit, and is no line itself', () => {
+      it('keeps its selection while it is away, whatever stands: it is no line and blocks no new line', () => {
         // Two at load and two selected stand: four lines. The fifth asked for is away. Limit five: nothing lets go.
-        expect(givingWay(hidden('p2', 'turned-away'), all, ['p0', 'p1', 'p2'], 0, 5)).toEqual([]);
-        // The same with one row's line: five lines stand, the limit is reached, and the one that is away is let go. Nothing that stands is.
-        expect(givingWay(hidden('p2', 'turned-away'), all, ['p0', 'p1', 'p2'], 1, 5)).toEqual(['p2']);
-        expect(givingWay(hidden('p2', 'off-screen'), all, ['p0', 'p1', 'p2'], 1, 5)).toEqual(['p2']);
-        expect(givingWay(hidden('p2', 'covered'), all, ['p0', 'p1', 'p2'], 1, 5)).toEqual(['p2']);
+        expect(givingWay(hidden('p2', 'turned-away'), all, ['p0', 'p1', 'p2'], 0, [], 5)).toEqual([]);
+        // The same with one row's line: five lines stand, the limit is reached. The one that is away stays selected.
+        for (const reason of ['turned-away', 'off-screen', 'covered'] as const) {
+          expect(givingWay(hidden('p2', reason), all, ['p0', 'p1', 'p2'], 1, [], 5)).toEqual([]);
+          expect(givingWay(hidden('p2', reason), all, ['p0', 'p1', 'p2'], 1, ['p2'], 5)).toEqual([]);
+        }
+        // A new line past the limit lets the oldest that stands go, as ever, and never the one that is away, however old it is.
+        expect(givingWay(hidden('p0', 'turned-away'), all, ['p0', 'p1', 'p2'], 2, ['p0'], 5)).toEqual(['p1']);
       });
-      it('is the first to be let go when the limit is reached, before the oldest that stands, however old it is', () => {
-        // p0 is the oldest selection and is away. Two at load, p1, p2 and two rows' lines: six lines for a limit of five.
-        expect(givingWay(hidden('p0', 'turned-away'), all, ['p0', 'p1', 'p2'], 2, 5)).toEqual(['p0', 'p1']);
-        // With one row's line the limit is only reached: the one that is away goes and both that stand stay.
-        expect(givingWay(hidden('p0', 'turned-away'), all, ['p0', 'p1', 'p2'], 1, 5)).toEqual(['p0']);
-        // Under the limit it stays selected, to come back when its tissue faces again.
-        expect(givingWay(hidden('p0', 'turned-away'), all, ['p0', 'p1', 'p2'], 0, 5)).toEqual([]);
+      it('is let go at the moment it faces again if no line is free, before any that stands, however new it is', () => {
+        const none = {shown: [], hidden: [], kept: 0};
+        // Two at load, p0, p1 and one row's line stand: five. p2, the newest selection, was away and faces again: a sixth.
+        expect(givingWay(none, all, ['p0', 'p1', 'p2'], 1, ['p2'], 5)).toEqual(['p2']);
+        // The solver may have turned it away for the limit itself: the same.
+        expect(givingWay(hidden('p2', 'over-limit'), all, ['p0', 'p1', 'p2'], 1, ['p2'], 5)).toEqual(['p2']);
+        // The oldest selection coming back: it goes, and the ones that stand stay.
+        expect(givingWay(none, all, ['p0', 'p1', 'p2'], 1, ['p0'], 5)).toEqual(['p0']);
+        // Without the word that it was away, the oldest that stands would go instead: that is a new line's rule, not this one.
+        expect(givingWay(none, all, ['p0', 'p1', 'p2'], 1, [], 5)).toEqual(['p0']);
       });
-      it('is never let go twice', () => {
-        const out = givingWay({shown: [], hidden: [{id: 'p0', reason: 'turned-away'}, {id: 'p1', reason: 'turned-away'}], kept: 0}, all, ['p0', 'p1', 'p2'], 3, 5);
+      it('returns if a line has come free by then', () => {
+        const none = {shown: [], hidden: [], kept: 0};
+        // Two at load, p0, p1 and p2 coming back: five lines, the limit. Nothing lets go.
+        expect(givingWay(none, all, ['p0', 'p1', 'p2'], 0, ['p2'], 5)).toEqual([]);
+        // One at load fewer asked for and a row's line instead: still five.
+        expect(givingWay(none, all.slice(1), ['p0', 'p1', 'p2'], 1, ['p2'], 5)).toEqual([]);
+      });
+      it('lets the oldest go first when two come back and one line is free, and counts each once', () => {
+        const none = {shown: [], hidden: [], kept: 0};
+        // Two at load, one row's line, p2 standing: four. p0 and p1 come back: six. One must go: p0, the older.
+        expect(givingWay(none, all, ['p0', 'p1', 'p2'], 1, ['p0', 'p1'], 5)).toEqual(['p0']);
+        // Two rows' lines: seven. Both that come back go, and nothing that stands.
+        expect(givingWay(none, all, ['p0', 'p1', 'p2'], 2, ['p0', 'p1'], 5)).toEqual(['p0', 'p1']);
+        // Three rows' lines: eight. Both go, and then the one that stands, the limit holding at every moment.
+        const out = givingWay(none, all, ['p0', 'p1', 'p2'], 3, ['p0', 'p1'], 5);
         expect(out).toEqual(['p0', 'p1', 'p2']);
         expect(new Set(out).size).toBe(out.length);
+      });
+      it('takes no place from a label that stands when it comes back: it is ranked after every other', () => {
+        const five = [label('a', '1'), dwell('b'), dwell('c'), dwell('d'), label('e', '2')];
+        expect(ids(ranked(five, ['b', 'c'], ['c']))).toEqual(['a', 'e', 'b', 'd', 'c']);
+        expect(ids(ranked(five, ['b', 'c'], ['b', 'c']))).toEqual(['a', 'e', 'd', 'b', 'c']);
+        // A label that is not selected is not moved by the word.
+        expect(ids(ranked(five, ['b', 'c'], ['d']))).toEqual(['a', 'e', 'c', 'b', 'd']);
       });
     });
     it('lets nothing go that is hidden for another reason, and nothing that is not selected', () => {

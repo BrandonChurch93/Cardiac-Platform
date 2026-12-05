@@ -251,12 +251,13 @@ export function spotsFor(labels: readonly Label[], anchors: readonly SpotAnchor[
 
 /**
  * The labels asked for, in the order the solver gives way: those the screen shows at load first, in config's order; then
- * the selected, newest first; then the one the pointer rests on. So when two dots would share a place or there is no
- * room, a newly pressed spot's label stands and an older one gives way, and a rest never displaces a selection.
- * `selected` is in the order the visitor selected them.
+ * the selected, newest first; then the one the pointer rests on; then a selection that was away on the frame before.
+ * So when two dots would share a place or there is no room, a newly pressed spot's label stands and an older one gives
+ * way, a rest never displaces a selection, and a selection that comes back takes no place from a label that stands.
+ * `selected` is in the order the visitor selected them; `wasAway` are the selections that were away after the last layout.
  */
-export function ranked(asked: readonly Label[], selected: readonly string[]): Label[] {
-  const rank = (l: Label) => l.show === 'load' ? 0 : selected.includes(l.id) ? selected.length - selected.indexOf(l.id) : selected.length + 1;
+export function ranked(asked: readonly Label[], selected: readonly string[], wasAway: readonly string[] = []): Label[] {
+  const rank = (l: Label) => l.show === 'load' ? 0 : !selected.includes(l.id) ? selected.length + 1 : wasAway.includes(l.id) ? selected.length + 2 : selected.length - selected.indexOf(l.id);
   return asked.map((label, i) => ({label, i})).sort((a, b) => rank(a.label) - rank(b.label) || a.i - b.i).map(x => x.label);
 }
 
@@ -271,24 +272,26 @@ export function crowdedOut(solution: Solution, selected: readonly string[]): str
 /**
  * The selected labels that cannot be pointed at on this frame: their tissue has turned away, or their dot lies off the
  * screen or under a panel. Such a label leaves in the unpin time and its selection is kept, so it comes back when the
- * tissue faces again (ruling of the lead). While away it is no line.
+ * tissue faces again (ruling of the lead). While away it is no line and it blocks no new line.
  */
 export function away(solution: Solution, selected: readonly string[]): string[] {
   return selected.filter(id => solution.hidden.some(h => h.id === id && (h.reason === 'turned-away' || h.reason === 'off-screen' || h.reason === 'covered')));
 }
 
 /**
- * The selected labels that let go after a layout, so that pressed always means shown and the limit holds. First, when
- * the lines that stand have reached the limit, every selection that is away: it is no line, and it is the first to be
- * let go (ruling of the lead). Then those whose place another dot holds or that have no slot. Then, of the labels that
- * could otherwise stand, the oldest selected for each line past the limit. In that order: a label that gives its place
- * to a newer one beside it is not a line, so it does not cost an older selection its place.
+ * The selected labels that let go after a layout, so that pressed always means shown and the limit holds. First those
+ * whose place another dot holds or that have no slot. Then, when the labels that could stand pass the limit, a
+ * selection that was away and faces again on this frame: it is let go only at that moment and only if no line is free
+ * (ruling of the lead), the oldest of them first. Then the oldest selected for each line still past the limit. In that
+ * order: a label that gives its place to a newer one beside it is not a line, so it costs no other selection its place.
+ * A selection that is still away is never let go here. `wasAway` are the selections that were away after the last layout.
  */
-export function givingWay(solution: Solution, asked: readonly Label[], selected: readonly string[], sources: number, max = config.layout.hairlines.max): string[] {
+export function givingWay(solution: Solution, asked: readonly Label[], selected: readonly string[], sources: number, wasAway: readonly string[] = [], max = config.layout.hairlines.max): string[] {
   const crowded = crowdedOut(solution, selected);
   const standing = asked.filter(l => !crowded.includes(l.id) && !solution.hidden.some(h => h.id === l.id && h.reason !== 'over-limit'));
-  const gone = standing.length + sources >= Math.floor(max) ? away(solution, selected) : [];
-  return [...gone, ...crowded, ...letGo(standing, selected.filter(id => !crowded.includes(id) && !gone.includes(id)), sources, max)];
+  const over = Math.max(0, standing.length + sources - Math.floor(max));
+  const refused = selected.filter(id => wasAway.includes(id) && standing.some(l => l.id === id)).slice(0, over);
+  return [...crowded, ...refused, ...letGo(standing.filter(l => !refused.includes(l.id)), selected.filter(id => !crowded.includes(id) && !refused.includes(id)), sources, max)];
 }
 
 /**
