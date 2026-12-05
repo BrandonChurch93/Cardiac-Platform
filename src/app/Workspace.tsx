@@ -149,7 +149,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>
         {leftFoot}</aside>)}
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
-        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true">{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
+        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true">{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
       </div>}
       {wave?<WaveTransport/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
     </main>

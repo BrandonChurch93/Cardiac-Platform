@@ -160,3 +160,19 @@ it('marks a surface opened from a chip or the top line as a popover, and the gui
   expect(entry.match(/<Dialog\b/g)).toHaveLength(1);expect(entry).not.toMatch(/<dialog\b/);
   expect(entry).toMatch(/className=\{css\.guidePointer\} \{\.\.\.fixed\('chrome'\)\}/);
 });
+it('marks the right wing as the glass the pointer light reads, and nothing else in the room',()=>{
+  // The lead's ruling, 8:05 PM and 8:32 PM MT, 4 December 2026: a hook for the scene's
+  // pointer light on the element that draws the glass. It changes no look by itself.
+  let seen=0;
+  for(const [path,r] of addresses){
+    if(r.kind!=='screen'||['IN-2','IN-3'].includes(r.screen.code))continue;
+    for(const size of ['wide','medium'] as const){
+      band=size;const h=screen(path),tags=[...h.matchAll(/<\w+\b[^>]*data-pointer-glass="[^"]*"[^>]*>/g)].map(m=>m[0]);
+      const right=/<div\b[^>]*class="[^"]*_rightWing_[^"]*"[^>]*>/.test(h);
+      expect(tags.length,path+' '+size).toBe(right?1:0);
+      for(const tag of tags){expect(tag).toMatch(/^<div\b[^>]*class="[^"]*_rightWing_/);expect(tag).toContain('data-pointer-glass="true"');expect(tag).toContain('data-panel-place="true"');}
+      if(right)seen++;
+    }
+  }
+  expect(seen).toBeGreaterThan(60);
+});
