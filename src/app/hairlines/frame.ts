@@ -103,6 +103,16 @@ export function rowMiddle(box: Box, on: (x: number, y: number) => boolean): [Pt,
 }
 
 /**
+ * Whether a visitor can see a row: the middle of its height lies inside every box given, which are the row's panel and
+ * each parent that cuts off what lies outside it. The layout mark may sit on the glass while an unmarked pane scrolls
+ * inside it, so the panel's box alone does not say.
+ */
+export function rowSeen(row: Box, within: readonly Box[]): boolean {
+  const middle = (row[1] + row[3]) / 2;
+  return isBox(row) && within.every(b => isBox(b) && middle >= b[1] && middle <= b[3]);
+}
+
+/**
  * Where a row's line ends: on the outer edge of the row's panel that faces the heart, at the row's height, so that no
  * part of the line lies under the panel's glass (ruling of the lead, read from the key picture K1). Null when the panel
  * is not beside the heart: a sheet that lies across the heart's middle has no such edge.

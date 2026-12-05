@@ -18,7 +18,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, ranked, readDrawn, rowMiddle, separationOf, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, ranked, readDrawn, rowMiddle, rowSeen, separationOf, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
@@ -146,9 +146,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     for (const el of document.querySelectorAll('[data-hairline-source]')) {
       const box = boxOf(el), panel = el.closest('[data-layout-role]');
       if (!(box[2] > box[0] && box[3] > box[1])) continue;
-      // A row scrolled out of its panel has no line.
-      let surface: Box | null = null;
-      if (panel) { surface = boxOf(panel); const middle = (box[1] + box[3]) / 2; if (panel.getAttribute('aria-hidden') === 'true' || middle < surface[1] || middle > surface[3]) continue; }
+      // A row scrolled out of sight has no line: out of its panel, or out of a pane that scrolls inside the panel and carries no mark.
+      const surface = panel ? boxOf(panel) : null;
+      if (panel?.getAttribute('aria-hidden') === 'true' || !rowSeen(box, [...(surface ? [surface] : []), ...clippers(el).map(boxOf)])) continue;
       out.push({anchor: el.getAttribute('data-hairline-source')!, box, panel: surface, middle: surface ? middleOf(el, box, surface) : null});
     }
     return out;

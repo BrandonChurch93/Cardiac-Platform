@@ -74,6 +74,12 @@ it('holds no timing or size of its own: they come from config and the measured s
   expect(source).not.toMatch(/setTimeout|setInterval|requestAnimationFrame|transition|animation/);
 });
 
+it('judges whether a row is seen against its panel and every parent that cuts it off, not against the marked panel alone', () => {
+  expect(source).toMatch(/!rowSeen\(box, \[\.\.\.\(surface \? \[surface\] : \[\]\), \.\.\.clippers\(el\)\.map\(boxOf\)\]\)/);
+  // No test of the row's height is left that reads the marked panel's box by itself.
+  expect(source).not.toMatch(/middle < surface\[1\]|middle > surface\[3\]/);
+});
+
 // `data-hairline-reach` is proposed to the judge's writer and not yet agreed: it tells a spot reached by keyboard alone from one a pointer can hit.
 it('marks only what the judge agreed to read, and the one mark proposed to it', () => {
   const marks = [...new Set(source.match(/data-hairline-[a-z]+/g))].sort();
