@@ -11,6 +11,7 @@ import {emptyBook,type Book} from './caseSession';
 import {wallBookReducer} from './wallPoint';
 import {caseAtlasSource,flyCaseAtlas} from './caseAtlasFlight';
 import {chartScreenPoint,cuesFor,matchesGuidedChart,operate} from './guideActions';
+import {guideAim} from './guideAim';
 import css from '../ui/room.module.css';
 import {fixed} from './panelLayout';
 import {heartShareVar} from './useSheetFit';
@@ -139,7 +140,7 @@ export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:b
       // Frame their real shared bounds, not just the virtual pointer's SVG.
       const frame=el.matches('[data-guide-target="wall-chart"]')&&window.matchMedia('(max-width:650px)').matches
         ?el.closest('[data-wall-editor="editable"]')??el:el;
-      frame.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect();
+      frame.dispatchEvent(new CustomEvent(guideAim,{bubbles:true}));frame.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect();
       const xy=chartScreenPoint(el,c);
       if(pointer.current){pointer.current.style.transform='translate('+Math.round(xy?.x??r.left+Math.min(r.width*.75,r.width-12))+'px,'+Math.round(xy?.y??r.top+Math.min(r.height*.5,22))+'px)';pointer.current.style.opacity='1'}
     };

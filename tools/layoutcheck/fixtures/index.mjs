@@ -4,16 +4,25 @@
 import {fileURLToPath} from 'node:url';
 
 export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
-const S = 'satisfied', F = 'failed', U = 'unproven';
+const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
   chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings';
-const fx = (name, size, expect) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect});
+// A fourth argument: words that the reason of a named clause must hold, so what the judge prints is itself held to a fixture.
+const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
+// The three clauses of the angles limit, which are not applicable below the medium breakpoint (lead's ruling 2, 5 December 2026, 1:16 AM MT:
+// "APPROVED as you state it (every text node and painted surface inside a marked element, every panel measures flat, then not applicable)").
+const edge = 'inward-edge-ratio-and-text-slant', hover = 'hover-panel-facing', square = 'square-list-or-document', angles = r => ({[edge]: r, [hover]: r, [square]: r});
+const flatSheets = 'every text node and painted surface is inside a marked element, and every panel measures flat';
+const stageNotBuilt = "the stage's conditions (S1 to S5, and the centre rules (i) and (ii)) are not built in this judge yet";
+const zero = {[cap]: 'elements let off as following time: 0'}; // a screen with none says zero
+export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter(([clause, words]) => !observations.some(o => o.clause === clause && o.reason.includes(words)))
+  .map(([clause, words]) => ({clause, want: 'reason holding: ' + words, got: observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
 
 export const fixtures = [
-  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}),
-  fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}),
-  fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}),
-  fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}),
+  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),
+  fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
+  fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets, [hover]: flatSheets, [square]: flatSheets}),
+  fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets}),
   fx('unmarked-panel', 'wide', {[count]: F, [chips]: U, [wings]: U}),
   fx('unmarked-text', 'wide', {[count]: F}),
   fx('too-many-supporting', 'wide', {[count]: F}),
@@ -22,7 +31,7 @@ export const fixtures = [
   fx('weight-400', 'wide', {[text]: F, [count]: S}),
   fx('uppercase', 'medium', {[text]: F}),
   fx('shouting', 'phone', {[text]: F}),
-  fx('title-case', 'wide', {[text]: F}),
+  fx('title-case', 'wide', {[text]: F}, {[text]: 'only by the rule "every word capitalised", whose numbers 3 words and 4 letters are provisional'}),
   fx('unequal-figures', 'wide', {[text]: F}),
   fx('unequal-figures', 'phone', {[text]: F}),
   fx('small-target', 'phone', {[touch]: F}),
@@ -48,7 +57,9 @@ export const fixtures = [
   fx('four-chips', 'wide', {[chips]: F}),
   fx('chip-left', 'wide', {[chips]: F, [count]: S}),
   fx('chrome-wrapper', 'wide', {[count]: F, [chips]: F}),
-  fx('turned-sheet', 'phone', {[sheets]: F, [count]: F}),
+  fx('turned-sheet', 'phone', {[sheets]: F, [count]: F, ...angles(F)}),
+  // Below the medium breakpoint the angles are not applicable only from a whole census: words outside every marked element leave them unproven.
+  fx('unmarked-text', 'phone', angles(U)),
   fx('floating-sheet', 'phone', {[sheets]: F}),
   fx('sheet-role-above-medium', 'wide', {[count]: F}),
   fx('sheet-role-above-medium', 'medium', {[count]: F}),
@@ -82,9 +93,28 @@ export const fixtures = [
   fx('card-cut-by-window', 'wide', {[runs]: F}),
   fx('card-cut-by-window', 'medium', {[runs]: F}),
   fx('line-below-window', 'wide', {[runs]: F}),
-  fx('rows-cut-by-scroller', 'wide', {[runs]: U, [cap]: U}),
-  fx('figure-out-of-view-in-scroller', 'wide', {[runs]: U}),
-  fx('figure-out-of-view-in-scroller', 'medium', {[runs]: U}),
+  fx('rows-cut-by-scroller', 'wide', {[runs]: S, [cap]: S}),
+  fx('rows-cut-by-scroller', 'medium', {[runs]: S, [cap]: S}),
+  fx('rows-cut-by-scroller', 'phone', {[runs]: S, [cap]: S}),
+  // The window-edge ruling: a scrolling box whose edge lies on the window's edge is the cutter, and what it holds is judged at the stops.
+  fx('sheet-body-on-window-edge', 'phone', {[runs]: S, [cap]: S}),
+  fx('sheet-body-on-window-edge', 'tablet', {[runs]: S, [cap]: S}),
+  fx('sheet-body-0.4-above-window-edge', 'phone', {[runs]: S, [cap]: S}),
+  fx('fixed-body-on-window-edge', 'phone', {[runs]: F, [cap]: F}, {[runs]: 'cut by the window, lie outside it, or are cut by a box that cannot scroll'}),
+  fx('sheet-body-past-window-edge', 'phone', {[runs]: F, [cap]: F}, {[runs]: 'cut by the window, lie outside it, or are cut by a box that cannot scroll'}),
+  fx('whole-kinds-in-sheet-body-on-window-edge', 'phone', {[runs]: S, [cap]: S}),
+  fx('cut-beside-sheet-body-on-window-edge', 'phone', {[runs]: F}, {[runs]: 'cut by the window, lie outside it, or are cut by a box that cannot scroll'}),
+  fx('wide-row-in-sheet-body-on-window-edge', 'phone', {[runs]: F, [cap]: F}),
+  fx('rail-on-window-edge', 'phone', {[runs]: S, [cap]: S}),
+  fx('fixed-rail-on-window-edge', 'phone', {[runs]: F, [cap]: F}),
+  fx('scroller-in-top-line', 'medium', {[runs]: F}),
+  fx('scroller-starts-part-way', 'medium', {[runs]: F}),
+  fx('scroller-in-panel-with-no-heading', 'medium', {[runs]: U}),
+  fx('unseen-text-in-scroller', 'medium', {[cap]: F}),
+  fx('scroller-in-scroller', 'medium', {[cap]: U}),
+  fx('scroller-too-long', 'medium', {[cap]: U}),
+  fx('figure-out-of-view-in-scroller', 'wide', {[runs]: S}),
+  fx('figure-out-of-view-in-scroller', 'medium', {[runs]: S}),
   fx('figure-taller-than-scroller', 'wide', {[runs]: F}),
   fx('figure-taller-than-scroller', 'medium', {[runs]: F}),
   fx('cut-by-fixed-box', 'wide', {[runs]: F, [cap]: F}),
@@ -98,13 +128,20 @@ export const fixtures = [
   fx('fill-changes-under-judge', 'wide', {[cap]: U}),
   fx('readout-agrees', 'wide', {[stage]: U}),
   fx('readout-agrees', 'phone', {[stage]: U}),
-  fx('readout-off-by-ten', 'wide', {[stage]: F}),
+  fx('readout-off-by-ten', 'wide', {[stage]: F}, {[stage]: 'disagree by more than 2 px (provisional)'}),
   fx('readout-on-dark-canvas', 'wide', {[stage]: F}),
   fx('readout-heart-joined-to-reflection', 'wide', {[stage]: F}),
   fx('readout-changes', 'wide', {[stage]: U}),
   fx('readout-not-frozen', 'wide', {[stage]: U}),
   fx('text-hidden-in-fixed-box', 'wide', {[cap]: F}),
-  fx('text-scrolled-out', 'wide', {[cap]: U}),
+  fx('text-scrolled-out', 'wide', {[cap]: S}),
+  fx('text-scrolled-out', 'medium', {[cap]: S}),
+  // The edge ruling: the ink decides, not the font's box. Both truths, and what the judge must say of each.
+  fx('row-box-above-scroller-top', 'medium', {[runs]: S, [cap]: S}, {[cap]: 'held whole though a character box stood over a scrolling box\'s edge'}),
+  fx('row-ink-at-scroller-top', 'medium', {[runs]: F, [cap]: F}, {[cap]: 'ink reaches the edge row; the picture cannot tell cut from touching'}),
+  fx('row-pulled-above-scroller-top', 'medium', {[runs]: F, [cap]: F}, {[cap]: 'never came whole into view'}),
+  fx('marked-capital-at-scroller-top', 'medium', {[runs]: U, [cap]: U}, {[cap]: 'not plain letters, digits or signs'}),
+  fx('page-changes-at-scroller-top', 'medium', {[runs]: U, [cap]: U}, {[cap]: 'the page changes without the text'}),
   fx('text-in-closed-box', 'wide', {[cap]: S}),
   fx('small-text-in-inline-overflow', 'wide', {[cap]: F}),
   fx('page-longer', 'wide', {[runs]: F}),
@@ -138,5 +175,30 @@ export const fixtures = [
   fx('page-error', 'wide', {[runs]: F}),
   fx('console-error', 'medium', {[runs]: F}),
   fx('missing-file', 'phone', {[runs]: F}),
-  fx('outside-request', 'tablet', {[runs]: F})
+  fx('outside-request', 'tablet', {[runs]: F}),
+  // Elements that follow time (data-follows-time), measured at the plain address and the still one. Each screen says how many were let off.
+  fx('follows-place', 'wide', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked place: div.follower)'}),
+  fx('follows-place', 'phone', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked place: div.follower)'}),
+  fx('follows-words', 'wide', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked words: div.follower)'}),
+  fx('follows-words', 'medium', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked words: div.follower)'}),
+  fx('follows-place-with-text', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "place" holds no text'}),
+  fx('follows-place-size-differs', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "place" keeps its width and height'}),
+  fx('follows-place-child-moves', 'wide', {[cap]: U}, {[cap]: 'elements let off as following time: 1 (1 marked place: div.follower)'}),
+  fx('mover-unmarked', 'wide', {[cap]: U}, zero),
+  fx('follows-words-box-differs', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "words" keeps its box'}),
+  fx('follows-unknown-value', 'wide', {[cap]: U}, {[cap]: 'is not one of "place" and "words"'}),
+  fx('follows-marked-at-one-address', 'wide', {[cap]: U}, {[cap]: 'carries the mark at one address only'}),
+  // The stage mark (lead, 5 December 2026, 2:57 AM MT): a role of its own kind that covers nothing. Until its conditions S1 to S5 are
+  // built, a view with a marked stage reads unproven on the stage clause with that sentence, and is never satisfied there. The window
+  // and a clipping box above it may cut the stage's box: it is no cut surface, and both of its boxes are printed. An empty visible box fails.
+  fx('stage-marked', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, {[stage]: stageNotBuilt}),
+  fx('stage-marked', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, {[stage]: stageNotBuilt}),
+  fx('stage-marked', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {[stage]: stageNotBuilt}),
+  fx('stage-holds-words', 'wide', {[stage]: U, [count]: F}, {[stage]: stageNotBuilt, [count]: '1 text node(s) lie outside every marked element'}),
+  fx('stage-holds-words', 'phone', {[stage]: U, [count]: F, ...angles(U)}, {[count]: '1 text node(s) lie outside every marked element'}),
+  fx('stage-cut-by-window', 'wide', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box -192,64,2304,522 px, visible box 0,64,1920,522 px'}),
+  fx('stage-cut-by-window', 'medium', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box -128,64,1536,368 px, visible box 0,64,1280,368 px'}),
+  fx('stage-cut-by-fixed-box', 'wide', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box 526,14,868,622 px, visible box 576,64,768,522 px'}),
+  fx('stage-out-of-view', 'wide', {[stage]: F, [runs]: S, [count]: S}, {[stage]: 'has an empty visible box'}),
+  fx('stage-out-of-view', 'phone', {[stage]: F, [runs]: S, [count]: S}, {[stage]: 'has an empty visible box'})
 ];
