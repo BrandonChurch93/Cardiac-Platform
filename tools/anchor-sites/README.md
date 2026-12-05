@@ -375,6 +375,39 @@ The browser part runs only when this tool's own word is set: `ANCHOR_SITES_BROWS
 The merge's run is this one, made before every push that touches `tools/anchor-sites`, and its exit code is
 given with the push:
 
-    ANCHOR_SITES_BROWSER=1 npx vitest run tools/anchor-sites/page-boxes.test.mjs
+    ANCHOR_SITES_BROWSER=1 npx vitest run tools/anchor-sites/page-boxes.test.mjs tools/anchor-sites/site-turns.test.mjs
 
 Limits. One browser (software GL). Pixel ratio 1 only. `scar-truth.test.mjs` proves, with pictures made in the test, that the judgment passes and fails each way listed above.
+
+## The sites in turned views
+
+`site-turns.mjs` reads, on the BUILT product, where each anchor site is hidden when a visitor turns the heart.
+It gives no verdict: every line is headed "a reading, not a verdict". Exit code 0: the reading was made; 2: it could not be.
+
+    npm run build
+    node tools/anchor-sites/site-turns.mjs --size 1920x1080 --frames 0,8,16 --step 10 --fine -46:2:2 --says "<which build this is>"
+
+- It turns the heart by the driver's own pointer, as a visitor's drag: pressed on the canvas itself, moved a
+  few pixels at a time, held still, let go. No event is made in the page. No key, no control.
+- It reads at rest: two reads of the readout that agree and both say `frame.atRest`.
+- It asks the product for its readout as it is today, the anchors with `{visible:true}`, and nothing else. It edits nothing.
+- The scene's word for a site: seen, or hidden by `turned away` (the scene's `facing`), `behind tissue` (the
+  scene's `visible`, for a site that faces), `off the canvas` (the scene's `screen` against its canvas box and the window).
+- Beside that word, and no part of it: which boxes of the page paint over the site (`page-boxes.mjs`).
+  A label's own line or dot on its site is such a box, and is named as the page names it.
+- It reads a page held at each frame asked. If a held page takes no drag, it says so and reads a live page, the frames as they come.
+- Way A stands beside the scene's word: this tool's own model (`sightOf` in `site-turns-core.mjs`, the scene's
+  rule written again, on the heart file's drawn mesh moved by the product's beat, at the azimuth the page read).
+  Way A is not BUILT. Where the two differ, both are printed. Neither is tuned: the slack and the normal's step
+  are read from the scene's file and used as they are.
+- It prints: which way a drag to the right takes `camera.azimuth`; how far the turn reached and whether that
+  is all round; what a drag up or down changes in the readout; the frames read; and every turn where a site's
+  word is not the same at each frame, frame by frame.
+- It cannot judge a readout version it does not know, or a build whose readout names no anchors: the sites
+  must stand in the config the dist was built from.
+- It does not know which commit the dist was built from. The caller says it with `--says`; the word is printed as the caller's.
+
+Limits. The pointer is a mouse at every size; a finger is not tried. Elevation and zoom are left as the page
+loads them. The walk goes one way round; the other way is tried once. A turn asked lands within half a pixel
+of drag (0.23 degrees). The pointer stays on the canvas where it let go, so the pointer's light is on.
+One browser (software GL), pixel ratio 1. It writes no file; the browser's profile stays in one folder, its size printed.
