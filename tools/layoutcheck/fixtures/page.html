@@ -362,12 +362,13 @@
         ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {}),
         canvas: {...(more.canvas ?? {}), pixelRatio: 1}, quality: quality()}; };
     // One arrival, and no beat (lead, 5 December 2026, 3:37 AM MT: "a heart that stands with one arrival"). The judge asks the readout
-    // once in its wait on frame.settled (this page's readout is version 1 and has no such word, so once), once to cut its pictures
-    // to the heart, once before its first picture and once after it. On the fourth asking, when the first picture has been taken, a square arrives inside the heart, once; nothing moves after it, and the scene's time runs on.
+    // once in its wait on frame.settled (this page's readout is version 1 and has no such word, so once), once for its first look
+    // at the level when the reading begins (lead, 5 December 2026, 8:11 AM MT; tree.mjs, levelSeen), once to cut its pictures
+    // to the heart, once before its first picture and once after it. On the fifth asking, when the first picture has been taken, a square arrives inside the heart, once; nothing moves after it, and the scene's time runs on.
     // Timed by the asking and not by the clock, so the arrival falls between the first picture and the next on any machine. The
     // page's expected reason ("changed once (a to b1") fails the page if the judge ever asks in another order.
     if (q === 'readout-one-arrival' && !held) { const plain = host.priorbeatReadout; let asked = 0;
-      host.priorbeatReadout = (...given) => { if (++asked === 4) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - 15, e.cy - 15, 30, 30); } return plain(...given); }; }
+      host.priorbeatReadout = (...given) => { if (++asked === 5) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - 15, e.cy - 15, 30, 30); } return plain(...given); }; }
   }
   // Under ?studyFrame the page is held, as it always was here: two events of one time, marked frozen, and nothing moves.
   // At the plain address the heart beats from load: a bar inside the heart moves with the scene's time (which runs four
