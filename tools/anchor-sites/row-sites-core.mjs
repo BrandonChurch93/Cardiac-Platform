@@ -90,14 +90,27 @@ export function endWordsOf(at){
 }
 
 /**
+ * The scene's picture when a page was read, from the scene's own readout (src/core/scene-readout.ts): how many steps its
+ * frame-rate fallback had taken (quality.fallbackStep), each step as the scene logs it (quality.log), the tier and the pixel
+ * ratio it then drew with. read:false where the page gives no readout, or one that does not say, or one whose count and log
+ * do not agree: that is never taken for "not stepped down".
+ */
+export function pictureOf(readout){
+  const q=readout?.quality,log=q?.log;
+  if(!isObject(q)||!Number.isInteger(q.fallbackStep)||q.fallbackStep<0||!Array.isArray(log)||log.length!==q.fallbackStep)return {read:false};
+  return {read:true,steps:q.fallbackStep,log:log.map(e=>`${e.kind} ${e.from} to ${e.to} at frame ${e.atFrame}`),pixelRatio:readout.canvas?.pixelRatio??null,tier:q.tier??null};
+}
+const pictureWords=p=>!p.read?'not read (the page gave no readout that says)':`${p.steps} steps${p.steps?` (${p.log.join(', ')})`:''}, tier "${p.tier}", pixel ratio ${p.pixelRatio}`;
+
+/**
  * The survey of the pages read. pages: [{code,address,case,state,ready,anchors:[{id,screen}],marks:[{id,part,kind,state,x1,y1,x2,y2}],
- * rows:[{words,value,source}],notDrawn:[{words,value,source,hiddenBy}] (rows in the page that are not drawn; absent when none),
+ * rows:[{words,value,source}],picture (what pictureOf gives; a page without it counts as not read),notDrawn:[{words,value,source,hiddenBy}] (rows in the page that are not drawn; absent when none),
  * ends:{<row's number>:words}}]. A row at rest is a row the page draws; a row that is not drawn is listed apart and counted apart.
  * It makes no verdict.
  */
 export function surveyOf(config,pages){
   const screens=pages.map(p=>{const caseKey=caseKeyOf(config,p.case);
-    return {code:p.code,address:p.address,case:p.case||'',caseKey,state:p.state,ready:p.ready,carried:(p.anchors??[]).map(a=>a.id),
+    return {code:p.code,address:p.address,case:p.case||'',caseKey,state:p.state,ready:p.ready,carried:(p.anchors??[]).map(a=>a.id),picture:p.picture?.read?p.picture:{read:false},
       labelled:(p.marks??[]).filter(m=>m.part==='line'&&m.kind==='label').map(m=>m.id),
       rows:p.rows.map((row,i)=>({words:row.words,value:row.value,source:row.source??null,site:siteOfRow(config,caseKey,row),line:lineOfRow(row,p.marks,p.anchors),end:p.ends?.[i]??null})),
       // A row that is in the page and not drawn (inside a closed disclosure, say): listed apart with what hides it. It is no row at rest.
@@ -114,7 +127,11 @@ export function surveyOf(config,pages){
     .map(x=>({...x,carried:screens.filter(s=>s.carried.includes(x.id)).map(s=>s.code),labelled:screens.filter(s=>s.labelled.includes(x.id)).map(s=>s.code)}));
   const notReadAtRest=all.filter(({r})=>r.site.named.length&&!r.line.drawn).map(({s,r})=>({screen:s.code,words:r.words,sites:r.site.named.map(n=>n.id)}));
   const notDrawn=screens.flatMap(s=>s.notDrawn.map(r=>({screen:s.code,words:r.words,hiddenBy:r.hiddenBy,sites:r.site.named.map(n=>n.id)})));
-  return {screens,lineNoSite,sitesNoRow,notReadAtRest,notDrawn,
+  // The scene's picture when each screen was read: which screens had stepped down, which had not, which do not say.
+  const picture={read:screens.filter(s=>s.picture.read).length,
+    stepped:screens.filter(s=>s.picture.read&&s.picture.steps>0).map(s=>({screen:s.code,steps:s.picture.steps,log:s.picture.log,pixelRatio:s.picture.pixelRatio})),
+    notStepped:screens.filter(s=>s.picture.read&&s.picture.steps===0).map(s=>s.code),notRead:screens.filter(s=>!s.picture.read).map(s=>s.code)};
+  return {screens,lineNoSite,sitesNoRow,notReadAtRest,notDrawn,picture,
     counts:{screens:screens.length,rows:all.length,notDrawn:notDrawn.length,lines:all.filter(({r})=>r.line.drawn).length,named:all.filter(({r})=>r.site.named.length).length,notReadAtRest:notReadAtRest.length}};
 }
 
@@ -124,6 +141,7 @@ export function surveyLines(s,{limits}){
   const out=['limits: '+limits];
   for(const sc of s.screens){
     out.push(`${sc.code}, state "${sc.state}", ${sc.case?`case ${sc.case} (${sc.caseKey?'cases.'+sc.caseKey:'not in the config'})`:'no case'}: ${sc.rows.length} rows${sc.notDrawn.length?` drawn at rest and ${sc.notDrawn.length} not drawn`:''}; the drawn event carries: ${sc.carried.join(', ')||'none'}`);
+    out.push('  the scene\'s picture when this screen was read: '+pictureWords(sc.picture));
     for(const r of sc.rows){
       const config=r.site.entries.length?r.site.entries.map(e=>`${e.path} (by ${e.by})`).join(', ')
         :'no entry by these words'+(r.site.byValue.length?'; by its value only: '+r.site.byValue.map(v=>`${v.path} (${v.sites.length?'site '+v.sites.join(', '):'no site'})`).join(', '):'');
@@ -139,6 +157,10 @@ export function surveyLines(s,{limits}){
   list('sites named in the config that no row draws to',s.sitesNoRow,x=>`${x.id} (cases.${x.case}; drawn event ${on(x.carried)}; a label's line ${on(x.labelled)})`);
   list('NOT READ AT REST (the config names a site, the page at rest draws no line; nothing was pressed and no pointer moved)',s.notReadAtRest,x=>`${x.screen} "${x.words}" (${x.sites.join(', ')})`);
   list('rows in the page that are not drawn at rest (listed apart; not counted as rows at rest)',s.notDrawn,x=>`${x.screen} "${x.words}" (${x.hiddenBy}${x.sites.length?'; site named: '+x.sites.join(', '):''})`);
+  const pic=s.picture,codes=list=>list.length?': '+list.join(', '):'';
+  out.push(`the scene's picture when each screen was read (the scene's own readout, the steps of its frame-rate fallback): stepped down on ${pic.stepped.length} of ${s.screens.length} screens`
+    +(pic.stepped.length?': '+pic.stepped.map(x=>`${x.screen} (${x.steps} steps: ${x.log.join(', ')}; pixel ratio then ${x.pixelRatio})`).join(', '):'')
+    +`; not stepped down on ${pic.notStepped.length}${codes(pic.notStepped)}; not read on ${pic.notRead.length}${pic.notRead.length?' (the page gave no readout that says)':''}${codes(pic.notRead)}`);
   const c=s.counts;
   out.push(`${c.screens} screens, ${c.rows} rows drawn at rest and ${c.notDrawn} not drawn (${c.rows+c.notDrawn} in the page), ${c.lines} lines from a row at rest, ${c.named} rows with a site named, ${c.notReadAtRest} NOT READ AT REST. No verdict is made and no check hangs on this`);
   return out.map(l=>HEAD+l);

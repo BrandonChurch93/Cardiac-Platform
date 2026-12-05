@@ -10,7 +10,10 @@
 //     draws: the browser is asked (checkVisibility). A row that has a box and is not drawn (inside a closed
 //     disclosure) is listed apart with the name of what hides it, and is not counted as a row at rest;
 //   the lines: the hairline layer's own marks (data-hairline-id, -part, -kind, -state and the line's two ends);
-//   the sites the scene says it drew: the last "priorbeat:drawn" the page heard (listened for, never sent).
+//   the sites the scene says it drew: the last "priorbeat:drawn" the page heard (listened for, never sent);
+//   the scene's picture at that moment: the steps its frame-rate fallback had taken, and the tier, from the scene's own
+//     readout (quality.fallbackStep, quality.log, quality.tier). Printed under each screen and in one line at the end;
+//     "not read" where the readout does not say. The labels are known to blink at a step.
 // It presses nothing and moves no pointer. A row whose line would show only then is not seen here; where the config
 // names a site for a row and the page at rest draws no line from it, the row is listed as NOT READ AT REST.
 // For a line a row does draw, it says where the heart's end lies: it makes the heart's own picture from the page's
@@ -31,7 +34,7 @@ import {build} from 'vite';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {sceneView,screenVertices,outlineOf,rasterFaces,carrier,layerCells,readoutVersionOf} from './scar-truth-core.mjs';
-import {SURVEY_CODE,endWordsOf,surveyLines,surveyOf} from './row-sites-core.mjs';
+import {SURVEY_CODE,endWordsOf,pictureOf,surveyLines,surveyOf} from './row-sites-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -104,8 +107,8 @@ try{
       return {screen:h?.dataset.screen??null,case:h?.dataset.case??'',state:h?.dataset.heartState??null,rows,hidden,notDrawn,marks,layerAt:lb?[lb.x,lb.y]:null,viewBox:layer?.getAttribute('viewBox')??null,
         lists:{ol:document.querySelectorAll('main ol > li, aside ol > li').length},
         anchors:d?.anchors?.map(a=>({id:a.id,screen:a.screen,facing:a.facing}))??[],
-        readout:r?{version:r.version,canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame}:null};});
-    const p={code:screen.code,address:screen.address,case:read.case,state:read.state,ready,anchors:read.anchors,marks:read.marks,rows:read.rows,notDrawn:read.notDrawn,ends:{}};
+        readout:r?{version:r.version,canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame,quality:r.quality}:null};});
+    const p={code:screen.code,address:screen.address,case:read.case,state:read.state,ready,anchors:read.anchors,marks:read.marks,rows:read.rows,notDrawn:read.notDrawn,picture:pictureOf(read.readout),ends:{}};
     if(read.screen!==screen.code)say(`${screen.code}: the page names itself "${read.screen}"`);
     if(!ready)say(`${screen.code}: the heart did not say it was ready within ${waitS} s; the page is read as it stood`);
     if(read.hidden.length)say(`${screen.code}: ${read.hidden.length} rows are in the page and not shown (${read.hidden.map(r=>'"'+r.words+'"').join(', ')}); left out`);

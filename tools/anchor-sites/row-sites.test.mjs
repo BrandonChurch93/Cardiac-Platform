@@ -2,7 +2,7 @@
 // Asked by the lead, 5 December 2026, 6:51 and 6:58 AM MT.
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
-import {SURVEY_CODE,caseKeyOf,endWordsOf,entriesOf,lineOfRow,siteOfRow,sitesOf,surveyLines,surveyOf,valueEntriesOf} from './row-sites-core.mjs';
+import {SURVEY_CODE,caseKeyOf,endWordsOf,entriesOf,lineOfRow,pictureOf,siteOfRow,sitesOf,surveyLines,surveyOf,valueEntriesOf} from './row-sites-core.mjs';
 
 const config={cases:{about:'words',wren:{
   patient:{caseNumber:{value:'C-0417',label:'Case'},pumpingStrength:{value:32,unit:'%',label:'Pumping strength now'}},
@@ -165,5 +165,45 @@ describe('a row that is in the page and not drawn',()=>{
   it('is told from a row at rest by the browser\'s own word, and what hides it is named by the closed disclosure\'s head',()=>{
     const tool=readFileSync(new URL('./row-sites.mjs',import.meta.url),'utf8');
     for(const word of ['checkVisibility','details:not([open])',':scope > summary','notDrawn'])expect(tool.includes(word),word).toBe(true);
+  });
+});
+
+// Asked by the lead, 5 December 2026, 8:44 AM MT: say, at each size, whether the scene had stepped its picture down when the
+// page was read (the labels are known to blink at a step). The scene's own readout says it: quality.fallbackStep and quality.log.
+describe('the scene\'s picture when a screen was read',()=>{
+  const none={version:2,canvas:{pixelRatio:1},quality:{tier:'full',fallbackStep:0,log:[]}};
+  const two={version:2,canvas:{pixelRatio:.75},quality:{tier:'full',fallbackStep:2,log:[{step:1,kind:'reflection-size',from:1024,to:512,atFrame:181},{step:2,kind:'pixel-ratio',from:1,to:.75,atFrame:362}]}};
+  it('is read from the scene\'s own readout: the steps taken, each as the scene logs it, and the pixel ratio',()=>{
+    expect(pictureOf(none)).toEqual({read:true,steps:0,log:[],pixelRatio:1,tier:'full'});
+    expect(pictureOf(two)).toEqual({read:true,steps:2,log:['reflection-size 1024 to 512 at frame 181','pixel-ratio 1 to 0.75 at frame 362'],pixelRatio:.75,tier:'full'});
+  });
+  it('is not read where the page gives no readout, or a readout that does not say: never taken for "not stepped down"',()=>{
+    expect(pictureOf(null)).toEqual({read:false});
+    expect(pictureOf({version:2,canvas:{pixelRatio:1}})).toEqual({read:false});
+    expect(pictureOf({version:2,canvas:{pixelRatio:1},quality:{log:[]}})).toEqual({read:false});
+    // The log and the count must agree, or it is not read.
+    expect(pictureOf({version:2,canvas:{pixelRatio:1},quality:{fallbackStep:1,log:[]}})).toEqual({read:false});
+  });
+  it('is printed in one line of the survey, by screen, and changes no other line and no count',()=>{
+    const page=(code,readout)=>({code,address:'x/',case:'',state:'rest',ready:true,anchors:[],marks:[],rows:[],...(readout===undefined?{}:{picture:pictureOf(readout)})});
+    const pages=[page('A',none),page('B',two),page('C',null),page('D',none),page('E')];
+    const s=surveyOf(config,pages),out=surveyLines(s,{limits:'x'}).map(l=>l.slice('survey, nothing judged: '.length));
+    expect(s.picture).toEqual({read:3,stepped:[{screen:'B',steps:2,log:['reflection-size 1024 to 512 at frame 181','pixel-ratio 1 to 0.75 at frame 362'],pixelRatio:.75}],notStepped:['A','D'],notRead:['C','E']});
+    expect(out.at(-2)).toBe('the scene\'s picture when each screen was read (the scene\'s own readout, the steps of its frame-rate fallback): stepped down on 1 of 5 screens: B (2 steps: reflection-size 1024 to 512 at frame 181, pixel-ratio 1 to 0.75 at frame 362; pixel ratio then 0.75); not stepped down on 2: A, D; not read on 2 (the page gave no readout that says): C, E');
+    expect(out.at(-1)).toBe('5 screens, 0 rows drawn at rest and 0 not drawn (0 in the page), 0 lines from a row at rest, 0 rows with a site named, 0 NOT READ AT REST. No verdict is made and no check hangs on this');
+    expect(out).toContain('A, state "rest", no case: 0 rows; the drawn event carries: none');
+    // Ordered by the lead, 9:00 AM MT: per screen, the steps (their count, and the tier) are printed with the reading.
+    const under=code=>out[out.findIndex(l=>l.startsWith(code+', state'))+1];
+    expect(under('A')).toBe('  the scene\'s picture when this screen was read: 0 steps, tier "full", pixel ratio 1');
+    expect(under('B')).toBe('  the scene\'s picture when this screen was read: 2 steps (reflection-size 1024 to 512 at frame 181, pixel-ratio 1 to 0.75 at frame 362), tier "full", pixel ratio 0.75');
+    expect(under('C')).toBe('  the scene\'s picture when this screen was read: not read (the page gave no readout that says)');
+    expect(under('E')).toBe('  the scene\'s picture when this screen was read: not read (the page gave no readout that says)');
+    expect(s.screens.map(x=>x.picture.read)).toEqual([true,true,false,true,false]);
+    const clean=surveyLines(surveyOf(config,[page('A',none),page('D',none)]),{limits:'x'}).map(l=>l.slice('survey, nothing judged: '.length));
+    expect(clean.at(-2)).toBe('the scene\'s picture when each screen was read (the scene\'s own readout, the steps of its frame-rate fallback): stepped down on 0 of 2 screens; not stepped down on 2: A, D; not read on 0');
+  });
+  it('is carried from the page by the instrument: the readout\'s quality, kept with the screen',()=>{
+    const tool=readFileSync(new URL('./row-sites.mjs',import.meta.url),'utf8');
+    for(const word of ['quality:r.quality','picture:pictureOf(read.readout)'])expect(tool.includes(word),word).toBe(true);
   });
 });

@@ -526,6 +526,12 @@ it stands at rest. It presses nothing and moves no pointer.
 - NOT READ AT REST: a row the config names a site for, from which the page at rest draws no line. Whether a press
   or a pointer would show a line there is not read. A row with no site named and no line may also have a line
   after a press; this survey cannot say, and does not list it.
+- The scene's picture when each screen was read: the steps its frame-rate fallback had taken (their count, each
+  step as the scene logs it), the tier and the pixel ratio, from the scene's own readout (`quality.fallbackStep`,
+  `quality.log`, `quality.tier`, `canvas.pixelRatio`). Printed under each screen and in one line near the end.
+  Where the page gives no readout, or one that does not say, or one whose count and log do not agree, it prints
+  "not read"; that is never taken for "not stepped down". The labels are known to blink at a step.
+  It moves no count and no other line. Ordered by the lead, 5 December 2026, 8:44 and 9:00 AM MT.
 
 Limits, printed with it: one size, one frame, the PIN camera (`?studyFrame`), software drawing.
 It writes no file and removes none; the browser's profile stays in one folder
