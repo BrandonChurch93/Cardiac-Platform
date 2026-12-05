@@ -1369,6 +1369,28 @@
       "sent",
       "after"
     ],
+    "layers": {
+      "about": "What the tissue shows in each state. scar.states and channels.states name the states in which the scar, and the channels through it, are drawn; a state in neither list shows the plain tissue. The lists only grow as a case builds up: what is found stays found. Every name is one of heart.states. PROVISIONAL until the look sample.",
+      "scar": {
+        "states": [
+          "scar",
+          "channels",
+          "wave",
+          "lines",
+          "run",
+          "split"
+        ]
+      },
+      "channels": {
+        "states": [
+          "channels",
+          "wave",
+          "lines",
+          "run",
+          "split"
+        ]
+      }
+    },
     "bake": {
       "views": [
         {
@@ -3070,7 +3092,166 @@
             "cases.wren.flow.lowestFlowScore"
           ]
         }
-      ]
+      ],
+      "sites": {
+        "about": "Where each hairline label's dot sits on the heart. restMm and normal are the heart's own millimetres at rest. face is the triangle of the outside mesh the site rides and bary its weights on that triangle's three corners: move the three corners with the beat, then mix them with bary. chart is the cell of the conduction model's wall (src/engine) whose value the label shows; the value holds for every cell within holdsWithinMm of it. value is the label's number in config.",
+        "space": "heart-local millimetres at rest",
+        "mesh": "Fused epicardium and outflow walls",
+        "glbSha256": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+        "chart": "wren-demo-wall-mm/v1",
+        "list": [
+          {
+            "id": "speed-healthy",
+            "value": "cases.wren.speeds.healthyMuscle",
+            "chart": [
+              19,
+              39
+            ],
+            "holdsWithinMm": 4,
+            "face": 52867,
+            "bary": [
+              0.13879480345503625,
+              0.7773049087463897,
+              0.08390028779857406
+            ],
+            "restMm": [
+              22.2475,
+              -49.516,
+              36.2938
+            ],
+            "normal": [
+              0.4142,
+              -0.5819,
+              0.6999
+            ]
+          },
+          {
+            "id": "speed-channel",
+            "value": "cases.wren.speeds.channel1",
+            "chart": [
+              52,
+              30
+            ],
+            "holdsWithinMm": 4,
+            "face": 89793,
+            "bary": [
+              0.08222254996542971,
+              0.47371467789480287,
+              0.44406277213976736
+            ],
+            "restMm": [
+              37.1681,
+              -18.4029,
+              31.648
+            ],
+            "normal": [
+              0.8211,
+              0.1686,
+              0.5454
+            ]
+          },
+          {
+            "id": "speed-channel-entrance",
+            "value": "cases.wren.speeds.channel1Entrance",
+            "chart": [
+              35,
+              30
+            ],
+            "holdsWithinMm": 2,
+            "face": 48681,
+            "bary": [
+              0.03531033323738214,
+              0.6881320627675784,
+              0.2765576039950394
+            ],
+            "restMm": [
+              34.7648,
+              -35.2058,
+              32.6549
+            ],
+            "normal": [
+              0.7877,
+              -0.2699,
+              0.5538
+            ]
+          },
+          {
+            "id": "speed-channel-2",
+            "value": "cases.wren.speeds.channel2",
+            "chart": [
+              43,
+              44
+            ],
+            "holdsWithinMm": 2,
+            "face": 36777,
+            "bary": [
+              0.09096243697524453,
+              0.43115094467451515,
+              0.47788661835024027
+            ],
+            "restMm": [
+              24.9063,
+              -25.2522,
+              40.9152
+            ],
+            "normal": [
+              0.6146,
+              0.044,
+              0.7876
+            ]
+          },
+          {
+            "id": "speed-channel-3",
+            "value": "cases.wren.speeds.channel3",
+            "chart": [
+              58,
+              20
+            ],
+            "holdsWithinMm": 2,
+            "face": 48934,
+            "bary": [
+              0.8281760424625703,
+              0.022438045267292567,
+              0.1493859122701372
+            ],
+            "restMm": [
+              41.8477,
+              -13.6963,
+              21.3723
+            ],
+            "normal": [
+              0.8006,
+              0.4313,
+              0.416
+            ]
+          },
+          {
+            "id": "wall-thinnest",
+            "value": "cases.wren.wall.thinnest",
+            "chart": [
+              27,
+              41
+            ],
+            "holdsWithinMm": 2,
+            "face": 48340,
+            "bary": [
+              0.7330548138908463,
+              0.13541515987541247,
+              0.13153002623374124
+            ],
+            "restMm": [
+              24.5035,
+              -41.4759,
+              39.537
+            ],
+            "normal": [
+              0.5815,
+              -0.1136,
+              0.8056
+            ]
+          }
+        ]
+      }
     },
     "osei": {
       "patient": {
@@ -3856,6 +4037,15 @@
     "feedbackMs": 100,
     "reduced": {
       "fadeMs": 150
+    },
+    "layers": {
+      "about": "The layers in the tissue. A layer comes and goes, by a change of state or by its switch, in row 23's ms.surface on its token. ms.choose is the time in which the chosen channel brightens and the others dim, on tokens.choose. PROVISIONAL until the look sample.",
+      "ms": {
+        "choose": 240
+      },
+      "tokens": {
+        "choose": "E-std"
+      }
     },
     "tokens": {
       "E-out": {
@@ -5214,6 +5404,24 @@
       "structure": {
         "name": "bone white",
         "color": "#e2ded1"
+      }
+    },
+    "layers": {
+      "about": "How the layers in the tissue look. Every value is PROVISIONAL until the look sample. scar.color is the pale of the scar and scar.amount how far the muscle's own color goes to it where the scar is full. edgeMm is the width in millimetres over which a layer rises from its own edge. patchFadeMm is the width over which every layer fades to nothing where the wall's chart runs off its patch of the heart. channels.glow is the light a channel gives in the view's accent at level 1. channels.level is how lit a channel is: unpicked when none is chosen, chosen for the chosen one, others for the rest while one is chosen.",
+      "scar": {
+        "color": "#d8c2ad",
+        "amount": 0.7,
+        "edgeMm": 1.5
+      },
+      "patchFadeMm": 6,
+      "channels": {
+        "edgeMm": 1,
+        "glow": 0.6,
+        "level": {
+          "unpicked": 0.45,
+          "chosen": 1,
+          "others": 0.18
+        }
       }
     },
     "light": null,

@@ -24,7 +24,7 @@ import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
 import {coverOf} from './page-boxes.mjs';
-import {FLOOR,SHOW,STATED,boxLimit,carrier,coverage,diagnosisLines,differing,exitCodeOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rasterFaces,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
+import {FLOOR,READOUT_PARTS,READOUT_VERSIONS,SHOW,STATED,boxLimit,carrier,coverage,diagnosisLines,differing,exitCodeOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
 
 // The product's own beat at the resting rate and reference strength, as sites.test.mjs takes it.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
@@ -627,3 +627,38 @@ describe('the page over the canvas',()=>{
     });
   });
 });
+
+describe('the readout\'s version',()=>{
+  it('knows versions 1 and 2 and stops on any other, saying which it read',()=>{
+    expect(READOUT_VERSIONS).toEqual([1,2]);
+    expect(readoutVersionOf({version:1})).toEqual({version:1,known:true,words:'the scene\'s readout says version 1, which this instrument knows'});
+    // Version 2 (the scene's 56343de, src/core/scene-readout.ts): its keys were read before it was added.
+    expect(readoutVersionOf({version:2})).toEqual({version:2,known:true,words:'the scene\'s readout says version 2, which this instrument knows'});
+    const three=readoutVersionOf({version:3});
+    expect(three.known).toBe(false);expect(three.version).toBe(3);
+    expect(three.words).toBe('the scene\'s readout says version 3, and this instrument knows versions 1, 2 only: its keys have not been read for that version');
+    // No version at all, a version that is not a number, no readout: not known, and the words say what was read.
+    expect(readoutVersionOf({})).toEqual({version:null,known:false,words:'the scene\'s readout gives no version, and this instrument knows versions 1, 2 only: its keys have not been read for that version'});
+    expect(readoutVersionOf({version:'2'}).known).toBe(false);expect(readoutVersionOf({version:'2'}).words.startsWith('the scene\'s readout says version "2" (not a number)')).toBe(true);
+    expect(readoutVersionOf(null).known).toBe(false);expect(readoutVersionOf({version:1.5}).known).toBe(false);expect(readoutVersionOf({version:0}).known).toBe(false);
+  });
+  it('takes from the readout only the keys that were read for every version it knows',()=>{
+    const tool=readFileSync(new URL('./scar-truth.mjs',import.meta.url),'utf8');
+    // The parts taken from the page's readout, in one place. A part added here is to be read in every known version first.
+    expect(READOUT_PARTS).toEqual(['version','canvas','heart','camera','frame','floor']);
+    expect(tool.split('readout:r?{'+READOUT_PARTS.map(k=>k+':r.'+k).join(',')+'}:null').length).toBe(2);
+    // No other part of the readout is named anywhere in the instrument.
+    for(const part of ['quality','depthOrder','light','anchors','route','scene','tissue'])
+      for(const way of ['r.'+part,'readout.'+part,'readout?.'+part])expect(tool.includes(way),way).toBe(false);
+  });
+  it('is asked by the instrument before the first picture, and the instrument stops with "cannot judge"',()=>{
+    const tool=readFileSync(new URL('./scar-truth.mjs',import.meta.url),'utf8');
+    // The version is taken from the page's readout with the other keys.
+    expect(tool.split('version:r.version').length).toBe(2);
+    // It is printed, and an unknown one stops the run, before any picture is taken.
+    const ask=tool.indexOf('readoutVersionOf(before.readout)'),stopAt=tool.indexOf('if(!version.known)stop(version.words)'),first=tool.indexOf('const on=await picture()');
+    expect(ask).toBeGreaterThan(0);expect(stopAt).toBeGreaterThan(ask);expect(first).toBeGreaterThan(stopAt);
+    expect(tool.includes('say(version.words)')).toBe(true);
+  });
+});
+

@@ -2,7 +2,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
-import type {DrawnDetail,ReadoutV1} from './scene-readout';
+import type {DrawnDetail,ReadoutV2} from './scene-readout';
 
 /** The scene's renderer is replaced by a camera that turns and a draw that only remembers its frame: what the
  * event says is then checked against the readout of the same frame, with no GPU. */
@@ -51,9 +51,9 @@ function setup(search=''){
   vi.stubGlobal('ResizeObserver',class{constructor(private f:()=>void){}observe(){resize.add(this.f);}disconnect(){resize.delete(this.f);}});
   vi.stubGlobal('IntersectionObserver',class{observe(){}disconnect(){}});
   const host=new El(),events:DrawnDetail[]=[],matches:boolean[]=[];
-  const read=()=>(host as unknown as {priorbeatReadout?():ReadoutV1}).priorbeatReadout?.();
+  const read=()=>(host as unknown as {priorbeatReadout?():ReadoutV2}).priorbeatReadout?.();
   /** What the event must say, taken from the readout of the same frame. */
-  const fromReadout=(r:ReadoutV1,pictureMs:number|null):DrawnDetail=>({version:1,frame:{index:r.frame.index,frozen:r.frame.frozen,timeMs:r.frame.timeMs},pictureMs,envelope:r.heart.envelope,
+  const fromReadout=(r:ReadoutV2,pictureMs:number|null):DrawnDetail=>({version:1,frame:{index:r.frame.index,frozen:r.frame.frozen,timeMs:r.frame.timeMs},pictureMs,envelope:r.heart.envelope,
     anchors:r.anchors.map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel}))});
   let bubbled=0;const ready:(string|undefined)[]=[];
   host.addEventListener('priorbeat:drawn',event=>{

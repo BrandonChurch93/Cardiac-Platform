@@ -1,4 +1,5 @@
-import {Vector3,type Object3D,type PerspectiveCamera} from 'three';
+import {Vector3,type BufferGeometry,type Mesh,type Object3D,type PerspectiveCamera} from 'three';
+import {hitTriangle} from './tissue-hit';
 
 /** The anchor reader (lead, 10:55 PM MT, 4 December 2026): where each site a case names in config is drawn.
  *
@@ -18,8 +19,8 @@ import {Vector3,type Object3D,type PerspectiveCamera} from 'three';
  *   `rest` over the frames of one beat, for the view as it is. Null when `rest` is, or when a frame of the beat puts the site
  *   behind the eye.
  * - facing: the tissue at the site faces the eye. The normal moves with the tissue: the site and two points NORMAL_STEP_MM from it
- *   along the surface are moved by the beat, and the normal is what stands on the three. NAMED LIMIT (lead): a site that faces
- *   the eye behind other tissue still says facing; "not hidden" is not built. */
+ *   along the surface are moved by the beat, and the normal is what stands on the three. A site that faces the eye behind other
+ *   tissue still says facing; whether it is hidden is `sitesSeen` below, worked only when a read of the readout asks for it. */
 export interface AnchorSite {id:string;restMm:[number,number,number];normal:[number,number,number]}
 /** What the scene says of one site (the readout's `anchors`, and the drawn event's without `scenePoint`). */
 export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean;
@@ -104,4 +105,41 @@ export function anchorsOf(sites:readonly AnchorSite[],view:AnchorView):ReadoutAn
     }
     return out;
   });
+}
+
+/** How much nearer to the eye than the site a piece of tissue must be, on the eye's line to the site, to hide it, in mm. The site
+ * lies on the surface, so its own triangle is met at the site itself. A stand-in, named here only. */
+export const SEEN_SLACK_MM=1;
+/** WHICH SITES ARE SEEN (the readout's anchors[].visible, worked only when a read asks for it): true for a site that faces the eye
+ * (`facing`, as `anchorsOf` said it) with no drawn tissue of the heart nearer than it on the straight line from the eye to it, the
+ * tissue moved with the beat at `seconds`. Every drawn triangle is moved and tried against every site's line: nothing is kept
+ * between reads. Whether the site is inside the picture is not asked here (`screen` says where it is drawn).
+ * Reads matrices as the last render left them. Updates none. */
+export function sitesSeen(sites:readonly Pick<ReadoutAnchor,'scenePoint'|'facing'>[],view:Pick<AnchorView,'organ'|'deform'|'camera'|'seconds'>,
+    meshes:readonly Mesh<BufferGeometry>[]):boolean[]{
+  const {organ,deform,camera,seconds}=view,w=camera.matrixWorld.elements,eye:[number,number,number]=[w[12],w[13],w[14]];
+  const rest=new Vector3(),moved=new Vector3();
+  // The line from the eye to each site that faces it, and how far along it (1 is the site) tissue hides the site.
+  const lines=sites.map(site=>{
+    if(!site.facing)return null;
+    deform(rest.set(site.scenePoint[0],site.scenePoint[1],site.scenePoint[2]),seconds,moved).applyMatrix4(organ.matrixWorld);
+    const to:[number,number,number]=[moved.x-eye[0],moved.y-eye[1],moved.z-eye[2]],length=Math.hypot(to[0],to[1],to[2]);
+    return finite(length)&&length>SEEN_SLACK_MM?{to,before:1-SEEN_SLACK_MM/length}:null;
+  });
+  const seen=lines.map(line=>line!==null);
+  if(!seen.some(Boolean))return seen;
+  const triangle=new Float32Array(9);
+  for(const mesh of meshes){
+    const position=mesh.geometry.getAttribute('position'),index=mesh.geometry.index;
+    if(!position)continue;
+    const corners=Math.floor((index?index.count:position.count)/3)*3;
+    for(let k=0;k<corners;k+=3){
+      for(let c=0;c<3;c++){
+        deform(rest.fromBufferAttribute(position,index?index.getX(k+c):k+c),seconds,moved).applyMatrix4(mesh.matrixWorld);
+        triangle[c*3]=moved.x;triangle[c*3+1]=moved.y;triangle[c*3+2]=moved.z;
+      }
+      for(let i=0;i<lines.length;i++){const line=lines[i];if(line&&seen[i]&&hitTriangle(triangle,0,eye,line.to)<line.before)seen[i]=false;}
+    }
+  }
+  return seen;
 }

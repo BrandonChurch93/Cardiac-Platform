@@ -12,7 +12,7 @@ export function CaseCard({item:p,index:j,arc=false,atlas}:{item:Case,index:numbe
     {atlas?<div className={css.atlasRow}>
       <span className={css.atlasSlot} data-case-atlas-slot={p.id} data-atlas-state={atlas.state} aria-hidden="true"
         style={{'--stage-angle':(config.cases.stages.findIndex(s=>s.stage===stage)*60)+'deg'} as React.CSSProperties}>
-        {atlas.url?<img src={atlas.url} draggable={false} alt="" data-case-atlas-image={p.id}/>:<span>Atlas</span>}
+        {atlas.url?<img src={atlas.url} draggable={false} alt="" data-case-atlas-image={p.id} ref={atlas.shown} onLoad={atlas.answered} onError={atlas.answered}/>:<span>Atlas</span>}
       </span>
       <span className={css.atlasStage}><small>{sentence(p.kind)}</small><span>Opens in {stage}</span></span>
     </div>:arc&&<div className={css.cardEmblem} aria-hidden="true"><i/><span>{sentence(p.kind)}</span></div>}
