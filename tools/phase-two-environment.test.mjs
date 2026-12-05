@@ -427,7 +427,7 @@ describe('a script cut off by the time limit leaves no process behind',()=>{
   // A process is gone when the system has no entry for it. A zombie still has one and would count as alive here.
   const alive=pid=>existsSync('/proc/'+pid);
   // A failed expect must not leave the script's processes running (the lead's order of December 5, 2026, 6:25 AM MT: with the
-  // first expect of the first test made to fail, the five processes of the toy script were left alive). Each test names the
+  // first expect of the first test made to fail, four of the five processes of the toy script were left alive). Each test names the
   // group it started as soon as it has the number. After each test of this block, passed or failed, every group named is ended
   // with the gate's own call, which sends nothing when the group has no member left. It stops processes; it removes no file.
   const groups=[];
