@@ -222,6 +222,12 @@ function summary(lines,label){
 //            at every run. A file of the list that is missing here, a file
 //            here that is no longer in the list, a changed hash, or a changed
 //            script is a HOLD before the suite is started, and names the file.
+//   commit   the commit the two counts were measured on (the lead's ruling of
+//            December 4, 2026, 8:18 PM MT: a count is not carried to another
+//            commit). The record lives in a file of the commit the gate runs
+//            on, so it cannot name that commit itself; the gate holds the test
+//            line, unstarted, unless the commit named is HEAD or an ancestor of
+//            HEAD. Once any line names a commit the line in force must name one.
 // To change any of them, add a line below with the new values and the reason.
 // The last line is the one in force and must hold all four; every line must
 // carry a reason, and a line without one makes the test line a HOLD.
@@ -296,9 +302,18 @@ export function suiteRecord(record){
   assert(last.config&&typeof last.config==='object'&&suiteFiles.every(f=>Object.hasOwn(last.config,f))&&
     Object.entries(last.config).every(([f,h])=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h)&&f.length>0&&!f.startsWith('/')&&!f.split('/').some(x=>x===''||x==='.'||x==='..')),
     'Skipped-tests record line '+n+' (the one in force) does not hold one SHA-256 for each of '+suiteFiles.join(' and ')+' and for each local file they load');
+  assert(last.commit===undefined?record.every(l=>l.commit===undefined):typeof last.commit==='string'&&/^[a-f0-9]{40}$/.test(last.commit),
+    'Skipped-tests record line '+n+' (the one in force) does not name the 40-character commit its counts belong to');
   return last;
 }
 export function skippedLimit(record){return suiteRecord(record).skipped;}
+// Before the suite is started: the counts in force are not carried to a commit they were not measured on.
+export function refuseCarriedCounts(head,holds,record=skippedRecord){
+  const line=suiteRecord(record);if(line.commit===undefined)return;
+  assert(typeof head==='string'&&/^[a-f0-9]{40}$/.test(head),'No reading of HEAD');
+  assert(line.commit===head||(typeof holds==='function'&&holds(line.commit)===true),'the counts in force ('+line.ran+' run at least, '+line.skipped+' skipped at most) are recorded in tools/phase-two-check.mjs (skippedRecord) for commit '+line.commit+
+    ', which is not HEAD ('+head+') and not an ancestor of it; a count is not carried to another commit. It is a HOLD until a new record line there gives the counts of this commit and the reason');
+}
 // Before the suite is started: the script and the two configuration files are the recorded ones.
 export function refuseChangedSuite(script,config,record=skippedRecord){
   const line=suiteRecord(record),where='tools/phase-two-check.mjs (skippedRecord)',next='. It is a HOLD until a new record line there gives the new value and the reason';
@@ -394,6 +409,8 @@ const liveIO={
   },
   freeBytes(dir){assert(dir===liveDir,'Free disk is read for this run\'s directory only');return freeDiskBytes(dir);},
   machine:()=>({cores:availableParallelism(),platform:process.platform,node:process.version}),
+  // Whether a commit is an ancestor of HEAD: git's best common ancestor of the two is then the commit itself.
+  holds(commit){assert(/^[a-f0-9]{40}$/.test(commit),'Not a commit id');return git('merge-base',commit,'HEAD')===commit;},
   context(){
     assert(liveDir,'No run directory');
     const root=process.cwd(),before=checkoutEqualsHead(root);refuseLocalOverrides(root);
@@ -442,7 +459,7 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
       if(name==='screens')args.push('--','--out='+dir);
       const usesDist=browser||['routes','layoutcheck'].includes(name),command='npm '+args.join(' ');
       // The suite is not started when its script or the files that choose its tests are not the recorded ones.
-      if(name==='test'){try{refuseChangedSuite(ctx.pkg.scripts.test,io.testConfig(),record);}catch(e){throw Error(command+' — not started: '+e.message);}}
+      if(name==='test'){try{refuseChangedSuite(ctx.pkg.scripts.test,io.testConfig(),record);refuseCarriedCounts(ctx.source,c=>io.holds(c),record);}catch(e){throw Error(command+' — not started: '+e.message);}}
       // The layout judge is not started on a disk it would fill: read just before it, after the other checks have written.
       if(name==='layoutcheck'){
         let free;try{if(needsFault)throw needsFault;free=io.freeBytes(ctx.dir);refuseShortDisk(free,ctx.dir,needs.bytes,needs.diskWords);}catch(e){throw Error(command+' — not started: '+e.message);}

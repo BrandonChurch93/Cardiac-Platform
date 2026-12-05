@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,committedBytes,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,importClosure,layoutNeeds,layoutRecord,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,importClosure,layoutNeeds,layoutRecord,refuseCarriedCounts,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
 import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
@@ -824,6 +824,43 @@ describe('all named lines are enforced',()=>{
     const text=readFileSync('tools/phase-two-check.mjs','utf8');
     expect(text).toContain("return Object.fromEntries(importClosure(suiteFiles,f=>tracked.has(f),committed).map(f=>[f,digest(committedBytes(f))]));");
     expect(text.match(/io\.testConfig\(/g)).toHaveLength(1);
+  });
+  // The lead's ruling of 8:18 PM: the two counts go on the record line with the commit they belong to, so they cannot be carried to another commit.
+  it('test line: counts recorded for a commit hold only where that commit is HEAD or an ancestor of HEAD',()=>{
+    const there='7'.repeat(40),line=o=>[{...standInSuite[0],commit:there,...o}],held='HOLD: test — npm test -- --allowOnly=false — not started: ';
+    const carried=at=>'the counts in force (1 run at least, 93 skipped at most) are recorded in tools/phase-two-check.mjs (skippedRecord) for commit '+there+', which is not HEAD ('+at+') and not an ancestor of it; a count is not carried to another commit. It is a HOLD until a new record line there gives the counts of this commit and the reason';
+    // The commit named is an ancestor of HEAD: the line is read as before, and the gate asked about that commit and no other.
+    const asked=[];let r=fakeRun({record:line(),changeIO:io=>{io.holds=c=>{asked.push(c);return true;};}});
+    expect(asked).toEqual([there]);expect(r.line('test')).toMatch(/^VERIFIED: test — /);expect(r.calls.map(c=>c.n)).toContain('test');
+    // The commit named is HEAD itself: nothing is asked.
+    r=fakeRun({record:line({commit:head}),changeIO:io=>{io.holds=()=>{throw Error('not asked');};}});expect(r.line('test')).toMatch(/^VERIFIED: test — /);
+    // Another commit: the suite is not started, the other seven are.
+    r=fakeRun({record:line(),changeIO:io=>{io.holds=()=>false;}});
+    expect(r.ok).toBe(false);expect(r.line('test')).toBe(held+carried(head));expect(r.calls.map(c=>c.n)).toEqual(commands.filter(n=>n!=='test'));
+    // Cannot tell is a HOLD: an answer that is not the word true, a reader that fails, no reader.
+    for(const answer of [()=>undefined,()=>1,()=>'true',()=>there]){r=fakeRun({record:line(),changeIO:io=>{io.holds=answer;}});expect(r.line('test')).toBe(held+carried(head));expect(r.calls.map(c=>c.n)).not.toContain('test');}
+    r=fakeRun({record:line(),changeIO:io=>{io.holds=()=>{throw Error('git failed');};}});expect(r.line('test')).toBe(held+'git failed');expect(r.calls.map(c=>c.n)).not.toContain('test');
+    r=fakeRun({record:line(),changeIO:io=>{delete io.holds;}});expect(r.line('test')).toMatch(/^HOLD: test — npm test -- --allowOnly=false — not started: /);expect(r.calls.map(c=>c.n)).not.toContain('test');
+    // A line without a commit is read as before, and nothing is asked. Today's record is such a line.
+    r=fakeRun({changeIO:io=>{io.holds=()=>{throw Error('not asked');};}});expect(r.line('test')).toMatch(/^VERIFIED: test — /);
+    expect(suiteRecord(skippedRecord).commit).toBe(undefined);
+    // The commit is 40 characters, and cannot be dropped again by a later line.
+    const named='Skipped-tests record line 1 (the one in force) does not name the 40-character commit its counts belong to';
+    for(const commit of ['bfc082a','B'.repeat(40),'7'.repeat(41),'',null,7])expect(()=>suiteRecord(line({commit})),String(commit)).toThrow(named);
+    expect(()=>suiteRecord([...line(),standInSuite[0]])).toThrow('Skipped-tests record line 2 (the one in force) does not name the 40-character commit its counts belong to');
+    expect(suiteRecord([standInSuite[0],...line()]).commit).toBe(there);
+    r=fakeRun({record:line({commit:'bfc082a'})});expect(r.line('test')).toBe(held+named);expect(r.calls.map(c=>c.n)).not.toContain('test');
+    expect(()=>refuseCarriedCounts(head,()=>true,line())).not.toThrow();expect(()=>refuseCarriedCounts(there,undefined,line())).not.toThrow();
+    expect(()=>refuseCarriedCounts(head,undefined,line())).toThrow(carried(head));expect(()=>refuseCarriedCounts('5555555',()=>true,line())).toThrow('No reading of HEAD');
+    expect(()=>refuseCarriedCounts(undefined,undefined,standInSuite)).not.toThrow();
+    // The live reading is git's own: the best common ancestor of the commit and HEAD is the commit itself.
+    const text=readFileSync('tools/phase-two-check.mjs','utf8');
+    expect(text).toContain("holds(commit){assert(/^[a-f0-9]{40}$/.test(commit),'Not a commit id');return git('merge-base',commit,'HEAD')===commit;},");
+    expect(text.match(/io\.holds\(/g)).toHaveLength(1);
+    // Measured on this repository with git itself: the first commit of HEAD's history is an ancestor of HEAD; a commit id that is no object is not.
+    const out=a=>execFileSync('git',a).toString('utf8').trim(),now=out(['rev-parse','HEAD']),parent=out(['rev-parse','HEAD^']);
+    expect(out(['merge-base',parent,'HEAD'])).toBe(parent);expect(out(['merge-base',now,'HEAD'])).toBe(now);
+    expect(()=>execFileSync('git',['merge-base','0'.repeat(39)+'1','HEAD'],{stdio:'pipe'})).toThrow();
   });
   it('test line: every local file the two configuration files load is pinned; the gate computes the list itself',()=>{
     const line=suiteRecord(skippedRecord),sha=b=>createHash('sha256').update(b).digest('hex'),other='e'.repeat(64);
