@@ -5,6 +5,7 @@ import {expect,it,vi} from 'vitest';
 import config from '../../config/showcase.json';
 import {mountProduct} from '../app/entry';
 import {capRatio,textFloor,textFloorPx} from './text-floor';
+import {mediaHolds} from './media-condition';
 
 // Limit "text": the painted height of a capital letter is at least
 // layout.text.minCapShare of the screen's height at every configured size.
@@ -77,11 +78,7 @@ function fontSizes(file:string){
 // read; any other condition counts as met, so nothing is let off by a condition
 // this test does not understand.
 function applies(media:string[],width:number,height:number){
-  return media.every(query=>query.split(',').some(branch=>
-    [...branch.matchAll(/\((min|max)-(width|height)\s*:\s*(\d*\.?\d+)px\)/g)].every(([,bound,side,n])=>{
-      const have=side==='width'?width:height;
-      return bound==='min'?have>=Number(n):have<=Number(n);
-    })));
+  return media.every(query=>mediaHolds(query,width,height));
 }
 
 it('reads lengths the way a browser would',()=>{
@@ -120,6 +117,13 @@ it('applies a declaration only on screens its media conditions admit',()=>{
   expect(applies(['(min-width:1800px)'],1280,800)).toBe(false);
   expect(applies(['(min-width:1024px) and (max-width:1439px)'],1280,800)).toBe(true);
   expect(applies(['(min-width:1024px) and (max-width:1439px) and (max-height:840px)'],1280,900)).toBe(false);
+  // The medium band, written as what the wide band is not.
+  const medium='(min-width:1024px) and (not ((min-width:1440px) and (min-height:940px)))';
+  expect(applies([medium],1280,800)).toBe(true);
+  expect(applies([medium],1920,800)).toBe(true);
+  expect(applies([medium],1440,939.5)).toBe(true);
+  expect(applies([medium],1920,1080)).toBe(false);
+  expect(applies([medium],834,1194)).toBe(false);
   expect(applies(['(prefers-reduced-motion:reduce)'],390,844)).toBe(true);
   expect(applies(['(max-width:650px)','(min-width:350px)'],390,844)).toBe(true);
 });

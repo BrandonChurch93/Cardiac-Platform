@@ -57,7 +57,8 @@ it('rounds the case lists\' figure and the caption\'s line from the medium break
 it('puts the medium square on whole pixels in any window, behind a round() check, after the plain values',()=>{
   // The lead's ruling, 8:23 PM MT, 4 December 2026: the four sizes are where the box is
   // measured, not the only windows where it must be whole.
-  const between='(min-width:'+config.layout.breakpoints.medium+'px)and(max-width:'+(config.layout.breakpoints.wide-1)+'px),(min-width:'+config.layout.breakpoints.wide+'px)and(max-height:'+(config.layout.breakpoints.wideMinHeight-1)+'px)';
+  // The medium band is what the wide band is not (5 December 2026), so no window stands between them.
+  const between='(min-width:'+config.layout.breakpoints.medium+'px)and(not('+wide+'))';
   const plain=values(between,'.workmain>.wings','--stage');
   expect(plain.length).toBe(1);
   expect(values(between,'.workmain>.wings>.stage','inset')).toEqual(['calc(50svh - var(--stage)/2) 0 auto']);

@@ -67,6 +67,9 @@ export function spotPress(hooks:PressHooks,radiansPerPx:number){
       if(!press||press.from!==null)return false;
       press=null;return true;
     },
+    /** The heart is taken from this press (a second finger came down, and the two zoom): the press is over, turned or not. Nothing
+     * turns for it again, its lift throws nothing, and no click is waited for. */
+    stop(){press=null;},
     /** True while a press that began on a spot is turning the heart. */
     turning:()=>press!==null&&press.from!==null,
     /** True, once, for the pointer click that follows a turn: the caller cancels that click so the spot is not chosen. */

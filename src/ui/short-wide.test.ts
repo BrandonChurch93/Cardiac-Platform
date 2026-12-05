@@ -4,6 +4,7 @@ import {parse,type AtRule} from 'postcss';
 import {expect,it} from 'vitest';
 import config from '../../config/showcase.json';
 import {bandOf,bandQueries} from '../app/panelLayout';
+import {mediaHolds} from './media-condition';
 
 // Limit "smallerScreens", a wide window that is short. The lead's order of 10:20 PM MT,
 // 4 December 2026: a window at least layout.breakpoints.wide across but shorter than
@@ -22,12 +23,10 @@ const conditions=[...new Set(files('src').flatMap(file=>{
   return found;
 }))];
 // Whether a condition holds in a window. Only width and height bounds are read; any other
-// feature counts as met on both sides of a comparison, so it lets nothing off.
-const holds=(condition:string,width:number,height:number)=>condition.replace(/\s+/g,'').split(',').some(branch=>
-  [...branch.matchAll(/\((min|max)-(width|height):(\d*\.?\d+)px\)/g)].every(([,side,of,n])=>{
-    const have=of==='width'?width:height;
-    return side==='min'?have>=Number(n):have<=Number(n);
-  }));
+// feature counts as met on both sides of a comparison, so it lets nothing off. Since
+// 5 December 2026 the reader is src/ui/media-condition.ts, which decides `not` and brackets
+// as well: the medium band's condition is now written as "not the wide one".
+const holds=mediaHolds;
 const short=[[1440,900],[1600,900],[1920,800]],stays=[[1672,941],[1920,1080]];
 
 it('reads the two numbers from config',()=>{
@@ -91,4 +90,58 @@ it('keeps the wide styles from the configured height up',()=>{
   const mediumOnly=conditions.filter(c=>holds(c,wide,bound-1)&&!holds(c,wide,bound));
   expect(mediumOnly.length).toBeGreaterThanOrEqual(1);
   for(const c of mediumOnly)expect(holds(c,wide-1,bound),c).toBe(true);
+});
+
+// Between two whole pixels. A window can be a fraction of a pixel wide or tall (a zoomed
+// page, a scaled display). Until 5 December 2026 the medium band's condition was written
+// with its own upper bounds, one pixel under the wide band's lower ones, so a window
+// 939.5 px tall or 1439.5 px wide met neither and took the rules of no band, while the
+// script called it medium. The lead's order of 12:36 AM MT: the medium band is written as
+// what the wide band is not, so nothing can stand between them.
+const halves:[number,number][]=[[wide,bound-.5],[1920,bound-.5],[wide-.5,tall],[wide-.5,4000],[wide-.5,bound-.5]];
+const wideBand='(min-width:'+wide+'px)and(min-height:'+bound+'px)',between='(min-width:'+bp.medium+'px)and(not((min-width:'+wide+'px)and(min-height:'+bound+'px)))';
+
+it('reads a condition the way a browser decides it, "not" and brackets included',()=>{
+  expect(holds('(min-width:1024px) and (max-width:1439px),(min-width:1440px) and (max-height:939px)',1440,939)).toBe(true);
+  expect(holds('(min-width:1024px) and (max-width:1439px),(min-width:1440px) and (max-height:939px)',1440,939.5)).toBe(false);
+  expect(holds('(min-width:1024px) and (max-width:1439px),(min-width:1440px) and (max-height:939px)',1439.5,2000)).toBe(false);
+  const not='(min-width:1024px) and (not ((min-width:1440px) and (min-height:940px)))';
+  for(const [w,h,want] of [[1440,939,true],[1440,939.5,true],[1439.5,2000,true],[1439,2000,true],[1280,800,true],[1024,300,true],[1440,940,false],[1920,1080,false],[1023,800,false],[1023.5,2000,false]] as [number,number,boolean][])
+    expect(holds(not,w,h),w+'x'+h).toBe(want);
+  expect(holds('screen and (min-width:1024px)',1280,800)).toBe(true);
+  expect(holds('(prefers-reduced-motion:reduce)',390,844)).toBe(true);
+  expect(holds('(max-width:650px),(min-width:1800px)',1280,800)).toBe(false);
+  expect(holds('(max-width:650px) or (min-width:1800px)',1920,800)).toBe(true);
+  // "not" over a part it does not understand would let something off: it refuses.
+  expect(()=>holds('not (hover:hover)',1280,800)).toThrow();
+  expect(()=>holds('(min-width:1024px) and (not ((hover:hover) and (min-width:1440px)))',1280,800)).toThrow();
+  expect(()=>holds('not screen and (min-width:1024px)',1280,800)).toThrow();
+  expect(()=>holds('(min-width:1024px',1280,800)).toThrow();
+});
+
+it('calls a window half a pixel under either bound medium, in the script',()=>{
+  for(const [w,h] of halves)expect(bandOf(w,bp,h),w+'x'+h).toBe('medium');
+  const asked=bandQueries(bp);
+  for(const [w,h] of halves)expect(holds(asked.wide,w,h)?'wide':holds(asked.medium,w,h)?'medium':'sheet',w+'x'+h).toBe('medium');
+});
+
+it('leaves no window between the medium band and the wide one in the style sheets',()=>{
+  // The two conditions are written out, from config, and each is in use.
+  expect(conditions).toContain(wideBand);
+  expect(conditions).toContain(between);
+  // From the medium breakpoint up, exactly one of them holds, and it is the script's band.
+  for(const w of [bp.medium,1280,wide-1,wide-.5,wide,1672,1920,2560])
+    for(const h of [300,800,bound-1,bound-.5,bound,941,tall,4000]){
+      expect(holds(wideBand,w,h)!==holds(between,w,h),w+'x'+h).toBe(true);
+      expect(holds(between,w,h),w+'x'+h).toBe(bandOf(w,bp,h)==='medium');
+    }
+  // And every condition in every sheet styles the half pixel as the whole pixel under it.
+  const differs:string[]=[];
+  for(const c of conditions){
+    for(const w of [wide,1672,1920])if(holds(c,w,bound-.5)!==holds(c,w,bound-1))differs.push(c+' at '+w+'x'+(bound-.5));
+    for(const h of [bound-1,bound,tall,4000])if(holds(c,wide-.5,h)!==holds(c,wide-1,h))differs.push(c+' at '+(wide-.5)+'x'+h);
+  }
+  expect(differs).toEqual([]);
+  // No sheet writes the old upper bounds any more.
+  expect(conditions.filter(c=>c.includes('(max-width:'+(wide-1)+'px)')||c.includes('(max-height:'+(bound-1)+'px)'))).toEqual([]);
 });

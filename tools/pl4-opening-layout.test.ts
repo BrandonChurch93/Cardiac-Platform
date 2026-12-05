@@ -72,7 +72,7 @@ function room(where:string,selector:string){
   expect(found.length,where+' '+selector).toBeGreaterThan(0);
   return Object.fromEntries(found.flatMap(r=>r.nodes.flatMap(n=>n.type==='decl'?[[n.prop,n.value+(n.important?'!important':'')]]:[])));
 }
-const up='media (min-width:1024px)',mid='media (min-width:1024px) and (max-width:1439px),(min-width:1440px) and (max-height:939px)',wideOnly='media (min-width:1440px) and (min-height:940px)';
+const up='media (min-width:1024px)',mid='media (min-width:1024px) and (not ((min-width:1440px) and (min-height:940px)))',wideOnly='media (min-width:1440px) and (min-height:940px)';
 const sizes=config.layout.sizes;
 
 it('makes the page as high as the window from the medium breakpoint up, so a result lengthens the panel, not the page',()=>{
@@ -158,7 +158,11 @@ it('takes the repeated eyebrow and heading out of the PL-4 and TW-4 card in the 
     expect((html.match(/<h1\b/g)??[]).length,where).toBe(1);
     // The card repeats neither: no "Working copy / ..." line, no second-level heading, and
     // it starts with its own first part. It keeps its name for a screen reader.
-    expect(card,where).toMatch(new RegExp('^<section\\b[^>]*aria-label="'+title+'"[^>]*><div class="_(?:state|reviewFlow)_'));
+    // PL-4's first part is the result's holder since 5 December 2026 (the lead's order of
+    // 12:13 AM MT: the answer stands first), and the state line follows it directly; TW-4's
+    // first part is its review flow, as before.
+    const first=code==='PL-4'?'<div class="_study_[^"]*"><p>No calculation saved for this selection\\. <a href="[^"]+">Open the run screen →</a></p></div><div class="_state_':'<div class="_reviewFlow_';
+    expect(card,where).toMatch(new RegExp('^<section\\b[^>]*aria-label="'+title+'"[^>]*>'+first));
     expect(card,where).not.toMatch(/_instrument_|Working copy|<h2\b/);
   }
   // Where no panel head stands over it (the sheet below the medium breakpoint draws the
