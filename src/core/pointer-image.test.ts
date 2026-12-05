@@ -58,6 +58,8 @@ describe('the page\'s pointer: two rules',()=>{
   const inside=(rules:string)=>rules.slice(QUERY.length,-1);
   const product=inside(pointerRules.product),mark=inside(pointerRules.mark);
   const hot=`${POINTER_IMAGE.hotPx} ${POINTER_IMAGE.hotPx}`;
+  /** What the product's rule is laid on, read back from the rule: all before its one brace. */
+  const TAKES_THE_DOT=product.slice(0,product.indexOf('{'));
   it('each is one line, inside the query that leaves forced colours alone',()=>{
     for(const rules of [pointerRules.product,pointerRules.mark]){
       expect(rules.startsWith(QUERY)).toBe(true);expect(rules.endsWith('}}')).toBe(true);
@@ -66,7 +68,17 @@ describe('the page\'s pointer: two rules',()=>{
     }
   });
   it('the product\'s rule: every element but a typed field, the dot in its ring, ending in auto, with !important',()=>{
-    expect(product).toBe(`*:not(:read-write){cursor:url("${pointerImages.dotInRing}") ${hot},auto!important}`);
+    expect(product).toBe(`${TAKES_THE_DOT}{cursor:url("${pointerImages.dotInRing}") ${hot},auto!important}`);
+  });
+  it('a typed field keeps the text bar while its text can be selected: one that is written in, and one that is read only; a disabled one takes the dot',()=>{
+    const [most,disabled,...more]=TAKES_THE_DOT.split(',');
+    expect(more).toHaveLength(0);
+    // Every element, less the field that is written in, less the field marked read only ...
+    expect(most).toBe('*:not(:read-write):not([readonly])');
+    // ... and the read-only field comes back once it is disabled. A disabled field that is not read only was never left out.
+    expect(disabled).toBe('[readonly]:disabled');
+    // Nothing newer than a browser that reads `:read-write` reads: no `:is`, no `:where`, no list inside `:not`.
+    expect(TAKES_THE_DOT).not.toMatch(/:is\(|:where\(|:not\([^)]*,/);
   });
   it('the mark\'s rule, for the canvas: the dot alone, ending in the hand the canvas has, with !important',()=>{
     expect(POINTER_RING_MARK).toBe('data-pointer-ring');

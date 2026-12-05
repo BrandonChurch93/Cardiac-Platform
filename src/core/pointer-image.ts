@@ -14,7 +14,10 @@
  * - The mark's rule: in pointer-light.css, which comes with the runtime that sets the mark; before the runtime there is no mark.
  *   It cannot stand in the shell's style: tools/first-heart-once.test.ts lets no rule there name the canvas.
  * - OVER CONTROLS: "one rule on every element with `!important`". The cursor lines of other owners stay as they are.
- * - TYPED FIELDS "keep the text bar: the rule leaves them out" (a narrowing of the kit, the lead's). `:read-write` is a typed field.
+ * - TYPED FIELDS "keep the text bar: the rule leaves them out" (a narrowing of the kit, the lead's). `:read-write` is a typed field
+ *   that is written in. "a read-only typed field keeps the text bar, since it holds text a visitor may select. A disabled typed
+ *   field takes the dot": so a field marked `readonly` is left out as well, and comes back when it is disabled. An element that is
+ *   no typed field and yet carries `readonly` would keep the browser's own pointer; the product has none.
  * - FORCED COLOURS: both rules stand inside a query that is off there; the system's own pointer is kept, and the scene draws no ring.
  * - The product's list ends in `auto`; the canvas's ends in the hand it has (`grab`). The canvas's inline hands are left as they are.
  *
@@ -58,9 +61,12 @@ const HOT=`${hotPx} ${hotPx}`;
  * src and does not read a `not` over this feature). */
 const FORCED_COLOURS_OFF='@media (forced-colors:none)';
 const within=(rule:string)=>`${FORCED_COLOURS_OFF}{${rule}}`;
+/** What the product's rule is laid on: every element, less the typed field that is written in, less the one marked read only;
+ * and the read-only one again once it is disabled. */
+const TAKES_THE_DOT='*:not(:read-write):not([readonly]),[readonly]:disabled';
 /** The rules, as text, each one line with no break in it, so that a page that keeps its whole style on one line can carry it.
  * `product`: a line of the shell's inline style, and the same text in the /credits/ page's style. `mark`: a line of pointer-light.css. */
 export const pointerRules={
-  product:within(`*:not(:read-write){cursor:url("${pointerImages.dotInRing}") ${HOT},auto!important}`),
+  product:within(`${TAKES_THE_DOT}{cursor:url("${pointerImages.dotInRing}") ${HOT},auto!important}`),
   mark:within(`[${POINTER_RING_MARK}] canvas{cursor:url("${pointerImages.dotAlone}") ${HOT},grab!important}`),
 } as const;
