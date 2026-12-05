@@ -99,11 +99,11 @@ try {
     for (let n = 0; n < 40 && await rate() < 50; n++) await wait(500);
     await wait(1200);
     const centre = id => page.evaluate(id => { const b = document.querySelector('button[data-hairline-spot="' + id + '"]'); if (!b) return null; const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2];
-      return document.elementFromPoint(c[0], c[1]) === b && b.getAttribute('data-hairline-reach') === 'pointer' ? c : null; }, id);
+      return document.elementFromPoint(c[0], c[1]) === b ? c : null; }, id);
     const at = await centre(spot), at2 = await centre(other);
     if (!at || !at2) {
       const seen = await page.evaluate(() => ({callbacks: window.__log.length, pumpError: window.__pumpError ?? null, hidden: document.hidden, spots: [...document.querySelectorAll('button[data-hairline-spot]')].map(b => { const r = b.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        return [b.getAttribute('data-hairline-spot'), b.getAttribute('data-hairline-reach'), Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), el === b ? 'itself' : (el?.tagName ?? 'nothing') + '.' + String(el?.className ?? '').slice(0, 30)]; })}));
+        return [b.getAttribute('data-hairline-spot'), b.style.clipPath !== '' ? 'cut' : 'whole', Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), el === b ? 'itself' : (el?.tagName ?? 'nothing') + '.' + String(el?.className ?? '').slice(0, 30)]; })}));
       report.errors.push(name + ': a spot is not in the page or cannot be touched ' + JSON.stringify(seen)); await context.close(); continue; }
     row.callbacksASecond = await rate();
 

@@ -228,21 +228,22 @@ describe('the spots a visitor can reach', () => {
 
   it('gives a spot to each label that waits to be asked for, in config\'s order, and none to a label shown at load', () => {
     const labels = [label('a', '0.65 m/s'), dwell('c'), dwell('b')];
-    expect(ids(spotsFor(labels, [at('a', 100, 100), at('b', 300, 100), at('c', 500, 100)], [], viewport, radius))).toEqual(['c', 'b']);
+    expect(ids(spotsFor(labels, [at('a', 100, 100), at('b', 300, 100), at('c', 500, 100)], [], viewport))).toEqual(['c', 'b']);
   });
   it('gives none where the tissue is turned away, off screen, missing, or under a panel', () => {
     const labels = [dwell('away'), dwell('off'), dwell('gone'), dwell('under'), dwell('clear')];
     const anchors = [at('away', 100, 100, false), at('off', -5, 100), at('under', 1000, 400), at('clear', 600, 400)];
     const panels = [{role: 'supporting', box: [900, 100, 1260, 700] as [number, number, number, number]}];
-    expect(ids(spotsFor(labels, anchors, panels, viewport, radius))).toEqual(['clear']);
+    expect(ids(spotsFor(labels, anchors, panels, viewport))).toEqual(['clear']);
   });
-  it('lets the earlier of two spots closer than a fingertip keep the pointer, leaves the later to the keyboard, and gives it back when they part', () => {
+  it('leaves no spot to the keyboard alone because another is close, and config\'s order decides nothing', () => {
     const labels = [dwell('first'), dwell('second'), dwell('third')];
-    const close = spotsFor(labels, [at('first', 400, 400), at('second', 400 + radius - 1, 400), at('third', 400 + 2 * radius - 2, 400)], [], viewport, radius);
-    // The third is close to the second but not to the first; the second holds no pointer, so the third keeps its own.
-    expect(close.map(s => [s.id, s.keysOnly])).toEqual([['first', false], ['second', true], ['third', false]]);
-    const apart = spotsFor(labels, [at('first', 400, 400), at('second', 400 + radius, 400)], [], viewport, radius);
-    expect(apart.map(s => [s.id, s.keysOnly])).toEqual([['first', false], ['second', false]]);
+    const anchors = [at('first', 400, 400), at('second', 400 + radius - 1, 400), at('third', 400 + 2 * radius - 2, 400)];
+    const close = spotsFor(labels, anchors, [], viewport);
+    expect(close).toEqual(anchors.map(a => ({id: a.id, screen: a.screen})));
+    // The same spots whichever label config names first.
+    const turned = spotsFor([...labels].reverse(), anchors, [], viewport);
+    expect([...turned].reverse()).toEqual(close);
   });
   it('lets the oldest selected label go when a new line would pass the limit, and never a label the screen shows at load', () => {
     const max = config.layout.hairlines.max, atLoad = ['a', 'b', 'c'].map(id => label(id, '0.65 m/s')), picked = ['p1', 'p2', 'p3'].map(dwell);
@@ -265,33 +266,33 @@ describe('the spots a visitor can reach', () => {
     });
     it('offers no spot whose dot would share a place with a label the screen shows at load, and offers it again when they part', () => {
       const close = [beating('load', 400, 400, 3), beating('near', 400 + separation + 5, 400, 3), beating('far', 700, 400, 3)];
-      expect(ids(spotsFor(labels, close, [], viewport, radius, {separation}))).toEqual(['far']);
+      expect(ids(spotsFor(labels, close, [], viewport, {separation}))).toEqual(['far']);
       const apart = [beating('load', 400, 400, 3), beating('near', 400 + separation + 6, 400, 3), beating('far', 700, 400, 3)];
-      expect(ids(spotsFor(labels, apart, [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, apart, [], viewport, {separation}))).toEqual(['near', 'far']);
     });
     it('offers the spot when the label at load does not stand: turned away, off screen, missing or under a panel', () => {
       const near = beating('near', 405, 400, 3), far = beating('far', 700, 400, 3);
-      expect(ids(spotsFor(labels, [beating('load', 400, 400, 3, false), near, far], [], viewport, radius, {separation}))).toEqual(['near', 'far']);
-      expect(ids(spotsFor(labels, [near, far], [], viewport, radius, {separation}))).toEqual(['near', 'far']);
-      expect(ids(spotsFor(labels, [beating('load', -4, 400, 3), beating('near', 5, 400, 3), far], [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, [beating('load', 400, 400, 3, false), near, far], [], viewport, {separation}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, [near, far], [], viewport, {separation}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, [beating('load', -4, 400, 3), beating('near', 5, 400, 3), far], [], viewport, {separation}))).toEqual(['near', 'far']);
       const panel = [{role: 'supporting', box: [900, 100, 1260, 700] as [number, number, number, number]}];
-      expect(ids(spotsFor(labels, [beating('load', 898, 400, 3), beating('near', 890, 400, 3), far], panel, viewport, radius, {separation}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, [beating('load', 898, 400, 3), beating('near', 890, 400, 3), far], panel, viewport, {separation}))).toEqual(['near', 'far']);
       // The same two with no panel there: the label at load stands and the spot beside it is not offered.
-      expect(ids(spotsFor(labels, [beating('load', 898, 400, 3), beating('near', 890, 400, 3), far], [], viewport, radius, {separation}))).toEqual(['far']);
+      expect(ids(spotsFor(labels, [beating('load', 898, 400, 3), beating('near', 890, 400, 3), far], [], viewport, {separation}))).toEqual(['far']);
     });
     it('offers no spot beside the dot of a panel row\'s line', () => {
       const anchors = [beating('near', 400, 400, 3), beating('far', 700, 400, 3)];
-      expect(ids(spotsFor(labels, anchors, [], viewport, radius, {separation, sources: [{at: [404, 400], travel: 3}]}))).toEqual(['far']);
-      expect(ids(spotsFor(labels, anchors, [], viewport, radius, {separation, sources: []}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, anchors, [], viewport, {separation, sources: [{at: [404, 400], travel: 3}]}))).toEqual(['far']);
+      expect(ids(spotsFor(labels, anchors, [], viewport, {separation, sources: []}))).toEqual(['near', 'far']);
     });
     it('judges by where the dots rest, so a spot does not come and go with the beat', () => {
       const through = [0, 0.25, 0.5, 0.75].map(phase => { const d = 3 * Math.sin(2 * Math.PI * phase);
-        return ids(spotsFor(labels, [{...beating('load', 400, 400, 3), screen: [400 - d, 400]}, {...beating('near', 400 + separation + 5, 400, 3), screen: [400 + separation + 5 + d, 400]}], [], viewport, radius, {separation})); });
+        return ids(spotsFor(labels, [{...beating('load', 400, 400, 3), screen: [400 - d, 400]}, {...beating('near', 400 + separation + 5, 400, 3), screen: [400 + separation + 5 + d, 400]}], [], viewport, {separation})); });
       expect(new Set(through.map(String)).size).toBe(1);
     });
     it('agrees with the solver: a spot that is offered has its label shown when it alone is asked for, and one that is not offered would have been hidden', () => {
       const anchors = [beating('load', 640, 400, 3), beating('near', 640 + separation + 5, 400, 3), beating('far', 700, 330, 3)];
-      const offered = ids(spotsFor(labels, anchors, [], viewport, radius, {separation}));
+      const offered = ids(spotsFor(labels, anchors, [], viewport, {separation}));
       for (const l of labels.filter(x => x.show === 'dwell')) {
         const scene: Scene = {viewport, drawn: readDrawn({frame: {index: 0, frozen: true}, envelope: [540, 250, 740, 550], anchors})!, labels: [labels[0], l], sizes, panels: [], rows: []};
         expect(layOut(scene).solution.shown.some(p => p.id === l.id)).toBe(offered.includes(l.id));
@@ -411,7 +412,7 @@ describe('the spots a visitor can reach', () => {
   });
   it('is the same for the same frame', () => {
     const labels = [dwell('a'), dwell('b')], anchors = [at('a', 100, 100), at('b', 300, 100)];
-    expect(spotsFor(labels, anchors, [], viewport, radius)).toEqual(spotsFor(labels, anchors, [], viewport, radius));
+    expect(spotsFor(labels, anchors, [], viewport)).toEqual(spotsFor(labels, anchors, [], viewport));
   });
   it('knows a point on a panel from a point beside it', () => {
     const panels = [{role: 'card', box: [900, 100, 1260, 700] as [number, number, number, number]}];
