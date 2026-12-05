@@ -1,4 +1,4 @@
-import React,{useContext,useEffect,useState} from 'react';
+import React,{useContext,useEffect,useMemo,useState} from 'react';
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
@@ -6,6 +6,8 @@ import {approvedPlan} from './caseSession';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport,layerNames,LayerIcon,schematic} from './Wave';
 import {PhoneRoom} from './PhoneRoom';
+import {BeatLine} from './BeatLine';
+import {beatSetup,createBeat} from './beat';
 import {CaseCard,CaseRail} from './CaseRail';
 import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
 import {ReviewLog} from './TwinIntake';
@@ -86,6 +88,10 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const chosen=p??demo;
   const head=s.name.includes(':')?s.name.split(': ')[1]:s.name;
   const groupTitles:Record<string,string>={IN:'Workspace',TW:'Twin',FI:'Findings',PL:'Plan',HO:'Handoff',PO:'Outcome',SY:'System'};
+  // The bottom line's beat at the medium breakpoint and wider: one per case, as the
+  // phone room makes its own. Made here because a hook may not follow the branch below.
+  const beat=useMemo(()=>createBeat(beatSetup(p)),[p?.slug]);
+  useEffect(()=>()=>beat.stop(),[beat]);
   // Below the medium breakpoint the room is PhoneRoom's: its own head, the heart, the
   // layer marks, the one-row bottom line and the sheet. The case lists keep the page below.
   if(band==='sheet'&&!isList){
@@ -146,7 +152,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
         {rightShown&&<div className={css.rightWing} data-panel-place={roomy?'true':undefined}>{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
       </div>}
-      {wave?<WaveTransport/>:roomy&&<div className={css.beatRow} aria-hidden="true"/>}
+      {wave?<WaveTransport/>:roomy&&<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
       {!roomy&&links}
       {!roomy&&tools&&<SessionTools screen={s}/>}
     </main>
