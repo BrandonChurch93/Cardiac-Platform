@@ -77,10 +77,14 @@ try{
       +mine.filter(a=>a.end===null).length+' unanswered when this was read ('+kindsOf(mine.filter(a=>a.end===null))+')');
     out.push('as this script heard them: navigated '+first('navigated')+', DOM content loaded '+first('DOM content loaded')+', load '+first('load'));
     const doc=await within(page.evaluate(()=>({came:performance.getEntriesByType('navigation').map(e=>({type:e.type,status:e.responseStatus??null,dcl:Math.round(e.domContentLoadedEventStart),load:Math.round(e.loadEventStart)})),resources:performance.getEntriesByType('resource').length,
-      scripts:[...document.scripts].map(x=>({type:x.type,src:x.getAttribute('src'),inline:x.textContent.length})),ready:document.readyState,rootChildren:document.getElementById('root')?.childElementCount??null,title:document.title})),5000);
+      scripts:[...document.scripts].map(x=>({type:x.type,src:x.getAttribute('src'),inline:x.textContent.length})),ready:document.readyState,rootChildren:document.getElementById('root')?.childElementCount??null,title:document.title,
+      href:location.href,origin:performance.timeOrigin,body:document.body?{length:document.body.innerHTML.length,children:document.body.childElementCount}:null})),5000);
     if(!doc.ok)out.push('the document was NOT read: '+doc.why);
     else{
       out.push('the document: readyState "'+doc.v.ready+'", elements under #root '+doc.v.rootChildren+', title "'+doc.v.title+'", '+doc.v.resources+' resources in its own performance record');
+      out.push('location.href '+doc.v.href+'; the body: '+(doc.v.body?doc.v.body.length+' characters of markup, '+doc.v.body.children+' elements directly in it':'none')
+        +'; the inline module script '+(doc.v.scripts.some(x=>x.type==='module'&&x.src===null&&x.inline>0)?'still stands in the document':'does NOT stand in the document'));
+      out.push('the document\'s time origin (performance.timeOrigin) against the goto\'s wall time, both by this machine\'s clock: '+(d=>d>=0?d+' ms after the goto':(-d)+' ms before the goto')(Math.round(doc.v.origin-t0)));
       for(const e of doc.v.came)out.push('how it came, by its own performance record: type "'+e.type+'", status '+(e.status===null?'not given':e.status)+', DOMContentLoaded at '+e.dcl+' ms, load at '+e.load+' ms of the document');
       out.push('script tags the document holds: '+doc.v.scripts.length+(doc.v.scripts.length?': '+doc.v.scripts.map(x=>'type "'+x.type+'", src '+(x.src===null?'none (inline, '+x.inline+' characters)':x.src)).join('; '):''));
     }
