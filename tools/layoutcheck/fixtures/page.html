@@ -171,9 +171,24 @@
     'text-below-window': () => { document.body.style.overflow = 'visible'; main.style.overflow = 'visible'; main.append(el('p', {'data-layout-role': 'chrome', style: 'position:absolute;left:16px;top:120vh;margin:0'}, 'Below the window 12')); },
     'text-hidden-in-fixed-box': () => { const s = el('div', {style: 'height:40px;overflow:hidden'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0">Hidden row 2</p>'); first.append(s); },
     'text-scrolled-out': () => { const s = el('div', {style: 'height:40px;overflow:auto;padding:2px 0'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
+    // The edge ruling (lead, 4 December 2026, 9:43 PM MT, point 5): "the ink decides, not the font's box."
     // The same with no room above the first row and a line shorter than the font's own box: the boxes of the first row's characters
-    // stand a little above the scrolling box's top edge, and no scrolling brings that part into view. Nothing else differs.
+    // stand a little above the scrolling box's top edge, by just as much as the font's box exceeds its line, and no scrolling brings
+    // that part into view. The ink of "Row 1" lies whole inside. Nothing else differs. Whole.
     'row-box-above-scroller-top': () => { const s = el('div', {style: 'height:40px;overflow:auto'}, '<p style="margin:0;height:40px;line-height:20px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
+    // The other truth. The line is shorter still, so the top of the capital itself is at the edge: its ink is in the edge row. Fails.
+    'row-ink-at-scroller-top': () => { const s = el('div', {style: 'height:40px;overflow:auto'}, '<p style="margin:0;height:40px;line-height:8px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
+    // The row is pulled 3 px above where the box's scrolling starts: its character boxes stand over the edge by more than the font's
+    // box exceeds its line, though the ink may lie inside. Fails as it always did.
+    'row-pulled-above-scroller-top': () => { const s = el('div', {style: 'height:40px;overflow:auto'}, '<p style="margin:-3px 0 0;height:43px;line-height:20px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
+    // A capital with a mark of its own above it: the mark could lie beyond the edge, where no picture shows it. Unproven, not failed.
+    'marked-capital-at-scroller-top': () => { const s = el('div', {style: 'height:40px;overflow:auto'}, '<p style="margin:0;height:40px;line-height:20px">\u00c9t\u00e9 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
+    // The first truth again, but the page changes without the text: while the judge's own style hides the text, the top pixel row of
+    // the scrolling box changes colour at every frame, and goes back when the style is taken away. Unproven, not failed, not whole.
+    'page-changes-at-scroller-top': () => { const s = el('div', {style: 'height:40px;overflow:auto;position:relative'}, '<p style="margin:0;height:40px;line-height:20px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s);
+      const strip = el('div', {style: 'position:absolute;left:0;top:0;width:100%;height:1px;pointer-events:none'}); s.prepend(strip); let n = 0;
+      const hidden = () => [...document.head.querySelectorAll('style')].some(e => e.textContent.includes('-webkit-text-fill-color'));
+      const tick = () => { strip.style.background = hidden() ? 'rgb(' + (40 + (n++ % 100)) + ',40,40)' : ''; requestAnimationFrame(tick); }; tick(); },
     'text-in-closed-box': () => { const s = el('div', {style: 'height:0;overflow:hidden'}, '<p style="margin:0">Folded away 3</p>'); first.append(s); },
     'small-text-in-inline-overflow': () => { p.innerHTML = '<span style="overflow:hidden;font-size:11px">Rate 72 in a span</span>'; },
     'small-capitals': () => { p.style.fontSize = '11px'; },

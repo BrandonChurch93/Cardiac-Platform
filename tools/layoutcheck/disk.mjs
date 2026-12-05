@@ -42,7 +42,9 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
             const sa = stop.shown && r(stop.shown), sb = stop.hidden && r(stop.hidden); if (!sa || !sb || !stop.clip) { stop.shown = stop.hidden = null; continue; }
             const A = await decode(sa), [dx, dy] = [stop.clip.x, stop.clip.y];
             const moved = {runs: stop.runs.map(run => ({...run, visible: [run.visible[0] - dx, run.visible[1] - dy, run.visible[2], run.visible[3]], chars: run.chars?.map(([ch, x, y, w, h]) => [ch, x - dx, y - dy, w, h])}))};
-            stop.ink = inkOf({a1: A, a2: A, a3: A, b: await decode(sb), census: moved, perChar: true});
+            // The box's own top and bottom edge, in the picture's pixels: read for the edge ruling (see ink.mjs).
+            const again = stop.hiddenAgain && r(stop.hiddenAgain);
+            stop.ink = inkOf({a1: A, a2: A, a3: A, b: await decode(sb), b2: again ? await decode(again) : null, census: moved, perChar: true, edge: Array.isArray(stop.inner) ? [stop.inner[0] - dy, stop.inner[1] - dy] : null});
           }
           still.scrolled.boxes.push(mergeStops(box));
         }

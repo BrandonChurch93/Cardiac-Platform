@@ -178,12 +178,17 @@ export function census(opts) {
       inTarget: !!parent.closest(targetSel), transforms: chain(parent).length,
       ancestors: up(parent), order, heading: !!parent.closest('h1,h2,h3,h4,h5,h6,[role=heading]'),
       style: styleOf(s),
+      // The line height of the text's own element in px, or null where it is not a number of px ("normal"). Read for the edge ruling.
+      lineHeightPx: /^[\d.]+px$/.test(s.lineHeight) ? Math.round(parseFloat(s.lineHeight) * 1000) / 1000 : null,
       digits});
   }
   // Every box that scrolls: where it stands, how far it can go and where it is now. The judge scrolls these itself, last of all.
   const scrollers = [];
   for (const n of all) { const s = cs(n); if (!rendered(n) || !scrolls(n, s)) continue; const q = n.getBoundingClientRect();
     scrollers.push({i: index.get(n), desc: desc(n), role: n.getAttribute('data-layout-role'), markedBy: marked(n), box: [q.left, q.top, q.right, q.bottom].map(v => Math.round(v * 1000) / 1000), laid: laid(n),
+      // The top and bottom of what the box shows, inside its border and above any scroll bar of its own. Null for a box that is turned or scaled.
+      inner: (() => { const bt = parseFloat(s.borderTopWidth) || 0, bb = parseFloat(s.borderBottomWidth) || 0, bar = Math.max(0, n.offsetHeight - n.clientHeight - Math.round(bt) - Math.round(bb));
+        return Math.abs(q.width - n.offsetWidth) <= 0.5 && Math.abs(q.height - n.offsetHeight) <= 0.5 ? [q.top + bt, q.bottom - bb - bar].map(v => Math.round(v * 1000) / 1000) : null; })(),
       client: [n.clientWidth, n.clientHeight], content: [n.scrollWidth, n.scrollHeight], at: [n.scrollLeft, n.scrollTop], overflow: [s.overflowX, s.overflowY], ancestors: up(n.parentElement)}); }
   const host = document.getElementById('priorbeat-heart');
   return {schema: 'cardiac-layout-census/1', href: location.href, viewport: [vw, vh], devicePixelRatio, scroll: [scrollX, scrollY],

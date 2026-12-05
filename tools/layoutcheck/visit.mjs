@@ -214,13 +214,15 @@ async function scrollVisit(page, save, seen, {textStyle}) {
       await frames();
       const c = await page.evaluate(census, {chars: true}), me = c.scrollers.find(q => q.i === s.i) ?? null, b = me?.box ?? s.box;
       const clip = {x: Math.max(0, Math.floor(b[0])), y: Math.max(0, Math.floor(b[1]))}; clip.width = Math.min(c.viewport[0], Math.ceil(b[2])) - clip.x; clip.height = Math.min(c.viewport[1], Math.ceil(b[3])) - clip.y;
-      const inside = q => q.ancestors?.includes(s.i), stop = {k, asked: [x, y], at, sameBoxAsBefore: !!me && me.desc === s.desc, clip: clip.width >= 1 && clip.height >= 1 ? clip : null, elementCount: c.elementCount,
-        elements: c.elements.filter(inside), runs: c.runs.filter(inside), outOfView: c.outOfView.filter(inside), shown: null, hidden: null};
+      const inside = q => q.ancestors?.includes(s.i), stop = {k, asked: [x, y], at, sameBoxAsBefore: !!me && me.desc === s.desc, clip: clip.width >= 1 && clip.height >= 1 ? clip : null, inner: me?.inner ?? null, elementCount: c.elementCount,
+        elements: c.elements.filter(inside), runs: c.runs.filter(inside), outOfView: c.outOfView.filter(inside), shown: null, hidden: null, hiddenAgain: null};
       if (stop.clip) {
         const tag = '.scroll.' + n + '.' + k;
         stop.shown = save(tag + '.a.png', await page.screenshot({...SHOT, clip}));
         const style = await page.addStyleTag({content: textStyle}); await frames();
         stop.hidden = save(tag + '.b.png', await page.screenshot({...SHOT, clip}));
+        // The text hidden, once more a moment later: where the two differ, the page changes without the text (the edge ruling, ink.mjs).
+        await frames(); stop.hiddenAgain = save(tag + '.b2.png', await page.screenshot({...SHOT, clip}));
         await style.evaluate(e => e.remove()); await frames();
       }
       row.stops.push(stop);

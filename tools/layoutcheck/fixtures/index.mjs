@@ -118,7 +118,12 @@ export const fixtures = [
   fx('text-hidden-in-fixed-box', 'wide', {[cap]: F}),
   fx('text-scrolled-out', 'wide', {[cap]: S}),
   fx('text-scrolled-out', 'medium', {[cap]: S}),
-  fx('row-box-above-scroller-top', 'medium', {[runs]: F, [cap]: F}),
+  // The edge ruling: the ink decides, not the font's box. Both truths, and what the judge must say of each.
+  fx('row-box-above-scroller-top', 'medium', {[runs]: S, [cap]: S}, {[cap]: 'held whole though a character box stood over a scrolling box\'s edge'}),
+  fx('row-ink-at-scroller-top', 'medium', {[runs]: F, [cap]: F}, {[cap]: 'ink reaches the edge row; the picture cannot tell cut from touching'}),
+  fx('row-pulled-above-scroller-top', 'medium', {[runs]: F, [cap]: F}, {[cap]: 'never came whole into view'}),
+  fx('marked-capital-at-scroller-top', 'medium', {[runs]: U, [cap]: U}, {[cap]: 'not plain letters, digits or signs'}),
+  fx('page-changes-at-scroller-top', 'medium', {[runs]: U, [cap]: U}, {[cap]: 'the page changes without the text'}),
   fx('text-in-closed-box', 'wide', {[cap]: S}),
   fx('small-text-in-inline-overflow', 'wide', {[cap]: F}),
   fx('page-longer', 'wide', {[runs]: F}),

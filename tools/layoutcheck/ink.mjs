@@ -28,14 +28,37 @@ export const xWitness = ch => /[acemnorsuvwxz]/.test(ch);
 
 // With perChar, each row also carries `states`, one letter for each character in order: o out of view, c cut, i inked, n no ink,
 // m over moving pixels; and `caps`, the painted height of each capital or digit that was whole in view, by its place in the row.
-export function inkOf({a1, a2, a3 = a2, b, census, strength = INK.strength, floor = INK.floor, perChar = false}) {
+//
+// The edge of a scrolling box (lead, 4 December 2026, 9:43 PM MT, point 5): "the ink decides, not the font's box. A row whose
+// character box stands over the scrolling box's edge by no more than the font box exceeds the line, and whose ink lies whole
+// inside, is whole; the judge prints both numbers. A row whose ink is cut, even by 1 px, still fails. If the judge cannot read
+// the ink of that row it says unproven, not failed." With `edge` (the top and bottom of what the scrolling box shows, inside its
+// border, in the picture's own pixels) and `b2` (the picture with the text hidden, taken a second time) four more letters: k box
+// over the edge within that allowance and ink whole inside, x ink in the edge row, w the page changes without the text in the
+// edge row, u not read. `edges` then holds, for each such character, the side, how far its box stood over the edge, how far
+// the font's box exceeds its line in all, how much of that is allowed on one side, and how many px of the picture lay clear
+// between its ink and the edge.
+//
+// How it is read. The font's box exceeds the line by its height less the line height of the text's own element. Half of that
+// stands on each side; the browser sets the box on whole pixels, so one side can carry the half rounded up (measured in the
+// fixture: a 27 px box on a 20 px line stands 4 px above it and 3 px below). That rounded half is what one side is allowed. A
+// line height that is not a number of px allows nothing. The cut must be made by the scrolling box's own top or bottom
+// edge and by nothing else; a character cut on its left or right is cut as before. The law at such an edge (lead, 10:41 PM MT): the last pixel row inside the
+// edge is clear of ink. That row (and the next, where the edge falls inside a row) is read over the width of the character's
+// box. Where the two hidden pictures differ there at all, "the page is not still there": unproven, "the page changes without
+// the text". Where they agree and the picture as shown differs from them at all, the ink reaches the edge row and the picture
+// cannot tell cut from touching: it fails. Where all three agree, the row is clear, and the ink is read in what lies inside. A character outside the plain set (U+0021 to U+007E) is not
+// read there: a mark of its own, such as an accent, could lie wholly beyond the edge where no picture shows it.
+export const EDGE = {slackPx: 0.02, plain: /^[\x21-\x7e]$/};
+export function inkOf({a1, a2, a3 = a2, b, census, strength = INK.strength, floor = INK.floor, perChar = false, edge: edgeGiven = null, b2 = null}) {
   const W = a1.width, H = a1.height, same = p => p.width === W && p.height === H;
-  if (!same(a2) || !same(a3) || !same(b)) throw Error('the pictures are not one size');
+  if (!same(a2) || !same(a3) || !same(b) || (b2 && !same(b2))) throw Error('the pictures are not one size');
+  const edge = b2 ? edgeGiven : null; // no second hidden picture, no reading at the edge
   const out = [];
   for (const [n, run] of census.runs.entries()) {
     const c = colour(run.style.color), row = {run: n, text: run.text.slice(0, 60), in: run.parentDesc, style: run.style, characters: 0, clipped: 0, cut: 0, noInk: 0, noInkExamples: [],
       moving: 0, witnesses: 0, paintedCapPx: null, smallestWitness: null, paintedXHeightPx: null, colourRead: !!c};
-    out.push(row); const states = [], caps = []; if (perChar) { row.states = ''; row.caps = caps; }
+    out.push(row); const states = [], caps = [], edges = []; if (perChar) { row.states = ''; row.caps = caps; if (edge) row.edges = edges; }
     if (!c || !run.chars) continue;
     const alpha = c[3] * (run.opacity ?? 1), v = run.visible, vx1 = v[0] + v[2], vy1 = v[1] + v[3];
     for (const [k, [ch, x, y, w, h]] of run.chars.entries()) {
@@ -43,10 +66,28 @@ export function inkOf({a1, a2, a3 = a2, b, census, strength = INK.strength, floo
       const x0 = Math.max(0, Math.floor(x)), x1 = Math.min(W, Math.ceil(x + w)), y0 = Math.max(0, Math.floor(y)), y1 = Math.min(H, Math.ceil(y + h));
       if (x1 <= x0 || y1 <= y0) { row.clipped++; states[k] = 'o'; continue; }
       // A character whose box is partly outside what its clipping boxes and the window let through is cut, not covered.
-      if (x < v[0] - 0.5 || y < v[1] - 0.5 || x + w > vx1 + 0.5 || y + h > vy1 + 0.5) { row.cut++; states[k] = 'c'; continue; }
+      let top = y0, bottom = y1, at = null;
+      if (x < v[0] - 0.5 || y < v[1] - 0.5 || x + w > vx1 + 0.5 || y + h > vy1 + 0.5) {
+        // Cut. Only a cut by the scrolling box's own top or bottom edge, no deeper than the font's box exceeds its line, is read further.
+        const overTop = edge ? edge[0] - y : 0, overBottom = edge ? y + h - edge[1] : 0, inAll = Number.isFinite(run.lineHeightPx) ? h - run.lineHeightPx : 0, allowed = Math.ceil(inAll / 2 - 1e-9);
+        // Where the row is cut above, nothing may cut it lower than the box's own top edge; where below, nothing higher than its bottom edge.
+        const sideways = x < v[0] - 0.5 || x + w > vx1 + 0.5, byEdge = edge && (y >= v[1] - 0.5 || v[1] <= edge[0] + 0.5) && (y + h <= vy1 + 0.5 || vy1 >= edge[1] - 0.5), over = Math.max(overTop, overBottom);
+        if (!perChar || !byEdge || sideways || !(allowed > 0) || over > allowed + EDGE.slackPx) { row.cut++; states[k] = 'c'; continue; }
+        at = {side: overTop > 0.5 && overBottom > 0.5 ? 'both' : overTop > 0.5 ? 'top' : 'bottom', boxOverEdgePx: Math.round(over * 1000) / 1000, fontOverLinePx: Math.round(inAll * 1000) / 1000, allowedPx: allowed, inkClearPx: null};
+        edges.push([k, at]);
+        if (!EDGE.plain.test(ch)) { row.cut++; states[k] = 'u'; continue; }
+        if (overTop > 0.5) top = Math.max(y0, Math.floor(edge[0])); if (overBottom > 0.5) bottom = Math.min(y1, Math.ceil(edge[1]));
+        // The rows at the edge.
+        const differ = (p, q) => py => { for (let px = x0; px < x1; px++) { const i = (py * W + px) * 3; for (let c = 0; c < 3; c++) if (p.data[i + c] !== q.data[i + c]) return true; } return false; };
+        const edgeRows = [];
+        if (overTop > 0.5) for (let py = top; py < edge[0] + 1 && py < bottom; py++) edgeRows.push(py);
+        if (overBottom > 0.5) for (let py = bottom - 1; py + 1 > edge[1] - 1 && py >= top; py--) edgeRows.push(py);
+        if (edgeRows.some(differ(b, b2))) { row.cut++; states[k] = 'w'; continue; }
+        if (edgeRows.some(differ(a1, b))) { row.cut++; states[k] = 'x'; at.inkClearPx = 0; continue; }
+      }
       row.characters++;
       let first = -1, last = -1, moving = 0;
-      for (let py = y0; py < y1; py++) {
+      for (let py = top; py < bottom; py++) {
         let inkHere = false;
         for (let px = x0; px < x1; px++) {
           const i = (py * W + px) * 3; let d = 0, e = 0, s = 0;
@@ -60,7 +101,8 @@ export function inkOf({a1, a2, a3 = a2, b, census, strength = INK.strength, floo
       const height = first < 0 ? 0 : last - first + 1;
       if (!height) { row.noInk++; if (row.noInkExamples.length < 5) row.noInkExamples.push({character: ch, box: [x, y, w, h]}); }
       if (xWitness(ch) && height && (row.paintedXHeightPx === null || height < row.paintedXHeightPx)) row.paintedXHeightPx = height;
-      states[k] = moving ? 'm' : height ? 'i' : 'n'; if (perChar && witness(ch) && height && !moving) caps.push([k, height]);
+      if (at && height) at.inkClearPx = Math.round(Math.min(at.side === 'bottom' ? Infinity : first - edge[0], at.side === 'top' ? Infinity : edge[1] - last - 1) * 1000) / 1000;
+      states[k] = moving ? 'm' : height ? (at ? 'k' : 'i') : 'n'; if (perChar && witness(ch) && height && !moving) caps.push([k, height]);
       if (witness(ch)) { row.witnesses++; if (row.paintedCapPx === null || height < row.paintedCapPx) { row.paintedCapPx = height; row.smallestWitness = ch; } }
     }
     if (perChar) row.states = states.join('');

@@ -292,6 +292,13 @@ export function measure(census, tuple) {
 }
 
 // One sentence for a screen: how many elements were let off as following time, each by name. Zero is said as zero.
+// The edge ruling: "the judge prints both numbers". How far the character boxes stood over a scrolling box's edge, and how far the
+// font's box exceeds its line; then how clear the ink lay. Nothing is said where no row stood so.
+export function overEdgeSentence(rows) {
+  if (!rows.length) return '';
+  const most = key => Math.max(...rows.map(r => r[key]));
+  return '; ' + rows.length + ' node(s) held whole though a character box stood over a scrolling box\'s edge: over by ' + most('boxOverEdgePx') + ' px or less, the font\'s box exceeding its line by ' + most('fontOverLinePx') + ' px or less (' + most('allowedPx') + ' px on a side), ink clear of the edge by ' + Math.min(...rows.map(r => r.inkClearPx)) + ' px or more';
+}
 export function followsTimeSentence(layout) {
   const f = layout?.followsTime; if (!f) return 'elements let off as following time: not read';
   const names = v => f.named.filter(n => n.value === v).map(n => n.element).join(', ');
@@ -349,18 +356,24 @@ function scrollOwners(still, byIndex, cutSurfaces) {
   for (const x of cutSurfaces) for (const b of byIndex.get(x.i)?.clippedBy ?? []) if (b.scrolls) used.add(b.i);
   for (const r of census.runs) for (const b of r.clippedBy ?? []) if (b.scrolls) used.add(b.i);
   for (const o of census.outOfView) if (o.by === 'scrolling box') { const b = census.scrollers.find(s => o.ancestors?.includes(s.i)); if (b) used.add(b.i); }
-  const texts = [...census.runs.map((r, n) => ({...r, whole: !!ink && !!ink[n] && ink[n].cut === 0 && ink[n].clipped === 0, said: '"' + r.text.slice(0, 40) + '"'})), ...census.outOfView.map(o => ({...o, whole: false, said: '"' + o.text.slice(0, 40) + '" (no part in view)'}))]
+  // The edge ruling (see ink.mjs): a row whose character boxes stand over its scrolling box's edge by no more than the font's box
+  // exceeds its line, with the ink whole inside, is whole. Read from the judge's own stop that stands where the box stood on arrival.
+  const stops = still?.scrolled && !still.scrolled.error ? still.scrolled.boxes : [];
+  const atEdge = r => { const b = stops.find(b => r.ancestors?.includes(b.i)), st = b?.arrival?.get(r.order) ?? ''; return st.length && st.length === (r.chars?.length ?? -1) ? (/^[ik]+$/.test(st) ? 'whole' : /^[ikuw]+$/.test(st) ? 'not read' : 'cut') : 'cut'; };
+  const texts = [...census.runs.map((r, n) => { const plain = !!ink && !!ink[n] && ink[n].cut === 0 && ink[n].clipped === 0, edge = plain || !ink ? null : atEdge(r);
+    return {...r, whole: plain || edge === 'whole', byInkAtEdge: edge === 'whole', notRead: edge === 'not read', said: '"' + r.text.slice(0, 40) + '"'}; }), ...census.outOfView.map(o => ({...o, whole: false, said: '"' + o.text.slice(0, 40) + '" (no part in view)'}))]
     .filter(t => Number.isInteger(t.order)).sort((a, b) => a.order - b.order);
   for (const s of census.scrollers.filter(s => used.has(s.i))) {
     const owner = el.get(s.markedBy) ?? null, ownPanel = !!owner && (PANEL.includes(owner.role) || owner.role === 'popover');
     const heading = owner ? texts.find(t => t.heading && t.ancestors?.includes(owner.i)) ?? null : null, first = texts.find(t => !t.heading && t.ancestors?.includes(s.i)) ?? null;
-    const row = {box: s.desc, owner: owner ? owner.desc + ' (' + owner.role + ')' : null, itsOwnPanels: ownPanel, heading: heading ? {text: heading.said, whole: heading.whole} : null, firstRow: first ? {text: first.said, whole: first.whole} : null};
+    const row = {box: s.desc, owner: owner ? owner.desc + ' (' + owner.role + ')' : null, itsOwnPanels: ownPanel, heading: heading ? {text: heading.said, whole: heading.whole, ...(heading.byInkAtEdge ? {by: 'its ink, whole inside the box\'s edge'} : {})} : null, firstRow: first ? {text: first.said, whole: first.whole, ...(first.byInkAtEdge ? {by: 'its ink, whole inside the box\'s edge'} : {})} : null};
     out.rows.push(row);
     if (!ownPanel) out.faults.push('the scrolling box ' + s.desc + ' cuts what it holds and is not a panel\'s or sheet\'s own (' + (owner ? 'it stands in ' + row.owner : 'it stands in no marked element') + ')');
     else {
       if (!ink) out.open.push('the ink of the still page was not read, so the heading and first row of ' + row.owner + ' are not judged');
-      else { if (heading && !heading.whole) out.faults.push('on arrival the heading ' + heading.said + ' of ' + row.owner + ' is not whole');
-        if (first && !first.whole) out.faults.push('on arrival the first row ' + first.said + ' of the scrolling box ' + s.desc + ' is not whole');
+      else { const notRead = ' stands over the edge of its scrolling box and the judge could not read its ink there (a character that is not a plain letter, digit or sign, or a page that changes without the text)';
+        if (heading && !heading.whole) heading.notRead ? out.open.push('on arrival the heading ' + heading.said + ' of ' + row.owner + notRead) : out.faults.push('on arrival the heading ' + heading.said + ' of ' + row.owner + ' is not whole');
+        if (first && !first.whole) first.notRead ? out.open.push('on arrival the first row ' + first.said + ' of the scrolling box ' + s.desc + notRead) : out.faults.push('on arrival the first row ' + first.said + ' of the scrolling box ' + s.desc + ' is not whole');
         if (!heading) out.open.push('the panel ' + row.owner + ' scrolls and no heading (h1 to h6 or role heading) was found in it to be whole on arrival'); }
     }
   }
@@ -571,14 +584,16 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
       const stillRuns = still.census?.runs ?? [], animated = new Set((still.census?.rest?.running ?? []).map(a => a.target).filter(i => i >= 0));
       // Text cut by a scrolling box or scrolled out of view in one: what the judge's own scrolling of that box showed. Whole and
       // inked there, it is judged like any other text; never reached, it fails; where the scrolling settled nothing, unproven.
-      const scrollBoxes = still.scrolled && !still.scrolled.error && still.layout?.equal ? still.scrolled.boxes : null; let scrolledWhole = 0;
+      const scrollBoxes = still.scrolled && !still.scrolled.error && still.layout?.equal ? still.scrolled.boxes : null; let scrolledWhole = 0; const overEdge = [];
       const afterScroll = (t, row, style) => {
         const r = scrollBoxes && Number.isInteger(t?.order) ? textAfterScroll(scrollBoxes, t.order, t.ancestors ?? []) : {reading: 'unproven', why: !still.scrolled ? 'the scrolling boxes were not scrolled in this run' : still.scrolled.error ?? 'the still address does not lay out as the plain one'};
         const seen = {...row, afterScrolling: r.why};
         if (r.reading === 'unproven') { open.scrollCut++; if (cutExamples.length < 5) cutExamples.push(seen); return; }
         if (r.reading === 'not reached') { bad.cut.push({...seen, lost: true, by: 'scrolling box, and scrolling it does not bring it into view'}); return; }
+        // The edge ruling (see ink.mjs): ink at the box's edge, where no scrolling moves it, fails; the font's box alone does not.
+        if (r.reading === 'ink at the edge') { bad.cut.push({...seen, lost: true, by: 'scrolling box: ink reaches the edge row; the picture cannot tell cut from touching', ...r.text.inkAtEdge}); return; }
         if (r.reading === 'no ink') { bad.noInk.push({text: row.text, in: row.in, fontSize: row.fontSize, charactersWithNoInk: r.text.noInk, of: r.text.characters, afterScrolling: r.why}); return; }
-        scrolledWhole++;
+        scrolledWhole++; if (r.text.overEdge) overEdge.push({text: row.text, in: row.in, box: r.box, ...r.text.overEdge});
         if (r.text.paintedCapPx !== null && r.text.paintedCapPx < limit - 1e-9) bad.painted.push({text: row.text, in: row.in, fontSize: row.fontSize, paintedCapPx: r.text.paintedCapPx, afterScrolling: r.why});
         // Text with no part in view on arrival was not in the rows above: its font's capital height is judged here.
         if (style) { const p = caps.get(key(style)); if (!p || !(p.cap > 0) || !p.sameFont) open.metric++; else if (p.cap < limit - 1e-9) bad.metric.push({text: row.text, in: row.in, fontSize: row.fontSize, fontCapPx: p.cap}); }
@@ -612,18 +627,18 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
       const n = bad.metric.length + bad.noInk.length + bad.painted.length + bad.cut.length, hidden = still.census?.clippedToNothing ?? [];
       const facts = {address: sl.address, limitPx: limit, share: L.text.minCapShare, stillnessProvenFor: 'the three still pictures taken with the text shown, no more: text that flips between two looks can fall on the same look in all three', textNodes: rows.length, fontCapUnderLimit: bad.metric.length, nodesWithUninkedCharacters: bad.noInk.length,
         paintedCapUnderLimit: bad.painted.length, smallestPaintedCapPx: rows.reduce((m, r) => r.paintedCapPx === null ? m : Math.min(m, r.paintedCapPx), Infinity),
-        cutByWindowOrFixedBox: cutFixed, notBroughtWholeIntoViewByScrolling: lostByScroll.length, broughtWholeIntoViewByScrolling: scrolledWhole, judgedByFontCapitalOnly: fontCapOnly, smallestPaintedXHeightPx: Number.isFinite(smallestX) ? smallestX : null, xHeightNote: 'recorded, not judged',
+        cutByWindowOrFixedBox: cutFixed, notBroughtWholeIntoViewByScrolling: lostByScroll.length, broughtWholeIntoViewByScrolling: scrolledWhole, wholeWithCharacterBoxOverScrollingEdge: {nodes: overEdge.length, rule: 'whole when the character box stands over the scrolling box\'s edge by no more than the font\'s box exceeds its line, and the ink lies whole inside', examples: overEdge.slice(0, 10)}, judgedByFontCapitalOnly: fontCapOnly, smallestPaintedXHeightPx: Number.isFinite(smallestX) ? smallestX : null, xHeightNote: 'recorded, not judged',
         textNodesWithNoPartInView: {count: away.length, by: awayBy}, clippedToNothing: {count: hidden.length, nodes: hidden.slice(0, 40)}, rest: still.census?.rest ?? null,
         examples: {fontCap: bad.metric.slice(0, 5), noInk: bad.noInk.slice(0, 5), painted: bad.painted.slice(0, 5), cut: bad.cut.slice(0, 5), cutByScrollingBox: cutExamples, moving: movingExamples}, notSettled: open, layoutAsPlain: still.layout,
         fontUsed: probe.fonts, holdsFor: 'the font this machine used, named in fontUsed', method: 'ink = picture as shown against picture with text fill transparent, inside each character box'};
       if (!Number.isFinite(facts.smallestPaintedCapPx)) facts.smallestPaintedCapPx = null;
-      out.push(n ? obs('text', clause, 'failed', bad.metric.length + ' node(s) whose font capital height is under ' + limit.toFixed(2) + ' px, ' + bad.noInk.length + ' with character(s) that paint no ink, ' + bad.painted.length + ' whose painted capital is under the limit, ' + cutFixed + ' cut by the window or by a box that cannot scroll (' + (awayBy.window + awayBy['box that cannot scroll']) + ' of them with no part in view)' + (lostByScroll.length ? ', ' + lostByScroll.length + ' in a scrolling box whose scrolling does not bring them whole into view (the first, "' + lostByScroll[0].text + '": ' + lostByScroll[0].afterScrolling + ')' : ''), facts)
+      out.push(n ? obs('text', clause, 'failed', bad.metric.length + ' node(s) whose font capital height is under ' + limit.toFixed(2) + ' px, ' + bad.noInk.length + ' with character(s) that paint no ink, ' + bad.painted.length + ' whose painted capital is under the limit, ' + cutFixed + ' cut by the window or by a box that cannot scroll (' + (awayBy.window + awayBy['box that cannot scroll']) + ' of them with no part in view)' + (lostByScroll.length ? ', ' + lostByScroll.length + ' in a scrolling box whose scrolling does not bring them whole into view (the first, "' + lostByScroll[0].text + '": ' + lostByScroll[0].afterScrolling + ')' : '') + overEdgeSentence(overEdge), facts)
         : sf.length ? obs('text', clause, 'unproven', 'still visit: ' + sf.join('; '), facts)
         : !still.layout?.equal ? obs('text', clause, 'unproven', 'the still address does not lay out as the plain one: ' + (still.layout?.why ?? 'not compared'), facts)
         : open.metric || open.colour || open.moving ? obs('text', clause, 'unproven', open.metric + ' node(s) with no font capital height read, ' + open.colour + ' with a colour not read, ' + open.moving + ' moving (over pixels that changed between the still pictures taken with the text shown, or inside a running animation)', facts)
         : open.scrollCut ? obs('text', clause, 'unproven', open.scrollCut + ' of ' + (rows.length + away.length) + ' node(s) are cut by a scrolling box or scrolled out of view in one, and the judge\'s scrolling of that box did not settle them: ' + (cutExamples[0]?.afterScrolling ?? 'not scrolled'), facts)
         : !rows.length ? obs('text', clause, 'unproven', 'no text found', facts)
-        : obs('text', clause, 'satisfied', (rows.length + away.length) + ' text node(s)' + (scrolledWhole ? ' (' + scrolledWhole + ' of them brought whole into view by scrolling their box)' : '') + ': every character paints ink, font capital height and painted capital both at least ' + limit.toFixed(2) + ' px; ' + fontCapOnly + ' node(s) with no capital or digit judged by the font capital height and ink alone', facts));
+        : obs('text', clause, 'satisfied', (rows.length + away.length) + ' text node(s)' + (scrolledWhole ? ' (' + scrolledWhole + ' of them brought whole into view by scrolling their box)' : '') + ': every character paints ink, font capital height and painted capital both at least ' + limit.toFixed(2) + ' px; ' + fontCapOnly + ' node(s) with no capital or digit judged by the font capital height and ink alone' + overEdgeSentence(overEdge), facts));
       // Lead, 4 December 2026, 8:45 PM MT: the elements let off as following time are counted and named for every screen; a screen
       // with none says zero. An element that carries the mark and breaks its own condition is named with the condition.
       const said = out[out.length - 1]; said.reason += '; ' + followsTimeSentence(still.layout); said.facts.followsTime = still.layout?.followsTime ?? null;
