@@ -23,6 +23,14 @@ const list=()=>judgedList(cfg(),cut()),ledger=b=>'## Judged list\n\n'+b+'\n\nPha
 const privateLedger=readFileSync('kit/PROGRESS.md','utf8');
 const gFixturePrelude=readFileSync('tools/phase-two-test-data/g-fixture-preamble.txt','utf8');
 const oldFixtureList=rows=>gFixturePrelude+'export const fixtures = [\n'+rows.join('\n')+'\n];\n';
+// Literal coordinates in these test sources, not calculated by the reader under test.
+const fixtureFile='tools/layoutcheck/fixtures/index.mjs';
+const oldRowAt=n=>'Line '+n+' of '+fixtureFile+' is not a plain fixture row';
+const rowAt=(n,why)=>'Line '+n+' of '+fixtureFile+': '+why;
+const declarationsAt=n=>'Unrecognised fixture declarations before line '+n+' in '+fixtureFile;
+const endOfList='The list of fixture pages in '+fixtureFile+' is not one the gate can read to its end';
+const duplicateOrEmpty='A fixture page is listed twice, or none is listed, in '+fixtureFile;
+const nonPlain=fixtureFile+' contains a non-plain character';
 // An independent cross-check on the real source: both reviewed lists put each
 // constructor at a row's start. Not the gate reader: this check cannot establish
 // that all other text is safe and must not be used to approve an unknown form.
@@ -2035,21 +2043,31 @@ describe('the ordered fixtures at e95d123',()=>{
   });
   it('refuses the whole source, not a prefix or smaller list, for any unread row or binding',()=>{
     const x="fx('x', 'wide', {})";
-    for(const bad of ['...unknown',x.replace("'x'",'name'),x.replace("'x'","'x'+'y'"),
-      x.replace("'wide'","'other'"),x.replace('{}','{...unknown}'),x.replace('{}','{[cap]: getStatus()}'),
-      "fxAt('x', 1+1, 200, {})","fxAt('x', 9007199254740992, 200, {})",
-      "fx('x', 'wide', {}, unknown)","fx('x', 'wide', {}, zero, {})",
-      '{...'+x+", name: 'other'}",'{...'+x+', ...extra}', '{...'+x+", listed: [], name: 'other'}",
-      '{...'+x+', listed: [getEvidence()]}','{...'+x+', listed: [/no-end]}','{...'+x+', listed: [/(bad/]}',
-      '{...'+x+', listed: [/ok/g]}','{...'+x+", listed: ['unfinished]}",
-      '{...'+x+", refuses: 'a', name: 'x'}",x+'; ignored()',x+',,',good,'/* hidden */'+x])
-      expect(()=>fixtureNames(table([good+',','  '+bad])),bad).toThrow();
-    for(const bad of [table([good,x]),table([' // no entries']),table([good])+'fixtures.pop();\n',
-      table([good])+table([x]),table([good]).replace('name + \'-\' + size',"'other'"),
-      table([good]).replace('const fxAt', 'const unknownHelper'),table([good]).replace('export const fixtures','consume();\nexport const fixtures'),
-      table([good]).replace('];\n',', ...extra];\n'),table([good]).replace('];\n',''),
-      table([good+',',' // hidden\u2028'+x]),oldFixtureList([x,'  '+good])])
-      expect(()=>fixtureNames(bad)).toThrow();
+    const at25=why=>rowAt(25,why);
+    for(const [bad,why] of [
+      ['...unknown',at25('wanted fx in a fixture row')],[x.replace("'x'",'name'),at25('wanted a literal fixture name')],
+      [x.replace("'x'","'x'+'y'"),at25('wanted , in a fixture row')],[x.replace("'wide'","'other'"),at25('wanted a known fixture size')],
+      [x.replace('{}','{...unknown}'),at25('wanted angles in a fixture row')],[x.replace('{}','{[cap]: getStatus()}'),at25('unknown fixture result')],
+      ["fxAt('x', 1+1, 200, {})",at25('wanted , in a fixture row')],["fxAt('x', 9007199254740992, 200, {})",at25('window dimension out of range')],
+      ["fx('x', 'wide', {}, unknown)",at25('wanted { in a fixture row')],["fx('x', 'wide', {}, zero, {})",at25('wanted ) in a fixture row')],
+      ['{...'+x+", name: 'other'}",at25('wanted listed in a fixture row')],['{...'+x+', ...extra}',at25('wanted listed in a fixture row')],
+      ['{...'+x+", listed: ['valid'], name: 'other'}",at25('wanted } in a fixture row')],
+      ['{...'+x+', listed: []}',at25('wanted a listed string or regex literal')],
+      ['{...'+x+', listed: [getEvidence()]}',at25('wanted a listed string or regex literal')],
+      ['{...'+x+', listed: [/no-end]}',at25('unterminated listed regex literal')],['{...'+x+', listed: [/(bad/]}',at25('invalid listed regex literal')],
+      ['{...'+x+', listed: [/ok/g]}',at25('wanted ] in a fixture row')],['{...'+x+", listed: ['unfinished]}",at25('wanted a single-quoted fixture literal')],
+      ['{...'+x+", refuses: 'a', name: 'x'}",at25('wanted } in a fixture row')],[x+'; ignored()',at25('wanted a comma between fixture rows')],
+      [x+',,',at25('wanted fx in a fixture row')],[good,duplicateOrEmpty],['/* hidden */'+x,at25('wanted fx in a fixture row')]
+    ])expect(()=>fixtureNames(table([good+',','  '+bad])),bad).toThrow(why);
+    for(const [bad,why] of [
+      [table([good,x]),at25('wanted a comma between fixture rows')],[table([' // no entries']),duplicateOrEmpty],
+      [table([good])+'fixtures.pop();\n',endOfList],[table([good])+table([x]),at25('wanted a comma between fixture rows')],
+      [table([good]).replace('name + \'-\' + size',"'other'"),declarationsAt(23)],
+      [table([good]).replace('const fxAt', 'const unknownHelper'),declarationsAt(23)],
+      [table([good]).replace('export const fixtures','consume();\nexport const fixtures'),declarationsAt(24)],
+      [table([good]).replace('];\n',', ...extra];\n'),endOfList],[table([good]).replace('];\n',''),endOfList],
+      [table([good+',',' // hidden\u2028'+x]),nonPlain],[oldFixtureList(['  '+x+',','  '+good]),oldRowAt(17)]
+    ])expect(()=>fixtureNames(bad),String(bad)).toThrow(why);
   });
 });
 
@@ -2074,12 +2092,15 @@ describe('a fixture row with a fourth argument',()=>{
   it('refuses every other fourth argument, and a fifth',()=>{
     for(const tail of ['other','Zero','zero()','more()','zero, zero',"{[cap]: 'a'}, zero","{[cap]: 'a'}, {[cap]: 'b'}",'{}','{[cap]: S}','{[cap]: "a"}','{[cap]: `a`}',"{cap: 'a'}","{'cap': 'a'}","{[cap]: 'a' + b}","{[cap]: 'a',}","{[cap]: 'a', ...more}","{...more}",
       // A quote that ends the words early, a backslash that is not before a quote, a backslash at the words' end, a character outside the plain ones, a line end.
-      "{[cap]: 'a'b'}","{[cap]: 'a\\nb'}","{[cap]: 'a\\\\'}","{[cap]: 'a\\'}","{[cap]: 'caf\u00e9'}","{[cap]: 'a\u2028b'}","{[cap]: 'a\tb'}","{[cap]: 'a\rb'}",
+      "{[cap]: 'a'b'}","{[cap]: 'a\\nb'}","{[cap]: 'a\\\\'}","{[cap]: 'a\\'}",
       // Words that would hide a row behind them.
       "{[cap]: 'a'}), fx('hidden', 'wide', {[cap]: S}","zero), fx('hidden', 'wide', {[cap]: S}","{[cap]: 'a'} // fx('x', 'wide', {})",'zero /* x */'])
-      expect(()=>fixtureNames(list([row,fourth('bad',tail)])),tail).toThrow(/is not a plain fixture row|non-plain character/);
-    expect(()=>fixtureNames(list([row,fourth('bad','zero')+' // note']))).toThrow('is not a plain fixture row');
-    expect(()=>fixtureNames(list([row,fourth('ok','zero')]))).toThrow('A fixture page is listed twice');
+      expect(()=>fixtureNames(list([row,fourth('bad',tail)])),tail).toThrow(oldRowAt(17));
+    // The character guard checks the entire module before rows and gives no line.
+    for(const tail of ["{[cap]: 'caf\u00e9'}","{[cap]: 'a\u2028b'}","{[cap]: 'a\tb'}","{[cap]: 'a\rb'}"])
+      expect(()=>fixtureNames(list([row,fourth('bad',tail)])),tail).toThrow(nonPlain);
+    expect(()=>fixtureNames(list([row,fourth('bad','zero')+' // note']))).toThrow(oldRowAt(17));
+    expect(()=>fixtureNames(list([row,fourth('ok','zero')]))).toThrow(duplicateOrEmpty);
   });
   it('names from literal rows with and without reasons retain their written order',()=>{
     const rows=[fourth('one','zero'),row,fourth('two',"{[cap]: 'seen'}")];
