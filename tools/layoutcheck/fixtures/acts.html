@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout judge fixture: the page answers the pointer, the keys and a press</title>
+<style>
+  /* A small stand-in screen for the reading "acts" of the layout judge. Not the product. Built on fixtures/page.html. */
+  html,body{margin:0;height:100%;background:#141311;color:#f3f0e9;font:500 20px/1.3 system-ui,sans-serif;overflow:hidden}
+  main{position:relative;width:100vw;height:100vh;overflow:hidden}
+  .top,.bottom{position:absolute;left:0;right:0;height:56px;display:flex;align-items:center;gap:16px;padding:0 16px;box-sizing:border-box;background:#1b1a17}
+  .top{top:0}.bottom{bottom:0}
+  .chip{position:absolute;top:60px;padding:4px 10px;border:1px solid #777;border-radius:20px;background:#1b1a17}
+  .chip button{min-width:44px;min-height:44px;background:none;white-space:nowrap}
+  #priorbeat-heart{position:absolute;left:30%;width:40%;top:120px;height:calc(55vh - 128px)}
+  canvas{display:block;width:100%;height:100%}
+  .panel{position:absolute;top:120px;width:24%;padding:16px;box-sizing:border-box;background:#22211e;border:1px solid rgba(255,255,255,.3);font-weight:500;font-variant-numeric:tabular-nums}
+  .left{left:2%}.right{right:2%}
+  .wide .left{transform-origin:left center}.wide .right{transform-origin:right center}
+  .sheets .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:40vh}
+  .sheets .bottom{bottom:calc(40vh + 12px);height:44px}
+  button{min-width:56px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:inherit;background:#333;border:0;padding:0 14px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<script>
+  // What the page does is set by ?case=. With no fault named it answers as the kit and the config say:
+  //   a turned panel under the pointer faces the visitor after the dwell and goes back when the pointer leaves;
+  //   the other panels dim to 0.8 while one has the pointer;
+  //   a pointer resting on the heart carries a soft light across the tissue and lights the nearest edge of the nearest panel;
+  //   a drag turns the heart, and Home puts it back;
+  //   "Open notes" opens a further panel, and a panel beyond the caps folds the oldest into a chip that opens it again.
+  const q = new URLSearchParams(location.search).get('case') || 'faces', held = new URLSearchParams(location.search).has('studyFrame');
+  const cases = {
+    'faces': {},
+    'no-facing': {faceDeg: null},                 // the pointer rests on a turned panel and nothing turns
+    'part-facing': {faceDeg: 8},                  // it turns, and not far enough
+    'no-return': {back: false},                   // it faces and stays so when the pointer leaves
+    'slow-facing': {turnMs: 6000},                // it is still turning when the judge's bound has run out
+    'flat': {turned: false},                      // nothing stands turned at rest
+    'no-dim': {dim: 1},                           // the other panels keep their full ink
+    'dim-half': {dim: .5},                        // they dim to half, not to 0.8
+    'one-then-two': {supportingAtRest: 0, opener: true},             // one panel at rest; a press opens a second
+    'one-then-two-no-dim': {supportingAtRest: 0, opener: true, dim: 1},
+    'no-light': {light: null},                    // the pointer rests on the heart and nothing lights
+    'light-tissue-only': {glass: false},          // the tissue lights, the nearest glass does not
+    'light-ring': {light: 20},                    // a light no wider than the ring round the pointer
+    'light-stuck': {follow: false},               // a light that stands where it is wherever the pointer rests
+    'deaf': {faceDeg: null, dim: 1, light: null, drag: false},       // the page answers no pointer at all
+    'fold': {opener: true},
+    'no-fold': {opener: true, fold: 'none'},      // a panel beyond the caps opens and nothing folds
+    'fold-newest': {opener: true, fold: 'newest'}, // the youngest folds, not the oldest
+    'chip-dead': {opener: true, chip: false},     // the chip does not open its panel again
+    'asks-download': {download: true},            // a press asks the browser to save a file
+    'moves-address': {moves: true}                // a press goes to another address
+  };
+  if (!cases[q]) throw Error('unknown fixture case ' + q);
+  const o = {turned: true, faceDeg: 0, back: true, turnMs: 320, backMs: 240, dwellMs: 120, dim: .8, light: 140, glass: true, follow: true, drag: true,
+    supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, ...cases[q]};
+  const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
+  const band = innerWidth >= 1440 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
+  const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
+  const main = el('main', {'data-screen': 'FX-1', class: band});
+  const header = el('header', {'data-layout-role': 'chrome', class: 'top'}, '<span data-layout-role="notice" class="notice">Demo data</span>');
+  main.append(header);
+  const host = el('div', {id: 'priorbeat-heart'}), canvas = el('canvas'); host.append(canvas); main.append(host);
+  main.append(el('footer', {'data-layout-role': 'chrome', class: 'bottom'}, '<span>Trace</span>'));
+  document.body.append(main);
+
+  // Panels. open: every open panel, oldest first. chips: every folded one, oldest first.
+  const open = [], chips = []; let made = 0;
+  const rest = p => band === 'wide' && o.turned ? 'perspective(900px) rotateY(' + (p.side === 'left' ? 12 : -12) + 'deg)' : 'none';
+  const make = (role, title) => { const p = {role, title, side: null, e: el('section', {'data-layout-role': role, 'data-layout-opened': String(++made), class: 'panel', 'aria-label': title},
+    '<h2 style="font:inherit;margin:0 0 8px">' + title + '</h2><p style="margin:0">Rate 72 a minute. Interval 418 ms. Cycle 369 ms. Count 1050.</p>')};
+    p.e.addEventListener('pointerenter', () => enter(p)); p.e.addEventListener('pointerleave', () => leave(p)); return p; };
+  const place = () => {
+    // Wide: the main panel on the left, supporting ones in a column on the right. Medium: every panel on the right, and
+    // a second one, where nothing folded, on the left. Below: every panel a sheet on the bottom edge.
+    let right = 0;
+    for (const p of open) {
+      p.side = band === 'wide' ? (p.role === 'main' ? 'left' : 'right') : band === 'medium' ? (p === open[0] ? 'right' : 'left') : 'left';
+      p.e.className = 'panel ' + p.side;
+      if (band === 'wide' && p.role !== 'main') p.e.style.top = (120 + 230 * right++) + 'px';
+      if (!p.e.isConnected) main.append(p.e);
+      if (!p.facing) { p.e.style.transition = 'none'; p.e.style.transform = rest(p); }
+    }
+    chips.forEach((c, k) => { c.e.style.right = (16 + 190 * k) + 'px'; if (!c.e.isConnected) main.append(c.e); });
+  };
+  const foldAway = p => { open.splice(open.indexOf(p), 1); p.e.remove(); p.facing = false; p.e.style.opacity = '1'; if (hovered === p) hovered = null;
+    const c = {panel: p, e: el('div', {'data-layout-role': 'chip', class: 'chip'}, '<button>' + p.title + '</button>')};
+    c.e.querySelector('button').addEventListener('click', () => { if (!o.chip) return; chips.splice(chips.indexOf(c), 1); c.e.remove(); add(p); });
+    chips.push(c); };
+  // A panel opens. Past the caps (wide: two supporting beside the main one; otherwise one panel in all) the oldest that counts folds.
+  const add = p => {
+    const counted = () => band === 'wide' ? open.filter(x => x.role === 'supporting') : open, cap = band === 'wide' ? 2 : 1;
+    if (o.fold === 'newest' && counted().length >= cap) { foldAway(p); place(); return; }
+    open.push(p);
+    if (o.fold === 'oldest') while (counted().length > cap) foldAway(counted()[0]);
+    place();
+  };
+  // The pointer on a panel: after the dwell the panel faces the visitor (where it stood turned) and the others dim; both go back when it leaves.
+  let hovered = null, timer = 0;
+  const enter = p => { clearTimeout(timer); timer = setTimeout(() => { hovered = p;
+    if (o.faceDeg !== null && rest(p) !== 'none') { p.facing = true; p.e.style.transition = 'transform ' + o.turnMs + 'ms';
+      p.e.style.transform = 'perspective(900px) rotateY(' + (p.side === 'left' ? o.faceDeg : -o.faceDeg) + 'deg) translateZ(' + (o.faceDeg ? 0 : 12) + 'px)'; }
+    if (o.dim !== 1) for (const x of open) if (x !== p) { x.e.style.transition = 'opacity ' + Math.min(o.turnMs, 320) + 'ms'; x.e.style.opacity = String(o.dim); } }, o.dwellMs); };
+  const leave = p => { clearTimeout(timer); if (hovered !== p) return; hovered = null;
+    if (p.facing && o.back) { p.facing = false; p.e.style.transition = 'transform ' + o.backMs + 'ms'; p.e.style.transform = rest(p); }
+    for (const x of open) if (x !== p) { x.e.style.transition = 'opacity ' + o.backMs + 'ms'; x.e.style.opacity = '1'; } };
+  open.push(make('main', 'Findings'));
+  if (band === 'wide') for (let k = 0; k < o.supportingAtRest; k++) open.push(make('supporting', 'Rhythm'));
+  place();
+  let notes = 0;
+  const press = (label, act) => { const b = el('button', {}, label); b.addEventListener('click', act); header.append(b); };
+  if (o.opener) press('Open notes', () => add(make(band === 'wide' ? 'supporting' : 'main', 'Notes ' + ++notes)));
+  if (o.download) press('Save', () => { const a = el('a', {href: URL.createObjectURL(new Blob(['fixture'], {type: 'application/octet-stream'})), download: 'fixture.bin'}); a.click(); });
+  if (o.moves) press('Next', () => { location.href = location.pathname + '?case=flat' + (held ? '&studyFrame=0' : ''); });
+
+  // The heart: an ellipse with one lighter band across it, so that a turn shows. The centre stands as in fixtures/page.html.
+  const g = canvas.getContext('2d'); canvas.width = Math.max(1, Math.round(host.clientWidth)); canvas.height = Math.max(1, Math.round(host.clientHeight));
+  const e = {cx: canvas.width / 2, cy: canvas.height / 2, rx: canvas.width * .22, ry: canvas.height * .4};
+  if (band !== 'sheets') { e.cy = innerHeight * .411 - host.getBoundingClientRect().top; e.ry = Math.min(e.cy, canvas.height - e.cy) - 6; }
+  let turn = 0, pointer = null, dragFrom = null, turnFrom = 0;
+  const paint = t => {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#070605'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.save(); g.beginPath(); g.ellipse(e.cx, e.cy, e.rx, e.ry, 0, 0, 7); g.clip();
+    g.fillStyle = '#7a2c22'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#8c3a2e'; g.fillRect(e.cx + e.rx * Math.sin(turn) * .8 - 6, 0, 12, canvas.height); // the band moves across as the heart turns
+    if (t !== null) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - e.rx * .5 + (t / 12000 % 1) * e.rx, e.cy - Math.min(30, e.ry * .5), 6, Math.min(60, e.ry)); } // the beat, as in page.html
+    if (pointer && o.light !== null && dragFrom === null) { // the pointer's light, on the tissue only
+      const at = o.follow ? pointer : [e.cx, e.cy], light = g.createRadialGradient(at[0], at[1], 0, at[0], at[1], o.light);
+      light.addColorStop(0, 'rgba(255,225,205,.5)'); light.addColorStop(1, 'rgba(255,225,205,0)'); g.fillStyle = light; g.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    g.restore();
+  };
+  const glass = at => { // the nearest edge of the nearest panel lights: a 3 px band inside that edge
+    for (const p of open) p.e.style.boxShadow = 'none';
+    if (!at || !o.glass || o.light === null) return;
+    let best = null;
+    for (const p of open) { const r = p.e.getBoundingClientRect(), dx = Math.max(r.left - at[0], 0, at[0] - r.right), dy = Math.max(r.top - at[1], 0, at[1] - r.bottom), d = Math.hypot(dx, dy);
+      if (!best || d < best.d) best = {d, p, edge: at[0] > r.right ? '-3px 0' : at[0] < r.left ? '3px 0' : at[1] < r.top ? '0 3px' : '0 -3px'}; }
+    if (best) best.p.e.style.boxShadow = 'inset ' + best.edge + ' 0 rgba(255,255,255,.45)';
+  };
+  const where = ev => { const r = canvas.getBoundingClientRect(); return [(ev.clientX - r.left) * canvas.width / r.width, (ev.clientY - r.top) * canvas.height / r.height]; };
+  const redraw = () => { if (held) paint(null); };
+  if (o.drag) {
+    canvas.tabIndex = 0;
+    canvas.addEventListener('pointerdown', ev => { dragFrom = ev.clientX; turnFrom = turn; canvas.setPointerCapture(ev.pointerId); glass(null); redraw(); });
+    canvas.addEventListener('pointerup', () => { dragFrom = null; redraw(); });
+    canvas.addEventListener('keydown', ev => { if (ev.key === 'Home') { turn = 0; redraw(); } });
+  }
+  if (o.drag || o.light !== null) {
+    canvas.addEventListener('pointermove', ev => { if (dragFrom !== null) turn = turnFrom + (ev.clientX - dragFrom) * .008; else { pointer = where(ev); glass([ev.clientX, ev.clientY]); } redraw(); });
+    canvas.addEventListener('pointerleave', () => { pointer = null; glass(null); redraw(); });
+  }
+  paint(held ? null : 0);
+  // Under ?studyFrame the page is held: two events of one time, marked frozen, and nothing moves but what the visitor moves.
+  // At the plain address the heart beats from load, as in fixtures/page.html, and each drawn frame sends the scene's own event.
+  const send = (timeMs, frozen) => host.dispatchEvent(new CustomEvent('priorbeat:drawn', {bubbles: true, detail: {version: 1, frame: {index: Math.floor(timeMs * 30 / 1000), frozen, timeMs}}}));
+  if (held) { send(0, true); send(0, true); }
+  else { const draw = () => { const t = sceneMs(); paint(t); send(t, false); }; draw(); setInterval(draw, 40); }
+  host.dataset.heartReady = 'true';
+</script>
+</body>
+</html>

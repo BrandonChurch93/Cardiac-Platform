@@ -1,0 +1,45 @@
+// The pages of the reading "acts" (acts.mjs) and what each must be judged as. All are fixtures/acts.html; ?case= names what the
+// page does. Every clause the reading owns is bitten both ways: a page that must pass (or be let off) and its twin that must fail.
+// A clause not named for a page is not asserted there. `says`: words the reason of that clause must hold.
+const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
+export const hover = 'hover-panel-facing', dim = 'other-panels-dim', light = 'pointer-light-on-tissue-and-nearest-glass', fold = 'oldest-fold-on-overflow';
+const fx = (name, size, expect, says) => ({name: 'acts-' + name + '-' + size, size, path: '/acts.html?case=' + name, expect, ...(says ? {says} : {})});
+const finger = 'a mouse at a finger size; the kit names no hover for a finger';
+
+export const actsFixtures = [
+  // The page answers as the kit says. Below 1024 px the two readings made with a mouse read unproven, and say why.
+  fx('faces', 'wide', {[hover]: S, [dim]: S, [light]: S, [fold]: N}, {[hover]: 'at depth 1', [dim]: 'at depth 1', [light]: 'an eye must tell light from the ring', [fold]: 'at depth 1'}),
+  fx('faces', 'medium', {[hover]: N, [dim]: N, [light]: S, [fold]: N}, {[hover]: 'was flat at rest', [dim]: 'never held two panels at once', [fold]: 'at depth 1'}),
+  fx('faces', 'tablet', {[dim]: U, [light]: U, [fold]: N}, {[dim]: finger, [light]: finger}),
+  fx('faces', 'phone', {[dim]: U, [light]: U, [fold]: N}, {[dim]: finger, [light]: finger}),
+  // A panel under the pointer turns to face the visitor, and turns back.
+  fx('no-facing', 'wide', {[hover]: F}, {[hover]: 'did not face'}),
+  fx('part-facing', 'wide', {[hover]: F}, {[hover]: 'did not face'}),
+  fx('no-return', 'wide', {[hover]: F}, {[hover]: 'did not go back'}),
+  fx('slow-facing', 'wide', {[hover]: U}, {[hover]: 'not settled'}),
+  fx('flat', 'wide', {[hover]: N, [dim]: S}, {[hover]: 'was flat at rest'}),
+  // Panels dim when another has the pointer.
+  fx('no-dim', 'wide', {[hover]: S, [dim]: F}),
+  fx('dim-half', 'wide', {[dim]: F}),
+  fx('one-then-two', 'wide', {[dim]: S, [fold]: S}, {[dim]: 'at depth 1'}),
+  fx('one-then-two-no-dim', 'wide', {[dim]: F}, {[dim]: 'at depth 1'}),
+  // The pointer carries a soft light across the tissue and the nearest edge of glass.
+  fx('no-light', 'wide', {[light]: F}, {[light]: 'an eye must tell light from the ring'}),
+  fx('no-light', 'medium', {[light]: F}),
+  fx('light-tissue-only', 'wide', {[light]: F}, {[light]: 'nearest edge of glass'}),
+  fx('light-ring', 'wide', {[light]: F}, {[light]: 'an eye must tell light from the ring'}),
+  fx('light-stuck', 'medium', {[light]: F}, {[light]: 'did not follow'}),
+  fx('deaf', 'wide', {[hover]: F, [light]: U}, {[light]: 'does not answer the pointer'}),
+  // A further panel folds the oldest into a chip, and the chip opens it again.
+  fx('fold', 'wide', {[fold]: S}, {[fold]: 'at depth 1'}),
+  fx('fold', 'medium', {[fold]: S}),
+  fx('fold', 'phone', {[fold]: S}),
+  fx('no-fold', 'wide', {[fold]: F}, {[fold]: 'at depth 1'}),
+  fx('no-fold', 'medium', {[fold]: F}),
+  fx('no-fold', 'phone', {[fold]: F}),
+  fx('fold-newest', 'wide', {[fold]: F}, {[fold]: 'not the oldest'}),
+  fx('chip-dead', 'wide', {[fold]: F}, {[fold]: 'did not open it again'}),
+  // The guards of the visit: a press that asks for a file is refused and counted; a press that leaves the address is counted and the page loaded again.
+  fx('asks-download', 'medium', {[fold]: N}, {[fold]: '1 press asked for a download, which was refused'}),
+  fx('moves-address', 'medium', {[fold]: N}, {[fold]: '1 press changed the address'})
+];
