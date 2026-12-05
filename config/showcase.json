@@ -2578,6 +2578,7 @@
       "channels": [
         {
           "name": "Channel 1",
+          "anchor": "speed-channel-entrance",
           "length": {
             "value": 34,
             "unit": "mm",
