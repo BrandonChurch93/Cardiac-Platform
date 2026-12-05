@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useEffect} from 'react';
 import css from '../ui/phone.module.css';
 import {fixed} from './panelLayout';
 import {useBeatState,type Beat} from './beat';
@@ -11,6 +11,8 @@ const figure=(n:number)=>String(Math.round(n));
 export function BeatLine({beat,trace}:{beat:Beat,trace:string}){
   const {position,speed,playing}=useBeatState(beat),{duration,rate,speeds}=beat.setup;
   const share=position/duration;
+  // The line runs from the moment it mounts, and tells the scene so; held under a study frame.
+  useEffect(()=>{beat.start()},[beat]);
   return <section className={css.beat} aria-label="Wave playback" data-beat-line={playing?'playing':'paused'} {...fixed('chrome')}>
     <button type="button" className={css.beatPlay} onClick={()=>beat.play(!playing)} aria-label={playing?'Pause wave':'Play wave'}>
       <svg viewBox="0 0 24 24" aria-hidden="true">{playing?<path d="M8 5v14M16 5v14"/>:<path d="M8 5l11 7-11 7z"/>}</svg>
@@ -19,7 +21,7 @@ export function BeatLine({beat,trace}:{beat:Beat,trace:string}){
       <span className={css.sr}>Scrub wave time in milliseconds</span>
       <svg className={css.beatTrace} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={trace}/></svg>
       <i className={css.beatHead} aria-hidden="true" style={{left:share*100+'%'}}/>
-      <input type="range" min="0" max={duration} step="1" value={Math.round(position)} aria-valuetext={figure(position)+' of '+duration+' ms'}
+      <input type="range" min="0" max={figure(duration)} step="1" value={Math.round(position)} aria-valuetext={figure(position)+' of '+figure(duration)+' ms'}
         onChange={e=>beat.seek(Number(e.target.value))}/>
     </label>
     {rate&&<span className={css.beatRate} data-beat-rate="true">{rate.value} {rate.unit}</span>}
@@ -37,7 +39,7 @@ export function BeatFacts({beat}:{beat:Beat}){
     <dl>
       <div><dt>Trace</dt><dd>Lead II, schematic</dd></div>
       <div><dt>Position</dt><dd>{figure(position)} ms</dd></div>
-      <div><dt>Scale</dt><dd>0 to {duration} ms</dd></div>
+      <div><dt>Scale</dt><dd>0 to {figure(duration)} ms</dd></div>
       {rate&&<div><dt>Resting rate</dt><dd>{rate.value} {rate.unit}</dd></div>}
     </dl>
   </section>;

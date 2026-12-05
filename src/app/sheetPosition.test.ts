@@ -20,6 +20,22 @@ it('rests at the rest share and rises to the heart\'s line, never above it, at b
   }
   expect(()=>sheetBox(844,0.6,0.5)).toThrow();
 });
+it('rests one bottom safe inset higher, rises to the same line, and never rests above it',()=>{
+  const k=phoneKeys();
+  for(const size of [config.layout.sizes.phone,config.layout.sizes.tablet]){
+    const plain=sheetBox(size.height,k.heartTopShare,k.sheetRestTopShare);
+    expect(sheetBox(size.height,k.heartTopShare,k.sheetRestTopShare,0)).toEqual(plain);
+    for(const inset of [config.layout.minTouchPx/2,config.layout.minTouchPx]){
+      const box=sheetBox(size.height,k.heartTopShare,k.sheetRestTopShare,inset);
+      expect(box.raisedTop).toBe(plain.raisedTop);
+      expect(box.restTop).toBeCloseTo(plain.restTop-inset,6);expect(box.travel).toBeCloseTo(plain.travel-inset,6);
+      // What it shows above the safe line at rest is what it shows with no inset.
+      expect(size.height-inset-box.restTop).toBeCloseTo(size.height-plain.restTop,6);
+    }
+    const most=sheetBox(size.height,k.heartTopShare,k.sheetRestTopShare,size.height);
+    expect(most.restTop).toBe(most.raisedTop);expect(most.travel).toBe(0);
+  }
+});
 it('follows the hand one to one',()=>{
   const box=sheetBox(1000,0.5,0.75);
   expect(dragged(250,-100,box)).toBe(150);expect(dragged(0,40,box)).toBe(40);

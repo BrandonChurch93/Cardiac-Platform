@@ -41,6 +41,8 @@
 .workmain{position:relative;min-height:calc(100svh - 193px);padding-top:clamp(8px,2vh,32px);padding-bottom:20px;max-width:2300px;margin:auto}
 .screenHead,.boardHead{display:flex;justify-content:space-between;gap:1.5rem;align-items:flex-end}
 .eyebrow,.instrument,.cardMeta,.stage figcaption,.guideSteps{font-size:max(clamp(11px,.78vw,15px),var(--text-min));font-weight:610;letter-spacing:.13em;text-transform:uppercase}
+/* The case lists' heading line is text on glass: sentence case at every size. */
+.boardHead .eyebrow{text-transform:none}
 .eyebrow,.instrument,.stage figcaption{color:var(--muted)}
 .eyebrow .light{margin-right:8px;vertical-align:middle}
 .screenHead h1{font-size:clamp(34px,3.2vw,68px);font-weight:470;letter-spacing:-.065em;line-height:1.04;margin-top:8px;max-width:22ch;text-wrap:balance}
@@ -68,6 +70,10 @@
 .stamp{width:100%;text-align:center;display:grid;place-items:center;gap:1em;font-size:max(12px,var(--text-min));letter-spacing:.13em;text-transform:uppercase;color:#b0a998}
 .stamp:before{content:"";background:linear-gradient(90deg,transparent,rgba(206,184,147,.65) 49%,transparent 50%),linear-gradient(0deg,transparent,rgba(206,184,147,.5) 49%,transparent 50%);background-size:50% 1px,1px 50%;background-repeat:no-repeat;background-position:center;border:1px dashed rgba(216,193,154,.4);border-radius:50%;width:clamp(60px,7vw,110px);aspect-ratio:1}
 .stage figcaption{display:flex;align-items:center;justify-content:space-between;gap:5px;text-transform:uppercase;font-size:max(clamp(10px,.72vw,14px),var(--text-min));padding:9px 6px;border-top:1px solid var(--line)}
+/* Small headings and the figure's caption are text on glass: the glass weight,
+   and the caption in sentence case (the lead's ruling E, 6:42 PM). */
+.eyebrow{font-weight:var(--weight-glass)}
+.stage figcaption{font-weight:var(--weight-glass);text-transform:none}
 .workflow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:clamp(14px,2vh,35px)}
 .next,.primary,.heroCta,.quietLink,.chapterCta{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:max(15px,var(--text-min))}
 .next,.primary,.heroCta{background:var(--accent)!important;color:#242017!important;border-radius:100px;padding:10px 21px;font-weight:600!important}.next:hover,.primary:hover,.heroCta:hover{filter:brightness(1.09)}
@@ -83,8 +89,14 @@
 .tabrow button{padding:0 4px;color:var(--muted)}.tabrow button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
 .tabrow a{margin-left:auto;font-size:max(14px,var(--text-min))}
 .caseCards,.caseList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.caseCard{border:1px solid var(--line);border-radius:6px;padding:clamp(12px,1.1vw,22px);background:linear-gradient(118deg,rgba(116,107,88,.13),rgba(40,38,33,.28));min-width:0;display:block}
-.caseCard:hover,.caseCard:focus-visible{border-color:var(--accent);background:var(--glow)}
+/* The card carries no fill of its own. Its see-through fill is a layer of its own
+   below the card's content: out by the border's width, the card's corner radius,
+   no pointer. Redrawn with the card's text it brightened at each redraw (the lead's
+   form, 7:10 PM MT). The rail's card has a solid fill and takes no layer. */
+.caseCard{border:1px solid var(--line);border-radius:6px;padding:clamp(12px,1.1vw,22px);min-width:0;display:block;position:relative;isolation:isolate}
+.caseCard:not(.caseRail .caseCard)::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:linear-gradient(118deg,rgba(116,107,88,.13),rgba(40,38,33,.28));pointer-events:none}
+.caseCard:hover,.caseCard:focus-visible{border-color:var(--accent)}
+.caseCard:not(.caseRail .caseCard):is(:hover,:focus-visible)::before{background:var(--glow)}
 .cardMeta,.cardFoot{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .cardMeta{color:var(--muted);font-size:max(11px,var(--text-min))}.cardMeta span:last-child{color:var(--faint)}.cardMiddle{display:flex;align-items:center;gap:8px;margin:17px 0 0}
 .cardMiddle i{width:12px;height:12px;border:2px solid #8c7657;border-right-color:var(--accent);border-radius:50%}
@@ -281,6 +293,10 @@
   .workmain[data-screen^="FI-"][data-wave] .viewBar{left:clamp(20px,3.8vw,82px);top:160px;width:max-content}
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{
     position:absolute;inset:5.35svh 0 auto;margin:0 auto;width:min(49vw,1080px);height:79.6svh;min-height:0;
+    /* Whole pixels where round() is known; the line above stands where it is not.
+       Equal whole offsets left and right keep the figure centred. */
+    top:round(5.35svh,1px);left:round(calc((100% - min(49vw,1080px))/2),1px);right:round(calc((100% - min(49vw,1080px))/2),1px);
+    width:calc(100% - 2*round(calc((100% - min(49vw,1080px))/2),1px));height:round(79.6svh,1px);
     pointer-events:none;overflow:clip
   }
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stage figcaption{
@@ -298,7 +314,7 @@
   /* On the other screens the stage keeps the height of the row's own minimum and
      stands at the top of the row, so a long panel beside it cannot pull the heart
      down the page. */
-  .workmain:not([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{align-self:start;height:min(56vh,820px)}
+  .workmain:not([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{align-self:start;height:min(56vh,820px);height:round(min(56vh,820px),1px)}
 }
 
 /* Between the medium and wide breakpoints one panel is open at a time. The stage is
@@ -317,10 +333,9 @@
   }
   .workmain>.wings>.stage .heart:has(>canvas){pointer-events:auto}
   .workmain>.wings>.stage figcaption{position:absolute;inset:100% 0 auto;border:0;pointer-events:none;justify-content:center;flex-wrap:wrap;gap:0 20px}
-  .workmain>.wings>:not(.stage){grid-column:2;position:relative;z-index:1}
   /* The label layer stands beside the stage figure in this row and is not a panel:
      it keeps the place and the level its own sheet gives it. */
-  .workmain>.wings>[data-hairline-layer]{grid-column:auto;position:fixed;z-index:0}
+  .workmain>.wings>:not(.stage,[data-hairline-layer]){grid-column:2;position:relative;z-index:1}
 }
 /* Limit "smallerScreens", below the medium breakpoint. The heart keeps the top
    --heart-share of the screen (config layout.phone.heartTopShare, written on the
@@ -406,6 +421,22 @@
 .topline>.context>span:first-child{color:var(--ink)}
 .folds{position:absolute;top:100%;right:clamp(20px,3.8vw,82px);display:flex;gap:8px;z-index:1}
 .folds .fold{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding-inline:8px;color:var(--ink);font-size:max(clamp(13px,.9vw,16px),var(--text-min))}
+/* Nothing in the top line passes the right margin at any width from 1024 px. From
+   1280 px it is one line, its groups 20 px apart until the wider gap fits. Below
+   that the view words hang under its left end, as the fold chips hang under its
+   right, and the groups left stand 16 px apart (the lead's ruling B, 6:42 PM). */
+@media(min-width:1024px) and (max-width:1279px){
+  .topline[data-room]{gap:16px}
+  .topline[data-room] .viewBar{position:absolute;top:100%;left:clamp(20px,3.8vw,82px);height:var(--touch);z-index:1}
+  .surface:has(>.topline>.viewBar)>.workmain[data-room]>.wings{padding-top:var(--touch)}
+}
+@media(min-width:1280px) and (max-width:1321px){.topline[data-room]{gap:20px}}
+/* From 1024 px every word in the top line takes the text floor of the largest 16:9
+   frame that fits the window (src/ui/frame-floor.ts), so a tall window does not
+   grow the line past its margin. In a 16:9 window it is the same floor. The mark
+   and the index button inherit the product's size, so that size is stated again
+   here, where the floor is the frame's. */
+@media(min-width:1024px){.topline[data-room]{--text-min:var(--text-min-frame);font-size:max(16px,var(--text-min))}}
 .panelHead,.panelHead *,.panelFoot,.panelFoot *{font-weight:var(--weight-glass)!important;text-transform:none!important}
 .panelHead{flex:none;margin-bottom:clamp(10px,1.4vh,18px)}
 .panelHead h1{font-size:clamp(25px,2vw,40px);letter-spacing:-.065em;line-height:1.04;margin-top:3px;text-wrap:balance}
@@ -414,10 +445,10 @@
 .panelFoot .workflow{flex-wrap:wrap;padding-top:10px}
 .panelFoot .limitsLink{display:inline-flex;align-items:center;justify-self:end;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
 .panelFoot>details{margin-top:8px}
-/* The bottom line's row, kept on every screen. Until the one-row bottom line is
-   mounted here it stands empty, as high as the wave screen's trace and scrubber
-   row measures today at 1920x1080 and at 1280x800 (115px). */
-.beatRow{flex:none;height:115px}
+/* The bottom line's row, kept on every screen, as high as the wave screen's trace
+   and scrubber row measures today at 1920x1080 and at 1280x800 (115px). The one-row
+   bottom line fills its width and stands in the middle of its height. */
+.beatRow{flex:none;height:115px;display:flex;flex-direction:column;justify-content:center}
 @media(min-width:1024px){
   .surface:has(>.workmain[data-room]){height:100svh}
   .surface:has(>.workmain[data-room])>.bottomline{display:none}
@@ -450,8 +481,18 @@
    title, 96px) and the two gaps between them; the case lists' heart, which hangs
    from the main area's top, comes down by the context row's height at both sizes. */
 @media(min-width:1440px){
-  .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings>.stage{margin-top:calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px))}
+  .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings>.stage{margin-top:calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px));margin-top:round(calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px)),1px)}
+  /* The case lists' figure in whole pixels too; each plain line is the fallback. */
+  .workmain[data-room]>.directoryStage{right:4%;right:round(4%,1px);width:26%;width:round(26%,1px)}
+  .workmain[data-room]>.directoryStage:has(+.caseBoard .caseRail){height:min(57svh,640px);height:round(min(57svh,640px),1px)}
+  /* The kit's depth order: the glass panels stand in front of the hairline labels.
+     The medium rule above already lifts them; this is the same lift at wide. */
+  .workmain>.wings>:not(.stage,[data-hairline-layer]){position:relative;z-index:1}
 }
 @media(min-width:1024px){
   .workmain[data-room]>.directoryStage{margin-top:59px}
+  /* The bottom line stands in front of the labels and of the panels. */
+  .workmain>.waveTransport,.workmain>.beatRow{position:relative;z-index:2}
+  /* The case lists' board is a panel like the others: in front of the labels. */
+  .workmain[data-room]>.caseBoard{position:relative;z-index:1}
 }

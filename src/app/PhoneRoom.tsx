@@ -1,5 +1,5 @@
-import React,{useMemo,useState,useEffect} from 'react';
-import {config,type Case,type Screen} from './routes';
+import React,{useId,useState} from 'react';
+import {config,word,type Case,type Screen} from './routes';
 import {signed} from '../copy/record';
 import {Arrow} from '../ui/chrome';
 import {HairlineLayer} from './hairlines';
@@ -10,7 +10,7 @@ import {PhoneHead,type HeadLink} from './PhoneHead';
 import {PhoneSheet} from './PhoneSheet';
 import {LayerMarks,type LayerMark} from './LayerMarks';
 import {BeatLine,BeatFacts} from './BeatLine';
-import {beatSetup,createBeat} from './beat';
+import {type Beat} from './beat';
 import {heartAimVar,heartFillVar,heartMeasure,heartMiddleVar} from './heartFit';
 import {type SheetAt} from './sheetPosition';
 // The application's room below the medium breakpoint, on a phone and on a tablet.
@@ -38,38 +38,44 @@ export type PhoneRoomProps={
   // The heartbeat trace's path.
   trace:string,
   // The sheet's foot.
-  previous:Step,next:Step,limits?:string,tools:React.ReactNode,
+  previous?:Step,next?:Step,limits?:string,tools:React.ReactNode,beat:Beat,
+  // A case list: the sheet stays at the heart's line and the bottom line stands above it.
+  // Its heading carries what the list's own head row carries at the wider sizes: the
+  // day beside the facility and, where the list has it, "Play the case" beside the h1.
+  list?:boolean,play?:()=>void,
   slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,
   keys?:PhoneKeys,
 };
-export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,slot,open,keys=phoneKeys()}:PhoneRoomProps){
-  const [at,setAt]=useState<SheetAt>('rest');
-  const beat=useMemo(()=>createBeat(beatSetup(p)),[p?.slug]);
-  useEffect(()=>()=>beat.stop(),[beat]);
-  const raised=at==='raised';
-  return <div className={css.room} data-phone-room={at} style={{[sheetRestVar]:keys.sheetRestTopShare,[heartAimVar]:keys.heartAimShare,[heartFillVar]:heartMeasure.outlineOverCanvas,[heartMiddleVar]:heartMeasure.middleBelowCanvasMiddle} as React.CSSProperties}>
+export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,beat,list=false,play,slot,open,keys=phoneKeys()}:PhoneRoomProps){
+  const [moved,setAt]=useState<SheetAt>('rest'),at:SheetAt=list?'raised':moved;
+  const raised=at==='raised'&&!list;
+  // A folded panel's chip opens its panel in the sheet's panel box: the chip names that box and says its own panel is not open.
+  const panelId=useId();
+  return <div className={css.room} data-phone-room={at} data-room-list={list?'true':undefined} style={{[sheetRestVar]:keys.sheetRestTopShare,[heartAimVar]:keys.heartAimShare,[heartFillVar]:heartMeasure.outlineOverCanvas,[heartMiddleVar]:heartMeasure.middleBelowCanvasMiddle} as React.CSSProperties}>
     <PhoneHead patient={p} stages={stages} views={views} open={open}/>
     <main className={css.main} data-screen={s.code} data-wave={layers.length?'true':undefined}>
       <div className={css.stage} data-heart-stage={chips.length?'chips':'clear'}>
         <div className={css.slot} data-heart-slot="true"/>
         <figure className={css.heartBox} aria-label={'Heart workspace, '+s.heartState}>
           <div className={css.heartSlot} ref={slot}/>
-          <HairlineLayer code={s.code} state={s.heartState}/>
         </figure>
-        {chips.length>0&&<div className={css.folds}>{chips.map(c=><button key={c.id} type="button" className={css.fold} {...c.marker} onClick={c.open}>{c.name} <span aria-hidden="true">+</span></button>)}</div>}
+        {/* The labels are the figure's next sibling, outside its mask, as at the wider sizes. */}
+        <HairlineLayer code={s.code} state={s.heartState}/>
+        {chips.length>0&&<div className={css.folds}>{chips.map(c=><button key={c.id} type="button" className={css.fold} {...c.marker} aria-controls={panelId} aria-expanded={false} onClick={c.open}>{c.name} <span aria-hidden="true">+</span></button>)}</div>}
       </div>
       <div className={css.low} inert={raised}>
         {layers.length>0&&<LayerMarks layers={layers}/>}
         <BeatLine beat={beat} trace={trace}/>
       </div>
-      <PhoneSheet name={panelName} at={at} move={setAt} keys={keys}
+      <PhoneSheet name={panelName} at={at} move={setAt} keys={keys} panelId={panelId} held={list}
         heading={<>
           <div className={css.groupLine}>{group} <b>/</b> {s.view??'Overview'}</div>
           <h1 tabIndex={-1}>{title[0].toUpperCase()+title.slice(1)}</h1>
-          <p className={css.place}><span>{config.cases.hospital}</span>{p&&<span>{p.procedure} · {p.status}</span>}</p>
+          <p className={css.place}><span>{config.cases.hospital}</span>{list&&<span>{config.cases.today}</span>}{p&&<span>{p.procedure} · {p.status}</span>}</p>
+          {play&&<button type="button" className={css.listPlay} data-list-play="true" onClick={play}><span aria-hidden="true">▷</span> {word('play-the-case')}</button>}
         </>}
         foot={<>
-          <nav className={css.steps} aria-label="Workflow steps"><a className={css.stepBack} href={previous.href}><Arrow back/>{previous.label}</a><a className={css.stepOn} href={next.href}>{next.label}<Arrow/></a></nav>
+          {previous&&next&&<nav className={css.steps} aria-label="Workflow steps"><a className={css.stepBack} href={previous.href}><Arrow back/>{previous.label}</a><a className={css.stepOn} href={next.href}>{next.label}<Arrow/></a></nav>}
           {tools}
           <BeatFacts beat={beat}/>
           <p className={css.footLine} data-foot-line="true">{config.brand.footLine}</p>

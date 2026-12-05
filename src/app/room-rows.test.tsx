@@ -48,7 +48,8 @@ it.each(routes.map(([path])=>path))('lays %s out as the top line, the room and t
   expect(count(h,/class="[^"]*_workflow_[^"]*"/g)).toBe(list?0:1);
   expect(count(foot,/class="[^"]*_workflow_[^"]*"/g)).toBe(list?0:1);
   expect(count(h,/class="[^"]*_limitsLink_[^"]*"/g)).toBe(count(foot,/class="[^"]*_limitsLink_[^"]*"/g));
-  // The main area ends with the bottom line's row: the trace and scrubber, or its place.
-  expect(main).toMatch(/(?:<section class="[^"]*_waveTransport_[^"]*".*<\/section>|<div class="[^"]*_beatRow_[^"]*" aria-hidden="true"><\/div>)<\/main>$/s);
+  // The main area ends with the bottom line's row: the wave screen's trace and scrubber,
+  // or the one-row beat line in its row.
+  expect(main).toMatch(/(?:<section class="[^"]*_waveTransport_[^"]*".*<\/section>|<div class="[^"]*_beatRow_[^"]*"><section class="[^"]*_beat_[^"]*" aria-label="Wave playback" data-beat-line="(?:paused|playing)"[^>]*>.*<\/section><\/div>)<\/main>$/s);
   expect(count(main,/_waveTransport_|_beatRow_/g)).toBe(1);
 });

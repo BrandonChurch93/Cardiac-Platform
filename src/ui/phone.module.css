@@ -10,7 +10,18 @@
    as high as the window, or as high as the row it is given where the guide bar or
    the handoff strip takes a row of its own (--box): the heart, the bottom line and
    the sheet's top stand where they always do, and the sheet ends above that row. */
-.room{--room:100svh;--box:100cqh;container-type:size;position:relative;display:flex;flex-direction:column;height:100svh;overflow:clip;font-variant-numeric:tabular-nums}
+/* The bottom safe inset (a phone's home bar), --safe-inset. On every screen the sheet
+   rests one inset higher, and the marks and the bottom line with it, so what the
+   sheet shows at rest above the safe line is the share it has of a window with no
+   inset. The heart and the raised line stay where they are. The sheet's glass still
+   reaches the room's bottom edge: --sheet-under is how far the room's own box
+   reaches below the safe line (the whole inset where the room ends at the window's
+   edge, nothing where a row under the room, the guide bar or the handoff strip,
+   already stands on the safe line), and that much is space inside the sheet.
+   --safe-inset is registered as a length so the sheet's handle can read it in px. */
+@property --safe-inset{syntax:'<length>';inherits:true;initial-value:0px}
+.room{--room:100svh;--box:100cqh;--safe-inset:env(safe-area-inset-bottom,0px);container-type:size;position:relative;display:flex;flex-direction:column;height:100svh;overflow:clip;font-variant-numeric:tabular-nums}
+.main,.sheet{--sheet-under:max(0px,var(--safe-inset) - (var(--room) - var(--box)))}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
 
 /* The head. */
@@ -21,6 +32,10 @@
 .who{display:flex;flex-direction:column;align-items:flex-end;min-width:0;margin-inline-start:auto;padding-top:2px}
 .whoName{font-size:max(14px,var(--text-min));line-height:1.2;white-space:nowrap}
 .whoCase{display:flex;align-items:center;gap:8px;margin-top:-6px;font-size:max(13px,var(--text-min));color:var(--muted);white-space:nowrap}
+/* Where no name stands above it (the screens with no case), the notice's whole touch
+   box stays inside the window: nothing lifts it. */
+.who:has(>.whoCase:only-child){padding-top:0}
+.whoCase:only-child{margin-top:0}
 .headNavs{display:flex;flex-wrap:wrap;column-gap:20px;border-top:1px solid var(--line)}
 .headNavs nav{display:flex;flex:1 1 auto;justify-content:space-between;gap:4px}
 .headNavs nav+nav{flex:0 1 auto;gap:8px}
@@ -29,7 +44,7 @@
 
 /* The main area: the heart, then the marks and the bottom line, then the room the
    sheet at rest stands in. The stage takes what the head leaves above the heart's line. */
-.main{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-bottom:calc(var(--box) - var(--room)*var(--sheet-rest))}
+.main{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-bottom:calc(var(--box) - var(--room)*var(--sheet-rest) + var(--safe-inset))}
 .stage{position:relative;z-index:0;flex:1 1 0;min-height:0}
 /* The slot is the box the heart's outline fills: the stage less a small inset,
    lowered by a chip's height where a chip stands in the corner, and no higher
@@ -44,7 +59,7 @@
 .heartSlot{position:absolute;inset:0}
 .folds{position:absolute;top:0;right:16px;display:flex;gap:8px}
 .fold{display:inline-flex;align-items:center;gap:6px;padding-inline:8px;font-size:max(14px,var(--text-min));color:var(--ink)}
-.low{position:relative;z-index:1;flex:none;height:calc(var(--room)*(var(--sheet-rest) - var(--heart-share)));display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:0 16px 12px}
+.low{position:relative;z-index:1;flex:none;height:calc(var(--room)*(var(--sheet-rest) - var(--heart-share)) - var(--safe-inset));display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:0 16px 12px}
 
 /* The layer marks: controls standing in the room. */
 .marks{display:flex;justify-content:space-between;gap:4px}
@@ -71,12 +86,36 @@
 
 /* The sheet. Its bottom is the room's bottom; only its height changes, never a transform. */
 .sheet{--sheet-offset:0px;position:absolute;z-index:3;left:0;right:0;bottom:0;height:calc(var(--box) - var(--room)*var(--heart-share) - var(--sheet-offset));display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line);font-weight:var(--weight-glass)}
-.sheet[data-sheet-at=rest]{--sheet-offset:calc(var(--room)*(var(--sheet-rest) - var(--heart-share)))}
-.handle{flex:none;display:grid;place-items:center;width:100%;height:var(--touch);padding:0;touch-action:none;cursor:grab}
+.sheet[data-sheet-at=rest]{--sheet-offset:calc(var(--room)*(var(--sheet-rest) - var(--heart-share)) - var(--safe-inset))}
+/* The case lists (IN-2, IN-3): the list is the screen's job, so the sheet stays at the
+   heart's line and has no handle. The bottom line stands above it, inside the heart's
+   share, so it is whole in view on arrival; the heart takes what the two leave. */
+.room[data-room-list] .main{padding-bottom:calc(var(--box) - var(--room)*var(--heart-share))}
+.room[data-room-list] .low{height:auto;padding-top:8px}
+.sheet[data-sheet-held] .sheetBody{padding-top:8px}
+/* A list's heading carries the list's own head row: "Play the case" stands beside
+   the h1, a whole touch target, and takes no row of its own. */
+.sheetHead:has(.listPlay){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+.sheetHead:has(.listPlay)>*{grid-column:1}
+.room .listPlay{grid-column:2;grid-row:1/span 3;display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding:0 14px;border:1px solid var(--line)!important;border-radius:22px;font-size:max(14px,var(--text-min));font-weight:var(--weight-glass);color:var(--accent);white-space:nowrap}
+/* The count, which the head row's h2 carries at the wider sizes: on the pressed tab,
+   or at the right end of the filters' first line. No row of its own. */
+.sheetPanel>[data-case-board] [data-case-count]{font-size:var(--text-min);font-weight:var(--weight-glass);font-variant-numeric:tabular-nums;color:var(--muted)}
+.sheetPanel>[data-case-board] sup[data-case-count]{vertical-align:baseline;margin-left:2px}
+.sheetPanel>[data-case-board] div:has(>span[data-case-count]){position:relative}
+.sheetPanel>[data-case-board] span[data-case-count]{position:absolute;top:0;right:0;line-height:1.3}
+.sheetPanel>[data-case-board]>section{width:auto;margin:0}
+/* The sheet's heading already stands off the list by its own padding, so the list's
+   first row takes no margin above; the tab row stands a little closer to the cards. */
+.sheetPanel>[data-case-board]>section>div:first-child{margin-top:0}
+.sheetPanel>[data-case-board]>section>div:first-child:has(>button[aria-pressed]){margin-bottom:12px}
+/* touch-action none, said strongly enough to stand over the page's own rule for
+   buttons: otherwise the browser takes a finger's drag for a pan and cancels it. */
+.room .handle{flex:none;display:grid;place-items:center;width:100%;height:var(--touch);padding:0;touch-action:none;cursor:grab}
 /* Inside the handle's own box, so the ring never crosses the heading under it. */
 .room .handle:focus-visible{outline-offset:-4px}
 .handle i{width:calc(var(--touch)*1);height:4px;border-radius:2px;background:var(--faint)}
-.sheetBody{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px}
+.sheetBody{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(16px + var(--sheet-under))}
 .sheetHead{padding-bottom:10px}
 .groupLine{font-size:var(--text-min);line-height:1.2;color:var(--muted)}
 .groupLine b,.signedLine b{color:var(--faint);margin:0 .45em}
@@ -105,3 +144,13 @@
 .room:has([data-wall-workspace=phone]) .sheet{position:relative;flex:1 1 0;min-height:0;height:auto;border-top:0}
 .room:has([data-wall-workspace=phone]) .sheetBody{display:grid;overflow:hidden;padding:0}
 .room:has([data-wall-workspace=phone]) .sheetPanel{display:grid;min-height:0}
+
+/* The guided case below the medium breakpoint. At phone width the guide bar is already
+   a row under the room (room.module.css). These rules give the wider widths below
+   medium the same: the bar is a row, the room takes the row above it, and nothing of
+   the sheet lies under the bar. Each is written weaker than the phone rules, which
+   therefore still decide at phone width. */
+div:global([data-guided]):where(:has(>div>.room)){display:grid;grid-template-rows:minmax(0,1fr) auto;height:100svh;overflow:hidden}
+div:global([data-guided])>div:where(:has(>.room)){min-height:0}
+div:global([data-guided])>div>.room{height:100%}
+:global([data-guided]):where(:has(>div>.room))>aside[aria-label="Guided case"]{position:relative;inset:auto;transform:none;margin:8px auto}
