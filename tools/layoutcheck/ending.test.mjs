@@ -4,10 +4,11 @@
 // records themselves say of each view (void, unstated) and what the pass is (whole or partial). The code it returns is the
 // code the command exits with. Runs under `npm test` (Vitest) and under `node --test`.
 //
-// The honest limit: cli.mjs's own last line, which hands this code to the process, is run by no test here. A real pass shows it.
+// The honest limit: cli.mjs's own last line, which hands this code to the process, is run by no test here, and the audit is
+// handed to the test in memory and not written to the folder. A real pass shows both.
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
-import {mkdtempSync, readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {BEHAVIOURS, behaviours, inventory} from './inventory.mjs';
@@ -36,10 +37,13 @@ async function end({only = null, records = {}, unspoken = null} = {}) {
   const judge = async ({tuple}) => ({faults: [], brief: null, observations: [
     ...cells.filter(c => c.screen === tuple.screen && c.size === tuple.size).flatMap(c => c.clauses.filter(k => !k.when.startsWith('excluded:')).map(k => ({limit: c.limit, clause: k.id, result: 'satisfied', reason: 'a stand-in', facts: {}}))),
     ...(tuple.id === unspoken ? [] : behaviours).map(b => ({limit: BEHAVIOURS, clause: b.id, result: 'satisfied', reason: 'a stand-in', facts: {}}))]});
-  const dir = mkdtempSync(join(tmpdir(), 'layout-ending-')), lines = [];
+  // The folder is made and stays empty: the audit is handed to the test and not written (each is about 2 MB).
+  const dir = mkdtempSync(join(tmpdir(), 'layout-ending-')), lines = [], wrote = [];
   const code = await endOfPass({dir, chosen, records: chosen.map(t => records[t.id] ?? record()), config, configText, basis: () => null, cells, tuples, selfTest: [], partial: chosen.length !== tuples.size, jobs: 1,
-    started: new Date(), s, dist: 'no dist is read', distBefore: 'd', version: 'no browser', judge, subjectNow: () => s, fingerprint: () => 'd', print: l => lines.push(l)});
-  return {code, lines, audit: JSON.parse(readFileSync(join(dir, 'audit.json'), 'utf8'))};
+    started: new Date(), s, dist: 'no dist is read', distBefore: 'd', version: 'no browser', judge, subjectNow: () => s, fingerprint: () => 'd', print: l => lines.push(l), write: (path, bytes, how) => wrote.push({path, bytes, how})});
+  assert.deepEqual(wrote.map(w => [w.path, w.how]), [[join(dir, 'audit.json'), {flag: 'wx'}]], 'one file is written at the end, the audit, and never over another');
+  assert.deepEqual(readdirSync(dir), []);
+  return {code, lines, audit: JSON.parse(wrote[0].bytes.toString('utf8'))};
 }
 
 test('the code a pass ends with is what its word says: 0 for a pass that is complete, 1 for one that is not (cli.mjs hands on what this returns)', async () => {

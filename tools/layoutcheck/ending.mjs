@@ -3,8 +3,9 @@
 // writes the audit, prints the pass and says the code. cli.mjs hands it what the visits made and exits with what it returns.
 // It stands in a file of its own so that a test can call it on a folder of records with no browser (ending.test.mjs): a view
 // that is void or unstated in the records must end the pass INCOMPLETE with code 1, and that is shown by what this does.
-//   judge, subjectNow, fingerprint, print: the judging from disk, the subject as it is now, the dist's fingerprint and the
-//   printing. cli.mjs passes none of them, so a pass uses the judge's own; the test passes stand-ins for the first three.
+//   judge, subjectNow, fingerprint, print, write: the judging from disk, the subject as it is now, the dist's fingerprint, the
+//   printing and the writing of the audit. cli.mjs passes none of them, so a pass uses the judge's own; the test passes
+//   stand-ins for all five (its audit is kept in memory, so that a run of the tests leaves no audit of 2 MB behind it).
 import {writeFileSync, readdirSync, statSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {join} from 'node:path';
@@ -20,7 +21,7 @@ import {QUIET_MS, QUIET_BOUND_MS, quietSays, SETTLED_BOUND_MS, SETTLED_EVERY_MS,
 import {REST_BOUND_MS, REST_EVERY_MS, restSays} from './rest.mjs';
 
 export async function endOfPass({dir, chosen, records, config, configText, basis, cells, tuples, selfTest, partial, jobs, started, s, dist, distBefore, version, json = false,
-  judge = judgeFromDisk, subjectNow = subject, fingerprint = distFingerprint, print = console.log}) {
+  judge = judgeFromDisk, subjectNow = subject, fingerprint = distFingerprint, print = console.log, write = writeFileSync}) {
   const tupleRows = [];
   const judged = [];
   for (const [n, t] of chosen.entries()) judged.push({tuple: t, ...await judge({dir, record: records[n], tuple: t, config, configText, basis})});
@@ -71,7 +72,7 @@ export async function endOfPass({dir, chosen, records, config, configText, basis
   report.written = {filesBeforeTheAudit: written.length, bytesBeforeTheAudit: written.reduce((n, st) => n + st.size, 0), note: 'the audit file itself is one file more; its bytes are printed at the end of the pass', ...listed, asListed,
     listedIn: 'selfTest[].files, selfTest[].still.files, selfTest[].reduced.files, tuples[].files, tuples[].still.files, tuples[].reduced.files'};
   const auditBytes = Buffer.from(JSON.stringify(report));
-  writeFileSync(join(dir, 'audit.json'), auditBytes, {flag: 'wx'});
+  write(join(dir, 'audit.json'), auditBytes, {flag: 'wx'});
   if (json) print(JSON.stringify(report));
   else {
     print('Layout, measured live: ' + report.verdict + ' | source ' + s.commit);
