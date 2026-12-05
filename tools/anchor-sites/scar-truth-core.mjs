@@ -509,6 +509,42 @@ export function ringLines(rings,{own='the layer',layer='the layer'}={}){
 }
 
 /**
+ * Does the screen hold the layer at all, by the config of the judged build? The config gives every screen a state
+ * (screens[].heartState, found by the screen's code) and names the states in which a layer is drawn
+ * (heart.layers.<layer>.states; "a state in neither list shows the plain tissue"). This tool keeps no table of its own:
+ * where the config does not say, `says` is false and `words` tell what is missing. `screen` is the page's own word
+ * (data-screen), `word` the layer's key ("scar", "channels"). `text` is the config's own text, for the numbers of
+ * its lines; a line that is not found there is left out of the words.
+ * Ruled by the lead, 5 December 2026, 6:20 AM MT.
+ */
+export function layerOnScreenOf(config,screen,word,text=null){
+  const not=why=>({says:false,holds:null,state:null,states:null,lines:{state:null,states:null},words:`the config of this build does not say whether this screen holds the ${word} layer: ${why}`});
+  if(typeof screen!=='string'||!screen)return not('the page names no screen');
+  const list=config?.screens;if(!Array.isArray(list))return not('it lists no screens');
+  const entry=list.find(s=>s?.code===screen);if(!entry)return not(`it names no screen ${screen}`);
+  const state=entry.heartState;if(typeof state!=='string'||!state)return not(`it gives the screen ${screen} no heartState`);
+  const states=config.heart?.layers?.[word]?.states;if(!Array.isArray(states))return not(`heart.layers.${word}.states is not there`);
+  const lineAt=i=>i<0?null:text.slice(0,i).split('\n').length,quote=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),lines={state:null,states:null};
+  if(typeof text==='string'){
+    // The screen's own entry holds no braces inside it: from the brace before its code to the brace after.
+    const code=text.search(new RegExp(`"code":\\s*${quote(JSON.stringify(screen))}`));
+    if(code>=0){const from=text.lastIndexOf('{',code),to=text.indexOf('}',code),at=text.slice(from,to).search(/"heartState"\s*:/);if(at>=0)lines.state=lineAt(from+at);}
+    // The layer's list of states: the key that opens with "states", and only when the text holds one such.
+    const found=[...text.matchAll(new RegExp(`${quote(JSON.stringify(word))}:\\s*\\{\\s*"states"\\s*:`,'g'))];
+    if(found.length===1)lines.states=lineAt(found[0].index+found[0][0].lastIndexOf('"states"'));
+  }
+  const holds=states.includes(state),file='config/showcase.json ';
+  const a=lines.state===null?'':`${file}line ${lines.state}: `,b=lines.states===null?'':`${lines.state===null?file:''}line ${lines.states}: `;
+  return {says:true,holds,state,states:[...states],lines,
+    words:`the config of this build gives the screen ${screen} the state "${state}" (${a}screens[code ${screen}].heartState), and that state ${holds?'holds':'does not hold'} the ${word} layer (${b}heart.layers.${word}.states: ${states.join(', ')})`};
+}
+/** The line a run leaves with when the page marks no such layer and the config says the screen does not hold it. It is no FAIL of the product and no verdict. */
+export function notOnScreenLine(onScreen,{layer,mark}){
+  if(!onScreen?.says||onScreen.holds!==false)throw Error('NOT ON THIS SCREEN is said only where the config says the screen\'s state does not hold the layer');
+  return `NOT ON THIS SCREEN: ${onScreen.words}; the page marks no "${layer.toLowerCase()}" (data-tissue-layers: ${mark===null||mark===undefined?'not there':'"'+mark+'"'}). Nothing was judged`;
+}
+
+/**
  * The versions of the scene's readout whose keys this instrument has read. A version is added only after its keys are read.
  * 1: src/core/scene-readout.ts as the subject carried it (2adb95e).
  * 2: the same file at the scene's 56343de (the readout is its commit 1a79755), read on 5 December 2026. Its header says

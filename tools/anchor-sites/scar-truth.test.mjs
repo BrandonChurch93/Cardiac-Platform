@@ -24,7 +24,7 @@ import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
 import {coverOf} from './page-boxes.mjs';
-import {BAND_NAMES,EDGE_CURVES,FADE_CURVES,FLOOR,READOUT_PARTS,READOUT_VERSIONS,RINGS,SHOW,STATED,bandIndexOf,boxLimit,carrier,coverage,diagnosisLines,differing,edgeCurveOf,edgeDepthOf,lightnessOf,ringIndexOf,ringLines,ringNames,ringsOf,exitCodeOf,fadeCurveOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rampsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
+import {BAND_NAMES,EDGE_CURVES,FADE_CURVES,FLOOR,READOUT_PARTS,READOUT_VERSIONS,RINGS,SHOW,STATED,bandIndexOf,boxLimit,carrier,coverage,diagnosisLines,differing,edgeCurveOf,edgeDepthOf,lightnessOf,ringIndexOf,ringLines,ringNames,ringsOf,exitCodeOf,fadeCurveOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,layerOnScreenOf,lines,notOnScreenLine,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rampsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
 
 // The product's own beat at the resting rate and reference strength, as sites.test.mjs takes it.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
@@ -890,5 +890,76 @@ describe('the rings of the full band, and the lightness beside the change',()=>{
     expect(tool.includes('ringLines(ringsOf(raster,carry,cells,')).toBe(true);
     // The rule's own numbers stay where they were.
     expect(riseOf.toString().includes('least=20,slack=.15')).toBe(true);expect(riseOf.toString().includes('unjudgedMost=.25')).toBe(true);
+  });
+});
+
+describe('a layer the screen does not hold',()=>{
+  // Ruled by the lead, 5 December 2026, 6:20 AM MT: FI-2 does not carry the channels (kit/02A-SCREENS.md lines 111 to 113), so
+  // asking it for them is not a FAIL of the product. The config of the judged build says which states hold which layers
+  // (heart.layers.<layer>.states) and which state a screen asks for (screens[].heartState). This tool builds no table of its own.
+  const made={screens:[{code:'FI-1',heartState:'rest'},{code:'FI-2',heartState:'scar'},{code:'FI-3',heartState:'channels'},{code:'XX-1'}],
+    heart:{layers:{about:'words',scar:{states:['scar','channels','wave']},channels:{states:['channels','wave']}}}};
+  const text=JSON.stringify(made,null,2),lineOf=needle=>text.slice(0,text.indexOf(needle)).split('\n').length;
+
+  it('reads from the config whether the screen\'s state holds the layer',()=>{
+    const no=layerOnScreenOf(made,'FI-2','channels');
+    expect([no.says,no.holds,no.state,no.states]).toEqual([true,false,'scar',['channels','wave']]);
+    expect(no.words).toBe('the config of this build gives the screen FI-2 the state "scar" (screens[code FI-2].heartState), and that state does not hold the channels layer (heart.layers.channels.states: channels, wave)');
+    const yes=layerOnScreenOf(made,'FI-3','channels');
+    expect([yes.says,yes.holds,yes.state]).toEqual([true,true,'channels']);
+    expect(yes.words).toBe('the config of this build gives the screen FI-3 the state "channels" (screens[code FI-3].heartState), and that state holds the channels layer (heart.layers.channels.states: channels, wave)');
+    expect(layerOnScreenOf(made,'FI-2','scar').holds).toBe(true);
+    // The plain tissue: a state in neither list.
+    expect(layerOnScreenOf(made,'FI-1','scar').holds).toBe(false);expect(layerOnScreenOf(made,'FI-1','channels').holds).toBe(false);
+  });
+
+  it('names the config\'s own lines when it is given the config\'s text',()=>{
+    const no=layerOnScreenOf(made,'FI-2','channels',text);
+    expect(no.lines.state).toBe(lineOf('"heartState": "scar"'));
+    expect(no.lines.states).toBe(text.slice(0,text.indexOf('"states"',text.indexOf('"channels": {'))).split('\n').length);
+    expect(no.words).toBe(`the config of this build gives the screen FI-2 the state "scar" (config/showcase.json line ${no.lines.state}: screens[code FI-2].heartState), and that state does not hold the channels layer (line ${no.lines.states}: heart.layers.channels.states: channels, wave)`);
+    // The scar's own list is not taken for the channels'.
+    expect(layerOnScreenOf(made,'FI-2','scar',text).lines.states).toBe(text.slice(0,text.indexOf('"states"',text.indexOf('"scar": {'))).split('\n').length);
+    // A text that is not this config's gives no line, and the words go without one.
+    expect(layerOnScreenOf(made,'FI-2','channels','{}').lines).toEqual({state:null,states:null});
+    expect(layerOnScreenOf(made,'FI-2','channels','{}').words).toBe(layerOnScreenOf(made,'FI-2','channels').words);
+  });
+
+  it('says so when the config does not say, and guesses nothing',()=>{
+    for(const [c,screen,why] of [
+      [{screens:made.screens},'FI-2','heart.layers.channels.states is not there'],
+      [{screens:made.screens,heart:{layers:{channels:{states:'channels'}}}},'FI-2','heart.layers.channels.states is not there'],
+      [{heart:made.heart},'FI-2','it lists no screens'],
+      [made,'FI-9','it names no screen FI-9'],
+      [made,'XX-1','it gives the screen XX-1 no heartState'],
+      [made,undefined,'the page names no screen'],
+      [null,'FI-2','it lists no screens']]){
+      const r=layerOnScreenOf(c,screen,'channels');
+      expect(r.says,why).toBe(false);expect(r.holds).toBe(null);
+      expect(r.words).toBe('the config of this build does not say whether this screen holds the channels layer: '+why);
+    }
+  });
+
+  it('prints NOT ON THIS SCREEN with the state and the config\'s line',()=>{
+    const no=layerOnScreenOf(made,'FI-2','channels',text);
+    expect(notOnScreenLine(no,{layer:'Channels',mark:'scar'})).toBe(`NOT ON THIS SCREEN: ${no.words}; the page marks no "channels" (data-tissue-layers: "scar"). Nothing was judged`);
+    expect(notOnScreenLine(no,{layer:'Channels',mark:null})).toBe(`NOT ON THIS SCREEN: ${no.words}; the page marks no "channels" (data-tissue-layers: not there). Nothing was judged`);
+    // It is said only of a screen whose state does not hold the layer.
+    expect(()=>notOnScreenLine(layerOnScreenOf(made,'FI-3','channels'),{layer:'Channels',mark:'scar'})).toThrow();
+    expect(()=>notOnScreenLine(layerOnScreenOf({},'FI-3','channels'),{layer:'Channels',mark:'scar'})).toThrow();
+  });
+
+  it('leaves with the cannot-judge code only when the page marks no such layer and the config says the screen does not hold it',()=>{
+    const tool=readFileSync(new URL('./scar-truth.mjs',import.meta.url),'utf8');
+    const ask=tool.indexOf("const onScreen=layerOnScreenOf(M.config,before.screen,word,readFileSync(new URL('../../config/showcase.json',import.meta.url),'utf8'))");
+    const leave=tool.indexOf("if(!drawn.ok&&onScreen.says&&!onScreen.holds)leave(notOnScreenLine(onScreen,{layer,mark:drawn.mark}))");
+    const first=tool.indexOf('const on=await picture()'),curves=tool.indexOf('const curve=fadeCurveOf(M.config.look?.layers)');
+    expect(ask).toBeGreaterThan(0);expect(leave).toBeGreaterThan(ask);
+    // Before any curve is asked for and before any picture: a screen without the layer needs neither.
+    expect(curves).toBeGreaterThan(leave);expect(first).toBeGreaterThan(leave);
+    expect(tool.includes("leave=line=>{say(line);process.exit(2);}")).toBe(true);
+    expect(tool.includes('say(onScreen.words)')).toBe(true);
+    // Where the state holds the layer and the page marks none, it FAILS as before: the judge is still told what the page marked.
+    expect(tool.includes('judge({changed,unsteady,switched,carry,raster,cells,mirror,marked:drawn.ok,')).toBe(true);
   });
 });

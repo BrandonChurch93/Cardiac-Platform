@@ -303,6 +303,15 @@ CIE L* (0 black to 100 white), from the picture's own red, green and blue read a
 change of red, green or blue; the lightness weighs the three as the eye does, so the two need not move alike.
 It moves no cut and no band, and no verdict is taken from it. Asked for by the lead, 5 December 2026.
 
+A layer the screen does not hold. The config of the judged build gives every screen a state (`screens[].heartState`)
+and names the states in which a layer is drawn (`heart.layers.<layer>.states`). The instrument prints what it says for
+the screen in every run. Where the page marks no such layer AND the config says the screen's state does not hold it
+(the channels on FI-2, whose state is "scar"), the last line is "NOT ON THIS SCREEN", with the state and the
+config's lines, and the exit code is 2: nothing was judged, and it is no FAIL of the product. Where the state does
+hold the layer and the page marks none, it FAILS as before. Where the config does not say (no such screen, no
+`heartState`, no list of states), the instrument says so and judges as before. It keeps no table of its own.
+Ruled by the lead, 5 December 2026.
+
 It FAILS when
 - the page's mark never holds the word `scar` inside the time limit: the scar is not drawn. It still takes the
   pictures and prints the counts;
@@ -432,7 +441,10 @@ It gives no verdict: every line is headed "a reading, not a verdict". Exit code 
 
 Limits. The pointer is a mouse at every size; a finger is not tried. Elevation and zoom are left as the page
 loads them. The walk goes one way round; the other way is tried once. A turn asked lands within half a pixel
-of drag (0.23 degrees). The pointer stays on the canvas where it let go, so the pointer's light is on.
+of drag (0.23 degrees). The pointer stays on the canvas where it let go, so the readout's `light.active` is true
+there. On a held page the tissue is not lit by it (`light.onTissue` false, no `data-pointer-lit`); on a playing page it
+is, and the mark is gone once the pointer has left the tissue (both MEASURED on the build of 3512f71, 5 December 2026).
+An earlier wording here said "the pointer's light is on"; that was looser than what was read.
 One browser (software GL), pixel ratio 1. It writes no file; the browser's profile stays in one folder, its size printed.
 
 Not test first, said plainly. Two changes to this tool were made with test and code together, after trial runs,

@@ -21,6 +21,10 @@
 // The instrument reads which boxes paint there (page-boxes.mjs), before the first picture and after the last,
 // counts the changed pixels under them apart, and prints how much of the layer lay under them: its limit.
 // It reads the readout's version first, prints it, and cannot judge a version whose keys it has not read (1 and 2 today).
+// It reads from the same config whether the screen holds the layer at all (screens[].heartState against
+// heart.layers.<layer>.states). Where the page marks no such layer and the config says the screen's state does not hold it,
+// the last line is "NOT ON THIS SCREEN" with the state and the config's lines, and the exit code is 2: nothing was judged.
+// Where the config does not say, it says so and judges as before.
 // It reads the fade's curve from the config of the tree it stands in (look.layers.patchFadeCurve): "linear" or
 // "smoothstep". With no such key, or any other name, it cannot judge, and says which. No cut and no band moves by it.
 // It reads the curve of the layer's rise from its own edge the same way (look.layers.<layer>.edgeCurve, beside edgeMm):
@@ -50,14 +54,14 @@ import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
 import {SCENE_FILES,VESSEL,loadSceneTerm,rimLines,rimOf,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
-import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,edgeCurveOf,edgeDepthOf,lightnessOf,ringLines,ringsOf,exitCodeOf,fadeCurveOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
+import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,edgeCurveOf,edgeDepthOf,lightnessOf,ringLines,ringsOf,exitCodeOf,fadeCurveOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,layerOnScreenOf,notOnScreenLine,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
 const sizeArg=arg('size','1920x1080'),named=M.config.layout.sizes[sizeArg];
 const path=arg('path','/app/case/c-0417/findings/rhythm/wave/'),[vw,vh]=named?[named.width,named.height]:sizeArg.split('x').map(Number),frame=Number(arg('frame','0')),layer=arg('layer','Scar'),waitS=Number(arg('wait','30')),dist=resolve(root,arg('dist','dist'));
 const diagnosis=process.argv.includes('--diagnosis'),split=process.argv.includes('--split'),rings=process.argv.includes('--rings'),HEAD='diagnosis, not a verdict: ';
-const say=s=>console.log((diagnosis||split||rings)&&!s.startsWith(HEAD)?HEAD+s:s),stop=why=>{say('CANNOT JUDGE: '+why);process.exit(2);};
+const say=s=>console.log((diagnosis||split||rings)&&!s.startsWith(HEAD)?HEAD+s:s),stop=why=>{say('CANNOT JUDGE: '+why);process.exit(2);},leave=line=>{say(line);process.exit(2);};
 if(!existsSync(resolve(dist,'index.html')))stop('no built product at '+dist+' (run npm run build)');
 if(!(vw>0&&vh>0&&Number.isInteger(frame)&&frame>=0&&waitS>=0))stop('bad --size, --frame or --wait');
 if(!['Scar','Channels'].includes(layer))stop(`no rule says which cells the ${layer} layer paints (Scar or Channels)`);
@@ -107,6 +111,13 @@ try{
   const version=readoutVersionOf(before.readout);
   if(!version.known)stop(version.words);
   say(version.words);
+  // Is the layer on this screen at all? The config of the judged build says which state the screen asks for and which states hold the
+  // layer. Where the page marks no such layer and the config says the screen does not hold it, nothing is judged: it is no FAIL.
+  // Where the state does hold the layer and the page marks none, the run goes on and FAILS as before.
+  const onScreen=layerOnScreenOf(M.config,before.screen,word,readFileSync(new URL('../../config/showcase.json',import.meta.url),'utf8'));
+  say(onScreen.words);
+  if(!drawn.ok&&onScreen.says&&!onScreen.holds)leave(notOnScreenLine(onScreen,{layer,mark:drawn.mark}));
+  if(drawn.ok&&onScreen.says&&!onScreen.holds)say('the page marks the layer all the same; it is judged as the page drew it');
   // The two curves: the fade's, and this layer's rise from its own edge, each named by the config of the build that is judged.
   // No name, or a name not known, stops the run before any picture; one stop names every curve the config does not name.
   const curve=fadeCurveOf(M.config.look?.layers);
