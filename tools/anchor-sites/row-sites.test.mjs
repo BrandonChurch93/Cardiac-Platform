@@ -110,7 +110,7 @@ describe('the survey',()=>{
   });
   it('counts the rows the config names a site for and the page draws no line from at rest: NOT READ AT REST',()=>{
     expect(s.notReadAtRest).toEqual([{screen:'FI-3',words:'Channel 1',sites:['entrance']},{screen:'FI-4',words:'Thinnest wall',sites:['wall-thinnest']}]);
-    expect(s.counts).toEqual({screens:3,rows:6,lines:2,named:3,notReadAtRest:2});
+    expect(s.counts).toEqual({screens:3,rows:6,notDrawn:0,lines:2,named:3,notReadAtRest:2});
   });
   it('prints a survey: every line headed so, the limits named, no verdict, and its own exit code',()=>{
     const out=surveyLines(s,{limits:'one size, frame 0, PIN camera, software drawing'});
@@ -126,12 +126,44 @@ describe('the survey',()=>{
     expect(out).toContain('survey, nothing judged: rows that draw a line with no site named in the config: 1: FI-4 "Odd row" (source loose)');
     expect(out).toContain('survey, nothing judged: sites named in the config that no row draws to: 3: speed-healthy (cases.wren; drawn event on FI-3, FI-4; a label\'s line on FI-4); speed-channel (cases.wren; drawn event on no screen; a label\'s line on no screen); wall-thinnest (cases.wren; drawn event on no screen; a label\'s line on no screen)');
     expect(out).toContain('survey, nothing judged: NOT READ AT REST (the config names a site, the page at rest draws no line; nothing was pressed and no pointer moved): 2: FI-3 "Channel 1" (entrance); FI-4 "Thinnest wall" (wall-thinnest)');
-    expect(out.at(-1)).toBe('survey, nothing judged: 3 screens, 6 rows, 2 lines from a row at rest, 3 rows with a site named, 2 NOT READ AT REST. No verdict is made and no check hangs on this');
+    expect(out.at(-1)).toBe('survey, nothing judged: 3 screens, 6 rows drawn at rest and 0 not drawn (6 in the page), 2 lines from a row at rest, 3 rows with a site named, 2 NOT READ AT REST. No verdict is made and no check hangs on this');
   });
   it('is run by an instrument that presses nothing, moves no pointer and leaves with the survey\'s code',()=>{
     const tool=readFileSync(new URL('./row-sites.mjs',import.meta.url),'utf8');
     expect(tool.includes('process.exitCode=SURVEY_CODE')).toBe(true);
     for(const word of ['.click(','.hover(','mouse.','keyboard.','.tap(','dispatchEvent'])expect(tool.includes(word),word).toBe(false);
     expect(tool.includes("'one size, frame '+frame+', PIN camera, software drawing'")).toBe(true);
+  });
+});
+
+// The row finder's mend. Ordered by the lead, 5 December 2026, 7:50 AM MT: a row that is not drawn is listed apart, with the name
+// of what hides it, and is not counted as a row at rest; the count prints both numbers. The fault was this tool's: a row inside a
+// closed disclosure has a box and a style, and was counted as a row at rest (14 of 132 on BUILT 5294fe8).
+describe('a row that is in the page and not drawn',()=>{
+  const pages=[
+    {code:'PL-2',address:'case/c-0417/plan/lines/',case:'c-0417',state:'lines',ready:true,anchors:[],marks:[],
+      rows:[{words:'Lines',value:'2',source:null},{words:'Thinnest wall',value:'2.1 mm',source:null}],
+      notDrawn:[{words:'Channel 1',value:'34 mm',source:null,hiddenBy:'a closed disclosure ("Inspect the lines")'},{words:'Line 2',value:'21 mm',source:null,hiddenBy:'not found: the browser says it is not drawn'}]},
+    {code:'IN-2',address:'cases/',case:'',state:'rest',ready:true,anchors:[],marks:[],rows:[]}];
+  const s=surveyOf(config,pages),out=surveyLines(s,{limits:'x'}).map(l=>l.slice('survey, nothing judged: '.length));
+  it('is listed apart with the name of what hides it, and is not counted as a row at rest',()=>{
+    expect(s.screens[0].rows.map(r=>r.words)).toEqual(['Lines','Thinnest wall']);
+    expect(s.screens[0].notDrawn.map(r=>[r.words,r.hiddenBy,r.site.named.map(n=>n.id)])).toEqual([['Channel 1','a closed disclosure ("Inspect the lines")',['entrance']],['Line 2','not found: the browser says it is not drawn',[]]]);
+    expect(s.notDrawn).toEqual([{screen:'PL-2',words:'Channel 1',hiddenBy:'a closed disclosure ("Inspect the lines")',sites:['entrance']},{screen:'PL-2',words:'Line 2',hiddenBy:'not found: the browser says it is not drawn',sites:[]}]);
+    // It is no row at rest: it is not NOT READ AT REST, it draws no line, and it is in no count of rows at rest.
+    expect(s.notReadAtRest.map(x=>x.words)).toEqual(['Thinnest wall']);
+    expect(s.counts).toEqual({screens:2,rows:2,notDrawn:2,lines:0,named:1,notReadAtRest:1});
+  });
+  it('prints both numbers: on the screen\'s line, and in the count',()=>{
+    expect(out).toContain('PL-2, state "lines", case c-0417 (cases.wren): 2 rows drawn at rest and 2 not drawn; the drawn event carries: none');
+    expect(out).toContain('  not drawn, and not counted as a row at rest: "Channel 1" = "34 mm": hidden by a closed disclosure ("Inspect the lines"); site named: entrance');
+    expect(out).toContain('  not drawn, and not counted as a row at rest: "Line 2" = "21 mm": hidden by: not found: the browser says it is not drawn; site named: none');
+    expect(out).toContain('IN-2, state "rest", no case: 0 rows; the drawn event carries: none');
+    expect(out).toContain('rows in the page that are not drawn at rest (listed apart; not counted as rows at rest): 2: PL-2 "Channel 1" (a closed disclosure ("Inspect the lines"); site named: entrance); PL-2 "Line 2" (not found: the browser says it is not drawn)');
+    expect(out.at(-1)).toBe('2 screens, 2 rows drawn at rest and 2 not drawn (4 in the page), 0 lines from a row at rest, 1 rows with a site named, 1 NOT READ AT REST. No verdict is made and no check hangs on this');
+  });
+  it('is told from a row at rest by the browser\'s own word, and what hides it is named by the closed disclosure\'s head',()=>{
+    const tool=readFileSync(new URL('./row-sites.mjs',import.meta.url),'utf8');
+    for(const word of ['checkVisibility','details:not([open])',':scope > summary','notDrawn'])expect(tool.includes(word),word).toBe(true);
   });
 });

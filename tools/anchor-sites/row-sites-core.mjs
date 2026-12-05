@@ -91,13 +91,17 @@ export function endWordsOf(at){
 
 /**
  * The survey of the pages read. pages: [{code,address,case,state,ready,anchors:[{id,screen}],marks:[{id,part,kind,state,x1,y1,x2,y2}],
- * rows:[{words,value,source}],ends:{<row's number>:words}}]. It makes no verdict.
+ * rows:[{words,value,source}],notDrawn:[{words,value,source,hiddenBy}] (rows in the page that are not drawn; absent when none),
+ * ends:{<row's number>:words}}]. A row at rest is a row the page draws; a row that is not drawn is listed apart and counted apart.
+ * It makes no verdict.
  */
 export function surveyOf(config,pages){
   const screens=pages.map(p=>{const caseKey=caseKeyOf(config,p.case);
     return {code:p.code,address:p.address,case:p.case||'',caseKey,state:p.state,ready:p.ready,carried:(p.anchors??[]).map(a=>a.id),
       labelled:(p.marks??[]).filter(m=>m.part==='line'&&m.kind==='label').map(m=>m.id),
-      rows:p.rows.map((row,i)=>({words:row.words,value:row.value,source:row.source??null,site:siteOfRow(config,caseKey,row),line:lineOfRow(row,p.marks,p.anchors),end:p.ends?.[i]??null}))};});
+      rows:p.rows.map((row,i)=>({words:row.words,value:row.value,source:row.source??null,site:siteOfRow(config,caseKey,row),line:lineOfRow(row,p.marks,p.anchors),end:p.ends?.[i]??null})),
+      // A row that is in the page and not drawn (inside a closed disclosure, say): listed apart with what hides it. It is no row at rest.
+      notDrawn:(p.notDrawn??[]).map(row=>({words:row.words,value:row.value,source:row.source??null,hiddenBy:row.hiddenBy,site:siteOfRow(config,caseKey,row)}))};});
   const all=screens.flatMap(s=>s.rows.map(r=>({s,r})));
   const lineNoSite=all.filter(({r})=>r.line.drawn&&!r.site.named.length).map(({s,r})=>({screen:s.code,words:r.words,source:r.source}));
   // Every site the config names: each case's list of sites, and every "anchor" under the case.
@@ -109,8 +113,9 @@ export function surveyOf(config,pages){
   const sitesNoRow=sites.filter(x=>!all.some(({s,r})=>r.line.drawn&&r.source===x.id&&(s.caseKey===x.case||s.caseKey===null)))
     .map(x=>({...x,carried:screens.filter(s=>s.carried.includes(x.id)).map(s=>s.code),labelled:screens.filter(s=>s.labelled.includes(x.id)).map(s=>s.code)}));
   const notReadAtRest=all.filter(({r})=>r.site.named.length&&!r.line.drawn).map(({s,r})=>({screen:s.code,words:r.words,sites:r.site.named.map(n=>n.id)}));
-  return {screens,lineNoSite,sitesNoRow,notReadAtRest,
-    counts:{screens:screens.length,rows:all.length,lines:all.filter(({r})=>r.line.drawn).length,named:all.filter(({r})=>r.site.named.length).length,notReadAtRest:notReadAtRest.length}};
+  const notDrawn=screens.flatMap(s=>s.notDrawn.map(r=>({screen:s.code,words:r.words,hiddenBy:r.hiddenBy,sites:r.site.named.map(n=>n.id)})));
+  return {screens,lineNoSite,sitesNoRow,notReadAtRest,notDrawn,
+    counts:{screens:screens.length,rows:all.length,notDrawn:notDrawn.length,lines:all.filter(({r})=>r.line.drawn).length,named:all.filter(({r})=>r.site.named.length).length,notReadAtRest:notReadAtRest.length}};
 }
 
 const xy=p=>`[${p.map(v=>v.toFixed(2)).join(', ')}]`,on=list=>list.length?'on '+list.join(', '):'on no screen';
@@ -118,7 +123,7 @@ const xy=p=>`[${p.map(v=>v.toFixed(2)).join(', ')}]`,on=list=>list.length?'on '+
 export function surveyLines(s,{limits}){
   const out=['limits: '+limits];
   for(const sc of s.screens){
-    out.push(`${sc.code}, state "${sc.state}", ${sc.case?`case ${sc.case} (${sc.caseKey?'cases.'+sc.caseKey:'not in the config'})`:'no case'}: ${sc.rows.length} rows; the drawn event carries: ${sc.carried.join(', ')||'none'}`);
+    out.push(`${sc.code}, state "${sc.state}", ${sc.case?`case ${sc.case} (${sc.caseKey?'cases.'+sc.caseKey:'not in the config'})`:'no case'}: ${sc.rows.length} rows${sc.notDrawn.length?` drawn at rest and ${sc.notDrawn.length} not drawn`:''}; the drawn event carries: ${sc.carried.join(', ')||'none'}`);
     for(const r of sc.rows){
       const config=r.site.entries.length?r.site.entries.map(e=>`${e.path} (by ${e.by})`).join(', ')
         :'no entry by these words'+(r.site.byValue.length?'; by its value only: '+r.site.byValue.map(v=>`${v.path} (${v.sites.length?'site '+v.sites.join(', '):'no site'})`).join(', '):'');
@@ -127,12 +132,14 @@ export function surveyLines(s,{limits}){
         :'no'+(r.line.marked?' (the row carries the source "'+r.source+'")':'')+(r.site.named.length?'; NOT READ AT REST':'');
       out.push(`  row "${r.words}" = "${r.value}": config: ${config}; site named: ${named}; line at rest: ${line}`);
     }
+    for(const r of sc.notDrawn)out.push(`  not drawn, and not counted as a row at rest: "${r.words}" = "${r.value}": hidden by${r.hiddenBy.startsWith('not found')?': ':' '}${r.hiddenBy}; site named: ${r.site.named.map(n=>n.id).join(', ')||'none'}`);
   }
   const list=(head,items,show)=>out.push(`${head}: ${items.length}${items.length?': '+items.map(show).join('; '):''}`);
   list('rows that draw a line with no site named in the config',s.lineNoSite,x=>`${x.screen} "${x.words}" (source ${x.source})`);
   list('sites named in the config that no row draws to',s.sitesNoRow,x=>`${x.id} (cases.${x.case}; drawn event ${on(x.carried)}; a label's line ${on(x.labelled)})`);
   list('NOT READ AT REST (the config names a site, the page at rest draws no line; nothing was pressed and no pointer moved)',s.notReadAtRest,x=>`${x.screen} "${x.words}" (${x.sites.join(', ')})`);
+  list('rows in the page that are not drawn at rest (listed apart; not counted as rows at rest)',s.notDrawn,x=>`${x.screen} "${x.words}" (${x.hiddenBy}${x.sites.length?'; site named: '+x.sites.join(', '):''})`);
   const c=s.counts;
-  out.push(`${c.screens} screens, ${c.rows} rows, ${c.lines} lines from a row at rest, ${c.named} rows with a site named, ${c.notReadAtRest} NOT READ AT REST. No verdict is made and no check hangs on this`);
+  out.push(`${c.screens} screens, ${c.rows} rows drawn at rest and ${c.notDrawn} not drawn (${c.rows+c.notDrawn} in the page), ${c.lines} lines from a row at rest, ${c.named} rows with a site named, ${c.notReadAtRest} NOT READ AT REST. No verdict is made and no check hangs on this`);
   return out.map(l=>HEAD+l);
 }

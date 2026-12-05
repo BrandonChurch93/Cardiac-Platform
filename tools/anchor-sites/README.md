@@ -502,6 +502,13 @@ it stands at rest. It presses nothing and moves no pointer.
 
 - A row is an entry of a description list the page shows (its words and its value as written), or any other
   element the page marks with `data-hairline-source`. A numbered list is not a row; it is counted and said.
+- A row at rest is a row the page draws. The browser is asked (`checkVisibility`). A row that has a box and a
+  style and is not drawn, as a row inside a closed disclosure (a `details` that is not open) is, is listed apart
+  with the name of what hides it (the words on the closed disclosure's head), and is not counted as a row at
+  rest. It is not listed NOT READ AT REST and no line is looked for from it. The count prints both numbers:
+  the rows drawn at rest, the rows not drawn, and their sum. Until 5 December 2026, 8:04 AM MT, this survey
+  counted such rows as rows at rest (14 of 132 on the build then read); the second pass (below) tries them after
+  opening their disclosure.
 - The config's word on a row: the entries under the page's case (`cases.<case>`, found by the case number) whose
   `name` or `label` is the row's words as written. Letters' case and runs of blanks apart, no near match is made.
   The config names a site for the row when such an entry has an `anchor`, or when a site of

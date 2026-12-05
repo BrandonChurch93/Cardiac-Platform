@@ -6,7 +6,9 @@
 // For each screen of the config (config.screens[], every one unless --only names some) it opens the screen held at
 // ?studyFrame=<frame>, waits for the heart's own word that it is ready, and reads the page as it stands at rest:
 //   the rows: every entry of a description list the page shows (its words and its value as written), and any other
-//     element the page marks as the source of a hairline (data-hairline-source);
+//     element the page marks as the source of a hairline (data-hairline-source). A row at rest is a row the page
+//     draws: the browser is asked (checkVisibility). A row that has a box and is not drawn (inside a closed
+//     disclosure) is listed apart with the name of what hides it, and is not counted as a row at rest;
 //   the lines: the hairline layer's own marks (data-hairline-id, -part, -kind, -state and the line's two ends);
 //   the sites the scene says it drew: the last "priorbeat:drawn" the page heard (listened for, never sent).
 // It presses nothing and moves no pointer. A row whose line would show only then is not seen here; where the config
@@ -81,25 +83,29 @@ try{
     const read=await page.evaluate(()=>{
       const h=document.getElementById('priorbeat-heart'),text=el=>(el?.textContent??'').replace(/\s+/g,' ').trim();
       const shown=el=>{const cs=getComputedStyle(el),b=el.getBoundingClientRect();return cs.display!=='none'&&cs.visibility!=='hidden'&&b.width>=1&&b.height>=1;};
-      const rows=[],hidden=[],seen=new Set();
+      // Drawn: the browser's own word. A row inside a closed disclosure has a box and a style and is not drawn; it is no row at rest.
+      const drawn=el=>typeof el.checkVisibility!=='function'||el.checkVisibility({contentVisibilityAuto:true,opacityProperty:true,visibilityProperty:true});
+      const hiddenBy=el=>{const shut=el.closest('details:not([open])'),head=shut?.querySelector(':scope > summary');
+        return shut&&!(head&&head.contains(el))?`a closed disclosure ("${text(head).slice(0,40)||'no words on its head'}")`:'not found: the browser says it is not drawn';};
+      const rows=[],hidden=[],notDrawn=[],seen=new Set(),put=(el,row)=>!shown(el)?hidden.push(row):drawn(el)?rows.push(row):notDrawn.push({...row,hiddenBy:hiddenBy(el)});
       for(const dt of document.querySelectorAll('dl dt')){
         const dl=dt.closest('dl'),holder=dt.closest('[data-hairline-source]'),own=holder&&dl.contains(holder)?holder:null;
         let dd=dt.nextElementSibling;while(dd&&dd.tagName!=='DD'&&dd.tagName!=='DT')dd=dd.nextElementSibling;
         if(own)seen.add(own);
-        (shown(dt)?rows:hidden).push({words:text(dt),value:dd&&dd.tagName==='DD'?text(dd):'',source:own?own.getAttribute('data-hairline-source'):null});
+        put(dt,{words:text(dt),value:dd&&dd.tagName==='DD'?text(dd):'',source:own?own.getAttribute('data-hairline-source'):null});
       }
       // A source mark on anything that is not a row of a description list: read as a row too, by its own words.
       for(const el of document.querySelectorAll('[data-hairline-source]'))if(!seen.has(el)&&!el.querySelector('dt')&&!el.closest('dt,dd'))
-        (shown(el)?rows:hidden).push({words:text(el),value:'',source:el.getAttribute('data-hairline-source')});
+        put(el,{words:text(el),value:'',source:el.getAttribute('data-hairline-source')});
       const num=(el,k)=>el.hasAttribute(k)?Number(el.getAttribute(k)):null;
       const marks=[...document.querySelectorAll('[data-hairline-id]')].map(el=>({id:el.getAttribute('data-hairline-id'),part:el.getAttribute('data-hairline-part'),kind:el.getAttribute('data-hairline-kind'),
         state:el.getAttribute('data-hairline-state'),x1:num(el,'x1'),y1:num(el,'y1'),x2:num(el,'x2'),y2:num(el,'y2'),cx:num(el,'cx'),cy:num(el,'cy'),r:num(el,'r'),tag:el.tagName.toLowerCase()}));
       const layer=document.querySelector('[data-hairline-layer]'),lb=layer?.getBoundingClientRect(),d=window.__rowSitesDrawn,r=h?.priorbeatReadout?.();
-      return {screen:h?.dataset.screen??null,case:h?.dataset.case??'',state:h?.dataset.heartState??null,rows,hidden,marks,layerAt:lb?[lb.x,lb.y]:null,viewBox:layer?.getAttribute('viewBox')??null,
+      return {screen:h?.dataset.screen??null,case:h?.dataset.case??'',state:h?.dataset.heartState??null,rows,hidden,notDrawn,marks,layerAt:lb?[lb.x,lb.y]:null,viewBox:layer?.getAttribute('viewBox')??null,
         lists:{ol:document.querySelectorAll('main ol > li, aside ol > li').length},
         anchors:d?.anchors?.map(a=>({id:a.id,screen:a.screen,facing:a.facing}))??[],
         readout:r?{version:r.version,canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame}:null};});
-    const p={code:screen.code,address:screen.address,case:read.case,state:read.state,ready,anchors:read.anchors,marks:read.marks,rows:read.rows,ends:{}};
+    const p={code:screen.code,address:screen.address,case:read.case,state:read.state,ready,anchors:read.anchors,marks:read.marks,rows:read.rows,notDrawn:read.notDrawn,ends:{}};
     if(read.screen!==screen.code)say(`${screen.code}: the page names itself "${read.screen}"`);
     if(!ready)say(`${screen.code}: the heart did not say it was ready within ${waitS} s; the page is read as it stood`);
     if(read.hidden.length)say(`${screen.code}: ${read.hidden.length} rows are in the page and not shown (${read.hidden.map(r=>'"'+r.words+'"').join(', ')}); left out`);
