@@ -161,6 +161,23 @@ Version 2 adds to version 1: `frame.settled`, `frame.atRest`, `heart.depthNear`,
 `anchors[].visible`, `tissue.layers`, `tissue.reason`; `light` is filled where the page has a pointer light; `route` is the
 scene's own record of what it was asked, taken at its start and at each `priorbeat:scene` event.
 
+## The drawn event: `priorbeat:drawn`, version 1
+
+Sent on the heart's element after every picture, in the call that drew it. The contract, key by key, is the header of
+`DrawnDetail` in `scene-readout.ts`. Its keys: `version`, `frame` (`index`, `frozen`, `timeMs`), `pictureMs`, `envelope`,
+`anchors`, `atHome`.
+
+- `atHome` (true or false, never left out): home is the screen's own resting view, the view a visitor who has touched nothing
+  is shown. The key speaks only of the visitor's turn and size: true when the heart is turned as that view has it (the front;
+  whole rounds from it are the same view) and is as large as that view draws it; false otherwise. It is of the picture the
+  event reports: false on every picture of a coast and of a way back, true on the picture that arrives. It is not in the
+  readout.
+- The guide's aim (`src/app/guideAim.ts`) turns nothing and the scene does not listen for it: under a guide the key reads the
+  same, and a reset returns to the same home.
+- THE VERSION'S RULE: the version rises when a key is taken away, renamed, or changes its type, its meaning or its moment. A
+  key added that changes no other key leaves it. `atHome` was added so, and the version stays 1. `scene-readout.test.ts` pins
+  the list of version 1's keys.
+
 ## The quality levels: what is not built
 
 kit/02-SUBJECT.md line 90 names the quality levels of `perf.tiers`. Today's fallback is not the kit's levels. The scene sets one

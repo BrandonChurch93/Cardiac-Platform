@@ -66,6 +66,8 @@ function setup(where:Where={},search=''){
   let resized:()=>void=()=>{};
   vi.stubGlobal('ResizeObserver',class{constructor(f:()=>void){resized=f;}observe(){}disconnect(){}});vi.stubGlobal('IntersectionObserver',class{observe(){}disconnect(){}});
   const host=new El();Object.assign(host.dataset,{screen:'FI-4',section:'',...(where.screen===undefined?{}:{screen:where.screen}),...(where.section===undefined?{}:{section:where.section})});
+  /** `atHome` of every drawn event, in the order sent. */
+  const homes:unknown[]=[];host.addEventListener('priorbeat:drawn',e=>homes.push((e as CustomEvent<{atHome?:unknown}>).detail.atHome));
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   // The heart's shape is worked out between the first callbacks; until it is known nothing zooms. Every test but the one of that
@@ -86,7 +88,7 @@ function setup(where:Where={},search=''){
   const send=(detail:unknown)=>host.dispatchEvent(stamped(new CustomEvent('priorbeat:controls',{bubbles:true,detail})));
   const go=(to:Where)=>{Object.assign(host.dataset,to);host.dispatchEvent(new CustomEvent('priorbeat:scene',{bubbles:true}));};
   const last=()=>state.draws[state.draws.length-1];
-  return {doc,host,onPage,tick,ticks:(n:number,after?:number)=>{for(let i=0;i<n;i++)tick(after);},finger,mouse,wheel,key,send,go,dispose,resize:(width:number,height:number)=>{host.box={...host.box,width,height};resized();},
+  return {doc,host,homes,onPage,tick,ticks:(n:number,after?:number)=>{for(let i=0;i<n;i++)tick(after);},finger,mouse,wheel,key,send,go,dispose,resize:(width:number,height:number)=>{host.box={...host.box,width,height};resized();},
     turn:()=>state.core!.azimuth,draws:()=>state.draws.length,
     /** How many times larger than the approved view the last picture drew the heart. */
     zoom:()=>REST_MM/last().mm,last};
@@ -247,6 +249,20 @@ describe('the way back',()=>{
   it('a zoom alone comes back by the control too, and under reduced motion at once',()=>{
     const s=setup();s.send({transport:'pause',positionMs:0});s.wheel(-WHEEL_PX_PER_DOUBLING/2);s.send({view:'reset'});s.ticks(40);expect(s.zoom()).toBe(1);
     const r=setup();r.doc.reduced=true;r.wheel(-WHEEL_PX_PER_DOUBLING/2);const pictures=r.draws();r.send({view:'reset'});expect(r.zoom()).toBe(1);expect(r.draws()).toBe(pictures+1);
+  });
+  it('the drawn event\'s atHome: false while the heart is larger than the resting view, whatever its turn; true when turn and size are both back',()=>{
+    const s=setup();expect(s.homes.at(-1)).toBe(true);
+    // Larger, and not turned: not home.
+    s.wheel(-WHEEL_PX_PER_DOUBLING/2);expect(s.turn()).toBe(0);expect(s.zoom()).toBeGreaterThan(1);expect(s.homes.at(-1)).toBe(false);
+    // The control: not home on any picture of the way back, home on the one that arrives.
+    s.send({view:'reset'});const from=s.homes.length;
+    while(s.zoom()!==1){s.tick();expect(s.homes.at(-1)).toBe(s.zoom()===1);}
+    expect(s.homes.length-from).toBeGreaterThan(20);expect(s.homes.at(-1)).toBe(true);
+    // Larger and turned; the key brings both back in one picture, and that picture says home.
+    const t=zoomedAndTurned();expect(t.homes.at(-1)).toBe(false);const before=t.homes.length;
+    t.key('r');expect(t.homes.length).toBe(before+1);expect(t.homes.at(-1)).toBe(true);
+    // The wheel back out to the resting size by hand, the heart never turned: home again.
+    const w=setup();w.wheel(-WHEEL_PX_PER_DOUBLING/2);expect(w.homes.at(-1)).toBe(false);w.wheel(WHEEL_PX_PER_DOUBLING*4);expect(w.zoom()).toBe(1);expect(w.homes.at(-1)).toBe(true);
   });
   it('fingers or the wheel stop a way back where it is',()=>{
     const s=setup();s.wheel(-WHEEL_PX_PER_DOUBLING);s.send({view:'reset'});s.ticks(6);const mid=s.zoom();expect(mid).toBeGreaterThan(1);expect(mid).toBeLessThan(2);
