@@ -42,6 +42,8 @@ const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROM
 const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromTheScenesModule: {slopMouse, slopFinger, afterTurnMs}, sizes: {}, errors: []};
 const round = n => Math.round(n * 100) / 100, wait = ms => new Promise(r => setTimeout(r, ms));
 const spot = 'speed-channel-entrance';
+// The heart's coast after a throw, from config's row 11.
+const coastMs = cfg.motion.interactions.find(i => i.n === 11).ms.coastMax, unpinMs = cfg.motion.interactions.find(i => i.n === 17).ms.unpin;
 
 const frameFor = (slot, index) => {
   const h = Math.min(slot.height * 0.62, slot.width * 0.7), w = h * 0.86, cx = slot.left + slot.width / 2, cy = slot.top + slot.height / 2;
@@ -54,11 +56,16 @@ const frameFor = (slot, index) => {
 try {
   for (const [name, size] of Object.entries(cfg.layout.sizes)) {
     const [width, height] = Array.isArray(size) ? size : [size.width, size.height];
+    if (process.env.HAIRLINE_SMOKE_SIZES && !process.env.HAIRLINE_SMOKE_SIZES.split(',').includes(name)) continue;
     const narrow = width < 1000;
     const row = report.sizes[name] = {viewport: [width, height]};
     const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: true, isMobile: narrow});
     // A fixture run answers only its own made-up frames; the scene's own are counted and kept from the layer.
-    await context.addInitScript(() => { window.__real = 0; window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) { window.__real++; e.stopImmediatePropagation(); } }, true); });
+    await context.addInitScript(() => { window.__real = 0; window.__realAt = []; window.__realAnchors = 0; window.__upAt = []; window.__scrolls = 0; window.__scrollMost = 0;
+      window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) { window.__real++; window.__realAt.push(performance.now()); window.__realAnchors = Math.max(window.__realAnchors, e.detail?.anchors?.length ?? 0); e.stopImmediatePropagation(); } }, true);
+      window.addEventListener('pointerup', e => { window.__upAt.push(e.timeStamp); }, true);
+      window.__hand = []; for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push([type, Math.round(e.timeStamp * 10) / 10, Math.round(e.clientX)]); }, true);
+      window.addEventListener('scroll', () => { window.__scrolls++; window.__scrollMost = Math.max(window.__scrollMost, Math.abs(window.scrollY), Math.abs(window.scrollX)); }, true); });
     const page = await context.newPage(), cdp = await context.newCDPSession(page);
     page.on('pageerror', e => report.errors.push(name + ': ' + e.message));
     await page.goto(base + path('FI-4'));
@@ -99,11 +106,11 @@ try {
     const act = async (doIt, during) => {
       const before = await shot(), seen0 = await seenNow();
       const mid = await doIt();
-      const state = await run(40), seen1 = await seenNow(), after = await shot();
+      const state = await run(40), seen1 = await seenNow(); await wait(coastMs + 200); const after = await shot();
       const result = {...(mid ?? {}), pressed: state.pressed, label: state.label, heartPixelsChanged: differ(before, after), spotClicks: seen1.spotClicks - seen0.spotClicks, pointerClicksOnPage: seen1.clicks - seen0.clicks,
         canvasPresses: seen1.canvasDowns - seen0.canvasDowns, pointerCancels: seen1.cancels - seen0.cancels, cursorAfter: await cursorNow(), pageScrolledPx: await scrollNow()};
       if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
-      await page.evaluate(() => window.scrollTo(0, 0)); await page.mouse.move(3, 3); await wait(afterTurnMs + 150);
+      await page.evaluate(() => window.scrollTo(0, 0)); await page.mouse.move(3, 3); await wait(Math.max(afterTurnMs, coastMs) + 200);
       return result;
     };
     const mouseDrag = (dx, dy, steps) => async () => { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= steps; i++) await page.mouse.move(x + dx * i / steps, y + dy * i / steps);
@@ -130,6 +137,29 @@ try {
       'dragged 80 px down': await act(fingerDrag(0, 80, 10)),
     };
     { const turn = fingerDrag(80, 0, 10), tap = fingerTap(); row.finger['tap 200 ms after a turn'] = await act(async () => { await turn(); await wait(140); await tap(); return {}; }); }
+    // A throw that begins on a spot: the hand is let go while it moves. Does the heart coast, for how long, does the page
+    // scroll, and does the spot's own selected label stay selected? The wave is held, so every picture the scene draws
+    // after the release is the coast's. FIXTURE: the made-up anchors do not turn with the heart.
+    { const quiet0 = await page.evaluate(() => window.__real); await wait(500); row.picturesIn500msWithNoHand = (await page.evaluate(() => window.__real)) - quiet0;
+      const canScroll = await page.evaluate(() => ({pagePx: document.scrollingElement.scrollHeight - window.innerHeight, acrossPx: document.scrollingElement.scrollWidth - window.innerWidth}));
+      const thrown = async kind => {
+        await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); const selected = await run(60);
+        const before = await shot(), mark = await page.evaluate(() => ({ups: window.__upAt.length, scrolls: window.__scrolls, real: window.__realAt.length, hand: window.__hand.length}));
+        // The hand's events are sent 8 ms apart without waiting for the page to answer each one: a software-drawn heart takes
+        // longer than that over a picture, and a hand the page had waited on would read as still before it let go.
+        const sent = [], mouse = (type, px) => sent.push(cdp.send('Input.dispatchMouseEvent', {type, x: px, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse'}));
+        if (kind === 'mouse') { await page.mouse.move(x, y); mouse('mousePressed', x); for (let i = 1; i <= 6; i++) { await wait(8); mouse('mouseMoved', x + 20 * i); } await wait(8); mouse('mouseReleased', x + 120); }
+        else { sent.push(touch('touchStart', x, y)); for (let i = 1; i <= 6; i++) { await wait(8); sent.push(touch('touchMove', x + 20 * i, y)); } await wait(8); sent.push(touch('touchEnd')); }
+        await Promise.all(sent);
+        await wait(coastMs + 500);
+        const held = await run(40), settled = await shot(); await wait(400); const later = await shot();
+        const seen = await page.evaluate(m => { const up = window.__upAt[m.ups] ?? null, after = up === null ? [] : window.__realAt.slice(m.real).filter(t => t > up);
+          return {motionReduced: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-reduced-motion'), hand: window.__hand.slice(m.hand).map(h => h[0].replace('pointer', '') + '@' + (up === null ? h[1] : Math.round((h[1] - up) * 10) / 10) + ':' + h[2]).join(' '), picturesAt: after.map(t => Math.round(t - up)).join(' '), release: up !== null, picturesAfterRelease: after.length, lastPictureMsAfterRelease: after.length ? Math.round(after.at(-1) - up) : 0, scrollEvents: window.__scrolls - m.scrolls, scrolledMostPx: window.__scrollMost, scrollYNow: Math.round(window.scrollY)}; }, mark);
+        const out = {selectedBefore: selected.pressed, labelBefore: selected.label, ...seen, heartPixelsChangedByTurnAndCoast: differ(before, settled), heartPixelsChangedAfterTheCoast: differ(settled, later), pressedAfter: held.pressed, labelAfter: held.label};
+        if (held.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
+        await page.mouse.move(3, 3); await wait(300);
+        return out; };
+      row.throwFromASpot = {coastMsInConfig: coastMs, pageCanScrollPx: canScroll, mouse: await thrown('mouse'), finger: await thrown('finger')}; }
     // A finger's turn from a spot sends no click of its own. Is a tap on another control soon after it lost? The times are the page's own.
     { const other = await page.evaluate(() => { const hits = b => { const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2]; return r.width > 0 && document.elementFromPoint(c[0], c[1]) === b ? c : null; };
         const b = [document.querySelector('button[aria-label="Play wave"],button[aria-label="Pause wave"]'), ...document.querySelectorAll('button:not([data-hairline-spot])')].find(x => x && hits(x)); if (!b) return null;
@@ -147,7 +177,7 @@ try {
         row.otherControlAfterFingerTurn = {control: other.name, tapBeganMsAfterTheTurnWasLetGo: round(soon.downs.at(-1) - soon.ups[0]), clicksTheControlHeard: soon.clicks.length,
           laterTapBeganMsAfter: round(later.downs.at(-1) - later.ups[0]), clicksTheControlHeardFromTheLaterTap: later.clicks.length - soon.clicks.length}; }
       else row.otherControlAfterFingerTurn = {control: null, reachable: false}; }
-    row.realFramesCounted = await page.evaluate(() => window.__real);
+    row.realFramesCounted = await page.evaluate(() => window.__real); row.realAnchorsMost = await page.evaluate(() => window.__realAnchors);
     await page.screenshot({path: join(out, name + '-FIXTURE-drag-end.png')});
     await context.close();
   }
@@ -156,6 +186,8 @@ finally { await browser.close(); await new Promise(r => server.httpServer.close(
 writeFileSync(join(out, 'FIXTURE-drag-report.json'), JSON.stringify(report, null, 1));
 for (const [name, row] of Object.entries(report.sizes)) {
   console.log('==', name, JSON.stringify({spot: row.spot, waveHeld: row.waveHeld, heartPixels: row.heartPixels, changedWithNoHand: row.changedWithNoHand}));
+  console.log('   pictures in 500 ms with no hand', row.picturesIn500msWithNoHand, '| most anchors in the scene\'s own frames', row.realAnchorsMost);
+  console.log('   throw from a spot |', JSON.stringify(row.throwFromASpot));
   console.log('   other control after a finger turn |', JSON.stringify(row.otherControlAfterFingerTurn));
   for (const kind of ['mouse', 'finger']) for (const [what, r] of Object.entries(row[kind] ?? {})) console.log('  ', kind, '|', what, '|', JSON.stringify(r));
 }
