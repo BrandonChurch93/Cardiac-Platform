@@ -1,0 +1,195 @@
+// FIXTURE smoke for a press that begins on a spot: is it a press, or a turn of the heart?
+// Not product evidence and not the judge.
+//
+// The scene's own module (src/core/spot-press.ts) tells a press from a drag. This script makes its own build in the
+// folder it is given, with made-up "show": "dwell" lines added to the config in memory (no file in config/ is
+// touched) and made-up anchors sent to the page as the drawn-frame event, so that spots exist. It then presses and
+// drags from a real spot button with a mouse and with a finger at each size and reads what the page did.
+// FIXTURE: the made-up anchors do not turn with the heart, so what a spot does under the hand while the heart turns is
+// not shown here.
+//
+// Run from the repo root:
+//   node src/app/hairlines/smoke-drag.mjs <new folder outside the repo>
+import {build, preview} from 'vite';
+import {chromium} from 'playwright-core';
+import sharp from 'sharp';
+import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+
+const out = resolve(process.argv[2] ?? '');
+if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
+mkdirSync(out, {recursive: true});
+const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
+const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).address;
+const source = readFileSync('src/core/spot-press.ts', 'utf8');
+const slopMouse = Number(/PRESS_SLOP_PX=(\d+)/.exec(source)[1]), slopFinger = Number(/PRESS_SLOP_TOUCH_PX=(\d+)/.exec(source)[1]), afterTurnMs = Number(/CLICK_AFTER_TURN_MS=(\d+)/.exec(source)[1]);
+
+const fixtureLabels = {'FI-4': [
+  {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
+  {id: 'speed-channel-entrance', anchor: 'speed-channel-entrance', value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
+]};
+const dist = join(out, 'dist');
+await build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {
+  if (!id.split('?')[0].endsWith('/config/showcase.json')) return null;
+  const c = JSON.parse(code); c.layout.hairlines.labels = fixtureLabels; return JSON.stringify(c);
+}}]});
+mkdirSync(join(dist, 'credits'));
+symlinkSync(resolve('config'), join(out, 'config'));
+execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cwd: out});
+const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
+const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromTheScenesModule: {slopMouse, slopFinger, afterTurnMs}, sizes: {}, errors: []};
+const round = n => Math.round(n * 100) / 100, wait = ms => new Promise(r => setTimeout(r, ms));
+const spot = 'speed-channel-entrance';
+// The heart's coast after a throw, from config's row 11.
+const coastMs = cfg.motion.interactions.find(i => i.n === 11).ms.coastMax, unpinMs = cfg.motion.interactions.find(i => i.n === 17).ms.unpin;
+
+const frameFor = (slot, index) => {
+  const h = Math.min(slot.height * 0.62, slot.width * 0.7), w = h * 0.86, cx = slot.left + slot.width / 2, cy = slot.top + slot.height / 2;
+  const envelope = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+  const on = (u, v) => [envelope[0] + w * u, envelope[1] + h * v];
+  const anchors = [['speed-healthy', on(0.34, 0.40)], ['speed-channel-entrance', on(0.5, 0.62)]].map(([id, rest]) => ({id, rest, screen: rest, travel: 0, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
+  return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, envelope, anchors};
+};
+
+try {
+  for (const [name, size] of Object.entries(cfg.layout.sizes)) {
+    const [width, height] = Array.isArray(size) ? size : [size.width, size.height];
+    if (process.env.HAIRLINE_SMOKE_SIZES && !process.env.HAIRLINE_SMOKE_SIZES.split(',').includes(name)) continue;
+    const narrow = width < 1000;
+    const row = report.sizes[name] = {viewport: [width, height]};
+    const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: true, isMobile: narrow});
+    // A fixture run answers only its own made-up frames; the scene's own are counted and kept from the layer.
+    await context.addInitScript(() => { window.__real = 0; window.__realAt = []; window.__realAnchors = 0; window.__upAt = []; window.__scrolls = 0; window.__scrollMost = 0;
+      window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) { window.__real++; window.__realAt.push(performance.now()); window.__realAnchors = Math.max(window.__realAnchors, e.detail?.anchors?.length ?? 0); e.stopImmediatePropagation(); } }, true);
+      window.addEventListener('pointerup', e => { window.__upAt.push(e.timeStamp); }, true);
+      window.__hand = []; for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push([type, Math.round(e.timeStamp * 10) / 10, Math.round(e.clientX)]); }, true);
+      window.addEventListener('scroll', () => { window.__scrolls++; window.__scrollMost = Math.max(window.__scrollMost, Math.abs(window.scrollY), Math.abs(window.scrollX)); }, true); });
+    const page = await context.newPage(), cdp = await context.newCDPSession(page);
+    page.on('pageerror', e => report.errors.push(name + ': ' + e.message));
+    await page.goto(base + path('FI-4'));
+    await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 30000});
+    await page.locator('[data-hairline-layer]').waitFor({state: 'attached'});
+    const slot = await page.evaluate(() => { const r = document.getElementById('priorbeat-heart').getBoundingClientRect(); return {left: r.left, top: r.top, width: r.width, height: r.height}; });
+    let index = 0;
+    const run = async n => { const frames = Array.from({length: n}, () => frameFor(slot, index++)); return page.evaluate(({frames, spot}) => {
+      const heart = document.getElementById('priorbeat-heart'); for (const f of frames) heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f}));
+      const b = document.querySelector('button[data-hairline-spot="' + spot + '"]');
+      return {pressed: b?.getAttribute('aria-pressed') ?? null, label: document.querySelector('[data-hairline-part="label"][data-hairline-id="' + spot + '"]')?.getAttribute('data-hairline-state') ?? 'absent'};
+    }, {frames, spot}); };
+    await run(60);
+    const at = await page.evaluate(spot => { const b = document.querySelector('button[data-hairline-spot="' + spot + '"]'); if (!b) return null; const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2];
+      return {centre: c, size: [r.width, r.height], hitsItself: document.elementFromPoint(c[0], c[1]) === b, touchAction: getComputedStyle(b).touchAction}; }, spot);
+    row.spot = at;
+    if (!at) { report.errors.push(name + ': no spot in the page'); await context.close(); continue; }
+    const [x, y] = at.centre;
+    // Hold the wave so the heart's picture changes only when it turns.
+    row.waveHeld = await page.evaluate(() => { const b = document.querySelector('button[aria-label="Pause wave"]'); if (!b) return false; b.click(); return true; });
+    await wait(500);
+    await page.evaluate(spot => { window.__seen = {canvasDowns: 0, cancels: 0, spotClicks: 0, clicks: 0};
+      document.querySelector('#priorbeat-heart canvas').addEventListener('pointerdown', () => { window.__seen.canvasDowns++; });
+      document.addEventListener('pointercancel', () => { window.__seen.cancels++; }, true);
+      document.addEventListener('click', e => { if (e.detail > 0) window.__seen.clicks++; }, true);
+      document.querySelector('button[data-hairline-spot="' + spot + '"]').addEventListener('click', () => { window.__seen.spotClicks++; });
+    }, spot);
+    // The heart's picture with the labels hidden, and how many of its pixels differ between two readings.
+    const clip = {x: Math.max(0, Math.floor(slot.left)), y: Math.max(0, Math.floor(slot.top)), width: Math.floor(Math.min(width, slot.left + slot.width) - Math.max(0, slot.left)), height: Math.floor(Math.min(height, slot.top + slot.height) - Math.max(0, slot.top))};
+    const shot = async () => { const style = await page.addStyleTag({content: '[data-hairline-layer]{visibility:hidden!important}'}); const png = await page.screenshot({clip}); await style.evaluate(el => el.remove());
+      return (await sharp(png).ensureAlpha().raw().toBuffer({resolveWithObject: true})).data; };
+    const differ = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 8 || Math.abs(a[i + 1] - b[i + 1]) > 8 || Math.abs(a[i + 2] - b[i + 2]) > 8) n++; return n; };
+    const still0 = await shot(); await wait(500);
+    row.heartPixels = clip.width * clip.height; row.changedWithNoHand = differ(still0, await shot());
+    const seenNow = () => page.evaluate(() => ({...window.__seen})), scrollNow = () => page.evaluate(() => Math.round(window.scrollY));
+    const cursorNow = () => page.evaluate(() => document.querySelector('#priorbeat-heart canvas').style.cursor || '(none)');
+    /** One act: read the heart before, do it, send frames, read what changed, then let a selection go by keyboard. */
+    const act = async (doIt, during) => {
+      const before = await shot(), seen0 = await seenNow();
+      const mid = await doIt();
+      const state = await run(40), seen1 = await seenNow(); await wait(coastMs + 200); const after = await shot();
+      const result = {...(mid ?? {}), pressed: state.pressed, label: state.label, heartPixelsChanged: differ(before, after), spotClicks: seen1.spotClicks - seen0.spotClicks, pointerClicksOnPage: seen1.clicks - seen0.clicks,
+        canvasPresses: seen1.canvasDowns - seen0.canvasDowns, pointerCancels: seen1.cancels - seen0.cancels, cursorAfter: await cursorNow(), pageScrolledPx: await scrollNow()};
+      if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
+      await page.evaluate(() => window.scrollTo(0, 0)); await page.mouse.move(3, 3); await wait(Math.max(afterTurnMs, coastMs) + 200);
+      return result;
+    };
+    const mouseDrag = (dx, dy, steps) => async () => { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= steps; i++) await page.mouse.move(x + dx * i / steps, y + dy * i / steps);
+      const cursorDuring = await cursorNow(); await page.mouse.up(); return {cursorDuring}; };
+    const touch = (type, px, py) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}]});
+    const fingerDrag = (dx, dy, steps) => async () => { await touch('touchStart', x, y); await wait(30); for (let i = 1; i <= steps; i++) { await touch('touchMove', x + dx * i / steps, y + dy * i / steps); await wait(16); }
+      const cursorDuring = await cursorNow(); await touch('touchEnd'); await wait(60); return {cursorDuring}; };
+    const fingerTap = () => async () => { await touch('touchStart', x, y); await wait(40); await touch('touchEnd'); await wait(60); return {}; };
+
+    row.mouse = {
+      press: await act(mouseDrag(0, 0, 1)),
+      ['moved ' + (slopMouse - 1) + ' px']: await act(mouseDrag(slopMouse - 1, 0, 1)),
+      ['moved ' + slopMouse + ' px']: await act(mouseDrag(slopMouse, 0, 1)),
+      'dragged 80 px across': await act(mouseDrag(80, 0, 10)),
+      'dragged 80 px down': await act(mouseDrag(0, 80, 10)),
+    };
+    // A plain click soon after a turn: is it the spot's, or is it lost?
+    { const turn = mouseDrag(80, 0, 10); row.mouse['click 200 ms after a turn'] = await act(async () => { await turn(); await wait(200); await page.mouse.click(x, y); return {}; }); }
+    row.finger = {
+      tap: await act(fingerTap()),
+      ['moved ' + (slopFinger - 2) + ' px']: await act(fingerDrag(slopFinger - 2, 0, 1)),
+      ['moved ' + (slopFinger + 2) + ' px']: await act(fingerDrag(slopFinger + 2, 0, 2)),
+      'dragged 80 px across': await act(fingerDrag(80, 0, 10)),
+      'dragged 80 px down': await act(fingerDrag(0, 80, 10)),
+    };
+    { const turn = fingerDrag(80, 0, 10), tap = fingerTap(); row.finger['tap 200 ms after a turn'] = await act(async () => { await turn(); await wait(140); await tap(); return {}; }); }
+    // A throw that begins on a spot: the hand is let go while it moves. Does the heart coast, for how long, does the page
+    // scroll, and does the spot's own selected label stay selected? The wave is held, so every picture the scene draws
+    // after the release is the coast's. FIXTURE: the made-up anchors do not turn with the heart.
+    { const quiet0 = await page.evaluate(() => window.__real); await wait(500); row.picturesIn500msWithNoHand = (await page.evaluate(() => window.__real)) - quiet0;
+      const canScroll = await page.evaluate(() => ({pagePx: document.scrollingElement.scrollHeight - window.innerHeight, acrossPx: document.scrollingElement.scrollWidth - window.innerWidth}));
+      const thrown = async kind => {
+        await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); const selected = await run(60);
+        const before = await shot(), mark = await page.evaluate(() => ({ups: window.__upAt.length, scrolls: window.__scrolls, real: window.__realAt.length, hand: window.__hand.length}));
+        // The hand's events are sent 8 ms apart without waiting for the page to answer each one: a software-drawn heart takes
+        // longer than that over a picture, and a hand the page had waited on would read as still before it let go.
+        const sent = [], mouse = (type, px) => sent.push(cdp.send('Input.dispatchMouseEvent', {type, x: px, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse'}));
+        if (kind === 'mouse') { await page.mouse.move(x, y); mouse('mousePressed', x); for (let i = 1; i <= 6; i++) { await wait(8); mouse('mouseMoved', x + 20 * i); } await wait(8); mouse('mouseReleased', x + 120); }
+        else { sent.push(touch('touchStart', x, y)); for (let i = 1; i <= 6; i++) { await wait(8); sent.push(touch('touchMove', x + 20 * i, y)); } await wait(8); sent.push(touch('touchEnd')); }
+        await Promise.all(sent);
+        await wait(coastMs + 500);
+        const held = await run(40), settled = await shot(); await wait(400); const later = await shot();
+        const seen = await page.evaluate(m => { const up = window.__upAt[m.ups] ?? null, after = up === null ? [] : window.__realAt.slice(m.real).filter(t => t > up);
+          return {motionReduced: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-reduced-motion'), hand: window.__hand.slice(m.hand).map(h => h[0].replace('pointer', '') + '@' + (up === null ? h[1] : Math.round((h[1] - up) * 10) / 10) + ':' + h[2]).join(' '), picturesAt: after.map(t => Math.round(t - up)).join(' '), release: up !== null, picturesAfterRelease: after.length, lastPictureMsAfterRelease: after.length ? Math.round(after.at(-1) - up) : 0, scrollEvents: window.__scrolls - m.scrolls, scrolledMostPx: window.__scrollMost, scrollYNow: Math.round(window.scrollY)}; }, mark);
+        const out = {selectedBefore: selected.pressed, labelBefore: selected.label, ...seen, heartPixelsChangedByTurnAndCoast: differ(before, settled), heartPixelsChangedAfterTheCoast: differ(settled, later), pressedAfter: held.pressed, labelAfter: held.label};
+        if (held.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
+        await page.mouse.move(3, 3); await wait(300);
+        return out; };
+      row.throwFromASpot = {coastMsInConfig: coastMs, pageCanScrollPx: canScroll, mouse: await thrown('mouse'), finger: await thrown('finger')}; }
+    // A finger's turn from a spot sends no click of its own. Is a tap on another control soon after it lost? The times are the page's own.
+    { const other = await page.evaluate(() => { const hits = b => { const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2]; return r.width > 0 && document.elementFromPoint(c[0], c[1]) === b ? c : null; };
+        const b = [document.querySelector('button[aria-label="Play wave"],button[aria-label="Pause wave"]'), ...document.querySelectorAll('button:not([data-hairline-spot])')].find(x => x && hits(x)); if (!b) return null;
+        window.__other = {ups: [], downs: [], clicks: []};
+        document.addEventListener('pointerup', e => { if (e.pointerType === 'touch') window.__other.ups.push(e.timeStamp); }, true);
+        document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') window.__other.downs.push(e.timeStamp); }, true);
+        b.addEventListener('click', e => { window.__other.clicks.push(e.timeStamp); });
+        return {at: hits(b), name: b.getAttribute('aria-label') ?? b.textContent.trim().slice(0, 30)}; });
+      if (other) { const tapOther = async () => { await touch('touchStart', other.at[0], other.at[1]); await wait(30); await touch('touchEnd'); await wait(150); };
+        const read = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__other)));
+        await touch('touchStart', x, y); await wait(30); for (let i = 1; i <= 5; i++) { await touch('touchMove', x + 16 * i, y); await wait(16); } await touch('touchEnd');
+        await tapOther(); const soon = await read();
+        await wait(afterTurnMs + 300);
+        await tapOther(); const later = await read();
+        row.otherControlAfterFingerTurn = {control: other.name, tapBeganMsAfterTheTurnWasLetGo: round(soon.downs.at(-1) - soon.ups[0]), clicksTheControlHeard: soon.clicks.length,
+          laterTapBeganMsAfter: round(later.downs.at(-1) - later.ups[0]), clicksTheControlHeardFromTheLaterTap: later.clicks.length - soon.clicks.length}; }
+      else row.otherControlAfterFingerTurn = {control: null, reachable: false}; }
+    row.realFramesCounted = await page.evaluate(() => window.__real); row.realAnchorsMost = await page.evaluate(() => window.__realAnchors);
+    await page.screenshot({path: join(out, name + '-FIXTURE-drag-end.png')});
+    await context.close();
+  }
+} catch (e) { report.errors.push(String(e?.stack ?? e)); }
+finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
+writeFileSync(join(out, 'FIXTURE-drag-report.json'), JSON.stringify(report, null, 1));
+for (const [name, row] of Object.entries(report.sizes)) {
+  console.log('==', name, JSON.stringify({spot: row.spot, waveHeld: row.waveHeld, heartPixels: row.heartPixels, changedWithNoHand: row.changedWithNoHand}));
+  console.log('   pictures in 500 ms with no hand', row.picturesIn500msWithNoHand, '| most anchors in the scene\'s own frames', row.realAnchorsMost);
+  console.log('   throw from a spot |', JSON.stringify(row.throwFromASpot));
+  console.log('   other control after a finger turn |', JSON.stringify(row.otherControlAfterFingerTurn));
+  for (const kind of ['mouse', 'finger']) for (const [what, r] of Object.entries(row[kind] ?? {})) console.log('  ', kind, '|', what, '|', JSON.stringify(r));
+}
+console.log('errors', JSON.stringify(report.errors));
+console.log('FIXTURE drag smoke written to', out);

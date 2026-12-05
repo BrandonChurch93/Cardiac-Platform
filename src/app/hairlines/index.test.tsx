@@ -58,6 +58,8 @@ it('lets every press through to the heart except on a spot that can be selected'
 it('lets a finger that begins on a spot and moves sideways turn the heart, and names it so that the room\'s rule for buttons does not win', () => {
   expect(sheet.match(/touch-action/g)).toHaveLength(1);
   expect(sheet).toMatch(/\.layer \.spot\{touch-action:pan-y\}/);
+  // A finger's tap paints no highlight of the browser's own over the heart.
+  expect(sheet).toMatch(/\.spot\{[^}]*-webkit-tap-highlight-color:transparent[^}]*\}/);
 });
 
 it('draws nothing from a frame that has no envelope and remembers no envelope', () => {

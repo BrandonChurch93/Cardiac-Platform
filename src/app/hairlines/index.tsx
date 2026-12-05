@@ -52,6 +52,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
   let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
+  /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
+  let wasAway: string[] = [];
   const selected = new Set<string>();
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const measure = document.createElement('span');
@@ -279,7 +281,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     };
     let asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
 
-    const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected]), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: surfaces, rows: sources});
+    const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected], wasAway), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: surfaces, rows: sources});
     let scene = sceneOf(asked), nextKey = layoutKey(scene);
     if (nextKey !== key || !layout) {
       // A frame held for study is laid out from itself alone. A live heart that is turning keeps a label in its slot while it can.
@@ -287,9 +289,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       layout = layOut(scene, before);
       // Pressed always means shown: a selected label whose dot another now shares, or that has no slot, lets go. The
       // newest selection stands, so pressing a spot beside a selected one takes its place. And the limit holds at
-      // every moment: when a new line would pass it, the oldest selected label lets go; a selection whose tissue is
-      // turned away goes before that, as soon as the limit is reached.
-      const out = givingWay(layout.solution, asked, [...selected], sourced.length);
+      // every moment: when a new line would pass it, the oldest selected label lets go. A selection that is away is
+      // not counted and blocks nothing; it lets go only when it faces again and no line is free.
+      const out = givingWay(layout.solution, asked, [...selected], sourced.length, wasAway);
       if (out.length) {
         release(out);
         asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
@@ -297,6 +299,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
         layout = layOut(scene, before);
       }
       key = nextKey;
+      wasAway = away(layout.solution, [...selected]);
     }
     // A selected label whose tissue has turned away leaves in the unpin time. It stays selected.
     const gone = away(layout.solution, [...selected]);
