@@ -218,6 +218,15 @@ it('lets the beat line fill the bottom row, so its one chrome mark spans the ban
     expect(/<div class="_beatRow_[^"]*"/.exec(h)![0],b).not.toContain('data-layout-role');
   }
 });
+it('marks the Working copy control as a chip where it stands in the row under the top line, and not where it is the panel\'s content',()=>{
+  // The lead's ruling of 9:36 PM MT, 4 December 2026: at wide the foot stands inside the
+  // panel and its control is the panel's content, so it carries no chip mark; at medium the
+  // same control is a chip in the row and is marked as one.
+  const path=[...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='PL-4')![0];
+  const tools=(h:string)=>[...h.matchAll(/<details class="[^"]*_tools_[^"]*"([^>]*)>/g)].map(m=>m[1]);
+  band='wide';expect(tools(screen(path))).toEqual(['']);
+  band='medium';expect(tools(screen(path))).toEqual([' data-layout-role="chip"']);
+});
 it('marks a surface opened from a chip or the top line as a popover, and the guide pointer as chrome',async()=>{
   const {Dialog}=await import('../ui/chrome');
   const dialog=render(<Dialog title="Screen index" close={()=>{}}>Body</Dialog>);

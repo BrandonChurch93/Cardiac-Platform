@@ -61,9 +61,11 @@ function DownloadForm({session:s,dispatch}:{session:Session,dispatch:React.Dispa
     {s.received&&<><DockCard session={s}/><a className={css.actionLink} href={screenPath('IN-4')}>Open notifications →</a></>}
   </>;
 }
-export function SessionTools({screen}:{screen:Screen}){
+// `inPanel`: the control stands in a panel's foot, on the panel's glass. There it is the
+// panel's content and carries no mark of its own; anywhere else it is a chip.
+export function SessionTools({screen,inPanel=false}:{screen:Screen,inPanel?:boolean}){
   const {book,dispatch,restoreBeforeGuide}=useContext(CaseContext);if(!book.current)return null;const s=book.current;
-  return <details className={css.tools} {...fixed('chip')}><summary>Working copy <span>{twinLabel(s)} · {planLabel(s.selected)}</span></summary>
+  return <details className={css.tools} {...(inPanel?{}:fixed('chip'))}><summary>Working copy <span>{twinLabel(s)} · {planLabel(s.selected)}</span></summary>
     <p>This copy stays in this tab as you move between screens. Opening an address in a new tab or reloading it starts that screen’s recorded preset.</p>
     <div><button onClick={()=>dispatch({type:'restore',code:screen.code})}>Restore starting state: {screen.name}</button><button disabled={!book.past.length} onClick={()=>dispatch({type:'undo'})}>Undo change</button><button disabled={!book.future.length} onClick={()=>dispatch({type:'redo'})}>Redo change</button></div>
     <p>Restoring or undoing changes the working copy only. It cannot remove a file already downloaded.</p>

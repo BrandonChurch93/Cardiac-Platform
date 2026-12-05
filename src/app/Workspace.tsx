@@ -140,7 +140,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // before the fold chips and ending against them, and the panel has no foot. At wide the
   // foot stays in the panel.
   const footInRow=band==='medium'&&!isList;
-  const footItems=<>{links}{limits}{tools&&<SessionTools screen={s}/>}</>;
+  const footItems=<>{links}{limits}{tools&&<SessionTools screen={s} inPanel={!footInRow}/>}</>;
   const panelFoot=footInRow?undefined:<div className={css.panelFoot}>{footItems}</div>;
   const onLeft=!rightShown,leftHead=onLeft?panelHead:undefined,leftFoot=onLeft?panelFoot:undefined;
   return <>
