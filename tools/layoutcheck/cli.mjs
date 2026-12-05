@@ -6,7 +6,7 @@ import {writeFileSync, readdirSync, statSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
-import {inventory, settle, summarize} from './inventory.mjs';
+import {bandRule, fixtureTuple, inventory, settle, summarize} from './inventory.mjs';
 import {distFingerprint, newOutput, root, sha, subject} from './bind.mjs';
 import {quoteFinder} from './basis.mjs';
 import {judgeFromDisk} from './disk.mjs';
@@ -33,6 +33,9 @@ async function main() {
   const jobs = v.jobs === undefined ? Math.min(4, availableParallelism()) : Number(v.jobs);
   if (!Number.isInteger(jobs) || jobs < 1 || jobs > 16) throw Error('--jobs must be a whole number from 1 to 16');
   const started = new Date(), s = subject(), {config} = s, configText = s.configBytes.toString('utf8');
+  // The wide band is read from the width and layout.breakpoints.wideMinHeight together (lead, 5 December 2026, 3:13 AM MT). A subject
+  // whose config does not hold the number is refused here (exit 2): the judge does not guess it.
+  bandRule(config);
   const cells = inventory(config), tuples = new Map();
   // The readings registered beside the judge (readings.mjs) are held to the inventory before anything is visited: a reading that
   // is not whole refuses the pass (exit 2), it does not colour a verdict.
@@ -56,8 +59,7 @@ async function main() {
     // A fixture that is not judged as written stops the run: exit 2, no verdict.
     selfTest = [];
     for (const f of fixtures) { // the judge's own pages, then each registered reading's
-      const tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...config.layout.sizes[f.size],
-        band: config.layout.sizes[f.size].width >= config.layout.breakpoints.wide ? 'wide' : config.layout.sizes[f.size].width >= config.layout.breakpoints.medium ? 'medium' : 'sheets'};
+      const tuple = fixtureTuple(f, config); // one of the config's sizes, or a window of the page's own; the band from the width and the height together
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
       const asked = readingsFor(f), record = await visitAll(browser, at, asked); // a reading is asked on the fixture pages that name it, and no other
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens: f.tokens, asked}); // a fixture's own tokens reach its own view and no other
