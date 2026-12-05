@@ -148,3 +148,11 @@ test('the command line and the audit name the word', () => {
   const readme = text('./README.md');
   for (const words of ['tier=balanced', 'quality.held', 'took a step during the reading']) assert.equal(readme.includes(words), true, words);
 });
+
+test('the three pages of the level are cases the fixture page knows, and are on the list', async () => {
+  const page = text('./fixtures/page.html'), {fixtures} = await import('./fixtures/index.mjs');
+  for (const name of ['readout-version-2-level-held', 'readout-version-2-level-not-held', 'readout-version-2-level-steps']) {
+    assert.equal(page.includes("'" + name + "': () => {}"), true, 'the page knows the case ' + name);
+    assert.equal(fixtures.filter(f => f.path === '/page.html?case=' + name).length, 1, name + ' is on the list once');
+  }
+});
