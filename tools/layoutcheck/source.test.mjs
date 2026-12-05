@@ -107,3 +107,42 @@ test('the search finds a reader, an optional call, a bound call and a stray impo
   assert.deepEqual(tests.readers, []);
   assert.equal(readoutCallers(tree({'src/app/a.ts': 'export const a = 1;\n'})).present, false);
 });
+
+// Lead (4 December 2026, 9:31 PM MT): "A line that removes the readout does not read it." Reflect.deleteProperty(x, 'priorbeatReadout')
+// is a removal. "The near misses stand beside it": Reflect.get, Reflect.has, Reflect.getOwnPropertyDescriptor and Reflect.ownKeys of that
+// name stay readers; a Reflect.deleteProperty of another name is nothing.
+test('a line that removes the readout by Reflect.deleteProperty is no reader; the near misses stay readers', () => {
+  const home = 'src/core/visitor-runtime.ts';
+  const run = (line, file = home) => readoutCallers(tree({'src/core/scene-readout.ts': readout, [home]: install + (file === home ? line + '\n' : ''), ...(file === home ? {} : {[file]: line + '\n'})}));
+  // The product's own line (src/core/visitor-runtime.ts line 243 at bfc082a), and other ways of writing the same call. In either file: it reads nothing.
+  for (const line of ["cleanup.push(()=>{Reflect.deleteProperty(host,'priorbeatReadout');});", 'Reflect.deleteProperty(host, "priorbeatReadout");', "Reflect.deleteProperty( this.host , 'priorbeatReadout' )", "ok = Reflect.deleteProperty(a.b.c,'priorbeatReadout') // priorbeatReadout() gone"]) {
+    for (const file of [home, 'src/app/labels.tsx']) {
+      const got = run(line, file);
+      assert.deepEqual(got.readers, [], file + ': ' + line); assert.deepEqual(got.strayImports, [], line);
+      assert.equal(got.installers.length, 1, 'a removal is not an installer: ' + line); assert.equal(got.installers[0].file, home);
+      assert.deepEqual(got.removers.map(x => x.file), [file], line);
+    }
+  }
+  // Reading by another road is still reading, and a removal on the same line does not hide it.
+  for (const line of ["const f = Reflect.get(host,'priorbeatReadout');", "if (Reflect.has(host,'priorbeatReadout')) start();", "const d = Reflect.getOwnPropertyDescriptor(host,'priorbeatReadout');", "const there = Reflect.ownKeys(host).includes('priorbeatReadout');",
+    "Reflect.deleteProperty(host,'priorbeatReadout'); host.priorbeatReadout();", "Reflect.deleteProperty(host,'priorbeatReadout'); const f = Reflect.get(host,'priorbeatReadout');", "Reflect.deleteProperty(host,'priorbeatReadout') || host.priorbeatReadout;",
+    "Reflect.deleteProperty(Reflect.get(host,'priorbeatReadout'),'x');", "Reflect.deleteProperty(host.priorbeatReadout(),'x');", "Reflect.apply(Reflect.deleteProperty, null, [host, 'priorbeatReadout']);",
+    "Reflect.deleteProperty(host,'priorbeatReadout' + suffix);", "Reflect.deleteProperty(host,`priorbeatReadout`);", "Reflect.deleteProperty(host,'priorbeatReadout', extra);", "Reflect.deleteProperty(pick('priorbeatReadout'),'priorbeatReadout');",
+    "notReflect.deleteProperty(host,'priorbeatReadout');", "mine.Reflect.deleteProperty(host,'priorbeatReadout');", "Reflect.deleteProperties(host,'priorbeatReadout');", "Reflect.deleteProperty(host,'x'); host.priorbeatReadout();"]) {
+    for (const file of [home, 'src/app/labels.tsx']) {
+      const got = run(line, file);
+      assert.equal(got.readers.length, 1, file + ': ' + line); assert.equal(got.readers[0].file, file, line); assert.equal(got.installers.length, 1, line);
+    }
+  }
+  // The same call with another name is nothing: no reader, no remover, and no installer but the one.
+  for (const line of ["Reflect.deleteProperty(host,'somethingElse');", "Reflect.deleteProperty(host,'priorbeatReadoutOld');", "Reflect.deleteProperty(host,'priorbeat');", "Reflect.deleteProperty(host,'xpriorbeatReadout');"]) {
+    const got = run(line, 'src/app/labels.tsx');
+    assert.deepEqual(got.readers, [], line); assert.deepEqual(got.removers, [], line); assert.equal(got.installers.length, 1, line);
+  }
+  // A removal does not make a file one that may import the readout's module.
+  const stray = run("import {buildReadout} from '../core/scene-readout';\nReflect.deleteProperty(host,'priorbeatReadout');", 'src/app/labels.tsx');
+  assert.equal(stray.strayImports.length, 1); assert.equal(stray.strayImports[0].file, 'src/app/labels.tsx'); assert.equal(stray.removers.length, 1); assert.deepEqual(stray.readers, []);
+  // The keyword form is read as it was before this change: a write, listed with the installers.
+  const keyword = run('delete host.priorbeatReadout;');
+  assert.deepEqual(keyword.readers, []); assert.equal(keyword.installers.length, 2); assert.deepEqual(keyword.removers, []);
+});
