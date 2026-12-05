@@ -187,7 +187,9 @@ test('the reading that acts is the one caller beside the judge, through takeActs
 
 test('one page says version 3 and must be refused; one says version 2 and is judged as the page of version 1 is', () => {
   const refusing = fixtures.filter(f => f.refuses);
-  assert.deepEqual(refusing.map(f => [f.name, f.path, f.expect, f.refuses]), [['readout-version-3-wide', '/page.html?case=readout-version-3', {}, 'says version 3; this judge knows 1, 2']]);
+  // The second refused page is the level's (lead, 5 December 2026, 8:11 AM MT; level.test.mjs): it says version 2 and does not say quality.held true.
+  assert.deepEqual(refusing.map(f => [f.name, f.path, f.expect, f.refuses]), [['readout-version-3-wide', '/page.html?case=readout-version-3', {}, 'says version 3; this judge knows 1, 2'],
+    ['readout-version-2-level-not-held-wide', '/page.html?case=readout-version-2-level-not-held', {}, 'does not say quality.held true at an address that names the level (tier=balanced), plain visit, when the reading began: it says false']]);
   const of = name => fixtures.find(f => f.name === name), two = of('readout-version-2-wide'), one = of('readout-agrees-wide');
   assert.ok(two && one && !two.refuses);
   assert.deepEqual(two.expect, one.expect); assert.notDeepEqual(two.expect, {});

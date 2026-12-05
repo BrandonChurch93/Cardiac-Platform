@@ -335,7 +335,7 @@
     const logged = () => q === 'readout-version-2-level-steps' && !held ? Math.floor((performance.now() - bornAt) / 300) : 0;
     const quality = () => { const n = logged(); return {tier: 'balanced', samples: 0, fallbackStep: Math.min(n, 2), log: Array.from({length: n}, (_, k) => ({step: k + 1, kind: 'fixture'})), minFps: 30, stepBelowFps: 24, callbacksLeftOut: 0,
       held: q === 'readout-version-2-level-not-held' ? false : named}; };
-    const version = q === 'readout-version-3' ? 3 : q === 'readout-version-2' || levels ? 2 : 1;
+    const version = q === 'readout-version-3' ? 3 : q === 'readout-version-2' ? 2 : 1;
     // The wait on frame.settled (tree.mjs, settledWait). 'readout-version-2-settles-late' says version 2 and frame.settled false, with
     // tissue.reason "loading", until 2,500 ms after this script ran, and true with "not-asked" from then on: the judge must be
     // seen to wait for it. 'readout-version-2-never-settles' says false for good, with "worker-failed": every clause of the view unproven.
@@ -351,13 +351,13 @@
     // on the first, 60 s on the second. Begun by the asking and not by the clock, so it starts after the rest wait on any machine.
     // An animation made this way changes nothing in the tree, so the watch on the tree does not see it.
     const moves = q === 'readout-version-2-animation-after-the-rest-wait' ? {id: 'fx-late', duration: 1200} : q === 'readout-version-2-animation-outlasts-the-quiet' ? {id: 'fx-too-long', duration: 60000} : null;
-    const two = version >= 2 || lateMs > 0 || restless || !!moves, more = two ? {camera: {azimuth: 0, elevation: 0, focusDepth: 420, depthOfField: null}, floor: {screenBox: null}, canvas: {cssBox: [at.left, at.top, at.right, at.bottom]},
+    const two = version >= 2 || lateMs > 0 || restless || !!moves || levels, more = two ? {camera: {azimuth: 0, elevation: 0, focusDepth: 420, depthOfField: null}, floor: {screenBox: null}, canvas: {cssBox: [at.left, at.top, at.right, at.bottom]},
       scene: {pxPerMmAtHeart: 2.4, drawn: 2}, anchors: [], light: {active: false, screen: null, onTissue: false, nearestPanel: null, othersDim: 0}, tissue: {layers: [], reason: 'not-asked'},
       route: {screen: 'fixture', section: null, heartState: 'whole', renderedState: 'whole'}} : {};
     host.priorbeatReadout = (...given) => {
       if (two && given.length && (given[0] === null || typeof given[0] !== 'object' || Object.keys(given[0]).some(k => k !== 'visible'))) throw new TypeError('priorbeatReadout: the argument is not one of the list');
       if (moves && !moves.begun) { moves.begun = true; p.animate([{opacity: .2}, {opacity: 1}], moves); }
-      return {version: lateMs || restless || moves ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: !restless} : {})},
+      return {version: lateMs || restless || moves || levels ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: !restless} : {})},
         heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
         ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {}),
         canvas: {...(more.canvas ?? {}), pixelRatio: 1}, quality: quality()}; };
