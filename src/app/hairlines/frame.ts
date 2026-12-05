@@ -19,7 +19,10 @@ export const heartId = 'priorbeat-heart';
 
 export type DrawnAnchor = {id: string, screen: Pt, rest: Pt, travel: number, facing: boolean};
 export type Drawn = {
+  /** `timeMs` is the wave's time: what a label says may follow it. No label moves by it. */
   frame: {index: number, frozen: boolean, timeMs: number | null},
+  /** The picture's own time on the page's clock, in ms. It goes on while the wave is held, and every label moves by it. */
+  pictureMs: number | null,
   envelope: Box,
   anchors: DrawnAnchor[],
   /** Whether the scene gave resting points and travel. Without them the layout follows the dots and leans on history. */
@@ -36,7 +39,7 @@ const point = (v: unknown): v is Pt => Array.isArray(v) && v.length === 2 && isP
  * with no envelope nothing is drawn (ruling of the lead). No other box is taken in its place and none is remembered.
  */
 export function readDrawn(detail: unknown): Drawn | null {
-  const d = detail as {frame?: {index?: unknown, frozen?: unknown, timeMs?: unknown}, envelope?: unknown, anchors?: unknown};
+  const d = detail as {frame?: {index?: unknown, frozen?: unknown, timeMs?: unknown}, pictureMs?: unknown, envelope?: unknown, anchors?: unknown};
   if (!d || typeof d !== 'object' || !Array.isArray(d.anchors) || !box(d.envelope)) return null;
   const envelope = d.envelope;
   const anchors: DrawnAnchor[] = [];
@@ -49,8 +52,18 @@ export function readDrawn(detail: unknown): Drawn | null {
   }
   return {
     frame: {index: number(d.frame?.index) ? d.frame.index : 0, frozen: d.frame?.frozen === true, timeMs: number(d.frame?.timeMs) ? d.frame.timeMs : null},
+    pictureMs: number(d.pictureMs) ? d.pictureMs : null,
     envelope, anchors, steady,
   };
+}
+
+/**
+ * The time a frame's labels move by: the picture's own, on the page's clock. A wave that is held, slowed or sped up does
+ * not hold, slow or hurry a label. A frame held for study has no motion and needs no time. Any other frame without a
+ * picture time gives none and is not drawn: the wave's time is never taken in its place.
+ */
+export function pageTime(drawn: Drawn): number | null {
+  return drawn.pictureMs ?? (drawn.frame.frozen ? 0 : null);
 }
 
 /**

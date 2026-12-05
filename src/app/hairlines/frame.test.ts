@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -27,7 +27,7 @@ function asDrawn(scene: Scene, input: SolveInput, sources: ReturnType<typeof lay
 describe('reading a drawn frame', () => {
   it('takes the envelope and each anchor\'s dot, rest, travel and facing', () => {
     const drawn = readDrawn({frame: {index: 7, frozen: true, timeMs: 116.7}, envelope: [10, 20, 110, 220], anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true, depth: 3}]})!;
-    expect(drawn).toEqual({frame: {index: 7, frozen: true, timeMs: 116.7}, envelope: [10, 20, 110, 220], steady: true, anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true}]});
+    expect(drawn).toEqual({frame: {index: 7, frozen: true, timeMs: 116.7}, pictureMs: null, envelope: [10, 20, 110, 220], steady: true, anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true}]});
   });
 
   it('falls back to the dot itself when the steadier values are missing, and says so', () => {
@@ -456,6 +456,30 @@ describe('which labels are asked for', () => {
   });
   it('counts a rest at once on a frame held for study, which has no clock', () => {
     expect(ids(askedFor(all, none, {id: 'b', since: 0}, 0, true, dwell))).toEqual(['a', 'b']);
+  });
+});
+
+describe('the time a drawn frame\'s labels move by', () => {
+  const frame = (extra: object) => ({frame: {index: 3, timeMs: 50}, envelope: [0, 0, 100, 100], anchors: [], ...extra});
+  it('is the picture\'s own time on the page\'s clock, and never the wave\'s', () => {
+    expect(readDrawn(frame({pictureMs: 81234.5}))!.pictureMs).toBe(81234.5);
+    expect(pageTime(readDrawn(frame({pictureMs: 81234.5}))!)).toBe(81234.5);
+    // Two pictures of a held wave: the wave's time stands still and the labels' time goes on.
+    const held = [81234.5, 81251.2].map(pictureMs => readDrawn(frame({pictureMs}))!);
+    expect(held.map(d => d.frame.timeMs)).toEqual([50, 50]);
+    expect(held.map(pageTime)).toEqual([81234.5, 81251.2]);
+  });
+  it('is none when the frame carries no picture time: such a frame is not drawn, and the wave\'s time is not taken in its place', () => {
+    for (const bad of [{}, {pictureMs: null}, {pictureMs: NaN}, {pictureMs: '5'}, {pictureMs: Infinity}]) { const d = readDrawn(frame(bad))!; expect(d.pictureMs).toBeNull(); expect(pageTime(d)).toBeNull(); }
+  });
+  it('is not needed on a frame held for study, which has no motion', () => {
+    expect(pageTime(readDrawn({frame: {index: 19, frozen: true}, envelope: [0, 0, 100, 100], anchors: []})!)).toBe(0);
+    expect(pageTime(readDrawn({frame: {index: 19, frozen: true}, pictureMs: 633.3, envelope: [0, 0, 100, 100], anchors: []})!)).toBe(633.3);
+  });
+  it('drops a site the reader sends with no place on screen, as it does for one behind the eye', () => {
+    const d = readDrawn(frame({pictureMs: 1, anchors: [{id: 'behind', screen: null, rest: null, travel: null, depth: null, facing: false}, {id: 'seen', screen: [5, 6], rest: null, travel: null, facing: true}]}))!;
+    expect(d.anchors).toEqual([{id: 'seen', screen: [5, 6], rest: [5, 6], travel: 0, facing: true}]);
+    expect(d.steady).toBe(false);
   });
 });
 

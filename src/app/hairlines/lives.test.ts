@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {config} from '../routes';
 import {drawnFor, fixture, sizeNames, type SizeName} from './fixtures';
-import {layOut, layoutKey, linesOn, readDrawn, type Drawn, type DrawnLine, type Layout, type Scene} from './frame';
+import {layOut, layoutKey, linesOn, pageTime, readDrawn, type Drawn, type DrawnLine, type Layout, type Scene} from './frame';
 import {boxesOverlap, segmentsMeet, type Pt, type Seg} from './geometry';
 import type {Label} from './labels';
 import {advance, type Piece, type Wish} from './lives';
@@ -324,5 +324,48 @@ describe('a label that takes a new place', () => {
     expect(shots.some(s => s.piece.life.phase === 'returning')).toBe(true);
     expect(shots.at(-1)!.piece.life.phase).toBe('held');
     expect(shots.at(-1)!.piece.shown!.rail).toBe('left');
+  });
+});
+
+describe('label motion runs on the picture\'s own time on the page\'s clock, never on the wave\'s', () => {
+  /** The wide fixture drawn once each sixtieth of a second on the page's clock, while the wave runs at `speed` times its own pace. */
+  const run = (speed: number, frames = 90): Scene[] => Array.from({length: frames}, (_, i) => {
+    const f = fixture('wide'), raw = drawnFor(f, 0, false);
+    return {viewport: f.viewport, drawn: readDrawn({...raw, frame: {...raw.frame, index: i, timeMs: 400 + i * frameMs * speed}, pictureMs: 9000 + i * frameMs})!, labels: f.labels.map(x => label(x.id, x.text)), sizes: f.sizes, panels: f.panels, rows: []};
+  });
+  /** Each picture's looks, played on the time the layer reads from a drawn frame. */
+  const played = (speed: number) => { let pieces: Piece[] = [], layout: Layout | null = null;
+    return run(speed).map(scene => { layout ??= layOut(scene, null); const shot = advance(pieces, linesOn(layout, scene.drawn, scene.labels), scene.labels, scene.drawn, pageTime(scene.drawn)!, {calm: 'draw'}); pieces = shot.pieces; return shot; }); };
+  const firstWhole = (shots: Shot[]) => shots.findIndex(s => s.pieces.length > 0 && s.pieces.every(p => p.life.phase === 'held'));
+
+  it('with the wave paused, a label still arrives, picture by picture', () => {
+    const shots = played(0);
+    expect(run(0).every(s => s.drawn.frame.timeMs === 400)).toBe(true);
+    expect(shots[0].looks.some(l => l.dot > 0 && l.dot < 1) || shots[1].looks.some(l => l.dot > 0 && l.dot < 1)).toBe(true);
+    expect(firstWhole(shots)).toBeGreaterThan(0);
+  });
+  it('with the wave at double speed, at its own speed and paused, a label\'s motion takes the same pictures and looks the same in each', () => {
+    const [paused, own, doubled] = [0, 1, 2].map(played);
+    expect(firstWhole(own)).toBeGreaterThan(0);
+    expect(firstWhole(doubled)).toBe(firstWhole(own));
+    expect(firstWhole(paused)).toBe(firstWhole(own));
+    expect(doubled.map(s => s.looks)).toEqual(own.map(s => s.looks));
+    expect(paused.map(s => s.looks)).toEqual(own.map(s => s.looks));
+    // And the time it takes is the config's, on the page's clock: the first label's arrival, to the picture.
+    expect(firstWhole(own)).toBeGreaterThanOrEqual(Math.ceil((timings.dot + timings.line + timings.number) / frameMs));
+  });
+});
+
+describe('a label opened by a press whose dot already stands', () => {
+  it('draws its line from the first picture, the dot whole, when the layer says the dot stands', () => {
+    const f = fixture('wide'), scene = sceneAt('wide', 0), layout = layOut(scene, null), targets = linesOn(layout, scene.drawn, scene.labels), id = targets[0].id;
+    const plain = advance([], targets, scene.labels, scene.drawn, 1000, {calm: 'draw'}), stood = advance([], targets, scene.labels, scene.drawn, 1000, {calm: 'draw', stands: [id]});
+    const of = (shot: Shot, which: string) => shot.looks[shot.pieces.findIndex(p => p.id === which)];
+    expect(of(plain, id).dot).toBe(0);
+    expect(of(stood, id)).toMatchObject({dot: 1, grow: 1, line: 0});
+    expect(stood.pieces.find(p => p.id === id)!.life.since).toBe(1000 - timings.dot);
+    // No other label is hurried.
+    for (const p of stood.pieces) if (p.id !== id) expect(p.life.since).toBe(1000);
+    expect(f.labels.length).toBeGreaterThan(1);
   });
 });

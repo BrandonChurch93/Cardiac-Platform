@@ -175,14 +175,18 @@ export function lookAt(life: Life, now: number): Look {
  * `keepDot`: a departure that begins now leaves the dot, because the label will come back on a new path.
  * `dotFirst`: the spot was pressed. Its dot begins on this frame even while arrivals are held back, so the press is
  * answered at once; its line and number wait, and begin on the frame arrivals are let in.
+ * `dotStands`: the press itself has already put the dot there whole (press.ts). Where a label is drawn out, its arrival
+ * then begins with the dot's time spent: the line draws from the first picture. Where it fades, nothing changes here.
  */
-export function step(life: Life, now: number, wish: {wanted: boolean, manner: Manner, mayEnter?: boolean, keepDot?: boolean, dotFirst?: boolean}): Life {
+export function step(life: Life, now: number, wish: {wanted: boolean, manner: Manner, mayEnter?: boolean, keepDot?: boolean, dotFirst?: boolean, dotStands?: boolean}): Life {
   const {wanted, manner} = wish;
   switch (life.phase) {
-    case 'out':
-      if (wanted && wish.mayEnter !== false) return manner === 'instant' ? {...life, phase: 'held', since: now, manner, keepDot: false} : {...life, phase: 'drawing', since: now, manner};
-      if (wanted && wish.dotFirst && !life.keepDot) return {...life, phase: 'drawing', since: now, manner, waits: true};
+    case 'out': {
+      const since = wish.dotStands && (manner === 'draw' || manner === 'unpin') ? now - dotMs(manner) : now;
+      if (wanted && wish.mayEnter !== false) return manner === 'instant' ? {...life, phase: 'held', since: now, manner, keepDot: false} : {...life, phase: 'drawing', since, manner};
+      if (wanted && wish.dotFirst && !life.keepDot) return {...life, phase: 'drawing', since, manner, waits: true};
       return wanted || !life.keepDot ? life : {...unborn, since: now};
+    }
     case 'drawing':
       if (!wanted) return leave(life, now, manner, wish.keepDot);
       if (life.waits) {
