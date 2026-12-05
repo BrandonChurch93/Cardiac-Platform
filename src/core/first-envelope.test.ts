@@ -43,14 +43,17 @@ function setup(search=''){
   vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('performance',{now:()=>state.clock});
   vi.stubGlobal('document',{hidden:false,createElement:()=>canvas=new El()});
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
-  vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});vi.stubGlobal('IntersectionObserver',class{observe(){}disconnect(){}});
+  let seen:(entries:{isIntersecting:boolean}[])=>void=()=>{};
+  vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});
+  vi.stubGlobal('IntersectionObserver',class{constructor(f:typeof seen){seen=f;}observe(){}disconnect(){}});
   const host=new El(),events:DrawnDetail[]=[];
   host.addEventListener('priorbeat:drawn',e=>{events.push((e as CustomEvent<DrawnDetail>).detail);state.order.push('event');});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   const read=()=>(host as unknown as {priorbeatReadout():ReadoutV1}).priorbeatReadout();
   /** One animation callback of a 60 Hz screen. The scene draws in every second one. Returns the envelope budgets given in it. */
   const tick=()=>{now+=1000/60;state.clock=now;const from=state.budgets.length,[id,f]=[...raf][0];raf.delete(id);f(now);return state.budgets.slice(from);};
-  return {host,canvas:()=>canvas,events,read,tick,dispose};
+  const send=(detail:unknown)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
+  return {host,canvas:()=>canvas,events,read,tick,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}])};
 }
 afterEach(()=>{vi.unstubAllGlobals();state.clock=0;state.drawMs=0;state.budgets.length=0;state.finishAfter=Infinity;state.ready.clear();state.order.length=0;});
 
@@ -114,6 +117,41 @@ describe('the envelope of a held page',()=>{
     // A turn of a held page: whole again, before that frame's event.
     state.order.length=0;a.canvas().onkeydown!({key:'ArrowRight',preventDefault(){}});
     expect(state.order).toEqual(['draw','work','event']);expect(state.budgets).toEqual([Infinity,Infinity]);expect(a.events[1].envelope).not.toBeNull();
+    a.dispose();
+  });
+  it('a Pause before the envelope exists: when it completes, the held frame is drawn once more, unchanged, and that one event carries it',()=>{
+    state.finishAfter=4;const a=setup();a.tick();
+    a.send({transport:'pause',positionMs:212,speed:.25});
+    const held=a.events.length,picture=(e:DrawnDetail)=>JSON.stringify({frame:e.frame,canvas:e.canvas});
+    expect(a.events.at(-1)!.envelope).toBeNull();const before=picture(a.events.at(-1)!);
+    // Two callbacks of envelope work on the held clock: no draw, no event.
+    a.tick();a.tick();expect(a.events).toHaveLength(held);
+    // The fourth piece of work finishes it: one more draw of the same frame, one event, with the envelope.
+    const draws=()=>state.order.filter(o=>o==='draw').length,drawn=draws();
+    a.tick();
+    expect(draws()).toBe(drawn+1);expect(a.events).toHaveLength(held+1);
+    expect(a.events.at(-1)!.envelope).not.toBeNull();expect(picture(a.events.at(-1)!)).toBe(before);
+    expect(a.events.at(-1)!.frame.timeMs).toBeCloseTo(212,9);
+    // And only one: the held clock then draws nothing more.
+    for(let i=0;i<30;i++)a.tick();
+    expect(draws()).toBe(drawn+1);expect(a.events).toHaveLength(held+1);
+    a.dispose();
+  });
+  it('that redraw waits while the heart is off screen and comes when it is seen again',()=>{
+    state.finishAfter=3;const a=setup();a.tick();
+    a.send({transport:'pause',positionMs:212,speed:.25});a.screen(false);
+    const held=a.events.length;
+    for(let i=0;i<10;i++)a.tick();
+    expect(a.events).toHaveLength(held);
+    a.screen(true);a.tick();
+    expect(a.events).toHaveLength(held+1);expect(a.events.at(-1)!.envelope).not.toBeNull();
+    a.dispose();
+  });
+  it('a running page gets no extra draw: its next frame carries the envelope',()=>{
+    state.finishAfter=3;const a=setup();
+    for(let i=0;i<8;i++)a.tick();
+    // Callbacks 1, 3, 5 and 7 draw, as on any running page, and there is the first event from before them: five in all.
+    expect(state.order.filter(o=>o==='draw')).toHaveLength(5);expect(a.events.at(-1)!.envelope).not.toBeNull();
     a.dispose();
   });
 });

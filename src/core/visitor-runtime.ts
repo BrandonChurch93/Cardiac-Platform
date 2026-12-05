@@ -69,7 +69,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // `shown` is the view of the frame drawn last; `unfinished` is that view while its envelope is still being worked out.
     let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,worked=false;
     // `firstEnvelope`: the page has had an envelope. `leftOut`: animated callbacks kept out of the frame-rate window by envelope work.
-    let firstEnvelope=false,leftOut=0;
+    // `owed`: an envelope was finished on a held clock, where nothing more is drawn by itself, so no event has carried it yet.
+    let firstEnvelope=false,leftOut=0,owed=false;
     const sources:ReadoutSources={host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null};
@@ -81,7 +82,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(shown&&fixed!==null)envelope.work(shown,Infinity);
       else if(shown&&!envelope.done(shown.key)&&envelope.shaped(shown.key)){envelope.work(shown,ENVELOPE_VIEW_MS);worked=true;}
       unfinished=shown&&!envelope.done(shown.key)?shown:null;
-      if(shown&&!unfinished)firstEnvelope=true;
+      if(shown&&!unfinished){firstEnvelope=true;owed=false;}
       if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')
         host.dispatchEvent(new CustomEvent('priorbeat:drawn',{bubbles:true,detail:drawnDetail(sources)}));
     };
@@ -128,8 +129,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const slicing=unfinished!==null;
       if(unfinished){
         const budget=firstEnvelope?(drawing?ENVELOPE_SLICE_MS:ENVELOPE_IDLE_SLICE_MS):Math.max(ENVELOPE_SLICE_MS,ENVELOPE_FIRST_CALLBACK_MS-(clock()-began));
-        if(envelope.work(unfinished,budget)){unfinished=null;firstEnvelope=true;}
+        if(envelope.work(unfinished,budget)){unfinished=null;firstEnvelope=true;owed=!moving;}
       }
+      // A visitor's Pause before the envelope existed: the held frame is drawn once more, the same picture, so that one event carries
+      // the envelope (lead, 6:14 PM MT, 4 December 2026). Not while off screen or hidden: then when the heart is next seen.
+      if(owed&&onScreen&&!document.hidden){owed=false;draw();}
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
       const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked;
       if(animating&&enveloping)leftOut++;

@@ -58,6 +58,36 @@ describe('the time controls of the heart\'s clock',()=>{
     // What the requirement guards against: a beat line that wraps on the rounded 833 is 240 ms away by then (0.33 ms a beat, 720 beats).
     expect(apart(heart,rounded.at(),BEAT)).toBeGreaterThan(200);
   });
+  it('stays with the page\'s beat line through any order of play, pause, scrub, speed change, slow frames and a hidden tab',()=>{
+    // The beat line as src/app/beat.ts runs it, sending the events it sends. It steps only while playing; a pause and a play report
+    // the position in whole ms; a scrub pauses first.
+    const c=beatControls(BEAT);let position=212,speed=.25,playing=false,last=0,now=1000,worst=0,callbacks=0;
+    const line={
+      tick(t:number){if(!playing)return;if(last)position=(position+(t-last)*speed)%BEAT;last=t;},
+      play(on:boolean){last=0;playing=on;c.apply({transport:on?'play':'pause',positionMs:Math.round(position),speed});},
+      seek(ms:number){line.play(false);position=Math.min(BEAT,Math.max(0,ms));c.apply({positionMs:position});},
+      setSpeed(v:number){speed=v;c.apply({speed:v});}};
+    const callback=(after:number)=>{
+      now+=after;line.tick(now);c.frame(now);callbacks++;
+      const d=Math.abs(c.seconds()*1000%BEAT-position)%BEAT,apart=Math.min(d,BEAT-d);worst=Math.max(worst,apart);
+      // The requirement: within one drawn frame at the current speed.
+      expect(apart,`callback ${callbacks}`).toBeLessThan(1000/30*speed);
+    };
+    let seed=20261204;const next=(n:number)=>{seed=(seed*1103515245+12345)%2147483648;return seed%n;};
+    line.play(true);
+    for(let step=0;step<3000;step++){
+      const what=next(12);
+      if(what<6)for(let i=next(5)+1;i>0;i--)callback(1000/60);
+      else if(what===6)callback(200+next(1500));               // a slow frame
+      else if(what===7)callback(5000+next(60000));             // a hidden tab: no callback for up to a minute
+      else if(what===8)line.play(!playing);
+      else if(what===9)line.seek(next(900)-30);                // a scrub, past either end too
+      else line.setSpeed([.25,.5,1][next(3)]);
+    }
+    expect(callbacks).toBeGreaterThan(4000);
+    // In fact they are never further apart than the page's own rounding of a pause or a play to whole ms.
+    expect(worst).toBeLessThanOrEqual(.5+1e-6);
+  });
   it('a scrub sets the time in the beat and neither starts nor stops the clock',()=>{
     const c=beatControls(BEAT);
     expect(c.apply({positionMs:400})).toEqual({transport:false,layers:false,time:true,seekSeconds:.4});expect(c.playing()).toBe(true);
