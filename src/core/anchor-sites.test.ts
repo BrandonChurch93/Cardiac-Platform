@@ -59,7 +59,7 @@ describe('what the scene says of each site',()=>{
   it('one entry for each site, in config\'s order, with exactly the type\'s keys',()=>{
     const {source}=world(),anchors=anchorFacts(source,cases);
     expect(anchors.map(a=>a.id)).toEqual(['front','back','side']);
-    for(const a of anchors)expect(Object.keys(a)).toEqual(['id','scenePoint','screen','depth','facing','rest','travel']);
+    for(const a of anchors)expect(Object.keys(a)).toEqual(['id','scenePoint','screen','depth','facing','rest','travel','visibleThroughBeat']);
     expect(anchors[0].scenePoint).toEqual([30,50,20]);expect(anchors[0].scenePoint).not.toBe(caseSites(cases,'c-1')[0].restMm);
   });
   it('screen is where the site is drawn at the picture\'s time; rest where it would be with the heart at rest; depth in mm in front of the eye',()=>{
@@ -106,6 +106,52 @@ describe('what the scene says of each site',()=>{
     const pinch=(p:Vector3,_s:number,out:Vector3)=>out.copy(p).multiplyScalar(.2);
     expect(anchorFacts(world({deform:pinch}).source,cases).map(a=>a.facing)).toEqual([true,false,false]);
   });
+  // THROUGH THE BEAT (lead, 10:56 and 11:05 AM MT, 5 December 2026): "true only if `facing` now and at every one of the 25 frames
+  // for this picture's camera; nothing of tissue in front".
+  describe('visibleThroughBeat',()=>{
+    const said=(w:ReturnType<typeof world>)=>anchorFacts(w.source,cases).map(a=>[a.facing,a.visibleThroughBeat]);
+    /** Turns everything a half turn about the long axis where `away` says so, and leaves it elsewhere. */
+    const turning=(away:(frames:number)=>boolean)=>(p:Vector3,seconds:number,out:Vector3)=>away(seconds*30)?out.set(-p.x,p.y,-p.z):out.copy(p);
+    it('is facing itself where the beat turns no wall away, wherever the eye stands',()=>{
+      for(const azimuth of [0,Math.PI,Math.PI/2,-Math.PI/2,Math.acos(10/400)-.05,Math.acos(10/400)+.05])
+        for(const [facing,through] of said(world({azimuth})))expect(through).toBe(facing);
+      expect(said(world()).map(a=>a[1])).toEqual([true,false,false]);
+    });
+    it('is false for a site that faces the eye now and is turned away at one frame of the 25, whichever frame the picture is of',()=>{
+      // Frame 7 of each beat of 25, and no other.
+      const once=turning(frames=>Math.round(frames)%25===7);
+      // A picture of a frame that faces: the front site faces, and not through the beat. The back site faces at frame 7 only.
+      expect(said(world({frame:44,deform:once}))).toEqual([[true,false],[false,false],[false,false]]);
+      expect(said(world({frame:30,deform:once}))).toEqual([[true,false],[false,false],[false,false]]);
+      // A picture of frame 7 itself (32 = 25 + 7): the back site faces now, and not through the beat.
+      expect(said(world({frame:32,deform:once}))).toEqual([[false,false],[true,false],[false,false]]);
+    });
+    it('is false for a site that does not face the eye now, though it faces at every frame of the beat',()=>{
+      // Turned away between frames only: a picture at a time that is no frame's.
+      const between=turning(frames=>Math.abs(frames-Math.round(frames))>.25);
+      expect(said(world({frame:44,deform:between}))).toEqual([[true,true],[false,false],[false,false]]);
+      expect(said(world({frame:44.5,deform:between}))).toEqual([[false,false],[true,false],[false,false]]);
+    });
+    it('is of this picture\'s eye: the same beat and the same frame from the other side say the other site',()=>{
+      expect(said(world({azimuth:Math.PI})).map(a=>a[1])).toEqual([false,true,false]);
+      expect(said(world({azimuth:Math.PI/2})).map(a=>a[1])).toEqual([false,false,true]);
+    });
+    it('does not need a place on the page: with no canvas box, and behind the eye, it is still told',()=>{
+      const {source}=world();source.canvas.getBoundingClientRect=()=>({left:NaN,top:0,width:0,height:0});
+      expect(anchorFacts(source,cases).map(a=>a.visibleThroughBeat)).toEqual([true,false,false]);
+      const behind=world();behind.camera.position.set(0,5,-200);behind.camera.lookAt(0,5,-600);behind.camera.updateMatrixWorld(true);
+      expect(anchorFacts(behind.source,cases).map(a=>[a.facing,a.visibleThroughBeat])).toEqual([[false,false],[true,true],[false,false]]);
+    });
+    it('leaves every other key as it was',()=>{
+      const once=turning(frames=>Math.round(frames)%25===7);
+      for(const w of [world(),world({frame:44,deform:once}),world({azimuth:1})]){
+        const now=anchorFacts(w.source,cases);
+        // travel and rest by hand are held by the tests above; here: the walk for the new key changes no number of the old ones.
+        const again=anchorFacts(w.source,cases);expect(again).toEqual(now);
+        for(const a of now)expect(a.visibleThroughBeat&&!a.facing).toBe(false);
+      }
+    });
+  });
   it('behind the eye there is no place on the screen: screen, rest and travel are null, depth is under 0, facing is still told',()=>{
     const {source,camera}=world();camera.position.set(0,5,-200);camera.lookAt(0,5,-600);camera.updateMatrixWorld(true);
     const [front]=anchorFacts(source,cases);
@@ -115,11 +161,11 @@ describe('what the scene says of each site',()=>{
     const blank=(change:(s:ReadoutSources)=>void)=>{const {source}=world();change(source);return anchorFacts(source,cases);};
     for(const anchors of [blank(s=>{s.heart=()=>undefined;}),blank(s=>{s.core.camera=undefined;}),blank(s=>{s.core.lastFrame=undefined;})]){
       expect(anchors.map(a=>a.id)).toEqual(['front','back','side']);
-      for(const a of anchors)expect({screen:a.screen,depth:a.depth,facing:a.facing,rest:a.rest,travel:a.travel}).toEqual({screen:null,depth:null,facing:false,rest:null,travel:null});
+      for(const a of anchors)expect({screen:a.screen,depth:a.depth,facing:a.facing,rest:a.rest,travel:a.travel,visibleThroughBeat:a.visibleThroughBeat}).toEqual({screen:null,depth:null,facing:false,rest:null,travel:null,visibleThroughBeat:false});
     }
     // A canvas of no size: the place on the page is not known; depth and facing are.
     const flat=blank(s=>{s.canvas.getBoundingClientRect=()=>({left:NaN,top:0,width:0,height:0});})[0];
-    expect(flat.screen).toBeNull();expect(flat.rest).toBeNull();expect(flat.travel).toBeNull();expect(flat.depth).toBeCloseTo(390,9);expect(flat.facing).toBe(true);
+    expect(flat.screen).toBeNull();expect(flat.rest).toBeNull();expect(flat.travel).toBeNull();expect(flat.depth).toBeCloseTo(390,9);expect(flat.facing).toBe(true);expect(flat.visibleThroughBeat).toBe(true);
   });
   it('a case with no sites, and the product\'s own config as it stands, give an empty list as before',()=>{
     expect(anchorFacts(world({slug:'c-2'}).source,cases)).toEqual([]);
@@ -131,8 +177,9 @@ describe('what the scene says of each site',()=>{
     const {source}=world(),sites:AnchorSite[]=caseSites(cases,'c-1');source.sites=()=>sites;
     const read=readScene(source),event=drawnDetail(source);
     expect(read.anchors).toHaveLength(3);expect(read.anchors).toEqual(anchorFacts(source,cases).map(a=>({...a,visible:null})));
-    expect(event.anchors).toEqual(read.anchors.map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel})));
-    for(const a of event.anchors)expect(Object.keys(a)).toEqual(['id','screen','depth','facing','rest','travel']);
+    expect(event.anchors).toEqual(read.anchors.map(({id,screen,depth,facing,rest,travel,visibleThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat})));
+    for(const a of event.anchors){expect(Object.keys(a)).toEqual(['id','screen','depth','facing','rest','travel','visibleThroughBeat']);expect(typeof a.visibleThroughBeat).toBe('boolean');}
+    expect(event.anchors.map(a=>a.visibleThroughBeat)).toEqual([true,false,false]);
     expect(Object.keys(event)).toEqual(['version','frame','pictureMs','envelope','anchors','atHome']);
   });
 });
@@ -149,7 +196,7 @@ describe('which sites are seen: the readout\'s anchors[].visible, worked only wh
   it('is null on an ordinary read, and the rest of each entry is the same whether it is asked or not',()=>{
     const {source}=withSites(world()),plain=readScene(source),asked=readScene(source,{visible:true});
     expect(plain.anchors.map(a=>a.visible)).toEqual([null,null,null]);
-    for(const a of plain.anchors)expect(Object.keys(a)).toEqual(['id','scenePoint','screen','depth','facing','rest','travel','visible']);
+    for(const a of plain.anchors)expect(Object.keys(a)).toEqual(['id','scenePoint','screen','depth','facing','rest','travel','visibleThroughBeat','visible']);
     expect(asked.anchors.map(a=>({...a,visible:null}))).toEqual(plain.anchors);
   });
   it('is true for a site that faces the eye with nothing before it, and false for one that faces away',()=>{
