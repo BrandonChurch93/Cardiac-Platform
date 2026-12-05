@@ -51,3 +51,15 @@ test('a fixture page is judged in its own window where it names one, and in the 
   assert.equal(fixtureTuple(fixtures.find(f => f.name === 'ok-1440x940'), config).band, 'wide');
   assert.throws(() => fixtureTuple({name: 'x', size: 'nowhere', path: '/'}, config), /window/);
 });
+test('a config without the number is refused by the live judge with the key and the file named, and replayed by the width alone with that said', () => {
+  const {bandRule} = inv;
+  assert.equal(typeof bandRule, 'function');
+  assert.deepEqual(bandRule(config), {readBy: 'the width and layout.breakpoints.wideMinHeight together', wideMinHeight: bp.wideMinHeight, widthAlone: false});
+  const old = structuredClone(config); delete old.layout.breakpoints.wideMinHeight;
+  assert.throws(() => bandRule(old), /config\/showcase\.json holds no layout\.breakpoints\.wideMinHeight/);
+  assert.deepEqual(bandRule(old, {replay: true}), {readBy: 'the width alone', wideMinHeight: null, widthAlone: true});
+  const wrong = structuredClone(config); wrong.layout.breakpoints.wideMinHeight = '940';
+  assert.throws(() => bandRule(wrong), /config\/showcase\.json.*layout\.breakpoints\.wideMinHeight/);
+  assert.throws(() => bandRule(wrong, {replay: true}), /config\/showcase\.json.*layout\.breakpoints\.wideMinHeight/);
+  assert.throws(() => inv.inventory(wrong), /wideMinHeight/);
+});

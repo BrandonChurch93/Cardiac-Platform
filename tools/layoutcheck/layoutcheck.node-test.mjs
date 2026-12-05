@@ -60,6 +60,18 @@ test('numeric breakpoint governs the clause, not the size label', () => {
   const narrow = structuredClone(config); narrow.layout.sizes.wide.width = narrow.layout.breakpoints.wide - 1;
   assert.equal(cell('FI-4/wide/stage',narrow).clauses.at(-1).when,'excluded: not a wide Findings/Plan view');
 });
+test('a replay of a source whose config holds no least height for the wide band says it kept the width alone', () => {
+  // Lead, 5 December 2026, 3:37 AM MT: "where the records command keeps the width alone, it PRINTS that it did, on that replay."
+  const before = JSON.parse(spawnSync('git',['show',source+':config/showcase.json'],{encoding:'utf8',maxBuffer:8*1024*1024}).stdout);
+  assert.equal(before.layout.breakpoints.wideMinHeight, undefined);
+  const said = 'Wide band read by the width alone on this replay: config/showcase.json of source ' + source + ' holds no layout.breakpoints.wideMinHeight.';
+  const old = spawnSync(process.execPath,[cli,'--source',source],{encoding:'utf8',maxBuffer:8*1024*1024});
+  assert.ok(old.stdout.split('\n').includes(said), old.stdout);
+  assert.deepEqual(run(['--source',source]).report.band, {readBy:'the width alone', wideMinHeight:null, widthAlone:true});
+  const now = spawnSync(process.execPath,[cli],{encoding:'utf8',maxBuffer:8*1024*1024});
+  assert.ok(!/width alone/.test(now.stdout), now.stdout);
+  assert.deepEqual(run([]).report.band, {readBy:'the width and layout.breakpoints.wideMinHeight together', wideMinHeight:config.layout.breakpoints.wideMinHeight, widthAlone:false});
+});
 test('upper bound can disprove the share, never prove silhouette or other clauses', () => {
   for (const [height,outcome] of [[565.75,'failed'],[716.953125,'unproven'],[1080,'unproven']]) {
     const c = cell('FI-4/wide/stage'); canvasBound(c,height,config); assert.equal(settle(c).status,outcome);

@@ -4,7 +4,7 @@
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
-import {inventory, settle, summarize} from './inventory.mjs';
+import {bandRule, inventory, settle, summarize} from './inventory.mjs';
 import {consume, sha} from './readers.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -26,7 +26,7 @@ async function main() {
   const tree = rev(source+'^{tree}'), configBlob = rev(source+':config/showcase.json');
   const readerCheckout = {source:checkout, tree:rev(checkout+'^{tree}')};
   const configBytes = git('show', source + ':config/showcase.json'), config = JSON.parse(configBytes);
-  const cells = inventory(config);
+  const band = bandRule(config, {replay: true}), cells = inventory(config);
   let evidence = null, inputError = null;
   try {
     if (Object.hasOwn(v,'native-stage')) {
@@ -44,12 +44,13 @@ async function main() {
   const report = {scope:'reader of stored records only; not a verdict and not read by npm run layoutcheck, which measures live',
     source, tree, configBlob, readerCheckout, historicalSubject:source !== checkout,
     configSha256:sha(configBytes), complete, inputError, evidence, counts,
-    limits:config.layout.limits, sizes:config.layout.sizes, breakpoints:config.layout.breakpoints,
+    limits:config.layout.limits, sizes:config.layout.sizes, breakpoints:config.layout.breakpoints, band,
     heartFill:config.checks.heartFill, minTouchPx:config.layout.minTouchPx, cells};
   if (v.json) console.log(JSON.stringify(report));
   else {
     console.log('Stored layout records, NOT A VERDICT (the verdict is npm run layoutcheck, which measures live): ' + (complete ? 'complete' : 'INCOMPLETE') + ' | source ' + source);
     if (source !== checkout) console.log('Historical subject tree ' + tree + '; not evidence for reader checkout ' + checkout + '.');
+    if (band.widthAlone) console.log('Wide band read by the width alone on this replay: config/showcase.json of source ' + source + ' holds no layout.breakpoints.wideMinHeight.');
     console.log(config.screens.length + ' screens × ' + Object.keys(config.layout.sizes).length +
       ' sizes × ' + config.layout.limits.length + ' limits = ' + counts.total + ' cells');
     console.log(counts.passed + ' passed; ' + counts.failed + ' failed; ' + counts.unproven + ' unproven; ' +

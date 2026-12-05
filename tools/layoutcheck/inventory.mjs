@@ -41,6 +41,19 @@ export function fixtureTuple(f, config) {
   check(Number.isInteger(size.width) && Number.isInteger(size.height), 'fixture ' + f.name + ' names no size of the config and no window of its own');
   return {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, width: size.width, height: size.height, band: bandOf(config.layout.breakpoints, size.width, size.height)};
 }
+// Which rule the band is read by, said by name. The live judge calls it plainly and is refused (cli.mjs: exit 2) by a config without
+// the number. The records command, which replays stored evidence of older sources, calls it with {replay: true}: a config written
+// before the number existed (before 212163d) is read by the width alone, as it always was, and the command prints that it did
+// (lead, 5 December 2026, 3:37 AM MT). A number that is there and is not a number is refused by both.
+export function bandRule(config, {replay = false} = {}) {
+  const at = config.layout.breakpoints;
+  if (at.wideMinHeight === undefined) {
+    check(replay, 'config/showcase.json holds no layout.breakpoints.wideMinHeight: the wide band is read from the width and that height together, and the judge does not guess it');
+    return {readBy: 'the width alone', wideMinHeight: null, widthAlone: true};
+  }
+  check(Number.isFinite(at.wideMinHeight) && at.wideMinHeight > 0, 'config/showcase.json: layout.breakpoints.wideMinHeight is not a number above 0 (' + JSON.stringify(at.wideMinHeight) + ')');
+  return {readBy: 'the width and layout.breakpoints.wideMinHeight together', wideMinHeight: at.wideMinHeight, widthAlone: false};
+}
 export function inventory(config) {
   const {screens, layout: {sizes, limits, breakpoints}} = config;
   check(screens.length === 38 && new Set(screens.map(s => s.code)).size === 38 &&
@@ -52,7 +65,8 @@ export function inventory(config) {
   check(limits.map(l => l.id).sort().join() === Object.keys(clauses).sort().join(), 'unknown, missing or duplicate limit');
   return screens.flatMap(screen => Object.entries(sizes).flatMap(([size, {width, height}]) => {
     // A config written before the number existed (before 212163d) has no such rule: the records command, which replays stored
-    // evidence of older sources, reads it by the width alone, as it always did. The live judge does not: cli.mjs refuses such a config.
+    // evidence of older sources, reads it by the width alone, as it always did, and prints that it did (bandRule above). The live
+    // judge does not: cli.mjs refuses such a config.
     const band = breakpoints.wideMinHeight === undefined ? (width >= breakpoints.wide ? 'wide' : width >= breakpoints.medium ? 'medium' : 'sheets') : bandOf(breakpoints, width, height);
     return limits.map(limit => ({
       id: [screen.code, size, limit.id].join('/'), screen: screen.code, path: config.routes.app + screen.address,

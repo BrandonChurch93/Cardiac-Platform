@@ -6,7 +6,7 @@ import {writeFileSync, readdirSync, statSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
-import {bandOf, fixtureTuple, inventory, settle, summarize} from './inventory.mjs';
+import {bandRule, fixtureTuple, inventory, settle, summarize} from './inventory.mjs';
 import {distFingerprint, newOutput, root, sha, subject} from './bind.mjs';
 import {quoteFinder} from './basis.mjs';
 import {judgeFromDisk} from './disk.mjs';
@@ -35,7 +35,7 @@ async function main() {
   const started = new Date(), s = subject(), {config} = s, configText = s.configBytes.toString('utf8');
   // The wide band is read from the width and layout.breakpoints.wideMinHeight together (lead, 5 December 2026, 3:13 AM MT). A subject
   // whose config does not hold the number is refused here (exit 2): the judge does not guess it.
-  bandOf(config.layout.breakpoints, 0, 0);
+  bandRule(config);
   const cells = inventory(config), tuples = new Map();
   // The readings registered beside the judge (readings.mjs) are held to the inventory before anything is visited: a reading that
   // is not whole refuses the pass (exit 2), it does not colour a verdict.
