@@ -8,9 +8,13 @@
 //
 // It makes its own build in the folder it is given, with made-up "show": "dwell" lines added to the config in memory
 // (no file in config/ is touched) and made-up anchors sent to the page as the drawn-frame event, so that a spot exists.
-// The scene's numbers are imported by name through the repo's build tool. One is not exported (the radians a pixel of
-// travel turns the heart); it is read from the scene's text for the forecast alone, and the forecast is left out if it
-// cannot be read.
+// The scene's numbers are imported by name through the repo's build tool.
+// The radians a pixel of travel turns the heart are the scene's own function, dragTurnPerPx (src/core/heart-drag.ts): 1 over a
+// radius in CSS px that the scene finds once, at the grab. The page does not state which radius served (src/core/README.md,
+// "The hand's drag": "The page says nothing of which was used"). What this script can read is the stand-in, half the width of
+// the heart's outline as drawn, from the scene's readout (heart.outline) before the hand comes down: the rule's least radius
+// ("The radius is never less than the stand-in"). A forecast is worked with that one and says so. The turn is NOT JUDGED, and
+// the script ends as a named fault for it, never as a pass.
 //
 // Run from the repo root, with nothing else running on the machine:
 //   node src/app/hairlines/smoke-flick.mjs <new folder outside the repo>
@@ -38,9 +42,11 @@ const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).add
 const reader = await createServer({logLevel: 'error', configFile: false, appType: 'custom', server: {middlewareMode: true, hmr: false, ws: false, watch: null}, optimizeDeps: {noDiscovery: true}});
 const {PRESS_SLOP_TOUCH_PX: slopFinger, CLICK_AFTER_TURN_MS: afterTurnMs} = await reader.ssrLoadModule('/src/core/spot-press.ts');
 const {coastWay, TURN} = await reader.ssrLoadModule('/src/core/heart-turn.ts');
+const {dragTurnPerPx} = await reader.ssrLoadModule('/src/core/heart-drag.ts');
 await reader.close();
 if (![slopFinger, afterTurnMs].every(Number.isFinite) || typeof coastWay !== 'function' || !Number.isFinite(TURN?.coastMaxMs)) throw Error('the scene does not export the names this smoke reads');
-const perPx = Number(/TURN_RADIANS_PER_PX=([.\d]+)/.exec(readFileSync('src/core/visitor-runtime.ts', 'utf8'))?.[1] ?? NaN);
+if (typeof dragTurnPerPx !== 'function') throw Error('src/core/heart-drag.ts does not export dragTurnPerPx by name');
+const NOT_STATED = 'the page does not state the radius that served at the grab (src/core/README.md: "The page says nothing of which was used"): the turn is printed and NOT JUDGED';
 
 const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
@@ -60,11 +66,11 @@ const runs = Number(process.env.HAIRLINE_FLICK_RUNS ?? 20), sizeName = process.e
   asked = (process.env.HAIRLINE_FLICK_DOWN_TO_UP_MS ?? '60,17').split(',').map(v => v.trim() === 'timers' ? null : Number(v));
 if (!asked.every(v => v === null || v > 0)) throw Error('HAIRLINE_FLICK_DOWN_TO_UP_MS takes times in ms, or the word timers');
 const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), size: sizeName, travelPx: travel, gapMs: gap, downToUpMsAsked: asked,
-  fromTheScene: {slopFinger, afterTurnMs, coastMaxMs: TURN.coastMaxMs, halfLifeMs: TURN.halfLifeMs, radiansPerPxReadFromText: Number.isFinite(perPx) ? perPx : null}, runs: [], errors: []};
+  fromTheScene: {slopFinger, afterTurnMs, coastMaxMs: TURN.coastMaxMs, halfLifeMs: TURN.halfLifeMs, radiansPerPx: 'dragTurnPerPx(radius) of src/core/heart-drag.ts: 1 over the radius found at the grab', radiusThatServedAtTheGrab: 'NOT STATED BY THE PAGE'}, theTurn: 'NOT JUDGED', namedFault: NOT_STATED, runs: [], errors: []};
 const round = (n, to = 100) => Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms));
 const spot = 'speed-channel-entrance';
 /** Where the scene's own rule puts the heart after this flick, in whole turns: the travel past the slop, and the coast from the speed it gives. */
-const forecast = downToUpMs => { if (!Number.isFinite(perPx) || !(downToUpMs > 0)) return null; const turned = (travel - slopFinger) * perPx; return (turned + coastWay(turned / downToUpMs, TURN.coastMaxMs)) / (2 * Math.PI); };
+const forecast = (downToUpMs, radiusPx) => { const perPx = radiusPx === null ? 0 : dragTurnPerPx(radiusPx); if (!(perPx > 0) || !(downToUpMs > 0)) return null; const turned = (travel - slopFinger) * perPx; return (turned + coastWay(turned / downToUpMs, TURN.coastMaxMs)) / (2 * Math.PI); };
 
 const frameFor = (slot, index) => {
   const h = Math.min(slot.height * 0.62, slot.width * 0.7), w = h * 0.86, cx = slot.left + slot.width / 2, cy = slot.top + slot.height / 2;
@@ -112,8 +118,9 @@ try {
   const touch = (type, px, py, stamp) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}], ...(stamp === undefined ? {} : {timestamp: stamp})});
   { const a = await shot(); await wait(400); report.changedWithNoHand = differ(a, await shot()); }
 
+  const standIn = () => page.evaluate(() => { const o = document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.heart?.outline; return Array.isArray(o) && o[2] - o[0] > 0 ? (o[2] - o[0]) / 2 : null; });
   for (const stamped of asked) for (let n = 1; n <= runs; n++) {
-    const before = await shot(), mark = await page.evaluate(() => ({pics: window.__pics.length, hand: window.__hand.length}));
+    const radius = await standIn(), before = await shot(), mark = await page.evaluate(() => ({pics: window.__pics.length, hand: window.__hand.length}));
     // Sent without waiting for the page to answer each one, as a quick hand is.
     // When a down-to-up time is asked for, each event is sent with its own time written on it (seconds since 1970), so the
     // time between the down and the lift is the asked one and not what the timers of this script happened to give.
@@ -143,12 +150,13 @@ try {
         coastPictureMsAfterRelease: coast.map(p => r1(p.ms - up.t)), coastCellsChanged: coast.map(p => cellsOff(p.cells)),
         coastMs: coast.length ? r1(coast.at(-1).ms - up.t) : null, coastMsFromHanded: coast.length ? r1(coast.at(-1).ms - up.at) : null};
     }, mark);
-    const cells = seen.cellsChangedInEachPictureAfterTheDown.filter(c => c !== null), turns = forecast(seen.downToUpMs);
+    const cells = seen.cellsChangedInEachPictureAfterTheDown.filter(c => c !== null), turns = forecast(seen.downToUpMs, radius);
     report.runs.push({downToUpMsAsked: stamped ?? 'timers', run: n, heartPixelsChangedAtRest: differ(before, settled), heartPixelsChangedAfterRest: differ(settled, later), movesHeard: seen.movesHeard, picturesAfterRelease: seen.picturesAfterRelease,
       lastPictureMsAfterRelease: seen.lastPictureMsAfterRelease, picturesFromDownToRelease: seen.picturesFromDownToRelease, mostCellsChangedInAnyPictureWhileItTurned: cells.length ? Math.max(...cells) : null,
       cellsChangedInTheLastPicture: cells.length ? cells.at(-1) : null, cellsOfTheSmallCopyThatHoldTheHeart: seen.cellsOfTheSmallCopyThatHoldTheHeart, cellsChangedInEachPicture: seen.cellsChangedInEachPictureAfterTheDown,
       downToMoveMs: seen.downToMoveMs === null ? null : round(seen.downToMoveMs), downToUpMs: seen.downToUpMs === null ? null : round(seen.downToUpMs),
-      forecastWholeTurns: turns === null ? null : round(turns, 1000), forecastDegreesFromWhereItBegan: turns === null ? null : round(Math.abs(turns - Math.round(turns)) * 360, 10),
+      standInRadiusPxFromTheOutlineBeforeTheHand: radius === null ? 'NO OUTLINE TO READ' : round(radius, 10),
+      withTheStandInAsTheRadiusWholeTurns: turns === null ? null : round(turns, 1000), withTheStandInAsTheRadiusDegreesFromWhereItBegan: turns === null ? null : round(Math.abs(turns - Math.round(turns)) * 360, 10),
       // The coast's length on the page's clock: the last coasting picture's pictureMs less the release's time, against config's limit.
       coastMsOnThePageClock: seen.coastMs, coastMaxMsFromConfig: TURN.coastMaxMs, coastOverTheLimitMs: seen.coastMs === null ? null : round(Math.max(0, seen.coastMs - TURN.coastMaxMs), 10),
       coastMsFromTheMomentThePageWasHandedTheRelease: seen.coastMsFromHanded, releaseHandedAfterItsStampMs: seen.releaseHandedAfterItsStampMs, coastPictures: seen.coastPictureMsAfterRelease.length,
@@ -167,3 +175,5 @@ for (const r of report.runs) { const {cellsChangedInEachPicture, hand, coastPict
   console.log('      coast: each picture\'s pictureMs less the release\'s time', JSON.stringify(coastPictureMsAfterRelease), '| cells changed in each', JSON.stringify(coastCellsChanged)); }
 console.log('errors', JSON.stringify(report.errors));
 console.log('FIXTURE flick smoke written to', out);
+console.log('NAMED FAULT:', NOT_STATED);
+process.exitCode = 1;
