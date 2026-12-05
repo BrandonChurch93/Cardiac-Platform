@@ -52,6 +52,7 @@
     'no-panel': {panels: false},                  // no panel is open: the tissue lights, and there is no glass to light
     'no-panel-no-light': {panels: false, light: null}, // no panel is open and nothing lights: the tissue half fails all the same
     'fold': {opener: true},
+    'fold-width-alone': {opener: true, widthAlone: true}, // the page takes a window 1440 wide and under 940 high for a wide one
     'no-fold': {opener: true, fold: 'none'},      // a panel beyond the caps opens and nothing folds
     'fold-newest': {opener: true, fold: 'newest'}, // the youngest folds, not the oldest
     'chip-dead': {opener: true, chip: false},     // the chip does not open its panel again
@@ -60,9 +61,11 @@
   };
   if (!cases[q]) throw Error('unknown fixture case ' + q);
   const o = {turned: true, faceDeg: 0, back: true, turnMs: 320, backMs: 240, dwellMs: 120, dim: .8, light: 140, glass: true, follow: true, drag: true,
-    supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, ...cases[q]};
+    supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, widthAlone: false, ...cases[q]};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
-  const band = innerWidth >= 1440 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
+  // The band as config/showcase.json gives it (layout.breakpoints: wide 1440 with wideMinHeight 940, medium 1024). The case
+  // fold-width-alone lays itself out by the width alone, as a page would that never heard of the height.
+  const band = innerWidth >= 1440 && (o.widthAlone || innerHeight >= 940) ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
   const main = el('main', {'data-screen': 'FX-1', class: band});
   const header = el('header', {'data-layout-role': 'chrome', class: 'top'}, '<span data-layout-role="notice" class="notice">Demo data</span>');

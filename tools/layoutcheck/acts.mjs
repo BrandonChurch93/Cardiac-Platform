@@ -89,7 +89,8 @@ const centre = b => [Math.round(b[0] + b[2] / 2), Math.round(b[1] + b[3] / 2)];
 
 // ---- the caps and the chain ----
 // The caps are the judge's own: layout.panels (main, supporting; below the medium breakpoint a "sheet" is the main panel), and
-// at medium one panel in all (smallerScreens/one-panel-at-a-time).
+// at medium one panel in all (smallerScreens/one-panel-at-a-time). The band is the tuple's, the judge owner's (inventory.mjs,
+// bandOf: wide only at the wide width and layout.breakpoints.wideMinHeight together); the reading makes none of its own.
 const group = role => role === 'supporting' ? 'supporting' : 'main';
 export function capsOf(config, band) {
   const cap = {main: config.layout.panels.main, supporting: config.layout.panels.supporting}, all = band === 'medium' ? 1 : null;
@@ -98,7 +99,7 @@ export function capsOf(config, band) {
     full: (s, role) => all !== null ? count(s).all >= all : count(s)[group(role)] >= cap[group(role)],
     over: s => { const n = count(s); return n.main > cap.main || n.supporting > cap.supporting || (all !== null && n.all > all); },
     counted: (s, role) => all !== null ? s.panels : s.panels.filter(p => group(p.role) === group(role)),
-    words: 'caps: ' + cap.main + ' main and ' + cap.supporting + ' supporting' + (all !== null ? ', and at this width ' + all + ' panel in all' : '') + '; ' + cite(23),
+    words: 'caps: ' + cap.main + ' main and ' + cap.supporting + ' supporting' + (all !== null ? ', and in the medium band (the judge\'s, from the window) ' + all + ' panel in all' : '') + '; ' + cite(23),
     say: s => { const n = count(s); return n.main + ' main and ' + n.supporting + ' supporting open'; }};
 }
 // steps: the resting view first, then one for each press of the chain: {kind: 'rest' | 'open' | 'chip', panels: [{role, name}],

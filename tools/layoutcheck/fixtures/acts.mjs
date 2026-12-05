@@ -4,6 +4,8 @@
 const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 export const hover = 'hover-panel-facing', dim = 'other-panels-dim', light = 'pointer-light-on-tissue-and-nearest-glass', fold = 'oldest-fold-on-overflow';
 const fx = (name, size, expect, says) => ({name: 'acts-' + name + '-' + size, size, path: '/acts.html?case=' + name, expect, ...(says ? {says} : {})});
+// A page in a window of its own, as the judge owner's fxAt (fixtures/index.mjs): the name and the size say the window.
+const fxAt = (name, width, height, expect, says) => ({name: 'acts-' + name + '-' + width + 'x' + height, size: width + 'x' + height, window: {width, height}, path: '/acts.html?case=' + name, expect, ...(says ? {says} : {})});
 const finger = 'a mouse at a finger size; the kit names no hover for a finger';
 const unread = 'no panel is open, so there is no edge of glass to light, and the half of the clause that names the glass was not read (ACTS.md, ruling 26)';
 // The ink of a dimmed panel at a known opacity, as the reason prints it to one decimal place: the judge's own measure is read on
@@ -49,6 +51,13 @@ export const actsFixtures = [
   fx('no-fold', 'medium', {[fold]: F}),
   fx('no-fold', 'phone', {[fold]: F}),
   fx('fold-newest', 'wide', {[fold]: F}, {[fold]: 'not the oldest'}),
+  // The band is the judge owner's (inventory.mjs, bandOf): wide only at 1440 px across and layout.breakpoints.wideMinHeight high.
+  // A window 1440 x 900 is medium, so one panel in all; 1440 x 940 is wide. A page that takes 1440 x 900 for wide keeps two panels
+  // at rest and opens a third with nothing folding: it fails there, and passes at 1440 x 940 where it is right.
+  fxAt('fold', 1440, 900, {[fold]: S}, {[fold]: 'in the medium band (the judge\'s, from the window) 1 panel in all'}),
+  fxAt('fold', 1440, 940, {[fold]: S}, {[fold]: '1 main and 2 supporting'}),
+  fxAt('fold-width-alone', 1440, 900, {[fold]: F}, {[fold]: 'in the medium band (the judge\'s, from the window) 1 panel in all'}),
+  fxAt('fold-width-alone', 1440, 940, {[fold]: S}, {[fold]: '1 main and 2 supporting'}),
   fx('chip-dead', 'wide', {[fold]: F}, {[fold]: 'did not open it again'}),
   // The guards of the visit: a press that asks for a file is refused and counted; a press that leaves the address is counted and the page loaded again.
   fx('asks-download', 'medium', {[fold]: N}, {[fold]: '1 press asked for a download, which was refused'}),

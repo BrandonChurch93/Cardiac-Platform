@@ -14,13 +14,12 @@ import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {ACTS, capsOf, chainVerdict, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
 import {glassHalfUnread, lines} from './acts-unread.mjs';
 import {actsFixtures, dim, light} from './fixtures/acts.mjs';
-import {inventory} from './inventory.mjs';
+import {fixtureTuple, inventory} from './inventory.mjs';
 import {checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText);
-const bandOf = w => w >= config.layout.breakpoints.wide ? 'wide' : w >= config.layout.breakpoints.medium ? 'medium' : 'sheets';
 const have = existsSync(browserPath()), asked = process.env.LAYOUTCHECK_LIVE_FIXTURES === '1';
 const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1' : have ? false : 'no browser at ' + browserPath();
 const only = process.env.LAYOUTCHECK_ACTS_ONLY ? process.env.LAYOUTCHECK_ACTS_ONLY.split(',') : null; // a builder's shortcut: names of pages, in part
@@ -167,7 +166,7 @@ test('every page of the reading acts is judged as written, in a real browser', {
   try {
     for (const f of actsFixtures) {
       if (only && !only.some(n => f.name.includes(n))) continue;
-      const size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
+      const tuple = fixtureTuple(f, config); // the judge owner's: the window and its band (inventory.mjs); the reading makes no band of its own
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
       const t0 = Date.now(), asked = readingsFor(f), record = await visitAll(browser, at, asked), own = record.readings.acts; // as live.test.mjs and the command line's self-test do
       took.push(f.name + ' ' + (new Date(own.ended) - new Date(own.started)) + ' ms of ' + (Date.now() - t0));
