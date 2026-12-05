@@ -35,7 +35,7 @@ const ENVELOPE_SLICE_MS=3,ENVELOPE_IDLE_SLICE_MS=8,ENVELOPE_VIEW_MS=10,ENVELOPE_
  * the scene's frame numbers; a picture between two of them is drawn at its own time (`within`), so each of the sixty differs. */
 const PICTURE_MS=1000/config.perf.targetFps;
 /** A drag turns the heart by this many radians for each CSS px the hand moves sideways. */
-const TURN_RADIANS_PER_PX=.008;
+export const TURN_RADIANS_PER_PX=.008;
 
 type Atlas=(t:Parameters<typeof makeAtlasWith>[0],scene:Parameters<typeof makeAtlasWith>[1],cfg:typeof config,options:{heavy:boolean})=>ReturnType<typeof makeAtlasWith>;
 /** The element is physically reparented by the UI. Do not mount a scene per route. */

@@ -1,7 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
-import {mountVisitor} from './visitor-runtime';
-import {TURN} from './heart-turn';
+import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
+import {THROW_MOST_TURNS,TURN,mostThrowSpeed} from './heart-turn';
 import {PRESS_SLOP_PX} from './spot-press';
 
 /** Throw, coast, settle and reset in the running scene: a renderer that only remembers the turn it was asked to draw, a document that
@@ -136,6 +136,37 @@ describe('a thrown heart, in the running scene',()=>{
     s.screen(true);s.tick();
     expect(s.draws()).toBe(drawn+1);expect(s.turn()).toBeCloseTo(at+wholeWay(120*.008/100),9);
     s.ticks(10);expect(s.draws()).toBe(drawn+1);
+  });
+});
+
+/** Lead, 10:00 PM MT, 4 December 2026: "TURN_RADIANS_PER_PX exported by name: yes" and "A top speed for a throw: yes ... Stand-in:
+ * no throw carries the heart more than one whole turn." */
+describe('the hand\'s turn and the throw\'s limit, in the running scene',()=>{
+  it('a drag turns the heart by TURN_RADIANS_PER_PX for each px across, read by name by whoever needs it',()=>{
+    expect(TURN_RADIANS_PER_PX).toBe(.008);
+    for(const px of [1,37,250,-90]){
+      const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+px);
+      expect(s.turn()).toBeCloseTo(px*TURN_RADIANS_PER_PX,12);s.dispose();state.draws.length=0;
+    }
+  });
+  it('a hard flick on the canvas ends one whole turn on, not more, either way round',()=>{
+    for(const px of [900,4000,-900]){
+      const s=setup();s.ticks(3);
+      const at=s.hurl(px,50);expect(Math.abs(px)*TURN_RADIANS_PER_PX/50).toBeGreaterThan(mostThrowSpeed());
+      s.ticks(60);
+      expect(s.turn()-at,String(px)).toBeCloseTo(Math.sign(px)*THROW_MOST_TURNS*2*Math.PI,9);
+      const ended=s.turn();s.ticks(10);expect(s.turn()).toBe(ended);
+      s.dispose();state.draws.length=0;
+    }
+  });
+  it('a hard flick that began on a dwell spot is held to the same limit',()=>{
+    const s=setup();s.ticks(3);s.doc.on='spot';
+    s.page('pointerdown',400);s.tick();s.page('pointermove',1300);s.tick();s.page('pointermove',2200);
+    const at=s.turn();s.page('pointerup',2200);s.ticks(60);
+    expect(s.turn()-at).toBeCloseTo(THROW_MOST_TURNS*2*Math.PI,9);
+  });
+  it('while the hand holds it the heart is never held back: seven radians by hand is seven radians',()=>{
+    const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+875);expect(s.turn()).toBeCloseTo(7,9);
   });
 });
 
