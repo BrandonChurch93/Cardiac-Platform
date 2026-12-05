@@ -171,8 +171,12 @@ The fade's curve is named by the config of the build that is judged: `look.layer
 `patchFadeMm`. `"linear"` is the straight line; `"smoothstep"` is the smooth step, t*t*(3-2t). The instrument prints
 the name it read. With no such key, or with any other name, it stops with "cannot judge" (exit code 2) before the
 first picture and says which: it does not measure by a curve nobody named. The two curves differ by 0.096 at most
-at one distance, so pixels move between bands with the name; the cuts and the bands themselves do not move. The
-edge's rise is straight under either name: no key names its curve.
+at one distance, so pixels move between bands with the name; the cuts and the bands themselves do not move.
+The curve of a layer's rise from its own edge is named the same way: `look.layers.<layer>.edgeCurve`, beside that
+layer's `edgeMm`. `"linear"` or `"smoothstep"`, printed as read. Only the key beside the layer's own `edgeMm` is
+read: one layer's key does not stand for another's, and the fade's does not stand for the edge's. With no such
+key, or with any other name, the instrument stops with "cannot judge" before the first picture. One stop names
+every curve the config does not name. No cut, band or threshold moves by it.
 The look's amount is one number for the whole layer and is left out. The pixels are put in five bands of strength
 (0 to 0.25, 0.25 to 0.5, 0.5 to 0.75, 0.75 to 1, full) and the mean step between the two pictures is printed for
 each. The rise fails when a stronger band steps less than a weaker one by more than 15% of the largest mean, or when
@@ -265,7 +269,7 @@ own cuts; none is moved). Each figure is the mean over the band's pixels:
   (`src/core/tissue-term.ts`, `tissue-place.ts`, `tissue-wall.ts`, `tissue-chart.ts`), bundled in memory by the
   repo's own vite. Their product is held to the scene's own term at every pixel;
 - the term they make with the look's amount (`look.layers.scar.amount`; the layer's level is 1 on a held page);
-- this tool's own two ramps, the edge ramp (straight) and the fade ramp (by the curve the config names), and their
+- this tool's own two ramps, the edge ramp and the fade ramp (each by the curve the config names), and their
   product, the strength;
 - what the later coverings leave of the muscle: by weight (fat, crown, region: the number of the like base) and
   by the vessel picture (`src/world/heart/vascular.field`, by the program's lines 56, 57 and 67 to 69, which

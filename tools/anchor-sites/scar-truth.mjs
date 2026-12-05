@@ -23,6 +23,8 @@
 // It reads the readout's version first, prints it, and cannot judge a version whose keys it has not read (1 and 2 today).
 // It reads the fade's curve from the config of the tree it stands in (look.layers.patchFadeCurve): "linear" or
 // "smoothstep". With no such key, or any other name, it cannot judge, and says which. No cut and no band moves by it.
+// It reads the curve of the layer's rise from its own edge the same way (look.layers.<layer>.edgeCurve, beside edgeMm):
+// "linear" or "smoothstep"; with no such key, or any other name, it cannot judge, and says which. One stop names both.
 // It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
 // The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge, 3 UNPROVEN.
 // With --diagnosis it gives no verdict: every line it prints is headed "diagnosis, not a verdict", it prints for
@@ -44,7 +46,7 @@ import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
 import {SCENE_FILES,VESSEL,loadSceneTerm,rimLines,rimOf,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
-import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,exitCodeOf,fadeCurveOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
+import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,edgeCurveOf,exitCodeOf,fadeCurveOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -101,10 +103,13 @@ try{
   const version=readoutVersionOf(before.readout);
   if(!version.known)stop(version.words);
   say(version.words);
-  // The fade's curve: named by the config of the build that is judged. No name, or a name not known, stops the run before any picture.
+  // The two curves: the fade's, and this layer's rise from its own edge, each named by the config of the build that is judged.
+  // No name, or a name not known, stops the run before any picture; one stop names every curve the config does not name.
   const curve=fadeCurveOf(M.config.look?.layers);
-  if(!curve.known)stop(curve.words);
+  const edgeCurve=edgeCurveOf(M.config.look?.layers,word);
+  const unnamed=[curve,edgeCurve].filter(c=>!c.known);if(unnamed.length)stop(unnamed.map(c=>c.words).join('; and '));
   say(curve.words);
+  say(edgeCurve.words);
   if(before.layersOff.split(' ').includes(layer))stop(`the page starts with ${layer} already off`);
   // The page's boxes over the canvas, read before the first picture and again after the last: a box may come or go with the switch.
   const cb=before.readout.canvas.cssBox,within=[Math.max(0,cb[0]),Math.max(0,cb[1]),Math.min(vw,cb[0]+cb[2]),Math.min(vh,cb[1]+cb[3])];
@@ -150,7 +155,7 @@ try{
   // The look's own numbers, read from the config when they are there. The amount is one number for the whole layer and is not needed.
   const look=M.config.look?.layers,given=look?.[word]?.edgeMm,edgeMm=given??STATED[word]?.edgeMm??null,fadeMm=look?.patchFadeMm??null;
   say(edgeMm===null?`rise: no edge is given for ${layer} (look.layers.${word}.edgeMm is not in the config), so the rise is not judged`
-    :`rise: from the ${word.endsWith('s')?word+"'":word+"'s"} own edge over ${edgeMm} mm (look.layers.${word}.edgeMm: ${given===undefined?'not in the config yet; the figure is the lead\'s, stated':'from the config'}); fade where the placed cells end: ${fadeMm===null?'look.layers.patchFadeMm is not in the config yet, so it is left out of the computed strength':'over '+fadeMm+' mm, from the config, by the curve "'+curve.name+'"'}`);
+    :`rise: from the ${word.endsWith('s')?word+"'":word+"'s"} own edge over ${edgeMm} mm (look.layers.${word}.edgeMm: ${given===undefined?'not in the config yet; the figure is the lead\'s, stated':'from the config'}), by the curve "${edgeCurve.name}" (look.layers.${word}.edgeCurve); fade where the placed cells end: ${fadeMm===null?'look.layers.patchFadeMm is not in the config yet, so it is left out of the computed strength':'over '+fadeMm+' mm, from the config, by the curve "'+curve.name+'"'}`);
   const raster=rasterFaces(model.ext,S,vw,vh),carry=carrier(raster,model.reg,model.wall);
   // The page over the canvas: every shape of either reading, once.
   const key=s=>JSON.stringify(s),keysBefore=new Set(boxesBefore.map(key)),shapes=[...boxesBefore,...boxesAfter.filter(s=>!keysBefore.has(key(s)))];
@@ -172,7 +177,7 @@ try{
   say(`like base: how much of the muscle shows at a pixel, by weight (the heart's program fed with the heart file's weights only; the grain, the vessel picture, the film and the septa are left out), in ${SHOW.parts} equal parts; `+
     (decide?'the rise is judged inside each part, and the pooled figure is printed, not the verdict':'the pooled measure is the verdict for this layer, and the parts are printed as figures'));
   const number=muscleShowOf(raster,model.ext);
-  const rise=edgeMm===null?null:riseOf(raster,carry,cells,strengthField(cells,{edgeMm,fadeMm,fadeCurve:curve.name}),stepOf(on,off),{under,classOf:showPartOf(number),classesDecide:decide,numberOf:diagnosis?number:null});
+  const rise=edgeMm===null?null:riseOf(raster,carry,cells,strengthField(cells,{edgeMm,fadeMm,fadeCurve:curve.name,edgeCurve:edgeCurve.name}),stepOf(on,off),{under,classOf:showPartOf(number),classesDecide:decide,numberOf:diagnosis?number:null});
   if(split){
     // No verdict is worked out and none is printed.
     const L=M.config.look?.layers;
@@ -181,7 +186,7 @@ try{
     if(JSON.stringify(vesselPinOf(programText))!==JSON.stringify(VESSEL))stop('the heart\'s program does not hold the vessel picture\'s lines as scar-split.mjs has them; scar-split.test.mjs says what to do');
     const scene=await loadSceneTerm(root,{build}),factors=sceneFactorsOf(scene,{raster,mesh:model.ext,reg:model.reg,caseId:M.caseId,look:L});
     const vessel=vesselLeftOf(raster,model.ext,vesselField(root)),pale=[1,3,5].map(i=>parseInt(L.scar.color.slice(i,i+2),16));
-    const ramps=rampsOf(cells,{edgeMm,fadeMm,fadeCurve:curve.name}),strength=strengthField(cells,{edgeMm,fadeMm,fadeCurve:curve.name}),measured=stepOf(on,off);
+    const ramps=rampsOf(cells,{edgeMm,fadeMm,fadeCurve:curve.name,edgeCurve:edgeCurve.name}),strength=strengthField(cells,{edgeMm,fadeMm,fadeCurve:curve.name,edgeCurve:edgeCurve.name}),measured=stepOf(on,off);
     const valuesOf=k=>{const two=ramps(carry(k).uv),f=factors(k),show=number(k),v=vessel(k),left=show*v,far=Math.max(...[0,1,2].map(j=>Math.abs(pale[j]-off[4*k+j])));
       return {own:f.own,depth:f.depth,patch:f.patch,term:f.term,edge:two.edge,fade:two.fade,strength:two.edge*two.fade,show,vessel:v,left,far,foretold:f.term*left*far,step:measured(k),
         mm:f.mm,rimFace:f.rim,fading:f.patch<1?1:0,whole:f.patch<1&&two.fade>=1?1:0};};
@@ -193,7 +198,7 @@ try{
       counts:['rimFace','fading','whole'],
       digits:{far:2,foretold:2,step:2},
       notes:[`the scene's factors are worked by the scene's own code (${SCENE_FILES.join(', ')}), bundled in memory; the place is the pixel's place on the heart at rest, on the scene's own chart`,
-        `bands: this tool's strength, an edge ramp over ${edgeMm} mm, straight, times a fade ramp over ${fadeMm} mm by the curve "${curve.name}"; parts: how much of the muscle shows by weight; both are the verdict's own cuts`,
+        `bands: this tool's strength, an edge ramp over ${edgeMm} mm by the curve "${edgeCurve.name}", times a fade ramp over ${fadeMm} mm by the curve "${curve.name}"; parts: how much of the muscle shows by weight; both are the verdict's own cuts`,
         `the pale is ${L.scar.color}, levels ${pale.join(', ')}; in the program's own count ${scene.linearColor(L.scar.color).map(x=>x.toFixed(4)).join(', ')}; the levels from it are the largest of red, green and blue, as the step is`,
         'the step foretold is the term times what both coverings leave times those levels, worked at each pixel, then averaged; it takes the light, the tone curve and the screen\'s curve as straight, which they are not: a rough figure',
         'NOT READ, the missing factors: the connective film (tissue.ts lines 75 to 78), the grain in the fat weight (line 59) and the septa (line 79); by the program\'s own numbers the film leaves 0.575 of the muscle or more and the septa 0.72 or more',

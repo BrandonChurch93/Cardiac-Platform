@@ -303,21 +303,43 @@ export function fadeCurveOf(layers){
     :{name,known:false,words:`the config of this build names the fade's curve ${JSON.stringify(name)} (look.layers.patchFadeCurve), and this instrument knows ${names.join(' and ')} only`};
 }
 /**
+ * The curves a layer's rise from its own edge may be measured by, each from 0 at the edge to 1 at the edge's full
+ * width. The name is the config's (look.layers.<layer>.edgeCurve, beside that layer's edgeMm): "linear" is the
+ * straight line, "smoothstep" the smooth step t*t*(3-2t). A curve is added here only when the lead names it.
+ */
+export const EDGE_CURVES={linear:t=>t,smoothstep:t=>t*t*(3-2*t)};
+/**
+ * The curve of one layer's rise as the config of the judged build names it, and whether this instrument knows it.
+ * `layers` is config.look.layers, `word` the layer's key there ("scar", "channels"). Only the key beside that
+ * layer's own edgeMm is read. The instrument prints `words` and stops with "cannot judge" on no key or on any
+ * other name: it does not measure by a curve nobody named.
+ */
+export function edgeCurveOf(layers,word){
+  const names=Object.keys(EDGE_CURVES).map(n=>'"'+n+'"'),own=layers?.[word],key=`look.layers.${word}.edgeCurve`;
+  if(!own||typeof own!=='object'||!Object.hasOwn(own,'edgeCurve'))
+    return {name:null,known:false,words:`the config of this build names no curve for the rise from the edge (${key} is not there), and this instrument measures by a named curve only: ${names.join(' or ')}`};
+  const name=own.edgeCurve;
+  return typeof name==='string'&&Object.hasOwn(EDGE_CURVES,name)
+    ?{name,known:true,words:`the curve of the rise from the edge, by the config of this build (${key}): "${name}", which this instrument knows`}
+    :{name,known:false,words:`the config of this build names the curve of the rise from the edge ${JSON.stringify(name)} (${key}), and this instrument knows ${names.join(' and ')} only`};
+}
+/**
  * The layer's strength at a point of the chart, by this instrument's own computation.
  * 0 on every cell that is not the layer's own. Inside, it rises from the layer's own edge over `edgeMm`:
  * the edge is the border of the layer's own cells (each cell is the 1 mm square about its whole-number
  * point; a cell beyond the chart is not the layer's), and the strength is the straight distance to it over
- * edgeMm, 1 at most. Then, when `fadeMm` is given, the fade where the placed cells end: the straight
+ * edgeMm, 1 at most, put through the curve named by `edgeCurve` (EDGE_CURVES; the straight line when no name
+ * is given). Then, when `fadeMm` is given, the fade where the placed cells end: the straight
  * distance to the nearest cell with no place (or beyond the chart) over fadeMm, 1 at most, put through the
- * curve named by `fadeCurve` (FADE_CURVES; the straight line when no name is given). The edge's rise stays
- * straight: only the fade's curve is named.
+ * curve named by `fadeCurve` (FADE_CURVES; the straight line when no name is given).
  * The look's amount is one number over the whole layer; it scales every pixel alike and is left out.
  */
 export function strengthField(cells,given){const ramps=rampsOf(cells,given);return place=>{const r=ramps(place);return r?r.edge*r.fade:0;};}
-/** The two ramps of that strength apart, at a point of the chart: {edge, fade} (fade 1 when no `fadeMm` is given), or null off the layer's own cells. A fade curve that is not known throws. */
-export function rampsOf(cells,{edgeMm,fadeMm=null,fadeCurve='linear'}){
+/** The two ramps of that strength apart, at a point of the chart: {edge, fade} (fade 1 when no `fadeMm` is given), or null off the layer's own cells. A curve that is not known throws. */
+export function rampsOf(cells,{edgeMm,fadeMm=null,fadeCurve='linear',edgeCurve='linear'}){
   if(typeof fadeCurve!=='string'||!Object.hasOwn(FADE_CURVES,fadeCurve))throw Error(`no curve named ${JSON.stringify(fadeCurve)} is known for the fade`);
-  const {nx,ny,own,has}=cells,reach=Math.ceil(Math.max(edgeMm,fadeMm??0))+1,curve=FADE_CURVES[fadeCurve];
+  if(typeof edgeCurve!=='string'||!Object.hasOwn(EDGE_CURVES,edgeCurve))throw Error(`no curve named ${JSON.stringify(edgeCurve)} is known for the rise from the edge`);
+  const {nx,ny,own,has}=cells,reach=Math.ceil(Math.max(edgeMm,fadeMm??0))+1,curve=FADE_CURVES[fadeCurve],rise=EDGE_CURVES[edgeCurve];
   const away=(x,y,mask,limit)=>{
     const u0=Math.round(x),v0=Math.round(y);let best=limit;
     for(let v=v0-reach;v<=v0+reach;v++)for(let u=u0-reach;u<=u0+reach;u++){
@@ -329,7 +351,7 @@ export function rampsOf(cells,{edgeMm,fadeMm=null,fadeCurve='linear'}){
   return ([x,y])=>{
     const u=Math.round(x),v=Math.round(y);
     if(u<0||v<0||u>=nx||v>=ny||!own[u+nx*v])return null;
-    return {edge:Math.min(1,away(x,y,own,edgeMm)/edgeMm),fade:fadeMm>0?curve(Math.min(1,away(x,y,has,fadeMm)/fadeMm)):1};
+    return {edge:rise(Math.min(1,away(x,y,own,edgeMm)/edgeMm)),fade:fadeMm>0?curve(Math.min(1,away(x,y,has,fadeMm)/fadeMm)):1};
   };
 }
 
