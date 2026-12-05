@@ -28,6 +28,9 @@ Nothing here is placed by eye.
   names for each, and the line the page draws from it at rest. `row-sites-core.mjs` is its pure part;
   `row-sites.test.mjs` tests that part, and `npm test` picks it up. It judges nothing.
   See "The rows and their sites: a survey" below.
+- `row-input.mjs` is that survey's second pass, with input: the pointer over each row, a press, and focus where a row
+  takes it. `row-input-core.mjs` is its pure part; `row-input.test.mjs` tests that part, and `npm test` picks it up.
+  It judges nothing. See "The rows with input: the second pass" below.
 
 ## The rule for a site
 
@@ -520,3 +523,47 @@ it stands at rest. It presses nothing and moves no pointer.
 Limits, printed with it: one size, one frame, the PIN camera (`?studyFrame`), software drawing.
 It writes no file and removes none; the browser's profile stays in one folder
 (`anchor-sites-row-sites-profile` in the temporary folder, or `--profile`), its size printed.
+
+## The rows with input: the second pass
+
+`row-input.mjs` (its pure part `row-input-core.mjs`, its tests `row-input.test.mjs`) gives each row input and reads
+what the page does. It judges nothing: every line is headed "survey with input, nothing judged, BUILT <id>", it
+makes no verdict, the exit code is 4 when the pass was made (2 when it could not be made), and no check hangs on it.
+The first pass (`row-sites.mjs`) is not changed by it and still presses nothing. Ordered by the lead, 5 December 2026.
+
+    npm run build
+    node tools/anchor-sites/row-input.mjs --built <the commit the dist was built from> [--size 1920x1080] [--frame 0] [--wait 30] [--dist dist] [--only FI-4,FI-3] [--profile <folder>]
+
+`--built` is the runner's word for the build. It is printed on every line and is not checked against the dist.
+
+For each screen of the config, held at `?studyFrame=<frame>`, and for each row (as the first pass finds them), in order:
+- the pointer over the row's middle, read after the page has drawn; then the pointer away, read again. The middle is
+  that of the row's own box where the page gives the row one, and of its words where it does not. Away is the
+  page's corner, [1, 1];
+- the press: the pointer on the row's middle, down and up, read. When the press changed a reading and not the
+  address, the pointer goes away and the page is read once more;
+- the focus, only where the row or a control inside it takes focus: it is given focus, and the page is read.
+  No key is pressed.
+
+What is read each time: the hairline layer's lines and dots by id and state, the sites the scene's last drawn event
+carries and their state (facing or turned away), and the address. Nothing else is compared. For a press, apart:
+where the focus is and how many things stand open (a dialog, an open `details`, an `aria-expanded="true"`), to say
+whether the press changed the page.
+
+So that no row colours another's reading, the screen is loaded fresh after any row that answered in any way, and
+after every focus. A row whose middle is outside the picture or lies under something else is not tried, and is
+listed. Nothing is scrolled.
+
+The lines it prints: every row that answered input in any way, with what it did; the rows the first pass listed
+NOT READ AT REST, by name, with what input showed; the rows not reached; and the counts, the presses that changed
+the page among them.
+
+The instrument's own proof is printed before the lists: on how many of the rows tried the pointer arrived (the row
+answered `:hover`) and the press landed (the page's own pointer-down was heard on the row; listened for, never
+sent). A row where it did not is named there.
+
+Limits, printed with it: one size, one frame, the PIN camera (`?studyFrame`), software drawing. A change that
+comes and goes inside the wait (two frames and 700 ms) is not seen. A change in anything that is not read
+(a row's own highlight, a label's words, the picture of the heart) is not seen.
+It writes no file and removes none; the browser's profile stays in one folder
+(`anchor-sites-row-input-profile` in the temporary folder, or `--profile`), its size printed.
