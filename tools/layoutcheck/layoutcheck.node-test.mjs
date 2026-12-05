@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {inventory, settle} from './inventory.mjs';
 import {assertTuple, canvasBound} from './readers.mjs';
 
-const cli = fileURLToPath(new URL('./cli.mjs',import.meta.url));
+const cli = fileURLToPath(new URL('./records.mjs',import.meta.url));
 const config = JSON.parse(readFileSync(new URL('../../config/showcase.json',import.meta.url)));
 const source = '3a82540702d48a56da9f19ab3f376d6b2c341589';
 const starterSource = '5a4eab95d929e62b11229e75678a2994f954ee40';
