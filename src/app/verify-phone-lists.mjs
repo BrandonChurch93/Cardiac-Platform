@@ -33,6 +33,11 @@ function measure(){
     outline:read?.heart.outline??null,outlineShare:read?.heart.outline?+((read.heart.outline[3]-read.heart.outline[1])/H).toFixed(4):null,
     list:box(list),listScroll:list?[list.scrollHeight,list.clientHeight,list.scrollWidth,list.clientWidth]:null,
     cards:all('a[class*=caseCard]').length,firstCard:box(q('a[class*=caseCard]')),
+    // What the list's own head row carries at the wider sizes, and where it stands here.
+    boardHead:!!q('[data-case-board] [class*=boardHead]'),play:box(q('[data-list-play]')),playWords:q('[data-list-play]')?.textContent.trim()??null,
+    count:all('[data-case-count]').map(e=>{const r=e.getBoundingClientRect(),o=getComputedStyle(e);return {words:e.textContent.trim(),box:[r.left,r.top,r.right,r.bottom].map(n=>+n.toFixed(1)),fontPx:parseFloat(o.fontSize),inView:r.top>=0&&r.bottom<=H&&r.left>=0&&r.right<=W&&r.width>0,
+      onTop:(()=>{const t=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return !!t&&(t===e||e.contains(t))})()}}),
+    day:q('[data-phone-sheet] [class*=place]')?.textContent??null,
     beat:box(beat),sheet:box(sheet),sheetTopShare:sheet?+(sheet.getBoundingClientRect().top/H).toFixed(4):null,handle:!!q('[data-phone-sheet]>button'),
     beatWhole:!!beat&&!!sheet&&beat.getBoundingClientRect().top>=head.getBoundingClientRect().bottom-0.5&&beat.getBoundingClientRect().bottom<=sheet.getBoundingClientRect().top+0.5,
     outlineClear:read?.heart.outline&&sheet?[+(read.heart.outline[1]-head.getBoundingClientRect().bottom).toFixed(1),+(beat.getBoundingClientRect().top-read.heart.outline[3]).toFixed(1)]:null,belowWindow:below.slice(0,8),h1:all('h1').map(e=>e.textContent),
@@ -73,6 +78,16 @@ try{
       if(code==='IN-2'&&!(row.back.liveHeart?.complete&&row.back.liveHeart.width>0))fail.push('after Back the first card has no heart picture');
       if(!r.phoneHead||r.old.topline||r.old.context||r.old.bottomline)fail.push('the old top line, context row or foot line is in the page');
       if(!r.beatWhole)fail.push('the bottom line is not whole in view above the sheet');
+      // The lead's conditions for the lists (6:42 PM MT). On the phone the first card is
+      // whole in view on arrival; "Play the case" keeps a whole touch target; the count
+      // of cases is in view, readable and in no row of its own.
+      const touch=cfg.layout.minTouchPx,least=cfg.layout.text.minCapShare;
+      if(size==='phone'&&!(r.firstCard&&r.firstCard.top>=r.list.top-0.5&&r.firstCard.bottom<=Math.min(r.list.bottom,height)+0.5&&r.firstCard.left>=-0.5&&r.firstCard.right<=width+0.5))fail.push('the first card is not whole in view on arrival: '+JSON.stringify(r.firstCard)+' in a sheet body '+JSON.stringify(r.list));
+      if(r.boardHead)fail.push('the list\'s own head row is drawn in the sheet');
+      if(code==='IN-2'&&!(r.play&&r.play.width>=touch-0.5&&r.play.height>=touch-0.5&&r.play.top>=0&&r.play.bottom<=height&&r.play.right<=width&&r.playWords.includes(cfg.cases.wording.find(w=>w.id==='play-the-case').text)))fail.push('"Play the case" is not a whole '+touch+' px target in view: '+JSON.stringify(r.play));
+      if(code!=='IN-2'&&r.play)fail.push('"Play the case" is drawn where the list has none');
+      if(r.count.length!==1||!r.count[0].inView||!r.count[0].onTop||Number(r.count[0].words.match(/\d+/)?.[0])!==r.cards)fail.push('the count of cases is not one readable number in view equal to the '+r.cards+' cards: '+JSON.stringify(r.count));
+      if(!r.day?.includes(cfg.cases.today))fail.push('the day is not in the sheet\'s heading: '+r.day);
       if(r.handle)fail.push('the list sheet has a handle');
       if(Math.abs(r.sheetTopShare-cfg.layout.phone.heartTopShare)>0.002)fail.push('the sheet\'s top is at '+r.sheetTopShare);
       if(r.outlineShare<cfg.layout.phone.heartMinShare[size])fail.push('the outline is '+r.outlineShare+' of the screen height, under the least');
@@ -83,7 +98,7 @@ try{
       if(r.belowWindow.length)fail.push('below the window: '+r.belowWindow.join(', '));
       if(row.errors.length)fail.push('page errors: '+row.errors.join(' | '));
       row.failures=fail;receipt.failures+=fail.length;receipt.rows.push(row);
-      console.log([size,code,'head ends',r.headEnds,'doc',r.documentHeight+'/'+height,'outline',JSON.stringify(r.outline?.map(n=>+n.toFixed(1))),'share',r.outlineShare,'sheet top',r.sheet?.top,'beat whole',r.beatWhole,'outline clear of head and line',JSON.stringify(r.outlineClear),'cards',r.cards,'sheet scroll',JSON.stringify(r.listScroll?.slice(0,2)),'focus whole',row.focus.map(f=>f.whole).join(),'back',JSON.stringify(row.back)].join(' '));
+      console.log([size,code,'head ends',r.headEnds,'doc',r.documentHeight+'/'+height,'outline',JSON.stringify(r.outline?.map(n=>+n.toFixed(1))),'share',r.outlineShare,'sheet top',r.sheet?.top,'beat whole',r.beatWhole,'outline clear of head and line',JSON.stringify(r.outlineClear),'cards',r.cards,'first card',JSON.stringify(r.firstCard&&[r.firstCard.top,r.firstCard.bottom]),'sheet body',JSON.stringify(r.list&&[r.list.top,r.list.bottom]),'play',JSON.stringify(r.play&&[r.play.left,r.play.top,r.play.right,r.play.bottom]),'count',JSON.stringify(r.count.map(c=>[c.words,c.fontPx,...c.box])),'sheet scroll',JSON.stringify(r.listScroll?.slice(0,2)),'focus whole',row.focus.map(f=>f.whole).join(),'back',JSON.stringify(row.back)].join(' '));
       for(const f of fail)console.log('  FAIL '+f);
       await page.close();
     }

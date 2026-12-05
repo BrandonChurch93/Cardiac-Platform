@@ -1,0 +1,123 @@
+// The smoke for the bottom safe inset (a phone's home bar) below the medium breakpoint.
+// Real heart, frozen on one beat frame; one local Chromium process, one page at a time.
+//   node src/app/verify-phone-inset.mjs <a private directory for the pictures and the receipt>
+// Each screen is read twice at each size: plain, and with a bottom safe inset
+// (SAFE_INSET, default the 34 px the gate's phone probes set). It fails unless, with
+// the inset: the page is no longer than the window; the sheet's glass reaches the
+// room's bottom edge; a sheet with a handle rests one inset higher than plain and
+// rises to the same line as plain; the heart's outline is where it is plain; the
+// bottom line is whole in view above the sheet; the sheet's heading and, on FI-4,
+// the first finding's label and value are whole above the safe line at rest; the
+// sheet's last content can be brought above the safe line; the handle works by key
+// and by finger. Plain, the rows must equal what verify-phone-sheets.mjs reads.
+import {createServer} from 'vite';
+import {chromium} from 'playwright-core';
+import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {homedir} from 'node:os';
+import {execFileSync} from 'node:child_process';
+const out=process.argv[2];
+if(!out)throw Error('Provide a private evidence directory');
+mkdirSync(out,{recursive:true});
+const cfg=JSON.parse(readFileSync('config/showcase.json','utf8'));
+const codes=(process.env.SCREENS??'FI-4,PL-2,PL-4,TW-3,HO-3,IN-1,PO-1,SY-3,IN-2,IN-3').split(',');
+const sizes=['phone','tablet'].filter(n=>!process.env.SIZES||process.env.SIZES.split(',').includes(n)).map(n=>[n,cfg.layout.sizes[n]]);
+const inset=Number(process.env.SAFE_INSET??34);
+const demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
+const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)+'?studyFrame=19'};
+const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'warn'});await server.listen();
+const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
+const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const base='http://127.0.0.1:'+server.httpServer.address().port;
+const receipt={failures:0,inset,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--short'],{encoding:'utf8'}).trim().split('\n').filter(Boolean),browser:browser.version(),rows:[]};
+function measure(){
+  const r=e=>{if(!e)return null;const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom].map(n=>+n.toFixed(1))};
+  const q=s=>document.querySelector(s),H=innerHeight;
+  const read=q('#priorbeat-heart')?.priorbeatReadout?.(),sheet=q('[data-phone-sheet]'),body=q('[data-sheet-body]'),head=q('[data-phone-head]'),beat=q('[data-beat-line]'),room=q('[data-phone-room]');
+  const probe=document.createElement('span');probe.style.cssText='position:fixed;padding-bottom:env(safe-area-inset-bottom,0px)';document.body.append(probe);const safe=parseFloat(getComputedStyle(probe).paddingBottom);probe.remove();
+  const panel=sheet?.querySelector('[class*=sheetPanel]'),dt=panel&&[...panel.querySelectorAll('dt')].filter(e=>e.getBoundingClientRect().height>0).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+  const leaf=panel&&[...panel.querySelectorAll('*')].find(e=>!e.children.length&&e.textContent.trim()&&e.getBoundingClientRect().height>0);
+  return {window:[innerWidth,H],safe,doc:document.documentElement.scrollHeight,headEnds:head?+head.getBoundingClientRect().bottom.toFixed(1):null,
+    outline:read?.heart.outline?.map(n=>+n.toFixed(1))??null,room:r(room),sheet:r(sheet),sheetAt:sheet?.dataset.sheetAt??null,held:sheet?.dataset.sheetHeld==='true',handle:r(sheet?.querySelector(':scope>button')),
+    body:r(body),bodyScroll:body?[body.scrollTop,body.scrollHeight,body.clientHeight]:null,h1:r(sheet?.querySelector('h1')),beat:r(beat),control:r(beat?.querySelector('button')),marks:r(q('[data-layer-marks]')),
+    firstRow:dt?{label:dt.textContent.trim(),labelBox:r(dt),value:dt.nextElementSibling.textContent.trim(),valueBox:r(dt.nextElementSibling)}:leaf?{label:leaf.textContent.trim().slice(0,40),labelBox:r(leaf)}:null,
+    last:r(body?.lastElementChild?.lastElementChild??body?.lastElementChild)};
+}
+const near=(a,b,by=0.6)=>Math.abs(a-b)<=by;
+try{
+  for(const [size,{width,height}] of sizes){
+    for(const code of codes){
+      const row={size,code,errors:[]},fail=[];
+      for(const look of ['plain','inset']){
+        const context=await browser.newContext({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+        const page=await context.newPage(),cdp=await context.newCDPSession(page);
+        if(look==='inset')await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{bottom:inset,bottomMax:inset,top:0,left:0,right:0}});
+        page.on('pageerror',e=>row.errors.push(look+': '+String(e).slice(0,300)));
+        await page.goto(base+address(code));
+        await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.waitForTimeout(700);
+        const at={rest:await page.evaluate(measure)};
+        await page.screenshot({path:join(out,size+'-'+code+'-'+look+'-rest.png')});
+        const handle=page.locator('[data-phone-sheet]>button');
+        if(at.rest.handle){
+          // By key: Enter raises, End scrolls nothing but the sheet's own body is then scrolled to its end by hand.
+          await handle.focus();await page.keyboard.press('Enter');await page.waitForTimeout(250);
+          at.raised=await page.evaluate(measure);
+          await page.locator('[data-sheet-body]').evaluate(e=>e.scrollTo(0,e.scrollHeight));await page.waitForTimeout(150);
+          at.end=await page.evaluate(measure);
+          await page.screenshot({path:join(out,size+'-'+code+'-'+look+'-raised-end.png')});
+          await page.keyboard.press('Escape');await page.waitForTimeout(250);
+          at.lowered=await page.evaluate(measure);
+          // By finger: drag the handle up past half way and let go, then down again.
+          const drag=async(from,to)=>{const x=Math.round(width/2);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:from}]});
+            for(let j=1;j<=10;j++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(from+(to-from)*j/10)}]});await page.waitForTimeout(30)}
+            await page.waitForTimeout(250);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(900)};
+          const mid=(at.lowered.handle[1]+at.lowered.handle[3])/2,travel=at.lowered.sheet[1]-at.raised.sheet[1];
+          await drag(mid,mid-travel*0.8);at.dragUp=await page.evaluate(measure);
+          const mid2=(at.dragUp.handle[1]+at.dragUp.handle[3])/2;
+          await drag(mid2,mid2+travel*0.8);at.dragDown=await page.evaluate(measure);
+        }else{
+          await page.locator('[data-sheet-body]').evaluate(e=>e.scrollTo(0,e.scrollHeight));await page.waitForTimeout(150);
+          at.end=await page.evaluate(measure);
+          await page.screenshot({path:join(out,size+'-'+code+'-'+look+'-end.png')});
+        }
+        row[look]=at;await context.close();
+      }
+      const p=row.plain,i=row.inset,safeLine=height-inset;
+      if(p.rest.safe!==0)fail.push('plain: the browser reports an inset of '+p.rest.safe);
+      if(i.rest.safe!==inset)fail.push('with the inset the browser reports '+i.rest.safe+', not '+inset);
+      for(const [name,m] of Object.entries(i))if(m.doc>height)fail.push('with the inset, '+name+': the page is '+m.doc+' px long in a window of '+height);
+      for(const [name,m] of Object.entries(i))if(!near(m.sheet[3],m.room[3]))fail.push('with the inset, '+name+': the sheet ends at '+m.sheet[3]+', the room at '+m.room[3]);
+      // How far the room's own box reaches below the safe line: the whole inset, or nothing where a row stands under the room.
+      row.roomBelowSafeLine=+Math.max(0,i.rest.room[3]-safeLine).toFixed(1);
+      if(p.rest.handle){
+        if(!near(i.rest.sheet[1],p.rest.sheet[1]-inset))fail.push('with the inset the sheet rests at '+i.rest.sheet[1]+'; plain '+p.rest.sheet[1]+' less the inset is '+(p.rest.sheet[1]-inset).toFixed(1));
+        if(!near(Math.min(i.rest.sheet[3],safeLine)-i.rest.sheet[1],p.rest.sheet[3]-p.rest.sheet[1]))fail.push('with the inset the sheet at rest shows '+(Math.min(i.rest.sheet[3],safeLine)-i.rest.sheet[1]).toFixed(1)+' px above the safe line, plain '+(p.rest.sheet[3]-p.rest.sheet[1]).toFixed(1));
+        if(p.rest.control&&!near(i.rest.control[1],p.rest.control[1]-inset))fail.push('with the inset the control stands at '+JSON.stringify(i.rest.control)+', plain '+JSON.stringify(p.rest.control));
+        if(!near(i.raised.sheet[1],p.raised.sheet[1]))fail.push('with the inset the sheet rises to '+i.raised.sheet[1]+', plain to '+p.raised.sheet[1]);
+        if(!near(i.lowered.sheet[1],i.rest.sheet[1])||i.lowered.sheetAt!=='rest')fail.push('with the inset Escape lowers the sheet to '+i.lowered.sheet[1]);
+        if(i.raised.sheetAt!=='raised')fail.push('with the inset Enter did not raise the sheet');
+        if(!near(i.dragUp.sheet[1],i.raised.sheet[1])||!near(i.dragDown.sheet[1],i.rest.sheet[1]))fail.push('with the inset a finger leaves the sheet at '+i.dragUp.sheet[1]+' (up) and '+i.dragDown.sheet[1]+' (down)');
+        if(!near(p.dragUp.sheet[1],p.raised.sheet[1])||!near(p.dragDown.sheet[1],p.rest.sheet[1]))fail.push('plain a finger leaves the sheet at '+p.dragUp.sheet[1]+' (up) and '+p.dragDown.sheet[1]+' (down)');
+        if(i.rest.h1&&i.rest.h1[3]>Math.min(safeLine,i.rest.room[3])+0.5)fail.push('with the inset the sheet\'s h1 ends at '+i.rest.h1[3]+', below the safe line '+safeLine);
+      }else if(!near(i.rest.sheet[1],p.rest.sheet[1]))fail.push('with the inset the held sheet\'s top is at '+i.rest.sheet[1]+', plain '+p.rest.sheet[1]);
+      if(p.rest.outline&&(!i.rest.outline||i.rest.outline.some((n,k)=>!near(n,p.rest.outline[k],1))))fail.push('with the inset the heart\'s outline is '+JSON.stringify(i.rest.outline)+', plain '+JSON.stringify(p.rest.outline));
+      if(i.rest.beat&&!(i.rest.beat[1]>=i.rest.headEnds-0.5&&i.rest.beat[3]<=i.rest.sheet[1]+0.5))fail.push('with the inset the bottom line '+JSON.stringify(i.rest.beat)+' is not whole above the sheet at '+i.rest.sheet[1]);
+      if(i.rest.beat&&i.rest.outline&&i.rest.outline[3]>(i.rest.marks??i.rest.beat)[1]+0.5)fail.push('with the inset the heart\'s outline ends at '+i.rest.outline[3]+', under the row below it at '+(i.rest.marks??i.rest.beat)[1]);
+      if(code==='FI-4'&&size==='phone'){const f=i.rest.firstRow;
+        if(!(f?.valueBox&&f.labelBox[3]<=safeLine+0.5&&f.valueBox[3]<=safeLine+0.5&&f.labelBox[1]>=i.rest.body[1]-0.5))fail.push('with the inset the first finding is not whole above the safe line '+safeLine+': '+JSON.stringify(f))}
+      if(i.end.last&&i.end.last[3]>Math.min(safeLine,i.end.room[3])+0.5)fail.push('with the inset the sheet\'s last content ends at '+i.end.last[3]+' when scrolled to its end, below the safe line '+safeLine);
+      if(row.errors.length)fail.push('page errors: '+row.errors.join(' | '));
+      row.failures=fail;receipt.failures+=fail.length;receipt.rows.push(row);
+      const line=(look,m)=>[size,code,look,'doc',m.rest.doc+'/'+height,'head ends',m.rest.headEnds,'outline',JSON.stringify(m.rest.outline),'marks',JSON.stringify(m.rest.marks&&[m.rest.marks[1],m.rest.marks[3]]),'control',JSON.stringify(m.rest.control),'bottom line',JSON.stringify(m.rest.beat&&[m.rest.beat[1],m.rest.beat[3]]),
+        'sheet rest',m.rest.sheet[1]+'-'+m.rest.sheet[3],'raised',m.raised?.sheet[1]??'(held)','after Escape',m.lowered?.sheet[1]??'-','finger up',m.dragUp?.sheet[1]??'-','finger down',m.dragDown?.sheet[1]??'-','h1',JSON.stringify(m.rest.h1&&[m.rest.h1[1],m.rest.h1[3]]),
+        'first row',JSON.stringify(m.rest.firstRow),'last content at the end',JSON.stringify(m.end.last&&[m.end.last[1],m.end.last[3]])].join(' ');
+      console.log(line('plain',p));console.log(line('inset '+inset,i));
+      for(const f of fail)console.log('  FAIL '+f);
+    }
+  }
+}finally{
+  writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,1));
+  await browser.close();await server.close();
+}
+console.log(receipt.failures?receipt.failures+' failures':'no failures');
+if(receipt.failures)process.exitCode=1;

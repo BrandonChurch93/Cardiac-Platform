@@ -1,5 +1,5 @@
 import React,{useId,useState} from 'react';
-import {config,type Case,type Screen} from './routes';
+import {config,word,type Case,type Screen} from './routes';
 import {signed} from '../copy/record';
 import {Arrow} from '../ui/chrome';
 import {HairlineLayer} from './hairlines';
@@ -40,11 +40,13 @@ export type PhoneRoomProps={
   // The sheet's foot.
   previous?:Step,next?:Step,limits?:string,tools:React.ReactNode,beat:Beat,
   // A case list: the sheet stays at the heart's line and the bottom line stands above it.
-  list?:boolean,
+  // Its heading carries what the list's own head row carries at the wider sizes: the
+  // day beside the facility and, where the list has it, "Play the case" beside the h1.
+  list?:boolean,play?:()=>void,
   slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,
   keys?:PhoneKeys,
 };
-export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,beat,list=false,slot,open,keys=phoneKeys()}:PhoneRoomProps){
+export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,beat,list=false,play,slot,open,keys=phoneKeys()}:PhoneRoomProps){
   const [moved,setAt]=useState<SheetAt>('rest'),at:SheetAt=list?'raised':moved;
   const raised=at==='raised'&&!list;
   // A folded panel's chip opens its panel in the sheet's panel box: the chip names that box and says its own panel is not open.
@@ -69,7 +71,8 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
         heading={<>
           <div className={css.groupLine}>{group} <b>/</b> {s.view??'Overview'}</div>
           <h1 tabIndex={-1}>{title[0].toUpperCase()+title.slice(1)}</h1>
-          <p className={css.place}><span>{config.cases.hospital}</span>{p&&<span>{p.procedure} · {p.status}</span>}</p>
+          <p className={css.place}><span>{config.cases.hospital}</span>{list&&<span>{config.cases.today}</span>}{p&&<span>{p.procedure} · {p.status}</span>}</p>
+          {play&&<button type="button" className={css.listPlay} data-list-play="true" onClick={play}><span aria-hidden="true">▷</span> {word('play-the-case')}</button>}
         </>}
         foot={<>
           {previous&&next&&<nav className={css.steps} aria-label="Workflow steps"><a className={css.stepBack} href={previous.href}><Arrow back/>{previous.label}</a><a className={css.stepOn} href={next.href}>{next.label}<Arrow/></a></nav>}
