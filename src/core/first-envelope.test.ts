@@ -222,6 +222,40 @@ describe('the frame-rate fallback while the envelope is being worked on',()=>{
     expect(ratio(a)).toEqual([[1,'pixel-ratio',1,.75],[2,'pixel-ratio',.75,.5]]);
     a.dispose();
   });
+  // Lead, 8:06 AM MT, 5 December 2026: "The word: `tier`, read once where studyFrame is read. It is taken only where its value is
+  // the name of the level the page runs"; "on that page the level is the address's, and the fallback takes NO step. … The page
+  // moves as ever."; "with the word, the slow callbacks that drive a step today drive none; without it, the step comes as today;
+  // with another value, as without." The level's name is read here from the page's own readout, quality.tier.
+  it('with the level named in the address (?tier=) the slow callbacks that drive a step drive none, and the page moves as ever; with no word, or another value, the step comes as today',()=>{
+    state.workMs=8;const plain=setup(),level=plain.read().quality.tier;plain.dispose();again();
+    expect(typeof level).toBe('string');expect(level).not.toBe('');
+    // Twenty-six slow callbacks: two windows in a row under the rate, which is a step today.
+    const slow=(search:string)=>{state.workMs=8;const a=setup(search);for(let i=0;i<26;i++)a.tick(250);return a;};
+    for(const search of ['','?tier=','?tier=another','?tier='+level!.toUpperCase(),'?tier='+level+'x','?level='+level]){
+      const a=slow(search);
+      expect(ratio(a),search).toEqual([[1,'pixel-ratio',1,.75]]);expect(a.read().canvas.pixelRatio,search).toBe(.75);
+      expect(a.read().quality.held,search).toBe(false);expect(a.read().quality.fallbackStep,search).toBe(1);
+      a.dispose();again();
+    }
+    for(const search of ['?tier='+level,'?a=1&tier='+level]){
+      const a=slow(search);
+      expect(ratio(a),search).toEqual([]);expect(a.read().canvas.pixelRatio,search).toBe(1);
+      expect(a.read().quality.held,search).toBe(true);expect(a.read().quality.fallbackStep,search).toBe(0);expect(a.read().quality.tier,search).toBe(level);
+      // It never comes, however long the page stays slow; and the page moves as ever: a picture and its event at every callback.
+      const before=a.events.length;
+      for(let i=0;i<120;i++)a.tick(250);
+      expect(ratio(a),search).toEqual([]);expect(a.read().canvas.pixelRatio,search).toBe(1);expect(a.events.length-before,search).toBe(120);
+      // The callbacks with envelope work in them are counted for the judge as on any page.
+      expect(a.read().quality.callbacksLeftOut,search).toBe(146);
+      a.dispose();again();
+    }
+  });
+  it('a page without the word is the page it was: the same pictures at the same callbacks, with the same envelopes, as a page with it until the step',()=>{
+    const run=(search:string)=>{state.clock=0;state.order.length=0;state.workMs=8;const a=setup(search);for(let i=0;i<25;i++)a.tick(250);
+      const seen=a.events.map(e=>[e.frame,e.envelope===null]),order=[...state.order];a.dispose();again();return {seen,order};};
+    const level=(()=>{const a=setup(),name=a.read().quality.tier;a.dispose();again();return name;})();
+    expect(run('?tier='+level)).toEqual(run(''));
+  });
   it('a slice that fits takes nothing off: a scene at 25 a second steps, however much envelope work fits between its callbacks',()=>{
     state.workMs=8;const a=setup();
     for(let i=0;i<200;i++)expect(a.tick(40).length).toBeGreaterThan(1);

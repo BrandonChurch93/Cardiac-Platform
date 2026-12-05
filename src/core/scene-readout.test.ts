@@ -33,7 +33,7 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
     expect(a.version).toBe(2);expect(a).toEqual(b);expect(a).not.toBe(b);expect(a.quality.log).not.toBe(b.quality.log);
     expect(Object.keys(a.frame)).toEqual(['index','beatPhase','beatScale','frozen','timeMs','settled','atRest']);
     expect(Object.keys(a.canvas)).toEqual(['backing','cssBox','pixelRatio']);
-    expect(Object.keys(a.quality)).toEqual(['tier','samples','fallbackStep','log','minFps','stepBelowFps','callbacksLeftOut']);
+    expect(Object.keys(a.quality)).toEqual(['tier','samples','fallbackStep','log','minFps','stepBelowFps','callbacksLeftOut','held']);
     expect(Object.keys(a.heart)).toEqual(['outline','centre','depth','envelope','depthNear','depthFar','sizeMm']);expect(a.anchors).toEqual([]);
     expect(Object.keys(a.camera)).toEqual(['fovDeg','azimuth','elevation','focusDepth','depthOfField']);
     expect(Object.keys(a.route)).toEqual(['screen','section','heartState','renderedState']);
@@ -44,8 +44,17 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
     const {source,log}=world(),r=readScene(source);
     expect(r.canvas).toEqual({backing:[1600,800],cssBox:[100,50,800,400],pixelRatio:2});
     expect(r.route).toEqual({screen:'FI-4',section:'',heartState:'H-rest',renderedState:'study'});
-    expect(r.quality).toEqual({tier:'balanced',samples:1,fallbackStep:1,log:[{step:1,kind:'pixel-ratio',from:1.5,to:1,atFrame:12}],minFps:30,stepBelowFps:29.126,callbacksLeftOut:0});
+    expect(r.quality).toEqual({tier:'balanced',samples:1,fallbackStep:1,log:[{step:1,kind:'pixel-ratio',from:1.5,to:1,atFrame:12}],minFps:30,stepBelowFps:29.126,callbacksLeftOut:0,held:false});
     r.quality.log[0].to=99;r.quality.log.push(r.quality.log[0]);expect(log).toEqual([{step:1,kind:'pixel-ratio',from:1.5,to:1,atFrame:12}]);
+  });
+  // Lead, 8:06 AM MT, 5 December 2026: "The readout: YES to ONE new key under quality, `held`, true where the address named the
+  // level, false otherwise."
+  it('quality.held is true only where the scene says the address named the level; a scene that says nothing of it reads false',()=>{
+    const {source}=world();
+    expect(readScene(source).quality.held).toBe(false);
+    expect(readScene({...source,quality:()=>({...source.quality(),held:true})}).quality.held).toBe(true);
+    expect(readScene({...source,quality:()=>({...source.quality(),held:false})}).quality.held).toBe(false);
+    expect(readScene({...source,quality:()=>({...source.quality(),held:'yes' as unknown as boolean})}).quality.held).toBe(false);
   });
   it('gives the outline of the drawn tissue only, at the drawn frame\'s one time, in viewport px',()=>{
     // Straight on, 400 mm away, 30 degree field, canvas 800 x 400 at (100, 50). Box 60 x 100 x 40 at half scale.
@@ -109,7 +118,7 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
     const bare=readScene({...source,core:{},canvas:{width:Number.NaN,height:0,getBoundingClientRect:()=>({left:Number.NaN,top:0,width:0,height:0})},
       asked:undefined,renderedState:undefined,quality:()=>({pixelRatio:null,log:[],minFps:null,stepBelowFps:null}),frozen:()=>true});
     expect(bare).toEqual({version:2,frame:{index:null,beatPhase:null,beatScale:null,frozen:true,timeMs:null,settled:false,atRest:false},canvas:{backing:null,cssBox:null,pixelRatio:null},
-      quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null,callbacksLeftOut:0},heart:{outline:null,centre:null,depth:null,envelope:null,depthNear:null,depthFar:null,sizeMm:null},
+      quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null,callbacksLeftOut:0,held:false},heart:{outline:null,centre:null,depth:null,envelope:null,depthNear:null,depthFar:null,sizeMm:null},
       camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null,depthOfField:null},floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[],screenBox:null},
       depthOrder:{room:null,floor:null,heart:null},light:null,anchors:[],
       route:{screen:null,section:null,heartState:null,renderedState:null},scene:{pxPerMmAtHeart:null,drawn:0},tissue:{layers:[],reason:null}});

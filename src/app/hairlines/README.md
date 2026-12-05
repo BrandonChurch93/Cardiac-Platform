@@ -54,6 +54,20 @@ that an answer breaks, and the tests judge the search by the audit.
   Whether row lines are drawn at all (none below the medium breakpoint) is asked by the same `mediumQuery`, not by the
   layer's width (`sourceLines`, `Scene.mediumOrWider`).
 
+## Sites that are seen
+
+A label, a row's line and a spot go to a site only while the site is seen (`seen` in `frame.ts`), asked of each frame
+alone. The scene's word for it is `visibleThroughBeat` on each anchor of the drawn event: true when the site faces the
+eye and is unhidden at every frame time of the beat for the present view, false when not, null while that answer is not
+worked out. The layer reads the word when it is true or false; where it is null or absent, `facing` stands in.
+
+A label on a site that is not seen leaves with one of two reasons (`HiddenReason` in `solver.ts`): `turned-away` when
+the site does not face the eye, `behind-tissue` when it faces the eye and nearer tissue stands before it. Either way a
+selected label keeps its selection and comes back when its site is seen again.
+
+A named limit: the solver keeps a line clear of other labels' dots, of surfaces and of rows' lines, not of bare sites.
+A site with no label and no row's line paints nothing of this layer's, so a line may pass over its place.
+
 ## Smokes
 
 `node src/app/hairlines/<smoke>.mjs <new folder outside the repo>`. Each says at its head what it reads and what in it
