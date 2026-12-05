@@ -429,6 +429,22 @@ it('rests the sheet one bottom safe inset higher and leaves the heart and the ra
   expect(source).toContain("export const sheetSafeVar='--safe-inset';");
   expect(source).toMatch(/sheetBox\(el\.ownerDocument\.documentElement\.clientHeight,keys\.heartTopShare,keys\.sheetRestTopShare,Number\.isFinite\(safe\)\?safe:0\)/);
 });
+it('stands the head\'s stage row aside, not drawn, while a chart is open as its own workspace',()=>{
+  const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
+  // One rule, display:none: what it names has no box, takes no focus and is not read out, and all of it is back when the chart closes.
+  expect(rules).toMatch(/\.room:has\(\[data-wall-workspace=phone\]\) :is\(\.headNavs,\.stage,\.low,\.handle,\.sheetHead,\.sheetFoot\)\{display:none\}/);
+});
+it('stands the head below a top safe inset, once, and gives nothing up when none is reported',()=>{
+  const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
+  // The head's own padding: the inset the browser reports, 0px where it reports none. The head's ground fills the inset.
+  expect(rules).toMatch(/\.head\{[^}]*padding:env\(safe-area-inset-top,0px\) 16px 0;[^}]*background:var\(--bg\)/);
+  // A chart opened as its own workspace: the page already keeps that workspace under the inset, so the head does not again.
+  expect(rules).toMatch(/\.room:has\(\[data-wall-workspace=phone\]\) \.head\{padding-top:0\}/);
+  // Where the head's first row starts at the head's top edge (no name above the Demo data mark), no ring is drawn above it.
+  expect(rules).toMatch(/\.head:has\(\.whoCase:only-child\) \.headTop :is\(a,button\):focus-visible\{outline-offset:-2px\}/);
+  // Nothing else in the room reads the top inset.
+  expect(count(rules,/safe-area-inset-top/g)).toBe(1);
+});
 it('keeps the name, age and case number in the head and the group line and title in the sheet on the key screen',()=>{
   const h=screen('FI-4'),head=h.slice(h.indexOf('<header'),h.indexOf('</header>')),sheet=h.slice(h.indexOf('data-phone-sheet'));
   expect(head).toContain(demo.patient+', '+demo.age);expect(head).toContain('>'+demo.id+'<');

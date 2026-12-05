@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {coast,dragged,guideAimed,guideLeft,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,openRow,restHolds,stripRoom,stripToggled,wholeRows} from './sheetPosition';
+import {coast,dragged,guideAimed,guideLeft,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,standing,openRow,restHolds,stripRoom,stripToggled,wholeRows} from './sheetPosition';
 import {config} from './routes';
 import {phoneKeys} from './phoneKeys';
 
@@ -160,4 +160,34 @@ it('lowers when the guide leaves or ends only if the guide raised it and the vis
   expect(guideLeft('raised',false)).toBeNull();
   expect(guideLeft('rest',true)).toBeNull();
   expect(guideLeft('rest',false)).toBeNull();
+});
+it('stands the body scrolled by the least that shows the lit row whole, taken up to a line\'s edge',()=>{
+  // Boxes measured from the top of the body's content: a heading of three lines, then rows 30 px apart, each one 18 px line.
+  const lines=[{top:0,bottom:14},{top:16,bottom:42},{top:46,bottom:62},{top:80,bottom:98},{top:110,bottom:128},{top:140,bottom:158},{top:170,bottom:188}];
+  const lit={top:104,bottom:134};
+  // The room holds the row where it stands: the body stays at 0.
+  expect(standing(lit,lines,134,400)).toBe(0);
+  expect(standing(lit,lines,200,400)).toBe(0);
+  // Short by 0.4 px: one whole px shows the row, and no line is cut at 1 (the one line here starts at 4).
+  expect(standing(lit,[{top:4,bottom:14}],133.6,400)).toBe(1);
+  // Short by 24: at 24 the second heading line (16 to 42) would stand cut, so the body goes on to that line's end.
+  expect(standing(lit,lines,110,400)).toBe(42);
+  // Short by 44: 44 is between two lines, nothing is cut, the least stands.
+  expect(standing(lit,lines,90,400)).toBe(44);
+  // Short by 50: the third line (46 to 62) would be cut; its end is 62.
+  expect(standing(lit,lines,84,400)).toBe(62);
+  // Two lines side by side cut at once: the body clears the longer.
+  expect(standing(lit,[{top:40,bottom:58},{top:44,bottom:70}],84,400)).toBe(70);
+  // Half a px of a line over the edge is that line's edge, not a cut.
+  expect(standing(lit,[{top:40,bottom:50.4}],84,400)).toBe(50);
+  // A line the least would cut and that ends below the lit row's top (it stands beside the row): the row goes to the body's top, no further.
+  expect(standing(lit,[{top:90,bottom:120}],40,400)).toBe(104);
+  // The row is never cut for a line's sake: the amount is never more than the row's top.
+  for(const room of [31,40,60,84,90,110,133])expect(standing(lit,lines,room,400)).toBeLessThanOrEqual(104);
+  for(const room of [31,40,60,84,90,110,133])expect(standing(lit,lines,room,400)).toBeGreaterThanOrEqual(134-room);
+  // The body cannot scroll that far: it goes as far as it can.
+  expect(standing(lit,lines,90,30)).toBe(30);
+  // A room the row does not fit in: no amount shows it whole, and the caller is told so.
+  expect(standing(lit,lines,29,400)).toBeNull();
+  expect(standing(lit,lines,30,400)).toBe(104);
 });

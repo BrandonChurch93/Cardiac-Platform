@@ -32,7 +32,10 @@
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
 
 /* The head. */
-.head{position:relative;z-index:2;flex:none;padding-inline:16px;background:var(--bg);border-bottom:1px solid var(--line)}
+/* The head stands below a top inset the browser reports (a notch, a status bar)
+   and its own ground fills the inset. Where none is reported the value is 0px
+   and the head gives nothing up. */
+.head{position:relative;z-index:2;flex:none;padding:env(safe-area-inset-top,0px) 16px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .headTop{display:flex;align-items:center;gap:8px}
 .index{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);padding:0;color:var(--muted)}
 .index svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
@@ -47,6 +50,10 @@
    box stays inside the window: nothing lifts it. */
 .who:has(>.whoCase:only-child){padding-top:0}
 .whoCase:only-child{margin-top:0}
+/* On those screens the first row starts at the head's own top edge, so a keyboard ring drawn
+   outside a box there would stand above the head: cut by the window's top, or over a top
+   inset. In that row the ring is drawn on the inside of each box's edge. */
+.head:has(.whoCase:only-child) .headTop :is(a,button):focus-visible{outline-offset:-2px}
 .headNavs{display:flex;flex-wrap:wrap;column-gap:20px;border-top:1px solid var(--line)}
 .headNavs nav{display:flex;flex:1 1 auto;justify-content:space-between;gap:4px}
 .headNavs nav+nav{flex:0 1 auto;gap:8px}
@@ -83,6 +90,12 @@
 .folds{position:absolute;top:0;right:16px;display:flex;gap:8px}
 .fold{display:inline-flex;align-items:center;gap:6px;padding-inline:8px;font-size:max(14px,var(--text-min));color:var(--ink)}
 .low{position:relative;z-index:1;flex:none;height:calc(var(--room)*(var(--sheet-rest) - var(--heart-share)) - var(--safe-inset));display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:0 16px 12px}
+/* The band is never shorter than what it holds: in a short window with a bottom safe inset the sum above is
+   less than the band's two rows, and the marks then stood over the heart's outline. The stage gives the height.
+   In a window 700 px tall or less the band gives the inset back from its bottom padding, down to 8 px, so that
+   the heart keeps its least share; with no inset the padding is as above. */
+.low{min-height:min-content}
+@media(max-height:700px){.low{padding-bottom:max(8px,calc(12px - var(--safe-inset)))}}
 
 /* The band's painted rows, in one box at the band's foot: it carries the band's one mark. */
 .band{display:flex;flex-direction:column;gap:8px}
@@ -195,8 +208,13 @@
 
 /* A chart opened as its own workspace on a phone (WallSketch.tsx) takes the whole
    room under the head, as it did before: the heart, the marks, the bottom line
-   and the sheet's own handle, heading and foot stand aside until it is closed. */
-.room:has([data-wall-workspace=phone]) :is(.stage,.low,.handle,.sheetHead,.sheetFoot){display:none}
+   and the sheet's own handle, heading and foot stand aside until it is closed.
+   So does the head's row of stage words: the chart's last control needs its
+   height at 375 x 667. Aside is not drawn: no box, no focus, back at "Close wall chart". */
+.room:has([data-wall-workspace=phone]) :is(.headNavs,.stage,.low,.handle,.sheetHead,.sheetFoot){display:none}
+/* That workspace's page already keeps itself under the top inset (room.module.css),
+   so the head does not keep it a second time. */
+.room:has([data-wall-workspace=phone]) .head{padding-top:0}
 .room:has([data-wall-workspace=phone]) .main{padding-bottom:0}
 .room:has([data-wall-workspace=phone]) .sheet{position:relative;flex:1 1 0;min-height:0;height:auto;border-top:0}
 .room:has([data-wall-workspace=phone]) .sheetBody{display:grid;overflow:hidden;padding:0}

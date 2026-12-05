@@ -54,6 +54,7 @@ try{for(const [width,height] of [[375,667],[390,844]]){
    assert(data.capsule[1]+data.capsule[3]<=height-34&&data.capsule[3]>=44&&parseFloat(data.radius)>20);
    assert(data.header[1]>=20&&data.chart[1]+data.chart[3]<=height-34);
    for(const t of data.targets)assert(t.hit&&t.box[2]>=44&&t.box[3]>=44,'Control not fully exposed: '+JSON.stringify(t));
+   {const spare=await p.evaluate(()=>{const pane=document.querySelector('[class*="chartControls"]'),ends=pane?[...pane.querySelectorAll('button,select,input,summary')].map(e=>e.getBoundingClientRect().bottom):[];return ends.length?pane.getBoundingClientRect().bottom-Math.max(...ends):null});assert(spare===null||spare>=4,'The pane\'s last control ends '+spare+' px inside the pane in '+width+'x'+height+' '+name+'; at least 4 px is asked')}
    if(name==='v2-copy-keyboard-focus')assert.match(data.outline,/solid 2px|2px solid/);
    for(const glyph of [...data.note,...data.action].filter(g=>g.s.trim()))assert(glyph.hit&&glyph.rect[1]>=data.header[1]+data.header[3]&&glyph.rect[1]+glyph.rect[3]<=height-34,JSON.stringify(glyph));
    if(data.fields.length){const [f]=data.fields;assert.deepEqual(data.fields.map(v=>v.label),['Start u (mm)','Start v (mm)','End u (mm)','End v (mm)']);for(const a of data.fields){assert.equal(a.box[1],f.box[1]);assert.equal(a.box[3],44);assert(a.box[2]>=44);assert.equal(a.font,f.font);assert.equal(a.lineHeight,f.lineHeight);assert.equal(a.padding,f.padding);assert.deepEqual(a.rows.map(v=>[v[1],v[3]]),f.rows.map(v=>[v[1],v[3]]));assert(a.hit,'Endpoint field clipped');}}
