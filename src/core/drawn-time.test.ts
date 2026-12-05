@@ -1,7 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import config from '../../config/showcase.json';
-import {mountVisitor} from './visitor-runtime';
+import {mountVisitor,pictureTime} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
 import {BEAT_LENGTH_MS} from './beat-length';
 import {PICTURE_REQUEST,REQUESTED_PICTURES_PER_SECOND,REQUESTED_PICTURE_MS,askForPicture,drawnBeatMs,drawnPictureMs,followDrawn} from './drawn-time';
@@ -61,11 +61,13 @@ function setup(search=''){
   mountVisitor(host as unknown as HTMLElement,heart as never);host.dataset.heartReady='true';
   /** One animation callback, `ms` after the one before (a sixtieth of a second unless said). */
   const tick=(ms=1000/60)=>{now+=ms;const [id,f]=[...raf][0];raf.delete(id);lag=2.5;try{f(now);}finally{lag=0;}pump();};
+  /** One animation callback whose frame began `began` ms ago: the time it is given is that much behind the clock. */
+  const lateTick=(began:number)=>{const [id,f]=[...raf][0];raf.delete(id);lag=2.5;try{f(now-began);}finally{lag=0;}pump();};
   const control=(detail:Record<string,unknown>)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
   const pointer=(type:string,clientX:number)=>doc.canvas[('on'+type) as 'onpointerdown']?.({type,pointerId:1,clientX,clientY:300,timeStamp:now} as never);
   /** Time passes on the page's clock with no animation callback. */
   const pass=(ms:number)=>{now+=ms;};
-  return {doc,host,tick,control,pointer,heard,pass,now:()=>now,ask:()=>askForPicture(host)};
+  return {doc,host,tick,lateTick,control,pointer,heard,pass,now:()=>now,ask:()=>askForPicture(host)};
 }
 afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;});
 
@@ -188,6 +190,28 @@ describe('the picture\'s own time, and one more picture on request',()=>{
     expect(without.coasting).toBe(12);expect(withAsking.coasting).toBe(12);expect(withAsking.byHand).toBe(without.byHand);
     // Between the two, on the held page, the requests are what draws: four callbacks at 120 a second, two pictures; none without.
     expect(without.held).toBe(0);expect(withAsking.held).toBe(2);
+  });
+  it('a picture drawn in an event after the frame began: the callback\'s picture takes the clock at its drawing, not the same time again',()=>{
+    // Lead, 1:22 AM MT, 5 December 2026. The frame begins; 16.9 ms after the callback before, a scrub is drawn in its own event;
+    // then the frame's callback runs, given the time the frame began, which is earlier than the scrub's picture.
+    const s=setup();s.control({transport:'play',positionMs:0,speed:1});for(let i=0;i<10;i++)s.tick();
+    s.pass(16.9);s.control({positionMs:400});
+    const scrub=s.heard.at(-1)!;expect(scrub.pictureMs).toBe(s.now());
+    s.lateTick(.3);
+    const after=s.heard.at(-1)!;expect(s.heard.at(-2)).toBe(scrub);
+    // 2.5 ms: the clock inside the callback (`lag` in setup).
+    expect(after.pictureMs).toBe(s.now()+2.5);expect(after.pictureMs!).toBeGreaterThan(scrub.pictureMs!);
+    // From there on the callbacks' own times again, each later than the last.
+    for(let i=0;i<5;i++)s.tick();
+    const times=s.heard.slice(s.heard.indexOf(scrub)).map(h=>h.pictureMs!);
+    for(let i=1;i<times.length;i++)expect(times[i],`picture ${i} after the scrub`).toBeGreaterThan(times[i-1]);
+    expect(s.heard.at(-1)!.pictureMs).toBe(s.now());oneTime(s.heard);
+  });
+  it('the picture\'s time is the time in hand when that is later than the picture before; else the clock, never earlier than before',()=>{
+    expect(pictureTime(null,50,()=>99)).toBe(50);expect(pictureTime(40,50,()=>99)).toBe(50);
+    expect(pictureTime(50,50,()=>52)).toBe(52);expect(pictureTime(50,49.7,()=>52)).toBe(52);
+    // A clock that has not moved on: the same time, never an earlier one.
+    expect(pictureTime(50,49.7,()=>49.9)).toBe(50);
   });
   it('gives every reader of one picture the same two times, whenever in the event it reads them',()=>{
     const s=setup(),seen:{event:number;frame:number|null;picture:number|null}[][]=[];let event=-1;

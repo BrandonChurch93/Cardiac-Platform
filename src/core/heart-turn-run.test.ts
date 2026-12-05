@@ -4,6 +4,7 @@ import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
 import {TURN} from './heart-turn';
 import {PRESS_SLOP_PX} from './spot-press';
+import config from '../../config/showcase.json';
 
 /** Throw, coast, settle and reset in the running scene: a renderer that only remembers the turn it was asked to draw, a document that
  * hears events, and animation callbacks on a clock the test owns (the same clock the pointer events are stamped on). */
@@ -162,6 +163,16 @@ describe('bringing the heart back to the front view',()=>{
       expect(s.turn()).toBe(0);expect(s.draws()).toBe(drawn+1);s.ticks(10);expect(s.draws()).toBe(drawn+1);
       // Already at the front: nothing is drawn.
       s.key(k);expect(s.draws()).toBe(drawn+1);
+      s.dispose();state.draws.length=0;
+    }
+  });
+  it('the key is the one config names (motion.interactions row 11, values.resetKey), in either case, and no other letter',()=>{
+    const named=config.motion.interactions.find(row=>row.n===11)!.values!.resetKey as string,letters='abcdefghijklmnopqrstuvwxyz'.split('');
+    expect(letters).toContain(named.toLowerCase());
+    for(const k of [named.toLowerCase(),named.toUpperCase()]){
+      const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);const at=s.turn();expect(at).not.toBe(0);
+      for(const other of letters)if(other!==named.toLowerCase()){s.key(other);s.key(other.toUpperCase());}
+      expect(s.turn()).toBe(at);s.key(k);expect(s.turn()).toBe(0);
       s.dispose();state.draws.length=0;
     }
   });
