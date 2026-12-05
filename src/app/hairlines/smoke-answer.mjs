@@ -199,6 +199,7 @@ try {
         const drawnAfter = seen.drawn.filter(d => d.at >= handed), withDot = drawnAfter.findIndex(d => d.dot), firstDot = withDot < 0 ? null : drawnAfter[withDot];
         const downDots = drawnAfter.filter(d => d.dot && d.at < lifted), lastDown = downDots.at(-1), afterLift = seen.drawn.filter(d => d.at >= lifted);
         const far = (a, b) => kind.judge === 'any' ? Math.max(a.farthest, b?.farthest ?? 0) : Math.max(a.farthestClear, b?.farthestClear ?? 0);
+        const sinceLift = is => { const d = afterLift.find(is); return d ? round(d.done - lifted) : null; };
         Object.assign(line, {
           handedTheDown: {machineDelayFromTheBrowsersStampMs: round(handed - down.stamp), pressReportedMsAfterHanded: round(press.heard - handed), pressPageMsIsTheBrowsersStamp: Math.abs(press.pageMs - down.stamp) < 0.01},
           firstPaintedDifference: first ? {judgedBy, msAfterTheDownWasHanded: round(first.t - handed), msAfterTheBrowsersStamp: round(first.t - down.stamp), picturesFromTheDownToIt: first.i + 1, insideFeedbackMs: first.t - handed <= feedbackMs,
@@ -214,6 +215,8 @@ try {
           trace: {scene: drawnAfter.filter(d => d.at < lifted).slice(0, 12).map(d => [round(d.at - handed), round(d.pictureMs - down.stamp), d.dot?.r ?? null, d.dot?.strength ?? null]), captured: after.slice(0, 12).map(p => round(p.t - handed)), liftedAfterMs: round(lifted - handed)},
           // Printed, and nothing passes on it.
           theMark: {afterThePressWasReported: press.markAfter, afterItsEnd: end?.markAfter ?? null},
+          // After the lift, from the scene's pictures: when the spot first read selected, and when the label's line and its text were first in the page.
+          afterTheLiftMs: {selected: sinceLift(d => d.selected), line: sinceLift(d => d.line), label: sinceLift(d => d.label), clickHandedAfterTheLift: click ? round(click.handed - lifted) : null, picturesInTheFirst700Ms: afterLift.filter(d => d.at - lifted < 700).length},
           selection: {readsSelectedWhileDown: seen.drawn.some(d => d.at < lifted && d.selected) || press.selectedAfter === true, endedAs: end?.why ?? null, clickOnTheSpot: !!click, readsSelectedAfterTheLift: afterLift.some(d => d.selected), labelOpenedAfterTheLift: afterLift.some(d => d.label && d.line)},
           // The named limits of the stand-in look.
           // On a page that is otherwise still every differing pixel is the answer's; elsewhere only the clear ones are counted, and the wave's own are among them.
