@@ -14,6 +14,8 @@ const unread = 'no panel is open, so there is no edge of glass to light, and the
 // The ink of a dimmed panel at a known opacity, as the reason prints it to one decimal place: the judge's own measure is read on
 // pages of opacity 0.5, 0.8 and 1, flat and turned, on every pass, and a pass stops at the self-test if one comes back otherwise.
 const ink = share => '(' + share.toFixed(1) + ' to one decimal place';
+// The count of the points not on top and the first of them, as every reason they bear on prints them (ACTS.md, ruling 41).
+const notOnTop = (count, what) => 'points not on top: ' + count + ' (' + what + ' at ';
 
 export const actsFixtures = [
   // The page answers as the kit says. Below 1024 px the two readings made with a mouse read unproven, and say why.
@@ -76,7 +78,14 @@ export const actsFixtures = [
   fx('chip-dead', 'wide', {[fold]: F}, {[fold]: 'did not open it again'}),
   // The guards of the visit: a press that asks for a file is refused and counted; a press that leaves the address is counted and the page loaded again.
   fx('asks-download', 'medium', {[fold]: N}, {[fold]: '1 press asked for a download, which was refused'}),
-  fx('moves-address', 'medium', {[fold]: N}, {[fold]: '1 press changed the address'})
+  fx('moves-address', 'medium', {[fold]: N}, {[fold]: '1 press changed the address'}),
+  // A POINT NOT ON TOP (ACTS.md, ruling 41). A control of the resting view is tried at ONE point, its middle; where something else
+  // stands on top there it is not reached and not pressed, and a clause that bears on it is unproven: what a press of it would
+  // open is not known. Twin of the first two: one-then-two above, the same page with nothing on top, which must pass both.
+  // What was read and failed stays failed, whatever was not reached (the third).
+  fx('control-covered', 'wide', {[dim]: U, [fold]: U}, {[dim]: notOnTop(1, 'the control "Open notes"'), [fold]: notOnTop(1, 'the control "Open notes"')}),
+  fx('fold-covered', 'wide', {[dim]: U, [fold]: U}, {[dim]: notOnTop(1, 'the control "More"'), [fold]: 'under i.cover'}),
+  fx('covered-fails', 'wide', {[dim]: F, [fold]: F}, {[dim]: notOnTop(1, 'the control "More"'), [fold]: notOnTop(1, 'the control "More"')})
 ];
 
 // THE PAGES THE READING REGISTERS (ACTS.md, ruling 47): the whole list above, every page of it, and no shorter one. They are
@@ -123,6 +132,16 @@ export const actsGlassPages = [
   gx('panel-through', 'wide', U, 'no pair of opposite points is on top'),
   gx('panel-restless', 'wide', U, 'never came steady'),
   gx('no-pause', 'wide', U, 'no "Pause wave" control'),
+  // The Pause is looked for by its accessible name, exactly "Pause wave", and by that alone (ACTS.md, ruling 42): renamed, it is
+  // not found. Twin: faces above, the same page with the control so named.
+  gx('pause-renamed', 'wide', U, 'it was looked for by that name alone'),
+  // A POINT NOT ON TOP (ACTS.md, ruling 41). The Pause is tried at ONE point, its middle, and an edge at its one point: where
+  // something else stands on top the place is not reached, and the half is unproven though every edge that was read lit.
+  // Twins, the same pages with nothing on top: faces above (the Pause) and flat above (the edge). An edge read that is dark
+  // fails, whatever was not reached.
+  gx('pause-covered', 'wide', U, notOnTop(1, 'the control "Pause wave"')),
+  gx('edge-covered', 'wide', U, notOnTop(1, 'the top edge of "Findings"'), {turns: false}),
+  gx('edge-covered-dark', 'wide', F, 'the nearest edge of glass did not light', {turns: false}),
   gx('no-panel', 'wide', 'none', 'no panel is open at rest')
 ];
 

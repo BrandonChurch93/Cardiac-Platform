@@ -289,31 +289,48 @@ export function edgeBrighter(a, b, k, rule = ACTS.light) {
 }
 // The unmoved pair stands apart by the time that stood between the two pictures it sits beside, and by no less than 1,000 ms.
 export const unmovedGapMs = betweenMs => Math.max(betweenMs, ACTS.glass.unmovedLeastMs);
+// A POINT NOT ON TOP (ACTS.md, ruling 41). Three places are tried at ONE point each and no other: the point of an edge in the
+// glass walk, the middle of the page's Pause, the middle of a depth-1 control of the resting view. Where something else stands
+// on top at that point the place is "not reached": it is not pressed and not read. places: {place: 'edge' | 'pause' | 'control',
+// what, at, cover}; cover is the element on top there, as the page names it (coverAt). The words carry the count first, then
+// every place with its point and what covers it.
+const UNNAMED = 'an element that was not named';
+export function notReached(places) {
+  for (const p of places) if (typeof p.cover !== 'string' || !p.cover) throw Error('a place not reached names what covers it: ' + JSON.stringify(p));
+  return {count: places.length, places, words: 'points not on top: ' + places.length + (places.length ? ' (' + places.map(p => p.what + (p.at ? ' at ' + p.at.join(',') : '') + ' under ' + p.cover).join('; ')
+    + '); each was tried at ONE place and no other, and is not reached: it is not pressed and not read, and a clause that bears on it is unproven on this view unless a place that was read failed (' + cite(41) + ')' : '')};
+}
+// A clause that bears on a place not reached: never satisfied and never let off; what was read and failed stays failed.
+export const underNotReached = (result, count) => count > 0 && result !== 'failed' ? 'unproven' : result;
 // The verdict of the glass half, from one row for every edge of every open panel (glassRows). An edge is READ where its point
 // and the opposite point are on top, every picture of it came steady, it lay wholly in its pictures, and the unmoved pair is
 // quiet on it. Every edge read
 // brighter along `acrossPx` or more against the opposite place, and no edge unproven: satisfied. One edge read that is not:
 // failed, whatever else is unproven (unproven hides no failure). Else unproven: one edge with a picture never steady or a point
 // out of place, not wholly in its pictures, or changing by itself; or no pair of opposite points on top. An edge whose point or
-// opposite point is not on top is counted apart (notOnTop) and is not an unproven one: the ruling reads the pairs that are on
-// top. No row: no panel is open. The reason prints the three counts and every edge with its own word and figures.
+// opposite point is not on top is NOT REACHED: it is counted apart (notOnTop), named with what stands on its point, and the half
+// is unproven on that view though every edge that was read lit (ACTS.md, ruling 41, which overrules the last sentence of ruling
+// 32). covered: one place for every point not on top, once (the opposite edge is not reached by the same point).
+// No row: no panel is open. The reason prints the three counts and every edge with its own word and figures.
 export function glassHalf(rows, rule = ACTS.light) {
   const S = ACTS.settle, how = ' Each edge is read against the picture with the pointer at the opposite point of the same panel, each picture in the band of ' + rule.bandPx + ' px inside its own edge as its own corners lay it, and never against the picture at rest: a panel that turns to the pointer differs from rest along its whole edge with no light at all (' + cite(32) + '; brighter by ' + rule.levels + ' levels along ' + rule.acrossPx + ' px: ' + prov(8) + '). Beside each figure stands the same measure between two pictures with the pointer unmoved, as far apart as the two pictures of the figure and no less than ' + ACTS.glass.unmovedLeastMs + ' ms (' + prov(33) + '). A picture is steady where the corners read before it and after it agree within ' + S.withinPx + ' px; it is taken again every ' + S.everyMs + ' ms, for ' + S.boundMs + ' ms at most (' + prov(6) + ').';
-  if (!rows.length) return {result: 'none', read: 0, unproven: 0, notOnTop: 0, why: 'no panel is open at rest, so the pointer has no glass to rest in and no edge to light; the kit asks the edge only over glass (' + cite(31) + ')'};
+  if (!rows.length) return {result: 'none', read: 0, unproven: 0, notOnTop: 0, why: 'no panel is open at rest, so the pointer has no glass to rest in and no edge to light; the kit asks the edge only over glass (' + cite(31) + ')', covered: []};
   // What each edge is: its point or the opposite one not on top; else unproven (not pictured, unsteady or out of place, not wholly seen, or changing by itself); else read.
   const state = r => !(r.onTop && r.oppositeOnTop) ? 'covered' : r.nearPx === null ? 'unpictured' : !r.steady || r.misplaced ? 'unsteady' : r.seenPx !== r.edgePx ? 'unseen' : r.unmovedPx >= rule.acrossPx ? 'self' : 'read';
   const is = name => rows.filter(r => state(r) === name), read = is('read'), dark = read.filter(r => r.nearPx < rule.acrossPx), covered = is('covered'), unproven = rows.length - read.length - covered.length, q = n => '"' + n + '"', names = list => list.map(r => r.edge + ' of ' + q(r.panel)).join(', ');
-  const word = {covered: 'not read', unpictured: 'UNPROVEN, not pictured', unsteady: 'UNPROVEN', unseen: 'UNPROVEN, it did not lie wholly in its pictures', self: 'UNPROVEN, the page changes by itself there', read: 'read'};
-  const says = r => 'the ' + r.edge + ' edge of ' + q(r.panel) + ', ' + word[state(r)] + ': ' + (!r.onTop ? 'its point is not on top' : !r.oppositeOnTop ? 'the opposite point is not on top' : r.nearPx === null ? 'a picture of it was not kept'
+  const word = {covered: 'not reached', unpictured: 'UNPROVEN, not pictured', unsteady: 'UNPROVEN', unseen: 'UNPROVEN, it did not lie wholly in its pictures', self: 'UNPROVEN, the page changes by itself there', read: 'read'};
+  const says = r => 'the ' + r.edge + ' edge of ' + q(r.panel) + ', ' + word[state(r)] + ': ' + (!r.onTop ? 'its point' + (r.at ? ' at ' + r.at.join(',') : '') + ' is not on top (' + (r.cover ?? UNNAMED) + ' stands on it)' : !r.oppositeOnTop ? 'the opposite point is not on top (' + (r.oppositeCover ?? UNNAMED) + ' stands on it)' : r.nearPx === null ? 'a picture of it was not kept'
     : (r.misplaced ? 'as the panel was drawn with the pointer in it, its point or the opposite one was not on top or lay nearer another edge; ' : '') + (!r.steady ? 'a picture never came steady in ' + S.boundMs + ' ms; ' : '') + (r.seenPx !== r.edgePx ? 'seen along ' + (r.seenPx ?? 'no known') + ' px of it only; ' : '') + 'brighter along ' + r.nearPx + ' px of ' + r.edgePx + ' (the two pictures ' + r.gapMs + ' ms apart; the far edge ' + r.farPx + ' px, which decides nothing; pointer unmoved, ' + r.unmovedMs + ' ms apart: ' + r.unmovedPx + ' px; corners ' + r.fromRestPx + ' px from rest, steady ' + (r.steadyMs ?? []).join(', ') + ' ms after the pointer came)');
-  const all = ' Of ' + rows.length + ' edges: edges read ' + read.length + ', unproven ' + unproven + ', with a point not on top ' + covered.length + '. ' + rows.map(says).join('; ') + '.' + how;
-  const out = (result, head) => ({result, read: read.length, unproven, notOnTop: covered.length, why: head + '.' + all});
+  const places = rows.filter(r => !r.onTop).map(r => ({place: 'edge', what: 'the ' + r.edge + ' edge of ' + q(r.panel), at: r.at ?? null, cover: r.cover ?? UNNAMED})), cov = notReached(places);
+  const all = ' Of ' + rows.length + ' edges: edges read ' + read.length + ', unproven ' + unproven + ', with a point not on top ' + covered.length + '. ' + rows.map(says).join('; ') + '.' + (cov.count ? ' By place, ' + cov.words + '.' : '') + how;
+  const out = (result, head) => ({result, read: read.length, unproven, notOnTop: covered.length, why: head + '.' + all, covered: places});
   if (dark.length) return out('failed', 'the nearest edge of glass did not light (' + names(dark) + ')');
   if (is('self').length) return out('unproven', 'the page changes by itself: with the pointer unmoved, two pictures alone differ by the rule\'s ' + rule.levels + ' levels along ' + rule.acrossPx + ' px or more (' + names(is('self')) + '), so nothing is read of the pointer there');
   if (is('unsteady').length) return out('unproven', 'a picture of the glass never came steady in ' + S.boundMs + ' ms, or a point of it was not on top or lay nearer another edge as the panel was drawn (' + names(is('unsteady')) + '), so that edge was not read');
   if (is('unseen').length) return out('unproven', 'an edge did not lie wholly in its pictures (' + names(is('unseen')) + '), so it was not read: what was not seen is not called dark');
   if (is('unpictured').length) return out('unproven', 'a picture of an edge was not kept (' + names(is('unpictured')) + '), so it was not read');
   if (!read.length) return out('unproven', 'no pair of opposite points is on top in any open panel, so there is no glass reading; an open panel at rest with no glass reading is never satisfied (' + cite(31) + ')');
+  if (covered.length) return out('unproven', plural(covered.length, 'edge') + (covered.length === 1 ? ' was' : ' were') + ' not reached (' + names(covered) + '), so the glass half is unproven on this view, though every edge that was read (' + read.length + ') was brighter along ' + rule.acrossPx + ' px or more than with the pointer at the opposite point (' + cite(41) + ')');
   return out('satisfied', 'with the pointer resting in the glass, every edge read (' + read.length + ') was brighter along ' + rule.acrossPx + ' px or more than with the pointer at the opposite point, and no edge is unproven');
 }
 // The tissue half, from one row for each of the pointer's two places on the tissue: lightAt's figures against the picture with
@@ -352,11 +369,38 @@ export function resetByKey({rest, held, reads}) {
     return same(r.outline, rest) ? {result: 'satisfied', atMs: r.ms, why: head + ' is equal to the outline at rest (' + cite(36) + ')'} : {result: 'failed', atMs: r.ms, why: head + ' is not the outline at rest ' + show(rest) + ' (' + cite(36) + ')'}; }
   return {result: 'unproven', atMs: null, why: 'the page was never at rest inside ' + S.boundMs + ' ms after the key by its own word (frame.atRest, ' + reads.length + ' reads, one every ' + S.everyMs + ' ms; ' + S.boundMs + ' ms is ' + prov(36) + ')'};
 }
-// By control. Until the control is in the build this half reads unproven, in these words; a control whose name says reset is
-// named, and is not pressed for the reset by this reading yet.
+// By control (ACTS.md, ruling 45). The control is looked for by its accessible name, exactly, held in this one place. Until the
+// control is joined this half reads unproven, in these words: found, it is named and not pressed for the reset by this reading yet.
+export const RESET = 'Reset view';
 export function resetByControl(names) {
-  const named = names.filter(n => /reset/i.test(n));
-  return {result: 'unproven', why: named.length ? 'a control named "' + named[0] + '" is on the page and this reading does not press it for the reset yet' : 'no reset control on the page'};
+  const found = names.includes(RESET);
+  return {result: 'unproven', found, why: (found ? 'a control named "' + RESET + '" is on the page and this reading does not press it for the reset yet' : 'no control named "' + RESET + '" on the page; the reset control is looked for by that accessible name alone') + ' (' + cite(45) + ')'};
+}
+// The reset is ONE observation with both halves, by key and by control (ACTS.md, ruling 45). Until the reset control is joined
+// and the lead names the subject id that holds it, the one observation reads unproven whatever the halves read; each half is
+// printed inside as it read, a failed key half as failed. key: what resetByKey takes; names: the names of the page's controls.
+export function resetObservation({key, names}) {
+  const halves = {key: resetByKey(key), control: resetByControl(names)};
+  return {result: 'unproven', halves, why: 'unproven until the reset control is joined and the lead names the subject id that holds it, whatever the halves read (' + cite(45) + '). By key, ' + halves.key.result + ': ' + halves.key.why + '. By control, ' + halves.control.result + ': ' + halves.control.why + '.'};
+}
+
+// ---- the drag (ACTS.md, ruling 44) ----
+// As its own observation the drag reads unproven until the lead names the subject id that holds it; the amount dragged is a
+// named limit, not a pass. turn: the visit's record of it ({byPx, steps, outlineAtRest, outlineHeld}), or null where none was made.
+export const DRAG_UNJUDGED = 'the drag is not judged until the lead names the subject id that holds it; the amount dragged is a named limit, not a pass';
+export function dragObservation(turn) {
+  const show = o => JSON.stringify(o ?? null);
+  return {result: 'unproven', why: 'unproven: ' + DRAG_UNJUDGED + ' (' + cite(44) + ')' + (turn ? '. The heart was dragged by ' + Math.round(Math.abs(turn.byPx)) + ' px in ' + turn.steps + ' steps; its outline was ' + show(turn.outlineAtRest) + ' at rest and ' + show(turn.outlineHeld) + ' while the drag was held (printed, deciding nothing)' : '. No drag was made on this view')};
+}
+// The word of the light clause at the still address. Inside it the drag's figure is used for one thing only, in `answers`: to
+// say that the page answers a pointer (a panel turned under it, or the drag changed the heart's picture). That can make a
+// failure. It can never make a pass: a pass is the light alone. finger: a finger size; wrong: a light was missing or did not
+// follow; noGlass: no panel is open at rest; held: the readout says the frame is held.
+export function stillLight({finger, wrong, noGlass, held, answers}) {
+  if (finger) return 'unproven';
+  if (!wrong) return noGlass ? 'unproven' : 'satisfied';
+  if (held) return 'unproven';
+  return answers ? 'failed' : 'unproven';
 }
 
 // ---- the visit ----
@@ -377,6 +421,11 @@ function reach({i, points}) { const e = document.body.querySelectorAll('*')[i]; 
   for (const [x, y] of points) { const hit = document.elementFromPoint(x, y); if (hit && (hit === e || e.contains(hit))) return [x, y]; } return null; }
 function onCanvas(points) { return points.map(([x, y]) => { const hit = document.elementFromPoint(x, y); return hit ? hit.tagName === 'CANVAS' ? true : (hit.tagName.toLowerCase() + (hit.className && typeof hit.className === 'string' ? '.' + hit.className.split(' ')[0] : '')) : 'nothing'; }); }
 function marked() { const all = [...document.body.querySelectorAll('*')]; return [...document.querySelectorAll('[data-layout-role]')].map(e => all.indexOf(e)); }
+// Inside the page: what is on top at each point, as the page names it: its tag, its id, its first class, its role and its
+// accessible name where it has them (ACTS.md, ruling 41: a place not reached says what covers the point).
+function coverAt(points) { return points.map(([x, y]) => { const hit = document.elementFromPoint(x, y); if (!hit) return 'nothing of the page';
+  const cls = typeof hit.className === 'string' && hit.className.trim() ? '.' + hit.className.trim().split(/\s+/)[0] : '', role = hit.getAttribute('role'), label = hit.getAttribute('aria-label');
+  return hit.tagName.toLowerCase() + (hit.id ? '#' + hit.id : '') + cls + (role ? ' (' + role + ')' : '') + (label ? ' "' + label.trim().slice(0, 60) + '"' : ''); }); }
 
 const configAsBuilt = () => JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
 export function visit(browser, where) { return visitWithin(browser, where, ACTS.reading); }
@@ -536,6 +585,9 @@ async function work(page, save, where, config, {act: did, load: loadAgain}, stat
   const why = x => x.tag === 'a' ? 'a link' : x.tag === 'canvas' ? 'a canvas' : x.disabled ? 'disabled' : !x.reached ? 'not reached' : null;
   const pressable = s0.controls.filter(x => !why(x));
   rec.controlsAtRest = s0.controls.length; rec.notPressed = s0.controls.filter(x => why(x)).map(x => ({name: x.name, tag: x.tag, why: why(x)})); rec.presses = [];
+  // A control tried at ONE point, its middle, with something else on top there: not reached, not pressed, and named with what covers it (ruling 41).
+  const unreached = s0.controls.filter(x => why(x) === 'not reached'), covers = unreached.length ? await page.evaluate(coverAt, unreached.map(x => centre(x.box))) : [];
+  rec.notReached = unreached.map((x, k) => ({place: 'control', what: 'the control "' + x.name + '"', at: centre(x.box), cover: covers[k]}));
   if (pressable.length && turnedHeart) await load();
   for (const [k, x] of pressable.entries()) {
     doing('press ' + k, 'the control "' + x.name + '" was pressed (press ' + k + ')'); const p = {k, on: x.name, tag: x.tag, at: centre(x.box)}, before = page.url(), n0 = rec.downloads.length; rec.presses.push(p);
@@ -591,6 +643,17 @@ function controlNamed(name) { return [...document.querySelectorAll('button,[role
 // Inside the page: for each point, whether the element of that census index, or something it holds, is on top there.
 function onTopOf({i, points}) { const e = document.body.querySelectorAll('*')[i]; return points.map(([x, y]) => { const hit = document.elementFromPoint(x, y); return !!e && !!hit && (hit === e || e.contains(hit)); }); }
 export const PAUSE = 'Pause wave';
+// What the Pause says of the glass half where it was not pressed, or null where it was (then the edges speak, glassHalf).
+// The control is looked for by its accessible name alone, exactly, held in the one place above (ACTS.md, ruling 42): renamed or
+// not found, the half is unproven. Found and not on top at its middle, the ONE point tried, it is not reached and not pressed
+// (ruling 41), and the half is unproven. pause: liveGlass's own record of it.
+export function pauseHalf(pause) {
+  if (pause.pressed) return null;
+  const end = ', so the page could not be stopped by its own control and the light was not read (' + cite(30, 42) + ')';
+  if (!pause.found) return {result: 'unproven', covered: [], why: 'no "' + PAUSE + '" control stands on the page at the live address; it was looked for by that name alone (its accessible name, exactly), and a control that was renamed is not found' + end};
+  const cov = notReached(pause.notReached);
+  return {result: 'unproven', covered: cov.places, why: 'the "' + PAUSE + '" control is not reached: ' + cov.words + end};
+}
 // The page is at the live address (no ?studyFrame). Its own "Pause wave" is pressed. With no such control on top nothing more is
 // done, and `pause.why` says so. Then, for every open panel of the census taken there, the pointer rests at four places, a
 // quarter of the panel's shorter side inside the middle of each edge, in pairs of opposite places (top and bottom, right and
@@ -624,9 +687,11 @@ export async function liveGlass(thePage, keep, {where, config, press: thePress, 
   const move = async (x, y, restMs) => { made.moves++; const asked = Date.now(), came = await theMove(x, y, restMs); return typeof came === 'number' ? came : asked; };
   const vw = where.viewport.width, vh = where.viewport.height, ms = config.motion.interactions.find(x => x.n === 3).ms, S = ACTS.settle, t0 = Date.now();
   if (/[?&]studyFrame=/.test(page.url())) throw Error('the glass is read at the live address, and this page stands at a still one: ' + page.url());
-  const live = {address: page.url(), pause: {control: PAUSE, found: 0, pressed: false, why: null}, park: null, glass: null, made, tookMs: null};
+  const live = {address: page.url(), pause: {control: PAUSE, found: 0, pressed: false, notReached: [], why: null}, park: null, glass: null, made, tookMs: null};
   const found = await page.evaluate(controlNamed, PAUSE), control = found.find(x => x.reached); live.pause.found = found.length;
-  if (!control) { live.pause.why = 'no "' + PAUSE + '" control ' + (found.length ? 'is on top' : 'stands') + ' on the page at the live address, so the page could not be stopped by its own control and the light was not read (' + cite(30) + ')'; live.tookMs = Date.now() - t0; return live; }
+  if (!control) { const covers = found.length ? await page.evaluate(coverAt, found.map(x => x.at)) : [];
+    live.pause.notReached = found.map((x, k) => ({place: 'pause', what: 'the control "' + PAUSE + '"', at: x.at, cover: covers[k]}));
+    live.pause.why = pauseHalf(live.pause).why; live.tookMs = Date.now() - t0; return live; }
   await press(control.at[0], control.at[1]); await page.waitForTimeout(ACTS.pointerRestMs);
   Object.assign(live.pause, {pressed: true, at: control.at, stillSoNamed: (await page.evaluate(controlNamed, PAUSE)).length});
   const park = live.park = await page.evaluate(parkPoint);
@@ -646,6 +711,7 @@ export async function liveGlass(thePage, keep, {where, config, press: thePress, 
       return r - l < 1 || b - t < 1 ? null : {x: l, y: t, width: r - l, height: b - t}; };
     const box = boxOf(row.rest); row.clip = round(row.rest); if (!row.clip) continue;
     row.points = edgePoints(row.rest); row.onTop = await page.evaluate(onTopOf, {i: p.i, points: row.points});
+    if (row.onTop.includes(false)) row.cover = (await page.evaluate(coverAt, row.points)).map((c, k) => row.onTop[k] ? null : c); // what stands on a point that is not on top (ruling 41)
     // One picture. came: when the pointer came to its place. The corners are read before and after every take.
     const take = async (suffix, came) => { const began = Date.now();
       for (let tries = 1; ; tries++) { const first = Date.now(), before = await quadOf(node), clip = round(before) ?? row.clip, bytes = await page.screenshot({type: 'png', caret: 'initial', clip}), at = Date.now(), after = await quadOf(node), steady = quadOff(before, after) <= S.withinPx;
@@ -676,7 +742,7 @@ export async function liveGlass(thePage, keep, {where, config, press: thePress, 
 export async function glassRows(glass, png, rule = ACTS.light) {
   const rows = [];
   for (const p of glass.panels) for (let k = 0; k < 4; k++) {
-    const row = {panel: p.name, edge: SIDES[k], at: p.points?.[k] ?? null, onTop: !!p.onTop?.[k], oppositeOnTop: !!p.onTop?.[(k + 2) % 4], steady: false, misplaced: false, nearPx: null, edgePx: null, seenPx: null, mostLevels: null, farPx: null, unmovedPx: null, gapMs: null, unmovedMs: null, steadyMs: null, fromRestPx: null};
+    const row = {panel: p.name, edge: SIDES[k], at: p.points?.[k] ?? null, onTop: !!p.onTop?.[k], oppositeOnTop: !!p.onTop?.[(k + 2) % 4], cover: p.cover?.[k] ?? null, oppositeCover: p.cover?.[(k + 2) % 4] ?? null, steady: false, misplaced: false, nearPx: null, edgePx: null, seenPx: null, mostLevels: null, farPx: null, unmovedPx: null, gapMs: null, unmovedMs: null, steadyMs: null, fromRestPx: null};
     rows.push(row); const pair = p.pairs.find(x => x.edges.includes(k)); if (!pair) continue;
     const first = pair.edges[0] === k, mine = first ? pair.a : pair.b, again = first ? pair.a2 : pair.b2, other = first ? pair.q : pair.a2;
     const [A, A2, O] = await Promise.all([mine, again, other].map(async x => ({pic: await png(x.file, x.clip), quad: x.quad}))); if (!A.pic || !A2.pic || !O.pic) continue;
@@ -702,7 +768,10 @@ export async function judge({tuple, config, basis, read, still}) {
   const unaccounted = !m.complete ? 'not every surface and text node of the resting view is inside a marked element (' + m.brief.unmarkedSurfaceCount + ' surfaces and ' + m.brief.unmarkedTextCount + ' text nodes are not), so the panels cannot be told from the page\'s marks'
     : faults.length ? 'a marked element of the resting view does not measure as its role (' + faults[0].element + ': ' + faults[0].why + '), so the panels cannot be told from the page\'s marks' : null;
   const presses = rec.presses ?? [], pressed = plural(presses.length, 'control'), q = n => '"' + n + '"';
-  const depth = 'at depth 1 the judge pressed ' + pressed + ' of the resting view' + (rec.notPressed?.length ? ' (not pressed: ' + plural(rec.notPressed.length, 'other') + ', links, canvases, disabled or not reached)' : '') + ' (depth 1 is ' + prov(1) + ')';
+  // The controls of the resting view that were not reached, each tried at ONE point (ruling 41). A record that names none says them from its own list of what was not pressed.
+  const cov = notReached(rec.notReached ?? (rec.notPressed ?? []).filter(x => x.why === 'not reached').map(x => ({place: 'control', what: 'the control ' + q(x.name), at: null, cover: UNNAMED})));
+  const covered = {count: cov.count, places: cov.places}, unreachedNames = cov.places.map(p => p.what).join(' and '), Unreached = unreachedNames ? unreachedNames[0].toUpperCase() + unreachedNames.slice(1) : '';
+  const depth = 'at depth 1 the judge pressed ' + pressed + ' of the resting view (' + (rec.notPressed?.length ? 'not pressed: ' + plural(rec.notPressed.length, 'other') + ', links, canvases, disabled or not reached; ' : '') + cov.words + ') (depth 1 is ' + prov(1) + ')';
   const Depth = 'Read ' + depth.replace('at depth 1 the judge', 'at depth 1: the judge'); // the same words at the head of a sentence; "at depth 1" stays as ruled (R1)
   const settledSays = 'settled is two readings ' + S.everyMs + ' ms apart within ' + S.withinPx + ' px, for ' + S.boundMs + ' ms at most (' + prov(6) + ')';
   const frames = f => f.length + ' readings, the last at ' + f.at(-1).ms + ' ms with the shorter edge at ' + f.at(-1).ratio + ' of the longer';
@@ -710,7 +779,7 @@ export async function judge({tuple, config, basis, read, still}) {
 
   // angles/hover-panel-facing
   if (!sheets) {
-    const least = it.values.facingFarEdgeRatioMin, facts = {panels: rec.panels, hovers: rec.hovers, leastRatio: least, settle: S, presses: presses.length};
+    const least = it.values.facingFarEdgeRatioMin, facts = {panels: rec.panels, hovers: rec.hovers, leastRatio: least, settle: S, presses: presses.length, covered};
     const tail = ' Read on the panels of the resting view only: ' + depth + ' and gave the pointer to no panel first shown by a press.';
     const turnedNow = rec.panels.filter(p => !p.flat), flatNow = rec.panels.filter(p => p.flat);
     const flatSays = flatNow.length ? ' ' + flatNow.map(p => q(p.name)).join(' and ') + ' was flat at rest: nothing turned there, so nothing could face (' + cite(7) + ').' : '';
@@ -742,18 +811,24 @@ export async function judge({tuple, config, basis, read, still}) {
     if (d && h && !h.unreached) { const a = await png(d.suffix + '-rest.png', d.clip), b = await png(d.suffix + '-rest-hidden.png', d.clip), c = await png(d.suffix + '-hover.png', d.clip), e = await png(d.suffix + '-hover-hidden.png', d.clip);
       if (a && b && c && e) for (const o of d.others) { const inkRest = inkIn(a, b, o.box), inkHover = inkIn(c, e, o.box); const coreRest = inkCore(a, b, o.box), coreHover = inkCore(c, e, o.box);
         rows.push({name: o.name, inkRest, inkHover, share: inkRest > 0 ? r3(inkHover / inkRest) : null, coreRest, coreHover, coreShare: coreRest > 0 ? r3(coreHover / coreRest) : null}); } }
-    const facts = {wanted: want, within: ACTS.dimWithin, decidedBy: 'the ink at the core of the strokes', hovered: d?.hovered ?? null, others: rows, inChain, presses: presses.length};
+    const facts = {wanted: want, within: ACTS.dimWithin, decidedBy: 'the ink at the core of the strokes', hovered: d?.hovered ?? null, others: rows, inChain, presses: presses.length, covered};
+    // A control not reached bears on this clause where the resting view held fewer than two panels: what a press of it would open
+    // is not known, so the view may hold two panels at once where the judge did not look. Then the clause is never satisfied and
+    // never let off; what was read and failed stays failed (ruling 41).
+    const bears = s0.panels.length < 2 && cov.count > 0;
+    const dimSays = (result, reason, find) => { const word = bears ? underNotReached(result, cov.count) : result;
+      out.push(word === result ? obs(DIM, result, reason, facts, find) : obs(DIM, word, Unreached + (cov.count === 1 ? ' is' : ' are') + ' not reached, and what a press of ' + (cov.count === 1 ? 'it' : 'them') + ' would open is not known: this view may hold two panels at once where the judge did not look, so the clause is unproven here (' + cite(41) + '). What was read: ' + reason, facts)); };
     const figures = rows.length ? 'while ' + q(d.hovered) + ' had the pointer ' + rows.map(r => q(r.name) + ' kept ' + (r.coreShare === null ? 'no readable share' : r.coreShare + ' of its ink at the core of its strokes (' + r.coreShare.toFixed(1) + ' to one decimal place; ' + r.share + ' by the sum of its ink, which decides nothing)')).join(' and ') + '; ' + want + ' plus or minus ' + ACTS.dimWithin + ' is ruled (' + prov(4) + '), and the core decides (' + prov(24) + ')' : 'no dimming was read';
     if (sheets) out.push(obs(DIM, 'unproven', FINGER_CITED + ': ' + figures + '. ' + whereSays, facts));
     else if (unaccounted) out.push(obs(DIM, 'unproven', unaccounted + '. ' + whereSays, facts));
-    else if (!d) out.push(obs(DIM, 'not-applicable', 'the view never held two panels at once in anything the judge opened (' + cite(5) + '): ' + plural(s0.panels.length, 'panel') + ' at rest, by the census; ' + depth
-      + (rec.chain ? ', and the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + ' never held two' : ' and none opened a further panel') + '.', facts, basis('config/showcase.json', 'Panels dim when another has the pointer.')));
+    else if (!d) dimSays('not-applicable', 'the view never held two panels at once in anything the judge opened (' + cite(5) + '): ' + plural(s0.panels.length, 'panel') + ' at rest, by the census; ' + depth
+      + (rec.chain ? ', and the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + ' never held two' : ' and none opened a further panel') + '.', basis('config/showcase.json', 'Panels dim when another has the pointer.'));
     else if (!h || h.unreached) out.push(obs(DIM, 'unproven', 'the pointer could not rest on ' + q(d.hovered) + ', so the others were not read. ' + whereSays, facts));
     else if (!h.on.settled) out.push(obs(DIM, 'unproven', q(d.hovered) + ' was not settled under the pointer (' + frames(h.on.frames) + '; ' + settledSays + '), so the others were not read. ' + whereSays, facts));
     else if (!rows.length) out.push(obs(DIM, 'unproven', 'the pictures of the other panels were not saved. ' + whereSays, facts));
     else if (rows.some(r => r.inkRest < ACTS.inkFloor)) out.push(obs(DIM, 'unproven', rows.filter(r => r.inkRest < ACTS.inkFloor).map(r => q(r.name)).join(' and ') + ' shows too little text at rest to read a dimming from (' + figures + '). ' + whereSays, facts));
     else if (rows.some(r => r.coreShare === null)) out.push(obs(DIM, 'unproven', rows.filter(r => r.coreShare === null).map(r => q(r.name)).join(' and ') + ' shows no stroke at rest to read a dimming from (' + figures + '). ' + whereSays, facts));
-    else out.push(obs(DIM, rows.every(r => Math.abs(r.coreShare - want) <= ACTS.dimWithin + 1e-9) ? 'satisfied' : 'failed', figures[0].toUpperCase() + figures.slice(1) + '. ' + whereSays, facts));
+    else dimSays(rows.every(r => Math.abs(r.coreShare - want) <= ACTS.dimWithin + 1e-9) ? 'satisfied' : 'failed', figures[0].toUpperCase() + figures.slice(1) + '. ' + whereSays);
   }
 
   // light/pointer-light-on-tissue-and-nearest-glass
@@ -765,7 +840,7 @@ export async function judge({tuple, config, basis, read, still}) {
     const heldFrame = still?.readout?.before?.frame?.frozen === true || li.readout?.frozen === true;
     const boxWords = 'the heart\'s outline is ' + boxSays(box) + ' (left, top, right, bottom; heart.outline of the scene\'s readout, as the judge saved it at the still address; ' + cite(27) + ')';
     const HELD = 'the scene\'s readout says the frame is held (frame.frozen true), and a held study frame is never lit, by the subject\'s own source (src/core/visitor-runtime.ts lines 183 to 185 and 209 at 2adb95e: "A held study frame (?studyFrame=N) is never lit: its picture stays the same whatever the pointer does"), so the lack of a light here proves nothing and the light is proven by nobody (' + cite(28) + ')';
-    const facts = {canvas: li.canvas, heartOutline: box, heldFrame, readoutOfTheVisit: li.readout ?? null, tissue: li.tissue, points: li.points, rule: L};
+    const facts = {canvas: li.canvas, heartOutline: box, heldFrame, readoutOfTheVisit: li.readout ?? null, tissue: li.tissue, points: li.points, rule: L, covered};
     const said = (result, words) => out.push(obs(LIGHT, result, (sheets && !words.startsWith(FINGER) ? FINGER_CITED + ': ' : '') + words + eye, facts));
     const finger = sheets ? FINGER_CITED + ': ' : '';
     if (!li.canvas) said('unproven', 'no canvas is in view at the still address, so the pointer had no tissue to rest on.');
@@ -790,15 +865,18 @@ export async function judge({tuple, config, basis, read, still}) {
       else if (!follows) wrong.push('the light on the tissue did not follow the pointer (its middle stood at ' + t.map(x => x.middle?.join(',')).join(' and ') + ')');
       if (!glass) wrong.push('the nearest edge of glass did not light');
       const back = rec.turn?.reset, backSays = !rec.turn ? '' : back ? '; after the key ' + back.key + ' (the config\'s reset key) ' + back.remainderPx + ' px of the tissue\'s box still differed from rest; the heart\'s outline was ' + boxSays(back.outlineAtOnce) + ' at once and ' + boxSays(back.outlineLater) + ' ' + back.laterMs + ' ms after the key (' + ACTS.turn.againMs + ' ms asked), against ' + boxSays(rec.turn.outlineAtRest) + ' at rest and ' + boxSays(rec.turn.outlineHeld) + ' while the drag was held (printed, deciding nothing; ' + cite(29) + ')' : '; the config names no reset key';
-      const how = 'A drag of one eighth of the width changed ' + turnPx + ' px of the heart\'s picture and ' + plural(faced, 'panel') + ' turned under the pointer' + backSays;
+      // The drag is printed here in the ruled words and turns nothing in the clause (ACTS.md, ruling 44).
+      const how = 'A drag of one eighth of the width changed ' + turnPx + ' px of the heart\'s picture (' + DRAG_UNJUDGED + '; its figure says only whether the page answers a pointer, which can make a failure and never a pass; ' + cite(44) + ') and ' + plural(faced, 'panel') + ' turned under the pointer' + backSays;
       facts.turn = rec.turn ?? null;
-      if (sheets) said('unproven', finger + tissueSays + '; ' + glassSays + (wrong.length ? '; ' + wrong.join(' and ') : '') + '. ' + how + '.');
-      else if (!wrong.length && unaccounted && noGlass) said('unproven', 'the tissue lit and followed (' + tissueSays + '), but ' + unaccounted + ', so the nearest edge of glass could not be found.');
-      else if (!wrong.length && noGlass) said('unproven', 'the tissue lit and followed (' + tissueSays + '), but ' + glassSays + '. ' + how + '.');
-      else if (!wrong.length) said('satisfied', 'the pointer carried a light across the tissue, and it followed: ' + tissueSays + '; ' + glassSays + '. ' + how + '.');
-      else if (heldFrame) said('unproven', HELD + ': ' + wrong.join(' and ') + '; ' + tissueSays + '; ' + glassSays + '. ' + how + '.');
-      else if (answers) said('failed', wrong.join(' and ') + ': ' + tissueSays + '; ' + glassSays + '. The page answers the pointer at the still address: ' + how[0].toLowerCase() + how.slice(1) + '.');
-      else said('unproven', 'the page does not answer the pointer at the still address (' + how[0].toLowerCase() + how.slice(1) + '), so the lack of a light proves nothing (' + cite(10) + '): ' + wrong.join(' and ') + '; ' + tissueSays + '; ' + glassSays + '.');
+      // The word is stillLight's, and no branch below has another: the branches choose the sentence that goes with it.
+      const word = stillLight({finger: sheets, wrong: wrong.length > 0, noGlass, held: heldFrame, answers});
+      if (sheets) said(word, finger + tissueSays + '; ' + glassSays + (wrong.length ? '; ' + wrong.join(' and ') : '') + '. ' + how + '.');
+      else if (!wrong.length && unaccounted && noGlass) said(word, 'the tissue lit and followed (' + tissueSays + '), but ' + unaccounted + ', so the nearest edge of glass could not be found.');
+      else if (!wrong.length && noGlass) said(word, 'the tissue lit and followed (' + tissueSays + '), but ' + glassSays + '. ' + how + '.');
+      else if (!wrong.length) said(word, 'the pointer carried a light across the tissue, and it followed: ' + tissueSays + '; ' + glassSays + '. ' + how + '.');
+      else if (heldFrame) said(word, HELD + ': ' + wrong.join(' and ') + '; ' + tissueSays + '; ' + glassSays + '. ' + how + '.');
+      else if (answers) said(word, wrong.join(' and ') + ': ' + tissueSays + '; ' + glassSays + '. The page answers the pointer at the still address: ' + how[0].toLowerCase() + how.slice(1) + '.');
+      else said(word, 'the page does not answer the pointer at the still address (' + how[0].toLowerCase() + how.slice(1) + '), so the lack of a light proves nothing (' + cite(10) + '): ' + wrong.join(' and ') + '; ' + tissueSays + '; ' + glassSays + '.');
       }
     }
   }
@@ -809,19 +887,24 @@ export async function judge({tuple, config, basis, read, still}) {
     const guards = (dl.length ? ' ' + plural(refused, 'press', 'presses') + ' asked for a download, which was refused' + (dl.length > refused ? '; ' + (dl.length - refused) + ' more asked and the browser did not report it refused' : '') + '.' : '')
       + (moved ? ' ' + plural(moved, 'press', 'presses') + ' changed the address and the page was loaded again.' : '') + ' The page was loaded ' + plural(rec.loads, 'time') + ' in this visit (' + cite(2) + ').';
     const v = rec.chain ? chainVerdict(rec.chain.steps, tuple.band, config) : null;
-    const facts = {caps: caps.cap, onePanelInAll: caps.all !== null, presses: presses.map(p => ({on: p.on, changed: !!p.changed, opened: p.opened ?? [], addressChanged: !!p.addressChanged, askedDownload: p.askedDownload})), notPressed: rec.notPressed, downloads: dl, loads: rec.loads,
+    const facts = {covered, caps: caps.cap, onePanelInAll: caps.all !== null, presses: presses.map(p => ({on: p.on, changed: !!p.changed, opened: p.opened ?? [], addressChanged: !!p.addressChanged, askedDownload: p.askedDownload})), notPressed: rec.notPressed, downloads: dl, loads: rec.loads,
       chain: rec.chain ? {steps: rec.chain.steps, openings: rec.chain.openings, chipPresses: rec.chain.chipPresses, stopped: rec.chain.stopped, verdict: v} : null};
     const find = () => basis('config/showcase.json', 'A further panel folds the oldest into a chip.');
     const limit = ' An overflow reached only through a control inside an opened panel is not looked for (' + cite(3) + ').';
-    if (unaccounted) out.push(obs(FOLD, 'unproven', unaccounted + '; ' + depth + '.' + guards, facts));
-    else if (dl.length > refused) out.push(obs(FOLD, 'unproven', Depth + ', and a download was asked for that the browser did not report refused.' + guards, facts));
-    else if (!rec.chain) out.push(obs(FOLD, 'not-applicable', Depth + ' and none opened a panel, so no panel opened beyond the caps (' + caps.say(s0) + ' at rest; ' + caps.words + ').' + guards + limit, facts, find()));
-    else if (v.unclear.length) out.push(obs(FOLD, 'unproven', v.unclear[0] + '; ' + depth + '.' + guards, facts));
-    else if (v.faults.length) out.push(obs(FOLD, 'failed', v.faults[0][0].toUpperCase() + v.faults[0].slice(1) + '. In the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + ', ' + depth + '.' + guards, facts));
-    else if (!v.reached) out.push(obs(FOLD, 'not-applicable', Depth + '; in the chain of ' + plural(rec.chain.openings, 'opening') + (rec.chain.stopped ? ' (' + rec.chain.stopped + ')' : '') + ' no panel opened beyond the caps (' + caps.words + ').' + guards + limit, facts, find()));
-    else if (rec.chain.stopped) out.push(obs(FOLD, 'failed', 'The oldest panel folded into a chip, but ' + rec.chain.stopped + ': pressing the chip did not open it again. ' + Depth + '.' + guards, facts));
-    else if (!v.reopened) out.push(obs(FOLD, 'unproven', 'the oldest panel folded into a chip and the chip was not pressed; ' + depth + '.' + guards, facts));
-    else out.push(obs(FOLD, 'satisfied', v.events.filter(e => /folded|again/.test(e)).join('; ') + (v.ties ? ' (the judge saw no order among the panels of the resting view: any of them counts as the oldest there)' : '') + '. ' + caps.words[0].toUpperCase() + caps.words.slice(1) + '. ' + Depth + ', then the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + '.' + guards + limit, facts));
+    // Every control of the resting view that was not reached bears on this clause: what a press of it would open is not known,
+    // so a panel may open beyond the caps where the judge did not press. Then the clause is never satisfied and never let off;
+    // what was read and failed stays failed (ruling 41).
+    const foldSays = (result, reason, find) => { const word = underNotReached(result, cov.count);
+      out.push(word === result ? obs(FOLD, result, reason, facts, find) : obs(FOLD, word, Unreached + (cov.count === 1 ? ' is' : ' are') + ' not reached, and what a press of ' + (cov.count === 1 ? 'it' : 'them') + ' would open is not known: a panel may open beyond the caps where the judge did not press, so the clause is unproven here (' + cite(41) + '). What was read: ' + reason, facts)); };
+    if (unaccounted) foldSays('unproven', unaccounted + '; ' + depth + '.' + guards);
+    else if (dl.length > refused) foldSays('unproven', Depth + ', and a download was asked for that the browser did not report refused.' + guards);
+    else if (!rec.chain) foldSays('not-applicable', Depth + ' and none opened a panel, so no panel opened beyond the caps (' + caps.say(s0) + ' at rest; ' + caps.words + ').' + guards + limit, find());
+    else if (v.unclear.length) foldSays('unproven', v.unclear[0] + '; ' + depth + '.' + guards);
+    else if (v.faults.length) foldSays('failed', v.faults[0][0].toUpperCase() + v.faults[0].slice(1) + '. In the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + ', ' + depth + '.' + guards);
+    else if (!v.reached) foldSays('not-applicable', Depth + '; in the chain of ' + plural(rec.chain.openings, 'opening') + (rec.chain.stopped ? ' (' + rec.chain.stopped + ')' : '') + ' no panel opened beyond the caps (' + caps.words + ').' + guards + limit, find());
+    else if (rec.chain.stopped) foldSays('failed', 'The oldest panel folded into a chip, but ' + rec.chain.stopped + ': pressing the chip did not open it again. ' + Depth + '.' + guards);
+    else if (!v.reopened) foldSays('unproven', 'the oldest panel folded into a chip and the chip was not pressed; ' + depth + '.' + guards);
+    else foldSays('satisfied', v.events.filter(e => /folded|again/.test(e)).join('; ') + (v.ties ? ' (the judge saw no order among the panels of the resting view: any of them counts as the oldest there)' : '') + '. ' + caps.words[0].toUpperCase() + caps.words.slice(1) + '. ' + Depth + ', then the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + '.' + guards + limit);
   }
   return out;
 }

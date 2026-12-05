@@ -269,7 +269,7 @@ test('the glass half: every edge read is brighter along 16 px against the opposi
   // No pair of opposite points on top: nothing is read.
   const covered = glassHalf(four({onTop: false, oppositeOnTop: false, nearPx: null})); assert.equal(covered.result, 'unproven'); assert.equal(covered.read, 0); assert.match(covered.why, /no pair of opposite points is on top/);
   const onePair = glassHalf([row('Findings', 'top', {oppositeOnTop: false, nearPx: null}), row('Findings', 'bottom', {onTop: false, nearPx: null}), row('Findings', 'left'), row('Findings', 'right')]);
-  assert.equal(onePair.result, 'satisfied'); assert.deepEqual([onePair.read, onePair.unproven, onePair.notOnTop], [2, 0, 2]); // one pair is read, and it lit; the other is counted apart and named
+  assert.equal(onePair.result, 'unproven'); assert.deepEqual([onePair.read, onePair.unproven, onePair.notOnTop], [2, 0, 2]); // one pair is read, and it lit; the other is not reached, counted apart and named, and the half is unproven (ACTS.md, ruling 41)
   assert.deepEqual([covered.read, covered.unproven, covered.notOnTop], [0, 0, 4]);
   // A picture that never came steady is no reading; an edge read and dark beside it fails all the same.
   const moving = glassHalf([...four().slice(1), row('Findings', 'top', {steady: false})]); assert.equal(moving.result, 'unproven'); assert.match(moving.why, /never came steady/);
@@ -331,7 +331,7 @@ test('the reset by key: the page\'s own word that it is at rest, twice, then its
   // A drag that did not move the outline leaves nothing for a reset to bring back: equal to rest would rest on nothing.
   const still = resetByKey({rest: home, held: home, reads: [read(21, true, home), read(121, true, home)]}); assert.equal(still.result, 'unproven'); assert.match(still.why, /the drag did not move the heart's outline/);
   // The 600 ms asked of ruling 29 stays printed and decides nothing: it is no argument here.
-  assert.equal(resetByControl([]).result, 'unproven'); assert.equal(resetByControl(['Pause wave', 'Open notes']).why, 'no reset control on the page');
+  assert.equal(resetByControl([]).result, 'unproven'); assert.equal(resetByControl(['Pause wave', 'Open notes']).why, 'no control named "Reset view" on the page; the reset control is looked for by that accessible name alone (ACTS.md, ruling 45)');
   const named = resetByControl(['Pause wave', 'Reset view']); assert.equal(named.result, 'unproven'); assert.match(named.why, /"Reset view"/); assert.match(named.why, /does not press it/);
 });
 
@@ -360,6 +360,129 @@ test('the views where the glass half was not read are listed from a pass\'s audi
   // A view whose tissue half failed is listed too, as failed: the list is of what was not read, whatever the clause came to.
   audit.cells[1].observations[0] = {...o({glassHalfNotRead: true}), result: 'failed'};
   assert.deepEqual(glassHalfUnread(audit).map(r => r.view + ' ' + r.result), ['A-1/wide unproven', 'A-2/wide failed']);
+});
+
+// A POINT NOT ON TOP (ACTS.md, ruling 41). Three places, ONE point each and no other: the point of an edge in the glass walk, the
+// middle of the page's Pause, the middle of a depth-1 control of the resting view. Where the point is not on top the place is
+// "not reached": not pressed, not read. A clause that bears on it is unproven on that view; a place read that fails makes the
+// clause failed, whatever was not reached.
+test('a point not on top is not reached: counted and named with what covers it; a clause that bears on it is unproven, and what was read and failed stays failed; the views that hold one are listed apart', async () => {
+  const {notReached, underNotReached, glassHalf, pauseHalf} = await import('./acts.mjs'), {pointsNotOnTop, coveredLines} = await import('./acts-unread.mjs');
+  assert.equal(typeof notReached, 'function', 'acts.mjs exports notReached'); assert.equal(typeof underNotReached, 'function', 'acts.mjs exports underNotReached');
+  assert.equal(typeof pauseHalf, 'function', 'acts.mjs exports pauseHalf'); assert.equal(typeof pointsNotOnTop, 'function', 'acts-unread.mjs exports pointsNotOnTop');
+  // The words: the count first, then every place with its point and what covers it, and that ONE place was tried.
+  const none = notReached([]); assert.equal(none.count, 0); assert.equal(none.words, 'points not on top: 0');
+  const places = [{place: 'control', what: 'the control "Open notes"', at: [612, 28], cover: 'i.cover (note) "Notice"'}, {place: 'pause', what: 'the control "Pause wave"', at: [540, 28], cover: 'i.cover'}];
+  const two = notReached(places); assert.equal(two.count, 2); assert.deepEqual(two.places, places);
+  assert.equal(two.words, 'points not on top: 2 (the control "Open notes" at 612,28 under i.cover (note) "Notice"; the control "Pause wave" at 540,28 under i.cover); ' +
+    'each was tried at ONE place and no other, and is not reached: it is not pressed and not read, and a clause that bears on it is unproven on this view unless a place that was read failed (ACTS.md, ruling 41)');
+  assert.throws(() => notReached([{place: 'control', what: 'the control "x"', at: [1, 2], cover: null}]), /names what covers/);
+  // The rule of a clause that bears on a place not reached: never satisfied, never let off; failed stays failed; with none, as it read.
+  assert.deepEqual(['satisfied', 'not-applicable', 'unproven', 'failed'].map(r => underNotReached(r, 1)), ['unproven', 'unproven', 'unproven', 'failed']);
+  assert.deepEqual(['satisfied', 'not-applicable', 'unproven', 'failed'].map(r => underNotReached(r, 0)), ['satisfied', 'not-applicable', 'unproven', 'failed']);
+  // The glass half: an edge whose point is not on top says what covers it and is counted apart; the half is unproven though every edge read lit.
+  const row = (edge, more = {}) => ({panel: 'Findings', edge, at: [10, 20], onTop: true, oppositeOnTop: true, cover: null, oppositeCover: null, steady: true, nearPx: 180, edgePx: 186, seenPx: 186, farPx: 0, unmovedPx: 0, gapMs: 1730, unmovedMs: 1730, steadyMs: [12, 9], ...more});
+  const pair = [row('top', {onTop: false, cover: 'i.cover', nearPx: null}), row('bottom', {oppositeOnTop: false, oppositeCover: 'i.cover', nearPx: null})];
+  const half = glassHalf([...pair, row('left'), row('right')]);
+  assert.equal(half.result, 'unproven'); assert.deepEqual([half.read, half.unproven, half.notOnTop], [2, 0, 2]);
+  assert.match(half.why, /^2 edges were not reached \(top of "Findings", bottom of "Findings"\)/); assert.match(half.why, /every edge that was read \(2\) was brighter/); assert.match(half.why, /ACTS\.md, ruling 41/);
+  assert.match(half.why, /the top edge of "Findings", not reached: its point at 10,20 is not on top \(i\.cover stands on it\)/); assert.match(half.why, /the bottom edge of "Findings", not reached: the opposite point is not on top \(i\.cover stands on it\)/);
+  assert.ok(half.why.includes('points not on top: 1 (the top edge of "Findings" at 10,20 under i.cover); each was tried at ONE place and no other'), half.why);
+  assert.deepEqual(half.covered, [{place: 'edge', what: 'the top edge of "Findings"', at: [10, 20], cover: 'i.cover'}]); // the point, once: the opposite edge is not reached by the same point
+  assert.deepEqual(glassHalf([row('top'), row('bottom'), row('left'), row('right')]).covered, []);
+  assert.equal(glassHalf([row('top'), row('bottom'), row('left'), row('right')]).result, 'satisfied'); // its twin: nothing on top of a point, and every edge lit
+  const dark = glassHalf([...pair, row('left', {nearPx: 0}), row('right')]); assert.equal(dark.result, 'failed'); assert.equal(dark.covered.length, 1); // a place read that fails makes it failed, whatever was not reached
+  // Every point covered: nothing read, in the words the half has always said, with every point named.
+  const all = glassHalf(['top', 'right', 'bottom', 'left'].map(e => row(e, {onTop: false, oppositeOnTop: false, cover: 'main.wide', oppositeCover: 'main.wide', nearPx: null})));
+  assert.equal(all.result, 'unproven'); assert.match(all.why, /no pair of opposite points is on top/); assert.equal(all.covered.length, 4); assert.match(all.why, /points not on top: 4 \(/);
+  // The Pause: found and not on top at its middle, it is not reached and not pressed, and the half is unproven; pressed, the edges speak.
+  const stuck = pauseHalf({control: 'Pause wave', found: 1, pressed: false, notReached: [places[1]]});
+  assert.equal(stuck.result, 'unproven'); assert.deepEqual(stuck.covered, [places[1]]);
+  assert.ok(stuck.why.startsWith('the "Pause wave" control is not reached: points not on top: 1 (the control "Pause wave" at 540,28 under i.cover); each was tried at ONE place and no other'), stuck.why);
+  assert.match(stuck.why, /the light was not read/); assert.equal(pauseHalf({control: 'Pause wave', found: 1, pressed: true, notReached: []}), null);
+  // The list of a pass: every view on which the reading says a count above 0, once, with its places.
+  const o = (clause, covered) => ({clause, result: 'unproven', reason: 'r', facts: {reading: 'acts', ...(covered ? {covered} : {})}});
+  const audit = {cells: [
+    {screen: 'A-1', size: 'wide', width: 1920, height: 1080, limit: 'count', observations: [o('oldest-fold-on-overflow', {count: 1, places: [places[0]]})]},
+    {screen: 'A-1', size: 'wide', width: 1920, height: 1080, limit: 'light', observations: [o('other-panels-dim', {count: 1, places: [places[0]]}), o('pointer-light-on-tissue-and-nearest-glass', {count: 1, places: [places[1]]})]},
+    {screen: 'A-2', size: 'wide', width: 1920, height: 1080, limit: 'count', observations: [o('oldest-fold-on-overflow', {count: 0, places: []})]},
+    {screen: 'A-3', size: 'wide', width: 1920, height: 1080, limit: 'count', observations: [{clause: 'oldest-fold-on-overflow', result: 'unproven', facts: {reading: 'other', covered: {count: 3, places: []}}}]}]};
+  assert.deepEqual(pointsNotOnTop(audit), [{view: 'A-1/wide', width: 1920, height: 1080, count: 2, places}]);
+  assert.deepEqual(coveredLines(audit), ['Points not on top (not reached; ONE place tried at each and no other; ACTS.md, ruling 41): on 1 of the 2 views the reading acts spoke of; by place: control 1, pause 1, edge 0.',
+    '  A-1/wide (1920 x 1080) count 2: the control "Open notes" at 612,28 under i.cover (note) "Notice"; the control "Pause wave" at 540,28 under i.cover']);
+  assert.match(coveredLines({cells: []}).at(-1), /spoke of no view in this audit: the list says nothing/);
+});
+
+// THE PAUSE'S NAME (ACTS.md, ruling 42): looked for by its accessible name "Pause wave", held in ONE place in the code; renamed
+// or not found is unproven, and the reason says it was looked for by that name alone.
+test('the Pause is looked for by its accessible name, held in one place in the code; not found, the half is unproven and says it was looked for by that name alone', async () => {
+  const {PAUSE, pauseHalf} = await import('./acts.mjs');
+  assert.equal(PAUSE, 'Pause wave'); assert.equal(typeof pauseHalf, 'function', 'acts.mjs exports pauseHalf');
+  // One place: the name stands in one line of acts.mjs that is not a comment, the line that holds it, and every other use is PAUSE.
+  const code = readFileSync(join(root, 'tools/layoutcheck/acts.mjs'), 'utf8').split('\n').filter(l => !l.trimStart().startsWith('//'));
+  assert.deepEqual(code.filter(l => l.includes('Pause wave')), ["export const PAUSE = 'Pause wave';"]);
+  const lost = pauseHalf({control: PAUSE, found: 0, pressed: false, notReached: []});
+  assert.equal(lost.result, 'unproven'); assert.deepEqual(lost.covered, []);
+  assert.equal(lost.why, 'no "Pause wave" control stands on the page at the live address; it was looked for by that name alone (its accessible name, exactly), and a control that was renamed is not found, ' +
+    'so the page could not be stopped by its own control and the light was not read (ACTS.md, ruling 30 and ACTS.md, ruling 42)');
+  // Both ways: pressed, this says nothing and the edges are read.
+  assert.equal(pauseHalf({control: PAUSE, found: 1, pressed: true, notReached: []}), null);
+  // Its pages: the page whose control is renamed, and its twin, the same page with the control so named.
+  const html = readFileSync(join(fixtureDir, 'acts.html'), 'utf8');
+  assert.ok(html.includes("'pause-renamed': {pause: 'Pause the wave'}"), 'fixtures/acts.html holds the page whose control is renamed');
+  assert.deepEqual(actsGlassPages.filter(f => /-(pause-renamed|faces)-wide$/.test(f.name)).map(f => [f.name, f.glass]), [['acts-glass-faces-wide', 'satisfied'], ['acts-glass-pause-renamed-wide', 'unproven']]);
+});
+
+// THE DRAG (ACTS.md, ruling 44). As its own observation it reads unproven until the lead names a subject id; the amount dragged
+// is a named limit, not a pass. Inside the light clause the turn is printed and turns nothing: its figure only says whether a
+// page answers a pointer, which can make a failure and can never make a pass.
+test('the drag: its own observation is unproven until the lead names the id; in the light clause its figure can make a failure and never a pass', async () => {
+  const {dragObservation, stillLight, DRAG_UNJUDGED} = await import('./acts.mjs');
+  assert.equal(typeof dragObservation, 'function', 'acts.mjs exports dragObservation'); assert.equal(typeof stillLight, 'function', 'acts.mjs exports stillLight');
+  assert.equal(DRAG_UNJUDGED, 'the drag is not judged until the lead names the subject id that holds it; the amount dragged is a named limit, not a pass');
+  const home = [768.5, 382.7, 1081, 786.5], away = [752.8, 384.7, 1094.6, 778.8];
+  for (const turn of [{byPx: 240, steps: 8, outlineAtRest: home, outlineHeld: away}, {byPx: 240, steps: 8, outlineAtRest: home, outlineHeld: home}, null]) { const d = dragObservation(turn);
+    assert.equal(d.result, 'unproven', JSON.stringify(turn)); assert.ok(d.why.startsWith('unproven: ' + DRAG_UNJUDGED + ' (ACTS.md, ruling 44)'), d.why); }
+  assert.match(dragObservation({byPx: 240, steps: 8, outlineAtRest: home, outlineHeld: away}).why, /dragged by 240 px in 8 steps/);
+  // The light clause at the still address, every case. wrong: a light was missing or did not follow. answers: the page answered
+  // a pointer (a panel turned under it, or the drag changed the heart's picture).
+  const cases = []; for (const finger of [false, true]) for (const wrong of [false, true]) for (const noGlass of [false, true]) for (const held of [false, true]) for (const answers of [false, true]) cases.push({finger, wrong, noGlass, held, answers});
+  // NEVER A PASS: a page on which the drag answers and the light does not must not read satisfied.
+  for (const c of cases.filter(c => c.wrong)) assert.notEqual(stillLight(c), 'satisfied', JSON.stringify(c));
+  assert.equal(stillLight({finger: false, wrong: true, noGlass: false, held: false, answers: true}), 'failed');
+  assert.equal(stillLight({finger: false, wrong: true, noGlass: true, held: false, answers: true}), 'failed');
+  // The figure changes one thing only: where a light is missing on a live page at a mouse size, unproven becomes failed. Elsewhere the word is the same with it and without it.
+  for (const c of cases) { const without = stillLight({...c, answers: false}), with_ = stillLight({...c, answers: true});
+    if (c.wrong && !c.held && !c.finger) assert.deepEqual([without, with_], ['unproven', 'failed'], JSON.stringify(c)); else assert.equal(without, with_, JSON.stringify(c)); }
+  // And a pass is a pass by the light alone: nothing missing, a panel open, a mouse size, whatever the drag did.
+  for (const c of cases) assert.equal(stillLight(c) === 'satisfied', !c.wrong && !c.noGlass && !c.finger, JSON.stringify(c));
+  // The reason of the clause prints the turn in the ruled words: the judge builds it from DRAG_UNJUDGED and cites the ruling.
+  const src = readFileSync(join(root, 'tools/layoutcheck/acts.mjs'), 'utf8');
+  assert.ok(src.includes("A drag of one eighth of the width changed ' + turnPx + ' px of the heart\\'s picture (' + DRAG_UNJUDGED + '; its figure says only whether the page answers a pointer, which can make a failure and never a pass; ' + cite(44) + ')"), 'the light clause prints the turn in the ruled words');
+});
+
+// THE RESET (ACTS.md, ruling 45): ONE observation with both halves, by key and by control; the control looked for by its
+// accessible name "Reset view", held in one place; unproven until the reset control is joined and the lead names the id,
+// whatever the halves read, each half printed inside as it read.
+test('the reset is one observation with both halves, the control looked for by its accessible name "Reset view" alone; unproven until the lead names the id, each half printed as it read', async () => {
+  const {RESET, resetByControl, resetObservation} = await import('./acts.mjs');
+  assert.equal(RESET, 'Reset view'); assert.equal(typeof resetObservation, 'function', 'acts.mjs exports resetObservation');
+  const code = readFileSync(join(root, 'tools/layoutcheck/acts.mjs'), 'utf8').split('\n').filter(l => !l.trimStart().startsWith('//'));
+  assert.deepEqual(code.filter(l => l.includes('Reset view')), ["export const RESET = 'Reset view';"]);
+  // Exactly that name: a control whose name only says reset is not it.
+  for (const names of [['Reset'], ['reset view'], ['Reset view now'], ['Reset the view', 'Pause wave'], []]) { const v = resetByControl(names); assert.equal(v.result, 'unproven'); assert.equal(v.found, false, JSON.stringify(names)); assert.match(v.why, /^no control named "Reset view" on the page/); }
+  assert.equal(resetByControl(['Pause wave', 'Reset view']).found, true);
+  const home = [768.5841591565052, 382.7543629888788, 1081.0577209281143, 786.5192948791396], away = [752.8532466444155, 384.72151492347484, 1094.6039404608405, 778.8132539173018];
+  const read = (ms, atRest, outline) => ({ms, atRest, outline}), one = (reads, names) => resetObservation({key: {rest: home, held: away, reads}, names});
+  // Whatever the halves read, the one observation is unproven, and says until when; each half stands inside as it read.
+  const back = one([read(21, true, home), read(121, true, home)], ['Reset view']);
+  assert.equal(back.result, 'unproven'); assert.deepEqual([back.halves.key.result, back.halves.control.result], ['satisfied', 'unproven']);
+  assert.ok(back.why.startsWith('unproven until the reset control is joined and the lead names the subject id that holds it, whatever the halves read (ACTS.md, ruling 45). By key, satisfied: '), back.why);
+  assert.match(back.why, /By control, unproven: a control named "Reset view" is on the page/);
+  const dead = one([read(21, true, away), read(121, true, away)], []);
+  assert.equal(dead.result, 'unproven'); assert.equal(dead.halves.key.result, 'failed'); assert.match(dead.why, /By key, failed: .*is not the outline at rest/); // a failed key half is printed as failed
+  assert.match(dead.why, /By control, unproven: no control named "Reset view" on the page/);
+  assert.equal(one([], []).halves.key.result, 'unproven');
 });
 
 test('every ruling a reason cites stands numbered in ACTS.md, and no reason cites a mail\'s minute', async () => {
@@ -541,6 +664,12 @@ test(liveHere[0].test, {skip, timeout: 900000}, async t => {
       for (const o of got.observations.filter(o => o.clause === light && o.facts?.reading === 'acts')) { const none = f.name.includes('no-panel');
         if ((o.facts.glassHalfNotRead === true) !== none || (none && o.result === 'satisfied')) wrong.push(f.name + ' ' + o.clause + ': glassHalfNotRead is ' + o.facts.glassHalfNotRead + ' and the clause reads ' + o.result); }
       for (const u of unsaid(f, got.observations)) wrong.push(f.name + ' ' + u.clause + ': wanted a ' + u.want + ', got ' + (u.got.join(' | ') || 'nothing'));
+      // The drag inside the light clause (ACTS.md, ruling 44): wherever the reason speaks of it, it is printed in the ruled words;
+      // and the clause never reads satisfied where a light was missing or did not follow, whatever the drag changed.
+      for (const o of got.observations.filter(o => o.clause === light && o.facts?.reading === 'acts')) {
+        if (/drag of one eighth/i.test(o.reason) && !(o.reason.includes('the drag is not judged until the lead names the subject id that holds it; the amount dragged is a named limit, not a pass') && o.reason.includes('ACTS.md, ruling 44'))) wrong.push(f.name + ' ' + o.clause + ': the reason speaks of the drag and not in the ruled words: ' + o.reason);
+        const px = ACTS.light.acrossPx, t = o.facts.tissueLight, g = o.facts.glassLight;
+        if (o.result === 'satisfied' && !(Array.isArray(t) && t.every(x => x.acrossPx >= px && x.nearerItsOwnPoint) && Array.isArray(g) && g.every(x => x !== null && x.litAlongPx >= px))) wrong.push(f.name + ' ' + o.clause + ': reads satisfied where a light was missing or did not follow (the drag changed ' + o.facts.turnChangedPx + ' px)'); }
     }
   } finally { await fx.close(); } });
   if (process.env.LAYOUTCHECK_ACTS_TIMES) console.log(took.join('\n'));
@@ -551,7 +680,7 @@ test(liveHere[0].test, {skip, timeout: 900000}, async t => {
 // is to make (liveGlass), the figures it is to read from the saved pictures (glassRows) and its verdict (glassHalf). The page is
 // opened as every reading's is (reading-kit.mjs `opened`), with no ?studyFrame; its files are read back from the run folder.
 test(liveHere[1].test, {skip, timeout: 900000}, async t => {
-  const {liveGlass, glassRows, glassHalf} = await import('./acts.mjs');
+  const {liveGlass, glassRows, glassHalf, pauseHalf} = await import('./acts.mjs');
   assert.equal(typeof liveGlass, 'function', 'acts.mjs exports liveGlass'); assert.equal(typeof glassRows, 'function', 'acts.mjs exports glassRows'); assert.equal(typeof glassHalf, 'function', 'acts.mjs exports glassHalf');
   const dir = mkdtempSync(join(tmpdir(), 'layout-acts-glass-')), fx = await serve(fixtureDir), wrong = [], took = [];
   await withBrowser(t, async browser => { try {
@@ -583,7 +712,7 @@ test(liveHere[1].test, {skip, timeout: 900000}, async t => {
       if (level?.inTheAddress && !(rec.load.tree.fallback?.atStart?.named && rec.load.tree.fallback?.atEnd?.named)) wrong.push(f.name + ': the kit named the level in the address and its two looks do not say so: ' + JSON.stringify(rec.load.tree.fallback));
       const png = async (suffix, clip) => { const file = rec.files.find(x => x.name === id + '.actsglass' + suffix); return file ? {...await decode(readFileSync(join(dir, file.name))), x: clip?.x ?? 0, y: clip?.y ?? 0} : null; };
       const rows = live.glass ? await glassRows(live.glass, png) : [];
-      const half = !live.pause.pressed ? {result: 'unproven', why: live.pause.why} : glassHalf(rows);
+      const half = pauseHalf(live.pause) ?? glassHalf(rows);
       if (half.result !== f.glass) wrong.push(f.name + ': wanted ' + f.glass + ', got ' + half.result + ' (' + half.why + ')');
       if (!half.why.includes(f.says)) wrong.push(f.name + ': wanted a reason holding: ' + f.says + ', got ' + half.why);
       if (!/ACTS\.md, ruling /.test(half.why) || /AM MT/.test(half.why)) wrong.push(f.name + ': the reason cites no ruling of ACTS.md, or cites a minute: ' + half.why);

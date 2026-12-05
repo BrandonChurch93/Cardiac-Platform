@@ -59,6 +59,10 @@
     'panel-through': {through: true},             // the panels let the pointer through: no point of one is on top, so no edge of glass can be read
     'panel-restless': {restless: true},           // a panel under the pointer never stands still: it sways for as long as the pointer rests in it
     'no-pause': {pause: false},                   // the page carries no "Pause wave" control
+    'pause-renamed': {pause: 'Pause the wave'},   // its control over the wave goes by another name: looked for as "Pause wave" alone, it is not found
+    'pause-covered': {cover: 'pause'},            // something else stands on top at the middle of its "Pause wave": the control is not reached, and is not pressed
+    'edge-covered': {turned: false, cover: 'edge'}, // something else stands on top at the top point of "Findings": that edge and the opposite one are not reached; every other edge lights
+    'edge-covered-dark': {turned: false, glass: false, glassIn: null, cover: 'edge'}, // the same, and no edge lights: the edges that are read fail, whatever was not reached
     'hangs': {hang: true},                        // the page never answers again once the pointer has come into a panel (an endless loop): no question asked of it after that comes back
     'light-ring': {light: 20},                    // a light no wider than the ring round the pointer
     'light-stuck': {follow: false},               // a light that stands where it is wherever the pointer rests
@@ -77,12 +81,16 @@
     'fold-newest': {opener: true, fold: 'newest'}, // the youngest folds, not the oldest
     'chip-dead': {opener: true, chip: false},     // the chip does not open its panel again
     'asks-download': {download: true},            // a press asks the browser to save a file
-    'moves-address': {moves: true}                // a press goes to another address
+    'moves-address': {moves: true},               // a press goes to another address
+    // A control of the resting view with something else on top at its middle is not reached, and is not pressed (ACTS.md, ruling 41).
+    'control-covered': {supportingAtRest: 0, opener: true, cover: 'opener'}, // one panel at rest, and the one control that would open a second is not reached
+    'fold-covered': {supportingAtRest: 0, opener: true, extra: true, cover: 'extra'}, // the page folds and dims as it should, and one further control is not reached
+    'covered-fails': {supportingAtRest: 0, opener: true, fold: 'none', dim: 1, extra: true, cover: 'extra'} // nothing folds and nothing dims, and one further control is not reached: what was read fails all the same
   };
   if (!cases[q]) throw Error('unknown fixture case ' + q);
   const o = {turned: true, faceDeg: 0, back: true, turnMs: 320, backMs: 240, dwellMs: 120, dim: .8, light: 140, glass: true, follow: true, drag: true,
     supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, widthAlone: false, outline: 'heart', heldFrame: false, beside: false,
-    glassIn: 'nearest', crawl: false, through: false, restless: false, pause: true, hang: false, ...cases[q], readout: named.startsWith('readout-')};
+    glassIn: 'nearest', crawl: false, through: false, restless: false, pause: true, hang: false, extra: false, cover: null, ...cases[q], readout: named.startsWith('readout-')};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
   // The band as config/showcase.json gives it (layout.breakpoints: wide 1440 with wideMinHeight 940, medium 1024). The case
   // fold-width-alone lays itself out by the width alone, as a page would that never heard of the height.
@@ -159,11 +167,21 @@
   const press = (label, act) => { const b = el('button', {}, label); b.addEventListener('click', act); header.append(b); return b; };
   // The page's own control over the wave. Live: "Pause wave"; pressed, "Play wave", and the beat stops where it is.
   // Under ?studyFrame the wave is held already: the control reads "Play wave" and a press does nothing.
-  if (o.pause) { const b = press(held ? 'Play' : 'Pause', () => { if (held) return; paused = !paused; pausedAt = sceneMs(); b.textContent = paused ? 'Play' : 'Pause'; b.setAttribute('aria-label', paused ? 'Play wave' : 'Pause wave'); });
+  let pauseButton = null;
+  if (o.pause) { const b = pauseButton = press(held ? 'Play' : 'Pause', () => { if (held) return; paused = !paused; pausedAt = sceneMs(); b.textContent = paused ? 'Play' : 'Pause'; b.setAttribute('aria-label', paused ? 'Play wave' : 'Pause wave'); });
     b.setAttribute('aria-label', held ? 'Play wave' : 'Pause wave'); }
-  if (o.opener) press('Open notes', () => add(make(band === 'wide' ? 'supporting' : 'main', 'Notes ' + ++notes)));
+  // One case (pause-renamed) gives the live control another name, o.pause, and the page is the same in all else.
+  if (typeof o.pause === 'string' && !held) { const rename = () => { if (!paused) pauseButton.setAttribute('aria-label', o.pause); }; pauseButton.addEventListener('click', rename); rename(); }
+  const opener = o.opener ? press('Open notes', () => add(make(band === 'wide' ? 'supporting' : 'main', 'Notes ' + ++notes))) : null;
+  const extra = o.extra ? press('More', () => {}) : null; // a control that does nothing
   if (o.download) press('Save', () => { const a = el('a', {href: URL.createObjectURL(new Blob(['fixture'], {type: 'application/octet-stream'})), download: 'fixture.bin'}); a.click(); });
   if (o.moves) press('Next', () => { location.href = location.pathname + '?case=readout-flat' + (held ? '&studyFrame=0' : ''); });
+  // SOMETHING ELSE ON TOP (o.cover): an empty element that paints nothing and takes the pointer, laid over the middle of a control
+  // (inside the header, which is marked) or over the top point of the panel "Findings" (outside the panel: what a panel holds is the panel's own).
+  const coverOf = (box, into) => { const i = el('i', {class: 'cover'}); i.style.cssText = 'position:absolute;left:' + box[0] + 'px;top:' + box[1] + 'px;width:' + box[2] + 'px;height:' + box[3] + 'px'; into.append(i); };
+  { const over = o.cover === 'pause' ? pauseButton : o.cover === 'opener' ? opener : o.cover === 'extra' ? extra : null;
+    if (over) { const r = over.getBoundingClientRect(); coverOf([r.left + r.width / 4, r.top + r.height / 4, r.width / 2, r.height / 2], header); }
+    if (o.cover === 'edge' && open[0]) { const r = open[0].e.getBoundingClientRect(); coverOf([r.left + r.width * .4, r.top, r.width * .2, r.height * .35], main); } }
 
   // The heart: an ellipse with one lighter band across it, so that a turn shows. The centre stands as in fixtures/page.html.
   const g = canvas.getContext('2d'); canvas.width = Math.max(1, Math.round(host.clientWidth)); canvas.height = Math.max(1, Math.round(host.clientHeight));
