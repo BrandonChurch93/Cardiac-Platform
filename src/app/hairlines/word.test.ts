@@ -1,4 +1,8 @@
 import {expect, it} from 'vitest';
+import {drawnFor, fixture} from './fixtures';
+import {layOut, layoutKey, linesOn, readDrawn, type Layout, type Scene} from './frame';
+import type {Label} from './labels';
+import {advance, type Piece} from './lives';
 import {arrivalMs, departureMs, step, timings, unborn, type Life} from './motion';
 import {firstWord, wordAttribute, wordFor, words, type Standing} from './word';
 
@@ -35,8 +39,26 @@ it('says of parts a picture once laid out what is so of them, scene or no scene'
 });
 
 // The lead, 9:10 AM MT: "`held` STAYS while the dots' ends only follow the tissue on a playing page."
-it('knows nothing of where a dot is: a dot that follows the tissue changes no word', () => {
-  expect(Object.keys(rest).sort()).toEqual(['answering', 'laidOut', 'owed', 'phases', 'scene']);
+it('stays held while the dots\' ends follow the tissue through three beats: following is not drawing', () => {
+  // The labels' real lives (lives.ts) over the fixture's beating heart, as the layer plays them: the layout once, then a
+  // picture sixty times a second. From the picture every label stands, each dot's end moves with the tissue and no part
+  // returns or draws, so the word the layer would say is `held` in every one of them.
+  const f = fixture('wide'), labels: Label[] = f.labels.map(x => ({id: x.id, anchor: x.id, show: 'load', text: x.text, number: x.text, unit: '', amount: null, decimals: 0}));
+  let pieces: Piece[] = [], layout: Layout | null = null, key = '';
+  const said: string[] = [], ends = new Set<string>();
+  for (let i = 0; i < 180; i++) {
+    const raw = drawnFor(f, (i / 60) % 1, false), now = i * 1000 / 60, drawn = readDrawn({...raw, frame: {...raw.frame, index: i, timeMs: now}})!;
+    const scene: Scene = {viewport: f.viewport, drawn, labels, sizes: f.sizes, panels: f.panels, rows: []}, next = layoutKey(scene);
+    if (next !== key || !layout) { layout = layOut(scene, layout?.solution ?? null); key = next; }
+    pieces = advance(pieces, linesOn(layout, drawn, labels), labels, drawn, now, {calm: 'draw'}).pieces;
+    const word = wordFor({scene: true, laidOut: true, owed: true, phases: pieces.map(p => p.life.phase), answering: false});
+    if (said.length || word === 'held') { said.push(word); ends.add(pieces[0].shown!.line[0].map(n => n.toFixed(2)).join(',')); }
+  }
+  expect(pieces.length).toBeGreaterThan(0);
+  // It stood within the first beat, and the dot's end was in many places after that.
+  expect(said.length).toBeGreaterThan(120);
+  expect(ends.size).toBeGreaterThan(10);
+  expect(said.filter(word => word !== 'held')).toEqual([]);
 });
 
 it('says pending while something is owed and no picture with an envelope has been laid out', () => {
