@@ -50,6 +50,23 @@ export function readDrawn(detail: unknown): Drawn | null {
   };
 }
 
+/** The envelope the scene reported last, and the page size it was reported at. */
+export type Kept = {envelope: Box, width: number, height: number};
+
+/**
+ * The scene sends no envelope for a while after every turn, until it has worked out the new view's. Meanwhile the labels
+ * go on following the tissue against the envelope reported last at this page size. With none to go on (the first frames
+ * of a moving page, or a page that has changed size) the answer is null and nothing is drawn. A frame held for study
+ * always carries its own. Nothing is read but what is passed in, so a run of frames played again gives the same again.
+ */
+export function readDrawnKeeping(detail: unknown, kept: Kept | null, viewport: Size): {drawn: Drawn | null, kept: Kept | null} {
+  const own = readDrawn(detail);
+  if (own) return {drawn: own, kept: {envelope: own.envelope, width: viewport.width, height: viewport.height}};
+  if (!kept || kept.width !== viewport.width || kept.height !== viewport.height || !detail || typeof detail !== 'object') return {drawn: null, kept: null};
+  const drawn = readDrawn({...detail, envelope: kept.envelope, outline: undefined, heart: undefined});
+  return {drawn, kept: drawn ? kept : null};
+}
+
 /**
  * The size of a label's capitals in CSS pixels, a whole number. Ruling of the lead, provisional until the look sample:
  * the larger of the text limit (`layout.text.minCapShare` of the screen's height) and the key picture's own proportion

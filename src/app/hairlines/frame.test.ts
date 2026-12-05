@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, readDrawn, onPanel, rowEnd, rowMiddle, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
+import {askedFor, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, readDrawn, readDrawnKeeping, onPanel, rowEnd, rowMiddle, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -255,5 +255,44 @@ describe('which labels are asked for', () => {
   });
   it('counts a rest at once on a frame held for study, which has no clock', () => {
     expect(ids(askedFor(all, none, {id: 'b', since: 0}, 0, true, dwell))).toEqual(['a', 'b']);
+  });
+});
+
+describe('a frame the scene sends with no envelope, as it does for a while after every turn', () => {
+  const page = {width: 1280, height: 800};
+  const frame = (index: number, envelope: number[] | null, x: number) => ({version: 1, frame: {index, frozen: false, timeMs: index * 1000 / 30}, envelope, anchors: [{id: 'a', screen: [x, 60], rest: [x, 60], travel: 0, facing: true, depth: 1}]});
+
+  it('is not drawn while no envelope has been reported yet', () => {
+    expect(readDrawnKeeping(frame(0, null, 50), null, page)).toEqual({drawn: null, kept: null});
+  });
+  it('goes on with the envelope reported last, and with its own anchors and time', () => {
+    const first = readDrawnKeeping(frame(31, [10, 20, 110, 220], 50), null, page);
+    expect(first.drawn!.envelope).toEqual([10, 20, 110, 220]);
+    expect(first.kept).toEqual({envelope: [10, 20, 110, 220], width: 1280, height: 800});
+    const turned = readDrawnKeeping(frame(32, null, 58), first.kept, page);
+    expect(turned.drawn!.envelope).toEqual([10, 20, 110, 220]);
+    expect(turned.drawn!.anchors[0].screen).toEqual([58, 60]);
+    expect(turned.drawn!.frame.timeMs).toBe(32 * 1000 / 30);
+    expect(turned.kept).toBe(first.kept);
+  });
+  it('takes the new envelope as soon as the scene has it', () => {
+    const first = readDrawnKeeping(frame(31, [10, 20, 110, 220], 50), null, page);
+    const settled = readDrawnKeeping(frame(90, [14, 22, 120, 218], 70), readDrawnKeeping(frame(32, null, 58), first.kept, page).kept, page);
+    expect(settled.drawn!.envelope).toEqual([14, 22, 120, 218]);
+    expect(settled.kept!.envelope).toEqual([14, 22, 120, 218]);
+  });
+  it('does not carry an envelope over to a page of another size', () => {
+    const first = readDrawnKeeping(frame(31, [10, 20, 110, 220], 50), null, page);
+    expect(readDrawnKeeping(frame(32, null, 58), first.kept, {width: 834, height: 1194})).toEqual({drawn: null, kept: null});
+  });
+  it('gives the same again when the same run of frames is played again', () => {
+    const run = [frame(0, null, 40), frame(31, [10, 20, 110, 220], 50), frame(32, null, 58), frame(33, null, 61), frame(90, [14, 22, 120, 218], 70)];
+    const play = () => { let kept: Parameters<typeof readDrawnKeeping>[1] = null; return run.map(f => { const r = readDrawnKeeping(f, kept, page); kept = r.kept; return r.drawn; }); };
+    expect(play()).toEqual(play());
+    expect(play().map(d => d?.envelope ?? null)).toEqual([null, [10, 20, 110, 220], [10, 20, 110, 220], [10, 20, 110, 220], [14, 22, 120, 218]]);
+  });
+  it('still refuses what is not a frame at all', () => {
+    const kept = {envelope: [10, 20, 110, 220] as [number, number, number, number], width: 1280, height: 800};
+    for (const bad of [null, 3, 'x', {}, {envelope: null}]) expect(readDrawnKeeping(bad, kept, page).drawn).toBeNull();
   });
 });

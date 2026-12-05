@@ -18,7 +18,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, capHeight, dotRadius, drawnEvent, heartId, hoverAt, layOut, layoutKey, linesOn, letGo, onPanel, readDrawn, rowMiddle, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, capHeight, dotRadius, drawnEvent, heartId, hoverAt, layOut, layoutKey, linesOn, letGo, onPanel, readDrawnKeeping, rowMiddle, sourceLines, spotsFor, type Hover, type Kept, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
@@ -51,7 +51,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   let cap = 0, ratio = 0, key = '', layout: Layout | null = null;
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
-  let reachable: Spot[] = [], warned = false;
+  let reachable: Spot[] = [], warned = false, kept: Kept | null = null;
   const selected = new Set<string>();
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const measure = document.createElement('span');
@@ -211,21 +211,29 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     }
   }
 
+  /** Nothing can be drawn from this frame: no part and no spot is left standing from an earlier one. */
+  function blank() {
+    for (const id of [...page.keys()]) clear(id);
+    pieces = []; layout = null; key = ''; reachable = [];
+    reach();
+  }
+
   function onDrawn(event: Event) {
     if ((event.target as Element | null)?.id !== heartId) return;
-    const drawn = readDrawn((event as CustomEvent).detail);
-    if (!drawn) return;
+    const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
+    // A frame with no envelope of its own goes on with the last one reported at this page size; with none, nothing is drawn.
+    const read = readDrawnKeeping((event as CustomEvent).detail, kept, viewport), drawn = read.drawn;
+    kept = read.kept;
+    if (!drawn) { blank(); return; }
     const frozen = drawn.frame.frozen;
     // The frame's own clock, or none: a frame held for study needs no clock, and any other frame without one is not drawn,
     // because a clock of the page's own could not be played again.
     if (drawn.frame.timeMs === null && !frozen) {
       if (!warned) { warned = true; console.warn('Hairline labels: the drawn frame carries no frame.timeMs, so nothing is drawn.'); }
-      for (const id of [...page.keys()]) clear(id);
-      pieces = [];
+      blank();
       return;
     }
     const now = drawn.frame.timeMs ?? 0;
-    const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
     align(viewport);
 
     const wantCap = capHeight(viewport.height, drawn.envelope[3] - drawn.envelope[1]);
