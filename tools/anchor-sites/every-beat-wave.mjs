@@ -7,7 +7,9 @@
 // beside this file holds it to such a walk.
 //
 // This helper is outside the engine. It changes no engine file and does not go through the worker.
-// It reads no file at run time and uses nothing of the browser or of node, so the product can import it.
+// It reads no file at run time and uses nothing of the browser or of node.
+// It stands under tools/, and the product imports nothing from tools/**: the product does not read this file.
+// If the product is ever to read a wave field, the data moves to src/core by a tracked move, when someone asks.
 import config from '../../config/showcase.json' with {type:'json'};
 import spec from '../../src/engine/wall.json' with {type:'json'};
 import placed from '../../src/core/placed-cells.json' with {type:'json'};

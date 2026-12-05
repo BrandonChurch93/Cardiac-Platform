@@ -36,8 +36,16 @@ export function readAtlasAll(){
     // Copy: the file's offsets are not always aligned for a view.
     const bytes=b.buffer.slice(at,at+a.count*k*(a.componentType===5121?1:a.componentType===5123?2:4));
     return a.componentType===5126?new Float32Array(bytes):a.componentType===5125?new Uint32Array(bytes):a.componentType===5123?new Uint16Array(bytes):new Uint8Array(bytes);};
+  // A weight of the file, held to the form this tool takes it for; null when the mesh has none.
+  const weights=(id,type,componentType,normalized)=>{if(id===undefined)return null;const a=doc.accessors[id];
+    if(a.type!==type||a.componentType!==componentType||(a.normalized===true)!==normalized)throw Error('A weight of the heart file is not in the form this tool reads');
+    return read(id);};
   const meshes=doc.meshes.map(m=>{const p=m.primitives[0];return {name:m.name,layer:m.extras.layer,positions:read(p.attributes.POSITION),
-    indices:read(p.indices),normals:p.attributes.NORMAL===undefined?null:read(p.attributes.NORMAL)};});
+    indices:read(p.indices),normals:p.attributes.NORMAL===undefined?null:read(p.attributes.NORMAL),
+    // The heart file's own fat weight, one a point of the mesh (_FAT; src/world/heart/read-atlas.ts hands it to the tissue program as fatWeight).
+    fat:weights(p.attributes._FAT,'SCALAR',5126,false),
+    // Its region and crown weights, four a point, as bytes of 255 (_REGION, _CROWN; tissueRegion and coronaryCrown in the program).
+    region:weights(p.attributes._REGION,'VEC4',5121,true),crown:weights(p.attributes._CROWN,'VEC4',5121,true)};});
   return {sha,meshes,exterior:meshes.find(m=>m.name===pin.mesh&&m.layer==='muscle')};
 }
 

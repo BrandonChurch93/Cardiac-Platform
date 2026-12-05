@@ -75,7 +75,9 @@ On the surface means within 0.001 mm of the outside mesh: the sites are written 
   main chamber's. The test prints each site's least facing cosine over the 25 frames.
 - `src/core/placed-cells.json` is not what the model gives, cell by cell, or its counts are not 2,494 and 541.
 - `src/core/placed-cells.json` is not, byte for byte, what this tool writes from the model today; or it is not at
-  that path; or a copy stands in this folder; or a file of this folder reads one here.
+  that path; or a copy stands in this folder; or a file of this folder reads one here. The last two are one
+  check (`oldPlacedCells` in `survey.mjs`), run on this folder's files and bitten in the test on made-up lists of
+  names and texts, with no file made.
 - The thinnest wall's site is not the rule's cell: not dead, not over the main chamber, not in sight, or a scar cell
   in sight lies farther from the bounds. Or it is not in sight at all 25 frames with a least facing cosine of 0.3 or
   more at one of the product camera's turns 0, 8, 16, 24, 32, 40, 48 degrees.
@@ -133,7 +135,8 @@ The test is stricter than a site needs: a changed normal, or a changed hidden me
 (or `Channels`), `--wait 30` (seconds), `--dist dist`. The browser is `CARDIAC_CHROME`, or `/opt/pplx-chromium/chrome`.
 It writes no file of its own and removes none. The browser keeps a profile; the instrument gives it one folder that
 stays (`--profile`, or `anchor-sites-scar-truth-profile` in the system's temporary folder) and prints its size in
-bytes. The last line it prints is the verdict; exit code 0 is PASS, 1 is FAIL, 2 is "cannot judge".
+bytes. The last line it prints is the verdict; exit code 0 is PASS, 1 is FAIL, 2 is "cannot judge", 3 is UNPROVEN
+(no check failed, but too much of the layer was not judged for the rise; see "The rise on like base").
 
 What it does. It opens the screen held at `?studyFrame=0`. It waits for the page's own word that the scar is in the
 picture: the heart element's `data-tissue-layers` (`scar`, `scar channels`, or empty), written when the picture that
@@ -167,8 +170,74 @@ The look's amount is one number for the whole layer and is left out. The pixels 
 each. The rise fails when a stronger band steps less than a weaker one by more than 15% of the largest mean, or when
 the strongest band does not step more than the weakest. A band with fewer than 20 pixels is not judged; with fewer
 than two judged bands, or with no changed pixel on the layer's cells, the rise is not judged, and the print says so. Until the config holds `look.layers.scar.edgeMm`
-the instrument takes the lead's stated 1.5 mm and prints that it is stated. With no edge for a layer (Channels today)
+the instrument takes the lead's stated 1.5 mm and prints that it is stated. With no edge for a layer
 the rise is not judged.
+
+### The rise on like base
+
+Ruled by the lead, 5 December 2026, 2:41 and 3:06 AM MT; PROVISIONAL until the look sample. Written here before
+the first verdict run of this measure.
+
+Why. One mean a band over every pixel mixes bases. The heart's program lays things over the muscle after the
+place where a layer's paint goes into it, so the same paint steps less where more is laid over. A band that holds
+more such pixels has a lower mean though the paint has not fallen. Read on the scene's cf6155f (BUILT, the product's
+camera): the scar's full band stood 13 to 15% under the band before it at all four sizes, against a line of 15%;
+1920x1080 passed by 0.016 of 255 and 390x844 failed by 0.24. A knife edge made by the mix, not by the paint.
+
+The rule's meaning does not change: the paint must rise inward from the layer's own edge. The measure compares
+like with like.
+
+The number. Every pixel of the heart gets one number: how much of the muscle shows there, by weight, from 1 (all
+of it) to 0 (none). It is the product of these terms of the heart's own program, `src/world/heart/tissue.ts`, fed
+with the heart file's own weights at the pixel (`_FAT`, `_REGION`, `_CROWN` of `cardiac-atlas.glb`, read through
+the triangle the pixel shows), with the program's own numbers:
+
+| line | term of the program | what the number takes |
+| --- | --- | --- |
+| 59, 66 | `fat=smoothstep(.12,.95,hFat+...)`, `flesh=mix(muscle,lipid,fat)` | 1 less smoothstep(.12, .95, fat weight) |
+| 70 | `mix(flesh, ..., smoothstep(.075,.78,hC.r)*.88)` | 1 less .88 times smoothstep(.075, .78, crown r) |
+| 71 | `mix(flesh, ..., smoothstep(.07,.77,hC.g)*.86)` | 1 less .86 times smoothstep(.07, .77, crown g) |
+| 72 | `flesh*=1.-.24*hC.b` | 1 less .24 times crown b |
+| 80 | `mix(flesh, ..., hR.w*.73)` | 1 less .73 times region w |
+| 81 | `flesh*(1.-.61*hR.z)*(1.-.24*hR.w)` | 1 less .61 times region z, and 1 less .24 times region w |
+
+The numbers are copied into `SHOW` in `scar-truth-core.mjs`. `scar-truth.test.mjs` reads `tissue.ts`, holds every
+one of them to its line, and pins the whole stretch from the line `float sept=` to the line `diffuseColor.rgb=`
+(lines 58 to 81). It fails when that stretch changes in any way. The instrument checks the same pin before it
+judges, and cannot judge a tree whose program differs.
+
+Left out, a known limit. The number is by WEIGHT, not the cover as drawn. It does not hold:
+- the grain the program adds to the fat weight before it lays the fat (line 59);
+- the vessel picture (lines 67 to 69);
+- the connective film (lines 75 to 78);
+- the septa (line 79).
+These come from made pictures and are not in the heart file. The muscle's own colour, which also varies (lines 60
+to 64), is not cover and is not in the number either. What the number does not explain, MEASURED on the scene's
+cf6155f (BUILT, Scar, the product's camera): in the scar's full band the five parts explain 74.7% of the spread
+of the step at 390x844 and 75.1% at 1920x1080. About a quarter of that spread is not explained.
+
+The parts. The number is cut in five equal parts: 0 to 0.2, 0.2 to 0.4, 0.4 to 0.6, 0.6 to 0.8, 0.8 to 1. A pixel's
+part is its class of base. The count of five came from one diagnosis, of the spread of the step inside the full
+band, on the scene's cf6155f: three parts explained 35%, four 54%, five 75% (the fat weight alone, in the program's
+three classes, 9%; the layers-off picture's green over red, 54%). It came from no verdict: no verdict of this
+measure had been seen when five was written here. The count does not change after a verdict is seen without the
+lead's word, and no part is joined to another and no cut is moved to mend a verdict.
+
+The judgment, for the Scar.
+- Inside each part the pixels are put in the same five bands of strength, and the same rule is held with the same
+  numbers: a band is judged with 20 pixels or more (PROVISIONAL); the rise fails when a stronger band steps less
+  than a weaker one by more than 15% (PROVISIONAL) of the part's largest band mean, or when the part's strongest
+  judged band does not step more than its weakest.
+- A part is judged when a pixel of it changed and two of its bands or more are judged.
+- A fall inside any judged part FAILS, whatever else holds. The part is named. Nothing is averaged across parts.
+- No pixel is excused by its part. A pixel is judged when it lies in a judged band of a judged part. The print
+  gives the share of the layer's own pixels that are not judged. Over one quarter (PROVISIONAL), with no check
+  failed, the verdict is UNPROVEN, exit code 3: not a PASS.
+- The old pooled figure, every base together, is printed in every run, marked "not the verdict", with what it
+  would have said.
+
+For the Channels the pooled measure is the verdict still. The parts are printed beside it, marked "a figure,
+not the verdict", and a fall inside a part is printed as a FINDING.
 
 It FAILS when
 - the page's mark never holds the word `scar` inside the time limit: the scar is not drawn. It still takes the
@@ -176,7 +245,8 @@ It FAILS when
 - no pixel changed: the scar is not drawn. No change is never a pass;
 - a changed pixel is on a placed cell that is not the layer's own, on tissue with no place on the chart, or off
   the heart and not in the heart's mirror on the floor;
-- the change does not rise inward from the layer's own edge;
+- the change does not rise inward from the layer's own edge: for the Scar inside any judged part of base (the
+  part is named), for the Channels by the pooled measure;
 - every changed pixel is in the mirror and none is on the heart;
 - the page does not say the layer is off after it was asked (`data-layers-off`), or a page that marked the scar
   as drawn still marks it after it was asked off;

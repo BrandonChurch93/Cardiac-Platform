@@ -11,12 +11,17 @@
 // What a cell is to the layer is worked out here: the engine's tissue byte and src/core/placed-cells.json (has a place;
 // over which chamber). Every layer paints its own cells only; inside them the change must rise inward from
 // the layer's own edge over look.layers.<layer>.edgeMm, by this instrument's own computation.
+// The rise is judged on like base: every pixel gets one number, how much of the muscle shows there by weight
+// (the heart's own program fed with the heart file's weights; scar-truth-core.mjs, SHOW), cut in five equal
+// parts. For the Scar the rise is judged inside each part, and the old pooled figure is printed beside it.
+// For the Channels the pooled measure is the verdict still and the parts are printed as figures.
+// When more than a quarter of the layer's own pixels fall in no judged part the verdict is UNPROVEN, not PASS.
 // If the word does not come in time it still takes the pictures and prints the counts, and the verdict is FAIL.
 // The picture is the page's, so a box of the page laid over the canvas (a label, a line, a panel) is in it.
 // The instrument reads which boxes paint there (page-boxes.mjs), before the first picture and after the last,
 // counts the changed pixels under them apart, and prints how much of the layer lay under them: its limit.
 // It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
-// The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge.
+// The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge, 3 UNPROVEN.
 // It is a check of the scene, kept apart from the scene: it reads the page only through its picture and its readout.
 import {existsSync,mkdirSync,readdirSync,readFileSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -28,7 +33,7 @@ import {build} from 'vite';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
-import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,lines,FLOOR,STATED,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,riseOf,stepOf} from './scar-truth-core.mjs';
+import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,lines,FLOOR,SHOW,STATED,exitCodeOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf} from './scar-truth-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -136,11 +141,17 @@ try{
   if(overHeart.size>12)say(`  over the heart: and ${overHeart.size-12} more`);
   say(limit.words+' Whether a box is in front of the canvas or behind it is not worked out: every box that paints is counted as over it.');
   const changed=differing(on,off,vw,vh,box),unsteady=differing(on,again,vw,vh,box);
-  const rise=edgeMm===null?null:riseOf(raster,carry,cells,strengthField(cells,{edgeMm,fadeMm}),stepOf(on,off),{under});
+  // Like base: how much of the muscle shows at a pixel, by weight, in equal parts. The program's lines are held to the pin first.
+  const program=programTermsOf(readFileSync(new URL('../../src/world/heart/tissue.ts',import.meta.url),'utf8'));
+  if(program.sha256!==SHOW.programSha256)stop('the heart\'s program (src/world/heart/tissue.ts, from "float sept=" to "diffuseColor.rgb=") is not the one the muscle\'s show by weight was made for; scar-truth.test.mjs says what to do');
+  const decide=layer==='Scar';
+  say(`like base: how much of the muscle shows at a pixel, by weight (the heart's program fed with the heart file's weights only; the grain, the vessel picture, the film and the septa are left out), in ${SHOW.parts} equal parts; `+
+    (decide?'the rise is judged inside each part, and the pooled figure is printed, not the verdict':'the pooled measure is the verdict for this layer, and the parts are printed as figures'));
+  const rise=edgeMm===null?null:riseOf(raster,carry,cells,strengthField(cells,{edgeMm,fadeMm}),stepOf(on,off),{under,classOf:showPartOf(muscleShowOf(raster,model.ext)),classesDecide:decide});
   const result=judge({changed,unsteady,switched,carry,raster,cells,mirror,marked:drawn.ok,stillMarked:gone?!gone.ok:false,markLimitMs:waitS*1000,rise,under});
   const out=lines(result,changed.length?coverage(raster,carry,changed,cells,under):null);
   for(const l of out.slice(0,-1))say(l);
-  verdict=out.at(-1);code=result.pass?0:1;
+  verdict=out.at(-1);code=exitCodeOf(result);
 }catch(e){verdict='CANNOT JUDGE: '+String(e.message??e).split('\n')[0];code=2;}
 finally{await browser.close();await server.close();}
 say('left in place, not removed: the browser\'s profile at '+profile+', '+bytesIn(profile)+' bytes');
