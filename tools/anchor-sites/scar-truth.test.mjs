@@ -24,7 +24,7 @@ import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
 import {coverOf} from './page-boxes.mjs';
-import {FLOOR,READOUT_PARTS,READOUT_VERSIONS,SHOW,STATED,boxLimit,carrier,coverage,diagnosisLines,differing,exitCodeOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
+import {BAND_NAMES,FADE_CURVES,FLOOR,READOUT_PARTS,READOUT_VERSIONS,SHOW,STATED,bandIndexOf,boxLimit,carrier,coverage,diagnosisLines,differing,exitCodeOf,fadeCurveOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rampsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
 
 // The product's own beat at the resting rate and reference strength, as sites.test.mjs takes it.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
@@ -662,3 +662,77 @@ describe('the readout\'s version',()=>{
   });
 });
 
+
+describe('the fade\'s curve',()=>{
+  // The lead's ruling of 4:50 AM, Dec 5: the fade's curve is named in the config of the build that is judged
+  // (look.layers.patchFadeCurve, beside patchFadeMm). "linear" is the straight line; "smoothstep" is the smooth step.
+  // Any other name, or no key, stops the instrument with "cannot judge". No cut and no band moves.
+  const nx=20,ny=15,cells={nx,ny,own:Uint8Array.from({length:nx*ny},(_,i)=>Math.floor(i/nx)===7?1:0),has:Uint8Array.from({length:nx*ny},(_,i)=>i%nx?1:0)};
+  it('knows "linear" and "smoothstep", and says which name or no name it read of any other config',()=>{
+    expect(Object.keys(FADE_CURVES)).toEqual(['linear','smoothstep']);
+    expect(fadeCurveOf({patchFadeMm:6,patchFadeCurve:'linear'})).toEqual({name:'linear',known:true,words:'the fade\'s curve, by the config of this build (look.layers.patchFadeCurve): "linear", which this instrument knows'});
+    expect(fadeCurveOf({patchFadeMm:6,patchFadeCurve:'smoothstep'})).toEqual({name:'smoothstep',known:true,words:'the fade\'s curve, by the config of this build (look.layers.patchFadeCurve): "smoothstep", which this instrument knows'});
+    // No key: the sentence says the key is not there.
+    const none=fadeCurveOf({patchFadeMm:6});
+    expect(none.known).toBe(false);expect(none.name).toBe(null);
+    expect(none.words).toBe('the config of this build names no curve for the fade (look.layers.patchFadeCurve is not there), and this instrument measures by a named curve only: "linear" or "smoothstep"');
+    expect(fadeCurveOf(undefined).words).toBe(none.words);expect(fadeCurveOf(null).known).toBe(false);
+    // Another name: the sentence says the name it read.
+    const other=fadeCurveOf({patchFadeMm:6,patchFadeCurve:'cosine'});
+    expect(other.known).toBe(false);expect(other.name).toBe('cosine');
+    expect(other.words).toBe('the config of this build names the fade\'s curve "cosine" (look.layers.patchFadeCurve), and this instrument knows "linear" and "smoothstep" only');
+    // Not a name at all, a name in other letters, a name every object has: not known.
+    for(const odd of [1,true,null,'','Linear','SMOOTHSTEP','smoothstep ','toString','constructor'])expect(fadeCurveOf({patchFadeCurve:odd}).known,JSON.stringify(odd)).toBe(false);
+    expect(fadeCurveOf({patchFadeCurve:null}).words).toBe('the config of this build names the fade\'s curve null (look.layers.patchFadeCurve), and this instrument knows "linear" and "smoothstep" only');
+  });
+  it('measures the fade by the named curve: the straight line, or the smooth step beside it',()=>{
+    const smooth=t=>t*t*(3-2*t);
+    // At x = 3.5 the first column (no place) ends at 0.5: 3 mm away of 6, half way. Both curves give a half there.
+    expect(rampsOf(cells,{edgeMm:1.5,fadeMm:6,fadeCurve:'linear'})([3.5,7])).toEqual({edge:.5/1.5,fade:.5});
+    expect(rampsOf(cells,{edgeMm:1.5,fadeMm:6,fadeCurve:'smoothstep'})([3.5,7])).toEqual({edge:.5/1.5,fade:.5});
+    // At 1.5 mm of 6: a quarter by the straight line, 0.15625 by the smooth step. At 4.5 mm: 0.75 and 0.84375.
+    for(const [x,t] of [[2,.25],[5,.75],[1.1,.1],[6.2,.95]]){
+      expect(rampsOf(cells,{edgeMm:1.5,fadeMm:6,fadeCurve:'linear'})([x,7]).fade,'linear at '+x).toBeCloseTo(t,12);
+      expect(rampsOf(cells,{edgeMm:1.5,fadeMm:6,fadeCurve:'smoothstep'})([x,7]).fade,'smoothstep at '+x).toBeCloseTo(smooth(t),12);
+    }
+    expect(smooth(.25)).toBe(.15625);expect(smooth(.75)).toBe(.84375);
+    // Both are nought where the cells with no place begin and full from fadeMm on; the smooth step is never over 1.
+    for(const fadeCurve of ['linear','smoothstep']){
+      const r=rampsOf(cells,{edgeMm:1.5,fadeMm:6,fadeCurve});
+      expect(r([.5,7]).fade,fadeCurve).toBe(0);expect(r([6.5,7]).fade,fadeCurve).toBe(1);expect(r([12,7]).fade,fadeCurve).toBe(1);
+      // With no fade width there is no fade, whatever the curve.
+      expect(rampsOf(cells,{edgeMm:1.5,fadeCurve})([3.5,7]).fade).toBe(1);
+      // The strength is the product still, and the edge ramp stays straight: no kit line names its curve.
+      expect(strengthField(cells,{edgeMm:1.5,fadeMm:6,fadeCurve})([2,7])).toBeCloseTo(.5/1.5*r([2,7]).fade,12);
+    }
+    // The largest gap between the two curves at one distance: 0.096, at 0.211 and 0.789 of the width.
+    let gap=0;for(let i=0;i<=1000;i++)gap=Math.max(gap,Math.abs(FADE_CURVES.smoothstep(i/1000)-FADE_CURVES.linear(i/1000)));
+    expect(gap).toBeCloseTo(.0962,3);
+    // With no name given the measure is the straight line, as every earlier reading was made.
+    expect(rampsOf(cells,{edgeMm:1.5,fadeMm:6})([2,7]).fade).toBeCloseTo(.25,12);
+    // A name it does not know is never measured by.
+    expect(()=>rampsOf(cells,{edgeMm:1.5,fadeMm:6,fadeCurve:'cosine'})).toThrow('no curve named "cosine"');
+    expect(()=>strengthField(cells,{edgeMm:1.5,fadeMm:6,fadeCurve:'toString'})).toThrow('no curve named "toString"');
+  });
+  it('is read by the instrument from the config before the first picture, stops it with "cannot judge", and goes into every strength it works out',()=>{
+    const tool=readFileSync(new URL('./scar-truth.mjs',import.meta.url),'utf8');
+    // Read from the config of the tree the instrument stands in: the build it judges.
+    const ask=tool.indexOf('const curve=fadeCurveOf(M.config.look?.layers)'),stopAt=tool.indexOf('if(!curve.known)stop(curve.words)'),first=tool.indexOf('const on=await picture()');
+    expect(ask).toBeGreaterThan(0);expect(stopAt).toBeGreaterThan(ask);expect(first).toBeGreaterThan(stopAt);
+    expect(tool.includes('say(curve.words)')).toBe(true);
+    // After the readout's version, which is printed first.
+    expect(ask).toBeGreaterThan(tool.indexOf('say(version.words)'));
+    // Every strength and every pair of ramps in the instrument is made with the name: none is left on the straight line by default.
+    const made=tool.split(/(?:strengthField|rampsOf)\(cells,/).slice(1);
+    expect(made.length).toBe(3);
+    for(const m of made)expect(m.startsWith('{edgeMm,fadeMm,fadeCurve:curve.name})'),m.slice(0,60)).toBe(true);
+    // The split's note says the curve it measured by, and no longer that both ramps are straight.
+    expect(tool.includes('both straight')).toBe(false);
+  });
+  it('moves no cut and no band',()=>{
+    // The bands of strength and the parts of the muscle's show are what they were.
+    expect(BAND_NAMES).toEqual(['0 to 0.25','0.25 to 0.5','0.5 to 0.75','0.75 to 1','full (1)']);
+    expect([0,.2499,.25,.4999,.5,.7499,.75,.9999,1].map(bandIndexOf)).toEqual([0,0,1,1,2,2,3,3,4]);
+    expect(SHOW.parts).toBe(5);
+  });
+});

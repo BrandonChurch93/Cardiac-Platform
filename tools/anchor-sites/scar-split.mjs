@@ -1,7 +1,7 @@
 // THE SPLIT DIAGNOSIS of the scar's step. A diagnosis, not a verdict: no cut is moved by it and no verdict is taken from it.
 //
 // The truth instrument (scar-truth.mjs) measures a step at every pixel of the scar and holds it to this tool's own two
-// straight ramps. The scene makes that step out of factors of its own. This module sets, band by band of the same
+// ramps (the edge ramp straight, the fade ramp by the curve the config names). The scene makes that step out of factors of its own. This module sets, band by band of the same
 // strength and part by part of the same base, the mean of each of the scene's factors beside the step measured:
 //   - the scene's own-cell factor, its depth factor and its patch-fade, each worked by THE SCENE'S OWN CODE
 //     (src/core/tissue-term.ts `termAt`, tissue-place.ts `insideMm`, `placedVertices`, `patchFade`, tissue-wall.ts
