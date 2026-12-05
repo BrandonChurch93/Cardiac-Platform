@@ -151,6 +151,31 @@ describe('a thrown heart, in the running scene',()=>{
     s.page('pointerup',400+PRESS_SLOP_PX+120);s.ticks(60);
     expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
   });
+  // kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and
+  // settles." The speed kept is the hand's under the radius of the drag it was thrown by, not under some one radius (lead, 8:03 AM
+  // MT, 5 December 2026: "a throw made after the quarter turn where the bound serves, the coast's end figured from that grab's
+  // radius"). Every other throw here is made from the front, where one radius would do.
+  it('keeps the speed of the hand under that drag\'s own radius: a throw made where the bound serves ends where that grab\'s radius puts it',()=>{
+    const s=setup();s.ticks(3);
+    // A quarter turn by hand, held still before it is let go so that nothing is thrown: the box's wide side now faces the eye.
+    const quarter=Math.round(Math.PI/2/Math.abs(perPx()));
+    s.canvas('down',400);s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
+    const from=s.turn();expect(from).toBeCloseTo(quarter*perPx(),9);
+    // There the bound serves, and its radius is neither the tissue's own there nor the radius of a grab from the front.
+    const here=eyeTurnPerPx(boxOutlineHalfPx(VIEW,from));
+    expect(boxTissuePx(VIEW,from)).toBeLessThan(boxOutlineHalfPx(VIEW,from));expect(here).not.toBeCloseTo(perPx(),4);
+    const at=s.hurl(120),speed=120*here/100;
+    expect(at).toBeCloseTo(from+120*here,9);
+    s.tick();
+    // The first picture after the release: a sixtieth of a second further at very nearly the hand's speed under this grab's radius.
+    expect((s.turn()-at)/(speed*1000/60)).toBeGreaterThan(.96);expect((s.turn()-at)/(speed*1000/60)).toBeLessThan(1);
+    s.ticks(55);
+    expect(s.turn()).toBeCloseTo(at+wholeWay(speed),9);
+    // Not where the front's radius would have put it, nor where the tissue's own radius there would have.
+    expect(s.turn()).not.toBeCloseTo(at+wholeWay(120*perPx()/100),4);
+    expect(s.turn()).not.toBeCloseTo(at+wholeWay(120*eyeTurnPerPx(boxTissuePx(VIEW,from))/100),4);
+    s.ticks(30);expect(s.turn()).toBeCloseTo(at+wholeWay(speed),9);
+  });
   it('off screen nothing is drawn; seen again, the heart is where the coast ended',()=>{
     const s=setup();s.ticks(3);s.send({transport:'pause',positionMs:300,speed:1});s.ticks(2);
     const at=s.hurl(120);s.screen(false);const drawn=s.draws();s.ticks(120);expect(s.draws()).toBe(drawn);
