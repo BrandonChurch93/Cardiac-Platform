@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {config} from '../routes';
 import {drawnFor, fixture, sizeNames, type SizeName} from './fixtures';
-import {layOut, layoutKey, linesOn, readDrawn, type Layout, type Scene} from './frame';
+import {layOut, layoutKey, linesOn, readDrawn, type Drawn, type DrawnLine, type Layout, type Scene} from './frame';
 import {boxesOverlap, segmentsMeet, type Pt, type Seg} from './geometry';
 import type {Label} from './labels';
 import {advance, type Piece, type Wish} from './lives';
@@ -253,5 +253,50 @@ describe('the first frame with an envelope after frames that had none', () => {
     expect(heldAt * frameMs).toBeGreaterThanOrEqual(timings.fade);
     expect((heldAt - 1) * frameMs).toBeLessThan(timings.fade + frameMs);
     expect(timings.fade).toBe(config.motion.reduced.fadeMs);
+  });
+});
+
+describe('a pressed spot while another label is leaving', () => {
+  const line = (id: string, x: number): DrawnLine => ({id, kind: 'label', anchor: id, line: [[x, 300], [x + 80, 200]], box: [x + 80, 190, x + 140, 210], rail: 'right'});
+  const drawn = {anchors: [{id: 'a', screen: [100, 300]}, {id: 'b', screen: [300, 300]}, {id: 'c', screen: [500, 300]}]} as unknown as Drawn;
+  const labels = ['a', 'b', 'c'].map(id => ({...label(id, id + ' 1'), show: 'dwell' as const}));
+  const wish = (pressed: string[]): Wish => ({calm: 'draw', pressed});
+  /** `a` stands whole, then is let go at 1000 while `b` (pressed) and `c` (rested on) are first asked for. */
+  const run = (times: number[]) => {
+    let pieces = advance([], [line('a', 100)], labels, drawn, 0, {calm: 'instant'}).pieces;
+    return times.map(t => {
+      const shot = advance(pieces, [line('b', 300), line('c', 500)], labels, drawn, t, wish(['b']));
+      pieces = shot.pieces;
+      const look = (id: string) => shot.looks[shot.pieces.findIndex(p => p.id === id)] ?? null;
+      return {t, a: look('a'), b: look('b'), c: look('c'), phase: (id: string) => shot.pieces.find(p => p.id === id)?.life.phase ?? null};
+    });
+  };
+
+  it('shows the pressed spot\'s dot from the picture after the press, while the leaving label is still there', () => {
+    const shots = run([1000, 1000 + frameMs, 1000 + timings.dot]);
+    expect(shots[0].phase('b')).toBe('drawing');
+    expect(shots[1].b!.dot).toBeGreaterThan(0);
+    expect(shots[1].a!.line).toBeGreaterThan(0);
+    expect(shots[2].b).toMatchObject({dot: 1, line: 0, number: 0});
+  });
+
+  it('never has the pressed label\'s line or number in the page with the leaving label\'s', () => {
+    const times = Array.from({length: 60}, (_, i) => 1000 + i * frameMs);
+    for (const s of run(times)) {
+      const leaving = !!s.a && !gone(s.a);
+      if (leaving) expect([s.t, s.b!.line, s.b!.number]).toEqual([s.t, 0, 0]);
+    }
+  });
+
+  it('holds a label that is only rested on wholly back, as before', () => {
+    const shots = run([1000, 1000 + frameMs, 1000 + timings.out / 2]);
+    for (const s of shots) expect(s.c === null || gone(s.c)).toBe(true);
+  });
+
+  it('draws the pressed label\'s line as soon as the other has left, and ends whole', () => {
+    const times = Array.from({length: 80}, (_, i) => 1000 + i * frameMs), shots = run(times);
+    const free = shots.find(s => !s.a || gone(s.a))!, first = shots.find(s => s.b!.line > 0)!;
+    expect(first.t - free.t).toBeLessThanOrEqual(2 * frameMs);
+    expect(shots.at(-1)!.phase('b')).toBe('held');
   });
 });

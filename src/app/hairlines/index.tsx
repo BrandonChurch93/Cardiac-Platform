@@ -221,10 +221,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       b.style.left = px(spot.screen[0]) + 'px'; b.style.top = px(spot.screen[1]) + 'px';
       const by = spot.keysOnly ? 'keyboard' : 'pointer';
       if (b.getAttribute('data-hairline-reach') !== by) { b.setAttribute('data-hairline-reach', by); b.style.pointerEvents = spot.keysOnly ? 'none' : ''; }
-      // Pressed means shown, on every frame: a spot reads pressed from the frame a part of its label is in the page. A
-      // new label may wait a moment for one that is leaving.
-      const parts = page.get(spot.id);
-      b.setAttribute('aria-pressed', String(selected.has(spot.id) && !!parts && !!(parts.line || parts.dot || parts.text)));
+      // A spot reads pressed from the frame of the press: a selection that is let go on a frame is let go before this.
+      b.setAttribute('aria-pressed', String(selected.has(spot.id)));
     }
     for (const [id, b] of spots) if (!reachable.some(s => s.id === id)) { b.remove(); spots.delete(id); }
     // The spots stand in the page in config's order, so that "the earlier one keeps the target" can be read from the page.
@@ -307,7 +305,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     // When the envelope arrives after frames that had none, the labels come in as a fade.
     const calm: Manner = calmFor(frozen, !!reduced?.matches, afterNoEnvelope);
     afterNoEnvelope = false;
-    const next = advance(pieces, linesOn(layout, drawn, asked), asked, drawn, now, {calm, closedByKey});
+    const next = advance(pieces, linesOn(layout, drawn, asked), asked, drawn, now, {calm, closedByKey, pressed: [...selected]});
     pieces = next.pieces;
     for (const id of next.left) clear(id);
     pieces.forEach((piece, i) => paint(piece, next.looks[i]));

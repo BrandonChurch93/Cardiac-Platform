@@ -161,3 +161,69 @@ describe('the life of a label', () => {
     expect(run(wishes, 3000)).toEqual(run(wishes, 3000));
   });
 });
+
+describe('a pressed spot whose label must wait for one that is leaving', () => {
+  const held = {wanted: true, manner: 'draw', mayEnter: false, dotFirst: true} as const;
+
+  it('begins its dot on the frame of the press and holds its line and number back', () => {
+    let life = step(unborn, 1000, held);
+    expect([life.phase, life.since]).toEqual(['drawing', 1000]);
+    life = step(life, 1000 + timings.dot / 2, held);
+    const half = lookAt(life, 1000 + timings.dot / 2);
+    expect(half.dot).toBeGreaterThan(0);
+    expect(half.dot).toBeLessThan(1);
+    expect([half.line, half.number, half.unit]).toEqual([0, 0, 0]);
+    // However long the wait, the dot is whole and nothing else has begun.
+    for (const t of [timings.dot, timings.dot + timings.line, 5000]) {
+      life = step(life, 1000 + t, held);
+      expect(life.phase).toBe('drawing');
+      expect(lookAt(life, 1000 + t)).toEqual({...absent, dot: 1, grow: 1});
+    }
+  });
+
+  it('draws its line from the frame it is let in, the dot\'s time already spent', () => {
+    let life = step(unborn, 0, held);
+    life = step(life, 400, held);
+    life = step(life, 400, {...held, mayEnter: true});
+    expect(lookAt(life, 400)).toMatchObject({dot: 1, grow: 1, line: 0, number: 0, unit: 0});
+    const soon = lookAt(life, 400 + timings.line / 2);
+    expect(soon.line).toBeGreaterThan(0);
+    expect(soon.number).toBe(0);
+    life = step(life, 400 + timings.line + timings.number, {...held, mayEnter: true});
+    expect(life.phase).toBe('held');
+    expect(lookAt(life, 400 + timings.line + timings.number)).toEqual(whole);
+  });
+
+  it('let in before its dot is whole, arrives as any label does from the press', () => {
+    let life = step(unborn, 0, held);
+    life = step(life, timings.dot / 2, {...held, mayEnter: true});
+    expect(life.since).toBe(0);
+    expect(lookAt(life, timings.dot + timings.line / 2)).toEqual(arriving(timings.dot + timings.line / 2, 'draw'));
+    expect(step(life, arrivalMs('draw'), {...held, mayEnter: true}).phase).toBe('held');
+  });
+
+  it('with less motion fades its dot in at once and the rest when let in, the dot never falling', () => {
+    const calm = {...held, manner: 'reduced'} as const;
+    let life = step(unborn, 0, calm);
+    expect(lookAt(step(life, timings.fade, calm), timings.fade)).toEqual({...absent, dot: 1, grow: 1});
+    life = step(step(life, 300, calm), 300, {...calm, mayEnter: true});
+    const mid = lookAt(life, 300 + timings.fade / 2);
+    expect(mid.dot).toBe(1);
+    expect(mid.number).toBeGreaterThan(0);
+    expect(mid.number).toBeLessThan(1);
+    expect(step(life, 300 + timings.fade, {...calm, mayEnter: true}).phase).toBe('held');
+  });
+
+  it('pressed again while it waits, leaves from its dot alone', () => {
+    let life = step(unborn, 0, held);
+    life = step(life, 200, {...held, wanted: false, manner: 'unpin'});
+    expect(life.phase).toBe('returning');
+    expect(life.from).toEqual({...absent, dot: 1, grow: 1});
+    expect(gone(lookAt(life, 200 + timings.unpin))).toBe(true);
+  });
+
+  it('is not what a label that is only rested on does: that one stays out', () => {
+    expect(step(unborn, 0, {wanted: true, manner: 'draw', mayEnter: false}).phase).toBe('out');
+    expect(step(unborn, 0, {wanted: true, manner: 'draw', mayEnter: false, dotFirst: false}).phase).toBe('out');
+  });
+});

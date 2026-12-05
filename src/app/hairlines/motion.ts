@@ -128,6 +128,9 @@ export function departing(ms: number, manner: Manner, from: Look = whole, keepDo
   return manner === 'draw' || manner === 'unpin' || manner === 'source' ? {...out, stroke: from.stroke, line: from.line * left} : left > 0 ? out : {...out, line: 0};
 }
 
+/** How long the dot's own part of an arrival takes: the dot's time where the label is drawn out, the whole fade where it fades. */
+export const dotMs = (manner: Manner) => manner === 'draw' || manner === 'unpin' ? timings.dot : arrivalMs(manner);
+
 /** Whether nothing of a label is left to paint. */
 export const gone = (look: Look) => look.dot <= 0 && (look.line <= 0 || look.stroke <= 0) && look.number <= 0 && look.unit <= 0;
 
@@ -145,6 +148,8 @@ export type Life = {
   from: Look,
   /** Whether the dot stays through a departure. */
   keepDot: boolean,
+  /** An arrival that has only its dot so far: the spot was pressed while another label was leaving, and its line waits. */
+  waits?: true,
 };
 export const unborn: Life = {phase: 'out', since: 0, manner: 'instant', from: absent, keepDot: false};
 
@@ -154,6 +159,8 @@ export function lookAt(life: Life, now: number): Look {
     case 'out': return life.keepDot ? {...absent, dot: life.from.dot} : absent;
     case 'held': return whole;
     case 'drawing': {
+      // Only the dot of a pressed spot whose line waits: it comes as far as a dot does and stays.
+      if (life.waits) { const dot = arriving(Math.min(now - life.since, dotMs(life.manner)), life.manner); return {...absent, dot: dot.dot, grow: dot.grow}; }
       const look = arriving(now - life.since, life.manner);
       // A label that kept its dot while it found a new path draws from a whole dot.
       return life.keepDot ? {...look, dot: Math.max(look.dot, life.from.dot), grow: 1} : look;
@@ -166,15 +173,25 @@ export function lookAt(life: Life, now: number): Look {
  * One step of a label's life. `wanted`: the label should be showing. `mayEnter`: an arrival may begin now (the layer
  * holds arrivals back while any label is still drawing back, so an old line and a new one are never on screen together).
  * `keepDot`: a departure that begins now leaves the dot, because the label will come back on a new path.
+ * `dotFirst`: the spot was pressed. Its dot begins on this frame even while arrivals are held back, so the press is
+ * answered at once; its line and number wait, and begin on the frame arrivals are let in.
  */
-export function step(life: Life, now: number, wish: {wanted: boolean, manner: Manner, mayEnter?: boolean, keepDot?: boolean}): Life {
+export function step(life: Life, now: number, wish: {wanted: boolean, manner: Manner, mayEnter?: boolean, keepDot?: boolean, dotFirst?: boolean}): Life {
   const {wanted, manner} = wish;
   switch (life.phase) {
     case 'out':
       if (wanted && wish.mayEnter !== false) return manner === 'instant' ? {...life, phase: 'held', since: now, manner, keepDot: false} : {...life, phase: 'drawing', since: now, manner};
+      if (wanted && wish.dotFirst && !life.keepDot) return {...life, phase: 'drawing', since: now, manner, waits: true};
       return wanted || !life.keepDot ? life : {...unborn, since: now};
     case 'drawing':
       if (!wanted) return leave(life, now, manner, wish.keepDot);
+      if (life.waits) {
+        if (wish.mayEnter === false) return life;
+        // Let in. Where a label is drawn out, the dot's time is spent as far as it has run and the line follows it. Where
+        // it fades, the rest fades in from now beside the dot as it stands.
+        const {waits: _, ...rest} = life, drawnOut = life.manner === 'draw' || life.manner === 'unpin';
+        life = drawnOut ? {...rest, since: now - Math.min(now - life.since, dotMs(life.manner))} : {...rest, since: now, keepDot: true, from: {...absent, dot: lookAt(life, now).dot}};
+      }
       return now - life.since >= arrivalMs(life.manner) ? {...life, phase: 'held', since: now, keepDot: false, from: absent} : life;
     case 'held':
       return wanted ? life : leave(life, now, manner, wish.keepDot);
