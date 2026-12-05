@@ -4,7 +4,7 @@
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {QUIET_MS, QUIET_BOUND_MS, OWN_MARK, quietSays, voidOf, applyVoid, treeLine, treeLists, unlisted} from './tree.mjs';
+import {QUIET_MS, QUIET_BOUND_MS, OWN_MARK, quietSays, SETTLED_BOUND_MS, SETTLED_EVERY_MS, settledSays, voidOf, applyVoid, treeLine, treeLists, unlisted} from './tree.mjs';
 
 const end = (over = {}) => ({watching: true, nowMs: 5000, readyAtMs: 1000, markStands: true, mark: [{atMs: 1000, to: 'up', waits: null}], changes: 40, changesAfterReady: 0,
   firstChangeAfterReadyMs: null, lastChangeAfterReadyMs: null, afterReady: [], sinceMs: 1500, changesSince: 0, since: [], notCounted: {attributes: 12, characters: 3, hiddenText: 6}, rowsKept: 40, rowsDropped: 0, ...over});
@@ -102,4 +102,51 @@ test('a fixture page can name words its own line and lists must hold; a missing 
 test("the judge's own measuring span carries the judge's mark, so the watch does not count it", () => {
   const census = readFileSync(new URL('./census.mjs', import.meta.url), 'utf8');
   assert.ok(census.includes("setAttribute('" + OWN_MARK + "'") || census.includes(OWN_MARK + '="figure-probe"'), 'census.mjs marks its figure probe');
+});
+
+// ---- The wait on frame.settled (lead, 5 December 2026, 4:38 AM MT) ----
+const settled = (over = {}) => ({asked: 1, boundMs: 15000, everyMs: 250, waitedMs: 20, beganAtMs: 1400, endedAtMs: 1420, endedAfterReadyMs: 420, readout: 'frame.settled', version: 2, settled: true, reason: null, markStands: true, ...over});
+
+test('the bound of the wait on frame.settled is provisional and is printed with the word', () => {
+  assert.deepEqual([SETTLED_BOUND_MS, SETTLED_EVERY_MS], [15000, 250]);
+  assert.equal(settledSays, 'provisional: frame.settled waited for at most 15000 ms, asked every 250 ms');
+});
+
+test('a view whose readout does not say frame.settled true inside the bound is unproven, with tissue.reason in the sentence, and listed', () => {
+  const never = tree({}, {settled: settled({asked: 61, waitedMs: 15030, settled: false, reason: 'worker-failed'})});
+  const rec = record(tree({}, {settled: settled()}), never, tree({}, {settled: settled()}));
+  const v = voidOf(rec);
+  assert.equal(v.sentence, 'the scene\'s readout did not say frame.settled true inside the 15000 ms the judge waits for it after the ready mark (provisional figure; held visit): its tissue.reason was "worker-failed"');
+  const lists = treeLists([{id: 'FI-4/wide', record: rec}]);
+  assert.deepEqual(lists.unsettled, [{id: 'FI-4/wide', visit: 'held', reason: 'worker-failed'}]);
+  assert.equal(lists.voided[0].id, 'FI-4/wide');
+  assert.deepEqual(lists.quietAlone, []);
+  // The clauses of the view read unproven, failed ones too, and keep what the reading said.
+  const out = applyVoid([{clause: 'a', result: 'failed', reason: 'r'}, {clause: 'b', result: 'not-applicable', reason: 'n'}], v);
+  assert.deepEqual(out.map(o => o.result), ['unproven', 'not-applicable']);
+  assert.ok(out[0].reason.startsWith(v.sentence) && out[0].reason.endsWith('The voided reading said failed: r'));
+  // A reason of null is said as null: the layers drew and something else is owed.
+  assert.ok(voidOf(record(tree({}, {settled: settled({settled: false, reason: null})}))).sentence.endsWith('its tissue.reason was null'));
+  // A settled readout voids nothing, however long it took.
+  assert.equal(voidOf(record(tree({}, {settled: settled({asked: 20, waitedMs: 4800})}))), null);
+});
+
+test('a page with no readout, or a readout with no frame.settled, is not refused: it says so and has the quiet alone', () => {
+  const none = tree({}, {settled: settled({readout: 'no readout', version: null, settled: null, asked: 0})}), one = tree({}, {settled: settled({readout: 'no frame.settled', version: 1, settled: null})});
+  const threw = tree({}, {settled: settled({readout: 'the readout threw', version: null, settled: null, error: 'TypeError: x'})});
+  assert.equal(voidOf(record(none, one, threw)), null);
+  const line = treeLine('FX/wide', record(none, one, threw));
+  assert.ok(line.includes('open 10 ms after the reading; frame.settled: no readout, the quiet alone |'), line);
+  assert.ok(line.includes('frame.settled: the readout (version 1) has no such key, the quiet alone |'), line);
+  assert.ok(line.endsWith('frame.settled: the readout threw (TypeError: x), the quiet alone'), line);
+  assert.deepEqual(treeLists([{id: 'FX/wide', record: record(none, one, threw)}, {id: 'OK/wide', record: record(tree({}, {settled: settled()}), tree({}, {settled: settled()}), tree({}, {settled: settled()}))}]).quietAlone, ['FX/wide']);
+});
+
+test('the line of a view says how long the wait on frame.settled took, or that it ran out', () => {
+  const line = treeLine('FI-4/wide', record(tree({}, {settled: settled({asked: 13, waitedMs: 3120.4, endedAfterReadyMs: 3620})}), tree({}, {settled: settled()}), tree({}, {settled: settled({asked: 61, waitedMs: 15030, settled: false, reason: 'loading'})})));
+  assert.ok(line.includes('frame.settled: true after 3120 ms of waiting, 3620 ms after the mark (asked 13 time(s)) |'), line);
+  assert.ok(line.includes('frame.settled: true after 20 ms of waiting, 420 ms after the mark (asked 1 time(s)) |'), line);
+  assert.ok(line.endsWith('frame.settled: not true in 15000 ms (asked 61 time(s); tissue.reason "loading")'), line);
+  // A visit recorded before this wait existed says nothing of it.
+  assert.equal(treeLine('X', record()).includes('frame.settled'), false);
 });

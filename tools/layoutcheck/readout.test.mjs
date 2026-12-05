@@ -61,6 +61,7 @@ test('the keys the judge takes of the readout are one list', () => {
     held: ['version', 'frame', 'heart', 'camera', 'floor', 'canvas'],
     beat: ['version', 'frame', 'heart.outline'],
     decides: ['version', 'frame.frozen', 'frame.timeMs', 'heart.outline'],
+    settles: ['version', 'frame.settled', 'tissue.reason'],
   });
   assert.ok(Object.isFrozen(R.READOUT_TAKES) && Object.values(R.READOUT_TAKES).every(Object.isFrozen), 'the list cannot be added to while a pass runs');
   // Every key that decides is inside what both visits take; nothing decides that was not taken.
@@ -83,13 +84,28 @@ test('what leaves the page is the listed keys and no other: the route and the li
   assert.deepEqual(R.takeBeat({}), {version: null, frame: null, outline: null});
 });
 
-test('the readout is called in three places, with no argument, and its parts leave the page through the list alone', () => {
+test('the wait on frame.settled takes three keys: the version, the word, and why no layer is drawn', () => {
+  // Lead, 5 December 2026, 4:38 AM MT: "the judge waits for the mark, then for frame.settled true, then for the quiet... A page
+  // with no readout, or a readout with no frame.settled, is not refused: it says so and has the quiet alone."
+  assert.deepEqual(R.takeSettled(two()), {version: 2, settled: true, reason: null});
+  assert.deepEqual(R.takeSettled({...two(), frame: {...two().frame, settled: false}, tissue: {layers: [], reason: 'loading'}}), {version: 2, settled: false, reason: 'loading'});
+  // Version 1 has no such key; a word that is not true or false is no word.
+  assert.deepEqual(R.takeSettled({version: 1, frame: {index: 0, frozen: true, timeMs: 0}, heart: {outline: [1, 2, 3, 4]}}), {version: 1, settled: null, reason: null});
+  assert.deepEqual(R.takeSettled({version: 2, frame: {settled: 'yes'}}), {version: 2, settled: null, reason: null});
+  assert.deepEqual(R.takeSettled({}), {version: null, settled: null, reason: null});
+  // It stands alone, as the other takers do: sent into the page as text.
+  assert.equal(new Function('return (' + R.takeSettled.toString() + ')({version: 2, frame: {settled: true}, tissue: {reason: "not-asked"}})')().reason, 'not-asked');
+});
+
+test('the readout is called in four places, with no argument, and its parts leave the page through the list alone', () => {
   const dir = new URL('./', import.meta.url), files = readdirSync(dir).filter(f => f.endsWith('.mjs') && !f.endsWith('.test.mjs') && !f.endsWith('.node-test.mjs'));
   const calls = [];
   for (const f of files) { const text = readFileSync(new URL(f, dir), 'utf8');
     for (const m of text.matchAll(/priorbeatReadout\s*\(([^)]*)\)/g)) calls.push([f, m[1]]); }
   // Version 2 throws a TypeError for an argument that is not an object, or an object with a key but `visible`. The judge passes none.
-  assert.deepEqual(calls, [['visit.mjs', ''], ['visit.mjs', ''], ['visit.mjs', '']]);
+  // Three in the visits; the fourth is the wait on frame.settled (tree.mjs, settledWait).
+  assert.deepEqual(calls, [['tree.mjs', ''], ['visit.mjs', ''], ['visit.mjs', ''], ['visit.mjs', '']]);
+  assert.ok(readFileSync(new URL('visit.mjs', dir), 'utf8').includes('inPage(settledWait, takeSettled, SETTLED_BOUND_MS, SETTLED_EVERY_MS)'), 'the wait is sent into the page with its taker and its two numbers');
   const visit = readFileSync(new URL('visit.mjs', dir), 'utf8');
   assert.equal(visit.split('takeHeld').length - 1 >= 2 && visit.split('takeBeat').length - 1 >= 2, true, 'both takers are passed into the page');
   // Inside the judge's own files no part of the readout is read by name but those that decide.

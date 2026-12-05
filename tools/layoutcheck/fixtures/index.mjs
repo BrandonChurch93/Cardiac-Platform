@@ -21,7 +21,8 @@ export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter((
   .map(([clause, words]) => ({clause, want: 'reason holding: ' + words, got: observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
 
 export const fixtures = [
-  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, {...zero, [runs]: 'changed twice: '}),
+  {...fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, {...zero, [runs]: 'changed twice: '}),
+    listed: ['frame.settled: no readout, the quiet alone', '"quietAlone":["ok-wide"]']}, // the wait on frame.settled (tree.mjs): a page with no readout says so
   fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
   fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets, [hover]: flatSheets, [square]: flatSheets}),
   fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets}),
@@ -128,13 +129,24 @@ export const fixtures = [
   fx('line-wider-than-window-clipped', 'phone', {[runs]: F, [cap]: F}),
   fx('fill-keeps-changing', 'wide', {[cap]: U}),
   fx('fill-changes-under-judge', 'wide', {[cap]: U}),
-  fx('readout-agrees', 'wide', {[stage]: U}),
+  {...fx('readout-agrees', 'wide', {[stage]: U}), listed: ['frame.settled: the readout (version 1) has no such key, the quiet alone', '"quietAlone":["readout-agrees-wide"]']},
   fx('readout-agrees', 'phone', {[stage]: U}),
   // The version guard (readout.mjs). The first page's readout says version 2 and carries the keys version 2 adds; it is judged
   // as the page of version 1 above is. The second says version 3, which the judge has not read the keys of: the judge must
   // refuse that page with these words, and judges nothing on it. A pass in which either goes otherwise stops at the self-test.
-  fx('readout-version-2', 'wide', {[stage]: U}),
+  {...fx('readout-version-2', 'wide', {[stage]: U}), listed: [/plain: [^|]*frame\.settled: true after \d+ ms of waiting, \d+ ms after the mark \(asked 1 time\(s\)\)/, '"quietAlone":[]', '"unsettled":[]']},
   {...fx('readout-version-3', 'wide', {}), refuses: 'says version 3; this judge knows 1, 2'},
+  // THE WAIT ON frame.settled (tree.mjs, settledWait; lead, 5 December 2026, 4:38 AM MT: "the judge waits for the mark, then for
+  // frame.settled true, then for the quiet"). The first page's readout says false until 2,500 ms after its script ran: the
+  // judge must be seen to have asked more than once and waited, in each of its three visits, and then judges the page as the
+  // page of version 2 above. The second never says true, with tissue.reason "worker-failed": every clause the reading spoke for
+  // is unproven with that word in the sentence, and the view is listed. A page with no readout (ok-wide) says so.
+  {...fx('readout-settles-late', 'wide', {[stage]: U}), listed: [/plain: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting, \d+ ms after the mark \(asked ([2-9]|\d\d) time\(s\)\)/,
+    /held: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, /reduced: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, '"unsettled":[]', '"quietAlone":[]', '"voided":[]']},
+  {...fx('readout-never-settles', 'medium', {[runs]: U, [stage]: U}, {[runs]: 'the scene\'s readout did not say frame.settled true inside the 15000 ms the judge waits for it after the ready mark (provisional figure; plain visit): its tissue.reason was "worker-failed"',
+    [stage]: 'No reading is taken again yet, so the clause is unproven. The voided reading said '}),
+    listed: [/plain: [^|]*frame\.settled: not true in 15000 ms \(asked \d+ time\(s\); tissue\.reason "worker-failed"\)/, '"unsettled":[{"id":"readout-never-settles-medium","visit":"plain","reason":"worker-failed"},{"id":"readout-never-settles-medium","visit":"held","reason":"worker-failed"},{"id":"readout-never-settles-medium","visit":"reduced","reason":"worker-failed"}]',
+      '"voided":[{"id":"readout-never-settles-medium","sentence":"the scene\'s readout did not say frame.settled true']},
   fx('readout-off-by-ten', 'wide', {[stage]: F}, {[stage]: 'disagree by more than 2 px (provisional)'}),
   fx('readout-on-dark-canvas', 'wide', {[stage]: F}),
   fx('readout-heart-joined-to-reflection', 'wide', {[stage]: F}),

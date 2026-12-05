@@ -27,8 +27,8 @@ import {chromium} from 'playwright-core';
 import {census, figureProbe} from './census.mjs';
 import {decode} from './ink.mjs';
 import {changedIn, seenTwice, stoodFrom, BEAT_MIN_PX, BEAT_STILL_MS} from './outline.mjs';
-import {listenForTree, settle, treeSeen, QUIET_MS, QUIET_BOUND_MS, OWN_MARK} from './tree.mjs';
-import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, inPage} from './readout.mjs';
+import {listenForTree, settle, settledWait, treeSeen, QUIET_MS, QUIET_BOUND_MS, SETTLED_BOUND_MS, SETTLED_EVERY_MS, OWN_MARK} from './tree.mjs';
+import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, takeSettled, inPage} from './readout.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 // A picture must not change the page. By default the picture-taker adds a style to the page to hide the text caret and
@@ -126,13 +126,20 @@ export const watchTree = page => page.addInitScript(listenForTree, {styles: [hid
 // until the mark stands, nothing counted has changed for QUIET_MS and every img of the page is complete (tree.mjs, settle).
 // Where the wait ends with the mark taken down, it waits for the mark again under the bound the first wait for it had, and
 // then for the quiet again: a reading begins only while the mark stands.
+// THE ORDER (lead, 5 December 2026, 4:38 AM MT): the mark, which the visit has waited for before it comes here; then the
+// readout's own word that the page owes its picture nothing more (tree.mjs, settledWait: bounded, and at once where there is no
+// readout or the readout has no such word); then the quiet. A mark that is down at either wait's end sends the visit back to
+// the mark, and both waits are taken again.
 export async function beforeReading(page, readyMs) {
-  const until = Date.now() + readyMs; let quiet = await page.evaluate(settle, [QUIET_MS, QUIET_BOUND_MS]), again = 0;
-  while (!quiet.markStands) {
+  const until = Date.now() + readyMs, ask = inPage(settledWait, takeSettled, SETTLED_BOUND_MS, SETTLED_EVERY_MS); let settled, quiet, again = 0;
+  for (;;) {
+    settled = await page.evaluate(ask);
+    quiet = settled.markStands ? await page.evaluate(settle, [QUIET_MS, QUIET_BOUND_MS]) : null;
+    if (quiet && quiet.markStands) break;
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached', timeout: Math.max(1, until - Date.now())});
-    again++; quiet = await page.evaluate(settle, [QUIET_MS, QUIET_BOUND_MS]);
+    again++;
   }
-  return {quiet: {...quiet, waitedForTheMarkAgain: again}, reading: {beganAtMs: quiet.endedAtMs, endedAtMs: null}, openAfterReadingMs: null, end: null};
+  return {settled, quiet: {...quiet, waitedForTheMarkAgain: again}, reading: {beganAtMs: quiet.endedAtMs, endedAtMs: null}, openAfterReadingMs: null, end: null};
 }
 // AFTER IT, as the last thing done on the page: when the reading ended, and everything the watch saw, with what it saw after
 // the reading began. A counted change after that moment voids the reading (tree.mjs, voidOf). The page is closed next, so a

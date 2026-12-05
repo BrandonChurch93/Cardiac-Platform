@@ -26,12 +26,17 @@ export const READOUT_TAKES = Object.freeze({
   held: Object.freeze(['version', 'frame', 'heart', 'camera', 'floor', 'canvas']),
   beat: Object.freeze(['version', 'frame', 'heart.outline']),
   decides: Object.freeze(['version', 'frame.frozen', 'frame.timeMs', 'heart.outline']),
+  // The wait on frame.settled before a reading (tree.mjs, settledWait; lead, 5 December 2026, 4:38 AM MT). Version 2's words.
+  settles: Object.freeze(['version', 'frame.settled', 'tissue.reason']),
 });
 
 // The two takers. Each runs inside the page (visit.mjs sends its text there), so each stands alone: no name from this file.
 // A part the readout does not give is null, never left out.
 export function takeHeld(q, keys) { const out = {}; for (const k of keys) out[k] = (q && q[k]) ?? null; return out; }
 export function takeBeat(q) { return {version: (q && q.version) ?? null, frame: (q && q.frame) ?? null, outline: (q && q.heart && q.heart.outline) || null}; }
+// settled: true or false as the readout says it; null where the readout has no such word (version 1, or a word that is neither).
+export function takeSettled(q) { const f = q && q.frame, t = q && q.tissue;
+  return {version: (q && q.version) ?? null, settled: f && typeof f.settled === 'boolean' ? f.settled : null, reason: (t && t.reason) ?? null}; }
 // One expression for the browser: a page function called with takers (sent as their own text) and plain values.
 export const inPage = (fn, ...args) => '(' + fn.toString() + ')(' + args.map(a => typeof a === 'function' ? a.toString() : JSON.stringify(a)).join(', ') + ')';
 

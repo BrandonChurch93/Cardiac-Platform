@@ -255,7 +255,7 @@
     'heart-small-in-tall-canvas': () => { host.style.height = '70vh'; },
     'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {},
     // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
-    'readout-agrees': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    'readout-agrees': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-settles-late': () => {}, 'readout-never-settles': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
     'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}, 'readout-one-arrival': () => {},
@@ -308,23 +308,28 @@
     g.fillStyle = '#2a211c'; g.fillRect(e.cx - e.rx * .6, top, e.rx * 1.2, Math.max(0, Math.min(18, canvas.height - top)));
     const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0; let calls = 0;
     const version = q === 'readout-version-3' ? 3 : q === 'readout-version-2' ? 2 : 1;
+    // The wait on frame.settled (tree.mjs, settledWait). 'readout-settles-late' says version 2 and frame.settled false, with
+    // tissue.reason "loading", until 2,500 ms after this script ran, and true with "not-asked" from then on: the judge must be
+    // seen to wait for it. 'readout-never-settles' says false for good, with "worker-failed": every clause of the view unproven.
+    const lateMs = q === 'readout-settles-late' ? 2500 : q === 'readout-never-settles' ? Infinity : 0, born = performance.now(), owes = () => performance.now() - born < lateMs;
     // What version 2 adds, as the scene's source lists it (src/core/scene-readout.ts at 56343de): keys inside frame and heart,
     // and whole parts beside them. Its read throws a TypeError for an argument that is not an object, or an object with a key
     // but `visible`; so does this page's, at versions 2 and 3.
-    const two = version >= 2, more = two ? {camera: {azimuth: 0, elevation: 0, focusDepth: 420, depthOfField: null}, floor: {screenBox: null}, canvas: {cssBox: [at.left, at.top, at.right, at.bottom]},
+    const two = version >= 2 || lateMs > 0, more = two ? {camera: {azimuth: 0, elevation: 0, focusDepth: 420, depthOfField: null}, floor: {screenBox: null}, canvas: {cssBox: [at.left, at.top, at.right, at.bottom]},
       scene: {pxPerMmAtHeart: 2.4, drawn: 2}, anchors: [], light: {active: false, screen: null, onTissue: false, nearestPanel: null, othersDim: 0}, tissue: {layers: [], reason: 'not-asked'},
       route: {screen: 'fixture', section: null, heartState: 'whole', renderedState: 'whole'}} : {};
     host.priorbeatReadout = (...given) => {
       if (two && given.length && (given[0] === null || typeof given[0] !== 'object' || Object.keys(given[0]).some(k => k !== 'visible'))) throw new TypeError('priorbeatReadout: the argument is not one of the list');
-      return {version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: true, atRest: true} : {})},
-        heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more}; };
+      return {version: lateMs ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: true} : {})},
+        heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
+        ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {})}; };
     // One arrival, and no beat (lead, 5 December 2026, 3:37 AM MT: "a heart that stands with one arrival"). The judge asks the readout
-    // once to cut its pictures to the heart, once before its first picture and once after it. On the third asking, when the first
-    // picture has been taken, a square arrives inside the heart, once; nothing moves after it, and the scene's time runs on.
+    // once in its wait on frame.settled (this page's readout is version 1 and has no such word, so once), once to cut its pictures
+    // to the heart, once before its first picture and once after it. On the fourth asking, when the first picture has been taken, a square arrives inside the heart, once; nothing moves after it, and the scene's time runs on.
     // Timed by the asking and not by the clock, so the arrival falls between the first picture and the next on any machine. The
     // page's expected reason ("changed once (a to b1") fails the page if the judge ever asks in another order.
     if (q === 'readout-one-arrival' && !held) { const plain = host.priorbeatReadout; let asked = 0;
-      host.priorbeatReadout = (...given) => { if (++asked === 3) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - 15, e.cy - 15, 30, 30); } return plain(...given); }; }
+      host.priorbeatReadout = (...given) => { if (++asked === 4) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - 15, e.cy - 15, 30, 30); } return plain(...given); }; }
   }
   // Under ?studyFrame the page is held, as it always was here: two events of one time, marked frozen, and nothing moves.
   // At the plain address the heart beats from load: a bar inside the heart moves with the scene's time (which runs four

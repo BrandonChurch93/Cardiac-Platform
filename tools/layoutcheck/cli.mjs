@@ -17,7 +17,7 @@ import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {fixtureRow, listing, verdictOf} from './listing.mjs';
 import {allFixtures, checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
-import {QUIET_MS, QUIET_BOUND_MS, quietSays, treeLine, treeLists, unlisted} from './tree.mjs';
+import {QUIET_MS, QUIET_BOUND_MS, quietSays, SETTLED_BOUND_MS, SETTLED_EVERY_MS, settledSays, treeLine, treeLists, unlisted} from './tree.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
 
@@ -119,7 +119,7 @@ async function main() {
   const listed = listing({selfTest, tuples: tupleRows}, readdirSync(dir).filter(n => statSync(join(dir, n)).isFile()));
   // The watch on the tree, for the record: the numbers are provisional and say so. A void reading makes the pass INCOMPLETE.
   const watched = chosen.map((t, n) => ({id: t.id, record: records[n]}));
-  const treeWatch = {provisional: true, quietMs: QUIET_MS, boundMs: QUIET_BOUND_MS, says: quietSays, lines: watched.map(w => treeLine(w.id, w.record)), ...treeLists(watched)};
+  const treeWatch = {provisional: true, quietMs: QUIET_MS, boundMs: QUIET_BOUND_MS, says: quietSays, settledBoundMs: SETTLED_BOUND_MS, settledEveryMs: SETTLED_EVERY_MS, settledSays, lines: watched.map(w => treeLine(w.id, w.record)), ...treeLists(watched)};
   const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed, voided: treeWatch.voided.length});
   const clauseCounts = {};
   for (const c of cells) for (const k of c.clauses) { const row = clauseCounts[c.limit + '/' + k.id] ??= {passed: 0, failed: 0, unproven: 0, notApplicable: 0}; row[k.status]++; }
@@ -159,6 +159,10 @@ async function main() {
     console.log('Views whose tree changed after their own ready mark: ' + (tw.changedAfterReady.length ? tw.changedAfterReady.length + ': ' + tw.changedAfterReady.join(', ') : 'none'));
     console.log('Views whose ready mark did other than rise once: ' + (tw.markNotOnceUp.length ? tw.markNotOnceUp.length + ': ' + tw.markNotOnceUp.join(', ') : 'none'));
     console.log('Imgs not complete with a natural size when a reading began: ' + (tw.imgs.length ? tw.imgs.length + ': ' + tw.imgs.map(i => i.id + ' ' + i.visit + ' ' + i.address + ' (' + i.state + ')').join('; ') : 'none'));
+    // The wait on frame.settled (tree.mjs, settledWait): its bound with the word, the views it ran out on, the views that had none.
+    console.log('Wait on the readout before a reading (' + settledSays + '). Views whose readout did not say frame.settled true inside it: '
+      + (tw.unsettled.length ? tw.unsettled.length + ': ' + tw.unsettled.map(u => u.id + ' ' + u.visit + ' (tissue.reason ' + (u.reason === null ? 'null' : '"' + u.reason + '"') + ')').join('; ') : 'none'));
+    console.log('Views read with the quiet alone (no readout, a readout with no frame.settled, or a readout that threw): ' + (tw.quietAlone.length ? tw.quietAlone.length + ': ' + tw.quietAlone.join(', ') : 'none'));
     console.log('Readings voided, their views unproven: ' + (tw.voided.length ? tw.voided.length : 'none'));
     for (const x of tw.voided) console.log('  ' + x.id + ': ' + x.sentence);
     console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));

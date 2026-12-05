@@ -21,6 +21,13 @@
 // the built product was whole inside 1 ms and its imgs loaded 2 to 11 ms later.
 export const QUIET_MS = 200, QUIET_BOUND_MS = 5000, OWN_MARK = 'data-layoutcheck';
 export const quietSays = 'provisional: quiet ' + QUIET_MS + ' ms, bound ' + QUIET_BOUND_MS + ' ms';
+// THE WAIT ON frame.settled (lead, 5 December 2026, 4:38 AM MT: "the judge waits for the mark, then for frame.settled true, then
+// for the quiet. The bound for settled is yours to set from your own measure on a build of the scene's id, and it is printed").
+// Provisional, no kit source. The measure (README): on a build of the scene of 56343de, twelve visits, the readout said
+// frame.settled true at most 6,053 ms after the ready mark (FI-4 at 1920 by 1080, moving); the bound is about two and a half
+// times that. One asking cost 18 to 45 ms there, so the judge asks four times a second and not more.
+export const SETTLED_BOUND_MS = 15000, SETTLED_EVERY_MS = 250;
+export const settledSays = 'provisional: frame.settled waited for at most ' + SETTLED_BOUND_MS + ' ms, asked every ' + SETTLED_EVERY_MS + ' ms';
 
 // Set before any script of the page runs. styles: the exact text of each style tag the judge itself puts in.
 export function listenForTree({styles, mark}) {
@@ -94,6 +101,29 @@ export function settle([quietMs, boundMs]) {
   });
 }
 
+// Runs in the page, after the ready mark and before the quiet: asks the scene's readout until it says frame.settled true, for
+// boundMs at most. take: readout.mjs's takeSettled, sent in with this function's text (readout.mjs, inPage). It ends at once
+// where the heart's element has no readout, where the readout throws, or where it has no frame.settled, and says which; and it
+// ends where the ready mark is down, since a reading begins only while the mark stands (the visit waits for the mark again).
+export function settledWait(take, boundMs, everyMs) {
+  return new Promise(done => {
+    const t = window.__layoutcheckTree || null, began = performance.now(), r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10; let asked = 0;
+    const end = (readout, got, up, error) => { const now = performance.now();
+      done({asked, boundMs, everyMs, waitedMs: r(now - began), beganAtMs: r(began), endedAtMs: r(now), endedAfterReadyMs: t && t.ready !== null ? r(now - t.ready) : null,
+        readout, version: got ? got.version : null, settled: got ? got.settled : null, reason: got ? got.reason : null, markStands: up, ...(error ? {error} : {})}); };
+    const look = () => {
+      const h = document.getElementById('priorbeat-heart'), up = !!h && h.getAttribute('data-heart-ready') === 'true';
+      if (!h || typeof h.priorbeatReadout !== 'function') return end('no readout', null, up);
+      let got; asked++;
+      try { got = take(h.priorbeatReadout()); } catch (e) { return end('the readout threw', null, up, String(e).slice(0, 200)); }
+      if (got.settled === null) return end('no frame.settled', got, up);
+      if (got.settled === true || !up || performance.now() - began >= boundMs) return end('frame.settled', got, up);
+      setTimeout(look, everyMs);
+    };
+    look();
+  });
+}
+
 // Runs in the page, as the last thing a visit does: all the watch has seen, and what it saw after `sinceMs` of the page's own
 // clock (the moment the reading began; null where the visit took no quiet wait).
 export function treeSeen(sinceMs) {
@@ -123,7 +153,11 @@ const change = c => c.kind + ' (' + c.what + (c.where ? ' in ' + c.where : '') +
 export function voidOf(record) {
   const voids = [];
   for (const {visit, tree} of treesOf(record)) {
-    const end = tree?.end, began = tree?.reading?.beganAtMs, ended = tree?.reading?.endedAtMs, q = tree?.quiet;
+    const end = tree?.end, began = tree?.reading?.beganAtMs, ended = tree?.reading?.endedAtMs, q = tree?.quiet, s = tree?.settled;
+    // The readout did not say frame.settled true inside the bound (lead, 4:38 AM MT: "A view whose bound runs out is UNPROVEN
+    // with the readout's tissue.reason in the sentence, and listed"): the reading was begun on a page that still owed its picture.
+    if (s && s.readout === 'frame.settled' && s.settled === false) voids.push({visit, changes: null, first: null, sentence: 'the scene\'s readout did not say frame.settled true inside the ' + s.boundMs
+      + ' ms the judge waits for it after the ready mark (provisional figure; ' + visit + ' visit): its tissue.reason was ' + (s.reason === null ? 'null' : '"' + s.reason + '"')});
     // The quiet not reached inside its bound (Q1): the reading was begun on a page that had not stopped changing.
     if (q?.watching && q.quiet === false) voids.push({visit, changes: null, first: null, sentence: 'the page was not quiet for ' + q.quietMs + ' ms inside the ' + q.boundMs
       + ' ms the judge waits before a reading (provisional figures; ' + visit + ' visit): its last counted change came ' + ms(q.sinceLastChangeMs) + ' before the wait ended'});
@@ -143,6 +177,17 @@ export function applyVoid(observations, v) {
     : {...o, result: 'unproven', reason: v.sentence + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), voided: {by: v.voids.map(x => x.sentence), said: o.result}}});
 }
 
+// What the wait on frame.settled came to on one visit, in words.
+const ALONE = ['no readout', 'no frame.settled', 'the readout threw'];
+export function settledWord(s) {
+  if (s.readout === 'no readout') return 'no readout, the quiet alone';
+  if (s.readout === 'no frame.settled') return 'the readout (' + (s.version === null ? 'no version' : 'version ' + s.version) + ') has no such key, the quiet alone';
+  if (s.readout === 'the readout threw') return 'the readout threw (' + s.error + '), the quiet alone';
+  const asked = 'asked ' + s.asked + ' time(s)';
+  return s.settled ? 'true after ' + ms(s.waitedMs) + ' of waiting, ' + ms(s.endedAfterReadyMs) + ' after the mark (' + asked + ')'
+    : 'not true in ' + s.boundMs + ' ms (' + asked + '; tissue.reason ' + (s.reason === null ? 'null' : '"' + s.reason + '"') + ')';
+}
+
 // One line of the end-of-pass list for a view: per visit, the mark's rises and falls, the last counted change after the mark,
 // what was seen and not counted, and how long the page stayed open after the reading ended.
 export function treeLine(id, record) {
@@ -154,7 +199,7 @@ export function treeLine(id, record) {
     const again = tree.quiet?.waitedForTheMarkAgain ? 'waited for the mark again ' + tree.quiet.waitedForTheMarkAgain + ' time(s); ' : '';
     return visit + ': ' + restless + again + 'mark ' + mark + '; ' + (end.changesAfterReady ? end.changesAfterReady + ' counted change(s) after the mark, the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : 'no counted change after the mark')
       + '; not counted after the mark: ' + n.attributes + ' attribute(s), ' + n.characters + ' character change(s), ' + n.hiddenText + ' hidden text node(s)'
-      + '; open ' + ms(tree.openAfterReadingMs) + ' after the reading';
+      + '; open ' + ms(tree.openAfterReadingMs) + ' after the reading' + (tree.settled ? '; frame.settled: ' + settledWord(tree.settled) : '');
   });
   return id + ' | ' + parts.join(' | ');
 }
@@ -162,17 +207,20 @@ export function treeLine(id, record) {
 // The end-of-pass lists: views whose tree changed after their own ready mark, views whose mark did anything but rise once,
 // views with a void reading, and imgs that were not complete with a natural size when a reading began.
 export function treeLists(rows) { // rows: [{id, record}]
-  const changed = [], marks = [], voided = [], imgs = [];
+  const changed = [], marks = [], voided = [], imgs = [], unsettled = [], quietAlone = [];
   for (const {id, record} of rows) {
     const trees = treesOf(record).filter(x => x.tree?.end?.watching);
     if (trees.some(x => x.tree.end.changesAfterReady > 0)) changed.push(id);
     if (trees.some(x => x.tree.end.mark.length !== 1 || x.tree.end.mark[0].to !== 'up')) marks.push(id);
     const v = voidOf(record); if (v) voided.push({id, sentence: v.sentence});
+    const waits = treesOf(record).filter(x => x.tree?.settled);
+    for (const {visit, tree} of waits) if (tree.settled.readout === 'frame.settled' && tree.settled.settled === false) unsettled.push({id, visit, reason: tree.settled.reason});
+    if (waits.some(x => ALONE.includes(x.tree.settled.readout))) quietAlone.push(id);
     for (const {visit, tree} of trees) { const q = tree.quiet?.imgs; if (!q) continue;
       for (const a of q.notComplete) imgs.push({id, visit, address: a, state: 'not loaded when the wait ended'});
       for (const a of q.completeWithNoNaturalSize) imgs.push({id, visit, address: a, state: 'complete with no natural size'}); }
   }
-  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs};
+  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs, unsettled, quietAlone};
 }
 
 // A fixture page may name words (or patterns) that its own line and lists must hold: `listed`. What is missing comes back.
