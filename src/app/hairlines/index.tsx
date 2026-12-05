@@ -335,7 +335,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
 
     // Which labels are asked for: those the screen shows at load, the selected, and the one the pointer has rested on.
     const surfaces = panels();
-    const sources = rows(), sourced = sourceLines(drawn, sources, viewport);
+    // The layout's band, by its own question; with no browser to ask, the wide one (as in src/app/useBand.ts).
+    const wider = medium ? medium.matches : true;
+    const sources = rows(), sourced = sourceLines(drawn, sources, viewport, undefined, wider);
     // A spot is offered only where its label could stand: not where a label shown at load or a row's line holds the dot's place.
     const all = Object.fromEntries(labels.map(l => [l.id, sizeOf(l)]));
     reachable = spotsFor(labels, drawn.anchors, surfaces, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel}))});
@@ -349,7 +351,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
 
     const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected], wasAway), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: surfaces, rows: sources,
       // Every spot of the frame, asked for or not: words and lines keep a finger's reach from each. And whether a finger is the pointer here.
-      spots: spotsAtRest(reachable, labels, drawn.anchors), touch: touchSize(medium ? medium.matches : true, !!coarse?.matches)});
+      spots: spotsAtRest(reachable, labels, drawn.anchors), touch: touchSize(wider, !!coarse?.matches), mediumOrWider: wider});
     let scene = sceneOf(asked), nextKey = layoutKey(scene);
     if (nextKey !== key || !layout) {
       // A frame held for study is laid out from itself alone. A live heart that is turning keeps a label in its slot while it can.

@@ -51,6 +51,8 @@ that an answer breaks, and the tests judge the search by the audit.
   question for that breakpoint (`mediumQuery`), never by its own width, which a scrollbar makes narrower than the window.
 - A label shown from the load has no spot, so (i) asks nothing of it; (ii) and (iii) hold for it as for any label.
 - A panel row's line to its source is not a label's line and these rules do not move it.
+  Whether row lines are drawn at all (none below the medium breakpoint) is asked by the same `mediumQuery`, not by the
+  layer's width (`sourceLines`, `Scene.mediumOrWider`).
 
 ## Smokes
 
