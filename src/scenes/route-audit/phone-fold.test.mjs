@@ -4,7 +4,7 @@
 const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {settleBox,rowState,unprovenEntry,touchTravel,stillPx,stillLimitMs,safeBottom} from './phone-fold.mjs';
+import {settleBox,rowState,sweepFigures,unprovenEntry,touchTravel,stillPx,stillLimitMs,safeBottom} from './phone-fold.mjs';
 
 // A link whose box is read once per picture; tops gives its top at each reading,
 // the last value repeating. A clock that moves only when a picture is taken.
@@ -92,11 +92,35 @@ test('a settled tap that opens nothing is still a fault, not unproven',async()=>
   const p=panel([731],{opens:false}),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
   assert.deepEqual(r.faults,['Real touch tap did not open Model limits']);assert.deepEqual(r.unproven,[]);assert.equal(p.taps.length,1);
 });
-test('the sweep counts unproven rows, keeps them out of clean, and cannot pass with one',()=>{
+// A row as the sweep writes it, made by the real touch pass over a stand-in
+// panel whose link never stops. This is the unproven row, whole.
+async function unprovenRow(){
+  const p=panel(Array.from({length:200},(_,i)=>700+i)),touch=await touchTravel(p.page,p.cdp,44,{now:p.now});
+  const row={size:'phone',viewport:{width:390,height:844},code:'FI-4',path:'/app/stand-in',faults:[...touch.faults],unproven:[...touch.unproven],png:'phone/FI-4.png',firstFold:{touch}};
+  return {row,figures:sweepFigures([row],1,[])};
+}
+test('the unproven row, whole: its fields, its state, and a sweep that cannot pass with it',async()=>{
+  const {row,figures}=await unprovenRow();
+  assert.deepEqual(Object.keys(row),['size','viewport','code','path','faults','unproven','png','firstFold','state']);
+  assert.equal(row.state,'unproven');assert.deepEqual(row.faults,[]);
+  assert.deepEqual(row.unproven,[{check:'FI-4 Model limits touch',after:'arrival',reason:"The link's box did not hold within 0.1 px over two pictures in 5000 ms",
+    lastTwoBoxes:[[303,748,374,792],[303,749,374,793]],pictures:50,waitedMs:5000}]);
+  // PRINT_UNPROVEN_ROW=1 node --test this file: prints the row for a reader.
+  if(process.env.PRINT_UNPROVEN_ROW)console.log(JSON.stringify({row,figures}));
+  assert.deepEqual(figures,{captured:1,clean:0,unproven:1,passed:false});
+  // The same row with nothing unproven is clear and the sweep passes; with a fault it is a fault.
+  assert.deepEqual(sweepFigures([{...row,unproven:[]}],1,[]),{captured:1,clean:1,unproven:0,passed:true});
+  const both={...row,faults:['x']};assert.deepEqual(sweepFigures([both],1,[]),{captured:1,clean:0,unproven:1,passed:false});assert.equal(both.state,'fault');
+  // One unproven row among clear ones stops the sweep; so does a row without a picture, or an error.
+  const clear=()=>({faults:[],unproven:[],png:'x.png'});
+  assert.deepEqual(sweepFigures([clear(),clear(),{...row}],3,[]),{captured:3,clean:2,unproven:1,passed:false});
+  assert.equal(sweepFigures([clear(),clear()],2,[]).passed,true);assert.equal(sweepFigures([clear(),{faults:[],unproven:[]}],2,[]).passed,false);
+  assert.equal(sweepFigures([clear()],1,[{error:'x'}]).passed,false);assert.equal(sweepFigures([clear()],2,[]).passed,false);
+});
+test('the sweep takes its figures from the rows and writes unproven on every row',()=>{
   const audit=readFileSync('src/scenes/route-audit/screens.mjs','utf8');
-  assert(audit.includes("for(const r of rows)r.state=rowState(r);"));
-  assert(audit.includes("clean=rows.filter(r=>r.state==='clear'&&r.png).length,unproven=rows.filter(r=>r.unproven.length).length"));
-  assert(audit.includes("passed:n===meta.expected&&clean===meta.expected&&unproven===0&&errors.length===0"));
+  assert(audit.includes("const {captured,clean,unproven,passed}=sweepFigures(rows,meta.expected,errors);"));
+  assert(audit.includes("attempted:rows.length,captured,clean,unproven,passed,sheets,errors,rows};"));
   assert(audit.includes("row.unproven.push(...row.firstFold.unproven)"));
   assert(audit.includes("faults:[...addresses[t.path.split('#')[0]].failures],unproven:[]}"));
 });

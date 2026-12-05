@@ -20,6 +20,12 @@ export async function settleBox(page,target,{tolerance=stillPx,limitMs=stillLimi
 // the probe could not read. A row with either is not clean, and a sweep with
 // any unproven row does not pass.
 export const rowState=row=>row.faults.length?'fault':row.unproven?.length?'unproven':'clear';
+// The sweep's figures, counted from the rows. Sets each row's state.
+export function sweepFigures(rows,expected,errors){
+  for(const r of rows)r.state=rowState(r);
+  const captured=rows.filter(r=>r.png).length,clean=rows.filter(r=>r.state==='clear'&&r.png).length,unproven=rows.filter(r=>r.unproven?.length).length;
+  return {captured,clean,unproven,passed:captured===expected&&clean===expected&&unproven===0&&errors.length===0};
+}
 export function unprovenEntry(check,after,still,{tolerance=stillPx,limitMs=stillLimitMs}={}){
   return {check,after,reason:'The link\'s box did not hold within '+tolerance+' px over two pictures in '+limitMs+' ms',lastTwoBoxes:still.lastTwoBoxes,pictures:still.pictures,waitedMs:still.waitedMs};
 }

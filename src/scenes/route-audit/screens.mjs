@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
-import {shortPhone,startPhone,checkFold,rowState} from './phone-fold.mjs';
+import {shortPhone,startPhone,checkFold,sweepFigures} from './phone-fold.mjs';
 import {readOpeningNotice,settleChip,noticeSelector,noticeWording} from './opening-notice.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
@@ -74,10 +74,8 @@ for(const p of appPaths){
 meta.addresses=addresses;
 function save(){
   // Three states: clear, fault, unproven. An unproven row is not clean, and any one stops the sweep passing.
-  for(const r of rows)r.state=rowState(r);
-  const n=rows.filter(r=>r.png).length,clean=rows.filter(r=>r.state==='clear'&&r.png).length,unproven=rows.filter(r=>r.unproven.length).length;
-  const status={...meta,at:new Date().toISOString(),expected:meta.expected,attempted:rows.length,captured:n,clean,unproven,
-    passed:n===meta.expected&&clean===meta.expected&&unproven===0&&errors.length===0,sheets,errors,rows};
+  const {captured,clean,unproven,passed}=sweepFigures(rows,meta.expected,errors);
+  const status={...meta,at:new Date().toISOString(),expected:meta.expected,attempted:rows.length,captured,clean,unproven,passed,sheets,errors,rows};
   writeFileSync(join(out,'audit.json'),JSON.stringify(status,null,2)+'\n');return status;
 }
 const escape=s=>s.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[x]));
