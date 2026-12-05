@@ -366,7 +366,9 @@
     // at the level when the reading begins (lead, 5 December 2026, 8:11 AM MT; tree.mjs, levelSeen), once to cut its pictures
     // to the heart, once before its first picture and once after it. On the fifth asking, when the first picture has been taken, a square arrives inside the heart, once; nothing moves after it, and the scene's time runs on.
     // Timed by the asking and not by the clock, so the arrival falls between the first picture and the next on any machine. The
-    // page's expected reason ("changed once (a to b1") fails the page if the judge ever asks in another order.
+    // page's expected reason ("changed once (a to b1") fails the page if the judge ever asks more before its first picture. It
+    // cannot tell when the judge asks fewer: no picture falls between the asking after the first and the one before the second
+    // (shown in a browser on 7801a22; README, Tests).
     if (q === 'readout-one-arrival' && !held) { const plain = host.priorbeatReadout; let asked = 0;
       host.priorbeatReadout = (...given) => { if (++asked === 5) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - 15, e.cy - 15, 30, 30); } return plain(...given); }; }
   }
