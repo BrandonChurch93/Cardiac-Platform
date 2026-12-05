@@ -116,8 +116,9 @@ it('sends the scene exactly the four payloads the wave transport sends',()=>{
   expect(sent).toEqual([
     {transport:'play',positionMs:w.playhead.position.value,speed:w.playhead.speed.value},
     {speed:1},
-    {transport:'pause',positionMs:w.playhead.position.value,speed:1},{positionMs:400},
-    {transport:'pause',positionMs:400,speed:1},{positionMs:w.patient.beatLength.value},
+    // One move of the scrubber is one message: the stop and the place together.
+    {transport:'pause',positionMs:400,speed:1},
+    {transport:'pause',positionMs:w.patient.beatLength.value,speed:1},
   ]);
   expect(beat.read()).toEqual({position:w.patient.beatLength.value,speed:1,playing:false});
 });
