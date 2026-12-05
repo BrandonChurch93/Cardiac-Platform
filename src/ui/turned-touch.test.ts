@@ -8,7 +8,7 @@ import config from '../../config/showcase.json';
 // least layout.minTouchPx high as the window shows it, not only as it is laid out. A browser
 // measures the screens; this test holds what produces the reading: it works the link's box on
 // the screen out of the style sheet's own turn, and fails while the laid height is too small.
-const touch=config.layout.minTouchPx,wide=`(min-width:${config.layout.breakpoints.wide}px)`;
+const touch=config.layout.minTouchPx,wide=`(min-width:${config.layout.breakpoints.wide}px)and(min-height:${config.layout.breakpoints.wideMinHeight}px)`;
 const sheet=parse(readFileSync('src/ui/room.module.css','utf8'));
 const flat=(text:string)=>text.replace(/\s+/g,'');
 const pick=(selector:string,media:string|null)=>{
