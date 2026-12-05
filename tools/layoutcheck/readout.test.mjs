@@ -63,6 +63,7 @@ test('the keys the judge takes of the readout are one list', () => {
     decides: ['version', 'frame.frozen', 'frame.timeMs', 'heart.outline'],
     settles: ['version', 'frame.settled', 'frame.atRest', 'tissue.reason'],
     acts: ['version', 'frame.frozen', 'frame.atRest', 'heart.outline'],
+    level: ['canvas.pixelRatio', 'quality.log', 'quality.held'], // lead, 5 December 2026, 8:11 AM MT (level.test.mjs)
   });
   assert.ok(Object.isFrozen(R.READOUT_TAKES) && Object.values(R.READOUT_TAKES).every(Object.isFrozen), 'the list cannot be added to while a pass runs');
   // Every key that decides is inside what both visits take; nothing decides that was not taken.
@@ -128,7 +129,9 @@ test('the readout is asked once more when the reading begins, through the same w
 // MT: "The test's list of calls gains ['acts.mjs','']. Nothing else widens: any other caller, and any key outside the entry,
 // still fails"): the reading that acts, where that file is in the folder, calls once, with no argument, and hands the answer
 // whole to takeActs, which it has from readout.mjs and sends into the page with inPage.
-const OWN_CALLS = [['tree.mjs', ''], ['visit.mjs', ''], ['visit.mjs', ''], ['visit.mjs', '']], ACTS = 'acts.mjs';
+// The judge's own are five from 8:11 AM MT on the same day: the look at the level (tree.mjs, levelSeen) is the second in tree.mjs
+// (lead: "It saves canvas.pixelRatio and the length of quality.log at the start and end of every reading").
+const OWN_CALLS = [['tree.mjs', ''], ['tree.mjs', ''], ['visit.mjs', ''], ['visit.mjs', ''], ['visit.mjs', '']], ACTS = 'acts.mjs';
 function readoutCallFaults(texts) {
   const faults = [], calls = [], acts = texts.find(([f]) => f === ACTS);
   for (const [f, text] of texts) for (const m of text.matchAll(/priorbeatReadout\s*\(([^)]*)\)/g)) calls.push([f, m[1]]);
@@ -142,10 +145,10 @@ function readoutCallFaults(texts) {
   return faults;
 }
 
-test('the readout is called in four places, with no argument, and its parts leave the page through the list alone', () => {
+test('the readout is called in five places, with no argument, and its parts leave the page through the list alone', () => {
   const dir = new URL('./', import.meta.url), files = readdirSync(dir).filter(f => f.endsWith('.mjs') && !f.endsWith('.test.mjs') && !f.endsWith('.node-test.mjs')).sort();
   // Version 2 throws a TypeError for an argument that is not an object, or an object with a key but `visible`. The judge passes none.
-  // Three in the visits; the fourth is the wait on frame.settled (tree.mjs, settledWait).
+  // Three in the visits; the fourth is the wait on frame.settled (tree.mjs, settledWait); the fifth is the look at the level (tree.mjs, levelSeen).
   assert.deepEqual(readoutCallFaults(files.map(f => [f, readFileSync(new URL(f, dir), 'utf8')])), []);
   assert.ok(readFileSync(new URL('visit.mjs', dir), 'utf8').includes('inPage(settledWait, takeSettled, SETTLED_BOUND_MS, SETTLED_EVERY_MS)'), 'the wait is sent into the page with its taker and its two numbers');
   const visit = readFileSync(new URL('visit.mjs', dir), 'utf8');
@@ -159,7 +162,7 @@ test('the readout is called in four places, with no argument, and its parts leav
 });
 
 test('the reading that acts is the one caller beside the judge, through takeActs; any other caller and any other key is a fault', () => {
-  const own = [['tree.mjs', 'h.priorbeatReadout()'], ['visit.mjs', 'h.priorbeatReadout() h.priorbeatReadout() h.priorbeatReadout()']];
+  const own = [['tree.mjs', 'h.priorbeatReadout() h.priorbeatReadout()'], ['visit.mjs', 'h.priorbeatReadout() h.priorbeatReadout() h.priorbeatReadout()']];
   const good = "import {inPage, takeActs} from './readout.mjs';\nconst ask = inPage(take => { const h = document.getElementById('priorbeat-heart');\n"
     + "  try { return take(h.priorbeatReadout()); } catch (e) { return {error: String(e)}; } }, takeActs);\nconst held = still?.readout?.before?.frame?.frozen === true || said.atRest;";
   assert.deepEqual(readoutCallFaults(own), []); // this branch: the file is not in the folder
@@ -184,7 +187,9 @@ test('the reading that acts is the one caller beside the judge, through takeActs
 
 test('one page says version 3 and must be refused; one says version 2 and is judged as the page of version 1 is', () => {
   const refusing = fixtures.filter(f => f.refuses);
-  assert.deepEqual(refusing.map(f => [f.name, f.path, f.expect, f.refuses]), [['readout-version-3-wide', '/page.html?case=readout-version-3', {}, 'says version 3; this judge knows 1, 2']]);
+  // The second refused page is the level's (lead, 5 December 2026, 8:11 AM MT; level.test.mjs): it says version 2 and does not say quality.held true.
+  assert.deepEqual(refusing.map(f => [f.name, f.path, f.expect, f.refuses]), [['readout-version-3-wide', '/page.html?case=readout-version-3', {}, 'says version 3; this judge knows 1, 2'],
+    ['readout-version-2-level-not-held-wide', '/page.html?case=readout-version-2-level-not-held', {}, 'does not say quality.held true at an address that names the level (tier=balanced), plain visit at /page.html?case=readout-version-2-level-not-held&tier=balanced, when the reading began: it says false']]);
   const of = name => fixtures.find(f => f.name === name), two = of('readout-version-2-wide'), one = of('readout-agrees-wide');
   assert.ok(two && one && !two.refuses);
   assert.deepEqual(two.expect, one.expect); assert.notDeepEqual(two.expect, {});

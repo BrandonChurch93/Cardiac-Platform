@@ -22,7 +22,7 @@ export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter((
 
 export const fixtures = [
   {...fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, {...zero, [runs]: 'changed twice: '}),
-    listed: ['frame.settled: no readout, the quiet alone', '"quietAlone":["ok-wide"]']}, // the wait on frame.settled (tree.mjs): a page with no readout says so
+    listed: ['frame.settled: no readout, the quiet alone', '"quietAlone":["ok-wide"]', /plain: [^|]*; level named, no readout \|/, /held: [^|]*; level not named, no readout \|/]}, // the wait on frame.settled (tree.mjs): a page with no readout says so
   fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
   fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets, [hover]: flatSheets, [square]: flatSheets}),
   fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets}),
@@ -142,6 +142,19 @@ export const fixtures = [
   {...fx('readout-version-2-not-at-rest', 'wide', {[stage]: U}), listed: [/plain: [^|]*at the reading: frame\.settled true, frame\.atRest false/, /held: [^|]*at the reading: frame\.settled true, frame\.atRest false/,
     /reduced: [^|]*at the reading: frame\.settled true, frame\.atRest false/, '"settledNotAtRest":[{"id":"readout-version-2-not-at-rest-wide","visit":"plain"},{"id":"readout-version-2-not-at-rest-wide","visit":"held"},{"id":"readout-version-2-not-at-rest-wide","visit":"reduced"}]', '"voided":[]', '"unsettled":[]']},
   {...fx('readout-version-3', 'wide', {}), refuses: 'says version 3; this judge knows 1, 2'},
+  // THE LEVEL NAMED IN THE ADDRESS (readout.mjs, THE LEVEL; lead, 5 December 2026, 8:11 AM MT: "The plain and reduced addresses
+  // carry tier=balanced. The judge refuses a visit whose readout does not state quality.held true, as the version guard
+  // refuses ... a reading with a step inside it is void and named so ... Two fixture pages (stated, not stated)"). The first
+  // page states it: judged as the page of version 2 is, and each visit's part of the line says whether the level was named,
+  // what quality.held said and what quality.log and canvas.pixelRatio did between the reading's two looks. The second does not
+  // state it at an address that names the level: refused with these words, and nothing judged on it. The third (one page more
+  // than the order's two) states it and lets quality.log grow all the same: the reading is void and the sentence names the step.
+  {...fx('readout-version-2-level-held', 'wide', {[stage]: U}), listed: [/plain: [^|]*; level named, quality\.held true; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1 \|/,
+    /held: [^|]*; level not named, quality\.held false; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1 \|/, /reduced: [^|]*; level named, quality\.held true; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1$/m, '"voided":[]']},
+  {...fx('readout-version-2-level-not-held', 'wide', {}), refuses: 'does not say quality.held true at an address that names the level (tier=balanced), plain visit at /page.html?case=readout-version-2-level-not-held&tier=balanced, when the reading began: it says false'},
+  {...fx('readout-version-2-level-steps', 'wide', {[stage]: U, [runs]: U}, {[runs]: 'the scene\'s frame-rate fallback took a step during the reading (plain visit): quality.log grew from '}),
+    listed: [/plain: [^|]*; level named, quality\.held true; quality\.log \d+ to \d+, canvas\.pixelRatio 1 to 1 \|/, /held: [^|]*; level not named, quality\.held false; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1 \|/,
+      /"voided":\[\{"id":"readout-version-2-level-steps-wide","sentence":"the scene's frame-rate fallback took a step during the reading \(plain visit\): quality\.log grew from \d+ to \d+ entries, canvas\.pixelRatio stayed 1"\}\]/]},
   // THE WAIT ON frame.settled (tree.mjs, settledWait; lead, 5 December 2026, 4:38 AM MT: "the judge waits for the mark, then for
   // frame.settled true, then for the quiet"). The first page's readout says false until 2,500 ms after its script ran: the
   // judge must be seen to have asked more than once and waited, in each of its three visits, and then judges the page as the

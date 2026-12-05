@@ -92,10 +92,12 @@ export function listenForTree({styles, mark}) {
 // for its running animations (CSS animations, CSS transitions and those a script makes with Element.animate) at every look;
 // one whose timing has an end holds the wait. An endless one does not: it never ends, and the older rest wait (visit.mjs,
 // atRest) records it. Motion a script draws frame by frame is not an animation the page can be asked for, and is not seen here.
-// AFTER A PRESS (the watch round a reading's work, below): `from` is {atMs, origin}, the moment just before the press on the
-// clock of the document it was made on. The quiet is then counted from that moment at the earliest, so a press whose effect
-// comes a little after it (a frame later, a timer, an answer from the server) is waited for as long as a change would be. On
-// another document (the press went elsewhere) the moment means nothing and is not used.
+// AFTER A PRESS (the watch round a reading's work, below): `from` is {atMs, origin}, the moment the function that made the
+// press returned, on the clock of the document the page then showed (lead, 5 December 2026, 8:36 AM MT; before that ruling it
+// was the moment just before the press, and a gesture longer than the quiet had no quiet after it). The quiet is counted
+// from that moment at the earliest, so a press whose effect comes a little after its last input (a frame later, a timer, an
+// answer from the server) is waited for as long as a change would be. A moment of another document than the one the wait
+// runs on means nothing and is not used.
 export function settle([quietMs, boundMs, from = null]) {
   return new Promise(done => {
     const t = window.__layoutcheckTree || null, began = performance.now(), r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10;
@@ -147,6 +149,17 @@ export function settledWait(take, boundMs, everyMs) {
   });
 }
 
+// Runs in the page, when a reading begins and when it ends: the level and the frame-rate fallback as the readout says them then
+// (lead, 5 December 2026, 8:11 AM MT: "It saves canvas.pixelRatio and the length of quality.log at the start and end of every
+// reading"). take: readout.mjs's takeLevel, sent in with this function's text. named: whether the page's own address names
+// the level (word=value) at this look. readout: 'said', 'no readout' or 'the readout threw'.
+export function levelSeen(take, word, value) {
+  const h = document.getElementById('priorbeat-heart'), atMs = Math.round(performance.now() * 10) / 10, named = new URLSearchParams(location.search).get(word) === value;
+  const none = {pixelRatio: null, logLength: null, held: null}, path = location.pathname + location.search; // the address the page stood at, for the refusal's line
+  if (!h || typeof h.priorbeatReadout !== 'function') return {atMs, path, named, readout: 'no readout', ...none};
+  try { return {atMs, path, named, readout: 'said', ...take(h.priorbeatReadout())}; } catch (e) { return {atMs, path, named, readout: 'the readout threw', error: String(e).slice(0, 200), ...none}; }
+}
+
 // Runs in the page, as the last thing a visit does: all the watch has seen, and what it saw after `sinceMs` of the page's own
 // clock (the moment the reading began; null where the visit took no quiet wait).
 export function treeSeen(sinceMs) {
@@ -195,10 +208,41 @@ function waitVoids(where, s, q) {
     + ' ms the judge waits before a reading ran out (provisional figure; ' + where + '): ' + an.stillRunningNames.join(', '));
   return out;
 }
+// A STEP OF THE FRAME-RATE FALLBACK INSIDE A READING (lead, 5 December 2026, 8:11 AM MT: "a reading with a step inside it is void
+// and named so (with the hold it should never happen; if it does, that is a fault of the product to bring to me)"). From the
+// two looks at the level (levelSeen: one when the reading began, one when it ended): quality.log longer at the second, or
+// canvas.pixelRatio another number. where: whose visit, in words. Null where a look is missing or the readout gave neither.
+// A step before the first look is not inside the reading: it voids nothing, and the view's line shows the log's length.
+const num = v => typeof v === 'number';
+export function stepOf(where, fallback) {
+  const a = fallback?.atStart, b = fallback?.atEnd; if (!a || !b) return null;
+  const log = num(a.logLength) && num(b.logLength) && a.logLength !== b.logLength, ratio = num(a.pixelRatio) && num(b.pixelRatio) && a.pixelRatio !== b.pixelRatio;
+  if (log) return 'the scene\'s frame-rate fallback took a step during the reading (' + where + '): quality.log ' + (b.logLength > a.logLength ? 'grew' : 'went') + ' from ' + a.logLength + ' to ' + b.logLength
+    + ' entries, canvas.pixelRatio ' + (ratio ? 'went from ' + a.pixelRatio + ' to ' + b.pixelRatio : num(b.pixelRatio) ? 'stayed ' + b.pixelRatio : 'unknown');
+  if (ratio) return 'canvas.pixelRatio went from ' + a.pixelRatio + ' to ' + b.pixelRatio + ' during the reading (' + where + ') and quality.log did not grow ('
+    + (num(b.logLength) ? b.logLength + ' entries' : 'its length unknown') + '): not a step the frame-rate fallback logged';
+  return null;
+}
+// Beside a canvas's change that fell between the two looks: whether quality.log grew between them. Nothing where the readout
+// gave no length, or the change fell outside the looks.
+const stepBeside = (fallback, first) => { const a = fallback?.atStart, b = fallback?.atEnd;
+  if (!first || !first.kind.startsWith('canvas ') || !a || !b || !num(a.logLength) || !num(b.logLength) || !(first.atMs > a.atMs && first.atMs <= b.atMs)) return '';
+  return b.logLength > a.logLength ? '; quality.log grew in this reading: a step of the frame-rate fallback' : '; quality.log did not grow in this reading (' + b.logLength + ' entries): not a step of the frame-rate fallback'; };
+// What the two looks at the level came to on one visit, in words, for the view's line.
+export function levelWord(fallback) {
+  const a = fallback?.atStart, b = fallback?.atEnd; if (!a) return 'level not looked at';
+  const named = 'level ' + (a.named ? 'named' : 'not named'), v = x => x === null || x === undefined ? 'unknown' : String(x);
+  const pair = (x, y) => x === null && (y === null || y === undefined) ? 'unknown' : v(x) + ' to ' + v(y);
+  if (a.readout !== 'said') return named + ', ' + a.readout;
+  return named + ', ' + (a.held === null ? 'the readout has no quality.held' : 'quality.held ' + a.held) + '; quality.log ' + pair(a.logLength, b?.logLength) + ', canvas.pixelRatio ' + pair(a.pixelRatio, b?.pixelRatio);
+}
+
 export function voidOf(record) {
   const voids = [];
   for (const {visit, tree} of treesOf(record)) {
     const end = tree?.end, began = tree?.reading?.beganAtMs, ended = tree?.reading?.endedAtMs, q = tree?.quiet, s = tree?.settled;
+    // A step of the fallback inside the reading speaks before anything else this visit shows.
+    const step = stepOf(visit + ' visit', tree?.fallback); if (step) voids.push({visit, changes: null, first: null, sentence: step});
     for (const sentence of waitVoids(visit + ' visit', s, q)) voids.push({visit, changes: null, first: null, sentence});
     if (!end?.watching || began === null || began === undefined) continue;
     // The document the watch speaks of at the end is not the one the reading began on: the page went elsewhere meanwhile.
@@ -212,7 +256,7 @@ export function voidOf(record) {
     if (!first) { voids.push({visit, changes: n, first: null, sentence: 'the page changed after the reading began (' + visit + ' visit): ' + n + ' counted change(s), none of them among the ' + end.rowsKept + ' rows the watch kept (' + end.rowsDropped + ' not kept)'}); continue; }
     const after = ended !== null && ended !== undefined && first.atMs > ended;
     voids.push({visit, changes: n, first, sentence: 'the page changed ' + (after ? 'after the reading ended' : 'during the reading') + ' (' + visit + ' visit): '
-      + change(first) + (n > 1 ? ', and ' + (n - 1) + ' more change(s), the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : '')});
+      + change(first) + (n > 1 ? ', and ' + (n - 1) + ' more change(s), the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : '') + stepBeside(tree.fallback, first)});
   }
   return voids.length ? {sentence: voids[0].sentence, voids} : null;
 }
@@ -226,14 +270,21 @@ export function voidOf(record) {
 // mark, frame.settled, the quiet with its animations. Changes are counted by the watch's own count, never by the rows it kept.
 //   first    what the waits before the reading returned (visit.mjs, beforeReading)
 //   see      async sinceMs => what the watch has seen (treeSeen in the page)
-//   wait     async from => the waits, taken again (beforeReading on the page), the quiet counted from the press at the earliest
+//   wait     async from => the waits, taken again (beforeReading on the page), the quiet counted from the press's end at the earliest
 // Returns act, close and reopen, and `work`, which goes into the visit's record as load.tree.work: steps, in the order they
 // were taken: {kind: 'act' | 'load' | 'stray' | 'replaced', ...}.
 // THREE LIMITS (README). A change the page makes by itself inside an act's window is taken as the act's. An effect of a press
 // that lands after the quiet that follows it reads as not the press's own, and voids. A press that is not made through act voids.
-export function workWatch(first, see, wait) {
+// THE LEVEL, DOCUMENT BY DOCUMENT (lead, 5 December 2026, 8:11 AM MT). Each document the reading reads on holds its own two
+// looks, `fallback: {atStart, atEnd}`: the first load's in load.tree.fallback, a second load's on its {kind: 'load'} step, and
+// that of a document a press brought on that act's step. level: async () => one look (levelSeen in the page). The end is
+// looked at when the document is left: before a second load, at the end of the work, and just before every press, since a
+// press may take the document away (a later look at a document that stayed takes the earlier one's place).
+export function workWatch(first, see, wait, level = null) {
   const work = {steps: []}, edgeOf = (q, what) => ({atMs: q.endedAtMs, changes: q.changes, origin: q.origin, what});
-  let edge = edgeOf(first.quiet, 'the quiet before the reading');
+  let edge = edgeOf(first.quiet, 'the quiet before the reading'), doc = first, left = false;
+  const look = async () => { if (level && doc?.fallback) doc.fallback.atEnd = await level(); };
+  const leave = async () => { if (left) return; await look(); left = true; };
   // What the page did since the last edge, outside every act: counted changes, or another document in its place.
   const close = async before => {
     const now = await see(edge.atMs);
@@ -245,25 +296,38 @@ export function workWatch(first, see, wait) {
   const act = async (name, press) => {
     if (typeof name !== 'string' || !name.trim()) throw Error('an act needs a name in words');
     if (typeof press !== 'function') throw Error('an act needs a press: a function that does the one thing to the page');
+    if (!left) await look();
     const before = await close('the act ' + name);
     await press();
-    const tree = await wait({atMs: before.nowMs, origin: before.origin}), replaced = tree.quiet.origin !== before.origin, rows = (await see(replaced ? null : before.nowMs)).since ?? [];
+    // THE QUIET AFTER IT is counted from the moment the press's function returned, as the page's own clock has it at the look
+    // taken here (lead, 5 December 2026, 8:36 AM MT): a gesture may be longer than the quiet, and what its last input does may
+    // begin after it. The act's window still begins just before the press.
+    const after = await see(null);
+    const tree = await wait({atMs: after.nowMs, origin: after.origin}), replaced = tree.quiet.origin !== before.origin, rows = (await see(replaced ? null : before.nowMs)).since ?? [];
     const step = {kind: 'act', name, beganAtMs: before.nowMs, endedAtMs: tree.quiet.endedAtMs, changes: replaced ? tree.quiet.changes : tree.quiet.changes - before.changes,
       first: rows.slice(0, 3), replacedTheDocument: replaced, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading};
+    if (replaced) { step.fallback = tree.fallback ?? null; doc = step; left = false; }
     work.steps.push(step); edge = edgeOf(tree.quiet, 'the act ' + name);
     return {changes: step.changes, replacedTheDocument: replaced, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading};
   };
   // After a second load made through the kit (which closed what went before): the books begin again on the new document.
-  const reopen = (tree, what, facts = {}) => { work.steps.push({kind: 'load', what, ...facts, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading}); edge = edgeOf(tree.quiet, what); };
-  return {work, act, close, reopen};
+  const reopen = (tree, what, facts = {}) => { const step = {kind: 'load', what, ...facts, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading, fallback: tree.fallback ?? null};
+    work.steps.push(step); edge = edgeOf(tree.quiet, what); doc = step; left = false; };
+  return {work, act, close, reopen, leave};
 }
 
 // Whether a reading's own visit is void, from its record (reading-kit.mjs, opened): a wait that ran out, before the reading or
 // after an act or a load; a counted change outside every act; the document replaced outside every act and load. The first in
 // the order of the visit speaks. A void here touches that reading's own clauses and no other (readings.mjs, judgeReadings).
+// Each document a reading's own visit read on, with its two looks at the level: the first load, each second load, and each
+// document a press brought.
+const documentsOf = x => [['the first load', x?.load?.tree?.fallback ?? null], ...(x?.load?.tree?.work?.steps ?? []).filter(s => s.fallback).map(s => [s.kind === 'load' ? s.what : 'the document after the act ' + s.name, s.fallback])];
 export function readingVoid(x) {
   const tree = x?.load?.tree; if (!tree?.quiet) return null;
-  const who = 'the visit of the reading ' + x.reading, voids = waitVoids(who + ', before the reading', tree.settled, tree.quiet).map(sentence => ({step: 'before the reading', sentence}));
+  const who = 'the visit of the reading ' + x.reading, voids = [];
+  // A step of the fallback inside the reading, on any document it read on, speaks first (stepOf).
+  for (const [what, fallback] of documentsOf(x)) { const sentence = stepOf(who + ', ' + what, fallback); if (sentence) voids.push({step: what, sentence}); }
+  for (const sentence of waitVoids(who + ', before the reading', tree.settled, tree.quiet)) voids.push({step: 'before the reading', sentence});
   for (const s of tree.work?.steps ?? []) {
     if (s.kind === 'act' || s.kind === 'load') { const when = s.kind === 'act' ? 'the act ' + s.name : s.what;
       for (const sentence of waitVoids(who + ', after ' + when, s.settled, s.quiet)) voids.push({step: when, sentence}); }
@@ -278,7 +342,8 @@ export function readingPart(name, x) {
   const steps = x?.load?.tree?.work?.steps; if (!steps) return 'reading ' + name + ': not watched';
   const acts = steps.filter(s => s.kind === 'act'), loads = steps.filter(s => s.kind === 'load'), v = readingVoid(x);
   return 'reading ' + name + ': ' + (acts.length ? acts.length + ' act(s) (' + acts.map(a => a.name + ': ' + (a.replacedTheDocument ? 'another document, ' : '') + a.changes + ' counted change(s)').join('; ') + ')' : 'no act')
-    + (loads.length ? ', ' + loads.length + ' more load(s)' : '') + '; ' + (v ? 'VOID: ' + v.sentence : 'no counted change outside them');
+    + (loads.length ? ', ' + loads.length + ' more load(s)' : '') + '; ' + (v ? 'VOID: ' + v.sentence : 'no counted change outside them')
+    + documentsOf(x).filter(([, fallback]) => fallback).map(([what, fallback]) => '; ' + what + ': ' + levelWord(fallback)).join('');
 }
 
 // What a void does to a view's observations: every clause the reading spoke for reads unproven with the sentence, and what the
@@ -325,7 +390,7 @@ export function treeLine(id, record) {
     return visit + ': ' + moved + restless + again + 'mark ' + mark + '; ' + (end.changesAfterReady ? end.changesAfterReady + ' counted change(s) after the mark, the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : 'no counted change after the mark')
       + '; not counted after the mark: ' + n.attributes + ' attribute(s), ' + n.characters + ' character change(s), ' + n.hiddenText + ' hidden text node(s)'
       + '; open ' + ms(tree.openAfterReadingMs) + ' after the reading' + (tree.settled ? '; frame.settled: ' + settledWord(tree.settled) : '')
-      + (tree.atReading ? '; at the reading: ' + atReadingWord(tree.atReading) : '');
+      + (tree.atReading ? '; at the reading: ' + atReadingWord(tree.atReading) : '') + (tree.fallback ? '; ' + levelWord(tree.fallback) : '');
   });
   // Each reading's own visit after the judge's three (the watch round a reading's work).
   for (const [name, x] of Object.entries(record.readings ?? {})) parts.push(readingPart(name, x));

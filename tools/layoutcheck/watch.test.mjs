@@ -27,13 +27,52 @@ test('what changes between a press and the quiet after it is the press\'s own, a
   const p = played(), {first, watch} = begin(p);
   const got = await watch.act('open the sheet', async () => { p.now += 5; row(p); p.now += 100; row(p, 'text put in', 'text "Rate"', 'div.sheet'); p.now += 300; });
   assert.deepEqual({changes: got.changes, replacedTheDocument: got.replacedTheDocument, quiet: got.quiet.quiet}, {changes: 2, replacedTheDocument: false, quiet: true});
-  // the waits after the press are handed the moment just before it, on the document it was made on: the quiet is counted from there
-  assert.deepEqual(p.from, {atMs: 1700, origin: 1000.5});
+  // the waits after the press are handed the moment the press's function returned, on the document it was made on: the quiet is
+  // counted from there (lead, 5 December 2026, 8:36 AM MT). The act's window still begins just before the press (below).
+  assert.deepEqual(p.from, {atMs: 2105, origin: 1000.5});
   p.now += 50; await watch.close('the end of the reading');
   const [a] = watch.work.steps;
   assert.deepEqual({kind: a.kind, name: a.name, changes: a.changes, replacedTheDocument: a.replacedTheDocument, beganAtMs: a.beganAtMs, endedAtMs: a.endedAtMs, first: a.first.map(x => x.kind)},
     {kind: 'act', name: 'open the sheet', changes: 2, replacedTheDocument: false, beganAtMs: 1700, endedAtMs: 2305, first: ['element put in', 'text put in']});
   assert.equal(watch.work.steps.length, 1);
+  assert.equal(readingVoid(visited(first, watch.work)), null);
+});
+
+// THE QUIET AFTER A GESTURE (lead, 5 December 2026, 8:36 AM MT: "the quiet is counted from the moment the function handed to
+// `act` returns... a gesture longer than the quiet whose effect begins after the last input, with nothing counted and nothing
+// animating between"). Here the page keeps its own time: a change that is due lands when the clock has reached it, and the
+// quiet is waited for as tree.mjs's settle waits, counted from `from` at the earliest, at looks 20 ms apart.
+const due = (p, atMs, ...what) => (p.due ??= []).push({atMs, what, landed: false});
+const land = p => { for (const d of p.due ?? []) if (!d.landed && d.atMs <= p.now) { const now = p.now; p.now = d.atMs; row(p, ...d.what); p.now = now; d.landed = true; } };
+const seeTimed = p => async sinceMs => { land(p); return see(p)(sinceMs); };
+const waitTimed = p => async from => { p.from = from; const began = p.now;
+  for (;;) { land(p); const last = p.rows.length ? p.rows.at(-1).atMs : -Infinity, press = from && from.origin === p.origin ? from.atMs : -Infinity;
+    if (p.now - Math.max(last, press) >= 200) break; p.now += 20; }
+  const w = waits(p); return {...w, quiet: {...w.quiet, beganAtMs: began, endedAtMs: p.now, waitedMs: p.now - began, countedFromMs: from?.atMs ?? null}}; };
+
+test('a gesture longer than the quiet, whose effect begins after its last input: the effect is the act\'s own, since the quiet is counted from the gesture\'s end', async () => {
+  const p = played(), first = waits(p); p.now += 200;
+  const watch = workWatch(first, seeTimed(p), waitTimed(p));
+  // A drag: the pointer goes down, moves for 600 ms and comes up, and nothing counted happens meanwhile. What the release
+  // does to the page comes 100 ms after it.
+  const got = await watch.act('drag the heart a quarter turn', async () => { p.now += 600; due(p, p.now + 100, 'element put in', 'span', 'div.note'); });
+  assert.deepEqual(p.from, {atMs: 2300, origin: 1000.5});
+  assert.deepEqual({changes: got.changes, countedFromMs: got.quiet.countedFromMs, waitedMs: got.quiet.waitedMs}, {changes: 1, countedFromMs: 2300, waitedMs: 300});
+  p.now += 400; await watch.close('the end of the reading');
+  const [a] = watch.work.steps;
+  assert.deepEqual({kind: a.kind, beganAtMs: a.beganAtMs, endedAtMs: a.endedAtMs, changes: a.changes, first: a.first.map(x => x.kind)}, {kind: 'act', beganAtMs: 1700, endedAtMs: 2600, changes: 1, first: ['element put in']});
+  assert.equal(watch.work.steps.length, 1, JSON.stringify(watch.work.steps.map(x => x.kind)));
+  assert.equal(readingVoid(visited(first, watch.work)), null);
+});
+
+test('a gesture whose function waits after its last input only lengthens the quiet, and a press that goes to another document hands on that document\'s moment', async () => {
+  const p = played(), first = waits(p); p.now += 200;
+  const watch = workWatch(first, seeTimed(p), waitTimed(p));
+  const got = await watch.act('press and wait', async () => { p.now += 5; row(p); p.now += 1000; });
+  assert.deepEqual({from: p.from.atMs, waitedMs: got.quiet.waitedMs, changes: got.changes}, {from: 2705, waitedMs: 200, changes: 1});
+  // the document replaced inside the press: the moment handed on is the new document's own, never the old one's
+  await watch.act('follow the link', async () => { p.origin = 9000.5; p.now = 40; p.n = 3; p.rows = []; });
+  assert.deepEqual(p.from, {atMs: 40, origin: 9000.5});
   assert.equal(readingVoid(visited(first, watch.work)), null);
 });
 

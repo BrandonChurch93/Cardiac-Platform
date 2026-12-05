@@ -61,7 +61,7 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   const beatOf = async (rec, suffix) => {
     if (!rec) return null;
     const r = reader(rec), j = r(suffix + '.json'), a = r(suffix + '.a.png');
-    const l = rec.load, loadFaults = suffix === '.beat' ? [] : [...(rec.faults ?? []), ...(l.http !== 200 ? ['HTTP status ' + l.http] : []), ...(l.finalPath !== null && l.finalPath !== tuple.path ? ['address changed to ' + l.finalPath] : []),
+    const l = rec.load, loadFaults = suffix === '.beat' ? [] : [...(rec.faults ?? []), ...(l.http !== 200 ? ['HTTP status ' + l.http] : []), ...(l.finalPath !== null && l.finalPath !== (l.askedPath ?? tuple.path) ? ['address changed to ' + l.finalPath] : []),
       ...l.pageErrors.map(e => 'page error: ' + e), ...l.consoleErrors.map(e => 'console error: ' + e), ...l.failedRequests.map(e => 'failed request: ' + e), ...l.badResponses.map(e => 'response ' + e.join(' ')), ...l.outsideRequests.map(e => 'request to an outside address: ' + e)];
     if (!j) return {probe: null, faults: rec.faults ?? [], loadFaults};
     const probe = JSON.parse(j), reads = [probe.a.before, probe.a.after, ...probe.later.flatMap(b => [b.before, b.after])];

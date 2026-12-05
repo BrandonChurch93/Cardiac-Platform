@@ -121,7 +121,16 @@ test('the watch round a reading\'s work: what a press changes is the press\'s ow
     assert.deepEqual({changes: got.changes, replacedTheDocument: got.replacedTheDocument, quiet: got.quiet.quiet}, {changes: 2, replacedTheDocument: false, quiet: true});
     assert.equal(readingVoid(opens), null, JSON.stringify(readingVoid(opens)));
     assert.deepEqual(steps(opens).map(s => [s.kind, s.name, s.changes, s.first.map(r => r.kind + ' ' + r.what + ' in ' + r.where)]), [['act', 'press the button', 2, ['element put in span in body', 'element put in span in body']]]);
-    assert.equal(treeLine('x', {load: {}, still: null, reduced: null, readings: {probe: opens}}).endsWith(' | reading probe: 1 act(s) (press the button: 2 counted change(s)); no counted change outside them'), true);
+    // the reading's part of the view's line, which goes on with the level's words for the document it read on (level.test.mjs)
+    const line = treeLine('x', {load: {}, still: null, reduced: null, readings: {probe: opens}});
+    assert.equal(line.endsWith(' | reading probe: 1 act(s) (press the button: 2 counted change(s)); no counted change outside them; the first load: level named, no readout'), true, line);
+
+    // A gesture longer than the quiet (lead, 5 December 2026, 8:36 AM MT): the pointer comes to rest on the button for 450 ms and
+    // then presses, one act. The effects still come 120 ms and 220 ms after the last input, with nothing counted and nothing
+    // animating before them: they are the act's own, because the quiet is counted from the moment the gesture's function returned.
+    const rested = clean(await go('act-opens', async (page, save, {act}) => { got = await act('rest on the button, then press it', async page => { await page.locator('main .panel button').first().hover(); await page.waitForTimeout(450); await button(page); }); await page.waitForTimeout(500); }));
+    assert.equal(got.changes, 2, 'the two effects are inside the act'); assert.equal(readingVoid(rested), null, JSON.stringify(readingVoid(rested)));
+    assert.equal(got.quiet.countedFromMs - steps(rested)[0].beganAtMs >= 450, true, got.quiet.countedFromMs + ' against ' + steps(rested)[0].beganAtMs);
 
     // The same press made by the reading itself, not through the kit: the same two changes are outside every act, and void.
     const byHand = clean(await go('act-opens', async page => { await button(page); await page.waitForTimeout(500); })), v1 = readingVoid(byHand);
