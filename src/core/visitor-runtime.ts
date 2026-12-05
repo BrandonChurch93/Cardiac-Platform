@@ -235,7 +235,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       sayReady();
     };
     // The engine's wall, the map and the worker that asks the registration: loaded when the heart carries a case and its first
-    // picture is done (lead, 1:22 AM MT, 5 December 2026), by a download of their own. The site's first picture pays nothing.
+    // picture is done (lead, 1:22 AM MT, 5 December 2026), by a download of their own. The first picture's draw pays nothing for
+    // them. The first screen then asks for the map and the worker, on every page that carries a known case, the site's first
+    // screen included (lead, 4:32 AM MT, 5 December 2026: "The worker starts after the first picture on every page that carries a
+    // known case, the site's first screen included.").
     const prepareLayers=()=>{if(pictured&&asked.caseId)tissue?.prepare(asked.caseId,askLayers,sayReady);};
     const within=()=>{if(fixed!==null)return 0;const f=t*config.film.fps;return f-Math.floor(f);};
     // The envelope of the heart for the present view; null from `input` while there is no heart or no camera to read.
