@@ -18,9 +18,9 @@ const text=(html:string)=>html.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()
 describe('visitor-facing safety workspace',()=>{
   it('identifies the model and invented case without replacing the required disclosure',()=>{
     const markup=page(enter(emptyBook(),'PL-5'));
-    const caption=text(markup.match(/<figcaption[^>]*>(.*?)<\/figcaption>/)![1]);
+    const name=markup.match(/<figure[^>]*aria-label="([^"]*)"/)![1];
     const foot=text(markup.match(/<footer[^>]*>(.*?)<\/footer>/)![1]);
-    expect(caption).toContain('Heart model');expect(caption).not.toContain('Scene PL-5');
+    expect(name).toBe('Heart workspace, '+byCode('PL-5').heartState);expect(markup).not.toContain('<figcaption');expect(markup).not.toContain('Scene PL-5');
     expect(foot).toContain('Invented case / '+demo.id);
     expect(foot).not.toMatch(/Screen-flow study|Phase 01/);
     expect(markup).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>[^<]*(?:<i[^>]*><\/i>)?Demo data<\/button>/);
