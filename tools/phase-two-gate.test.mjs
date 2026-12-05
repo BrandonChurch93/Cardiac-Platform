@@ -1870,7 +1870,7 @@ describe('the live layout judge: the line is read from this run\'s audit.json, n
     r=fakeRun({changeIO:io=>{delete io.readLayout;}});expect(r.ok).toBe(false);expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — /);
     // A distribution that is not this run's build is refused before anything of the judge is read.
     let read=0;r=fakeRun({changeIO:io=>{let k=0;const f=io.fingerprint;io.fingerprint=()=>++k>6?'e'.repeat(64):f();io.readLayout=()=>{read++;return standInPass().pass;};}});
-    if(r.line('layoutcheck').includes('distribution differs from this build'))expect(read).toBe(0);
+    expect(r.line('layoutcheck')).toContain('distribution differs from this build');expect(read).toBe(0);
     // The real reader on real files.
     const run=temp('judge-out'),dir=join(run,'layoutcheck'),q=prepareJudgeOutput(dir);
     expect(q).toEqual({root:dir});expect(()=>readJudgeOutput(q)).toThrow('The layout judge left no output folder');
