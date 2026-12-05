@@ -141,11 +141,13 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   const panels = (): PanelBox[] => {
     const out: PanelBox[] = [];
     // Every marked surface. The guided case's pointer is marked too but is hidden from readers and is no surface.
+    // The stage is marked as well, and is no surface in the labels' way: it is where they stand.
     for (const el of document.querySelectorAll('[data-layout-role]')) {
-      if (el.getAttribute('aria-hidden') === 'true' || root.contains(el)) continue;
+      const role = el.getAttribute('data-layout-role')!;
+      if (role === 'stage' || el.getAttribute('aria-hidden') === 'true' || root.contains(el)) continue;
       // What a visitor can see of it: a surface that has scrolled inside a sheet is cut off by the sheet, and the part cut off is in nobody's way.
       const box = clippers(el).reduce<Box>((b, by) => { const c = boxOf(by); return [Math.max(b[0], c[0]), Math.max(b[1], c[1]), Math.min(b[2], c[2]), Math.min(b[3], c[3])]; }, boxOf(el));
-      if (box[2] > box[0] && box[3] > box[1]) out.push({role: el.getAttribute('data-layout-role')!, box});
+      if (box[2] > box[0] && box[3] > box[1]) out.push({role, box});
     }
     return out;
   };
