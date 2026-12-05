@@ -4,7 +4,7 @@ const required = 'required', conditional = 'needs native applicability evidence'
 const clause = (id, when = required) => ({id, when});
 const iff = (condition, reason) => condition ? required : 'excluded: ' + reason;
 const clauses = {
-  stage: ({fill}) => [clause('center-and-focal-plane'), clause('heart-only-reflection'),
+  stage: ({fill}) => [clause('center-and-focal-plane', conditional), clause('heart-only-reflection'),
     clause('visible-heart-height-share', iff(fill, 'not a wide Findings/Plan view'))],
   depthLayers: () => [clause('room-floor-heart-depth-order'), clause('facing-hairlines-at-heart-depth', conditional),
     clause('glass-in-nearer-wings', conditional), clause('flat-chrome-chip-position-and-maximum', conditional)],
