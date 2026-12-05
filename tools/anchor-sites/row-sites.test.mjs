@@ -318,9 +318,13 @@ describe('the ruling on which rows owe a line at rest',()=>{
     // Every reason is given, in the rule's own order.
     expect(ask('FI-4','Channel 1',{named:false,view:BOX,sizeName:'phone'}).why).toBe('the config names no site for the row; the row does not lie in the window at rest; the size is phone, not wide or medium');
   });
-  it('gives a row whose line belongs to a label its own word, at every size: the ruling sets no size for a label',()=>{
-    for(const sizeName of ['wide','medium','tablet','phone'])for(const [screen,src] of [['FI-1','Round 6 FI-1b'],['FI-4','K1'],['FI-5','Round 6 FI-5']]){
-      const got=ask(screen,'Thinnest wall',{sizeName,view:BOX});expect([got.ruled,got.word,got.source.startsWith(src+' (')]).toEqual([true,LABEL,true]);}
+  // Ruled by the lead, 9:41 AM MT: at wide and medium a label's row reads "its label owes the line". At tablet and phone the
+  // label is not ruled yet, and the tool says no more than the ruling does: its own word, not "not said".
+  const UNRULED='owes none as a row; whether its label owes a line at this size is not ruled (the lead, owed)';
+  it('gives a row whose line belongs to a label its own word at wide and medium, and at tablet and phone says the label is not ruled',()=>{
+    for(const [sizeName,word] of [['wide',LABEL],['medium',LABEL],['tablet',UNRULED],['phone',UNRULED],[null,'not said: the size is none of the config\'s sizes']])
+      for(const [screen,src] of [['FI-1','Round 6 FI-1b'],['FI-4','K1'],['FI-5','Round 6 FI-5']]){
+        const got=ask(screen,'Thinnest wall',{sizeName,view:BOX});expect([got.ruled,got.word,got.source.startsWith(src+' ('),Object.keys(got).sort()]).toEqual([true,word,true,['ruled','source','word']]);}
   });
   it('says nothing it cannot: no row in the table, a size that is none of the config\'s, a source that is not the file the tree holds',()=>{
     expect(ask('FI-2','Dense scar')).toEqual({ruled:false});
@@ -348,19 +352,26 @@ describe('the ruling on which rows owe a line at rest',()=>{
     expect(tail('FI-3','Channel 2')).toBe(undefined);
     const stray=run('wide',[page('FI-9',[{words:'Thinnest wall',value:'2.1 mm',source:null,at:at([10,10,100,20])}])]).out;
     expect(stray.find(l=>l.startsWith('  row "Thinnest wall"')).split('; the ruling: ')[1]).toBe('none for this row');
+    const tabletRows=run('tablet').out,from=tabletRows.findIndex(l=>l.startsWith('FI-4, state'));
+    expect(tabletRows.slice(from).find(l=>l.startsWith('  row "Thinnest wall"')).split('; the ruling: ')[1])
+      .toBe('owes none as a row; whether its label owes a line at this size is not ruled (the lead, owed) (source: K1 (approved picture, SHA-256 prefix fab1ba64cb6ca33b)); a label\'s line to wall-thinnest at rest: no');
     expect(run('tablet').out.find(l=>l.includes('row "Channel 1" = "34 × 9 mm"')).split('; the ruling: ')[1]).toBe('owes none at this size (the size is tablet, not wide or medium; source: K1 (approved picture, SHA-256 prefix fab1ba64cb6ca33b))');
   });
   it('is counted in one line: the rows that owe a row line and draw none, and the rows that owe none and draw one',()=>{
     const wide=run('wide');
-    expect(wide.s.owed).toEqual({sizeName:'wide',ruledBy:'the lead, 5 December 2026, 9:25 AM MT',oweRow:2,oweRowDrawNone:[{screen:'FI-3',words:'Channel 1'}],oweNone:2,byLabel:2,bySize:0,
-      oweNoneDrawOne:[{screen:'FI-4',words:'Thinnest wall'}],notSaid:[],noRuling:[],notAtRest:[]});
+    expect(wide.s.owed).toEqual({sizeName:'wide',ruledBy:'the lead, 5 December 2026, 9:25 AM MT',oweRow:2,oweRowDrawNone:[{screen:'FI-3',words:'Channel 1'}],oweNone:2,byLabel:2,bySize:0,labelNotRuled:0,
+      oweNoneDrawOne:[{screen:'FI-4',words:'Thinnest wall'}],labelNoLine:[{screen:'FI-4',words:'Thinnest wall'}],notSaid:[],noRuling:[],notAtRest:[]});
     expect(wide.out.at(-2)).toBe('the ruling on which rows owe a line at rest (row-lines-owed.json: the lead, 5 December 2026, 9:25 AM MT; which row is the lit one is taken from that table and is not read on the page), at the size "wide": 2 rows owe a row line and 1 of them draws none: FI-3 "Channel 1"; '
-      +'2 rows owe none as rows (2 by "its label owes the line", 0 by "owes none at this size") and 1 of them draws one: FI-4 "Thinnest wall"; 0 not said; 0 rows with a site named and no ruling; 0 of the table\'s rows are not rows at rest on the screens read');
+      +'2 rows owe none as rows (2 by "its label owes the line", 0 by "owes none at this size", 0 by "whether its label owes a line at this size is not ruled") and 1 of them draws one: FI-4 "Thinnest wall"; '
+      +'of the 2 rows whose label owes the line, 1 has no label\'s line drawn: FI-4 "Thinnest wall"; 0 not said; 0 rows with a site named and no ruling; 0 of the table\'s rows are not rows at rest on the screens read');
     // The line's own words say the limit: "lit" is the table's word, not a thing read on the page (the lead, 9:27 AM MT).
     expect(run('wide',pages.slice(0,1)).out.at(-2).includes('0 rows owe a row line and 0 of them draw none; 1 rows owe none as rows')).toBe(true);
     expect(surveyLines(surveyOf(config,pages,{owed:{table,sizeName:null,sourcesOk:{}}}),{limits:'x'}).at(-2).includes(', at a size that is none of the config\'s sizes: 0 rows owe a row line')).toBe(true);
     const tablet=run('tablet');
-    expect([tablet.s.owed.oweRow,tablet.s.owed.oweNone,tablet.s.owed.byLabel,tablet.s.owed.bySize,tablet.s.owed.oweNoneDrawOne]).toEqual([0,4,2,2,[{screen:'FI-4',words:'Channel 1'},{screen:'FI-4',words:'Thinnest wall'}]]);
+    expect([tablet.s.owed.oweRow,tablet.s.owed.oweNone,tablet.s.owed.byLabel,tablet.s.owed.bySize,tablet.s.owed.labelNotRuled,tablet.s.owed.labelNoLine,tablet.s.owed.notSaid,tablet.s.owed.oweNoneDrawOne])
+      .toEqual([0,4,0,2,2,[],[],[{screen:'FI-4',words:'Channel 1'},{screen:'FI-4',words:'Thinnest wall'}]]);
+    expect(tablet.out.at(-2).includes('4 rows owe none as rows (0 by "its label owes the line", 2 by "owes none at this size", 2 by "whether its label owes a line at this size is not ruled") and 2 of them draw one: FI-4 "Channel 1", FI-4 "Thinnest wall"; '
+      +'of the 0 rows whose label owes the line, 0 have no label\'s line drawn; 0 not said;')).toBe(true);
     // A row of the table that is not a row at rest on a screen that was read is listed; a screen that was not read is not asked about.
     const gone=run('wide',[page('FI-4',[{words:'Channel 1',value:'34 × 9 mm',source:null,at:at([10,10,100,20])}])]);
     expect(gone.s.owed.notAtRest).toEqual([{screen:'FI-4',words:'Thinnest wall'}]);

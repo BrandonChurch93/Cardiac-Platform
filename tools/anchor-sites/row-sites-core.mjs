@@ -148,13 +148,14 @@ export function sizeNameOf(sizes,w,h){
 
 const plain=w=>String(w??'').trim().replace(/\s+/g,' ').toLowerCase();
 export const OWED={row:'owes a row line',label:'its label owes the line',none:'owes none at this size',
+  labelNotRuled:'owes none as a row; whether its label owes a line at this size is not ruled (the lead, owed)',
   noSize:'not said: the size is none of the config\'s sizes',noSource:'not said: the table\'s source is not the file this tree holds'};
 /**
  * The ruling's word for one row, from the table (row-lines-owed.json). It holds the lead's ruling and rules nothing of its own.
  * A row is found by its screen and its words (letters' case and runs of blanks apart). "Lit" is not read on the page: the table
  * says which rows are the lit ones. named: the config names a site for the row. view: what viewOf gives. sizeName: what
  * sizeNameOf gives. sourcesOk: {<source>:false} where the tree's file is not the one the table names by its hash.
- * {ruled:false} where the table has no such row.
+ * {ruled:false} where the table has no such row. A size that is none of the config's is "not said"; no word is guessed from a width.
  */
 export function owedOf(table,{screen,words,named,view,sizeName,sourcesOk}){
   const row=(table?.rows??[]).find(r=>r.screen===screen&&plain(r.words)===plain(words));
@@ -162,8 +163,9 @@ export function owedOf(table,{screen,words,named,view,sizeName,sourcesOk}){
   const src=table.sources?.[row.source]??{};
   const source=`${row.source} (${src.standing==='approved picture'?'approved picture':`${src.standing}, ${src.file}`}, SHA-256 prefix ${src.sha256Prefix})`;
   if(sourcesOk?.[row.source]===false)return {ruled:true,word:OWED.noSource,source};
-  if(row.owes==='label')return {ruled:true,word:OWED.label,source};
   if(sizeName===null||sizeName===undefined)return {ruled:true,word:OWED.noSize,source};
+  // A label's row: ruled at the table's sizes only. At the config's other sizes the label is not ruled yet, and that is its word.
+  if(row.owes==='label')return {ruled:true,word:(table.sizes??[]).includes(sizeName)?OWED.label:OWED.labelNotRuled,source};
   const why=[];
   if(!named)why.push('the config names no site for the row');
   if(view?.word!==VIEW.window)why.push('the row does not lie in the window at rest');
@@ -210,13 +212,16 @@ export function surveyOf(config,pages,{owed}={}){
   if(owed){
     for(const {s,r} of all){
       r.owed=owedOf(owed.table,{screen:s.code,words:r.words,named:r.site.named.length>0,view:r.view,sizeName:owed.sizeName,sourcesOk:owed.sourcesOk});
-      if(r.owed.ruled&&r.owed.word===OWED.label){const id=r.site.named[0]?.id??null;r.owed.label={site:id,drawn:id!==null&&s.labelled.includes(id)};}
+      if(r.owed.ruled&&(r.owed.word===OWED.label||r.owed.word===OWED.labelNotRuled)){const id=r.site.named[0]?.id??null;r.owed.label={site:id,drawn:id!==null&&s.labelled.includes(id)};}
     }
     const of=f=>all.filter(({r})=>r.owed.ruled&&f(r)),name=({s,r})=>({screen:s.code,words:r.words});
-    const oweRow=of(r=>r.owed.word===OWED.row),byLabel=of(r=>r.owed.word===OWED.label),bySize=of(r=>r.owed.word===OWED.none),oweNone=of(r=>r.owed.word===OWED.label||r.owed.word===OWED.none);
+    const oweRow=of(r=>r.owed.word===OWED.row),byLabel=of(r=>r.owed.word===OWED.label),bySize=of(r=>r.owed.word===OWED.none),labelNotRuled=of(r=>r.owed.word===OWED.labelNotRuled),
+      oweNone=of(r=>r.owed.word===OWED.label||r.owed.word===OWED.none||r.owed.word===OWED.labelNotRuled);
     const read=new Set(screens.map(s=>s.code));
     ruling={sizeName:owed.sizeName,ruledBy:owed.table.ruledBy,oweRow:oweRow.length,oweRowDrawNone:oweRow.filter(({r})=>!r.line.drawn).map(name),
-      oweNone:oweNone.length,byLabel:byLabel.length,bySize:bySize.length,oweNoneDrawOne:oweNone.filter(({r})=>r.line.drawn).map(name),
+      oweNone:oweNone.length,byLabel:byLabel.length,bySize:bySize.length,labelNotRuled:labelNotRuled.length,oweNoneDrawOne:oweNone.filter(({r})=>r.line.drawn).map(name),
+      // Of the rows whose label owes the line: those with no label's line drawn to the row's site at rest.
+      labelNoLine:byLabel.filter(({r})=>!r.owed.label.drawn).map(name),
       notSaid:of(r=>r.owed.word.startsWith('not said')).map(name),noRuling:all.filter(({r})=>!r.owed.ruled&&r.site.named.length).map(name),
       notAtRest:(owed.table.rows??[]).filter(t=>read.has(t.screen)&&!all.some(({s,r})=>s.code===t.screen&&plain(r.words)===plain(t.words))).map(t=>({screen:t.screen,words:t.words}))};
   }
@@ -262,7 +267,8 @@ export function surveyLines(s,{limits}){
     out.push(`the ruling on which rows owe a line at rest (row-lines-owed.json: ${o.ruledBy}; which row is the lit one is taken from that table and is not read on the page), `
       +`${o.sizeName===null||o.sizeName===undefined?'at a size that is none of the config\'s sizes':`at the size "${o.sizeName}"`}: `
       +`${o.oweRow} rows owe a row line and ${o.oweRowDrawNone.length} of them ${draw(o.oweRowDrawNone.length)} none${rows(o.oweRowDrawNone)}; `
-      +`${o.oweNone} rows owe none as rows (${o.byLabel} by "${OWED.label}", ${o.bySize} by "${OWED.none}") and ${o.oweNoneDrawOne.length} of them ${draw(o.oweNoneDrawOne.length)} one${rows(o.oweNoneDrawOne)}; `
+      +`${o.oweNone} rows owe none as rows (${o.byLabel} by "${OWED.label}", ${o.bySize} by "${OWED.none}", ${o.labelNotRuled} by "whether its label owes a line at this size is not ruled") and ${o.oweNoneDrawOne.length} of them ${draw(o.oweNoneDrawOne.length)} one${rows(o.oweNoneDrawOne)}; `
+      +`of the ${o.byLabel} rows whose label owes the line, ${o.labelNoLine.length} ${o.labelNoLine.length===1?'has':'have'} no label's line drawn${rows(o.labelNoLine)}; `
       +`${o.notSaid.length} not said${rows(o.notSaid)}; ${o.noRuling.length} rows with a site named and no ruling${rows(o.noRuling)}; `
       +`${o.notAtRest.length} of the table's rows are not rows at rest on the screens read${rows(o.notAtRest)}`);}
   const c=s.counts;

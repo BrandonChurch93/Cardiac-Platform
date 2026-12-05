@@ -555,14 +555,18 @@ it stands at rest. It presses nothing and moves no pointer.
   - Beside each row the table names, the row's line ends with the ruling's word and its source: "owes a row
     line"; "its label owes the line" (then whether a label's line to the row's site is drawn at rest); or "owes
     none at this size", with every reason (no site named; not in the window at rest; the size).
+  - A row whose line belongs to a label reads "its label owes the line" at wide and medium. At tablet and phone
+    the label is not ruled yet, and the tool says no more than the ruling does: "owes none as a row; whether its
+    label owes a line at this size is not ruled (the lead, owed)". That is its own word with its own tally, not
+    "not said". Ruled by the lead, 9:41 AM MT.
   - One line near the end counts: the rows that owe a row line and how many draw none; the rows that owe none as
-    rows (by label, by size) and how many draw one; those not said; rows with a site named and no ruling; the
-    table's rows that are not rows at rest on the screens read.
+    rows (by label, by size, by a label not ruled at this size) and how many draw one; of the rows whose label
+    owes the line, how many have no label's line drawn, and which; those not said; rows with a site named and
+    no ruling; the table's rows that are not rows at rest on the screens read.
   - Its limits. Which row is the lit one is taken from the table; it is not read on the page. The size is named by
-    the config's own sizes (width and height exactly); at any other size a row's word is "not said". A row whose
-    line belongs to a label gets that word at every size: the ruling sets no size for a label. Each source is held
-    to this tree's file by the first 16 digits of its SHA-256, one line each; where the file is missing or is
-    another file, its rows are "not said".
+    the config's own sizes (width and height exactly); at any other size a row's word is "not said": no word is
+    guessed from a width. Each source is held to this tree's file by the first 16 digits of its SHA-256, one
+    line each; where the file is missing or is another file, its rows are "not said".
   - It moves no exit code, no verdict and no other count. Without the table (`surveyOf` with two arguments) no
     word of it is printed. Ordered by the lead, 9:25 AM MT.
 - The scene's picture when each screen was read: the steps its frame-rate fallback had taken (their count, each
