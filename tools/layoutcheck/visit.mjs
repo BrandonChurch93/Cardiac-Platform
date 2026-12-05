@@ -27,6 +27,9 @@ import {chromium} from 'playwright-core';
 import {census, figureProbe} from './census.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
+// A picture must not change the page. By default the picture-taker adds a style to the page to hide the text caret and
+// takes it away again; on 4 December 2026 that alone made a card's fill differ from one picture to the next.
+const SHOT = {type: 'png', caret: 'initial'};
 export const browserPath = () => process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome';
 export const browserFlags = ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
   '--no-first-run', '--disable-background-networking'];
@@ -59,7 +62,7 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
     const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
     const seen = await page.evaluate(census); seen.rest = rest;
     save('.census.json', Buffer.from(JSON.stringify(seen)));
-    save('.png', await page.screenshot({type: 'png'}));
+    save('.png', await page.screenshot(SHOT));
     // The font the browser really used, for one text parent of each family, weight and style.
     try {
       const cdp = await page.context().newCDPSession(page), groups = new Map();
@@ -124,20 +127,20 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
       if (!h || typeof h.priorbeatReadout !== 'function') return null;
       try { const q = h.priorbeatReadout(); return {version: q.version ?? null, frame: q.frame ?? null, heart: q.heart ?? null, camera: q.camera ?? null, floor: q.floor ?? null, canvas: q.canvas ?? null}; } catch (e) { return {error: String(e).slice(0, 200)}; } });
     const said = {before: await readout(), after: null};
-    save('.still.a1.png', await page.screenshot({type: 'png'}));
+    save('.still.a1.png', await page.screenshot(SHOT));
     await page.waitForTimeout(300);
-    save('.still.a2.png', await page.screenshot({type: 'png'}));
+    save('.still.a2.png', await page.screenshot(SHOT));
     const textStyle = await page.addStyleTag({content: hideText});
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-    save('.still.b.png', await page.screenshot({type: 'png'}));
+    save('.still.b.png', await page.screenshot(SHOT));
     const canvasStyle = await page.addStyleTag({content: hideCanvas});
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-    save('.still.c.png', await page.screenshot({type: 'png'}));
+    save('.still.c.png', await page.screenshot(SHOT));
     // Last, both styles of the judge's own are taken away again. On a page that holds still this picture equals the first;
     // where it does not, what was read there between the pictures proves nothing.
     await textStyle.evaluate(n => n.remove()); await canvasStyle.evaluate(n => n.remove());
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-    save('.still.a3.png', await page.screenshot({type: 'png'}));
+    save('.still.a3.png', await page.screenshot(SHOT));
     said.after = await readout();
     save('.still.readout.json', Buffer.from(JSON.stringify(said)));
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
