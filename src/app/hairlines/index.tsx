@@ -26,7 +26,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, onWindow, pageTime, ranked, readDrawn, rowMiddle, rowSeen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, rowMiddle, rowSeen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
@@ -78,6 +78,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   /** Whether the device's first pointer is a finger: one of the two tests of a touch size (frame.ts, touchSize). */
   const coarse = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : null;
+  /** The other test: the window against the medium breakpoint, by the layout's own question. With no browser to ask, the wide band, as in useBand. */
+  const medium = typeof matchMedia === 'function' ? matchMedia(mediumQuery) : null;
   const measure = document.createElement('span');
   measure.className = css.measure;
   words.appendChild(measure);
@@ -347,7 +349,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
 
     const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected], wasAway), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: surfaces, rows: sources,
       // Every spot of the frame, asked for or not: words and lines keep a finger's reach from each. And whether a finger is the pointer here.
-      spots: spotsAtRest(reachable, labels, drawn.anchors), touch: touchSize(viewport, !!coarse?.matches)});
+      spots: spotsAtRest(reachable, labels, drawn.anchors), touch: touchSize(medium ? medium.matches : true, !!coarse?.matches)});
     let scene = sceneOf(asked), nextKey = layoutKey(scene);
     if (nextKey !== key || !layout) {
       // A frame held for study is laid out from itself alone. A live heart that is turning keeps a label in its slot while it can.

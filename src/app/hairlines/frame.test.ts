@@ -2,7 +2,8 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsAtRest, spotsFor, touchSize, type Scene, type SourceRow, onWindow} from './frame';
+import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsAtRest, spotsFor, mediumQuery, touchSize, type Scene, type SourceRow, onWindow} from './frame';
+import {bandQueries} from '../panelLayout';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -554,15 +555,31 @@ describe('what the layout tells the solver about spots and touch', () => {
   });
 
   it('calls a size a touch size when the first pointer is coarse or the window is narrower than the medium breakpoint: either one', () => {
-    const medium = config.layout.breakpoints.medium;
-    expect(touchSize({width: medium, height: 800}, false)).toBe(false);
-    expect(touchSize({width: medium - 1, height: 800}, false)).toBe(true);
-    expect(touchSize({width: medium, height: 800}, true)).toBe(true);
-    expect(touchSize({width: 1920, height: 1080}, true)).toBe(true);
-    for (const name of sizeNames) expect(touchSize(config.layout.sizes[name], false), name).toBe(sheets(name));
+    // Ruling of the lead, 5 December 2026: the window is read, by the same question the layout asks for the medium
+    // breakpoint, so the labels and the layout cannot disagree. `asks` answers that question as a browser would.
+    expect(mediumQuery).toBe(bandQueries(config.layout.breakpoints).medium);
+    const medium = config.layout.breakpoints.medium, at = /^\(min-width:(\d+)px\)$/.exec(mediumQuery);
+    expect(at && Number(at[1])).toBe(medium);
+    const asks = (windowWidth: number) => windowWidth >= Number(at![1]);
+    expect(touchSize(asks(medium), false)).toBe(false);
+    expect(touchSize(asks(medium - 1), false)).toBe(true);
+    expect(touchSize(asks(medium), true)).toBe(true);
+    expect(touchSize(asks(1920), true)).toBe(true);
+    for (const name of sizeNames) expect(touchSize(asks(config.layout.sizes[name].width), false), name).toBe(sheets(name));
     const scene = sceneFor('phone');
     expect(layOut(scene).input.touch).toBe(false);
     expect(layOut({...scene, touch: true}).input.touch).toBe(true);
+  });
+
+  it('reads the window and not the layer: a layer narrower than its window by a scrollbar is no touch size at the breakpoint', () => {
+    // A window exactly at the medium breakpoint with a classic scrollbar: the layer's own box is narrower than the
+    // breakpoint by the bar, and the layout still stands in its medium band.
+    const medium = config.layout.breakpoints.medium, bar = 15, windowWidth = medium, layerWidth = windowWidth - bar;
+    expect(layerWidth).toBeLessThan(medium);
+    const asks = (width: number) => width >= medium;
+    expect(touchSize(asks(windowWidth), false)).toBe(false);
+    const scene = sceneFor('medium');
+    expect(layOut({...scene, viewport: {...scene.viewport, width: layerWidth}, touch: touchSize(asks(windowWidth), false)}).input.touch).toBe(false);
   });
 
   it('solves again when the spots or the touch answer change', () => {

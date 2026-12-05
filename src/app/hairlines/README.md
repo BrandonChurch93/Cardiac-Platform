@@ -47,7 +47,8 @@ that an answer breaks, and the tests judge the search by the audit.
   pair by screen and size with its distance.
 - (iii) At a touch size no words stand below the heart while a slot on another rail is free: below is the rail of last
   resort. A touch size is a coarse first pointer, or a window narrower than `layout.breakpoints.medium`; either one
-  (`touchSize` in `frame.ts`; the layer asks the device for the first).
+  (`touchSize` in `frame.ts`). The layer asks the browser both: the pointer, and the window by the layout's own
+  question for that breakpoint (`mediumQuery`), never by its own width, which a scrollbar makes narrower than the window.
 - A label shown from the load has no spot, so (i) asks nothing of it; (ii) and (iii) hold for it as for any label.
 - A panel row's line to its source is not a label's line and these rules do not move it.
 

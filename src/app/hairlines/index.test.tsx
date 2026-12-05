@@ -189,7 +189,11 @@ it('tells the layout every spot of the frame and whether this is a touch size, b
   // Ruling of the lead, 5 December 2026: a touch size is a coarse first pointer, or a window narrower than the medium
   // breakpoint. The layer asks the device for the first and gives the window to frame.ts for the second.
   expect(source).toMatch(/matchMedia\('\(pointer: coarse\)'\)/);
-  expect(source).toMatch(/touch: touchSize\(viewport, !!coarse\?\.matches\)/);
+  // The window, by the layout's own question (frame.ts, mediumQuery), never the layer's width; with no browser to ask, the
+  // band is the wide one, as in src/app/useBand.ts.
+  expect(source).toMatch(/matchMedia\(mediumQuery\)/);
+  expect(source).toMatch(/touch: touchSize\(medium \? medium\.matches : true, !!coarse\?\.matches\)/);
+  expect(source).not.toMatch(/touchSize\(viewport/);
   expect(source).toMatch(/spots: spotsAtRest\(reachable, labels, drawn\.anchors\)/);
   // The breakpoint is frame.ts's to read from config; the layer writes no width of its own.
   expect(source).not.toMatch(/breakpoints|\b1024\b/);

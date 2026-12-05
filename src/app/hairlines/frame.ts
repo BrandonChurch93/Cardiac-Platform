@@ -8,6 +8,7 @@
 // whether its tissue faces the visitor. Labels are placed from the resting values,
 // so the layout depends on the pose alone; only a line's dot end follows the beat.
 
+import {bandQueries} from '../panelLayout';
 import {config} from '../routes';
 import {isBox, isPoint, pointInBox, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
 import type {Label} from './labels';
@@ -263,11 +264,16 @@ export function spotAt(point: Pt, anchors: readonly {id: string, screen: Pt}[], 
 
 export type Spot = {id: string, screen: Pt};
 
+/** The question the layout asks the browser for the medium breakpoint, word for word (src/app/panelLayout.ts, src/app/useBand.ts). */
+export const mediumQuery = bandQueries(config.layout.breakpoints).medium;
+
 /**
  * A touch size (ruling of the lead): the device reports a coarse first pointer, or the window is narrower than the
- * medium breakpoint. Either one. The caller asks the device; the breakpoint is config's.
+ * medium breakpoint. Either one. The caller asks the browser both: the window by `mediumQuery`, the layout's own
+ * question, never by the layer's width (a scrollbar makes the layer narrower than its window), so the labels and the
+ * layout cannot disagree.
  */
-export const touchSize = (viewport: Size, coarsePointer: boolean) => coarsePointer || viewport.width < config.layout.breakpoints.medium;
+export const touchSize = (mediumOrWider: boolean, coarsePointer: boolean) => coarsePointer || !mediumOrWider;
 
 /** The spots as the solver takes them: each where its dot rests, with how far the beat carries it. One with no resting place given stands where it is drawn. */
 export function spotsAtRest(spots: readonly Spot[], labels: readonly Label[], anchors: readonly {id: string, rest?: Pt, travel?: number}[]): SpotAt[] {
