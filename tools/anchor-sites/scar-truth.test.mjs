@@ -16,6 +16,7 @@
 //     not fail, whatever lies under it; a change under boxes alone FAILS; the rise and the cells in sight leave
 //     such pixels out; and how much of the layer lies under boxes is counted: the limit of what was judged;
 // and that its own drawing of the heart is right: the pixel where each label site is drawn carries back to that site's cell.
+import {createHash} from 'node:crypto';
 import {beforeAll,describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {Vector3} from 'three';
@@ -23,7 +24,7 @@ import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
 import {coverOf} from './page-boxes.mjs';
-import {FLOOR,STATED,boxLimit,carrier,coverage,differing,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,outlineOf,rasterFaces,riseOf,sceneView,screenVertices,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
+import {FLOOR,SHOW,STATED,boxLimit,carrier,coverage,diagnosisLines,differing,exitCodeOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rasterFaces,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
 
 // The product's own beat at the resting rate and reference strength, as sites.test.mjs takes it.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
@@ -347,5 +348,282 @@ describe('the page over the canvas',()=>{
     expect(l.cells).toEqual({inSight:free.cells.inSight,wholly:firstAll===whole.size?1:0,partly:firstAll===whole.size?1:2});
     expect(l.pixels).toEqual({own:allPixels,under:whole.size+1});
     expect(l.words).toBe(`the scar's own cells under the page's boxes: ${l.cells.wholly} wholly, ${l.cells.partly} partly, of ${l.cells.inSight} in sight; ${whole.size+1} of their ${allPixels} pixels. These are not judged.`);
+  });
+
+  describe('the rise, judged on like base',()=>{
+    // Made-up pictures. Two kinds of base under the scar: "bare", where the paint shows in full, and "covered",
+    // where something laid over the muscle lets less of it through. The class of a pixel is handed in.
+    let s,own,covered,classOf;
+    const paint=shade=>{const p=new Uint8Array(blank);for(const k of own)p[4*k]=shade(s(carry(k).uv),covered.has(k));return p;};
+    const rise=(p,more={})=>riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf,...more});
+    const verdict=(p,r)=>judge({changed:differing(blank,p,W,H,box),unsteady:[],switched:true,carry,raster,cells,mirror,rise:r});
+    beforeAll(()=>{
+      s=strengthField(cells,{edgeMm:STATED.scar.edgeMm});own=[];covered=new Set();
+      for(let k=0;k<W*H;k++)if(raster.face[k]>=0&&kind(k)==='scar')own.push(k);
+      // The full band holds far more covered pixels than the bands before it: 7 in 10 against 2 in 10.
+      own.forEach((k,i)=>{if(s(carry(k).uv)>=1?i%10<7:i%5===0)covered.add(k);});
+      classOf=k=>covered.has(k)?'covered':'bare';
+    });
+
+    it('passes a paint that rises inside every class while the mix of classes makes the pooled mean fall',()=>{
+      const p=paint((v,cover)=>Math.round((cover?60:200)*v));
+      // The old measure, one mean a band over every base: it falls at the full band, and fails.
+      const old=riseOf(raster,carry,cells,s,stepOf(blank,p));
+      expect(old.judged).toBe(true);expect(old.ok).toBe(false);
+      expect(old.bands[4].mean).toBeLessThan(old.bands[3].mean-.15*Math.max(...old.bands.map(b=>b.mean)));
+      // The new measure: each class by itself. Both rise.
+      const r=rise(p);
+      expect(r.judged).toBe(true);expect(r.ok).toBe(true);expect(r.proven).toBe(true);
+      expect(r.classes.map(c=>c.name)).toEqual(['bare','covered']);
+      for(const c of r.classes){expect(c.judged,c.name).toBe(true);expect(c.ok,c.name).toBe(true);expect(c.bands.every(b=>b.pixels>=20),c.name).toBe(true);}
+      expect(r.unjudged).toEqual({pixels:0,of:own.length,share:0,most:.25});
+      // The old pooled figure is still there, and still says no.
+      expect(r.pooled.judged).toBe(true);expect(r.pooled.ok).toBe(false);expect(r.pooled.bands.map(b=>b.mean)).toEqual(old.bands.map(b=>b.mean));
+      const v=verdict(p,r),out=lines(v);
+      expect(v.fails).toEqual([]);expect(v.pass).toBe(true);expect(exitCodeOf(v)).toBe(0);
+      expect(out.at(-1)).toBe('PASS: every changed pixel is on a scar cell (dead, with a place, over the main chamber), and the change rises inward in every judged class of base');
+      expect(out.some(l=>l.startsWith('rise, all bases together (the old measure, not the verdict): ')&&l.endsWith('; it would say: no'))).toBe(true);
+      expect(out).toContain('rise, class "bare": rises inward: yes');expect(out).toContain('rise, class "covered": rises inward: yes');
+      expect(out).toContain(`own pixels in no judged class of base: 0 of ${own.length} (0.0%); over 25% (PROVISIONAL) the verdict is UNPROVEN`);
+    });
+
+    it('fails the twin where the paint truly falls inside one class, and names the class',()=>{
+      const p=paint((v,cover)=>cover?Math.round(60*(1-v))+5:Math.round(200*v));
+      const r=rise(p);
+      expect(r.judged).toBe(true);expect(r.ok).toBe(false);
+      expect(r.classes.find(c=>c.name==='bare').ok).toBe(true);expect(r.classes.find(c=>c.name==='covered').ok).toBe(false);
+      const v=verdict(p,r);
+      expect(v.pass).toBe(false);expect(v.fails).toHaveLength(1);expect(exitCodeOf(v)).toBe(1);
+      expect(v.fails[0]).toMatch(/^the scar does not rise inward from its own edge in the class "covered": mean step by computed strength, 0 to 0\.25: /);
+      expect(v.fails[0]).not.toMatch(/"bare"/);
+      expect(lines(v).at(-1).startsWith('FAIL: the scar does not rise inward from its own edge in the class "covered"')).toBe(true);
+      // A flat paint inside one class fails it too: the strongest band must step more than the weakest.
+      expect(rise(paint((v,cover)=>cover?60:Math.round(200*v))).classes.find(c=>c.name==='covered').ok).toBe(false);
+    });
+
+    it('is UNPROVEN, not PASS, when more than a quarter of the own pixels fall in no judged class',()=>{
+      const p=paint((v,cover)=>Math.round((cover?60:200)*v));
+      // A third of the pixels are given no class at all.
+      const third=new Set(own.filter((_,i)=>i%3===0)),r=rise(p,{classOf:k=>third.has(k)?null:classOf(k)});
+      expect(r.ok).toBe(true);expect(r.proven).toBe(false);
+      expect(r.unjudged.pixels).toBe(third.size);expect(r.unjudged.share).toBeCloseTo(third.size/own.length,12);
+      const v=verdict(p,r),out=lines(v);
+      expect(v.fails).toEqual([]);expect(v.pass).toBe(false);expect(v.unproven).toBe(true);expect(exitCodeOf(v)).toBe(3);
+      expect(out.at(-1)).toBe(`UNPROVEN: no check failed, but ${third.size} of the scar's ${own.length} own pixels (${(100*third.size/own.length).toFixed(1)}%) fall in no judged class of base; that is over 25% (PROVISIONAL), so the rise is not proven`);
+      // A class too small to judge counts the same way: its pixels are not excused.
+      const few=new Set(own.filter(k=>!covered.has(k)).slice(0,30)),small=rise(p,{classOf:k=>few.has(k)?'thin':covered.has(k)?'covered':null});
+      expect(small.classes.find(c=>c.name==='thin').judged).toBe(false);
+      expect(small.unjudged.pixels).toBe(own.length-covered.size);expect(small.proven).toBe(false);
+      // One quarter or less is let through, and the share is printed.
+      const tenth=new Set(own.filter((_,i)=>i%10===3)),ok=rise(p,{classOf:k=>tenth.has(k)?null:classOf(k)});
+      expect(ok.proven).toBe(true);expect(verdict(p,ok).pass).toBe(true);
+      expect(lines(verdict(p,ok))).toContain(`own pixels in no judged class of base: ${tenth.size} of ${own.length} (${(100*tenth.size/own.length).toFixed(1)}%); over 25% (PROVISIONAL) the verdict is UNPROVEN`);
+      // A fall inside a class is a FAIL whatever the share: unproven never hides a failure.
+      const bad=paint((v,cover)=>cover?Math.round(60*(1-v))+5:Math.round(200*v)),both=rise(bad,{classOf:k=>third.has(k)?null:classOf(k)});
+      expect(both.ok).toBe(false);expect(verdict(bad,both).unproven).toBe(false);expect(exitCodeOf(verdict(bad,both))).toBe(1);
+      // A class where nothing changed is not judged, and its pixels are counted as not judged.
+      const hidden=rise(paint((v,cover)=>cover?0:Math.round(200*v)));
+      expect(hidden.classes.find(c=>c.name==='covered').judged).toBe(false);expect(hidden.unjudged.pixels).toBe(covered.size);
+    });
+
+    it('leaves the old measure as it was when no class is handed in',()=>{
+      const p=paint(v=>Math.round(200*v)),r=riseOf(raster,carry,cells,s,stepOf(blank,p));
+      expect(r.classes).toBe(null);expect(r.judged).toBe(true);expect(r.ok).toBe(true);
+      const v=verdict(p,r);expect(v.pass).toBe(true);expect(v.unproven).toBe(false);expect(exitCodeOf(v)).toBe(0);
+      expect(exitCodeOf({pass:false,unproven:false})).toBe(1);
+    });
+
+    it('reads a weight of the heart file at a pixel through the pixel\'s triangle',()=>{
+      // One triangle, weights 0, 1 and 0.5 at its corners; a pixel a quarter of the way to the second and half to the third.
+      const made={face:Int32Array.of(0,-1),b1:Float32Array.of(.25,0),b2:Float32Array.of(.5,0)};
+      const at=pointWeightOf(made,Uint32Array.of(0,1,2),Float32Array.of(0,1,.5));
+      expect(at(0)).toBeCloseTo(.25*0+.25*1+.5*.5,6);expect(at(1)).toBe(null);
+      // Four values a point, as bytes of 255: the third of each.
+      const bytes=Uint8Array.of(0,0,255,0, 0,0,0,0, 0,0,51,0);
+      expect(pointWeightOf(made,Uint32Array.of(0,1,2),bytes,{size:4,part:2,scale:1/255})(0)).toBeCloseTo(.25*1+.5*.2,6);
+      // The real heart: the file gives a fat weight for every point of the drawn mesh, between 0 and 1.
+      expect(model.ext.fat.length).toBe(model.ext.positions.length/3);
+      const fat=pointWeightOf(raster,model.ext.indices,model.ext.fat);
+      for(const k of own.slice(0,200)){const w=fat(k);expect(w).toBeGreaterThanOrEqual(0);expect(w).toBeLessThanOrEqual(1);}
+    });
+
+    it('judges by the pooled measure when the classes are asked for as figures only, and prints a fall inside a class as a finding',()=>{
+      // The twin: a true fall inside "covered". With the classes not deciding (the channels today), the old measure is the verdict.
+      const p=paint((v,cover)=>cover?Math.round(60*(1-v))+5:Math.round(200*v));
+      const old=riseOf(raster,carry,cells,s,stepOf(blank,p)),r=rise(p,{classesDecide:false});
+      expect(r.classesDecide).toBe(false);expect(r.judged).toBe(old.judged);expect(r.ok).toBe(old.ok);expect(r.proven).toBe(true);
+      expect(r.classes.find(c=>c.name==='covered').ok).toBe(false);
+      const v=verdict(p,r),o=verdict(p,old),out=lines(v);
+      expect(v.pass).toBe(o.pass);expect(v.unproven).toBe(false);expect(v.fails).toEqual(o.fails);
+      expect(v.fails.some(f=>f.includes('in the class'))).toBe(false);
+      expect(out).toContain('rise, class "covered" (a figure, not the verdict): rises inward: no');
+      expect(out).toContain('FINDING, not the verdict: the change does not rise inward inside the class "covered"');
+      expect(out.some(l=>l.startsWith('rise, all bases together (the verdict): '))).toBe(true);
+      // Many pixels with no class: still no UNPROVEN, because the classes do not decide.
+      const third=new Set(own.filter((_,i)=>i%3===0)),good=paint((v,cover)=>Math.round((cover?150:200)*v));
+      const g=rise(good,{classesDecide:false,classOf:k=>third.has(k)?null:classOf(k)});
+      expect(g.proven).toBe(true);expect(verdict(good,g).pass).toBe(true);expect(exitCodeOf(verdict(good,g))).toBe(0);
+      expect(lines(verdict(good,g)).some(l=>l.startsWith('FINDING'))).toBe(false);
+    });
+  });
+
+  describe('the rise rule: a band is held to every weaker judged band',()=>{
+    // Ruled by the lead, 5 December 2026, 3:18 AM MT: each judged band is held to the largest of the weaker judged bands,
+    // not only to the one next below it.
+    let s,own,covered,classOf;
+    const paint=shade=>{const p=new Uint8Array(blank);for(const k of own)p[4*k]=shade(s(carry(k).uv),covered.has(k));return p;};
+    const steps=(a,b,c,d,e)=>v=>v<.25?a:v<.5?b:v<.75?c:v<1?d:e;
+    const verdict=(p,r)=>judge({changed:differing(blank,p,W,H,box),unsteady:[],switched:true,carry,raster,cells,mirror,rise:r});
+    beforeAll(()=>{
+      s=strengthField(cells,{edgeMm:STATED.scar.edgeMm});own=[];covered=new Set();
+      for(let k=0;k<W*H;k++)if(raster.face[k]>=0&&kind(k)==='scar')own.push(k);
+      own.forEach((k,i)=>{if(i%2)covered.add(k);});classOf=k=>covered.has(k)?'covered':'bare';
+    });
+
+    it('fails a picture whose bands fall under the line band to band and over it in sum',()=>{
+      // 40, 100, 200, then 180 and 160: each step down is 10% of the largest, the two together 20%. The line is 15%.
+      const p=paint(steps(40,100,200,180,160)),r=riseOf(raster,carry,cells,s,stepOf(blank,p));
+      expect(r.bands.map(b=>b.mean)).toEqual([40,100,200,180,160]);expect(r.bands.every(b=>b.pixels>=20)).toBe(true);
+      expect(r.judged).toBe(true);expect(r.ok).toBe(false);
+      expect(r.top).toBe(200);expect(r.fall).toBe(40);
+      const v=verdict(p,r);expect(v.pass).toBe(false);expect(exitCodeOf(v)).toBe(1);
+      expect(v.fails).toEqual(['the scar does not rise inward from its own edge: mean step by computed strength, 0 to 0.25: 40.00; 0.25 to 0.5: 100.00; 0.5 to 0.75: 200.00; 0.75 to 1: 180.00; full (1): 160.00']);
+      // Inside the classes the same: both fall so, both fail, both are named.
+      const c=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf});
+      expect(c.ok).toBe(false);expect(c.classes.map(x=>[x.name,x.ok,x.top,x.fall])).toEqual([['bare',false,200,40],['covered',false,200,40]]);
+      expect(verdict(p,c).fails).toHaveLength(2);
+      // Its twins that stay inside the line pass: 12.5% in sum; and exactly 15% in sum, which is not over the line.
+      for(const [d,e] of [[185,175],[190,170]]){const q=paint(steps(40,100,200,d,e)),g=riseOf(raster,carry,cells,s,stepOf(blank,q));
+        expect(g.judged).toBe(true);expect(g.ok,`${d}, ${e}`).toBe(true);expect(g.fall).toBe(200-e);expect(verdict(q,g).pass).toBe(true);}
+      // A band between that is not judged (too few pixels) does not hide the fall: the full band is held to the largest judged band below it.
+      const few=new Set(own.filter(k=>{const v=s(carry(k).uv);return v>=.75&&v<1;}).slice(10));
+      const h=riseOf(raster,carry,cells,s,stepOf(blank,paint(steps(40,100,200,180,160))),{under:k=>few.has(k)?1:0});
+      expect(h.bands[3].pixels).toBe(10);expect(h.ok).toBe(false);expect(h.fall).toBe(40);
+      // A rise all the way has no fall.
+      const up=riseOf(raster,carry,cells,s,stepOf(blank,paint(steps(40,100,150,180,200))));expect(up.ok).toBe(true);expect(up.fall).toBe(0);expect(up.top).toBe(200);
+    });
+
+    it('prints beside every class its largest step, its largest fall and its share of the own pixels',()=>{
+      // Bare falls 40 of 200 (fails). Covered is the same paint at a fiftieth: it falls 0.8 of 4, the same share, far under what an eye sees. It fails too: there is no floor.
+      const p=paint((v,cover)=>{const x=steps(40,100,200,180,160)(v);return cover?x/40:x;});
+      const r=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf}),out=lines(verdict(p,r));
+      const bare=r.classes.find(c=>c.name==='bare'),cov=r.classes.find(c=>c.name==='covered');
+      expect([bare.top,bare.fall,cov.top,cov.fall]).toEqual([200,40,5,1]);expect(cov.ok).toBe(false);
+      expect(bare.share+cov.share).toBeCloseTo(1,9);expect(bare.share).toBeCloseTo(bare.pixels/own.length,9);
+      expect(out).toContain(`rise, class "bare": largest step 200.00 of 255; largest fall under a weaker band 40.00 of 255 (20.0% of the largest); ${(100*bare.share).toFixed(1)}% of the ${own.length} own pixels`);
+      expect(out).toContain(`rise, class "covered": largest step 5.00 of 255; largest fall under a weaker band 1.00 of 255 (20.0% of the largest); ${(100*cov.share).toFixed(1)}% of the ${own.length} own pixels`);
+      // A part that is not judged: its largest step is over bands of any size, and the print says so.
+      const thin=new Set(own.filter(k=>!covered.has(k)).slice(0,30));
+      const t=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf:k=>thin.has(k)?'thin':classOf(k)}),tc=t.classes.find(c=>c.name==='thin');
+      expect(tc.judged).toBe(false);
+      expect(lines(verdict(p,t))).toContain(`rise, class "thin": largest step ${tc.top.toFixed(2)} of 255 (over bands of any size: the class is not judged); largest fall under a weaker band not judged; ${(100*tc.share).toFixed(1)}% of the ${own.length} own pixels`);
+      // As figures only (the channels today) the same lines are printed, marked.
+      const f=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf,classesDecide:false});
+      expect(lines(verdict(p,f))).toContain(`rise, class "bare" (a figure, not the verdict): largest step 200.00 of 255; largest fall under a weaker band 40.00 of 255 (20.0% of the largest); ${(100*bare.share).toFixed(1)}% of the ${own.length} own pixels`);
+    });
+
+    it('gives a diagnosis, part by part and band by band, with every line headed as no verdict',()=>{
+      // The number handed in: 0.3 on covered pixels, 0.9 on bare ones.
+      const p=paint((v,cover)=>Math.round((cover?60:200)*v)),numberOf=k=>covered.has(k)?.3:.9;
+      const r=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf,numberOf});
+      for(const c of r.classes)for(const b of c.bands)expect(b.number).toBeCloseTo(c.name==='bare'?.9:.3,9);
+      for(const b of r.pooled.bands)expect(b.number).toBeCloseTo((.9*r.classes[0].bands[r.pooled.bands.indexOf(b)].pixels+.3*r.classes[1].bands[r.pooled.bands.indexOf(b)].pixels)/b.pixels,9);
+      const out=diagnosisLines(r,'the scar');
+      expect(out.length).toBe(1+5+2*5+1);
+      for(const l of out)expect(l.startsWith('diagnosis, not a verdict: ')).toBe(true);
+      const b0=r.classes[0].bands[4];
+      expect(out).toContain(`diagnosis, not a verdict: part "bare", strength full (1): ${b0.pixels} own pixels, mean of the number 0.900, mean step ${b0.mean.toFixed(2)} of 255`);
+      expect(out.at(-1)).toBe('diagnosis, not a verdict: no cut is moved by these figures and no verdict is taken from them');
+      // Without the number there is nothing to diagnose, and that is said by a throw.
+      expect(()=>diagnosisLines(riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf}),'the scar')).toThrow(/the number/);
+      // The number changes nothing in the judgment.
+      const plain=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf});
+      expect([r.ok,r.judged,r.proven,r.classes.map(c=>c.ok)]).toEqual([plain.ok,plain.judged,plain.proven,plain.classes.map(c=>c.ok)]);
+    });
+  });
+
+  describe('how much of the muscle shows, by weight',()=>{
+    const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+    const program=readFileSync(new URL('../../src/world/heart/tissue.ts',import.meta.url),'utf8');
+    const reader=readFileSync(new URL('../../src/world/heart/read-atlas.ts',import.meta.url),'utf8');
+
+    it('uses the numbers of the heart\'s own program, and fails when the program changes there',()=>{
+      // Each term the number uses, read from its own line of src/world/heart/tissue.ts, is held to SHOW; and the
+      // whole stretch from the septa's line to the colour's last line (lines 58 to 81) is pinned as it stood when
+      // the number was made. Any change there fails here: a term added, taken away or moved may make the number stale.
+      const mine={fat:[SHOW.fat.from,SHOW.fat.to],crownR:[SHOW.crownR.from,SHOW.crownR.to,SHOW.crownR.most],crownG:[SHOW.crownG.from,SHOW.crownG.to,SHOW.crownG.most],
+        crownB:[SHOW.crownB],regionWMix:[SHOW.regionWMix],darkening:[SHOW.regionZ,SHOW.regionW],lines:24,sha256:SHOW.programSha256};
+      const why='src/world/heart/tissue.ts changed between "float sept=" and "diffuseColor.rgb=". Read the change, bring SHOW and muscleShowOf (scar-truth-core.mjs) and the README into line with it, then set the pin again.';
+      expect(programTermsOf(program),why).toEqual(mine);
+      // Bitten on made-up text, the program's own with one thing changed, no file touched:
+      const changed=(a,b)=>{expect(program.split(a).length,a).toBe(2);return programTermsOf(program.replace(a,b));};
+      // a number of a term this tool uses;
+      expect(changed('smoothstep(.12,.95,hFat+','smoothstep(.12,.90,hFat+').fat).toEqual([.12,.9]);
+      expect(changed('smoothstep(.12,.95,hFat+','smoothstep(.12,.90,hFat+').sha256).not.toBe(SHOW.programSha256);
+      expect(changed('flesh*=1.-.24*hC.b;','flesh*=1.-.30*hC.b;').crownB).toEqual([.3]);
+      expect(changed('*(1.-.61*hR.z)','*(1.-.50*hR.z)').darkening).toEqual([.5,.24]);
+      // a number of a term this tool leaves out (the film): the numbers it uses stand, the pin does not;
+      const film=changed('vec3(.52,.285,.207),collagen','vec3(.52,.285,.207),collagen*1.5');
+      expect({...film,sha256:0}).toEqual({...mine,sha256:0});expect(film.sha256).not.toBe(SHOW.programSha256);
+      // a new term laid over the muscle;
+      const added=changed('flesh*=1.-.24*hC.b;','flesh*=1.-.24*hC.b;\n      flesh=mix(flesh,vec3(1.),hC.a);');
+      expect(added.lines).toBe(25);expect(added.sha256).not.toBe(SHOW.programSha256);
+      // a term taken away, or written twice: it cannot be read, and that is said.
+      expect(()=>changed('flesh*=1.-.24*hC.b;','')).toThrow(/crown b: found 0 times/);
+      expect(()=>changed('flesh*=1.-.24*hC.b;','flesh*=1.-.24*hC.b;flesh*=1.-.24*hC.b;')).toThrow(/crown b: found 2 times/);
+      expect(()=>changed('vec3 flesh=mix(muscle,lipid,fat);','vec3 flesh=muscle;')).toThrow(/the fat laid over the muscle: found 0 times/);
+      // The weights reach the program as the heart file gives them: no change on the way.
+      expect(program.split('hFat=fatWeight;hRest=position;hR=tissueRegion;hC=coronaryCrown;').length).toBe(2);
+      expect(reader.split("g.setAttribute('fatWeight',attr(p.attributes._FAT));").length).toBe(2);
+      expect(reader.split("const r=p.attributes._REGION;").length).toBe(2);expect(reader.split("const crown=p.attributes._CROWN;").length).toBe(2);
+      expect(reader.split("g.setAttribute('coronaryCrown',crown===undefined?").length).toBe(2);expect(reader.split("g.setAttribute('tissueRegion',r===undefined?").length).toBe(2);
+      expect(reader.split('a.normalized===true').length).toBe(2);
+      // The heart file: a fat weight, four region weights and four crown weights for every point of the drawn mesh.
+      const n=model.ext.positions.length/3;
+      expect(model.ext.fat).toBeInstanceOf(Float32Array);expect(model.ext.fat.length).toBe(n);
+      expect(model.ext.region).toBeInstanceOf(Uint8Array);expect(model.ext.region.length).toBe(4*n);
+      expect(model.ext.crown).toBeInstanceOf(Uint8Array);expect(model.ext.crown.length).toBe(4*n);
+      expect(SHOW.parts).toBe(5);
+    });
+
+    it('works the number out as the program\'s terms say, from the weights at the pixel',()=>{
+      // One triangle; the pixel is a quarter of the way to the second corner and half to the third.
+      const made={face:Int32Array.of(0,-1),b1:Float32Array.of(.25,0),b2:Float32Array.of(.5,0)},indices=Uint32Array.of(0,1,2);
+      const mesh=(fat,region,crown)=>({indices,fat:Float32Array.from(fat),region:Uint8Array.from(region.flat()),crown:Uint8Array.from(crown.flat())});
+      const none=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+      // Nothing laid over the muscle: all of it shows.
+      expect(muscleShowOf(made,mesh([0,0,0],none,none))(0)).toBe(1);expect(muscleShowOf(made,mesh([0,0,0],none,none))(1)).toBe(null);
+      // Fat at or under the program's first number covers nothing; at or over its second, everything.
+      expect(muscleShowOf(made,mesh([.12,.12,.12],none,none))(0)).toBe(1);
+      expect(muscleShowOf(made,mesh([.95,.95,1],none,none))(0)).toBe(0);
+      // Each term by itself, then all together.
+      const w=(a,b,c)=>.25*a+.25*b+.5*c;
+      expect(muscleShowOf(made,mesh([.2,.6,.5],none,none))(0)).toBeCloseTo(1-ss(.12,.95,w(.2,.6,.5)),6);
+      const c1=[[255,0,0,0],[0,0,0,0],[51,0,0,0]],c2=[[0,102,0,0],[0,0,0,0],[0,0,0,0]],c3=[[0,0,255,0],[0,0,255,0],[0,0,255,0]];
+      expect(muscleShowOf(made,mesh([0,0,0],none,c1))(0)).toBeCloseTo(1-.88*ss(.075,.78,w(1,0,.2)),6);
+      expect(muscleShowOf(made,mesh([0,0,0],none,c2))(0)).toBeCloseTo(1-.86*ss(.07,.77,w(.4,0,0)),6);
+      expect(muscleShowOf(made,mesh([0,0,0],none,c3))(0)).toBeCloseTo(1-.24,6);
+      // The fourth crown weight is not a term of the colour: it changes nothing.
+      expect(muscleShowOf(made,mesh([0,0,0],none,[[0,0,0,255],[0,0,0,255],[0,0,0,255]]))(0)).toBe(1);
+      const rz=[[0,0,255,0],[0,0,0,0],[0,0,0,0]],rw=[[0,0,0,255],[0,0,0,255],[0,0,0,255]];
+      expect(muscleShowOf(made,mesh([0,0,0],rz,none))(0)).toBeCloseTo(1-.61*.25,6);
+      expect(muscleShowOf(made,mesh([0,0,0],rw,none))(0)).toBeCloseTo((1-.73)*(1-.24),6);
+      // The first two region weights colour the muscle itself; they are not cover and change nothing here.
+      expect(muscleShowOf(made,mesh([0,0,0],[[255,255,0,0],[255,255,0,0],[255,255,0,0]],none))(0)).toBe(1);
+      const all=muscleShowOf(made,mesh([.2,.6,.5],[[0,0,255,51],[0,0,0,0],[0,0,0,0]],[[255,102,255,0],[0,0,255,0],[51,0,255,0]]))(0);
+      expect(all).toBeCloseTo((1-ss(.12,.95,w(.2,.6,.5)))*(1-.88*ss(.075,.78,w(1,0,.2)))*(1-.86*ss(.07,.77,w(.4,0,0)))*(1-.24)*(1-.73*w(.2,0,0))*(1-.61*.25)*(1-.24*w(.2,0,0)),6);
+      // A mesh without the weights cannot be classed, and says so.
+      expect(()=>muscleShowOf(made,{indices,fat:null,region:null,crown:null})).toThrow(/fat weight/);
+    });
+
+    it('puts a pixel in one of five equal parts of the number',()=>{
+      const part=showPartOf(k=>[0,.1999,.2,.5,.7999,.8,1,null][k]);
+      expect([0,1,2,3,4,5,6].map(part)).toEqual(['muscle showing 0 to 0.2','muscle showing 0 to 0.2','muscle showing 0.2 to 0.4','muscle showing 0.4 to 0.6','muscle showing 0.6 to 0.8','muscle showing 0.8 to 1','muscle showing 0.8 to 1']);
+      expect(part(7)).toBe(null);
+      // On the real heart every pixel of the scar gets a part, and the number stays between 0 and 1.
+      const show=muscleShowOf(raster,model.ext),real=showPartOf(show);let n=0;
+      for(let k=0;k<W*H;k++){if(raster.face[k]<0||kind(k)!=='scar')continue;n++;const v=show(k);expect(v).toBeGreaterThanOrEqual(0);expect(v).toBeLessThanOrEqual(1);expect(real(k)).toMatch(/^muscle showing /);}
+      expect(n).toBeGreaterThan(1000);
+    });
   });
 });

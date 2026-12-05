@@ -22,6 +22,7 @@
 // beat to the frame's time and drawn into a depth buffer with the camera the page's readout reports
 // (src/core/SceneCore.ts, draw; src/core/scene-readout.ts). `outlineOf` gives the box of the moved vertices
 // so the caller can check this camera against the page's own heart.outline before trusting a verdict.
+import {createHash} from 'node:crypto';
 import * as M from './model.mjs';
 
 
@@ -156,6 +157,75 @@ export function differing(a,b,width,height,box){
 /** How far a pixel moved between two RGBA pictures: the largest of its red, green and blue steps, 0 to 255. */
 export const stepOf=(a,b)=>k=>Math.max(Math.abs(a[4*k]-b[4*k]),Math.abs(a[4*k+1]-b[4*k+1]),Math.abs(a[4*k+2]-b[4*k+2]));
 
+/**
+ * A weight of the heart file at a pixel. The file gives weights at the points of the mesh (`values`, `size`
+ * a point; `part` picks one of them; `scale` turns a byte into a share). The pixel's weight is the weights of
+ * the three corners of the triangle it shows, mixed as the tissue program mixes them across a triangle.
+ * k => the weight, or null off the heart.
+ */
+export function pointWeightOf(raster,indices,values,{size=1,part=0,scale=1}={}){
+  return k=>{const f=raster.face[k];if(f<0)return null;const w1=raster.b1[k],w2=raster.b2[k],v=i=>values[size*indices[3*f+i]+part]*scale;
+    return (1-w1-w2)*v(0)+w1*v(1)+w2*v(2);};
+}
+
+/**
+ * HOW MUCH OF THE MUSCLE SHOWS, BY WEIGHT. The heart's program (src/world/heart/tissue.ts) lays things over the
+ * muscle's colour and darkens it, after the place where a layer's paint goes into the muscle. These are the terms
+ * of it that are fed by the heart file's own weights, with the program's own numbers, by line of that file:
+ *   59, 66  the fat: smoothstep(.12,.95, fat weight), laid over the muscle;
+ *   70      the crown's first weight: smoothstep(.075,.78, r) times .88;
+ *   71      the crown's second weight: smoothstep(.07,.77, g) times .86;
+ *   72      the crown's third weight: darkens by .24 times b;
+ *   80      the region's fourth weight: mixed over by .73 times w;
+ *   81      the region's third and fourth weights: darkens by .61 times z and by .24 times w.
+ * Copied numbers: scar-truth.test.mjs reads that file and holds these to it, and pins the whole stretch
+ * (`programSha256`: lines 58 to 81, each trimmed, joined by a line end), so a change there fails the test.
+ * LEFT OUT, a known limit: the grain the program adds to the fat weight (line 59), the vessel picture
+ * (lines 67 to 69), the connective film (lines 75 to 78) and the septa (line 79). They come from made pictures
+ * and are not in the heart file. So this is the show BY WEIGHT, not the show as drawn.
+ * `parts`: the number is cut in this many equal parts, and the rise is judged inside each.
+ */
+export const SHOW={parts:5,fat:{from:.12,to:.95},crownR:{from:.075,to:.78,most:.88},crownG:{from:.07,to:.77,most:.86},crownB:.24,regionWMix:.73,regionZ:.61,regionW:.24,
+  programSha256:'58ad807b7abbd40f3e245435bc05f4fc0bb43af06caf8f27e9a6809ffd470bc3'};
+/**
+ * The terms above as the program's text holds them: the numbers read from their own lines, how many lines the
+ * stretch has from the septa's line to the colour's last line, and its pin. `text` is src/world/heart/tissue.ts.
+ * A term that is not there exactly once cannot be read, and throws. The test holds the answer to SHOW.
+ */
+export function programTermsOf(text){
+  const one=(re,what)=>{const m=[...text.matchAll(re)];if(m.length!==1)throw Error(`${what}: found ${m.length} times in the heart's program, not once`);return m[0].slice(1).map(Number);};
+  const terms={
+    fat:one(/float fat=smoothstep\(([\d.]+),([\d.]+),hFat\+/g,'the fat\'s two numbers'),
+    crownR:one(/flesh=mix\(flesh,mix\(vec3\([\d.,]+\),vec3\([\d.,]+\),mid\),smoothstep\(([\d.]+),([\d.]+),hC\.r\)\*([\d.]+)\);/g,'crown r'),
+    crownG:one(/flesh=mix\(flesh,vec3\([\d.,]+\),smoothstep\(([\d.]+),([\d.]+),hC\.g\)\*([\d.]+)\);/g,'crown g'),
+    crownB:one(/flesh\*=1\.-([\d.]+)\*hC\.b;/g,'crown b'),
+    regionWMix:one(/flesh=mix\(flesh,vec3\([\d.,]+\),hR\.w\*([\d.]+)\);/g,'region w, mixed over'),
+    darkening:one(/diffuseColor\.rgb=flesh\*\(1\.-([\d.]+)\*hR\.z\)\*\(1\.-([\d.]+)\*hR\.w\);/g,'region z and w, darkening')};
+  one(/vec3 flesh=mix\(muscle,lipid,fat\);/g,'the fat laid over the muscle');
+  const L=text.split('\n'),from=L.findIndex(l=>l.trim().startsWith('float sept=')),to=L.findIndex(l=>l.trim().startsWith('diffuseColor.rgb=flesh*'));
+  if(from<0||to<from)throw Error('the stretch from the septa\'s line to the colour\'s last line is not found in the heart\'s program');
+  return {...terms,lines:to-from+1,sha256:createHash('sha256').update(L.slice(from,to+1).map(l=>l.trim()).join('\n')).digest('hex')};
+}
+const smoothstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+/** k => how much of the muscle shows at the pixel, by weight (1 all of it, 0 none), or null off the heart. `mesh` is the drawn mesh with the heart file's weights (model.mjs: fat, region, crown). */
+export function muscleShowOf(raster,mesh){
+  if(!mesh.fat||!mesh.region||!mesh.crown)throw Error('the heart file holds no fat weight, region or crown (_FAT, _REGION, _CROWN) for this mesh');
+  const I=mesh.indices,byte={size:4,scale:1/255},fat=pointWeightOf(raster,I,mesh.fat);
+  const [cr,cg,cb]=[0,1,2].map(part=>pointWeightOf(raster,I,mesh.crown,{...byte,part})),[rz,rw]=[2,3].map(part=>pointWeightOf(raster,I,mesh.region,{...byte,part}));
+  return k=>raster.face[k]<0?null:
+    (1-smoothstep(SHOW.fat.from,SHOW.fat.to,fat(k)))
+    *(1-SHOW.crownR.most*smoothstep(SHOW.crownR.from,SHOW.crownR.to,cr(k)))
+    *(1-SHOW.crownG.most*smoothstep(SHOW.crownG.from,SHOW.crownG.to,cg(k)))
+    *(1-SHOW.crownB*cb(k))
+    *(1-SHOW.regionWMix*rw(k))
+    *(1-SHOW.regionZ*rz(k))*(1-SHOW.regionW*rw(k));
+}
+/** k => the pixel's class of base: which of `parts` equal parts of the number it lies in, by name; null where there is no number. */
+export function showPartOf(show,parts=SHOW.parts){
+  const edge=i=>+(i/parts).toFixed(6);
+  return k=>{const v=show(k);if(v===null||v===undefined)return null;const i=Math.min(parts-1,Math.max(0,Math.floor(v*parts+1e-9)));return `muscle showing ${edge(i)} to ${edge(i+1)}`;};
+}
+
 /** Carries a page pixel back to the chart: {face:-1} off the heart, {ok:false,reason} with no place, or {ok:true,cell:[u,v],uv,tissue}. Kept once per pixel. */
 export function carrier(raster,reg,wall){
   const [nx,ny,nz]=wall.dimensions,outer=nz-1,kept=new Map();
@@ -245,26 +315,85 @@ const BANDS=[[0,.25],[.25,.5],[.5,.75],[.75,1],[1,Infinity]],bandName=i=>i===4?'
  * put in a band by its computed strength (`strength`, of the pixel's own place on the chart), and the
  * pixel's step between the two pictures (`step`, 0 to 255; 0 where nothing changed) is averaged in each band.
  * A band is judged when it holds `least` pixels or more. The rise fails when the mean step of a judged band
- * is lower than that of a weaker judged band by more than `slack` of the largest mean, or when the
- * strongest judged band does not step more than the weakest. With fewer than two judged bands, or with no
+ * is lower than that of a weaker judged band by more than `slack` of the largest mean (each judged band is
+ * held to every weaker judged band, that is, to the largest of them), or when the
+ * strongest judged band does not step more than the weakest. `top` is the largest judged mean and `fall` the
+ * largest amount by which a judged band lies under a weaker judged band, both in levels of 255. With fewer than two judged bands, or with no
  * changed pixel on the layer's cells, it is not judged.
  * `under` (k => a number, 0 for none) names the pixels under a box of the page; they are left out.
+ *
+ * LIKE BASE. One mean a band over every pixel mixes bases: where something is laid over the muscle the same
+ * paint steps less, and a band that holds more such pixels has a lower mean though the paint has not fallen.
+ * `classOf` (k => the name of the pixel's class of base, or null for none) makes the measure compare like
+ * with like: the same rule, with the same `least` and `slack`, is held inside each class by itself.
+ * - A class is judged when a pixel of it changed and two of its bands or more hold `least` pixels.
+ * - The rise fails when it fails inside any judged class (`classes[i].ok` is false; the class is named).
+ * - A pixel is judged when it lies in a judged band of a judged class. No pixel is excused by its class:
+ *   `unjudged` counts the own pixels that are not judged, and when their share is over `unjudgedMost` the
+ *   rise is not `proven`.
+ * - `pooled` is the old measure, every base together. It is kept as a figure and is not the verdict.
+ * With no `classOf` the old measure is the verdict, as before, and `classes` is null.
+ * With `classesDecide` false the classes are worked out and kept as figures, and the old measure is the verdict
+ * still (`classesDecide` is false in the answer; nothing is unproven by them).
+ * Every class carries its `share` of the own pixels beside its `top` and `fall`: the rule is by share of the
+ * largest mean and has no floor in levels, so a reader must see how large a fall is.
+ * `numberOf` (k => a number, or null) is for a diagnosis only: its mean is kept in every band as `number`.
+ * It changes nothing in the judgment.
  */
-export function riseOf(raster,carry,cells,strength,step,{least=20,slack=.15,under=null}={}){
-  const bands=BANDS.map((_,i)=>({name:bandName(i),pixels:0,changed:0,sum:0}));
+export function riseOf(raster,carry,cells,strength,step,{least=20,slack=.15,under=null,classOf=null,classesDecide=true,unjudgedMost=.25,numberOf=null}={}){
+  const fresh=()=>BANDS.map((_,i)=>({name:bandName(i),pixels:0,changed:0,sum:0,...(numberOf?{numberSum:0,numbered:0}:{})})),bands=fresh(),byClass=new Map();
+  let own=0,unclassed=0;
   for(let k=0;k<raster.face.length;k++){
     if(raster.face[k]<0||(under&&under(k)))continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
-    const s=strength(c.uv),b=bands[s>=1?4:Math.min(3,Math.floor(s*4))],d=step(k);b.pixels++;b.sum+=d;if(d>0)b.changed++;
+    const s=strength(c.uv),i=s>=1?4:Math.min(3,Math.floor(s*4)),d=step(k);own++;
+    const x=numberOf?numberOf(k):null;
+    const add=b=>{b.pixels++;b.sum+=d;if(d>0)b.changed++;if(x!==null&&x!==undefined){b.numberSum+=x;b.numbered++;}};add(bands[i]);
+    if(!classOf)continue;
+    const name=classOf(k);if(name===null||name===undefined){unclassed++;continue;}
+    if(!byClass.has(name))byClass.set(name,fresh());add(byClass.get(name)[i]);
   }
-  for(const b of bands)b.mean=b.pixels?b.sum/b.pixels:null;
-  // Nothing changed on the layer's cells: there is nothing to rise, and "not drawn" is the judge's to say.
-  if(!bands.some(b=>b.changed))return {judged:false,ok:true,bands,why:'no pixel on the layer\'s own cells changed'};
-  const judged=bands.filter(b=>b.pixels>=least);
-  if(judged.length<2)return {judged:false,ok:true,bands,why:`fewer than two bands of strength hold ${least} pixels`};
-  const top=Math.max(...judged.map(b=>b.mean));let ok=judged.at(-1).mean>judged[0].mean;
-  for(let i=1;i<judged.length;i++)if(judged[i].mean<judged[i-1].mean-slack*top)ok=false;
-  return {judged:true,ok,bands,why:null};
+  const hold=B=>{
+    for(const b of B){b.mean=b.pixels?b.sum/b.pixels:null;if(numberOf){b.number=b.numbered?b.numberSum/b.numbered:null;delete b.numberSum;delete b.numbered;}}
+    // Nothing changed on these pixels: there is nothing to rise, and "not drawn" is the judge's to say.
+    const held=B.filter(b=>b.pixels),most=held.length?Math.max(...held.map(b=>b.mean)):null;
+    if(!B.some(b=>b.changed))return {judged:false,ok:true,bands:B,top:most,fall:null,judgedPixels:0,why:'no pixel on the layer\'s own cells changed'};
+    const judged=B.filter(b=>b.pixels>=least);
+    if(judged.length<2)return {judged:false,ok:true,bands:B,top:most,fall:null,judgedPixels:0,why:`fewer than two bands of strength hold ${least} pixels`};
+    const top=Math.max(...judged.map(b=>b.mean));let ok=judged.at(-1).mean>judged[0].mean,fall=0,before=judged[0].mean;
+    // Each judged band against the largest of the weaker judged bands.
+    for(let i=1;i<judged.length;i++){const m=judged[i].mean;if(before-m>fall)fall=before-m;if(m<before-slack*top)ok=false;if(m>before)before=m;}
+    return {judged:true,ok,bands:B,top,fall,judgedPixels:judged.reduce((n,b)=>n+b.pixels,0),why:null};
+  };
+  const {judgedPixels:_,...pooled}=hold(bands);
+  if(!classOf)return {...pooled,classes:null};
+  const classes=[...byClass].sort((a,b)=>String(a[0])<String(b[0])?-1:1).map(([name,B])=>{const pixels=B.reduce((n,b)=>n+b.pixels,0);return {name,pixels,share:own?pixels/own:0,...hold(B)};});
+  const judgedPixels=classes.reduce((n,c)=>n+c.judgedPixels,0),left=own-judgedPixels,share=own?left/own:0;
+  const unjudged={pixels:left,of:own,share,most:unjudgedMost};
+  if(!classesDecide)return {...pooled,pooled,classes,classesDecide:false,unjudged,proven:true};
+  // Nothing changed on the layer's cells at all: as before, the rise has nothing to say.
+  if(!pooled.judged&&!bands.some(b=>b.changed))return {...pooled,pooled,classes,classesDecide:true,unjudged,proven:true};
+  const judged=classes.some(c=>c.judged),ok=classes.every(c=>!c.judged||c.ok);
+  return {judged,ok,bands,pooled,classes,classesDecide:true,unjudged,proven:share<=unjudgedMost,
+    why:judged?null:'no class of base holds two bands of '+least+' pixels with a changed pixel'};
 }
+
+/**
+ * A diagnosis, not a verdict: for each part of base and each band of strength, how many own pixels it holds,
+ * the mean of the number there and the mean step. `rise` is `riseOf`'s answer, made with `classOf` and `numberOf`.
+ * Every line is headed "diagnosis, not a verdict". No cut is moved by it and no verdict is taken from it.
+ */
+export function diagnosisLines(rise,own='the layer'){
+  const head='diagnosis, not a verdict: ',all=rise?.pooled?.bands;
+  if(!rise?.classes||!all||all.every(b=>b.number===undefined))throw Error('a diagnosis needs the classes and the number (riseOf with classOf and numberOf)');
+  const row=(what,b)=>`${head}${what}, strength ${b.name}: ${b.pixels} own pixels`+(b.pixels?`, mean of the number ${b.number===null?'none':b.number.toFixed(3)}, mean step ${b.mean.toFixed(2)} of 255`:'');
+  return [`${head}${rise.unjudged.of} own pixels of ${own}; the number is how much of the muscle shows by weight; the step is the change between the two pictures, 0 to 255`,
+    ...all.map(b=>row('every part together',b)),
+    ...rise.classes.flatMap(c=>c.bands.map(b=>row(`part "${c.name}"`,b))),
+    `${head}no cut is moved by these figures and no verdict is taken from them`];
+}
+
+/** The instrument's exit code for a verdict: 0 PASS, 1 FAIL, 3 UNPROVEN (no check failed, but too much was not judged). 2 is "cannot judge", given by the instrument itself. */
+export const exitCodeOf=result=>result.pass?0:result.unproven?3:1;
 
 const KIND={own:0,other:1,noPlace:2,off:3};
 
@@ -323,8 +452,12 @@ export function judge({changed,unsteady,switched,carry,raster,cells,mirror=null,
   else if(boxes&&count.mirror+boxes.changed===changed.length)fails.push(`the ${word} ${is} not seen on the heart: all ${changed.length} changed pixels are under the page's boxes or in the heart's mirror on the floor`);
   const bad=count.other+count.noPlace+count.offHeart;
   if(bad)fails.push(`${bad} changed pixels are not ${word}: ${count.other} on placed cells that are not the layer's own`+(count.other?` (${list(byOther)})`:'')+`, ${count.noPlace} on tissue with no place on the chart, ${count.offHeart} off the heart`);
-  if(rise?.judged&&!rise.ok)fails.push(`the ${word} ${is==='are'?'do':'does'} not rise inward from ${is==='are'?'their':'its'} own edge: mean step by computed strength, ${riseWords(rise)}`);
-  return {pass:!fails.length,fails,count,byPart,byOther,reasons,cellsFromOwn:far,examples:worst,cellsChanged:cellsChanged.size,unsteady:steady.length,boxes,switched,
+  const falls=`the ${word} ${is==='are'?'do':'does'} not rise inward from ${is==='are'?'their':'its'} own edge`;
+  if(rise?.classes&&rise.classesDecide){for(const c of rise.classes)if(c.judged&&!c.ok)fails.push(`${falls} in the class "${c.name}": mean step by computed strength, ${riseWords(c)}`);}
+  else if(rise?.judged&&!rise.ok)fails.push(`${falls}: mean step by computed strength, ${riseWords(rise)}`);
+  // No check failed, yet too many of the layer's own pixels were not judged for the rise: not a PASS.
+  const unproven=!fails.length&&!!rise?.classes&&rise.classesDecide&&changed.length>0&&rise.proven===false;
+  return {pass:!fails.length&&!unproven,unproven,fails,count,byPart,byOther,reasons,cellsFromOwn:far,examples:worst,cellsChanged:cellsChanged.size,unsteady:steady.length,boxes,switched,
     inMirror,floor:mirror?{pixels:mirror.pixels,reachPx:mirror.reachPx}:null,marked,stillMarked,rise,layer,word,ownWords:cells.ownWords};
 }
 const list=o=>Object.entries(o).map(([k,v])=>`${k} ${v}`).join(', ');
@@ -376,14 +509,30 @@ export function lines(result,cover=null){
   const r=result.rise;
   if(r){
     for(const b of r.bands)out.push(`rise, computed strength ${b.name}: ${b.pixels} pixels, ${b.changed} changed`+(b.pixels?`, mean step ${b.mean.toFixed(2)} of 255`:''));
-    out.push(r.judged?`the change rises inward from the ${own} own edge: ${r.ok?'yes':'no'}`:`the rise is not judged: ${r.why}`);
+    if(r.classes){
+      const p=r.pooled,decide=r.classesDecide,figure=decide?'':' (a figure, not the verdict)';
+      out.push(decide?`rise, all bases together (the old measure, not the verdict): ${riseWords(p)||'no pixels'}; it would say: ${p.judged?(p.ok?'yes':'no'):'not judged ('+p.why+')'}`
+        :`rise, all bases together (the verdict): ${riseWords(p)||'no pixels'}`);
+      for(const c of r.classes){
+        out.push(`rise, class "${c.name}"${figure}: ${c.pixels} pixels; `+c.bands.map(b=>`${b.name}: ${b.pixels} px`+(b.pixels?`, ${b.mean.toFixed(2)}`:'')).join('; '));
+        out.push(`rise, class "${c.name}"${figure}: largest step ${c.top===null?'none':c.top.toFixed(2)+' of 255'+(c.judged?'':' (over bands of any size: the class is not judged)')}; largest fall under a weaker band `+
+          (c.judged?`${c.fall.toFixed(2)} of 255 (${c.top>0?(100*c.fall/c.top).toFixed(1):'0.0'}% of the largest)`:'not judged')+`; ${(100*c.share).toFixed(1)}% of the ${r.unjudged.of} own pixels`);
+        out.push(`rise, class "${c.name}"${figure}: `+(c.judged?`rises inward: ${c.ok?'yes':'no'}`:`not judged: ${c.why}`));
+        if(!decide&&c.judged&&!c.ok)out.push(`FINDING, not the verdict: the change does not rise inward inside the class "${c.name}"`);
+      }
+      const u=r.unjudged;
+      out.push(`own pixels in no judged class of base: ${u.pixels} of ${u.of} (${(100*u.share).toFixed(1)}%)`+(decide?`; over ${100*u.most}% (PROVISIONAL) the verdict is UNPROVEN`:' (a figure, not the verdict)'));
+    }
+    out.push(r.judged?`the change rises inward from the ${own} own edge`+(r.classes&&r.classesDecide?', in every judged class of base':'')+`: ${r.ok?'yes':'no'}`:`the rise is not judged: ${r.why}`);
   }
   out.push(`pixels that differ between two pictures of ${layer} on: ${result.unsteady}`+(b?.unsteady?` (and ${b.unsteady} under the page's boxes, counted apart)`:''));
   out.push(`the page marked the ${word} as drawn before the first picture: ${result.marked?'yes':'no'}`);
   out.push(`the page says ${layer} is off after it was asked: ${result.switched?'yes':'no'}`);
   if(result.stillMarked)out.push(`the page still marks the ${word} as drawn after it was asked off: yes`);
   if(cover)for(const [t,v] of Object.entries(cover))out.push(`in sight, ${t}: ${v.cellsInSight} cells, ${v.cellsChanged} with a changed pixel; ${v.pixels} pixels, ${v.pixelsChanged} changed`);
-  out.push(result.pass?`PASS: every changed pixel `+(c.mirror?'on the heart ':'')+(b?.changed?'that is not under a box of the page ':'')+`is on ${result.ownWords}`+(r?.judged?', and the change rises inward':'')+(c.mirror?`; ${c.mirror} in the heart's mirror on the floor were counted apart`:'')+
+  const u=r?.unjudged;
+  out.push(result.unproven?`UNPROVEN: no check failed, but ${u.pixels} of the ${own} ${u.of} own pixels (${(100*u.share).toFixed(1)}%) fall in no judged class of base; that is over ${100*u.most}% (PROVISIONAL), so the rise is not proven`
+    :result.pass?`PASS: every changed pixel `+(c.mirror?'on the heart ':'')+(b?.changed?'that is not under a box of the page ':'')+`is on ${result.ownWords}`+(r?.judged?', and the change rises inward'+(r.classes&&r.classesDecide?' in every judged class of base':''):'')+(c.mirror?`; ${c.mirror} in the heart's mirror on the floor were counted apart`:'')+
     (b?.changed?`; ${b.changed} under the page's boxes were counted apart`:''):'FAIL: '+result.fails.join('; '));
   return out;
 }

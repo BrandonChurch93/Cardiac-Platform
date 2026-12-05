@@ -141,7 +141,8 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
     } catch (e) { fonts = {error: String(e.message).slice(0, 200)}; }
     // One parent for each text style; see figureProbe.
     const styles = new Map();
-    for (const r of seen.runs) { const k = JSON.stringify([r.style.fontFamily, r.style.fontSize, r.style.fontWeight, r.style.fontStyle, r.style.fontVariantNumeric, r.style.fontFeatureSettings, r.style.letterSpacing]); if (!styles.has(k)) styles.set(k, r.parent); }
+    // Text scrolled out of view has a style too: its capital height is wanted when the judge scrolls it into view.
+    for (const r of [...seen.runs, ...seen.outOfView.filter(o => o.style && o.parent >= 0)]) { const k = JSON.stringify([r.style.fontFamily, r.style.fontSize, r.style.fontWeight, r.style.fontStyle, r.style.fontVariantNumeric, r.style.fontFeatureSettings, r.style.letterSpacing]); if (!styles.has(k)) styles.set(k, r.parent); }
     const probe = await page.evaluate(figureProbe, [...styles.values()]);
     save('.probe.json', Buffer.from(JSON.stringify({fonts, styles: [...styles.keys()].map((k, n) => ({style: JSON.parse(k), ...probe[n]}))})));
     // Last on this page: does the heart beat, untouched? Up to here the judge has read the page and, for the digit probe, put one
@@ -190,11 +191,54 @@ export const hideText = '*,*::before,*::after{-webkit-text-fill-color:transparen
 // A fourth picture is taken after every canvas is hidden as well: where it differs from the third, a canvas painted.
 export const hideCanvas = 'canvas{visibility:hidden!important}';
 export const stillPath = (path, frame = 0) => path + (path.includes('?') ? '&' : '?') + 'studyFrame=' + frame;
+// Lead's rulings (4 December 2026, about 4:45 PM MT, (b) and (c)): a surface or text cut by a clipping box is allowed only where
+// that box is its own panel's or sheet's scrolling box and the thing can be scrolled into view. "The judge proves it by scrolling
+// the box and measuring there." So, after everything that only reads, each scrolling box the census found is set to stops half
+// its own height (or width) apart, from its start to its end. At each stop the page is read again and two pictures are taken of
+// the box, one as it is and one with the text hidden. Then the box is put back where it stood. The box is set by its scroll
+// position; no pointer, key or wheel is sent.
+export const SCROLL = {boxesMax: 8, stopsMax: 40};
+async function scrollVisit(page, save, seen, {textStyle}) {
+  const found = seen.scrollers ?? [], out = {found: found.length, boxesMax: SCROLL.boxesMax, stopsMax: SCROLL.stopsMax, boxes: []};
+  const frames = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  for (const [n, s] of found.slice(0, SCROLL.boxesMax).entries()) {
+    const maxX = Math.max(0, s.content[0] - s.client[0]), maxY = Math.max(0, s.content[1] - s.client[1]), goes = [['auto', 'scroll'].includes(s.overflow[0]) && maxX > 1, ['auto', 'scroll'].includes(s.overflow[1]) && maxY > 1];
+    const line = (max, step) => { const v = []; for (let p = 0; p < max; p += Math.max(1, Math.floor(step / 2))) v.push(p); v.push(max); return v; };
+    // Down first with the box at its left edge, then across with it at its top. A box that goes both ways is not read in its far corner.
+    let stops = [...(goes[1] ? line(maxY, s.client[1]).map(y => [0, y]) : []), ...(goes[0] ? line(maxX, s.client[0]).filter(x => x > 0 || !goes[1]).map(x => [x, 0]) : [])];
+    const wanted = stops.length; stops = stops.slice(0, SCROLL.stopsMax);
+    const row = {n, i: s.i, desc: s.desc, role: s.role, markedBy: s.markedBy, started: s.at, client: s.client, content: s.content, goes, stopsWanted: wanted, stops: [], putBack: null, bothWays: goes[0] && goes[1]};
+    out.boxes.push(row);
+    for (const [k, [x, y]] of stops.entries()) {
+      const at = await page.evaluate(([i, x, y]) => { const e = document.body.querySelectorAll('*')[i]; e.scrollTo({left: x, top: y, behavior: 'instant'}); return [e.scrollLeft, e.scrollTop]; }, [s.i, x, y]);
+      await frames();
+      const c = await page.evaluate(census, {chars: true}), me = c.scrollers.find(q => q.i === s.i) ?? null, b = me?.box ?? s.box;
+      const clip = {x: Math.max(0, Math.floor(b[0])), y: Math.max(0, Math.floor(b[1]))}; clip.width = Math.min(c.viewport[0], Math.ceil(b[2])) - clip.x; clip.height = Math.min(c.viewport[1], Math.ceil(b[3])) - clip.y;
+      const inside = q => q.ancestors?.includes(s.i), stop = {k, asked: [x, y], at, sameBoxAsBefore: !!me && me.desc === s.desc, clip: clip.width >= 1 && clip.height >= 1 ? clip : null, inner: me?.inner ?? null, elementCount: c.elementCount,
+        elements: c.elements.filter(inside), runs: c.runs.filter(inside), outOfView: c.outOfView.filter(inside), shown: null, hidden: null, hiddenAgain: null};
+      if (stop.clip) {
+        const tag = '.scroll.' + n + '.' + k;
+        stop.shown = save(tag + '.a.png', await page.screenshot({...SHOT, clip}));
+        const style = await page.addStyleTag({content: textStyle}); await frames();
+        stop.hidden = save(tag + '.b.png', await page.screenshot({...SHOT, clip}));
+        // The text hidden, once more a moment later: where the two differ, the page changes without the text (the edge ruling, ink.mjs).
+        await frames(); stop.hiddenAgain = save(tag + '.b2.png', await page.screenshot({...SHOT, clip}));
+        await style.evaluate(e => e.remove()); await frames();
+      }
+      row.stops.push(stop);
+    }
+    row.putBack = await page.evaluate(([i, x, y]) => { const e = document.body.querySelectorAll('*')[i]; e.scrollTo({left: x, top: y, behavior: 'instant'}); return [e.scrollLeft, e.scrollTop]; }, [s.i, ...s.at]);
+  }
+  save('.still.scroll.json', Buffer.from(JSON.stringify(out)));
+  return {found: out.found, boxes: out.boxes.map(b => ({n: b.n, desc: b.desc, stops: b.stops.length, stopsWanted: b.stopsWanted}))};
+}
+
 export async function stillVisit(browser, {origin, path, code, viewport, id, dir, frame = 0, readyMs = 150000}) {
   const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [], address = stillPath(path, frame);
   const load = {address: origin + address, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
   const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
   const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1});
+  let scrolled = null;
   try {
     page.on('pageerror', e => load.pageErrors.push(String(e).slice(0, 300)));
     page.on('console', m => { if (m.type() === 'error') load.consoleErrors.push(m.text().slice(0, 300)); });
@@ -237,7 +281,9 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     save('.still.a3.png', await page.screenshot(SHOT));
     said.after = await readout();
     save('.still.readout.json', Buffer.from(JSON.stringify(said)));
+    // Last of all on this page, and the first thing the judge does to it: each scrolling box is scrolled through and read at each stop.
+    scrolled = await scrollVisit(page, save, seen, {textStyle: hideText});
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
-  return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText, hideCanvas};
+  return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText, hideCanvas, scrolled};
 }

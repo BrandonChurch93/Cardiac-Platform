@@ -18,7 +18,7 @@ import {makeAtlasHeart} from '../../src/world/heart';
 import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
-import {labels,metricAt,placedCellsFile,placedCellsUrl,sitesFile,survey,toleranceFor} from './survey.mjs';
+import {labels,metricAt,oldPlacedCells,placedCellsFile,placedCellsUrl,sitesFile,survey,toleranceFor} from './survey.mjs';
 
 vi.mock('three',async original=>({...await original(),WebGLRenderer:class {
   info={reset(){},render:{calls:0,triangles:0},memory:{textures:0}};
@@ -146,11 +146,26 @@ describe('hairline label sites against the conduction model and the drawn heart'
     // The file, byte for byte, is what the tool writes from the model today.
     expect(readFileSync(cellsFile,'utf8')).toBe(JSON.stringify(placedCellsFile(s),null,2)+'\n');
     // One source: no copy in this folder, and no file of this folder reads one here.
-    expect(existsSync(resolve(here,name)),'a second copy at tools/anchor-sites/'+name).toBe(false);
-    const old=[];
-    for(const f of readdirSync(here).filter(f=>/\.(mjs|ts|js|json)$/.test(f)))
-      readFileSync(resolve(here,f),'utf8').split('\n').forEach((line,i)=>{if(line.includes("'./"+name)||line.includes('"./'+name))old.push(`${f}:${i+1}`);});
-    expect(old,'readers of the old path').toEqual([]);
+    const folder=readdirSync(here,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>{
+      const path=resolve(e.parentPath??e.path,e.name);
+      return {name:relative(here,path).split(sep).join('/'),text:/\.(mjs|ts|js|json|md)$/.test(e.name)?readFileSync(path,'utf8'):''};});
+    expect(folder.length).toBeGreaterThan(10);expect(folder.some(f=>f.name==='survey.mjs'&&f.text.length>1000)).toBe(true);
+    expect(oldPlacedCells(folder)).toEqual({copies:[],readers:[]});
+  });
+
+  it('would see a copy of the placed cells in this folder, or a reader of one (made-up lists, no file made)',()=>{
+    const name='placed-cells'+'.json',clean=[{name:'survey.mjs',text:"import a from '../../src/core/"+name+"';\n// the old "+name+" is gone"},{name:'sites.json',text:'{}'}];
+    expect(oldPlacedCells(clean)).toEqual({copies:[],readers:[]});
+    // A copy, at the top of the folder or deeper in it.
+    expect(oldPlacedCells([...clean,{name,text:'{}'}])).toEqual({copies:[name],readers:[]});
+    expect(oldPlacedCells([...clean,{name:'kept/'+name,text:''}]).copies).toEqual(['kept/'+name]);
+    // A reader: an import, a URL, a path from the repository's top; in single or double quotes.
+    const reads=text=>oldPlacedCells([{name:'x.mjs',text:'// first line\n'+text}]).readers;
+    expect(reads("import placed from './"+name+"';")).toEqual(['x.mjs:2']);
+    expect(reads('const u=new URL("./'+name+'",import.meta.url);')).toEqual(['x.mjs:2']);
+    expect(reads("readFileSync('tools/anchor-sites/"+name+"')")).toEqual(['x.mjs:2']);
+    // The new path is not a reader of the old one.
+    expect(reads("import placed from '../../src/core/"+name+"';")).toEqual([]);
   });
 
   it('puts the thinnest wall in the scar by the rule: dead, over the main chamber, in sight, farthest from the scar\'s bounds',()=>{
