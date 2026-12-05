@@ -53,18 +53,20 @@ function setup(search=''){
   const host=new El(),events:DrawnDetail[]=[],matches:boolean[]=[];
   const read=()=>(host as unknown as {priorbeatReadout?():ReadoutV2}).priorbeatReadout?.();
   /** What the event must say, taken from the readout of the same frame. */
-  const fromReadout=(r:ReadoutV2,pictureMs:number|null):DrawnDetail=>({version:1,frame:{index:r.frame.index,frozen:r.frame.frozen,timeMs:r.frame.timeMs},pictureMs,envelope:r.heart.envelope,
+  const fromReadout=(r:ReadoutV2,pictureMs:number|null):Omit<DrawnDetail,'atHome'>=>({version:1,frame:{index:r.frame.index,frozen:r.frame.frozen,timeMs:r.frame.timeMs},pictureMs,envelope:r.heart.envelope,
     anchors:r.anchors.map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel}))});
-  let bubbled=0;const ready:(string|undefined)[]=[];
+  let bubbled=0;const ready:(string|undefined)[]=[],homes:unknown[]=[];
   host.addEventListener('priorbeat:drawn',event=>{
     const e=event as CustomEvent<DrawnDetail>;events.push(e.detail);if(e.bubbles&&!e.cancelable)bubbled++;
     ready.push(host.dataset.heartReady);
     // Read inside the listener: the readout of the very frame the event reports.
-    const now=read();if(now)matches.push(JSON.stringify(e.detail)===JSON.stringify(fromReadout(now,e.detail.pictureMs)));
+    // `atHome` is the event's alone: the readout has no such key (the event's version rule, scene-readout.ts).
+    const {atHome,...shared}=e.detail;homes.push(atHome);
+    const now=read();if(now)matches.push(JSON.stringify(shared)===JSON.stringify(fromReadout(now,e.detail.pictureMs)));
   });
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   const tick=(now:number)=>{clock=now;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
-  return {host,canvas:()=>canvas,events,matches,read,fromReadout,tick,resize,dispose,bubbled:()=>bubbled,ready};
+  return {host,canvas:()=>canvas,events,matches,homes,read,fromReadout,tick,resize,dispose,bubbled:()=>bubbled,ready};
 }
 afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.made.length=0;state.covered.length=0;state.preview=null;});
 
@@ -84,16 +86,18 @@ describe('the drawn-frame event',()=>{
     // The envelope holds the outline of the drawn frame and is wider than it: frame 19 is not the widest of the beat.
     const r=a.read()!,[l,t,right,b]=first.envelope!,o=r.heart.outline!;
     expect(l).toBeLessThan(o[0]);expect(right).toBeGreaterThan(o[2]);expect(t).toBeLessThanOrEqual(o[1]);expect(b).toBeGreaterThanOrEqual(o[3]);
-    expect(Object.keys(first)).toEqual(['version','frame','pictureMs','envelope','anchors']);
+    expect(Object.keys(first)).toEqual(['version','frame','pictureMs','envelope','anchors','atHome']);
     a.dispose();
   });
   it('has a payload equal to the readout for the same frame',()=>{
     const a=setup('?studyFrame=19');
     // The first frame is drawn before the readout is installed; nothing is drawn between it and this read.
     // The picture's own time is the event's alone: it is not in the readout. On a study frame it is the held frame's time.
-    expect(a.events[0]).toEqual(a.fromReadout(a.read()!,a.events[0].pictureMs));expect(a.events[0].pictureMs).toBe(a.events[0].frame.timeMs);
+    expect(a.events[0]).toEqual({...a.fromReadout(a.read()!,a.events[0].pictureMs),atHome:true});expect(a.events[0].pictureMs).toBe(a.events[0].frame.timeMs);
     a.resize.forEach(f=>f());a.canvas().onkeydown!({key:'ArrowRight',preventDefault(){}});a.resize.forEach(f=>f());
     expect(a.matches).toEqual([true,true,true]);
+    // The arrow key turned the heart: the picture it drew, and the one after, are not home.
+    expect(a.homes).toEqual([true,true,false,false]);
     const moving=setup();for(let i=1;i<=80;i++)moving.tick(i*40);
     expect(moving.matches.length).toBeGreaterThan(60);expect(moving.matches.every(Boolean)).toBe(true);
     a.dispose();moving.dispose();
@@ -118,7 +122,7 @@ describe('the drawn-frame event',()=>{
   it('still fires while the envelope is not ready on a moving page, with the envelope null, and has it within the first callbacks',()=>{
     const a=setup();
     // Nothing is worked before a moving page's first event: it says so with null.
-    expect(a.events).toHaveLength(1);expect(a.events[0]).toEqual({version:1,frame:{index:0,frozen:false,timeMs:0},pictureMs:expect.any(Number),envelope:null,anchors:[]});
+    expect(a.events).toHaveLength(1);expect(a.events[0]).toEqual({version:1,frame:{index:0,frozen:false,timeMs:0},pictureMs:expect.any(Number),envelope:null,anchors:[],atHome:true});
     // The work starts in the first animation callback, after that callback's draw; this small heart is done in one. The frame drawn in
     // that callback was reported before the work, so it still says null; the next drawn frame carries the box.
     a.tick(40);expect(a.events).toHaveLength(2);expect(a.events[1].envelope).toBeNull();

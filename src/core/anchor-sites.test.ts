@@ -133,7 +133,7 @@ describe('what the scene says of each site',()=>{
     expect(read.anchors).toHaveLength(3);expect(read.anchors).toEqual(anchorFacts(source,cases).map(a=>({...a,visible:null})));
     expect(event.anchors).toEqual(read.anchors.map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel})));
     for(const a of event.anchors)expect(Object.keys(a)).toEqual(['id','screen','depth','facing','rest','travel']);
-    expect(Object.keys(event)).toEqual(['version','frame','pictureMs','envelope','anchors']);
+    expect(Object.keys(event)).toEqual(['version','frame','pictureMs','envelope','anchors','atHome']);
   });
 });
 

@@ -40,6 +40,11 @@ export function cubicBezier([x1,y1,x2,y2]:readonly number[]){
 /** The same view, as an angle between -PI and PI: a heart thrown round many times goes back the short way. */
 export const shortWay=(angle:number)=>{const turn=2*Math.PI,a=angle-turn*Math.round(angle/turn);return Math.abs(a)<1e-12?0:a;};
 
+/** The front view: the turn the screen's resting view has, and the one every way back ends on. */
+export const FRONT=0;
+/** True where the heart is turned as the front view has it: the same view after whole rounds, taken the short way. */
+export const atFront=(angle:number)=>shortWay(angle)===FRONT;
+
 type Coast={halfLifeMs:number;coastMaxMs:number};
 /** The speed of a coast `ms` after a release at `release`: the release speed at 0, less all the way, exactly 0 from `coastMaxMs` on. */
 export function coastSpeed(release:number,ms:number,numbers:Coast=TURN):number{
