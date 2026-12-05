@@ -199,6 +199,20 @@ level, `balanced`, once when it starts (`visitor-runtime.ts`, `core.setTier`), a
 fallback (`rate-fallback.ts`) lowers the pixel ratio and then the size of the floor's reflection, step by step; it does not step
 through the levels. The readout says so: `quality.tier` does not change, and `quality.log` lists the steps taken.
 
+## The level by address: `?tier=`
+
+Lead, 8:06 AM MT, 5 December 2026. kit/05-ARCHITECTURE.md line 85 lists "the level" in what the screen is a function of and
+says "State enters by address". On a visitor's page the address's word for the level is `tier`, read once as the scene is made,
+where `studyFrame` is read (`LEVEL_WORD` and `LEVEL` in `src/core/visitor-runtime.ts`). It is taken only where its value is the
+name of the level the page runs, which is `balanced` today. Any other value is no word, and the page is as with none.
+
+Where it is taken the level is the address's and the frame-rate fallback takes no step on that page: the canvas keeps its size
+however slow the machine. The page moves as ever. The readout says it: `quality.held` is true, `quality.log` stays empty and
+`quality.fallbackStep` stays 0. A page without the word is unchanged.
+
+NAMED LIMIT. A visitor's page runs one level. The other names in `perf.tiers` (`low`, `high`, `ultra`) are not yet taken by
+address there: `?tier=low` is no word, and the page runs `balanced` with its fallback.
+
 ## The hand's drag
 
 kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and
