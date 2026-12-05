@@ -2383,11 +2383,11 @@ describe('the record in force is stated in a test',()=>{
     want.lineInTheRun=[false,layoutHold+'layoutRecord line 1 of 1 is not plain data: the line is not frozen',commands.filter(n=>n!=='layoutcheck')];want.listInTheRun=[false,false,layoutHold+'layoutRecord was not read as a record: the list is not frozen',commands.filter(n=>n!=='layoutcheck')];
     // 2. The layout record is not read after its fault is found.
     const getters=fakeRun({layout:Object.freeze([counting(plain)])});
-    got.layoutGetters={ok:getters.ok,reads,line:getters.line('layoutcheck')};
-    want.layoutGetters={ok:false,reads:0,line:layoutHold+'layoutRecord line 1 of 1 is not plain data: the line, key judge, is not a plain value'};
+    got.layoutGetters={ok:getters.ok,reads,line:getters.line('layoutcheck'),started:getters.calls.map(c=>c.n)};
+    want.layoutGetters={ok:false,reads:0,line:layoutHold+'layoutRecord line 1 of 1 is not plain data: the line, key judge, is not a plain value',started:commands.filter(n=>n!=='layoutcheck')};
     const proxy=fakeRun({layout:watched});
-    got.layoutProxy={ok:proxy.ok,traps,line:proxy.line('layoutcheck')};
-    want.layoutProxy={ok:false,traps:0,line:layoutHold+'layoutRecord was not read as a record: it is not a plain list'};
+    got.layoutProxy={ok:proxy.ok,traps,line:proxy.line('layoutcheck'),started:proxy.calls.map(c=>c.n)};
+    want.layoutProxy={ok:false,traps:0,line:layoutHold+'layoutRecord was not read as a record: it is not a plain list',started:commands.filter(n=>n!=='layoutcheck')};
     // 3. The suite's record is asked for its fault first.
     reads=0;const suiteGetters=fakeRun({record:Object.freeze([counting(suite)])});
     got.suiteGetters={ok:suiteGetters.ok,reads,line:suiteGetters.line('test')};
