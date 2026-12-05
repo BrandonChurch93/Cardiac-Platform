@@ -7,12 +7,14 @@
 // (i) every painted surface and every text node must lie inside a marked
 // element; (ii) each role must measure as that role; (iii) the open order is
 // checked in a visit where the judge opens the panels itself (slice 2).
-import {notApplicableRules} from './basis.mjs';
+import {noStageHeart, notApplicableRules} from './basis.mjs';
 
 export const EPS = 0.02;           // CSS px. Chrome lays out in 1/64 px; values are saved to 0.001.
 const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip', 'chrome', 'popover', 'hairline'];
 // Proposed, not ruled: the largest side of a small mark that may be called chrome without being a line (the guide's pointer).
 export const CHROME_MARK_MAX_PX = 64;
+// Where the heart stands, as shares of the window. Ruled by the lead (3:36 PM and 4:45 PM MT, 4 December 2026); the medium range is provisional.
+export const STAGE_RULE = {middleX: 0.5, toleranceX: 0.05, wideY: 0.411, toleranceY: 0.05, mediumY: [0.361, 0.55]};
 const area = b => b ? b[2] * b[3] : 0;
 const obs = (limit, clause, result, reason, facts = {}, basis) => ({limit, clause, result, reason, facts, ...(basis ? {basis} : {})});
 
@@ -223,9 +225,36 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     const bottom = canvas.visible[1] + canvas.visible[3], facts = {canvasBottom: bottom, topShareLimitPx: limit, panels: m.panels.length, ...m.brief};
     const clause = 'bottom-flat-sheets-and-top-heart-share';
     out.push(gate('smallerScreens', clause, ['panel', 'unknown'], facts) ?? (bottom <= limit + EPS ? obs('smallerScreens', clause, 'satisfied', 'every panel is a flat sheet on the bottom edge and the whole heart canvas ends at ' + bottom + ' px, inside the top ' + limit + ' px', facts)
-      : obs('smallerScreens', clause, 'unproven', 'sheets measure flat on the bottom edge; the canvas ends at ' + bottom + ' px, below ' + limit + ' px, so the heart outline itself must be measured (slice 2)', facts)));
+      : !still?.outline?.heart ? obs('smallerScreens', clause, 'unproven', 'sheets measure flat on the bottom edge; the canvas ends at ' + bottom + ' px, below ' + limit + ' px, and no heart outline was measured in the pictures', facts)
+      : still.outline.heart.box[3] <= limit + EPS ? obs('smallerScreens', clause, 'satisfied', 'every panel is a flat sheet on the bottom edge; the canvas ends at ' + bottom + ' px but the heart measured in the pictures ends at ' + still.outline.heart.box[3] + ' px, inside the top ' + limit + ' px', {...facts, heartBoxPx: still.outline.heart.box})
+      : obs('smallerScreens', clause, 'failed', 'the heart measured in the pictures ends at ' + still.outline.heart.box[3] + ' px, below the top ' + limit + ' px', {...facts, heartBoxPx: still.outline.heart.box})));
     for (const c of notApplicableRules['angles-below-medium'].clauses)
       out.push(gate('angles', c, ['panel', 'unknown'], m.brief) ?? na('angles', c, 'angles-below-medium'));
+  }
+  // stage: where the heart stands, from the judge's own pictures of the still page (text hidden, then canvases hidden).
+  // The focal plane is not in any picture; it is read from the scene readout and cross-checked (slice 3), so this
+  // clause can fail here and cannot yet be satisfied here.
+  {
+    const clause = 'center-and-focal-plane', o = still?.outline ?? null, none = noStageHeart[tuple.screen], R = STAGE_RULE, W = tuple.width, H = tuple.height;
+    const facts = {address: still?.record?.load?.address ?? null, rule: R, topShare: L.phone.heartTopShare, outline: o};
+    if (!o) out.push(obs('stage', clause, 'unproven', 'no picture of the still page with its canvases hidden' + (still?.error ? ': ' + still.error : ''), facts));
+    else if (none) {
+      const b = basis(none.file, none.sentence), seen = o.heart ? o.bodies + ' drawn bodies, the largest ' + (o.heart.box[2] - o.heart.box[0]) + ' x ' + (o.heart.box[3] - o.heart.box[1]) + ' px at ' + o.heart.box.slice(0, 2).join(',') : 'no drawn body in any canvas';
+      out.push(none.approved ? obs('stage', clause, 'not-applicable', 'no stage heart on ' + tuple.screen + ' (' + b.file + ' line ' + b.line + ': "' + b.quote + '"); measured in this run: ' + seen, facts, b)
+        : obs('stage', clause, 'unproven', 'would be not applicable (no stage heart), but this rule is not approved yet', {...facts, proposedBasis: b}));
+    }
+    else if (!o.heart) out.push(obs('stage', clause, 'failed', 'no drawn body in any canvas: no pixel both changed when the canvases were hidden and was brighter than ' + o.bodySum + ' (sum of three channels)', facts));
+    else {
+      const [l, t, r, b] = o.heart.box, cx = (l + r) / 2 / W, cy = (t + b) / 2 / H, bad = [];
+      if (Math.abs(cx - R.middleX) > R.toleranceX + 1e-9) bad.push('its centre is at ' + cx.toFixed(4) + ' of the width, outside ' + R.middleX + ' +/- ' + R.toleranceX);
+      if (tuple.band === 'wide' && Math.abs(cy - R.wideY) > R.toleranceY + 1e-9) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.wideY + ' +/- ' + R.toleranceY);
+      if (tuple.band === 'medium' && (cy < R.mediumY[0] - 1e-9 || cy > R.mediumY[1] + 1e-9)) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.mediumY.join(' to '));
+      if (tuple.band === 'sheets' && b / H > L.phone.heartTopShare + 1e-9) bad.push('it ends at ' + (b / H).toFixed(4) + ' of the height, below the top ' + L.phone.heartTopShare);
+      if (l <= 0 || t <= 0 || r >= W || b >= H) bad.push('it touches the edge of the window, so it is cut or larger than the window');
+      Object.assign(facts, {heartBoxPx: o.heart.box, centreShare: [cx, cy], bottomShare: b / H});
+      out.push(bad.length ? obs('stage', clause, 'failed', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px): ' + bad.join('; '), facts)
+        : obs('stage', clause, 'unproven', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px) stands at ' + cx.toFixed(4) + ', ' + cy.toFixed(4) + ' of the window, inside the range; the focal plane waits on the scene readout (slice 3)', facts));
+    }
   }
   // depthLayers: flat top and bottom line, chips under the right end of the top line, no more than the maximum.
   {
@@ -300,19 +329,26 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
         if (r.moving) { open.moving++; if (movingExamples.length < 5) movingExamples.push({...where, why: r.moving + ' pixel(s) in its character boxes changed between the two still pictures'}); }
         if (!r.witnesses && r.characters) fontCapOnly++;
       }
+      // Text with no part in view is not in the rows above; the census lists it with what hides it. It is judged by the same rule as cut text.
+      const away = still.census?.outOfView ?? [], awayBy = {window: 0, 'box that cannot scroll': 0, 'scrolling box': 0};
+      for (const o of away) {
+        const row = {text: o.text.slice(0, 40), in: o.in, fontSize: o.fontSize, charactersCut: 'all', by: o.by === 'window' ? 'window (no part of it is inside)' : o.by + ' ' + (o.box ?? '')};
+        awayBy[o.by]++;
+        if (o.by === 'scrolling box') { open.scrollCut++; if (cutExamples.length < 5) cutExamples.push(row); } else bad.cut.push(row);
+      }
       const n = bad.metric.length + bad.noInk.length + bad.painted.length + bad.cut.length, hidden = still.census?.clippedToNothing ?? [];
       const facts = {address: sl.address, limitPx: limit, share: L.text.minCapShare, textNodes: rows.length, fontCapUnderLimit: bad.metric.length, nodesWithUninkedCharacters: bad.noInk.length,
         paintedCapUnderLimit: bad.painted.length, smallestPaintedCapPx: rows.reduce((m, r) => r.paintedCapPx === null ? m : Math.min(m, r.paintedCapPx), Infinity),
         cutByWindowOrFixedBox: bad.cut.length, judgedByFontCapitalOnly: fontCapOnly, smallestPaintedXHeightPx: Number.isFinite(smallestX) ? smallestX : null, xHeightNote: 'recorded, not judged',
-        clippedToNothing: {count: hidden.length, nodes: hidden.slice(0, 40)}, rest: still.census?.rest ?? null,
+        textNodesWithNoPartInView: {count: away.length, by: awayBy}, clippedToNothing: {count: hidden.length, nodes: hidden.slice(0, 40)}, rest: still.census?.rest ?? null,
         examples: {fontCap: bad.metric.slice(0, 5), noInk: bad.noInk.slice(0, 5), painted: bad.painted.slice(0, 5), cut: bad.cut.slice(0, 5), cutByScrollingBox: cutExamples, moving: movingExamples}, notSettled: open, layoutAsPlain: still.layout,
         fontUsed: probe.fonts, holdsFor: 'the font this machine used, named in fontUsed', method: 'ink = picture as shown against picture with text fill transparent, inside each character box'};
       if (!Number.isFinite(facts.smallestPaintedCapPx)) facts.smallestPaintedCapPx = null;
-      out.push(n ? obs('text', clause, 'failed', bad.metric.length + ' node(s) whose font capital height is under ' + limit.toFixed(2) + ' px, ' + bad.noInk.length + ' with character(s) that paint no ink, ' + bad.painted.length + ' whose painted capital is under the limit, ' + bad.cut.length + ' cut by the window or by a box that cannot scroll', facts)
+      out.push(n ? obs('text', clause, 'failed', bad.metric.length + ' node(s) whose font capital height is under ' + limit.toFixed(2) + ' px, ' + bad.noInk.length + ' with character(s) that paint no ink, ' + bad.painted.length + ' whose painted capital is under the limit, ' + bad.cut.length + ' cut by the window or by a box that cannot scroll (' + (awayBy.window + awayBy['box that cannot scroll']) + ' of them with no part in view)', facts)
         : sf.length ? obs('text', clause, 'unproven', 'still visit: ' + sf.join('; '), facts)
         : !still.layout?.equal ? obs('text', clause, 'unproven', 'the still address does not lay out as the plain one: ' + (still.layout?.why ?? 'not compared'), facts)
         : open.metric || open.colour || open.moving ? obs('text', clause, 'unproven', open.metric + ' node(s) with no font capital height read, ' + open.colour + ' with a colour not read, ' + open.moving + ' moving (over pixels that changed between the two still pictures, or inside a running animation)', facts)
-        : open.scrollCut ? obs('text', clause, 'unproven', open.scrollCut + ' of ' + rows.length + ' node(s) are cut by a scrolling box; they are to be measured after scrolling that box (slice 2)', facts)
+        : open.scrollCut ? obs('text', clause, 'unproven', open.scrollCut + ' of ' + (rows.length + away.length) + ' node(s) are cut by a scrolling box or scrolled out of view in one; they are to be measured after scrolling that box (slice 2)', facts)
         : !rows.length ? obs('text', clause, 'unproven', 'no text found', facts)
         : obs('text', clause, 'satisfied', rows.length + ' text node(s): every character paints ink, font capital height and painted capital both at least ' + limit.toFixed(2) + ' px; ' + fontCapOnly + ' node(s) with no capital or digit judged by the font capital height and ink alone', facts));
     }

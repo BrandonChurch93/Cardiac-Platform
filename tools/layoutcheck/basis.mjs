@@ -25,6 +25,11 @@ export const limitSentence = (find, config, limit, sentence) => {
 // Not-applicable rules. Each needs (1) a positive census in this run and
 // (2) a sentence found above. "approved" is set only on the lead's ruling;
 // until then the rule reports unproven and says what it would have said.
+// Screens with no stage heart, by the lead's ruling of 4 December 2026, 4:45 PM MT. The sentence is the screen's own row in the kit.
+export const noStageHeart = {
+  'IN-2': {approved: true, file: 'kit/02A-SCREENS.md', sentence: 'eight cases as glass cards in an arc, each with its own small heart'},
+  'IN-3': {approved: true, file: 'kit/02A-SCREENS.md', sentence: 'Search line, three filters, a dense list of every case in `cases.list`'}
+};
 export const notApplicableRules = {
   'angles-below-medium': {approved: false, file: 'config/showcase.json', sentence: 'below it panels are flat sheets',
     clauses: ['inward-edge-ratio-and-text-slant', 'hover-panel-facing', 'square-list-or-document'],

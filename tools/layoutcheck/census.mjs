@@ -20,6 +20,27 @@ export function census(opts) {
   // clippers: after each call, the clipping boxes that really took something off, each with whether it can scroll.
   let clippers = [];
   const scrolls = (n, s) => (['auto', 'scroll'].includes(s.overflowY) && n.scrollHeight > n.clientHeight + 1) || (['auto', 'scroll'].includes(s.overflowX) && n.scrollWidth > n.clientWidth + 1);
+  const foldedBy = e => {
+    for (let n = e; n && n !== document.documentElement; n = n.parentElement) {
+      const s = cs(n);
+      if (s.display === 'inline' || s.display === 'contents') continue; // overflow does not clip there, and such a box reports no size
+      if ((s.overflowX !== 'visible' && n.clientWidth <= 0) || (s.overflowY !== 'visible' && n.clientHeight <= 0)) return desc(n);
+    }
+    return null;
+  };
+  // hiddenBy: for a box with no part in view, the nearest clipping ancestor that leaves nothing of it, or null when only the window does.
+  const hiddenBy = (e, r) => {
+    let l = r.left, t = r.top, rt = r.right, b = r.bottom;
+    for (let n = e; n && n !== document.documentElement; n = n.parentElement) {
+      const s = cs(n);
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const q = n.getBoundingClientRect();
+      if (s.overflowX !== 'visible') { l = Math.max(l, q.left); rt = Math.min(rt, q.right); }
+      if (s.overflowY !== 'visible') { t = Math.max(t, q.top); b = Math.min(b, q.bottom); }
+      if (!(rt - l > 0 && b - t > 0)) return {desc: desc(n), scrolls: scrolls(n, s)};
+    }
+    return null;
+  };
   const clippedOut = e => { for (let n = e; n && n !== document.documentElement; n = n.parentElement) if (nothing(cs(n))) return true; return false; };
   const clip = (e, r, own = false) => {
     let l = Math.max(0, r.left), t = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
@@ -95,7 +116,7 @@ export function census(opts) {
     elements.push(row);
   }
   // Text: one row per text node that paints inside the viewport.
-  const runs = [], clippedToNothing = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+  const runs = [], clippedToNothing = [], outOfView = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement, text = node.data;
     if (!parent || !text.trim() || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName) || !rendered(parent)) continue;
@@ -103,7 +124,16 @@ export function census(opts) {
     const r = range.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
     // Text clipped to nothing is not on the page, but it is listed by name so that real text cannot hide there unseen.
     if (clippedOut(parent)) { clippedToNothing.push({text: text.replace(/\s+/g, ' ').trim().slice(0, 80), in: desc(parent)}); continue; }
-    const c = clip(parent, r, true), by = clippers; if (!c) continue;
+    // A clipping box with no width or no height of its own (layout size, so a turned panel does not hide it) shows nothing of what it holds.
+    const folded = foldedBy(parent);
+    if (folded) { clippedToNothing.push({text: text.replace(/\s+/g, ' ').trim().slice(0, 80), in: desc(parent), by: folded + ' (a clipping box with no width or no height)'}); continue; }
+    const c = clip(parent, r, true), by = clippers;
+    if (!c) {
+      // No part of this text is in view. It is never dropped unseen: it is listed with what hides it.
+      const name = text.replace(/\s+/g, ' ').trim().slice(0, 80), h = hiddenBy(parent, r);
+      outOfView.push({text: name, in: desc(parent), rect: box(r), fontSize: parseFloat(cs(parent).fontSize), by: h ? (h.scrolls ? 'scrolling box' : 'box that cannot scroll') : 'window', ...(h ? {box: h.desc} : {})});
+      continue;
+    }
     const s = cs(parent), digits = {};
     for (let k = 0; k < text.length; k++) {
       const ch = text[k]; if (ch < '0' || ch > '9') continue;
@@ -134,7 +164,7 @@ export function census(opts) {
     document: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, pointerFine: matchMedia('(pointer: fine)').matches,
     host: host ? {i: index.get(host) ?? -1, data: {...host.dataset}, rect: box(host.getBoundingClientRect())} : null,
-    readout: host && typeof host.priorbeatReadout === 'function', elementCount: all.length, elements, runs, clippedToNothing};
+    readout: host && typeof host.priorbeatReadout === 'function', elementCount: all.length, elements, runs, clippedToNothing, outOfView};
 }
 
 // Last step of a visit, after the census and the picture: a hidden line is

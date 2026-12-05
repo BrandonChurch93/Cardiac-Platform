@@ -6,14 +6,14 @@ import {fileURLToPath} from 'node:url';
 export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
 const S = 'satisfied', F = 'failed', U = 'unproven';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
-  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', hair = 'inventory-width-count-and-crossings';
+  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings';
 const fx = (name, size, expect) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect});
 
 export const fixtures = [
-  fx('ok', 'wide', {[cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}),
-  fx('ok', 'medium', {[cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}),
-  fx('ok', 'phone', {[cap]: S, [runs]: S, [count]: S, [sheets]: S, [text]: S}),
-  fx('ok', 'tablet', {[cap]: S, [runs]: S, [count]: S, [sheets]: S, [text]: S}),
+  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}),
+  fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}),
+  fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [text]: S}),
+  fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [text]: S}),
   fx('unmarked-panel', 'wide', {[count]: F, [chips]: U, [wings]: U}),
   fx('unmarked-text', 'wide', {[count]: F}),
   fx('too-many-supporting', 'wide', {[count]: F}),
@@ -61,6 +61,12 @@ export const fixtures = [
   fx('line-below-window', 'wide', {[runs]: F}),
   fx('rows-cut-by-scroller', 'wide', {[runs]: U, [cap]: U}),
   fx('cut-by-fixed-box', 'wide', {[runs]: F, [cap]: F}),
+  fx('text-below-window', 'wide', {[cap]: F}),
+  fx('text-below-window', 'phone', {[cap]: F}),
+  fx('text-hidden-in-fixed-box', 'wide', {[cap]: F}),
+  fx('text-scrolled-out', 'wide', {[cap]: U}),
+  fx('text-in-closed-box', 'wide', {[cap]: S}),
+  fx('small-text-in-inline-overflow', 'wide', {[cap]: F}),
   fx('page-longer', 'wide', {[runs]: F}),
   fx('page-longer', 'phone', {[runs]: F}),
   fx('no-capitals', 'wide', {[cap]: S}),
@@ -71,7 +77,14 @@ export const fixtures = [
   fx('cut-by-window', 'medium', {[cap]: F}),
   fx('span-rule', 'wide', {[cap]: S, [text]: S}),
   fx('closed-details', 'medium', {[cap]: S}),
-  fx('heart-low', 'phone', {[sheets]: U}),
+  fx('heart-low', 'phone', {[sheets]: F, [stage]: F}),
+  fx('heart-small-in-tall-canvas', 'phone', {[sheets]: S, [stage]: U}),
+  fx('heart-too-high', 'wide', {[stage]: F}),
+  fx('heart-too-high', 'medium', {[stage]: F}),
+  fx('heart-off-middle', 'wide', {[stage]: F}),
+  fx('heart-off-middle', 'phone', {[stage]: F}),
+  fx('no-heart', 'wide', {[stage]: F}),
+  fx('no-heart', 'tablet', {[stage]: F}),
   fx('page-error', 'wide', {[runs]: F}),
   fx('console-error', 'medium', {[runs]: F}),
   fx('missing-file', 'phone', {[runs]: F}),

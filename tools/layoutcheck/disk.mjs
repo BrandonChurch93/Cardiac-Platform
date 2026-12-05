@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {decode, inkOf, sameLayout} from './ink.mjs';
+import {outlineOf} from './outline.mjs';
 import {judgeTuple} from './judge.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
@@ -20,10 +21,12 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   const census = c && JSON.parse(c);
   let still = null;
   if (record.still) {
-    const r = reader(record.still), sc = r('.still.census.json'), a1 = r('.still.a1.png'), a2 = r('.still.a2.png'), b = r('.still.b.png');
-    still = {record: record.still, census: sc && JSON.parse(sc), ink: null, layout: null, error: null};
+    const r = reader(record.still), sc = r('.still.census.json'), a1 = r('.still.a1.png'), a2 = r('.still.a2.png'), b = r('.still.b.png'), c = r('.still.c.png');
+    still = {record: record.still, census: sc && JSON.parse(sc), ink: null, layout: null, outline: null, error: null};
     try {
-      if (still.census && a1 && a2 && b) still.ink = inkOf({a1: await decode(a1), a2: await decode(a2), b: await decode(b), census: still.census});
+      const B = b && await decode(b);
+      if (still.census && a1 && a2 && B) still.ink = inkOf({a1: await decode(a1), a2: await decode(a2), b: B, census: still.census});
+      if (B && c) still.outline = outlineOf({b: B, c: await decode(c)});
       if (still.census && census) still.layout = sameLayout(census, still.census);
     } catch (e) { still.error = String(e.message ?? e).slice(0, 200); }
   }

@@ -108,14 +108,31 @@
     'slow-opening': () => { p.style.animation = 'fx-in 1200ms linear both'; },
     'never-rests': () => { p.style.animation = 'fx-pulse 900ms linear infinite alternate'; },
     'opening-too-long': () => { p.style.animation = 'fx-in 60s linear both'; },
+    'text-below-window': () => { document.body.style.overflow = 'visible'; main.style.overflow = 'visible'; main.append(el('p', {'data-layout-role': 'chrome', style: 'position:absolute;left:16px;top:120vh;margin:0'}, 'Below the window 12')); },
+    'text-hidden-in-fixed-box': () => { const s = el('div', {style: 'height:40px;overflow:hidden'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0">Hidden row 2</p>'); first.append(s); },
+    'text-scrolled-out': () => { const s = el('div', {style: 'height:40px;overflow:auto'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
+    'text-in-closed-box': () => { const s = el('div', {style: 'height:0;overflow:hidden'}, '<p style="margin:0">Folded away 3</p>'); first.append(s); },
+    'small-text-in-inline-overflow': () => { p.innerHTML = '<span style="overflow:hidden;font-size:11px">Rate 72 in a span</span>'; },
     'small-capitals': () => { p.style.fontSize = '11px'; },
-    'heart-low': () => { host.style.height = '70vh'; }
+    'heart-low': () => { host.style.height = '70vh'; },
+    'heart-small-in-tall-canvas': () => { host.style.height = '70vh'; },
+    'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {}
   };
   if (!faults[q]) throw Error('unknown fixture case ' + q);
   faults[q]();
   const g = canvas.getContext('2d'); canvas.width = Math.max(1, Math.round(host.clientWidth)); canvas.height = Math.max(1, Math.round(host.clientHeight));
   g.fillStyle = '#070605'; g.fillRect(0, 0, canvas.width, canvas.height);
-  g.fillStyle = '#7a2c22'; g.beginPath(); g.ellipse(canvas.width / 2, canvas.height / 2, canvas.width * .22, canvas.height * .4, 0, 0, 7); g.fill();
+  // The heart: an ellipse. At wide and medium its centre stands at 0.411 of the window's height; on sheets, in the middle of the canvas.
+  let e = {cx: canvas.width / 2, cy: canvas.height / 2, rx: canvas.width * .22, ry: canvas.height * .4};
+  if (band !== 'sheets') { e.cy = innerHeight * .411 - host.getBoundingClientRect().top; e.ry = Math.min(e.cy, canvas.height - e.cy) - 6; }
+  const hearts = {
+    'heart-too-high': () => { e.cy = canvas.height * .3; e.ry = canvas.height * .25; },
+    'heart-off-middle': () => { e.cx = canvas.width * .2; e.rx = canvas.width * .15; },
+    'no-heart': () => { e = null; },
+    'heart-small-in-tall-canvas': () => { e.cy = 150; e.ry = 100; }
+  };
+  if (hearts[q]) hearts[q]();
+  if (e) { g.fillStyle = '#7a2c22'; g.beginPath(); g.ellipse(e.cx, e.cy, e.rx, e.ry, 0, 0, 7); g.fill(); }
   host.dataset.heartReady = 'true';
 </script>
 </body>

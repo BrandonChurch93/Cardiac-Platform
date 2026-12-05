@@ -90,6 +90,8 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
 // the fill of all text transparent. The difference between the first and the third
 // is the ink the text really painted. It judges nothing.
 export const hideText = '*,*::before,*::after{-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;transition:none!important}';
+// A fourth picture is taken after every canvas is hidden as well: where it differs from the third, a canvas painted.
+export const hideCanvas = 'canvas{visibility:hidden!important}';
 export const stillPath = (path, frame = 0) => path + (path.includes('?') ? '&' : '?') + 'studyFrame=' + frame;
 export async function stillVisit(browser, {origin, path, code, viewport, id, dir, frame = 0, readyMs = 150000}) {
   const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [], address = stillPath(path, frame);
@@ -123,7 +125,10 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     await page.addStyleTag({content: hideText});
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     save('.still.b.png', await page.screenshot({type: 'png'}));
+    await page.addStyleTag({content: hideCanvas});
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    save('.still.c.png', await page.screenshot({type: 'png'}));
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
-  return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText};
+  return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText, hideCanvas};
 }
