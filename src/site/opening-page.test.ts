@@ -4,6 +4,7 @@ import {expect,it} from 'vitest';
 
 const sheet=parse(readFileSync(new URL('./story-frame.css',import.meta.url),'utf8'));
 const opening='.pb-story[data-active-section="S-1"]';
+const sheetNav='.pb-story:not([data-compact-nav]) > .pb-navbar';
 function declarations(selector:string,media=''){
   const found:Record<string,string>={};
   sheet.walkRules(rule=>{
@@ -13,10 +14,10 @@ function declarations(selector:string,media=''){
   });
   return found;
 }
-it('drops only the opening navbar paint; its layout and controls are not overridden',()=>{
-  const base=declarations('.pb-story > .pb-navbar'),first=declarations(opening+' > .pb-navbar');
+it('anchors the opening header to the page and retains the original fixed plate for later travel',()=>{
+  const base=declarations('.pb-story > .pb-navbar'),first=declarations(sheetNav);
   expect(base.position).toBe('fixed');expect(base.background).toContain('gradient');
-  expect(first).toEqual({background:'transparent','border-bottom':'0','backdrop-filter':'none','box-shadow':'none'});
+  expect(first).toEqual({position:'absolute',background:'transparent','border-bottom':'0','backdrop-filter':'none','box-shadow':'none'});
 });
 it('raises the S-1 desktop copy and gives its invitation a responsive touch target',()=>{
   const chapter='.pb-story #s-1', invitation=chapter+' > div:first-child > a';
@@ -53,7 +54,7 @@ it('uses one tracking value and the unscaled typeface at both opening sizes',()=
   }
 });
 it('outlines the keyboard-reachable opening nav action without adding a second gold invitation',()=>{
-  const nav=opening+' > .pb-navbar',action=nav+' > a:last-child';
+  const nav=sheetNav,action=nav+' > a:last-child';
   expect(declarations(action)).toMatchObject({border:'1px solid currentColor','border-radius':'999px',
     background:'transparent','white-space':'nowrap','min-height':'44px'});
   expect(declarations(nav+' nav a')['font-size']).toBe('clamp(14px,1.32vw,29px)');

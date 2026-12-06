@@ -17,21 +17,22 @@ html:has(.pb-story) {
   backdrop-filter: blur(16px);
   box-shadow: 0 1px 0 rgb(0 0 0 / 24%);
 }
-.pb-story[data-active-section="S-1"] > .pb-navbar {
+.pb-story:not([data-compact-nav]) > .pb-navbar {
+  position: absolute;
   background: transparent;
   border-bottom: 0;
   backdrop-filter: none;
   box-shadow: none;
 }
-.pb-story[data-active-section="S-1"] > .pb-navbar > a:first-child { font-size:clamp(22px,2.6vw,57px); }
-.pb-story[data-active-section="S-1"] > .pb-navbar nav a { font-size:clamp(14px,1.32vw,29px); }
-.pb-story[data-active-section="S-1"] > .pb-navbar > a:last-child {
+.pb-story:not([data-compact-nav]) > .pb-navbar > a:first-child { font-size:clamp(22px,2.6vw,57px); }
+.pb-story:not([data-compact-nav]) > .pb-navbar nav a { font-size:clamp(14px,1.32vw,29px); }
+.pb-story:not([data-compact-nav]) > .pb-navbar > a:last-child {
   align-self:center; justify-content:center; min-height:44px; padding:.32em 1.05em;
   white-space:nowrap; font-size:clamp(14px,1.16vw,25px); line-height:1.2;
   background:transparent; border:1px solid currentColor; border-radius:999px;
 }
-.pb-story[data-active-section="S-1"] > .pb-navbar > a:last-child > svg { display:none; }
-.pb-story[data-active-section="S-1"] > .pb-navbar > a:last-child:focus-visible {
+.pb-story:not([data-compact-nav]) > .pb-navbar > a:last-child > svg { display:none; }
+.pb-story:not([data-compact-nav]) > .pb-navbar > a:last-child:focus-visible {
   outline:2px solid var(--accent); outline-offset:-3px;
 }
 

@@ -7,6 +7,7 @@ import {approvedPlan} from '../app/caseSession';
 import {Arrow,DemoChip,Mark,Stage} from '../ui/chrome';
 import css from '../ui/room.module.css';
 import storyFrame from './story-frame.css?inline';
+import {bindOpeningNav} from './opening-nav';
 import {arrange,fixed,marker} from '../app/panelLayout';
 import {useBand} from '../app/useBand';
 import {reducedMotion,watchReducedMotion} from '../core/reduced-motion';
@@ -180,6 +181,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
     current.selected==='sketch'?'Return to your wall sketch':'Open your plan workspace';
   const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
   const story=React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(()=>{if(story.current)return bindOpeningNav(story.current);},[]);
   React.useLayoutEffect(()=>{
     const root=story.current;if(!root||index<5)return;
     const frame=root.querySelector<HTMLElement>('.pb-frame')!,casePage=root.querySelector<HTMLElement>('#s-7')!;
