@@ -612,8 +612,11 @@ export function panelsOutside({tuple, still, held = null, basis = null}) {
 // is made. A line over pixels of the heart that differ between the first and the last picture is not read there: unproven.
 // THE TWO THE KIT LETS COVER THE HEART. Nothing in the page tells the judge the cutting plane or the before-and-after divider, and
 // nothing is added to the product to tell them (lead, 5:34 PM). So on the views where the kit puts them (basis.mjs, heartExceptions)
-// the clause is unproven whatever the pictures read, and says what they read (lead, 7:13 PM: "if nothing in the page tells it, those
-// views read unproven for this clause and you name the views").
+// the clause is unproven wherever a thing read paints on the heart, or the pictures leave it unproven as they would on any view, and
+// says what they read (lead, 7:13 PM: "if nothing in the page tells it, those views read unproven for this clause and you name the
+// views"). Where nothing read paints on the heart and the cover of the marks holds it is satisfied (lead, 8:15 PM: "The sentence
+// says that nothing read paints on the heart, so the kit's exception was not called on, and that the page tells no cutting plane
+// or divider. ... a view with no painter has nothing to excuse"). A role fault of the panel kind fails it as on any view.
 export const NOT_OCCLUDERS = 'not read here: hairlines and their dots, controls with no text, the pointer\'s ring, anything drawn inside a canvas, and the element marked stage, which holds the heart';
 const marksToHide = (census, pick) => {
   if (!census?.elements) return [];
@@ -657,9 +660,13 @@ export function occluders({tuple, still, held = null, basis = null}) {
     return say('satisfied', 'none of the ' + counted + ' paints a pixel on the heart\'s shape' + how, {onTheHeart: []});
   };
   const excepted = got => { const x = heartExceptions[tuple.screen]; if (!x) return got;
-    const b = basis(x.file, x.sentence);
-    return {...got, result: 'unproven', reason: 'the kit lets ' + x.thing + ' cover the heart and puts it on ' + tuple.screen + ' (' + b.file + ' line ' + b.line + ': "' + b.quote + '"), and nothing in the page tells the judge which element that is, so nothing read on the heart here is held against the clause; the pictures read '
-      + got.result + ': ' + got.reason, facts: {...got.facts, pictures: {result: got.result, reason: got.reason}, exception: {screen: tuple.screen, thing: x.thing, basis: b}}}; };
+    const b = basis(x.file, x.sentence), kit = 'the kit lets ' + x.thing + ' cover the heart and puts it on ' + tuple.screen + ' (' + b.file + ' line ' + b.line + ': "' + b.quote + '")';
+    const facts = {...got.facts, pictures: {result: got.result, reason: got.reason}, exception: {screen: tuple.screen, thing: x.thing, basis: b}};
+    // A view with no painter has nothing to excuse (lead, 8:15 PM MT). Only this one word of the pictures passes; the cover of the
+    // marks is asked after it, in underTheMarks, as on every view.
+    if (got.result === 'satisfied') return {...got, facts, reason: 'nothing read paints on the heart\'s shape, so the kit\'s exception was not called on (' + kit + '; the page tells the judge no cutting plane and no divider): ' + got.reason};
+    return {...got, result: 'unproven', reason: kit + ', and nothing in the page tells the judge which element that is, so nothing read on the heart here is held against the clause; the pictures read '
+      + got.result + ': ' + got.reason, facts}; };
   return underTheMarks(excepted(read()), held, 'marked element or line of text');
 }
 

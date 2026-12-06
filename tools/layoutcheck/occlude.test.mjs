@@ -211,20 +211,65 @@ test('a card, a line of chrome, a notice and an element of a role the judge does
   }
 });
 
-test('on the views where the kit puts the cutting plane and the divider the clause is unproven, whatever the pictures read: nothing in the page tells the judge either', () => {
+test('on the views where the kit puts the cutting plane and the divider: satisfied where nothing read paints on the heart and the cover of the marks holds; unproven where anything read paints there or anything leaves it unproven; a role fault fails as on any view', () => {
   // lead, 5 December 2026, 7:13 PM MT: "if nothing in the page tells it, those views read unproven for this clause and you name the views"
+  // lead, 8:15 PM MT: "FI-9 and PL-4: YES, satisfied, where nothing the clause reads paints on the heart and the cover of the marks
+  // holds. The sentence says that nothing read paints on the heart, so the kit's exception was not called on, and that the page tells
+  // no cutting plane or divider. Anything read painting there, or anything that leaves the clause unproven on any view: unproven as
+  // now. A role fault of the panel kind fails as now. ... a view with no painter has nothing to excuse."
   const basis = (file, sentence) => ({file, line: 7, quote: sentence});
-  const on = (screen, s) => { const t = tuple({screen, id: screen + '/wide'}), p = page(), census = {...p, elements: p.elements.map(e => e.i === 1 ? {...e, screen} : e)};
+  const on = (screen, s, more = []) => { const t = tuple({screen, id: screen + '/wide'}), p = page(more), census = {...p, elements: p.elements.map(e => e.i === 1 ? {...e, screen} : e)};
     return J.judgeTuple({tuple: t, config, configText: '', visit, census, probe: {fonts: [], styles: []}, picture: {width: t.width, height: t.height}, basis, still: s}).observations.filter(o => o.clause === 'only-permitted-occluders'); };
-  const clear = still(covered({panels: PANELS, marks: CHIPS, texts: TEXTS})), over = still(covered({panels: PANELS, marks: [read(6, 'div.chip', 'chip', [1000, 378, 90, 28], 2500, 2500, [1000, 378, 1090, 406])], texts: TEXTS}));
+  const CHIP_OVER = [read(6, 'div.chip', 'chip', [1000, 378, 90, 28], 2500, 2500, [1000, 378, 1090, 406])];
+  const clear = still(covered({panels: PANELS, marks: CHIPS, texts: TEXTS})), over = still(covered({panels: PANELS, marks: CHIP_OVER, texts: TEXTS}));
+  const loose = [row(4, 'div.loose', {parent: 1, ancestors: [1], rect: [100, 700, 200, 100], visible: [100, 700, 200, 100], paint: {...none, background: true}}),
+    row(5, 'button', {parent: 4, ancestors: [4, 1], rect: [110, 710, 60, 48], visible: [110, 710, 60, 48], target: true})];
+  const sheet = [row(4, 'section.panel', {role: 'sheet', markedBy: 4, parent: 1, ancestors: [1], rect: LEFT, visible: LEFT, paint: {...none, background: true}})], SHEET = [read(4, 'section.panel', 'sheet', LEFT, 9000, 0)];
   for (const [screen, thing, sentence] of [['FI-9', 'the cutting plane', 'Glass cutting plane, layers lifting away, chamber sizes'], ['PL-4', 'the before-and-after divider', '`PL-4`: the divider drags.']]) {
-    for (const [s, read, begins] of [[clear, 'satisfied', 'none of the 2 panel(s), 1 other marked element(s) and 3 line(s) of text'], [over, 'failed', '1 of the 2 panel(s), 1 other marked element(s) and 3 line(s) of text on this view paints on the heart\'s shape: div.chip (chip)']]) {
-      const got = on(screen, s); assert.equal(got.length, 1);
-      assert.equal(got[0].result, 'unproven', screen + ' ' + read);
-      assert.ok(got[0].reason.startsWith('the kit lets ' + thing + ' cover the heart and puts it on ' + screen + ' (kit/02A-SCREENS.md line 7: "' + sentence + '"), and nothing in the page tells the judge which element that is, so nothing read on the heart here is held against the clause; the pictures read ' + read + ': ' + begins), got[0].reason);
-      assert.deepEqual([got[0].facts.pictures.result, got[0].facts.exception.screen, got[0].facts.exception.thing], [read, screen, thing]);
-    }
+    const kit = 'the kit lets ' + thing + ' cover the heart and puts it on ' + screen + ' (kit/02A-SCREENS.md line 7: "' + sentence + '")';
+    const waits = kit + ', and nothing in the page tells the judge which element that is, so nothing read on the heart here is held against the clause; the pictures read ';
+    const facts = o => [o.facts.pictures.result, o.facts.exception.screen, o.facts.exception.thing, o.facts.exception.basis.line];
+    // nothing read paints on the heart, and the cover of the marks holds: satisfied, and the sentence says the exception was not called on
+    let got = on(screen, clear); assert.equal(got.length, 1);
+    assert.equal(got[0].result, 'satisfied', screen);
+    assert.equal(got[0].limit, 'panelZones');
+    assert.ok(got[0].reason.startsWith('nothing read paints on the heart\'s shape, so the kit\'s exception was not called on (' + kit + '; the page tells the judge no cutting plane and no divider): '
+      + 'none of the 2 panel(s), 1 other marked element(s) and 3 line(s) of text on this view paints a pixel on the heart\'s shape; '), got[0].reason);
+    assert.ok(got[0].reason.endsWith(NOT_READ), got[0].reason);
+    assert.deepEqual(facts(got[0]), ['satisfied', screen, thing, 7]);
+    // a thing read painting there: unproven as before, with what the pictures read
+    got = on(screen, over); assert.equal(got.length, 1);
+    assert.equal(got[0].result, 'unproven', screen);
+    assert.ok(got[0].reason.startsWith(waits + 'failed: 1 of the 2 panel(s), 1 other marked element(s) and 3 line(s) of text on this view paints on the heart\'s shape: div.chip (chip)'), got[0].reason);
+    assert.deepEqual(facts(got[0]), ['failed', screen, thing, 7]);
+    // the pictures leave it unproven, as they would on any view: unproven as before
+    got = on(screen, still(covered({panels: PANELS, marks: CHIPS, texts: TEXTS}), null));
+    assert.equal(got[0].result, 'unproven', screen);
+    assert.ok(got[0].reason.startsWith(waits + 'unproven: no scene readout on this page'), got[0].reason);
+    got = on(screen, still(covered({panels: PANELS, marks: CHIPS, texts: [...TEXTS, text(3, 'span.clock', '12:01', 0, 0, null, 12)]})));
+    assert.equal(got[0].result, 'unproven', screen);
+    assert.ok(got[0].reason.startsWith(waits + 'unproven: 1 of the 4 line(s) of text on this view lies over pixels of the heart\'s shape that differ'), got[0].reason);
+    // the cover of the marks does not hold: a surface outside every mark leaves it unproven, though nothing read paints on the heart
+    got = on(screen, still(covered({texts: TEXTS})), loose);
+    assert.equal(got[0].result, 'unproven', screen);
+    assert.ok(got[0].reason.startsWith('not every surface is accounted for'), got[0].reason);
+    assert.deepEqual(facts(got[0]), ['satisfied', screen, thing, 7]);
+    // and with a thing read on the heart beside the loose surface: unproven, by the exception
+    got = on(screen, still(covered({marks: CHIP_OVER, texts: TEXTS})), loose);
+    assert.equal(got[0].result, 'unproven', screen);
+    assert.ok(got[0].reason.startsWith(waits + 'failed: '), got[0].reason);
+    // a role fault of the panel kind fails it, as on any view
+    got = on(screen, still(covered({panels: SHEET, texts: TEXTS})), sheet);
+    assert.equal(got[0].result, 'failed', screen);
+    assert.ok(got[0].reason.startsWith('failed by a role fault, not by paint on the heart: '), got[0].reason);
+    assert.ok(got[0].reason.includes('sheet at or above the medium breakpoint'), got[0].reason);
+    assert.ok(got[0].reason.endsWith('; the pictures show no marked element or line of text painting on the heart\'s shape'), got[0].reason);
+    got = on(screen, still(covered({panels: SHEET, marks: CHIP_OVER, texts: TEXTS})), sheet);
+    assert.equal(got[0].result, 'failed', screen);
+    assert.ok(got[0].reason.includes('; whether a marked element or line of text paints on the heart\'s shape the pictures do not show: ' + waits + 'failed: '), got[0].reason);
   }
-  // every other view is read as it stands
-  assert.equal(on('FI-4', clear)[0].result, 'satisfied'); assert.equal(on('FI-4', over)[0].result, 'failed');
+  // every other view is read as it stands, and says nothing of the exception
+  const plain = on('FI-4', clear)[0];
+  assert.equal(plain.result, 'satisfied'); assert.ok(plain.reason.startsWith('none of the 2 panel(s)'), plain.reason); assert.equal(plain.facts.exception, undefined);
+  assert.equal(on('FI-4', over)[0].result, 'failed');
 });
