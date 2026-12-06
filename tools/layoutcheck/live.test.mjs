@@ -21,7 +21,7 @@ import {readoutRefusal} from './readout.mjs';
 import {freeFirstLoadOf, readingPart, readingVoid, treeLine, treeLists, unlisted} from './tree.mjs';
 import {own} from './one-browser.mjs';
 import {serve} from './serve.mjs';
-import {browserPath, launch} from './visit.mjs';
+import {browserPath, launch, visit} from './visit.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText);
 const have = existsSync(browserPath()), fixtures = fixtureParts().flatMap(p => p.pages); // the judge's own pages, then each registered reading's
@@ -72,6 +72,25 @@ test('a saved file that is altered after the visit is refused', {skip, timeout: 
     writeFileSync(file, readFileSync(file, 'utf8').replace('"chrome"', '"main"')); // put the census back as it was
     writeFileSync(picture, readFileSync(join(dir, record.still.files.find(x => x.name.endsWith('.still.a1.png')).name)));
     await assert.rejects(judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)}), /file changed after it was written/);
+  } finally { await close(); await fx.close(); }
+});
+
+// THE CENSUS'S GUARD ON A CARD'S PATH (census.mjs; lead, 5 December 2026, 9:16 PM MT: the guard "STAYS, and it is owed a red of
+// its own"). The census resolves a card's address to a path only where the card is an `a` that has an address; for any other
+// element marked card the path is null, whatever attribute it carries. The judge fails a card that is not an `a` by its tag
+// (judge.mjs, cardOf), so no page of the table turns red when the guard is taken out: this test reads the saved census itself.
+// Its page `card-not-a-link-with-an-address` (a `div` marked card with href="/app/case/c-0417/findings/") is this test's own
+// and is not in the table of index.mjs. Beside it, the table's `card-is-a-card`, where the path must be the resolved one.
+test('the census gives a card\'s path only where the card is an `a` with an address: a `div` marked card that carries an address has none', {skip, timeout: 120000}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-card-path-')), {browser, close} = await own(t.signal, launch), fx = await serve(fixtureDir);
+  try {
+    const cardOn = async name => {
+      const record = await visit(browser, {origin: fx.origin, path: '/page.html?case=' + name, code: 'FX-1', viewport: {width: 1920, height: 1080}, id: 'fixture-' + name, dir, readyMs: 20000});
+      const census = JSON.parse(readFileSync(join(dir, record.files.find(x => x.name.endsWith('.census.json')).name), 'utf8')), cards = census.elements.filter(e => e.role === 'card');
+      assert.equal(cards.length, 1, name + ': one element marked card'); return {tag: cards[0].tag, ...cards[0].card};
+    };
+    assert.deepEqual(await cardOn('card-not-a-link-with-an-address'), {tag: 'div', href: '/app/case/c-0417/findings/', path: null, headings: []});
+    assert.deepEqual(await cardOn('card-is-a-card'), {tag: 'a', href: '/app/case/c-0417/findings/', path: '/app/case/c-0417/findings/', headings: []});
   } finally { await close(); await fx.close(); }
 });
 

@@ -327,6 +327,9 @@
     // The address written short, with a query and a mark after it: the path the browser resolves it to is the entry's own.
     'card-address-written-short': () => card('a', 'app/case/c-0417/findings/?from=board#top', 'Tobias Vellquern'),
     'card-not-a-link': () => card('div', null, 'Tobias Vellquern'),
+    // live.test.mjs's own page, not in the table of index.mjs: an element marked card that is not an `a` and carries an address.
+    // The census gives a card's path only where the card is an `a` with an address (census.mjs); here it must be null.
+    'card-not-a-link-with-an-address': () => card('div', '/app/case/c-0417/findings/', 'Tobias Vellquern'),
     'card-names-two-cases': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span> <span>Lucia Fenquell</span>'),
     'card-address-of-another-case': () => card('a', '/app/case/c-0415/findings/', 'Tobias Vellquern'),
     'card-holds-a-button': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span> <button type="button" style="min-height:48px;min-width:48px;font:inherit">More</button>'),
