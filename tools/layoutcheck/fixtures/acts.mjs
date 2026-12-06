@@ -18,6 +18,9 @@ const ink = share => '(' + share.toFixed(1) + ' to one decimal place';
 const kitChip = 'The kit: "Pressing the chip opens it again." (config/showcase.json, motion.interactions n ';
 // Which of the three was read, and the one ground on which the three fail below medium, as the reason prints them.
 const noControl = 'is not seen to hold a control: the judge owner\'s census lists as a control a link with an href, a button, a form field, a summary, and an element with a pressable role, a tabindex other than -1 or contenteditable (tools/layoutcheck/census.mjs, lines 97 and 98), and at rest it lists none with a part in view on the chip or in it';
+// The third of the named limit (ACTS.md, ruling 50): the census lists a control in the chip with no part in view, and the
+// reading's own filter drops it. The words say so, and what it is, up to the figures of its box.
+const notInView = title => noControl + '; it does list 1 there with no part in view, and this reading drops what has no part in view by its own filter (tools/layoutcheck/acts.mjs, stateOf, its first line), so no press is tried on it or on the chip\'s box: button "' + title + ' +" at left ';
 const byBrowser = 'that the browser itself reports disabled at rest (:disabled): the browser gives it no press';
 const byAria = 'that states aria-disabled "true" at rest: the page itself says it is not to be pressed';
 const ground = 'Either that chip stands for "Findings sheet", and then it cannot be pressed to open it again; or it does not, and then the panel that left folded into no chip (the same row: "The oldest panel moves back and shrinks to a chip."): the kit\'s line fails both ways. ' + kitChip;
@@ -141,6 +144,12 @@ export const actsFixtures = [
   fx('chip-no-control', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip). It ' + noControl + '. No press was made. ' + ground.replace('then it cannot be pressed to open it again', 'then the census lists no control to press it by and open it again')}),
   fx('chip-disabled', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip, words "Findings +"). It holds a control (button) ' + byBrowser + '. No press was made. ' + ground}),
   fx('chip-aria-disabled', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip, words "Findings +"). It holds a control (button) ' + byAria + '. No press was made. ' + ground}),
+  // THE THIRD OF THE NAMED LIMIT (ACTS.md, ruling 50; the lead, December 5, 2026, 6:59 and 8:15 PM MT): the census lists a
+  // control in the chip with no part in view. The result stands as built (failed, as the first of the three), and the words
+  // tell it from a chip where the census lists nothing. Twin: chip-no-control above at the same size, failed in the words of
+  // the first of the three, which end at "on the chip or in it. No press was made." and name no control.
+  fx('chip-control-unseen', 'wide', {[fold]: F}, {[fold]: notInView('Rhythm')}),
+  fx('chip-control-unseen', 'phone', {[fold]: F}, {[fold]: 'exactly one chip came with that press (div.chip). It ' + notInView('Findings')}),
   // Two chips came with the one press and the one the judge would press is disabled: the ground does not reach, and a chip
   // stands for a panel below medium only by the press. Unproven, never failed. Twin: chip-disabled at phone, one chip, failed.
   fx('chips-two-disabled', 'phone', {[fold]: U}, {[fold]: 'left the view and 2 chips came with that press. The one the judge would press (div.chip, words "Findings +") holds a control (button) ' + byBrowser + '. No press was made. Below medium a chip stands for a panel only by the press'}),

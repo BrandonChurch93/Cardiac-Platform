@@ -155,15 +155,19 @@ export function stateOf(c, band = null, claims = null) {
   const seen = c.elements.filter(e => e.visible), by = new Map((claims ?? []).map(x => [x.i, x])), sheets = band === 'sheets';
   const panels = seen.filter(e => PANEL.includes(e.role)).map(e => ({i: e.i, role: e.role, name: nameOf(c, e), says: stated(sheets ? by.get(e.i)?.label : by.get(e.i)?.id), desc: e.desc, box: e.visible, flat: flat(e)}));
   const controls = seen.filter(e => e.target).map(e => ({i: e.i, tag: e.tag, name: e.target.name, disabled: e.target.disabled, reached: e.target.reached, box: e.visible, rect: e.rect}));
-  const chips = seen.filter(e => e.role === 'chip').map(e => { const t = controls.find(x => x.i === e.i) ?? controls.find(x => c.elements.find(y => y.i === x.i).ancestors.includes(e.i));
-    return {i: e.i, name: nameOf(c, e), says: stated(sheets ? t?.name : by.get(e.i)?.controls), desc: e.desc, control: t ? {i: t.i, name: t.name, box: t.box, disabled: t.disabled, pressable: !t.disabled && t.reached, desc: c.elements.find(y => y.i === t.i).desc, off: by.get(e.i)?.holds?.find(h => h.i === t.i) ?? null} : null}; });
+  // A control the census lists in a chip with no part in view is dropped by the filter above, and the chip then reads as one on
+  // which the census lists no control with a part in view. What was dropped is kept beside it (unseen: what it is, its name, its
+  // box), so that the reason can say so (ACTS.md, ruling 50, the third of the named limit). It decides nothing.
+  const dropped = e => c.elements.filter(y => y.target && !y.visible && (y.ancestors ?? []).includes(e.i)).map(y => ({element: y.desc, name: y.target.name ?? '', rect: y.rect}));
+  const chips = seen.filter(e => e.role === 'chip').map(e => { const t = controls.find(x => x.i === e.i) ?? controls.find(x => c.elements.find(y => y.i === x.i).ancestors.includes(e.i)), unseen = t ? [] : dropped(e);
+    return {...(unseen.length ? {unseen} : {}), i: e.i, name: nameOf(c, e), says: stated(sheets ? t?.name : by.get(e.i)?.controls), desc: e.desc, control: t ? {i: t.i, name: t.name, box: t.box, disabled: t.disabled, pressable: !t.disabled && t.reached, desc: c.elements.find(y => y.i === t.i).desc, off: by.get(e.i)?.holds?.find(h => h.i === t.i) ?? null} : null}; });
   return {panels, chips, controls};
 }
 // Whether a press changed the page, which decides only whether the page is put back (by Escape, or by a load) and never which
 // panel is which: what it compared before ruling 49, and the statements with it.
 const sig = s => JSON.stringify([s.panels.map(p => [p.role, p.name, p.says]), s.chips.map(p => [p.name, p.says]), s.controls.map(x => [x.tag, x.name, x.box.map(Math.round)])]);
 // A step of the chain: every open panel and every chip by its statement (name: null where it states nothing, with the element).
-const lite = s => ({panels: s.panels.map(p => ({role: p.role, name: p.says, ...(p.says === null ? {element: p.desc} : {})})), chips: s.chips.map(p => ({name: p.says, ...(p.says === null ? {element: p.desc} : {}), ...(!p.control ? {control: 'none'} : stated(p.control.name) === null ? {control: 'unnamed', controlElement: p.control.desc} : {})}))});
+const lite = s => ({panels: s.panels.map(p => ({role: p.role, name: p.says, ...(p.says === null ? {element: p.desc} : {})})), chips: s.chips.map(p => ({name: p.says, ...(p.says === null ? {element: p.desc} : {}), ...(!p.control ? {control: 'none'} : stated(p.control.name) === null ? {control: 'unnamed', controlElement: p.control.desc} : {}), ...(p.unseen?.length ? {unseen: p.unseen} : {})}))});
 // The panels of a state that state nothing, in words (ruling 49): never passed and never failed, so the fold clause is unproven.
 export const UNSTATED = {wide: 'states no id', medium: 'states no id', sheets: 'states no aria-label'};
 export const unstatedOf = (s, band, when) => s.panels.filter(p => p.says === null).map(p => ({element: p.desc, role: p.role, when, why: UNSTATED[band]}));
@@ -187,19 +191,26 @@ export const KIT_CHIP = 'Pressing the chip opens it again.';
 // hears a press itself, and an element in it that hears one and is none of what the census lists, read the same, and no press
 // is tried on the chip's own box (ACTS.md, ruling 50, named limit). The reading's own test holds the two lines as they stand.
 const UNSEEN = 'is not seen to hold a control: the judge owner\'s census lists as a control a link with an href, a button, a form field, a summary, and an element with a pressable role, a tabindex other than -1 or contenteditable (tools/layoutcheck/census.mjs, lines 97 and 98), and at rest it lists none with a part in view on the chip or in it';
+// The third of the named limit (the lead, December 5, 2026, 6:59 PM MT; ordered 8:15 PM MT): where the census does list a control
+// in the chip, with no part in view, the reason says so after the words above: how many, what each is and its box, that no
+// part of it is in view, and that the dropping is this reading's own filter. The result is as built.
+const listedAt = x => x.element + (x.name ? ' "' + x.name + '"' : ' (no name)') + (Array.isArray(x.rect) ? ' at left ' + x.rect[0] + ', top ' + x.rect[1] + ', ' + x.rect[2] + ' wide and ' + x.rect[3] + ' high' : ' with no box given');
+const DROPPED = 'this reading drops what has no part in view by its own filter (tools/layoutcheck/acts.mjs, stateOf, its first line)';
+const unseenSays = list => UNSEEN + (list?.length ? '; it does list ' + list.length + ' there with no part in view, and ' + DROPPED + ', so no press is tried on it or on the chip\'s box: ' + list.map(listedAt).join('; ')
+  + ' (px, ' + (list.length === 1 ? 'its box as the census gives it' : 'their boxes as the census gives them') + ')' : '');
 export const noPressKind = control => !control ? 'no-control' : control.off?.browser ? 'browser-disabled' : control.off?.aria === 'true' ? 'aria-disabled' : 'disabled';
 // What stopped the chain where no press was made on a chip, in the record's own words (the lead, December 5, 2026, 6:59 PM MT):
 // "cannot be pressed" is said only where the page itself says it, the two disabled kinds. Where the census lists no control
 // with a part in view on the chip or in it, that is said and no more. The fourth word is a guard no page reaches (ACTS.md, ruling 50).
-export const stoppedSays = (chip, element, control) => { const who = 'the chip ' + (chip === null ? '(' + (element ?? 'a chip') + ')' : '"' + chip + '"'), kind = noPressKind(control);
-  return kind === 'no-control' ? 'the census lists no control with a part in view on ' + who + ' or in it, so no press was made'
+export const stoppedSays = (chip, element, control, unseen = []) => { const who = 'the chip ' + (chip === null ? '(' + (element ?? 'a chip') + ')' : '"' + chip + '"'), kind = noPressKind(control);
+  return kind === 'no-control' ? 'the census lists no control with a part in view on ' + who + ' or in it' + (unseen?.length ? ' (it lists ' + unseen.length + ' there with no part in view, dropped by this reading\'s own filter: ' + unseen.map(listedAt).join('; ') + ')' : '') + ', so no press was made'
     : kind === 'browser-disabled' ? who + ' holds a control that cannot be pressed: the browser reports it disabled (:disabled)'
     : kind === 'aria-disabled' ? who + ' holds a control that the page says is not to be pressed: it states aria-disabled "true"'
     : who + ' holds a control that the census reads disabled at rest, so no press was made'; };
 export function noPressSays(n, band, config) {
   const row = config.motion.interactions.find(x => typeof x.moves === 'string' && x.moves.includes(KIT_CHIP)), c = n.control, sheets = band === 'sheets', P = '"' + n.panel + '"';
   const folds = row ? row.moves.replace(KIT_CHIP, '').trim() : '', el = n.element ?? 'a chip';
-  const which = n.kind === 'no-control' ? UNSEEN
+  const which = n.kind === 'no-control' ? unseenSays(n.unseen)
     : n.kind === 'browser-disabled' ? 'holds a control (' + c.element + ') that the browser itself reports disabled at rest (:disabled)' + (c.aria === 'true' ? ' and that states aria-disabled "true"' : '') + ': the browser gives it no press'
     : n.kind === 'aria-disabled' ? 'holds a control (' + c.element + ') that states aria-disabled "true" at rest: the page itself says it is not to be pressed'
     : 'holds a control (' + c.element + ') that the census reads disabled at rest';
@@ -207,7 +218,7 @@ export function noPressSays(n, band, config) {
   if (!sheets) return {result: 'failed', words: 'The oldest panel ' + P + ' folded into a chip after press ' + n.afterPress + ', and the chip that names its place (' + el + ', aria-controls "' + n.chip + '") ' + which + '. No press was made. ' + kit};
   const words = n.chip === null ? '' : ', words "' + n.chip + '"';
   if (n.came === 1) return {result: 'failed', words: 'After press ' + n.afterPress + ' the panel ' + P + ' left the view and exactly one chip came with that press (' + el + words + '). It ' + which + '. No press was made. '
-    + 'Either that chip stands for ' + P + ', and then ' + (n.kind === 'no-control' ? 'the census lists no control to press it by and open it again' : 'it cannot be pressed to open it again') + '; or it does not, and then the panel that left folded into no chip' + (folds ? ' (the same row: "' + folds + '")' : '') + ': the kit\'s line fails both ways. ' + kit};
+    + 'Either that chip stands for ' + P + ', and then ' + (n.kind === 'no-control' ? 'the census lists no control ' + (n.unseen?.length ? 'with a part in view ' : '') + 'to press it by and open it again' : 'it cannot be pressed to open it again') + '; or it does not, and then the panel that left folded into no chip' + (folds ? ' (the same row: "' + folds + '")' : '') + ': the kit\'s line fails both ways. ' + kit};
   return {result: 'unproven', words: 'After press ' + n.afterPress + ' the panel ' + P + ' left the view and ' + (n.came ?? 'an unknown number of') + ' chips came with that press. The one the judge would press (' + el + words + ') ' + which + '. No press was made. '
     + 'Below medium a chip stands for a panel only by the press (' + cite(49) + '): with more than one chip come, the judge cannot say that the one it cannot press is the one that stands for ' + P + ', so the clause is neither passed nor failed (' + cite(50) + ').'};
 }
@@ -275,7 +286,7 @@ export function chainVerdict(steps, band, config) {
       + (chip.control === 'unnamed' ? '; a control without a name was found in it (' + chip.controlElement + '): a visitor can press it, and this judge, which tells a chip below medium by the name of its control, does not (' + cite(50) + ')' : '')); return; }
     // How many chips came with this press is kept beside the chip to be pressed (came): below medium the three of ruling 50 fail
     // only where it is one.
-    out.folds++; out.pending = {panel: gone[0], chip: wordless ? null : chip.name, ...(wordless ? {element: chip.element ?? null} : {})}; out.came = fresh.length; out.events.push('press ' + k + ': ' + what + ', "' + gone[0] + '" folded into a chip');
+    out.folds++; out.pending = {panel: gone[0], chip: wordless ? null : chip.name, ...(wordless ? {element: chip.element ?? null} : {}), ...(chip.unseen?.length ? {unseen: chip.unseen} : {})}; out.came = fresh.length; out.events.push('press ' + k + ': ' + what + ', "' + gone[0] + '" folded into a chip');
   };
   for (let k = 1; k < steps.length; k++) {
     const prev = steps[k - 1], cur = steps[k], added = cur.panels.filter(p => !names(prev).includes(p.name)), freshChips = freshOf(prev, cur);
@@ -805,12 +816,14 @@ async function work(page, save, where, config, {act: did, load: loadAgain}, stat
       if (v.pending) {
         if (chain.chipPresses >= ACTS.chain.chipPresses) break;
         const chip = v.pending.chip === null ? null : cur.chips.find(x => x.says === v.pending.chip);
+        // What the filter dropped inside the chip the verdict would press comes with the verdict (pending.unseen): below medium a
+        // chip without words is told by its place among such chips, which the verdict alone knows (ruling 50, the third of the limit).
         // No control, or a disabled one (the browser's own word, or aria-disabled "true"): no press is made. Which of the three
         // it is, and how many chips came with the press, is kept for the judge (noPress; ruling 50). A control that is there and
         // not disabled is tried at its middle, and whether the press lands is the page's own word at that point, asked inside the act.
         if (!chip?.control || chip.control.disabled) { const k = chip?.control ?? null, element = chip?.desc ?? v.pending.element ?? null;
-          chain.noPress = {chip: v.pending.chip, element, panel: v.pending.panel, afterPress: steps.length - 1, came: v.came ?? null, kind: noPressKind(k), control: k ? {element: k.desc, name: k.name, browser: k.off?.browser ?? null, aria: k.off?.aria ?? null} : null};
-          chain.stopped = stoppedSays(v.pending.chip, element, k); break; }
+          chain.noPress = {chip: v.pending.chip, element, panel: v.pending.panel, afterPress: steps.length - 1, came: v.came ?? null, kind: noPressKind(k), control: k ? {element: k.desc, name: k.name, browser: k.off?.browser ?? null, aria: k.off?.aria ?? null} : null, ...(!k && v.pending.unseen?.length ? {unseen: v.pending.unseen} : {})};
+          chain.stopped = stoppedSays(v.pending.chip, element, k, k ? [] : v.pending.unseen); break; }
         if (!await act('chip', centre(chip.control.box), chip.control.name, {reopens: v.pending.panel}, chip.control.i)) break;
         chain.chipPresses++;
       } else {

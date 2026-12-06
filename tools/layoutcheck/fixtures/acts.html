@@ -107,6 +107,9 @@
     'chip-disabled': {opener: true, chipHolds: 'disabled'},      // the chip's button is disabled: the browser itself gives it no press
     'chip-aria-disabled': {opener: true, chipHolds: 'aria'},     // the chip's button states aria-disabled "true", and would open the panel if it were pressed
     'chip-nameless': {opener: true, chipHolds: 'nameless'},      // the chip holds its words and a button with no name: a visitor can press it
+    // The third of ruling 50's named limit: the chip holds its words and a button the census lists with no part in view (a box of
+    // no size that cuts what it holds). Twin: chip-no-control, where the census lists no control in the chip at all.
+    'chip-control-unseen': {opener: true, chipHolds: 'unseen'},
     'chips-two-disabled': {opener: true, chipHolds: 'disabled', twoCome: true}, // two chips come with the one press, and the first of them is disabled
     // A chip stands at rest, and leaves with the very press that folds the first panel into a chip of the same words (ruling 51).
     'chip-returns': {opener: true, alike: true, leaves: true}
@@ -177,7 +180,9 @@
     // o.chipHolds: what stands inside the chip. A button (the page as the kit says), words and no control, a button the browser
     // holds disabled, a button that states aria-disabled "true" and is a button in all else (pressed, it opens the panel), or
     // the words beside a button that has no name (no words, no aria-label, no title) and opens the panel like any other.
-    const inside = o.chipHolds === 'none' ? '<span>' + p.title + ' +</span>' : o.chipHolds === 'nameless' ? '<span>' + p.title + ' +</span><button></button>'
+    const inside = o.chipHolds === 'none' ? '<span>' + p.title + ' +</span>'
+      : o.chipHolds === 'unseen' ? '<span>' + p.title + ' +</span><i style="display:block;width:0;height:0;overflow:hidden"><button>' + p.title + ' +</button></i>'
+      : o.chipHolds === 'nameless' ? '<span>' + p.title + ' +</span><button></button>'
       : '<button' + (o.chipHolds === 'disabled' ? ' disabled' : o.chipHolds === 'aria' ? ' aria-disabled="true"' : '') + '>' + p.title + ' +</button>';
     const c = {panel: p, e: el('div', {'data-layout-role': 'chip', class: 'chip', ...names}, inside)};
     c.e.querySelector('button')?.addEventListener('click', () => { if (!o.chip) return; chips.splice(chips.indexOf(c), 1); c.e.remove(); add(p); });

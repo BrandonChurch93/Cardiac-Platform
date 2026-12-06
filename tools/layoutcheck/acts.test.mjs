@@ -645,6 +645,54 @@ const playedPage = ({frameAt, quadAt, runningAt = () => [], costMs = 1}) => { le
       t = end !== undefined && end - t0 <= capMs ? end : t0 + capMs; return {frames: later.filter(f => f <= t).length, ms: t - t0}; }}}; };
 const every = (ms, from, to) => { const out = []; for (let f = from; f <= to; f += ms) out.push(f); return out; };
 
+test('a chip whose control the census lists with no part in view (ruling 50, the third of the named limit): the result stands as built, and the words tell it from a chip where the census lists nothing', () => {
+  const {stoppedSays} = actsAll, UN = 'is not seen to hold a control: the judge owner\'s census lists as a control a link with an href, a button, a form field, a summary, and an element with a pressable role, a tabindex other than -1 or contenteditable (tools/layoutcheck/census.mjs, lines 97 and 98), and at rest it lists none with a part in view on the chip or in it';
+  // the census as the judge owner's gives it: the chip in view, and a button in it with a box and no part in view
+  const el = (i, role, extra = {}) => ({i, role, desc: 'div.chip', visible: [0, 0, 10, 10], rect: [0, 0, 10, 10], transforms: [], ancestors: [], ...extra});
+  const button = extra => el(1, null, {desc: 'button', tag: 'button', ancestors: [0], target: {name: 'Findings +', disabled: false, reached: false}, ...extra});
+  const hidden = stateOf({elements: [el(0, 'chip'), button({visible: null, rect: [40, 300, 86.4, 21]})], runs: []}, 'wide', [{i: 0, role: 'chip', id: null, label: null, controls: 'panel-findings'}]).chips[0];
+  assert.equal(hidden.control, null, 'the reading\'s own filter drops it: the chip reads as the first of the three');
+  assert.deepEqual(hidden.unseen, [{element: 'button', name: 'Findings +', rect: [40, 300, 86.4, 21]}], 'and what the census lists there is kept, with what it is and its box');
+  assert.equal(noPressKind(hidden.control), 'no-control');
+  // its twins: a chip in which the census lists nothing, and one whose button has a part in view
+  const bare = stateOf({elements: [el(0, 'chip')], runs: []}, 'wide', []).chips[0]; assert.equal(bare.control, null); assert.ok(!('unseen' in bare), 'nothing listed, nothing kept');
+  const seen = stateOf({elements: [el(0, 'chip'), button({})], runs: []}, 'wide', []).chips[0]; assert.equal(seen.control.desc, 'button'); assert.ok(!('unseen' in seen), 'a control with a part in view is the chip\'s control');
+  // a control with no part in view that is outside the chip is not the chip's
+  assert.ok(!('unseen' in stateOf({elements: [el(0, 'chip'), button({visible: null, ancestors: []})], runs: []}, 'wide', []).chips[0]));
+  // the words: the first of the three word for word, then what the census does list, what it is, its box, and whose filter drops it
+  const told = '; it does list 1 there with no part in view, and this reading drops what has no part in view by its own filter (tools/layoutcheck/acts.mjs, stateOf, its first line), so no press is tried on it or on the chip\'s box: button "Findings +" at left 40, top 300, 86.4 wide and 21 high (px, its box as the census gives it)';
+  const kit = 'The kit: "' + KIT_CHIP + '" (config/showcase.json, motion.interactions n 8, "' + config.motion.interactions.find(x => x.n === 8).name + '"; ACTS.md, ruling 50).';
+  const n = (band, more = {}) => ({chip: band === 'sheets' ? null : 'panel-findings', element: 'div.chip', panel: band === 'sheets' ? 'Findings sheet' : 'panel-findings', afterPress: 1, came: 1, kind: 'no-control', control: null, ...more});
+  for (const band of ['wide', 'medium']) { const w = noPressSays(n(band, {unseen: hidden.unseen}), band, config); assert.equal(w.result, 'failed', 'the result stands as built');
+    assert.equal(w.words, 'The oldest panel "panel-findings" folded into a chip after press 1, and the chip that names its place (div.chip, aria-controls "panel-findings") ' + UN + told + '. No press was made. ' + kit);
+    const none = noPressSays(n(band), band, config); assert.equal(none.result, 'failed');
+    assert.equal(none.words, 'The oldest panel "panel-findings" folded into a chip after press 1, and the chip that names its place (div.chip, aria-controls "panel-findings") ' + UN + '. No press was made. ' + kit, 'where the census lists nothing the words stand as they stood');
+    assert.ok(!none.words.includes('it does list') && !w.words.includes(UN + '. No press'), 'each says what the other does not'); }
+  // below medium: failed by the ground where one chip came, and the ground says a part in view; unproven where two came
+  const one = noPressSays(n('sheets', {unseen: hidden.unseen}), 'sheets', config); assert.equal(one.result, 'failed');
+  assert.equal(one.words, 'After press 1 the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip). It ' + UN + told + '. No press was made. Either that chip stands for "Findings sheet", and then the census lists no control with a part in view to press it by and open it again; or it does not, and then the panel that left folded into no chip (the same row: "The oldest panel moves back and shrinks to a chip."): the kit\'s line fails both ways. ' + kit);
+  assert.ok(noPressSays(n('sheets'), 'sheets', config).words.includes('and then the census lists no control to press it by and open it again;'), 'where the census lists nothing the ground stands as it stood');
+  const two = noPressSays(n('sheets', {unseen: hidden.unseen, came: 2}), 'sheets', config); assert.equal(two.result, 'unproven'); assert.ok(two.words.includes('The one the judge would press (div.chip) ' + UN + told + '. No press was made. Below medium'));
+  // two listed, and one with no name
+  const more = noPressSays(n('wide', {unseen: [...hidden.unseen, {element: 'a.more', name: '', rect: [0, 0, 5, 5]}]}), 'wide', config).words;
+  assert.ok(more.includes('; it does list 2 there with no part in view, and this reading drops') && more.includes('box: button "Findings +" at left 40, top 300, 86.4 wide and 21 high; a.more (no name) at left 0, top 0, 5 wide and 5 high (px, their boxes as the census gives them). No press was made.'));
+  // the record's own word for what stopped the chain says the same
+  assert.equal(stoppedSays('panel-findings', 'div.chip', null, hidden.unseen), 'the census lists no control with a part in view on the chip "panel-findings" or in it (it lists 1 there with no part in view, dropped by this reading\'s own filter: button "Findings +" at left 40, top 300, 86.4 wide and 21 high), so no press was made');
+  assert.equal(stoppedSays('panel-findings', 'div.chip', null), 'the census lists no control with a part in view on the chip "panel-findings" or in it, so no press was made');
+  assert.equal(stoppedSays('panel-findings', 'div.chip', null, []), stoppedSays('panel-findings', 'div.chip', null));
+  // the filter the words name stands where they say, and the visit hands what it dropped to the record
+  const src = readFileSync(join(root, 'tools/layoutcheck/acts.mjs'), 'utf8'), at = src.indexOf('export function stateOf(');
+  assert.ok(src.slice(at).split('\n')[1].includes('const seen = c.elements.filter(e => e.visible)'), 'stateOf, its first line');
+  assert.ok(src.includes('...(!k && v.pending.unseen?.length ? {unseen: v.pending.unseen} : {})') && src.includes('stoppedSays(v.pending.chip, element, k, k ? [] : v.pending.unseen)'), 'the visit keeps what the filter dropped');
+  // the chip the verdict would press carries what was dropped in it: at wide by the place it names, below medium by its place among the chips without words
+  const P = name => ({role: 'supporting', name}), step = (kind, panels, chips = []) => ({kind, panels, chips});
+  const atWide = chainVerdict([step('rest', [P('panel-a'), P('panel-b')]), step('open', [P('panel-b'), P('panel-c')], [{name: 'panel-a', control: 'none', unseen: hidden.unseen}])], 'wide', config);
+  assert.deepEqual(atWide.pending, {panel: 'panel-a', chip: 'panel-a', unseen: hidden.unseen});
+  const below = chainVerdict([step('rest', [{role: 'main', name: 'A sheet'}], [{name: null, element: 'div.chip', control: 'none'}]), step('open', [{role: 'main', name: 'B sheet'}], [{name: null, element: 'div.chip', control: 'none'}, {name: null, element: 'div.chip', control: 'none', unseen: hidden.unseen}])], 'sheets', config);
+  assert.deepEqual(below.pending, {panel: 'A sheet', chip: null, element: 'div.chip', unseen: hidden.unseen}, 'the second chip without words is the one that came, and what was dropped in it comes with it');
+  const plain = chainVerdict([step('rest', [P('panel-a'), P('panel-b')]), step('open', [P('panel-b'), P('panel-c')], [{name: 'panel-a', control: 'none'}])], 'wide', config);
+  assert.deepEqual(plain.pending, {panel: 'panel-a', chip: 'panel-a'}, 'nothing dropped, nothing carried');
+});
 test('settled, one pair of readings (ruling 52): no running animation with an end before or after, 100 ms and two frames of the page between, within 0.5 px; and nothing the mended rule calls settled was unsettled by the rule before it', () => {
   const {settledPair} = actsAll, S = ACTS.settle;
   assert.equal(typeof settledPair, 'function', 'acts.mjs exports settledPair');

@@ -322,6 +322,20 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       both. The words that would tell them apart (that the census lists a control there, what it is and its box, that no
       part of it is in view, and that the dropping is this reading's own filter) are ruled and owed; they need a page
       of their own with its twin.
+      BUILT (ordered by the lead, December 5, 2026, 8:15 PM MT: "D's third case, as owed"). The filter keeps what it
+      drops inside a chip left with no control (`stateOf`, `unseen`: what it is, its name, its box as the census gives
+      it). The reason then says, after the words of the first of the three and before "No press was made": "it does
+      list N there with no part in view, and this reading drops what has no part in view by its own filter
+      (tools/layoutcheck/acts.mjs, stateOf, its first line), so no press is tried on it or on the chip's box", and
+      then each one by its description, its name and its box. Below medium the ground then says "the census lists no
+      control with a part in view to press it by". The record's word (`chain.stopped`) says the same, and the record
+      keeps the list (`chain.noPress.unseen`). The result does not change: failed at wide and medium; below medium
+      failed by the ground, and unproven where two or more chips came. Where the census lists nothing in the chip the
+      words stand as they stood, word for word, so a reason without "it does list" is one where the census listed no
+      control in the chip at all.
+      Named limit: "no part in view" is the census's own word (its `visible` is null: nothing of the box is left by
+      the window and the boxes that clip). The reading does not say why. By reading `census.mjs`, and held by no page:
+      a control that would come into view by a scroll reads the same.
     - The fourth word is a guard (the lead, 6:43 and 6:59 PM MT). The census's `disabled` comes true in one line only
       (`census.mjs`, line 151: `e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true'`), by the two ways
       the reading names. A `disabled` attribute on an element that is no form control makes neither true: the census
@@ -334,6 +348,9 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       (the lead, 6:43 PM MT). The path with a press reads the same way: the chip that came is pressed, and a press that
       does not open the panel fails, whatever other chips stand.
     - Pages: `chip-no-control`, `chip-disabled` and `chip-aria-disabled`, each at wide and at phone (failed, by the words);
+      `chip-control-unseen` at wide and at phone (failed, in the words of the third of the limit; its twin is
+      `chip-no-control` at the same size, failed in words that name no control, and each reason holds what the other
+      does not);
       `chips-two-disabled` at phone (two chips came, the first disabled: unproven); `chip-nameless` at phone (unproven,
       with the gained words). Twins: `fold` at wide and phone (satisfied); `chip-disabled` at phone against
       `chips-two-disabled`; `chip-no-control` at phone against `chip-nameless`.
@@ -399,21 +416,21 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
 
 ## What a pass's self-test shows of the acts, and what it does not
 
-A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 74 pages
-(ruling 47). The judge owner's live fixture test judges the same 74 in a part of its own.
+A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 76 pages
+(ruling 47). The judge owner's live fixture test judges the same 76 in a part of its own.
 
 What it shows of the acts, on every pass: each of the four clauses satisfied and failed (the facing, the dimming, the
 pointer's light, the fold), and unproven or not applicable where a page is written so; the ink of a dimmed panel at the six
 known opacities (0.5, 0.8 and 1, on flat panels and on turned ones), each held to its own figure; a press that asks for a
 download, refused and counted; a press that moves the address, counted and the page loaded again; and the page that gives no
-readout, unproven in those words. A pass stops at the self-test if one page of the 74 is judged otherwise than written.
+readout, unproven in those words. A pass stops at the self-test if one page of the 76 is judged otherwise than written.
 
 What it does not show: the 16 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
 address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
 real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
 them. Nor does it show the page that never answers (ruling 40): that one too is judged by the acts' own suite alone.
 It costs time: the 45 pages the list held before ruling 41 took 348 to 361 s in the judge owner's live test on the builder's
-machine (December 5, 2026); the 74 it holds now have not been timed there; and a pass's self-test carries them every time.
+machine (December 5, 2026); the 76 it holds now have not been timed there; and a pass's self-test carries them every time.
 
 ## The heart's box, and a held frame
 
