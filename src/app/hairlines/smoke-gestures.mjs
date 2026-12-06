@@ -1,4 +1,4 @@
-// FIXTURE smoke for six gestures that begin on a spot: what each press ended as, and how far the heart turned.
+// FIXTURE smoke for nine gestures at a spot (eight begin on it, one on the tissue beside it): what each press ended as, and how far the heart turned.
 // Not product evidence as to the spot and not the judge.
 //
 // FIXTURE: the spot. The frame and its anchors are made up, and a "show": "dwell" label is added to the config in
@@ -21,6 +21,11 @@
 // the scene's own eyeTurnPerPx and the scene's own slop, to 0.5 px of the hand. Two more gestures, 8 and 9, are the
 // longest drag: from the spot across to one pixel inside the box of [data-layout-role="stage"], by a mouse and by a finger.
 // The lag from the hand's last move to the first picture that holds its turn is printed and judges nothing.
+// A DEBT OF THE PRODUCT, named here (the lead, 5 December 2026): the longest drag is measured across the room the heart stands
+// in, and below medium the page claims no such room today: no element carries [data-layout-role="stage"] at tablet and phone.
+// This smoke invents no box and adds no mark. At such a size gestures 8 and 9 read NOT MADE, are not counted PASS, and the
+// script ends 2 where that is all that is wrong (1 where anything fails or errs). When the mark stands there the line turns
+// by itself.
 //
 // What this cannot show: a real finger (these touches are sent by the browser's test channel, a point with no area),
 // a phone's own scrolling, or a real spot.
@@ -78,7 +83,7 @@ const server = await preview({logLevel: 'error', build: {outDir: dist}, preview:
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const report = {FIXTURE: 'the spot (made-up frame, made-up anchors, a dwell label added to config in memory)', REAL: 'the press, its end and the turn (the scene\'s code)', BUILT: true,
   commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromTheScene: {radiansPerPx: 'eyeTurnPerPx(radius) of src/core/heart-drag.ts: 1 over the radius found at the grab, in the eye\'s sense', radiusThatServedAtTheGrab: 'the readout\'s grab.radiusPx, read with the hand held at its end', slopPx: slop, coastMaxMs: TURN.coastMaxMs},
-  theTurn: 'JUDGED by src/app/hairlines/turn-reading.ts', allowancePx: turn.allowancePx, insetPx: turn.insetPx, holdMs, sizes: {}, errors: [], failed: []};
+  theTurn: 'JUDGED by src/app/hairlines/turn-reading.ts', allowancePx: turn.allowancePx, insetPx: turn.insetPx, holdMs, sizes: {}, errors: [], failed: [], notMade: []};
 const round = (n, to = 100) => Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms)), deg = rad => rad * 180 / Math.PI;
 
 /** Each gesture: who makes it, and the way it goes from the spot's middle, as points in px (x across to the right, y down). */
@@ -118,6 +123,10 @@ try {
         // The scene's own frames are kept from the layer: a fixture run answers only its made-up frames.
         // Each of the scene's own pictures is noted with the page's clock and the azimuth the readout states as it is drawn.
         await context.addInitScript(() => { window.__hand = []; window.__press = []; window.__pictures = [];
+          // Whether the page has heard the hand's move to `end` since `from`, and whether a picture drawn at or after that hearing holds the azimuth stated now.
+          window.__heldState = ({from, end}) => { const move = window.__hand.slice(from).filter(h => h.type === 'pointermove' && Math.abs(h.x - end[0]) < 1 && Math.abs(h.y - end[1]) < 1).at(-1);
+            const now = document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.camera?.azimuth ?? null;
+            return {theMoveToTheEndWasHeard: !!move, aPictureHoldsTheTurn: !!move && now !== null && window.__pictures.some(p => p.ms >= move.heard && p.azimuthDeg === now)}; };
           window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) { window.__pictures.push({ms: performance.now(), azimuthDeg: document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.camera?.azimuth ?? null}); e.stopImmediatePropagation(); } }, true);
           for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push({type, t: e.timeStamp, heard: performance.now(), x: e.clientX, y: e.clientY, kind: e.pointerType ?? '', onSpot: !!e.target?.closest?.('button[data-hairline-spot]')}); }, true);
           for (const type of ['priorbeat:press', 'priorbeat:press-end']) window.addEventListener(type, e => { const azimuth = document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.camera?.azimuth ?? null;
@@ -146,7 +155,8 @@ try {
           const stage = await page.evaluate(() => { const r = document.querySelector('[data-layout-role="stage"]')?.getBoundingClientRect(); return r ? [r.left, r.right] : null; });
           const across = stage ? turn.longestAcross(x, stage) : null;
           line.stageBox = stage ? stage.map(v => round(v, 10)) : null;
-          if (across === null) { line.error = 'no stage box to drag inside, or the spot is not inside it: ' + JSON.stringify(stage); report.errors.push(name + ', ' + gesture.name + ': ' + line.error + ' (the gesture was not made)'); continue; }
+          if (stage === null) { line.theTurn = 'NOT MADE'; line.why = 'NOT MADE: no element carries [data-layout-role="stage"] at ' + name; report.notMade.push(name + ', ' + gesture.name + ': ' + line.why); continue; }
+          if (across === null) { line.error = 'the spot is not inside the stage\'s box: ' + JSON.stringify(stage); report.errors.push(name + ', ' + gesture.name + ': ' + line.error + ' (the gesture was not made)'); continue; }
           way = [[across, 0]];
         }
         const pts = pointsOf(way), last = pts.at(-1);
@@ -157,15 +167,14 @@ try {
         const readTurn = () => page.evaluate(() => { const r = document.getElementById('priorbeat-heart')?.priorbeatReadout?.(); return {azimuth: r?.camera?.azimuth ?? null, grab: r?.grab ?? null, scroll: [window.scrollX, window.scrollY, ...[...document.querySelectorAll('*')].filter(e => e.scrollTop > 0).map(e => e.scrollTop)]}; });
         // Only what the page is handed from here on belongs to the gesture (the click that held the wave does not).
         const before = await readTurn(), mark = await page.evaluate(() => ({hand: window.__hand.length, press: window.__press.length}));
-        // The hand is held at its end until a picture holds its turn: one the scene drew at or after the page heard the hand's
-        // move to its end, with the azimuth the readout states now. The turn is read there, and then the hand is let go.
-        // (That a move was sent does not say the page has heard it: a finger's last move was read before it was heard, at two
-        // sizes, when this waited only on a picture after the last move heard so far. So the move to the end is known by its place.)
+        // The hand is held at its end until the page has heard its move to the end (known by its place: that a move was sent does
+        // not say the page has heard it) and, where the travel across passes the slop, until a picture holds the turn: one the
+        // scene drew at or after that hearing, with the azimuth the readout states now. The turn is read there, and then the hand
+        // is let go. The bound is holdMs; where it is reached the line says which of the two did not come, and the gesture fails.
+        const end = [x + last[0], y + last[1]], needsPicture = turn.countedPx(last[0], slop[gesture.by === 'touch' ? 'touch' : 'mouse']) !== 0;
         const hold = async () => {
-          const holds = await page.waitForFunction(({from, end}) => { const last = window.__hand.slice(from).filter(h => h.type === 'pointermove' && Math.abs(h.x - end[0]) < 1 && Math.abs(h.y - end[1]) < 1).at(-1);
-            const now = document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.camera?.azimuth ?? null;
-            return !!last && now !== null && window.__pictures.some(p => p.ms >= last.heard && p.azimuthDeg === now); }, {from: mark.hand, end: [x + last[0], y + last[1]]}, {timeout: holdMs}).then(() => true, () => false);
-          return {...await readTurn(), aPictureHoldsTheTurn: holds}; };
+          await page.waitForFunction(q => window.__heldState(q)[q.needsPicture ? 'aPictureHoldsTheTurn' : 'theMoveToTheEndWasHeard'], {from: mark.hand, end, needsPicture}, {timeout: holdMs}).catch(() => null);
+          return {...await readTurn(), ...await page.evaluate(q => window.__heldState(q), {from: mark.hand, end})}; };
         let held;
         if (gesture.by === 'touch') {
           const touch = (type, px, py) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}]});
@@ -187,10 +196,12 @@ try {
         // The turn, in degrees, each way round: the camera's own angle less what it was before the hand came down.
         const turned = to => before.azimuth === null || to.azimuth === null ? null : round(((to.azimuth - before.azimuth + 540) % 360) - 180);
         const across = last[0], kind = gesture.by === 'touch' ? 'touch' : 'mouse';
-        // The judgment: the grab that is this gesture's own, and the turn with its radius (turn-reading.ts). A travel past the slop
-        // whose turn no picture held while the hand was held is a fault as well: the turn must be drawn, not only stated.
+        // The judgment: the grab that is this gesture's own, and the turn with its radius (turn-reading.ts). A move to the end that
+        // the page never heard fails the gesture whatever else it reads, and so does a travel past the slop whose turn no picture
+        // held while the hand was held: the turn must be drawn, not only stated.
         const judged = turn.judgeGesture({acrossPx: across, slopPx: slop[kind], eyeTurnPerPx, grabBefore: before.grab, grabAfter: held.grab, azimuthBeforeDeg: before.azimuth, azimuthAfterDeg: held.azimuth});
-        const read = judged.verdict === 'PASS' && judged.countedPx !== 0 && !held.aPictureHoldsTheTurn ? {...judged, verdict: 'FAIL', why: 'no picture held the turn in ' + holdMs + ' ms with the hand held at its end'} : judged;
+        const read = !held.theMoveToTheEndWasHeard ? {...judged, verdict: 'FAIL', why: 'the page did not hear the hand\'s move to its end in ' + holdMs + ' ms' + (judged.why ? '; ' + judged.why : '')}
+          : judged.verdict === 'PASS' && judged.countedPx !== 0 && !held.aPictureHoldsTheTurn ? {...judged, verdict: 'FAIL', why: 'no picture held the turn in ' + holdMs + ' ms with the hand held at its end'} : judged;
         if (read.verdict !== 'PASS') report.failed.push(name + ', ' + gesture.name + ': the turn ' + read.verdict + ': ' + (read.why ?? ''));
         // The lag, printed and not judged: from the hand's last move to the first picture that holds the turn's end, by the move's
         // own stamp and by the moment the page heard it.
@@ -204,7 +215,7 @@ try {
           spotSelectedAfter: after?.selected ?? null, labelInPageAfter: after?.labelInPage ?? null,
           heartTurnedDeg: {withTheHandHeld: turned(held), atTheLift: turned(atLift), afterTheCoast: turned(settled), stillMovingAfterThat: turned(later) !== turned(settled)},
           acrossPx: round(across, 1000), slopPxForThisPointer: slop[kind] ?? null,
-          grabBefore: before.grab, grabWithTheHandHeld: held.grab, aPictureHoldsTheTurn: held.aPictureHoldsTheTurn,
+          grabBefore: before.grab, grabWithTheHandHeld: held.grab, theMoveToTheEndWasHeard: held.theMoveToTheEndWasHeard, aPictureHoldsTheTurn: held.aPictureHoldsTheTurn,
           theTurn: read.verdict, ...(read.why ? {why: read.why} : {}), countedPx: read.countedPx === null ? null : round(read.countedPx, 1000), wantDeg: read.wantDeg === null ? null : round(read.wantDeg, 10000), gotDeg: read.gotDeg === null ? null : round(read.gotDeg, 10000),
           offPxOfTheHand: read.offPx === null ? null : round(read.offPx, 10000), allowancePx: turn.allowancePx,
           lagMsNotJudged: lag,
@@ -223,7 +234,10 @@ console.log('FIXTURE as to the spot; the press, its end and the turn are the sce
 for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name, row.viewport.join('x')); for (const g of row.gestures) console.log('  ', JSON.stringify(g)); }
 console.log('errors', JSON.stringify(report.errors));
 console.log('failed', JSON.stringify(report.failed));
+console.log('not made', JSON.stringify(report.notMade));
 { const all = Object.values(report.sizes).flatMap(r => r.gestures), n = v => all.filter(g => g.theTurn === v).length;
-  console.log('THE TURN, judged to', turn.allowancePx, 'px of the hand with the radius the page states:', n('PASS'), 'PASS,', n('FAIL'), 'FAIL,', all.length - n('PASS') - n('FAIL'), 'not made, of', all.length); }
+  console.log('THE TURN, judged to', turn.allowancePx, 'px of the hand with the radius the page states:', n('PASS'), 'PASS,', n('FAIL'), 'FAIL,', n('NOT MADE'), 'NOT MADE,', all.length - n('PASS') - n('FAIL') - n('NOT MADE'), 'in error, of', all.length); }
 console.log('FIXTURE gestures smoke written to', out);
+// 1 where anything fails or errs; 2 where the only thing wrong is a longest drag not made for want of the stage's mark; else 0.
 if (report.errors.length || report.failed.length) process.exitCode = 1;
+else if (report.notMade.length) process.exitCode = 2;
