@@ -240,23 +240,19 @@
   .workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}
   .workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}
   .workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr)}
-  /* The same hinge for a record, a working panel and the Wave reference.
-     The one-page paper plan stays flat. No measured width means no turn. */
-  .workmain[data-wave] .wings,.workmain[data-room]:not([data-screen="HO-2"])>.wings{--wing-depth:2.27}
+  /* Legacy non-Wave rooms retain their earlier right hinge until their own review. */
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings{--wing-depth:2.27}
   /* The wing turns under its own lens. A second lens on the row would force
      a shorter reading pane. No right wing, no change to the row. */
   .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings:has(>.rightWing){perspective:none}
-  .layerWing{--wing-side:1;transform-origin:left center}
-  .workmain[data-wave] .rightWing,.workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing{--wing-side:-1;transform-origin:right center}
-  .layerWing,.workmain[data-wave] .rightWing,.workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing{
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing{--wing-side:-1;transform-origin:right center}
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing{
     transform:perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*12deg));
     transition:transform var(--snap) var(--ease)
   }
-  .layerWing:hover,.layerWing:has(:focus-visible:not(h1,h2)),.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:has(:focus-visible:not(h1,h2)){transform:none}
-  .workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing:hover,
-  .workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transform:none}
-  .workmain[data-wave][data-room]>.wings>.layerWing,.workmain[data-wave][data-room]>.wings>.rightWing,
-  .workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:hover,
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transform:none}
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}
   .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transition:none}
   /* At the far edge a laid-out target can lose height to the turn.
      Reserve the kit's worst permitted ratio, in newly turned panels only. */
@@ -696,19 +692,7 @@
     overflow:visible;pointer-events:none;z-index:-1;fill:none;stroke:#e6d9c3;stroke-width:1.15px;
   }
 }
-@media(min-width:1440px) and (min-height:840px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing){
-    scale:1;transition-property:transform,scale;transition-duration:var(--wing-back,var(--snap));
-    transition-timing-function:var(--wing-back-curve,var(--ease));
-  }
-  .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing):hover{
-    scale:var(--wing-forward,1);transition-delay:var(--wing-dwell,0ms);
-    transition-duration:var(--wing-arrive,var(--snap));transition-timing-function:var(--wing-arrive-curve,var(--ease));
-  }
-  .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing):has(:focus-visible){
-    scale:1;transition:none;
-  }
-}
+/* No travel on hover or focus: feedback belongs to the glass edge, not its pose. */
 @media(min-width:1440px) and (min-height:840px) and (prefers-reduced-motion:reduce){
   .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing){scale:none}
   .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before{
@@ -806,6 +790,87 @@
 }
 :global(html[data-reduced-motion]) .product .rightWing dl>div,:global(html[data-reduced-motion]) .product :is(.topline,[data-phone-head]) .demo::before{
   transition:background-color var(--control-fade) linear,border-color var(--control-fade) linear!important
+}
+/* Mirrored glass, stage one: only the standing Wave room. */
+@media(min-width:1440px) and (min-height:840px){
+  .surface:has(>[data-room-air]),.workmain[data-slab-room]{isolation:isolate}
+  .workmain[data-slab-room] [data-slab]{--slab-sign:1;--slab-pivot:0%;--slab-near:100%;--slab-away:0%}
+  .workmain[data-slab-room] [data-slab="right"]{--slab-sign:-1;--slab-pivot:100%;--slab-near:0%;--slab-away:100%}
+  .workmain[data-slab-room] [data-slab],
+  .workmain[data-slab-room] [data-slab]:hover,
+  .workmain[data-slab-room] [data-slab]:has(:focus-visible:not(h1,h2)){transform-origin:var(--slab-pivot) var(--slab-hinge);
+    transform:perspective(var(--slab-lens)) rotateY(calc(var(--slab-sign)*16deg));}
+  [data-slab-room] :is(.layers,[data-slab="right"]){
+    --slab-cut:115deg;--slab-lip:-1px;
+    position:relative;isolation:isolate;
+    border:1px solid #d5ccbf8f!important;border-radius:clamp(12px,.9vw,20px)!important;
+    background:
+      radial-gradient(ellipse 3% 35% at var(--slab-near) 61%,#ffb1747a,transparent),
+      radial-gradient(ellipse 9% 62% at var(--slab-near) 65%,#f28a4033,transparent),
+      radial-gradient(ellipse 28% 42% at var(--slab-away) 0%,#e5e9f01a,transparent),
+      linear-gradient(var(--slab-cut),#9e9aa819 0%,#a7a5b406 15%,#26212a1a 29%,#100e1433 62%,#65575515 88%,#dac5a71d),
+      #18151a48!important;
+    backdrop-filter:blur(8px) saturate(.8)!important;
+    box-shadow:inset 0 1px 1px #fff7e6a8,inset 0 -1px 1px #b19d8a85,
+      inset calc(var(--slab-lip)*2) 0 2px #ffd5a68c,inset calc(var(--slab-lip)*6) 0 5px #e6ac7442,
+      inset 0 0 0 4px #d2c9bc10,inset 0 0 12px #fff6d908,
+      calc(var(--slab-lip)*-1) 1px 0 #362f32,calc(var(--slab-lip)*-3) 2px 0 #80736a,
+      calc(var(--slab-lip)*-5) 3px 0 #64594e,calc(var(--slab-lip)*-7) 4px 1px #2c2624,0 13px 15px -15px #000!important;
+  }
+  [data-slab-room] [data-slab="right"]{--slab-cut:245deg;--slab-lip:1px}
+  [data-slab-room] :is(.layers,[data-slab="right"])::before{
+    content:""!important;display:block!important;position:absolute;inset:-1px!important;pointer-events:none;
+    border-radius:inherit;padding:2px!important;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+    background:radial-gradient(ellipse 27% 28% at var(--slab-away) 1%,#fffdf3 0%,#fff4dabb 18%,transparent 80%),
+      radial-gradient(ellipse 19% 46% at var(--slab-near) 62%,#ffd1a0 0%,#ff9d59d9 24%,transparent 92%),
+      radial-gradient(ellipse 30% 20% at var(--slab-near) 100%,#ffebc5dd,transparent 94%),
+      linear-gradient(var(--slab-cut),#efe9ec55,transparent 34% 64%,#dedde84a)!important;
+  }
+  [data-slab-room] [data-slab] :is(button,a[href],summary,select,input:not([type=hidden])){
+    min-height:calc(var(--touch) / .85)!important;
+  }
+  [data-slab-room] [data-slab] .workflow a{font-size:max(calc(var(--text-min) + .27vh),16px)!important}
+  [data-slab-room][data-wave] .wings{
+    grid-template-columns:minmax(240px,.94fr) minmax(0,1.72fr) minmax(240px,.94fr)!important;
+  }
+  [data-slab-room][data-wave] [data-slab]{
+    height:61svh!important;max-height:min(calc(100% - 2svh),var(--slab-high,100%))!important;margin-bottom:15svh;
+    position:relative;top:var(--slab-offset,0px);
+  }
+  [data-slab-room][data-wave] [data-slab="right"]{padding:clamp(17px,1.35vw,27px)!important}
+  [data-slab-room][data-wave] [data-slab="left"]>section{height:100%;display:flex;flex-direction:column}
+  [data-slab-room][data-wave] [data-slab="left"] h2+div{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));flex:1}
+  [data-slab-room][data-wave] .layers{padding:clamp(20px,1.55vw,32px)!important}
+  [data-slab-room][data-wave] .layers h2+div>*{min-height:calc(var(--touch) / .85)!important}
+  [data-slab-room][data-wave] .panelHead{display:block;margin-bottom:clamp(6px,.8vh,10px)}
+  [data-slab-room][data-wave] .panelHead h1{font-size:clamp(23px,1.5vw,32px);margin:0;letter-spacing:-.03em}
+  [data-slab-room][data-wave] .panelHead small{margin:0}
+  [data-slab-room][data-wave] .findings h2,
+  [data-slab-room][data-wave] .layers h2{
+    font-size:clamp(28px,2.1vw,43px);letter-spacing:-.04em;margin-block:6px 12px;
+  }
+  [data-slab-room][data-wave] .findings>.instrument{display:none}
+  [data-slab-room][data-wave] .findings h2{margin-block:0 6px}
+  [data-slab-room][data-wave] .findings dl{clear:both}
+  [data-slab-room][data-wave] .findings dl>div{padding-block:clamp(2px,.26svh,4px)!important}
+  [data-slab-room][data-wave] .findings dd{font-size:max(var(--text-min),1.52vw)}
+  [data-slab-room][data-wave] .findings dl>div[data-highlight=true]{
+    background:linear-gradient(90deg,#ff9f3f2a,#b66b2b1f 65%,#f6ac5712);
+    color:#ffcb88;border-top-color:#edb37063;
+  }
+  .workmain[data-slab-room] [data-slab="right"]>.findings{flex:1}
+  .workmain[data-slab-room] .panelFoot{margin-top:5px;border-top:1px solid #d5bd9466}
+  .workmain[data-slab-room] .panelFoot .workflow{padding-top:2px;gap:6px;flex-wrap:nowrap}
+  .workmain[data-slab-room] .panelFoot>details{margin-top:0}
+  .workmain[data-slab-room] .panelHead{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+  .workmain[data-slab-room] [data-slab] :is(.eyebrow,.instrument,small,footer,footer a,footer span,details,summary,summary span,details p,details button,details a){font-size:max(calc(var(--text-min) + .27vh),14px)}
+  .surface:has(>[data-room-air]) [data-slab-status]{color:var(--muted);font-size:max(var(--text-min),14px);white-space:nowrap}
+  .workmain[data-slab-room] :is([data-slab],.findings){scrollbar-color:#b68d68 #272226;scrollbar-width:thin}
+  .surface:has(>[data-room-air])>.topline{gap:clamp(10px,1.1vw,22px);background:linear-gradient(105deg,#131216ed,#221c1edb 55%,#16151beb)}
+  .surface:has(>[data-room-air])>.topline::after{content:"";position:absolute;bottom:0;left:2%;right:2%;height:1px;background:linear-gradient(90deg,transparent,#8e807388 23%,#d7c1aa40 70%,transparent);pointer-events:none}
+}
+@media(forced-colors:active){
+  .workmain[data-slab-room] :is([data-slab],.findings){scrollbar-color:auto}
 }
 /* The reset control on the wave screen's transport, the last of its tools, right of the speed control: the tools' own button,
    its words on one line, and disabled it looks as the room's other controls do (.railControls above); it says so with

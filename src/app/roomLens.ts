@@ -1,0 +1,66 @@
+import {useLayoutEffect} from 'react';
+import {config} from './routes';
+
+const rad=Math.PI/180;
+export const slabYaw=16;
+export const levelHorizon=(top:number,height:number)=>top+height/2;
+// The home camera is level. Its principal point belongs to the whole canvas,
+// not the cropped figure. Oppositely yawed slabs share that vanishing line.
+export function slabLens(width:number,top:number,bottom:number,horizon:number) {
+  const [least]=config.layout.panel.farEdgeRatio,turn=slabYaw*rad;
+  const reach=Math.max(Math.abs(top-horizon),Math.abs(bottom-horizon));
+  const slant=(config.layout.text.maxSlantDeg-.15)*rad;
+  return Math.max(reach*Math.tan(turn)/Math.tan(slant),width*Math.sin(turn)*least/(1-least));
+}
+export function useRoomLens(row:HTMLElement|null,on:boolean){
+  useLayoutEffect(()=>{
+    if(!row||!on)return;
+    const root=row.closest('main')!.parentElement!;
+    const panels=()=>Array.from(row.querySelectorAll<HTMLElement>(':scope>[data-slab]'));
+    const put=(el:HTMLElement,name:string,n:number)=>{const v=n.toFixed(3)+'px';if(el.style.getPropertyValue(name)!==v)el.style.setProperty(name,v)};
+    const fit=()=>{
+      const canvas=row.querySelector('#priorbeat-heart canvas'),sides=panels();
+      if(!canvas||!sides.length)return;
+      const c=canvas.getBoundingClientRect();if(!(c.height>0))return;
+      const horizon=levelHorizon(c.top,c.height);
+      // At a tall, narrow aspect, distance cannot grow indefinitely: the
+      // far edge would flatten. Fit both ends inside its available reach.
+      // Leave a margin for the fractional grid width behind offsetWidth.
+      const ratio=config.layout.panel.farEdgeRatio[1]-.001,angle=slabYaw*rad;
+      const reach=(Math.min(...sides.map(el=>el.offsetWidth))-1)*Math.sin(angle)*ratio/(1-ratio)
+        *Math.tan((config.layout.text.maxSlantDeg-.15)*rad)/Math.tan(angle);
+      for(const el of sides)put(el,'--slab-high',2*reach);
+      for(const el of sides){
+        const box=el.getBoundingClientRect(),old=parseFloat(el.style.getPropertyValue('--slab-offset'))||0;
+        const mid=(box.top+box.bottom)/2-old,allow=Math.max(0,reach-box.height/2);
+        put(el,'--slab-offset',Math.max(horizon-allow,Math.min(horizon+allow,mid))-mid);
+      }
+      const measures=sides.map(el=>({el,box:el.getBoundingClientRect()}));
+      const distance=Math.max(...measures.map(({el,box})=>slabLens(el.offsetWidth,box.top,box.bottom,horizon)));
+      for(const {el,box} of measures){
+        const side=el.dataset.slab!;
+        put(el,'--slab-hinge',horizon-box.top);put(el,'--slab-lens',distance);
+        const ratio=distance/(distance+el.offsetWidth*Math.sin(slabYaw*rad));
+        const projected=el.getBoundingClientRect(),drop=(projected.bottom-horizon)*(1-ratio);
+        const echo=root.querySelector<HTMLElement>('[data-slab-echo="'+side+'"]');
+        if(echo){
+          put(echo,'--ex',projected.left);put(echo,'--ey',projected.bottom+(side==='left'?0:-drop)+3);
+          put(echo,'--ew',projected.width);put(echo,'--eh',Math.min(68,projected.height*.115));
+          echo.style.setProperty('--ea',(Math.atan2(drop,projected.width)*(side==='left'?-1:1))+'rad');
+        }
+      }
+    };
+    const ro=typeof ResizeObserver==='undefined'?null:new ResizeObserver(fit);
+    const bind=()=>{ro?.disconnect();const c=row.querySelector('canvas');if(c)ro?.observe(c);
+      ro?.observe(row);for(const el of panels())ro?.observe(el);fit()};
+    const mo=typeof MutationObserver==='undefined'?null:new MutationObserver(records=>{
+      if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&(n.matches('canvas,[data-slab]')||n.querySelector('canvas,[data-slab]')))))bind();
+    });
+    // Observe the stage's changing contents, not labels animating in its sibling.
+    mo?.observe(row,{childList:true});
+    const stage=row.querySelector('[data-layout-role="stage"]');if(stage)mo?.observe(stage,{childList:true,subtree:true});
+    bind();window.addEventListener('resize',fit);
+    return ()=>{ro?.disconnect();mo?.disconnect();window.removeEventListener('resize',fit);
+      for(const e of panels()){e.style.removeProperty('--slab-hinge');e.style.removeProperty('--slab-lens')}};
+  },[row,on]);
+}

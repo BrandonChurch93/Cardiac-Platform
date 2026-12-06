@@ -1,0 +1,17 @@
+[data-room-air]{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+[data-room-air]>i{display:block;position:absolute;inset:-1%;pointer-events:none}
+[data-room-air]>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
+[data-air-wall]{background:
+  radial-gradient(ellipse 20% 47% at 50% 40%,#5a39252e,transparent 90%),
+  radial-gradient(ellipse 4% 55% at 8% 50%,#d1a99612,transparent),
+  radial-gradient(ellipse 6% 35% at 86% 54%,#b07a4d17,transparent),
+  linear-gradient(107deg,transparent 3%,#7969550c 9%,transparent 14% 75%,#9b795511 87%,transparent 93%),
+  linear-gradient(#100f10,#181515 57%,#201a18 75%,#141313)}
+[data-room-air]>i[data-air-floor]{inset:0;background:linear-gradient(180deg,transparent 42%,#14130f 61.8%,#151410 65.7%,#211e19 74.1%,#1d1a17 83%,#141312 96%)}
+[data-slab-echo]{--inner:97.8%;--outer:2.2%;position:fixed;left:var(--ex);top:var(--ey);width:var(--ew);height:var(--eh);
+  transform-origin:0 0;transform:skewY(var(--ea));filter:blur(3px);pointer-events:none;
+  mask-image:linear-gradient(#000c, #0008 19%, #0003 55%,transparent 100%);
+  background:radial-gradient(ellipse 4.5% 85% at var(--inner) 5%,#f9a05f9e,transparent 95%),
+    radial-gradient(ellipse 6% 75% at var(--outer) 0%,#d1b59280,transparent 90%),
+    linear-gradient(#dbc5aa5e,transparent 8%,#51433921 25%,transparent 82%);}
+[data-slab-echo="right"]{--inner:2.2%;--outer:97.8%}

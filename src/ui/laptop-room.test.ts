@@ -32,24 +32,36 @@ const px=(value:string,names:Record<string,string>):number=>{
   expect(plain,value).not.toBeNull();return Number(plain![1]);
 };
 const rad=Math.PI/180,limit=config.layout.text.maxSlantDeg;
-const sheetDepth=()=>Number(all('.workmain[data-wave] .wings',wide,'--wing-depth')[0]);
+const sheetDepth=()=>{const found=all('.workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings',wide,'--wing-depth');expect(found).toHaveLength(1);return Number(found[0])};
 // The slant of a line whose box reaches `fromMiddle` px from the middle of a wing `laid` px wide.
 const slantDeg=(fromMiddle:number,laid:number,depth:number)=>Math.atan(fromMiddle*Math.tan(wingTurnDeg*rad)/(depth*laid))/rad;
 // A wing's own edge at a window 1440 px wide: the sheet's 1 px of border and clamp(15px,1.6vw,30px) of padding, where no text is.
 const edge1440=1+1440*.016;
 
-// The right wing of FI-4 at 1440x840 is laid 367 px wide and 668 px high, and the hook has told it --wing-width 367px
-// and --wing-most 871px.
-const wingLaid=367,wingHigh=668,wingTold='871px';
-
-it('holds the 1440x840 wing, the smallest wide window, under the limit as the build tells it',()=>{
+it('holds both FI-4 slabs at the smallest wide window under the kit limit as the build tells them',async()=>{
   expect([config.layout.breakpoints.wide,config.layout.breakpoints.wideMinHeight]).toEqual([1440,840]);
-  const depth=sheetDepth(),most=wingMost(wingLaid,depth,edge1440);
-  // What the hook told the wing in the browser is what the rule gives for the width laid there.
-  expect(most).toBe(wingTold);
-  // 668 px high: the greatest height does not bite, and the far edge of the farthest line's box is under the limit.
-  expect(wingHigh).toBeLessThan(Number.parseFloat(most!));
-  expect(slantDeg(wingHigh/2-edge1440,wingLaid,depth)).toBeLessThan(limit);
+  const {pose,windows}=await import('../app/roomLens.contract'),w=windows[3];
+  const fix='[data-slab-room][data-wave]',grid=first(fix+' .wings',wide,'grid-template-columns')!;
+  const clamp=(v:string)=>{const m=/^clamp\(([\d.]+)px,([\d.]+)vw,([\d.]+)px\)$/.exec(flat(v));expect(m,v).not.toBeNull();return Math.max(+m![1],Math.min(+m![3],+m![2]*w.width/100))};
+  const svh=(prop:string)=>{const v=first(fix+' [data-slab]',wide,prop)!,m=/^([\d.]+)svh$/.exec(v);expect(m,v).not.toBeNull();return +m![1]*w.height/100};
+  const space=w.width-2*clamp(first('.workmain',null,'padding-inline')!)-2*clamp(first('.wings',null,'column-gap')!);
+  const tracks=Array.from(grid.matchAll(/([\d.]+)fr/g),m=>Number(m[1]));expect(tracks).toHaveLength(3);
+  const laid=Math.round(space*tracks[0]/tracks.reduce((a,b)=>a+b)),high=svh('height'),margin=svh('margin-bottom');
+  // Independent browser row box. Centre the sheet's slab including its trailing margin.
+  const row={top:54,height:668.1875},top=row.top+(row.height-margin-high)/2,bottom=top+high;
+  expect([laid,Math.round(high)]).toEqual([338,512]);
+  // Compare within one layout unit, then round the derived edges to its 1/64 px grid.
+  for(const [a,b] of [[top,w.top],[bottom,w.bottom]])expect(Math.abs(a-b)).toBeLessThan(1/64);
+  for(const side of ['left','right'] as const){
+    const q=pose({...w,laid,top:Math.round(top*64)/64,bottom:Math.round(bottom*64)/64},side);
+    expect(q.d).toBeCloseTo(754.545,2);
+    for(const slope of q.slopes)expect(Math.abs(slope)).toBeLessThan(limit);
+    expect(high).toBeLessThan(2*q.d*Math.tan(limit*rad)/Math.tan(Math.abs(q.yaw)*rad));
+  }
+  // Preserve the displaced legacy right-wing fixture and its text check.
+  const depth=sheetDepth(),most=wingMost(367,depth,edge1440);
+  expect(most).toBe('871px');expect(668).toBeLessThan(Number.parseFloat(most!));
+  expect(slantDeg(668/2-edge1440,367,depth)).toBeLessThan(limit);
 });
 
 // The rail of PL-2 at 1440x840 is turned; its padding is 23.04 px (1.6vw) and its border 1 px; its five links are laid
