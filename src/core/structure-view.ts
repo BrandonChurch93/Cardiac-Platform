@@ -2,7 +2,7 @@ import type * as Three from 'three';
 import config from '../../config/showcase.json';
 import {outside,section} from '../app/sliceMesh';
 import {sectionBands,sectionMesh,sectionNormal} from './atlas-section';
-import {createSectionSkin} from './atlas-section-skin';
+import {createCutMuscleFinish,createSectionSkin} from './atlas-section-skin';
 import {askForPicture} from './drawn-time';
 import {initial,measuringRim,publish,setting,station,STRUCTURE_SET,type Mode,type Settings} from './structure-measure';
 
@@ -67,18 +67,9 @@ function make(T:T3,atlas:Atlas){
   binding.followTissueBeat(wallBase,nativeMaterial);
   const inner=binding.cutSkin(wallBase,sectionNormal,true);own(inner.material);
   for(const w of walls)group.add(new T.Mesh(w.geometry,inner.material));
-  const face=own(new T.MeshPhysicalMaterial({side:T.DoubleSide,color:0xbb7265,roughness:.68,
-    specularIntensity:.37,clearcoat:.12,clearcoatRoughness:.48}));
-  face.onBeforeCompile=s=>{
-    s.vertexShader='attribute vec2 rimMm;varying vec2 faceMm,faceRim;\n'+s.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nfaceMm=uv*19.;faceRim=rimMm;');
-    s.fragmentShader=grain+'varying vec2 faceMm,faceRim;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      vec3 g=sectionGrain(faceMm);float warmth=.29*g.x+.49*g.y+.22*g.z;
-      float ridge=min(faceRim.x,faceRim.y);
-      diffuseColor.rgb=mix(vec3(.165,.039,.037),vec3(.46,.19,.139),warmth);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.216,.148),.58*(1.-smoothstep(.05,.29+min(fwidth(ridge),.4),ridge)));`)
-      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*.36;');
-  };
+  // The cut bands change with the pointer; their material and map do not.
+  const finish=createCutMuscleFinish(T);own(finish.map);
+  const face=own(finish.material);
   binding.followTissueBeat(face,nativeMaterial);
   let geometry=new T.BufferGeometry();const cap=new T.Mesh(geometry,face);group.add(cap);
   const rod=own(new T.CylinderGeometry(1,1,1,12));
