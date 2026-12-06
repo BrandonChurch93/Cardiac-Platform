@@ -68,9 +68,9 @@ load anything here and is unchanged.
   printed, with the rows under 0.02 and the rows with no such canvas. It decides nothing: light that is not
   tissue passes that rule. Until the commit before this one the mark was that share reaching 0.02, and
   before that the largest canvas in view; no figure from one rule is laid beside a figure from another.
-  TWO THINGS THE ENTRY'S LINE DOES NOT DO (known, not mended): its "with an envelope" figure and its
-  "full first at" ms are the document's from its start, not from the press; only the drawn pictures and
-  the reading of "full" at that moment are the entry's own. Rows opened by address have neither fault.
+  THE ENTRY'S LINE counts from the press: its drawn pictures, those of them with an envelope, and its
+  "full first at" (the first look, at or after the press, at which the host read "full") are the entry's
+  own; every ms is the kept document's. Only "words seen" is the document's from its start.
   The heart lines are readings: the tool sets no exit code from them (it never set one from any row).
 - `prove.mjs --withhold-heart` is the proof that the mark can say no: every canvas of every page is refused
   a WebGL context (`getContext` answers null for a webgl kind), so the scene cannot draw. The run says at

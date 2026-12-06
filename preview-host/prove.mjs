@@ -55,12 +55,15 @@ if(withholdHeart)await page.addInitScript(()=>{
     C.prototype.getContext=function(kind,...rest){return /webgl/i.test(String(kind))?null:get.call(this,kind,...rest);};}
 });
 await page.addInitScript(()=>{
-  const H=window.__heart={drawn:[],withEnvelope:0,notCounted:0,fullMs:null,words:[]};
+  const H=window.__heart={drawn:[],envelopes:[],notCounted:0,fullMs:null,fullAt:null,words:[]};
   const look=()=>{const word=document.getElementById('priorbeat-heart')?.getAttribute('data-surface-detail');
-    if(word&&!H.words.includes(word))H.words.push(word);if(word==='full'&&H.fullMs===null)H.fullMs=Math.round(performance.now());};
+    if(word&&!H.words.includes(word))H.words.push(word);
+    // fullMs: the document's first look at which the host read "full". fullAt: the first such look at or after window.__heartSince.
+    if(word==='full'){const now=performance.now(),since=window.__heartSince??0;if(H.fullMs===null)H.fullMs=Math.round(now);if(H.fullAt===null||H.fullAt<since)H.fullAt=now;}};
+  H.look=look;
   document.addEventListener('priorbeat:drawn',e=>{
     const d=e.detail;
-    if(e.target?.id==='priorbeat-heart'&&d?.version===1&&Number.isFinite(d.pictureMs)){if(H.drawn.length<20000)H.drawn.push(performance.now());if(d.envelope)H.withEnvelope++;}
+    if(e.target?.id==='priorbeat-heart'&&d?.version===1&&Number.isFinite(d.pictureMs)){if(H.drawn.length<20000){const now=performance.now();H.drawn.push(now);if(d.envelope)H.envelopes.push(now);}}
     else H.notCounted++;
     look();queueMicrotask(look);
   },true);
@@ -117,11 +120,11 @@ async function heart(){
   const start=Date.now();
   for(;;){
     const r=await page.evaluate(()=>{
-      const H=window.__heart,since=window.__heartSince??0,host=document.getElementById('priorbeat-heart'),after=H.drawn.filter(ms=>ms>=since);
+      const H=window.__heart;H.look();const since=window.__heartSince??0,host=document.getElementById('priorbeat-heart'),after=H.drawn.filter(ms=>ms>=since);
       const boxes=host?[...host.querySelectorAll('canvas')].map(c=>c.getBoundingClientRect()).filter(b=>b.width>50&&b.height>50&&b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth):[];
       const b=boxes.sort((a,b)=>b.width*b.height-a.width*a.height)[0],x=b?Math.max(0,b.left):0,y=b?Math.max(0,b.top):0;
-      return {host:!!host,detail:host?.getAttribute('data-surface-detail')??null,fullMs:H.fullMs,words:H.words,since:Math.round(since),drawn:after.length,drawnMs:after.length?Math.round(after[0]):null,
-        withEnvelope:H.withEnvelope,notCounted:H.notCounted,box:b?{x,y,width:Math.min(innerWidth,b.right)-x,height:Math.min(innerHeight,b.bottom)-y}:null};});
+      return {host:!!host,detail:host?.getAttribute('data-surface-detail')??null,fullMs:H.fullAt!==null&&H.fullAt>=since?Math.round(H.fullAt):null,words:H.words,since:Math.round(since),drawn:after.length,drawnMs:after.length?Math.round(after[0]):null,
+        withEnvelope:H.envelopes.filter(ms=>ms>=since).length,notCounted:H.notCounted,box:b?{x,y,width:Math.min(innerWidth,b.right)-x,height:Math.min(innerHeight,b.bottom)-y}:null};});
     const full=r.detail==='full',drew=r.drawn>0,waitedMs=Date.now()-start;
     if(full&&drew||waitedMs>HEART_LIMIT){
       let colour=null;
@@ -308,7 +311,7 @@ const shares=hearts.filter(h=>h.colour).map(h=>({share:h.colour.share}));
 console.log('colour share of the heart\'s canvas when the mark was reached or the limit came, A READING ONLY (r>90, r-b>30, r-g>10; it decides nothing): rows with a canvas '+shares.length+' of '+hearts.length+'; least / middle / most '+ms(shares,'share')
   +'; under 0.02: '+(hearts.filter(h=>h.colour&&h.colour.share<0.02).map(h=>h.url+' '+h.colour.share).join(', ')||'none')+'; no canvas with a box inside the host: '+(hearts.filter(h=>!h.colour).map(h=>h.url).join(', ')||'none'));
 console.log('each row (ms to "full", ms to the first drawn picture, colour share): '+hearts.map(h=>h.url+' '+(h.said==='heart read'?h.fullMs+', '+h.drawnMs+', '+(h.colour?h.colour.share:'no canvas'):'no heart at '+h.waitedMs)).join('; '));
-console.log('heart on the site: '+heartWords(report.heart.site)+'; in the application on entering by the site\'s link (drawn pictures counted from the press, at '+report.entry.heart.sinceMs+' ms): '+heartWords(report.entry.heart));
+console.log('heart on the site: '+heartWords(report.heart.site)+'; in the application on entering by the site\'s link (drawn pictures, those with an envelope and "full" all counted from the press, at '+report.entry.heart.sinceMs+' ms): '+heartWords(report.entry.heart));
 const lays=report.pages.map(p=>({url:p.url,...p.layers})),laysRead=lays.filter(l=>l.said==='layers read');
 console.log('layers of each row, limit '+LAYER_LIMIT+' ms from navigation, mark read: '+LAYER_MARK+': rows '+lays.length+'; layers read: '+laysRead.length+'; no layer rows: '+lays.filter(l=>l.said==='no layer rows').length+'; limit reached: '+lays.filter(l=>l.said==='limit reached').length);
 console.log('ms from navigation until no row said "Loading", rows whose layers were read, least / middle / most: '+ms(laysRead,'loadingMs'));
