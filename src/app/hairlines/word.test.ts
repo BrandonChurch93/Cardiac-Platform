@@ -6,8 +6,8 @@ import {advance, type Piece} from './lives';
 import {arrivalMs, departureMs, step, timings, unborn, type Life} from './motion';
 import {firstWord, wordAttribute, wordFor, words, type Standing} from './word';
 
-const rest: Standing = {scene: true, laidOut: true, owed: true, phases: ['held', 'held'], answering: false};
-const bare: Standing = {scene: true, laidOut: true, owed: false, phases: [], answering: false};
+const rest: Standing = {scene: true, laidOut: true, owed: true, phases: ['held', 'held'], answering: false, resting: false};
+const bare: Standing = {scene: true, laidOut: true, owed: false, phases: [], answering: false, resting: false};
 
 it('has one attribute and three words, and no fourth', () => {
   expect(wordAttribute).toBe('data-hairlines');
@@ -26,10 +26,10 @@ it('says none where the screen owes nothing at rest and nothing of the layer is 
 
 // The lead, 9:10 AM MT, 5 December 2026: "Where there is no scene (WebGL refused, or no heart on the page), nothing is owed: none, not pending."
 it('says none where there is no scene, whatever the screen would show at rest: nothing is owed', () => {
-  expect(wordFor({scene: false, laidOut: false, owed: true, phases: [], answering: false})).toBe('none');
+  expect(wordFor({scene: false, laidOut: false, owed: true, phases: [], answering: false, resting: false})).toBe('none');
   // Pieces kept for a picture that will not come, and a press that cannot be answered, do not make it pending.
-  expect(wordFor({scene: false, laidOut: false, owed: true, phases: ['out', 'held'], answering: true})).toBe('none');
-  expect(wordFor({scene: true, laidOut: false, owed: true, phases: [], answering: false})).toBe('pending');
+  expect(wordFor({scene: false, laidOut: false, owed: true, phases: ['out', 'held'], answering: true, resting: true})).toBe('none');
+  expect(wordFor({scene: true, laidOut: false, owed: true, phases: [], answering: false, resting: false})).toBe('pending');
 });
 
 it('says of parts a picture once laid out what is so of them, scene or no scene', () => {
@@ -51,7 +51,7 @@ it('stays held while the dots\' ends follow the tissue through three beats: foll
     const scene: Scene = {viewport: f.viewport, drawn, labels, sizes: f.sizes, panels: f.panels, rows: []}, next = layoutKey(scene);
     if (next !== key || !layout) { layout = layOut(scene, layout?.solution ?? null); key = next; }
     pieces = advance(pieces, linesOn(layout, drawn, labels), labels, drawn, now, {calm: 'draw'}).pieces;
-    const word = wordFor({scene: true, laidOut: true, owed: true, phases: pieces.map(p => p.life.phase), answering: false});
+    const word = wordFor({scene: true, laidOut: true, owed: true, phases: pieces.map(p => p.life.phase), answering: false, resting: false});
     // A layer that kept no piece would say `held` too (owed, and no place given): the count below is then the red line, not an error here.
     const end = pieces[0]?.shown?.line[0];
     if (said.length || word === 'held') { said.push(word); if (end) ends.add(end.map(n => n.toFixed(2)).join(',')); }
@@ -115,7 +115,7 @@ const lifeOf = (manner: Life['manner'], wantedUntil: number, until: number, ever
     life = step(life, now, {wanted, manner, mayEnter: true});
     // What the layer keeps: a piece that is out and no longer wanted has left.
     const phases = life.phase === 'out' && !wanted ? [] : [life.phase];
-    said.push([now, wordFor({scene: true, laidOut: true, owed: wanted, phases, answering: false})]);
+    said.push([now, wordFor({scene: true, laidOut: true, owed: wanted, phases, answering: false, resting: false})]);
   }
   return said;
 };
@@ -143,4 +143,13 @@ it('says pending while a label that was let go draws back, and none when it has 
   expect(said.filter(([now]) => now >= opened && now < closedAt).every(([, word]) => word === 'held')).toBe(true);
   expect(said.filter(([now]) => now >= closedAt && now < gone).every(([, word]) => word === 'pending')).toBe(true);
   expect(said.filter(([now]) => now >= gone).every(([, word]) => word === 'none')).toBe(true);
+});
+
+// The lead, 10:43 AM MT, 5 December 2026: "the word is `pending` from the start of a dwell that will bring a label; a label yet to arrive is not at rest."
+it('says pending while a pointer rests on a spot whose label that rest will bring, on a screen that owes something at rest and on one that owes nothing', () => {
+  expect(wordFor({...rest, resting: true})).toBe('pending');
+  expect(wordFor({...bare, resting: true})).toBe('pending');
+  // Where there is no scene no spot can be rested on: what the layer last knew of a rest is not counted.
+  expect(wordFor({...rest, scene: false, resting: true})).toBe('held');
+  expect(wordFor({...bare, scene: false, resting: true})).toBe('none');
 });

@@ -2,7 +2,7 @@
 // What is held here is what the layer hands to its word (word.ts) and when it asks the scene for a picture: the places
 // that index.test.tsx can only match as source text. No reading of the product in a browser is made here.
 
-import {afterEach, expect, it} from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
 import {PRESS, PRESS_END} from '../../core/drawn-time';
 import {config} from '../routes';
 import {drawnFor, fixture} from './fixtures';
@@ -154,4 +154,193 @@ it('goes by the scene\'s visibleThroughBeat and not by the facing of the moment:
   second(2000, false);
   expect(second(3000, false)).toEqual({said: ['held'], lines: [0]});
   expect(second(4000, false)).toEqual({said: ['held'], lines: [0]});
+});
+
+// The lead, 10:49 AM MT, 5 December 2026: "`pending` everywhere, the study frame too… One rule, no second case."
+it('says pending from the moment it asks for a picture: when a pointer comes to a spot, leaves it, goes out of the page, or Escape is pressed, on a page whose clock runs and on a page held for study alike', () => {
+  for (const frozen of [false, true]) {
+    oneWaits();
+    const p = mount('FI-4', fi4.heartState);
+    let now = 0;
+    // Pictures until the labels stand, the heart as it rests in each (in the fixture's beat a spot goes further than a
+    // pointer's reach, and a pointer that stays is left behind by it: that is the fixture's beat and not what is held here).
+    // On a page held for study the scene draws no picture for the asking (the scene's own rule, not read here): the word
+    // then stays pending until a picture comes for another reason. Here each picture is given by hand.
+    const stand = () => { for (let n = 0; n < 60; n++) { now += tick; rested(p, now, frozen); } expect(word(p)).toBe('held'); };
+    const does = (act: () => void) => { const before = p.asked(); act(); return [word(p), p.asked() - before]; };
+    stand();
+    expect(labelsIn(p)).toEqual([['speed-healthy', 'held']]);
+    // A move that comes to nothing of the layer's: the word stands and nothing is asked for.
+    expect(does(() => p.sendToWindow('pointermove', {clientX: 5, clientY: 5, pointerType: 'mouse'}))).toEqual(['held', 0]);
+    // To the spot: its label will come.
+    expect(does(() => p.sendToWindow('pointermove', over('wall-thinnest')))).toEqual(['pending', 1]);
+    stand();
+    expect(labelsIn(p)).toEqual([['speed-healthy', 'held'], ['wall-thinnest', 'held']]);
+    // The browser takes the pointer away: the label will go.
+    expect(does(() => p.sendToWindow('pointercancel'))).toEqual(['pending', 1]);
+    stand();
+    expect(labelsIn(p)).toEqual([['speed-healthy', 'held']]);
+    // Back, and then out of the page altogether.
+    p.sendToWindow('pointermove', over('wall-thinnest'));
+    stand();
+    expect(does(() => p.sendToWindow('pointerout', {relatedTarget: {}}))).toEqual(['held', 0]);
+    expect(does(() => p.sendToWindow('pointerout', {relatedTarget: null}))).toEqual(['pending', 1]);
+    stand();
+    expect(labelsIn(p)).toEqual([['speed-healthy', 'held']]);
+    // Escape: whatever it closes is closed in the next picture.
+    expect(does(() => p.sendToWindow('keydown', {key: 'Escape'}))).toEqual(['pending', 1]);
+    stand();
+    layer!.stop(); p.leave(); layer = page = null;
+  }
+});
+
+it('asks for nothing and says nothing new at Escape where there is no scene to draw the next picture', () => {
+  const p = mount('FI-4', fi4.heartState, false);
+  expect(word(p)).toBe('none');
+  p.sendToWindow('keydown', {key: 'Escape'});
+  expect(word(p)).toBe('none');
+});
+
+// The lead, 10:43 AM MT, 5 December 2026: "the word is `pending` from the start of a dwell that will bring a label; a label yet to arrive is not at rest."
+it('says pending through a pointer\'s rest that will bring a label: in every picture from the first of the rest until the label stands', () => {
+  oneWaits();
+  const p = mount('FI-4', fi4.heartState);
+  let now = 0;
+  for (let n = 0; n < 60; n++) { now += tick; rested(p, now); }
+  expect(word(p)).toBe('held');
+  p.sendToWindow('pointermove', over('wall-thinnest'));
+  const came = now;
+  // Every picture in which the layer says its labels stand while the one rested on is not yet in the page and held.
+  const early: [number, string | null][] = [];
+  for (let n = 0; n < 60; n++) {
+    now += tick; rested(p, now);
+    if (word(p) !== 'pending' && !labelsIn(p).some(([id, state]) => id === 'wall-thinnest' && state === 'held')) early.push([Math.round(now - came), word(p)]);
+  }
+  expect(early).toEqual([]);
+  expect(labelsIn(p)).toEqual([['speed-healthy', 'held'], ['wall-thinnest', 'held']]);
+  expect(word(p)).toBe('held');
+});
+
+it('does not say pending for a rest that brings nothing: on the spot of a label that is already open by choice', () => {
+  oneWaits();
+  const p = mount('FI-4', fi4.heartState);
+  let now = 0;
+  const pictures = (n: number) => { for (let k = 0; k < n; k++) { now += tick; rested(p, now); } };
+  pictures(60);
+  // Opened by key (a click the browser makes with no pointer), and stood.
+  p.words.querySelectorAll('[data-hairline-spot]')[0].hear('click', {detail: 0});
+  pictures(60);
+  expect([word(p), labelsIn(p)]).toEqual(['held', [['speed-healthy', 'held'], ['wall-thinnest', 'held']]]);
+  // A pointer comes to its spot: the asking says pending, and the picture that answers finds nothing to bring.
+  p.sendToWindow('pointermove', over('wall-thinnest'));
+  expect(word(p)).toBe('pending');
+  pictures(1);
+  expect(word(p)).toBe('held');
+});
+
+// The lead, 12:30 PM MT, 5 December 2026: "on a page held for study a label takes its new place on the picture that names it."
+// Read BUILT before the mend: the window of a study page made smaller, one picture came, the labels left on it and stayed
+// out, the word `pending`, for as long as no other picture came.
+it('on a page held for study, puts every label at its new place on the one picture that names it: they stand, and the word is held, with no picture after', () => {
+  const p = mount('FI-4', fi4.heartState);
+  const places = () => p.root.querySelectorAll('[data-hairline-part]').filter(el => el.getAttribute('data-hairline-part') === 'label')
+    .map(el => ({id: el.getAttribute('data-hairline-id'), state: el.getAttribute('data-hairline-state'), at: el.style.left + ' ' + el.style.top}));
+  for (let n = 1; n <= 3; n++) rested(p, n * tick, true);
+  const before = places();
+  expect(before.map(l => l.state)).toEqual(['held', 'held', 'held']);
+  expect(word(p)).toBe('held');
+  // As when the window is made smaller: the heart stands elsewhere in the page, in one picture, and none follows it.
+  const raw = drawnFor(f, 0, true), dx = -240, dy = -90;
+  const there = ([x, y]: readonly [number, number]): [number, number] => [x + dx, y + dy];
+  p.send(drawnEvent, {...raw, pictureMs: 1000, frame: {...raw.frame, timeMs: 1000},
+    envelope: [raw.envelope[0] + dx, raw.envelope[1] + dy, raw.envelope[2] + dx, raw.envelope[3] + dy],
+    anchors: raw.anchors.map(a => ({...a, screen: there(a.screen), rest: there(a.rest)}))});
+  const after = places();
+  expect(after.map(l => [l.id, l.state])).toEqual(before.map(l => [l.id, 'held']));
+  // Each at a place it did not have.
+  expect(after.filter((l, i) => l.at === before[i].at).map(l => l.id)).toEqual([]);
+  expect(word(p)).toBe('held');
+});
+
+// The lead, 12:30 PM MT, 5 December 2026: "the layer asks for a picture when a pane scrolls… at most one asking a frame
+// however many scroll events come." Read BUILT before the mend (1280x520, the wave held by its button): a row scrolled
+// 30 px, no picture came, and the row's line stayed where the row had been; scrolled out of sight, the line still stood.
+describe('when a pane scrolls on a page whose wave is held', () => {
+  /** A panel with one row that names a site seen through the whole beat, and pictures of the heart as it rests. */
+  const withRow = () => {
+    const p = mount('FI-4', fi4.heartState);
+    const panel = p.body.appendChild(p.make('div', {'data-layout-role': 'main'}, [1338, 86, 1849, 769]));
+    const row = panel.appendChild(p.make('div', {'data-hairline-source': 'row-site'}, [1360, 300, 1830, 340]));
+    const site = f.readout.anchors.find(a => a.id === 'speed-channel')!.screen, at: [number, number] = [site[0] - 60, site[1] - 120];
+    const shot = (now: number) => { const raw = drawnFor(f, 0); p.send(drawnEvent, {...raw, pictureMs: now, frame: {...raw.frame, timeMs: now}, anchors: [...raw.anchors, {id: 'row-site', screen: at, rest: at, travel: 0, facing: true, visibleThroughBeat: true}]}); };
+    const rowEnd = () => p.root.querySelectorAll('[data-hairline-part]').filter(el => el.getAttribute('data-hairline-kind') === 'source' && el.getAttribute('data-hairline-part') === 'line').map(el => Number(el.getAttribute('y2')));
+    return {p, panel, row, shot, rowEnd};
+  };
+
+  it('asks for one picture, once however many scrolls come before it, and in that picture the row\'s line is on its row again', () => {
+    const {p, panel, row, shot, rowEnd} = withRow();
+    let now = 0;
+    for (let n = 0; n < 60; n++) shot(now += tick);
+    expect(word(p)).toBe('held');
+    const [was] = rowEnd(), before = p.asked();
+    expect(rowEnd()).toHaveLength(1);
+    // The pane scrolls: the row is 30 px higher, and five scroll events come before any picture.
+    row.box = [1360, 270, 1830, 310];
+    for (let n = 0; n < 5; n++) p.send('scroll', undefined, panel);
+    expect(p.asked() - before).toBe(1);
+    // Nothing is drawn outside a picture.
+    expect(rowEnd()).toEqual([was]);
+    shot(now += tick);
+    expect(rowEnd()[0]).toBeCloseTo(was - 30, 5);
+    expect(word(p)).toBe('held');
+    // After that picture the next scroll asks again, once.
+    const then = p.asked();
+    p.send('scroll', undefined, panel); p.send('scroll', undefined, panel);
+    expect(p.asked() - then).toBe(1);
+  });
+
+  it('takes the line away when its row is scrolled out of its panel, and asks on until it has gone', () => {
+    const {p, panel, row, shot, rowEnd} = withRow();
+    let now = 0;
+    for (let n = 0; n < 60; n++) shot(now += tick);
+    const before = p.asked();
+    row.box = [1360, 800, 1830, 840];
+    p.send('scroll', undefined, panel);
+    expect(p.asked() - before).toBe(1);
+    for (let n = 0; n < 60; n++) shot(now += tick);
+    expect(rowEnd()).toEqual([]);
+    expect(word(p)).toBe('held');
+  });
+
+  // The lead, 12:56 PM MT, 5 December 2026: "the word says `pending` from the scroll's asking until the picture it asked
+  // for has come; then that picture's layout says the word… a reader that waits for `held` is never handed a line that is
+  // off its row, not for one frame."
+  it('says pending from the scroll\'s asking until the picture it asked for has come, whatever else has the word said in between', () => {
+    const {p, panel, row, shot} = withRow();
+    let now = 0;
+    for (let n = 0; n < 60; n++) shot(now += tick);
+    expect(word(p)).toBe('held');
+    row.box = [1360, 270, 1830, 310];
+    p.send('scroll', undefined, panel);
+    expect(word(p)).toBe('pending');
+    // The end of a press that is nobody's has the word said again before the picture: the row's line is still off its row.
+    p.send(PRESS_END, {pointerId: 7, spot: '', pageMs: now, why: 'up'});
+    expect(word(p)).toBe('pending');
+    p.send('scroll', undefined, panel);
+    expect(word(p)).toBe('pending');
+    shot(now += tick);
+    expect(word(p)).toBe('held');
+  });
+
+  it('asks for nothing at a scroll where no row names a site', () => {
+    const p = mount('FI-4', fi4.heartState);
+    let now = 0;
+    for (let n = 0; n < 60; n++) rested(p, now += tick);
+    expect(word(p)).toBe('held');
+    const before = p.asked();
+    for (let n = 0; n < 5; n++) p.send('scroll', undefined, p.body);
+    expect(p.asked() - before).toBe(0);
+    // And the word does not change.
+    expect(word(p)).toBe('held');
+  });
 });

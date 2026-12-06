@@ -8,6 +8,13 @@
 // one, taps one, uses the keyboard, and drags away from one, and reads what the
 // page did. Its pictures are FIXTURE pictures.
 //
+// A site held by a panel row's line (the lead, 1:59 PM MT, 5 December 2026). Config's Channel 1 row now names
+// speed-channel-entrance, the anchor of this script's first spot. Where a row names a site and the band draws rows'
+// lines, the layer offers no spot there: the row's line holds the site. At such a size the script prints that (the
+// line in the page, its state, how far its site end stands from the made-up anchor) and does not wait for a button
+// the page does not owe: every step that presses, rests on or focuses that spot is printed as not read. At the other
+// sizes everything is read as before. This script still judges nothing by its exit code.
+//
 // Run from the repo root:
 //   node src/app/hairlines/smoke-spots.mjs <new folder outside the repo>
 import {preview} from 'vite';
@@ -95,6 +102,10 @@ try {
     const gone = (trace, id) => trace.findIndex(f => !f.labels[id] && !f.dots.includes(id));
     const pressedOf = id => page.evaluate(i => document.querySelector('button[data-hairline-spot="' + i + '"]')?.getAttribute('aria-pressed') ?? null, id);
     const anchorNow = id => frameFor(slot, index - 1).anchors.find(a => a.id === id);
+    /** Whether a panel row's line holds a site, as the page gives it: no spot for it, and the row's line with its id in the page; its state and how far its first end stands from the made-up anchor of the last frame sent. Printed, not judged. */
+    const rowsLineFor = async id => { const a = anchorNow(id).screen; return page.evaluate(([id, x, y]) => { const l = document.querySelector('[data-hairline-layer] line[data-hairline-part="line"][data-hairline-kind="source"][data-hairline-id="source:' + id + '"]'), box = document.querySelector('[data-hairline-layer]').getBoundingClientRect();
+      return {spotInPage: !!document.querySelector('button[data-hairline-spot="' + id + '"]'), lineInPage: !!l, state: l?.getAttribute('data-hairline-state') ?? null, siteEndToTheAnchorPx: l ? Math.round(Math.hypot(Number(l.getAttribute('x1')) + box.left - x, Number(l.getAttribute('y1')) + box.top - y) * 100) / 100 : null}; }, [id, ...a]); };
+    const notRead = id => 'NOT READ: a row\'s line holds ' + id + ' at this size, so the page owes no spot there';
 
     // 1. The screen's own labels come in. No spot's label shows unasked.
     const opening = await run(60);
@@ -129,14 +140,20 @@ try {
     row.spotsPaint = {bytesDifferFromHidden: !shown.equals(hidden), pageItselfFlickers: !hidden.equals(again)};
 
     const first = 'speed-channel-entrance', second = 'speed-channel-2', away = [3, 3];
+    // The first spot's site: a spot, or a row's line that holds it. Where the row's line holds it, the steps on that spot are not read.
+    row.firstSpotsSite = await rowsLineFor(first);
+    const held = !row.firstSpotsSite.spotInPage && row.firstSpotsSite.lineInPage;
+    row.firstSpotsSite.accountedFor = row.firstSpotsSite.spotInPage ? 'by a spot' : held ? 'by a row\'s line' : 'NEITHER A SPOT NOR A ROW\'S LINE';
+    if (!row.firstSpotsSite.spotInPage && !held) throw Error(name + ': ' + first + ' has neither a spot nor a row\'s line in the page');
     if (!touch) {
       // 3. Rest the pointer on a spot: its label comes after the dwell and not before; move away and it goes.
+      if (held) row.dwell = notRead(first); else {
       const a = anchorNow(first).rest; await page.mouse.move(a[0], a[1]);
       const rest = await run(90), cameAt = seen(rest, first);
       await page.mouse.move(away[0], away[1]);
       const left = await run(60), wentAt = gone(left, first);
       row.dwell = {labelFirstFrame: cameAt, labelAfterMs: round(cameAt * 1000 / 60), heldAfterMs: round(rest.findIndex(f => f.labels[first] === 'held') * 1000 / 60), mostLines: Math.max(...rest.map(f => f.lines)),
-        stateOnLeaving: left[0].labels[first] ?? 'absent', goneAfterMs: round(wentAt * 1000 / 60), pressedAfter: await pressedOf(first)};
+        stateOnLeaving: left[0].labels[first] ?? 'absent', goneAfterMs: round(wentAt * 1000 / 60), pressedAfter: await pressedOf(first)}; }
       // 4. A click on a spot selects it: the label stays when the pointer has gone. A second click lets it go.
       const b = anchorNow(second).rest;
       await page.mouse.click(b[0], b[1]); await page.mouse.move(away[0], away[1]);
@@ -145,7 +162,8 @@ try {
       const dropped = await run(60);
       row.click = {pressedAfterFirst: on, labelAtEnd: kept.at(-1).labels[second] ?? 'absent', linesAtEnd: kept.at(-1).lines, pressedAfterSecond: await pressedOf(second), labelAfterSecond: dropped.at(-1).labels[second] ?? 'absent'};
       // 5. A press that begins on a spot and is dragged away selects nothing. Does the press reach the canvas?
-      const before = await page.evaluate(() => window.__canvasDowns);
+      if (held) row.drag = notRead(first); else {
+      const a = anchorNow(first).rest, before = await page.evaluate(() => window.__canvasDowns);
       await page.mouse.move(a[0], a[1]); await page.mouse.down(); await page.mouse.move(a[0] + 80, a[1] + 10, {steps: 4}); await page.mouse.up(); await page.mouse.move(away[0], away[1]);
       const dragged = await run(30), afterSpot = await page.evaluate(() => window.__canvasDowns);
       const bare = [slot.left + slot.width / 2, slot.top + slot.height / 2];
@@ -153,7 +171,8 @@ try {
       await page.mouse.move(bare[0], bare[1]); await page.mouse.down(); await page.mouse.up(); await page.mouse.move(away[0], away[1]);
       await run(30);
       row.drag = {pressedAfterDragAway: await pressedOf(first), labelAfterDragAway: dragged.at(-1).labels[first] ?? 'absent', canvasPressesFromSpot: afterSpot - before,
-        elementAtBareHeart: underBare, canvasPressesFromBareHeart: (await page.evaluate(() => window.__canvasDowns)) - afterSpot};
+        elementAtBareHeart: underBare, canvasPressesFromBareHeart: (await page.evaluate(() => window.__canvasDowns)) - afterSpot}; }
+    } else if (held) { row.tap = notRead(first);
     } else {
       // 3. A touch never dwells. A tap on a spot selects it; a second tap lets it go.
       const a = anchorNow(first).rest;
@@ -164,14 +183,15 @@ try {
       row.tap = {pressedAfterFirst: on, labelFirstFrame: seen(kept, first), labelAtEnd: kept.at(-1).labels[first] ?? 'absent', linesAtEnd: kept.at(-1).lines, pressedAfterSecond: await pressedOf(first), labelAfterSecond: dropped.at(-1).labels[first] ?? 'absent'};
     }
     // 6. The keyboard: focus a spot, Enter selects it, Enter again lets it go. Then both spots at once against the maximum.
-    await page.locator('button[data-hairline-spot="' + first + '"]').focus();
-    const focusRing = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return {onSpot: document.activeElement.hasAttribute('data-hairline-spot'), outline: s.outlineStyle + ' ' + s.outlineWidth}; });
-    await page.keyboard.press('Enter');
-    const keyed = await run(90), keyOn = await pressedOf(first);
+    let focusRing = notRead(first), keyed = null, keyOn = notRead(first);
+    if (!held) { await page.locator('button[data-hairline-spot="' + first + '"]').focus();
+      focusRing = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return {onSpot: document.activeElement.hasAttribute('data-hairline-spot'), outline: s.outlineStyle + ' ' + s.outlineWidth}; });
+      await page.keyboard.press('Enter');
+      keyed = await run(90); keyOn = await pressedOf(first); }
     await page.locator('button[data-hairline-spot="' + second + '"]').focus(); await page.keyboard.press('Space');
     const both = await run(90);
     const ring = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return {onSpot: document.activeElement.hasAttribute('data-hairline-spot'), outline: s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineColor + ' offset ' + s.outlineOffset}; });
-    row.keyboard = {focus: focusRing, ringAfterKey: ring, pressedAfterEnter: keyOn, labelAfterEnter: keyed.at(-1).labels[first] ?? 'absent', bothPressed: [await pressedOf(first), await pressedOf(second)],
+    row.keyboard = {focus: focusRing, ringAfterKey: ring, pressedAfterEnter: keyOn, labelAfterEnter: keyed ? keyed.at(-1).labels[first] ?? 'absent' : notRead(first), bothPressed: [await pressedOf(first), await pressedOf(second)],
       linesWithBoth: both.at(-1).lines, mostLinesWithBoth: Math.max(...both.map(f => f.lines)), labelsWithBoth: Object.keys(both.at(-1).labels), max: cfg.layout.hairlines.max};
     await page.screenshot({path: join(out, name + '-FIXTURE-both-selected.png')});
     // 7. The third spot lies ten pixels from the second: their dots would read as one, so both labels cannot stand. Its
@@ -223,6 +243,11 @@ try {
     const unpinMs = cfg.motion.interactions.find(i => i.n === 17).ms.unpin, spotThere = id => page.evaluate(i => !!document.querySelector('button[data-hairline-spot="' + i + '"]'), id);
     const boxOf = id => page.evaluate(i => { const el = document.querySelector('[data-hairline-part="label"][data-hairline-id="' + i + '"]'); if (!el) return null; const r = el.getBoundingClientRect(); return [r.left, r.top].map(v => Math.round(v * 100) / 100); }, id);
     await run(60);
+    // After the load again: the first spot's site, by a spot or by a row's line. Where the row's line holds it, the whole of step 10 is about a spot the page does not owe.
+    const firstAgain = await rowsLineFor(first);
+    if (!firstAgain.spotInPage && firstAgain.lineInPage) { row.away = notRead(first); row.firstSpotsSiteAfterTheSecondLoad = firstAgain;
+      row.pressedWithNothingDrawn = {frames: bare.frames, ofFrames: bare.framesSeen, longestMs: bare.longestMs, ids: [...bare.ids]};
+      await context.close(); continue; }
     await page.locator('button[data-hairline-spot="' + first + '"]').focus(); await page.keyboard.press('Enter');
     const stood = await run(90), stoodAt = await boxOf(first);
     turned = [first];

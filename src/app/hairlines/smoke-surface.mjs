@@ -1,6 +1,7 @@
 // SURVEY COPY page test for the surfaces in the labels' way: with the judge's stage mark on the heart's figure, does
-// the layer still draw its spots and its labels there? Not product evidence and not the judge: no site is in config,
-// and the product draws none.
+// the layer still draw its spots and its labels there? Not product evidence and not the judge. Config now lists the
+// five sites by id (sites.list) and a panel row names one of them (speed-channel-entrance); the places here are still
+// the survey's copy, written by this script, and the labels are added in memory.
 //
 // Why it is here: the layer's own tests read its source, not a page. When the stage first carried a mark, the layer
 // took the stage itself for a surface that nothing may stand under and drew nothing on it; no test said so.
@@ -16,6 +17,11 @@
 // - the spots in the page (the two labels that wait for a press), and the words and line of each label shown from
 //   the load: in the page or not, and whether they lie inside the marked stage's box (a label that stands on the
 //   marked stage crosses it);
+// - every site accounted for (the lead, 1:59 PM MT, 5 December 2026): a label shown from the load by its words and
+//   line, a label that waits by its spot, or either by a panel row's line that holds its site. Where a row names a
+//   site and the band draws rows' lines the layer places no label and offers no spot there, so the smoke asserts, from
+//   what the page gives, that the row's line is in the page, at rest, and that its site end stands within 0.5 px (the
+//   layout check's own) of the site. A site with neither fails; so does one with both;
 // - every marked surface whose role is a wall (./surfaces) that any words lie over: none may;
 // - the other marked roles that any words lie over: a reading, not a failure.
 //
@@ -78,6 +84,9 @@ const read = mark => { const box = el => { const r = el.getBoundingClientRect();
     spots: [...document.querySelectorAll('button[data-hairline-spot]')].map(b => b.getAttribute('data-hairline-spot')),
     parts: [...document.querySelectorAll('[data-hairline-part]')].map(el => ({id: el.getAttribute('data-hairline-id'), part: el.getAttribute('data-hairline-part'), kind: el.getAttribute('data-hairline-kind'), state: el.getAttribute('data-hairline-state'),
       box: box(el), text: el.tagName === 'SPAN' ? el.textContent : null})),
+    // The lines panel rows draw to their sources: each carries its site's id, and its first end stands on the site (the layer's own px, put into the window's by the layer's box).
+    rowsLines: [...document.querySelectorAll('[data-hairline-layer] line[data-hairline-part="line"][data-hairline-kind="source"]')].map(l => { const layer = document.querySelector('[data-hairline-layer]').getBoundingClientRect();
+      return {id: (l.getAttribute('data-hairline-id') ?? '').replace(/^source:/, ''), state: l.getAttribute('data-hairline-state'), siteEnd: [Number(l.getAttribute('x1')) + layer.left, Number(l.getAttribute('y1')) + layer.top]}; }),
     surfaces: [...document.querySelectorAll('[data-layout-role]')].filter(e => e.getAttribute('aria-hidden') !== 'true' && !e.matches(mark)).map(e => ({role: e.getAttribute('data-layout-role'), box: box(e)})).filter(p => p.box[2] > p.box[0] && p.box[3] > p.box[1]),
     notWritten: !!window.__notWritten}; };
 
@@ -112,9 +121,10 @@ try {
       await page.evaluate(list => { window.__sites = list; }, sites.map(s => [s.id, ...s[name]]));
       // A held page draws a picture only when asked: pictures until every part the layer has in the page is at rest, or the wait runs out.
       await page.evaluate(() => { window.__from = window.__drawn; });
-      await page.waitForFunction(n => { document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:picture'));
-        const parts = [...document.querySelectorAll('[data-hairline-part]')];
-        return window.__drawn - window.__from >= 4 && parts.filter(p => p.getAttribute('data-hairline-part') === 'label').length >= n && parts.every(p => ['held', null].includes(p.getAttribute('data-hairline-state'))); }, shown.length, {timeout: 20000, polling: 250}).catch(() => { row.didNotComeToRest = true; });
+      await page.waitForFunction(ids => { document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:picture'));
+        const parts = [...document.querySelectorAll('[data-hairline-part]')], has = (id, part, kind) => parts.some(p => p.getAttribute('data-hairline-id') === id && p.getAttribute('data-hairline-part') === part && p.getAttribute('data-hairline-kind') === kind);
+        // Each label shown from the load has its words in the page, or a row's line holds its site.
+        return window.__drawn - window.__from >= 4 && ids.every(id => has(id, 'label', 'label') || has('source:' + id, 'line', 'source')) && parts.every(p => ['held', null].includes(p.getAttribute('data-hairline-state'))); }, shown.map(s => s.id), {timeout: 20000, polling: 250}).catch(() => { row.didNotComeToRest = true; });
       await wait(300);
       const seen = await page.evaluate(read, MARK);
       if (seen.notWritten) throw Error('the sites could not be written into the drawn event');
@@ -131,10 +141,20 @@ try {
           wordsOverAnotherMarkedRole: words ? seen.surfaces.filter(q => !listed.includes(q.role) && hit(words.box, q.box)).map(q => q.role) : []}; });
       row.surfacesInThePage = seen.surfaces.reduce((n, q) => { n[q.role] = (n[q.role] ?? 0) + 1; return n; }, {});
       const drawn = row.labels.filter(x => x.words !== null && x.lineBox !== null);
+      // Every site is accounted for: by its label (shown from the load) or its spot (waiting), or by a row's line that holds it. Neither: a failure. Both: a failure.
+      row.heldByARowsLine = [];
+      for (const s of sites) { const own = shown.includes(s) ? drawn.some(x => x.site === s.name) : seen.spots.includes(s.id), what = shown.includes(s) ? 'words and a line' : 'a spot';
+        const line = seen.rowsLines.find(l => l.id === s.id), off = line ? Math.hypot(line.siteEnd[0] - s[name][0], line.siteEnd[1] - s[name][1]) : null;
+        if (line) row.heldByARowsLine.push({site: s.name, state: line.state, siteEndToTheSitePx: round(off, 100), itsOwnToo: own});
+        if (!own && !line) fail(s.name + ': neither ' + what + ' nor a row\'s line is in the page for it');
+        else if (own && line) fail(s.name + ': ' + what + ' stand where a row\'s line holds the site');
+        else if (line && (line.state !== 'held' || !(off <= 0.5))) fail(s.name + ': the row\'s line for it reads ' + line.state + ' and its site end stands ' + round(off, 100) + ' px from the site; held and within 0.5 px are wanted'); }
+      const byRow = s => row.heldByARowsLine.some(h => h.site === s.name), spotsWanted = waiting.filter(s => !byRow(s)), labelsWanted = shown.filter(s => !byRow(s));
+      row.wanted = {spots: spotsWanted.length, labelsShownFromTheLoad: labelsWanted.length};
       if (!stage) fail('no element carries the stage mark; the test proves nothing at this size');
       else if (row.sitesInsideTheMarkedStage !== sites.length) fail(row.sitesInsideTheMarkedStage + ' of ' + sites.length + ' sites lie inside the marked stage; the test needs all of them there');
-      if (waiting.some(s => !seen.spots.includes(s.id)) || seen.spots.length !== waiting.length) fail(seen.spots.length + ' spots are in the page; the ' + waiting.length + ' labels that wait for a press have one each');
-      if (drawn.length !== shown.length) fail(drawn.length + ' of the ' + shown.length + ' labels shown from the load have words and a line in the page');
+      if (spotsWanted.some(s => !seen.spots.includes(s.id)) || seen.spots.length !== spotsWanted.length) fail(seen.spots.length + ' spots are in the page; the ' + spotsWanted.length + ' labels that wait for a press and are not held by a row\'s line have one each');
+      if (drawn.length !== labelsWanted.length) fail(drawn.length + ' of the ' + labelsWanted.length + ' labels shown from the load and not held by a row\'s line have words and a line in the page');
       if (stage && drawn.some(x => !x.onTheMarkedStage)) fail('words or a line of ' + drawn.filter(x => !x.onTheMarkedStage).map(x => x.site).join(', ') + ' lie outside the marked stage');
       if (stage && !drawn.some(x => x.onTheMarkedStage)) fail('no label stands, words and line, on the marked stage');
       for (const x of drawn) if (x.wordsOverAListedSurface.length) fail('the words of ' + x.site + ' lie over ' + x.wordsOverAListedSurface.join(', '));
@@ -147,7 +167,7 @@ try {
 if (!Object.keys(report.sizes).length) report.failed.push('no size was read');
 writeFileSync(join(out, 'SURVEY-COPY-surface-report.json'), JSON.stringify(report, null, 1));
 console.log('SURVEY COPY, BUILT at', report.commit.slice(0, 7), report.changedInTheTree.length ? '+ changed in the tree: ' + report.changedInTheTree.join(', ') : '(tree clean)', '| layer from', report.layerFrom, '| listed roles', listed.join(', '), '(not a product reading)');
-for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name, row.viewport.join('x'), '| wave held', row.waveHeld, '| marked stage', JSON.stringify(row.markedStage), '| sites inside it', row.sitesInsideTheMarkedStage, '| layers', row.layersInThePage, '| spots', row.spotsInThePage, JSON.stringify(row.spotsOf ?? []),
+for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name, row.viewport.join('x'), '| wave held', row.waveHeld, '| marked stage', JSON.stringify(row.markedStage), '| sites inside it', row.sitesInsideTheMarkedStage, '| layers', row.layersInThePage, '| spots', row.spotsInThePage, JSON.stringify(row.spotsOf ?? []), '| wanted', JSON.stringify(row.wanted ?? null), '| held by a row\'s line', JSON.stringify(row.heldByARowsLine ?? []),
   '| surfaces in the page', JSON.stringify(row.surfacesInThePage), row.didNotComeToRest ? '| DID NOT COME TO REST' : '');
   for (const x of row.labels ?? []) console.log('   label', JSON.stringify(x)); }
 console.log('errors', JSON.stringify(report.errors));

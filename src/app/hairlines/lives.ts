@@ -13,7 +13,7 @@ import {departureMs, gone, lookAt, step, unborn, type Life, type Look, type Mann
 
 export type Piece = {
   id: string, kind: 'label' | 'source', label: Label | null, life: Life,
-  /** The geometry this piece is drawn with. Its label end changes only while the piece is out, so a label never slides. */
+  /** The geometry this piece is drawn with. Its label end changes only while the piece is out, so a label never slides; on a frame held for study it changes in the one frame there is. */
   shown: DrawnLine | null,
   /** The manner of this piece's next move, when a change of view or a key decided it. */
   by: Manner | null,
@@ -47,8 +47,10 @@ export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[],
     let shown = piece.shown;
     // A panel row's line follows its row. A label takes a new place only while it is out, and it is out from the frame
     // on which it has finished drawing back: it is wanted at the new place on that same frame, so its dot is not let go.
+    // On a frame held for study nothing moves and no frame follows by itself: a label is at its new place on the frame
+    // that names it (ruling of the lead, 5 December 2026). Left to leave first, it would wait for a frame that never comes.
     const drawnBack = piece.life.phase === 'returning' && now - piece.life.since >= departureMs(piece.life.manner);
-    if (target && (piece.life.phase === 'out' || drawnBack || piece.life.waits || piece.kind === 'source' || !shown)) shown = target;
+    if (target && (piece.life.phase === 'out' || drawnBack || piece.life.waits || piece.kind === 'source' || !shown || wish.calm === 'instant')) shown = target;
     const same = !!target && !!shown && (piece.kind === 'source' || sameSlot(target, shown));
     // The dot end follows the tissue on every frame, whatever else the piece is doing.
     if (shown) {
