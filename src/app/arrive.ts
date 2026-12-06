@@ -1,0 +1,322 @@
+import {useLayoutEffect} from 'react';
+import {config,resolveRoute} from './routes';
+import css from '../ui/room.module.css';
+import {sheetMotion} from './phoneMotion';
+import {reducedMotion} from '../core/reduced-motion';
+import {wingTurnDeg} from './wingFit';
+
+// A change from one application screen to another. entry.tsx keys the workspace by screen, so a change is one
+// unmount and one mount in the same commit; this file gives that commit a leaving and an arriving, and touches
+// neither the heart nor the top line.
+//
+// The old leaves first and the new comes after it, and the old is quick: its words are all but gone in the first
+// tenth of a second, so the press is answered at once.
+// Leaving: as the old workspace unmounts its panels are still in the page. A copy of the old main area is taken
+// then (a plain box, no ids, names or roles, hidden from readers and from the pointer), only its glass panels are
+// shown, it stands where the old one stood, and it fades and turns away on row 34's time and curve. Never two
+// copies: a new change takes the older copy away at once.
+// Arriving: once the old has gone each new panel turns in from its own side on top of its resting turn (the move
+// is added to the sheet's own transform, never in place of it) and fades in, on row 1; its rows follow, one
+// after another. Until the old has gone the new panels take no press (they cannot be seen yet); that is given
+// back when the old ends, and whenever the change is cut short.
+// By key, in the guided replay and on first load nothing moves. With reduced motion both are a short fade, the
+// old one first and then the new one.
+//
+// Every time and curve is config motion's (motion.rules: no move is timed by hand):
+//   row 34 "Tooltip": ms.out on tokens.fade, the shortest time in the table on a curve that starts fast: the old
+//          panels' fade and turn away.
+//   row 1  "Panel opens": ms.open on tokens.move (a spring) for the turn in, tokens.fade for the panel's and a
+//          row's fade, ms.rowStagger between rows, values.scaleFrom, values.startFarEdgeRatio.
+//   row 23 "View switch": ms.interface, the time one row takes to come.
+//   motion.reduced.fadeMs.
+type Row={n:number,ms:Record<string,number>,values:Record<string,number>,tokens:Record<string,string>};
+const row=(n:number)=>(config.motion.interactions as unknown as Row[]).find(r=>r.n===n)!;
+const tokens=config.motion.tokens as unknown as Record<string,{values?:number[]}>;
+const bezier=(name:string)=>'cubic-bezier('+tokens[name].values!.join(',')+')';
+const opens=row(1),switches=row(23),quick=row(34);
+export const arriveMotion={
+  leave:{ms:quick.ms.out,easing:bezier(quick.tokens.fade)},   // row 34: the old panels' fade and turn away
+  open:sheetMotion.rise,                                   // {ms, easing}: row 1 on its spring, the turn in
+  fade:bezier(opens.tokens.fade),                          // row 1's fade, for a panel and for a row
+  rowMs:switches.ms.interface,rowStagger:opens.ms.rowStagger,
+  scaleFrom:opens.values.scaleFrom,startRatio:opens.values.startFarEdgeRatio,
+  turnDeg:wingTurnDeg,                                     // the wings' own resting turn, the angle a panel turns in by
+  reducedMs:sheetMotion.fadeMs,
+};
+
+// When each row starts after its panel does. They come rowStagger apart, and none starts so late that it would
+// still be coming after the panel has settled: the rows past that moment come together with the last one.
+export function rowDelays(count:number,m=arriveMotion):number[]{
+  const last=Math.max(0,Math.floor((m.open.ms-m.rowMs)/m.rowStagger));
+  return Array.from({length:count},(_,i)=>Math.min(i,last)*m.rowStagger);
+}
+
+// A panel's far edge over its near edge, as its transform draws it. `transform` is the computed value (none, a
+// matrix or a matrix3d), the box is the panel as laid out and the origin is its transform origin in that box.
+export function edgeRatio(transform:string,width:number,height:number,originX:number,originY:number):number{
+  const n=(transform.slice(transform.indexOf('(')+1).match(/-?[\d.]+(?:e-?\d+)?/g)??[]).map(Number);
+  if(!transform.startsWith('matrix3d(')||n.length!==16)return 1;
+  // Column-major: x' = m11 x + m21 y + m41, y' = m12 x + m22 y + m42, w' = m14 x + m24 y + m44.
+  const y=(px:number,py:number)=>{const x=px-originX,v=py-originY,w=n[3]*x+n[7]*v+n[15];return (n[1]*x+n[5]*v+n[13])/w};
+  const left=Math.abs(y(0,height)-y(0,0)),right=Math.abs(y(width,height)-y(width,0));
+  return Math.max(left,right)>0?Math.min(left,right)/Math.max(left,right):1;
+}
+
+// The distance to look from so that a turn of `deg` about the origin leaves the far edge `share` of the near
+// edge: with the near edge `near` px from the origin and the far edge `far` px, (d - near*s)/(d + far*s) = share.
+// Null where no turn is wanted (the panel already stands that steep, or it has no side).
+export function lookFrom(near:number,far:number,share:number,deg:number):number|null{
+  if(!(share>0&&share<1)||!(near+far>0))return null;
+  const s=Math.sin(deg*Math.PI/180);
+  return s*(near+share*far)/(1-share);
+}
+
+type Turn={side:number,from:string,to:string}|null;
+// The move added to a panel: from a steeper turn toward its own side, and smaller, to nothing added.
+function turnOf(el:HTMLElement,mid:number,m=arriveMotion):Turn{
+  const r=el.getBoundingClientRect(),style=getComputedStyle(el),w=el.offsetWidth,h=el.offsetHeight;
+  const centre=r.left+r.width/2,side=Math.abs(centre-mid)<r.width/8?0:centre<mid?1:-1;
+  const grow=(k:number)=>'scale('+k+')';
+  if(!side||!w)return {side:0,from:grow(m.scaleFrom),to:grow(1)};
+  const [ox,oy]=style.transformOrigin.split(' ').map(parseFloat);
+  const rest=edgeRatio(style.transform,w,h,ox,oy),share=m.startRatio/rest;
+  // The near edge is the panel's outer one: the left edge of a panel on the left.
+  const d=lookFrom(side>0?ox:w-ox,side>0?w-ox:ox,share,m.turnDeg);
+  if(d===null)return {side,from:grow(m.scaleFrom),to:grow(1)};
+  const turn=(deg:number,k:number)=>'perspective('+d.toFixed(1)+'px) rotateY('+deg+'deg) '+grow(k);
+  return {side,from:turn(side*m.turnDeg,m.scaleFrom),to:turn(0,1)};
+}
+
+// The glass panels of a main area: the wings beside the heart (not the stage, not the hairlines' layer) and, on
+// the case lists, the board.
+export const panelsOf=(main:Element):HTMLElement[]=>
+  [...main.querySelectorAll<HTMLElement>(':scope>.'+css.wings+'>*,:scope>[data-panel-place]')].filter(e=>!e.matches('.'+css.stage+',[data-hairline-layer]'));
+
+// A panel's rows, top to bottom: a box whose parts stand one under another is opened and its parts are the rows;
+// a box whose parts stand side by side is one row.
+export function rowsOf(el:Element,depth=0,out:Element[]=[]):Element[]{
+  for(const c of el.children){
+    const kids=[...c.children].filter(k=>k.getClientRects().length>0);
+    if(!c.getClientRects().length)continue;
+    const stacked=kids.length>1&&kids[1].getBoundingClientRect().top>=kids[0].getBoundingClientRect().bottom-1;
+    if(stacked&&depth<4)rowsOf(c,depth+1,out);else out.push(c);
+  }
+  return out;
+}
+
+// What a copy carries. Nothing a script, a test or a reader finds a live element by: no id, name, role, link,
+// tab stop or label, no data mark and no aria state. The marks the style rules read are carried under another
+// name (`data-l-` before the old one), and the style rules are written out once more to answer to those names,
+// each bound to the copy alone by `[data-l]`, in their own order and with their own weight.
+const never=['id','name','role','for','tabindex','title','alt','placeholder','contenteditable','accesskey','list','form','action'];
+const renamed=(name:string,tag:string)=>name.startsWith('data-')||name.startsWith('aria-')||never.includes(name)||(name==='href'&&tag==='a');
+const leavingName=(name:string)=>'data-l-'+name;
+// One attribute in the copy: its name there, or null where it goes.
+export function fate(name:string,tag:string,marks:Set<string>):string|null{
+  if(!renamed(name,tag))return name;
+  return marks.has(name)?leavingName(name):null;
+}
+// A selector list as the copy answers to it: the marks under their other names, `main` as the plain box the copy
+// is, and `[data-l]` on the element each selector ends at (before any `::part` of it), at no weight.
+export function leavingSelector(list:string):string{
+  const parts:string[]=[];let depth=0,quote='',start=0;
+  for(let i=0;i<list.length;i++){
+    const c=list[i];
+    if(quote){if(c==='\\')i++;else if(c===quote)quote='';continue}
+    if(c==='"'||c==="'")quote=c;else if(c==='('||c==='[')depth++;else if(c===')'||c===']')depth--;
+    else if(c===','&&!depth){parts.push(list.slice(start,i));start=i+1}
+  }
+  parts.push(list.slice(start));
+  return parts.map(part=>{
+    const t=part.trim().replace(/\[\s*([a-zA-Z][\w-]*)/g,(all,name:string)=>renamed(name,'a')?'['+leavingName(name):all)
+      .replace(/(^|[\s>+~,(])main(?=$|[\s>+~,.:[#)])/g,'$1div');
+    let at=t.length,d=0;
+    for(let i=0;i<t.length;i++){const c=t[i];if(c==='('||c==='[')d++;else if(c===')'||c===']')d--;else if(!d&&c===':'&&t[i+1]===':'){at=i;break}}
+    if(at===t.length){const old=/:(before|after|first-line|first-letter)$/.exec(t);if(old)at=old.index}
+    return t.slice(0,at)+':where([data-l])'+t.slice(at);
+  }).join(',');
+}
+type Styles={count:number,marks:Set<string>,sheet:CSSStyleSheet};
+let styles:Styles|null=null;
+const groups=['CSSMediaRule','CSSSupportsRule','CSSContainerRule','CSSLayerBlockRule'];
+// The page's style rules, read once per set of style files (a screen's own file may come later).
+function stylesOf():Styles|null{
+  const count=document.styleSheets.length;
+  if(styles?.count===count)return styles;
+  try{
+    const marks=new Set<string>(),out:string[]=[];
+    const read=(rules:CSSRuleList)=>{for(const r of rules){
+      const s=(r as CSSStyleRule).selectorText,inner=(r as CSSGroupingRule).cssRules;
+      if(typeof s==='string'){
+        for(const m of s.matchAll(/\[\s*([a-zA-Z][\w-]*)/g))marks.add(m[1]);
+        out.push(leavingSelector(s)+'{'+(r as CSSStyleRule).style.cssText);if(inner?.length)read(inner);out.push('}');
+      }else if(inner&&groups.includes(r.constructor.name)){const t=r.cssText;out.push(t.slice(0,t.indexOf('{')+1));read(inner);out.push('}')}
+    }};
+    for(const sheet of document.styleSheets){try{read(sheet.cssRules)}catch{/* a sheet from elsewhere cannot be read; it styles nothing of ours */}}
+    const sheet=new CSSStyleSheet();sheet.replaceSync(out.join(''));
+    styles=sheet.cssRules.length?{count,marks,sheet}:null;
+  }catch{styles=null}
+  return styles;
+}
+const adopt=(sheet:CSSStyleSheet,on:boolean)=>{
+  const now=document.adoptedStyleSheets,has=now.includes(sheet);
+  if(on&&!has)document.adoptedStyleSheets=[...now,sheet];else if(!on&&has)document.adoptedStyleSheets=now.filter(x=>x!==sheet);
+};
+
+// How one element is drawn: its box, and the looks a pointer over it or a move under way can have changed.
+const looks=['display','visibility','opacity','color','backgroundColor','backgroundImage','borderTopColor','borderBottomColor','borderLeftColor','boxShadow','fontWeight','fontSize','fill','stroke','filter','transform','translate','scale'] as const;
+type Drawn={box:number[],look:string[]};
+const drawn=(el:Element):Drawn=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {box:[r.left,r.top,r.width,r.height],look:looks.map(k=>s[k])}};
+const within=(p:Element)=>[p,...p.querySelectorAll('*')];
+type Left={key:string,copy:HTMLElement|null,at:DOMRect|null,stood:Drawn[][]};
+let left:Left|null=null,copyNow:HTMLElement|null=null,byKey=false,listening=false;
+
+// The style rules are read before a press can need them: at the visitor's first pointer move or first touch, or
+// in a quiet moment (the hook asks for one), whichever comes first. Once; the listeners then take themselves away.
+// A key is left out: by key nothing moves, so no copy is made and no rules are needed.
+export const firstSigns=['pointermove','touchstart'] as const;
+type Hears={addEventListener(name:string,heard:()=>void,how:AddEventListenerOptions):void,removeEventListener(name:string,heard:()=>void,how:boolean):void};
+export function atFirstSign(target:Hears,read:()=>void){
+  const once=()=>{for(const name of firstSigns)target.removeEventListener(name,once,true);read()};
+  for(const name of firstSigns)target.addEventListener(name,once,{capture:true,passive:true});
+}
+
+function listen(){
+  if(listening||typeof window==='undefined')return;listening=true;
+  atFirstSign(window,()=>{stylesOf()});
+  // The last thing the visitor did: a key, or the pointer. By key nothing moves (motion.rules).
+  window.addEventListener('keydown',()=>{byKey=true},{capture:true,passive:true});
+  window.addEventListener('pointerdown',()=>{byKey=false},{capture:true,passive:true});
+}
+// A new panel takes no press while it cannot be seen. Only panels that were open to a press are shut, and the
+// same ones are opened again: when the old has gone, and whenever the copy is dropped for any other reason.
+// Shut to the pointer only, written on the panel itself. Not `inert`: the heading of the new screen sits in a
+// panel and takes the focus right after a change by press, and an inert panel refuses it (measured: the focus
+// stayed on the body). The leaving copy keeps its own `inert`.
+// THE HOLE: pointer-events is inherited, so a rule that gives it back to something inside a panel
+// (`pointer-events:auto`, or any value but none) opens that thing to a press while the panel is shut. No rule in
+// src/ui or src/app does so inside a panel today. Whoever writes one must shut that element here too.
+type Shut={hasAttribute(name:string):boolean,style:{pointerEvents:string}};
+export function shut(panels:Shut[]):()=>void{
+  const mine=panels.filter(p=>!p.hasAttribute('inert')&&p.style.pointerEvents!=='none').map(p=>({p,was:p.style.pointerEvents}));
+  for(const {p} of mine)p.style.pointerEvents='none';
+  return()=>{for(const {p,was} of mine.splice(0))p.style.pointerEvents=was};
+}
+let letIn:(()=>void)|null=null;
+const dropCopy=()=>{copyNow?.remove();copyNow=null;if(styles)adopt(styles.sheet,false);letIn?.();letIn=null};
+const still=()=>byKey||!!document.querySelector('[data-guided]')||typeof Element.prototype.animate!=='function';
+
+// The old main area as it stands, copied for the leaving. Its panels keep the turn they had under the pointer.
+function copyOf(main:HTMLElement):Pick<Left,'copy'|'at'|'stood'>{
+  const none={copy:null,at:null,stood:[]},live=panelsOf(main),known=stylesOf();
+  if(!live.length||!known)return none;
+  const stood=live.map(p=>within(p).map(drawn));
+  const clone=main.cloneNode(true) as HTMLElement,copy=document.createElement('div');
+  for(const a of [...clone.attributes])copy.setAttribute(a.name,a.value);
+  copy.append(...clone.childNodes);
+  // A drawing inside a panel keeps its picture. Outside the panels there is no second heart and no second line to it.
+  const drawings=live.map(p=>[...p.querySelectorAll('canvas')]),ghosts=panelsOf(copy);
+  if(ghosts.length!==live.length)return none;
+  ghosts.forEach(g=>g.setAttribute('data-l-panel',''));
+  ghosts.forEach((g,i)=>g.querySelectorAll('canvas').forEach((c,k)=>{c.setAttribute('data-l-kept','');try{c.getContext('2d')?.drawImage(drawings[i][k],0,0)}catch{/* a picture that cannot be read stays blank */}}));
+  copy.querySelectorAll('canvas:not([data-l-kept]),[data-hairline-layer]').forEach(e=>e.remove());
+  for(const el of within(copy)){
+    for(const a of [...el.attributes]){
+      const to=a.name==='data-l-kept'?null:a.name==='data-l-panel'?a.name:fate(a.name,el.localName,known.marks);
+      if(to===a.name)continue;
+      el.removeAttribute(a.name);if(to)el.setAttribute(to,a.value);
+    }
+    el.setAttribute('data-l','');
+  }
+  copy.setAttribute('aria-hidden','true');copy.setAttribute('inert','');copy.setAttribute('data-leaving','true');
+  const at=main.getBoundingClientRect();
+  Object.assign(copy.style,{position:'fixed',left:at.left+'px',top:at.top+'px',width:at.width+'px',height:at.height+'px',minHeight:'0',maxWidth:'none',margin:'0',flex:'none',visibility:'hidden',pointerEvents:'none'});
+  live.forEach((p,i)=>{
+    const g=ghosts[i];g.style.visibility='visible';
+    // Where a box inside was scrolled, the copy stands scrolled the same.
+    const all=within(p),to=within(g);
+    if(all.length===to.length)all.forEach((e,k)=>{if(e.scrollTop>0)to[k].setAttribute('data-l-scroll',String(e.scrollTop))});
+  });
+  return {copy,at,stood};
+}
+
+// Shows the copy and lets it leave. Says how long the arriving waits for it: nothing in a switch; with reduced
+// motion the old fade's time, or nothing where the copy could not stand as the old panels stood and is not shown.
+function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
+  const copy=from.copy,known=styles;if(!copy||!known)return 0;
+  surface.append(copy);copyNow=copy;adopt(known.sheet,true);
+  copy.querySelectorAll('[data-l-scroll]').forEach(e=>{e.scrollTop=Number(e.getAttribute('data-l-scroll'));e.removeAttribute('data-l-scroll')});
+  const ghosts=[...copy.querySelectorAll<HTMLElement>('[data-l-panel]')],mid=from.at!.left+from.at!.width/2;
+  // Each part is held as it was drawn (under the pointer, or part way through a move), and the copy is shown only
+  // if every box in it then stands where the old one stood, to the pixel.
+  const same=ghosts.length===from.stood.length&&ghosts.every((g,i)=>{
+    const parts=within(g) as HTMLElement[],was=from.stood[i];
+    if(parts.length!==was.length)return false;
+    parts.forEach((e,k)=>{const s=getComputedStyle(e);let held=false;
+      looks.forEach((name,n)=>{if(s[name]!==was[k].look[n]){e.style[name]=was[k].look[n];held=true}});
+      if(held||!k)e.style.transition='none'});
+    return parts.every((e,k)=>{const r=e.getBoundingClientRect(),b=was[k].box;return Math.abs(r.left-b[0])<=1&&Math.abs(r.top-b[1])<=1&&Math.abs(r.width-b[2])<=1&&Math.abs(r.height-b[3])<=1});
+  });
+  if(!same){dropCopy();return 0}
+  const ms=reduced?m.reducedMs:m.leave.ms,easing=reduced?'linear':m.leave.easing;
+  let last:Animation|null=null;
+  for(const g of ghosts){
+    const turn=reduced?null:turnOf(g,mid,m);
+    last=g.animate([{opacity:getComputedStyle(g).opacity},{opacity:0}],{duration:ms,easing,fill:'forwards'});
+    if(turn)try{g.animate([{transform:turn.to},{transform:turn.from}],{duration:ms,easing,fill:'forwards',composite:'add'})}catch{/* no added moves here: the fade alone */}
+  }
+  const gone=()=>{if(copyNow===copy)dropCopy();else copy.remove()};
+  if(last)last.finished.then(gone,gone);else gone();
+  return ms;
+}
+
+function arrive(from:Left,m=arriveMotion){
+  dropCopy();
+  const main=document.querySelector<HTMLElement>('main[data-screen]');
+  if(!main||still())return;
+  const reduced=reducedMotion(),sheet=main.closest('[data-phone-room]')?.querySelector<HTMLElement>('[data-phone-sheet]');
+  const wait=sheet?0:leave(from,main.parentElement!,reduced,m);
+  const fadeRows=(rows:Element[],after:number)=>rowDelays(rows.length,m).forEach((d,i)=>
+    rows[i].animate([{opacity:0},{opacity:1}],{duration:m.rowMs,delay:after+d,easing:m.fade,fill:'backwards'}));
+  if(sheet){
+    // Below the medium breakpoint the panel is the sheet, flat on the bottom edge: it stays, and its rows come.
+    if(reduced)sheet.animate([{opacity:0},{opacity:1}],{duration:m.reducedMs,easing:'linear'});else fadeRows(rowsOf(sheet),0);
+    return;
+  }
+  const r=main.getBoundingClientRect(),mid=r.left+r.width/2,panels=panelsOf(main);
+  // The copy is in the page for as long as `wait`; dropCopy, which every ending goes through, opens them again.
+  if(wait&&copyNow)letIn=shut(panels);
+  for(const p of panels){
+    if(reduced){p.animate([{opacity:0},{opacity:1}],{duration:m.reducedMs,delay:wait,easing:'linear',fill:'backwards'});continue}
+    const turn=turnOf(p,mid,m);
+    p.animate([{opacity:0},{opacity:1}],{duration:m.open.ms,delay:wait,easing:m.fade,fill:'backwards'});
+    if(turn){
+      const timing={duration:m.open.ms,delay:wait,fill:'backwards' as const,composite:'add' as const},frames=[{transform:turn.from},{transform:turn.to}];
+      try{p.animate(frames,{...timing,easing:m.open.easing})}catch{try{p.animate(frames,{...timing,easing:m.fade})}catch{/* no added moves here: the fade alone */}}
+    }
+    fadeRows(rowsOf(p),wait);
+  }
+}
+
+// One call in the workspace. `key` names the screen and the case; a restart of the same screen is no change.
+export function useArrive(key:string){
+  useLayoutEffect(()=>{
+    listen();
+    const from=left;left=null;
+    if(from&&from.key!==key)arrive(from);
+    // The style rules are read in a quiet moment, not in the change itself (and see atFirstSign: a quiet moment
+    // may not come before the first press).
+    const quiet=window.requestIdleCallback?.(()=>{stylesOf()});
+    return()=>{
+      if(quiet!==undefined)window.cancelIdleCallback?.(quiet);
+      dropCopy();
+      // Only toward another application screen: the address has already changed when this runs.
+      if(resolveRoute(location.pathname,location.hash).kind!=='screen')return;
+      const main=document.querySelector<HTMLElement>('main[data-screen]');
+      const wide=main&&!still()&&!main.closest('[data-phone-room]');
+      left={key,...(wide?copyOf(main):{copy:null,at:null,stood:[]})};
+      // The new workspace mounts in this same commit and takes it; if none does, it is forgotten.
+      queueMicrotask(()=>{left=null});
+    };
+  },[key]);
+}
