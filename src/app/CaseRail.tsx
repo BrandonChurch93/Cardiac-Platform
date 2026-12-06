@@ -1,6 +1,9 @@
 import React,{useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {byCode,config,screenPath,type Case} from './routes';
 import {readCaseAtlas,watchCaseAtlas,type AtlasPreview} from '../core/caseAtlasPreview';
+import {followDrawn} from '../core/drawn-time';
+import {beatSignals} from '../world/heart/beat';
+import {heartHostId} from './sceneControls';
 import {Arrow} from '../ui/chrome';
 import css from '../ui/room.module.css';
 import {fixed} from './panelLayout';
@@ -34,6 +37,25 @@ export function CaseRail({list}:{list:Case[]}){
   const detail=selected!==null;
   const origin=useRef<DOMRect[]|null>(null),motion=useRef<Animation[]>([]),nextButton=useRef<HTMLButtonElement>(null);
   const wheelAt=useRef(-Infinity);
+  useEffect(()=>{
+    const el=rail.current,host=document.getElementById(heartHostId);
+    if(!upcoming||atlas.state!=='ready'||!el||!host)return;
+    // Sample the stage's ventricular signal at the time it actually drew.
+    // One inherited value, used only by the shared thumbnail images: the
+    // card, floor and flight machinery do not acquire a second clock.
+    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+    let unhear=()=>{};
+    const listen=()=>{
+      unhear();el.style.removeProperty('--atlas-beat-scale');
+      unhear=media.matches?()=>{}:followDrawn(host,ms=>{
+        const {vent}=beatSignals(ms/1000,config.heart.beat);
+        const scale=(1-.05*vent).toFixed(4);
+        if(el.style.getPropertyValue('--atlas-beat-scale')!==scale)el.style.setProperty('--atlas-beat-scale',scale);
+      });
+    };
+    listen();media.addEventListener('change',listen);
+    return()=>{unhear();media.removeEventListener('change',listen);el.style.removeProperty('--atlas-beat-scale')};
+  },[upcoming,atlas.state]);
   const stop=()=>{motion.current.forEach(a=>a.cancel());motion.current=[]};
   function remember(el:HTMLDivElement){
     // Sample the currently painted positions, even halfway through another
