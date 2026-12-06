@@ -120,7 +120,14 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const atlas=makeAtlasHeart(t,scene,cfg,options);
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
-    const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
+    // Study branch only: request its module after the first native heart draw
+    // has been submitted. No second canvas, RAF, camera or room-light edits.
+    let study:ReturnType<typeof import('../site/opening-study').openingStudy>|undefined,requested=false,live=true;
+    const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:(r,c,format)=>{
+      const on=asked.section==='S-1'&&format==='visitor';
+      if(on&&!requested){requested=true;void import('../site/opening-study').then(m=>{if(live)study=m.openingStudy(t,scene,atlas.organ,atlas.vessels);});}
+      study?.sample(on,r,c);floor.beforeSample(r,c,format);
+    },dispose:()=>{live=false;study?.dispose();layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
     return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked,{plane,ms:()=>planeClock(),hand:()=>handOnPlane()}),config.heart.beat.restBpm,()=>chapterHeld());
   },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];
