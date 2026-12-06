@@ -647,8 +647,15 @@
    canvas/handles or the five phone layer marks. Times and the spring are the
    same row 5 / row 6 values that the beat axis takes from the kit. */
 .product:has(main[data-screen]){
+  --room-control-radius:4px;
   --control-wash:color-mix(in srgb,var(--ink) calc(100% * var(--beat-light)),transparent);
   --control-dim:brightness(calc(1 - var(--beat-light)));
+}
+/* The room's small control corner (also used by fields and transport keys).
+   Zero selector weight: a control's own square, pill or circle wins. A
+   keyboard-focused control keeps its original shape as well as its outline. */
+:where(.product:has(main[data-screen]) :is(.topline[data-room],[data-phone-head],.navList,.panelFoot,.rightWing,.guide,.dialog,.transportTools,[data-beat-line],.layers,[data-sheet-body]:not([data-room-list] *)) :is(button,a[href],summary):not(:focus-visible,:disabled,[aria-disabled=true],.mark,.caseCard,[data-case-atlas-link],[data-hairline-spot])){
+  border-radius:var(--room-control-radius)
 }
 .product:has(main[data-screen]) :is(.topline[data-room],[data-phone-head],.navList,.panelFoot,.rightWing,.guide,.dialog,.transportTools,[data-beat-line],.layers,[data-sheet-body]:not([data-room-list] *))
   :is(button,a[href],summary):not(:disabled,[aria-disabled=true],.mark,.caseCard,[data-case-atlas-link],[data-hairline-spot]){
