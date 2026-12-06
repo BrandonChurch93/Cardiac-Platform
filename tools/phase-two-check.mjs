@@ -1076,12 +1076,12 @@ function sourceFixtureNames(text){
   assert(names.length>0&&new Set(names).size===names.length,'A fixture page is listed twice, or none is listed, in '+file);
   return names;
 }
-// The tail of clause names (the lead's rulings of 8:22 and 8:32 PM MT, 5 December 2026). The judge names a clause it has come to
+// The tail of clause names (the lead's rulings of 8:32 and 8:37 PM MT, 5 December 2026). The judge names a clause it has come to
 // read at the end of one statement of its declarations: after the last name the reviewed text binds there, a comma, a space,
 // the name, " = " and its words in single quotes, once for each, then the statement's semicolon and the line's end. A name is lower-case letters alone; its words are lower-case
 // words joined by single hyphens. A line of that form is cut back to the reviewed line, and what is left must hash to the later
-// reviewed prelude; the older one is taken only with no tail. A name the reviewed text binds already, or one written twice, is
-// refused. A tail of any other form, or at any other place, is not cut, so the digest differs and the declarations are refused.
+// reviewed prelude; the older one is taken only with no tail. One of the nineteen lower-case names a statement of the reviewed text binds (the list below), or a name written twice, is
+// refused. The twelve lower-case names the reviewed text binds as parameters are not in the list and are read; PHASE-TWO-GATE.md, rule 21, names them. A tail of any other form, or at any other place, is not cut, so the digest differs and the declarations are refused.
 // What this loosens, said plainly: every binding before the list was one a reviewer read. Now a clause name of this form
 // enters unread by the gate's reader. The pin is "these bytes and a tail of this form". No digest is retyped and none is added.
 function clauseTail(kept){

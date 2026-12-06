@@ -2842,9 +2842,9 @@ describe('a tail of clause names after the reviewed declarations',()=>{
   // The statement's end written out: everything from the last reviewed name to the line's end.
   const ending=written=>{expect(text.split(last+';\n')).toHaveLength(2);return listOf(text.replace(last+';\n',last+written+'\n'));};
   const one=", height = 'visible-heart-height-share'";
-  // Every lower-case name the reviewed text binds, listed here by hand and held below to a reading of the frozen text.
+  // Every lower-case name a statement of the reviewed text binds, listed here by hand and held below to a reading of the frozen text. Its parameters are not listed.
   const bound=['count','one','sheets','chips','text','runs','touch','wings','cap','stage','hair','fx','edge','hover','square','angles','zero','unsaid','fixtures'];
-  it('the names the reviewed text binds in lower case are the nineteen listed here',()=>{
+  it('the lower-case names a statement of the reviewed text binds are the nineteen listed here',()=>{
     const code=text.split('\n').filter(line=>!line.startsWith('//')).join('\n');
     expect([...code.matchAll(/(?:^(?:export )?const |^  |, )([a-z]+) = /gm)].map(m=>m[1])).toEqual(bound);
     expect(new Set(bound).size).toBe(bound.length);
@@ -2915,11 +2915,11 @@ describe('a tail of clause names after the reviewed declarations',()=>{
     // The older reviewed text ends the same statement the same way. No tail is read on it.
     ['a tail on the older reviewed text',older(one+';'),15],
     ['the three names on the older reviewed text',older(tail(three)+';'),15],
-    // A name the reviewed text binds already.
+    // One of the nineteen names a statement of the reviewed text binds.
     ...bound.map(name=>['the bound name '+name,ending(', '+name+" = 'another-clause';"),23]),
     ...bound.slice(0,2).map(name=>['the bound name '+name+' after a good name',ending(one+', '+name+" = 'another-clause';"),23]),
   ];
-  it('a tail that is not of the form, or not in the place, or on the older text, or of a name bound already: the declarations are refused whole, every case',()=>{
+  it('a tail that is not of the form, or not in the place, or on the older text, or of a name a statement binds already: the declarations are refused whole, every case',()=>{
     expect(distinct(refused)).toBe(true);
     expect(notRefused(refused,declarationsAt)).toEqual([]);
   });
@@ -2936,5 +2936,11 @@ describe('a tail of clause names after the reviewed declarations',()=>{
   it('a key used in a row and not declared is refused at its row, every case',()=>{
     expect(distinct(undeclared)).toBe(true);
     expect(notRefused(undeclared,()=>rowAt(24,'unknown fixture clause'))).toEqual([]);
+  });
+  // A word JavaScript keeps for itself is of the form, so the gate's reader reads it as a tail's name, though node cannot load a file
+  // that binds it. This holds what the reader returns and no more (PHASE-TWO-GATE.md, rule 21, limits).
+  it('a tail name that is a word JavaScript keeps for itself is read by the gate\'s reader, and the names of the pages come back',()=>{
+    expect(fixtureNames(withTail(text,[['class','another-clause']]))).toEqual(names);
+    expect(fixtureNames(table([['class','another-clause']],["  fx('x', 'wide', {[class]: S})"]))).toEqual(['x-wide']);
   });
 });
