@@ -9,50 +9,56 @@ export function illustrativeView(enabled:boolean,screen?:string,section?:string)
 export const channelSource={row:30,first:38,last:55,kind:2,fadeEndMs:185} as const;
 type Port={on:{value:number};clock:{value:[number,number]};arrival:{value:unknown}};
 export const lightPorts=new WeakMap<object,Port>();
-const windows=new WeakMap<object,readonly [number,number]>();
+type Window={version:number;span:readonly [number,number]|null};
+const windows=new WeakMap<object,Window>();
 /** Possible light, based on the actual packed ticks of this case, not a phase guess.
  * The small bounding interval only culls entirely dark passes; GLSL judges each receiver. */
-export function possibleLight({clock,arrival}:Port){
-  const tex=arrival.value as {image?:{data?:Uint8Array;width:number;height:number}}|null;
-  const im=tex?.image;if(!tex||!im?.data||im.height<=channelSource.row||im.width<=channelSource.last)return false;
-  let span=windows.get(tex);
-  if(!span){
+function sourceWindow({arrival}:Port){
+  const tex=arrival.value as {version?:number;image?:{data?:Uint8Array;width:number;height:number}}|null;
+  const im=tex?.image;if(!tex||!im?.data||im.height<=channelSource.row||im.width<=channelSource.last)return null;
+  const version=tex.version??0;let entry=windows.get(tex);
+  if(!entry||entry.version!==version){
     let first=Infinity,last=-Infinity;
     for(let i=channelSource.first;i<=channelSource.last;i++){
       const k=(i+im.width*channelSource.row)*4,a=im.data;if(a[k+3]!==channelSource.kind)continue;
       const t=a[k]+256*a[k+1]+65536*a[k+2];first=Math.min(first,t);last=Math.max(last,t);
     }
-    span=[first,last];windows.set(tex,span);
+    entry={version,span:first<=last?[first,last]:null};windows.set(tex,entry);
   }
-  const [ms,tick]=clock.value;
-  return tick>0&&ms>span[0]*tick&&ms<span[1]*tick+channelSource.fadeEndMs;
+  return entry.span;
 }
+function lightState(port:Port){
+  const [ms,tick]=port.clock.value,span=tick>0?sourceWindow(port):null;
+  if(!span)return 0; // No usable illustrative source: keep the actual-arrival material.
+  return ms>span[0]*tick&&ms<span[1]*tick+channelSource.fadeEndMs?2:1;
+}
+export function possibleLight(port:Port){return lightState(port)===2;}
 export const maskMarker='// Wave-only mask boundary.';
 /** Separate light-only pass. Reuse the native deformation, texture holders, clock and shading
  * calculation on the real organ meshes. Non-emitting atlas layers still occlude the light. */
 export class IllustrativeMask{
   private scene=new T.Scene();
   private proxies=new Map<T.Mesh,{mesh:T.Mesh;source:T.Material;material:T.Material}>();
-  private sources:T.Mesh[]=[];
+  private sources=new Set<T.Mesh>();
   private lastPorts=new Set<Port>();
   private blocked=false;
   private target:T.WebGLRenderTarget|null=null;
   disableHalo(){this.blocked=true;}
   prepare(scene:T.Scene,eligible:boolean){
-    let active=false;this.sources.length=0;
+    let active=false;this.sources.clear();
     for(const port of this.lastPorts)port.on.value=0;
     this.lastPorts.clear();
-    if(!eligible)return false;
-    scene.traverseVisible(obj=>{
+    if(eligible)scene.traverseVisible(obj=>{
       const m=obj as T.Mesh;if(!m.isMesh||Array.isArray(m.material)||!m.userData.layer)return;
       const port=lightPorts.get(m.material);
       if(port){
-        this.lastPorts.add(port);const light=possibleLight(port);
-        // 0: ordinary path, 1: illustrative route but no source emits, 2: evaluate its optical band.
-        port.on.value=light?2:Number(port.clock.value[1]>0);active||=light;
+        this.lastPorts.add(port);port.on.value=lightState(port);active||=port.on.value===2;
       }
-      this.sources.push(m);
+      this.sources.add(m);
     });
+    for(const [src,p] of this.proxies)if(!this.sources.has(src)){
+      this.scene.remove(p.mesh);p.material.dispose();this.proxies.delete(src);
+    }
     return active;
   }
   draw(renderer:T.WebGLRenderer,camera:T.Camera,w:number,h:number){

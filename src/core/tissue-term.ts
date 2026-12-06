@@ -289,7 +289,7 @@ const flankLight=`
       #ifdef K1_FRONT_STUDY
         // A broad frontal return in the material, not a global exposure lift.
         if(illustrativeOn>1.5){
-          vec4 source=waveCell(ivec2(46,30));
+          vec4 source=waveCell(ivec2(${Math.floor((channelSource.first+channelSource.last)/2)},${channelSource.row}));
           float age=waveClock.x-waveTicks(source)*waveClock.y;
           float power=source.a==${channelSource.kind}.?smoothstep(0.,18.,age)*(1.-smoothstep(78.,${channelSource.fadeEndMs}.,age)):0.;
           reflectedLight.indirectDiffuse+=power*material.diffuseColor*vec3(.66,.59,.36)*(1.-.72*hR.z)*(1.-.82*hR.w);
