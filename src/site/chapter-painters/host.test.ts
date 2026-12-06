@@ -23,7 +23,7 @@ function rig(loader:()=>Promise<{default:Painter}>){
   return {host,organ,cavities,vessels,shell,artery,vein,material,base,geometry,fixture,route,draw,scroll:(y:number)=>{top=y}};
 }
 function definition(enter:Painter['enter'],fullDetail=false):Painter{return {description:'A registered section',poster:.4,fullDetail,enter}}
-it('keeps the original sample functions and imports nothing for S1, unknown chapters and every application route',()=>{
+it('without a registered opening set, keeps the original sample functions and imports nothing for S1, unknown chapters and every application route',()=>{
   const load=vi.fn(),r=rig(load);
   for(const chapter of ['S-1','','S-3','S-7','S-8','../../file']){
     r.route(chapter);expect(r.fixture.update).toBe(r.base.update);expect(r.fixture.beforeSample).toBe(r.base.beforeSample);
