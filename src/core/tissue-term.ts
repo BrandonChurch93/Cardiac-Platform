@@ -85,7 +85,7 @@ const head=`
 uniform float tissueOn;uniform sampler2D tissueMap;uniform vec2 tissueSize;uniform vec4 tissueChartU;uniform vec4 tissueChartV;
 uniform vec4 tissueScar;uniform vec3 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
 uniform float restingWeave;
-uniform sampler2D waveArrival;uniform vec2 waveClock;uniform vec4 waveEnvelope;
+uniform sampler2D waveArrival;uniform sampler2D waveOptics;uniform vec2 waveClock;uniform vec4 waveEnvelope;
 // Recover integer bytes before reconstructing ticks. No hardware filtering across dead cells.
 vec4 waveCell(ivec2 cell){
   if(any(lessThan(cell,ivec2(0)))||any(greaterThanEqual(cell,ivec2(tissueSize))))return vec4(0.);
@@ -141,7 +141,24 @@ const body=(patch:string,scar:string,channels:string)=>`
             muscle+=tissueAccent*tFixed*(.24+.60*tThread);
             totalEmissiveRadiance+=tissueAccent*tFixed*(.08+.19*tThread)*(1.-fat);
           }else totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
-          if(waveClock.y>0.)totalEmissiveRadiance+=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
+          if(waveClock.y>0.){
+            vec2 optics=texture2D(waveOptics,(tPlace+vec2(.5))/tissueSize).rg;
+            // Only optical scatter may cross a validity boundary; a hot core
+            // still requires positive energy from the original arrival field.
+            vec3 registered=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
+            float source=registered.r;
+            float core=optics.r*smoothstep(0.,.07,source);
+            float scatter=optics.g;
+            float show=tPatch*(1.-fat)*(1.-.79*max(max(vessel.r,vessel.g),max(hC.r,hC.g)));
+            float fibre=clamp(.28+.40*tStrand+.27*tVeil+.34*mid,0.,1.);
+            float relief=smoothstep(.12,.76,.35*micro.r+.37*tStrand+.20*tVeil+.16*mid);
+            vec3 localPigment=clamp(muscle*vec3(7.,19.,15.),vec3(.1),vec3(1.3));
+            muscle+=tPatch*vec3(1.66,.47,.035)*scatter*(.09+.91*relief)*(.24+.76*localPigment);
+            float collar=core*(1.-core);
+            totalEmissiveRadiance+=show*((vec3(5.1,2.05,.020)*core+vec3(7.,6.0,1.25)*core*core*core
+                                      +vec3(1.7,.62,.004)*collar)*(.67+.33*fibre)
+                                      +vec3(3.20,.85,.009)*scatter*(.12+.88*relief));
+          }
         }
       }
       `;
@@ -179,12 +196,13 @@ export type TermUniforms={
   tissueChannels:{value:[number,number,number]};
   waveArrival:{value:unknown};waveClock:{value:[number,number]};
   waveEnvelope:{value:readonly [number,number,number,number]};
+  waveOptics:{value:unknown};
   restingWeave:{value:number};
 };
 export function termUniforms():TermUniforms{
   return {tissueOn:{value:0},tissueMap:{value:null},tissueSize:{value:[1,1]},tissueChartU:{value:[0,0,0,0]},tissueChartV:{value:[0,0,0,0]},
     tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]},
-    waveArrival:{value:null},waveClock:{value:[0,0]},waveEnvelope:{value:KEY_ENVELOPE},restingWeave:{value:0}};
+    waveArrival:{value:null},waveClock:{value:[0,0]},waveEnvelope:{value:KEY_ENVELOPE},waveOptics:{value:null},restingWeave:{value:0}};
 }
 /** The chart's frame as the program takes it: axis and what to add, so that dot((rest,1),it) is the place on the chart. */
 export function chartUniform(frame:ChartFrame):{u:[number,number,number,number];v:[number,number,number,number]}{
