@@ -6,6 +6,7 @@ load anything here and is unchanged.
     node preview-host/build.mjs OUTPUT-FOLDER          (from the checkout top; OUTPUT-FOLDER outside the checkout)
     node preview-host/check-served.mjs OUTPUT-FOLDER   (no browser; about a second)
     node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first]
+    node preview-host/count-tissue.mjs OUTPUT-FOLDER REPORT-FOLDER [--frame N] [--key ADDRESS]
 
 - `build.mjs` runs the ordinary build's four steps into OUTPUT-FOLDER, with `rewrites.mjs` applied to the
   source as it is read (no file under `src` changes on disk), then puts `shim.js` first in every page and
@@ -34,3 +35,12 @@ load anything here and is unchanged.
   opens every address by the address it is served under, and reloads on each screen whose folder was moved.
   A worker that has neither answered, failed nor been ended is counted "neither" only if it is at least as
   old as the wait given to it; a younger one is "tooYoungToSay". It decides nothing.
+- `count-tissue.mjs` gives a tissue count that can be laid beside another night's: the site's first screen and
+  one key screen (the Wave of c-0417 unless `--key` names another), each in a 1920x1080 and a 1440x900 window,
+  with the beat held at one named study frame (`?studyFrame=N`, 19 unless `--frame` names another) and the
+  level held (`?tier=balanced`). It takes the arrival as ended when the heart carries the product's own mark
+  (`data-heart-ready="true"`), the fonts are in, and three photographs of the whole window 600 ms apart are the
+  same byte for byte; each row says which of these it had. The figure is the pixels of the whole window that
+  pass r>90, r-b>30, r-g>10, with their mean colour. The figure `prove.mjs` prints for the heart is NOT such a
+  count: it is the first photograph in which the heart reaches 2% of its canvas, at whatever instant that is,
+  in a 1440x900 window, and says only that a heart is drawn.
