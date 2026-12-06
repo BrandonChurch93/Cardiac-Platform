@@ -129,6 +129,12 @@ export type Placement = {
   box: Box,
   /** The line: first the dot end, exactly the anchor's screen point; then the label end. */
   line: Seg,
+  /**
+   * Where this label's dot rests, noted by `follow` when it moves the dot end to where a frame draws the dot. Absent on
+   * an answer as `solve` gives it, whose dot end is the dot at rest. The audit asks the rules about where words may stand
+   * about the heart of this place, so that it can judge a frame without being told the rest.
+   */
+  rest?: Pt,
 };
 export type HiddenReason = 'turned-away' | 'no-size' | 'off-screen' | 'covered' | 'shared-dot' | 'over-limit' | 'no-room';
 export type Solution = {
@@ -294,8 +300,15 @@ const overItsDot = (rail: Rail, box: Box, dot: Pt) => rail === 'left' || rail ==
  * 6 December 2026): a line across the heart is never an answer. The side is the dot's resting x against the middle of
  * the heart's outline box, the box the rails stand off; a dot exactly on the middle is on both sides. No band about the
  * middle: the ruling gives no width for one.
+ *
+ * Words above or below the heart stand only in the half their dot rests in (ruling of the lead the same day, which
+ * narrows the one `overItsDot` holds): a line that runs up or down the heart is never an answer either. The half is the
+ * dot's resting y against the middle of the same box, decided as the side is; a dot exactly on the middle is in both.
  */
-const onItsSide = (rail: Rail, dot: Pt, outline: Box) => rail === 'left' ? dot[0] <= (outline[0] + outline[2]) / 2 : rail === 'right' ? dot[0] >= (outline[0] + outline[2]) / 2 : true;
+const onItsSide = (rail: Rail, dot: Pt, outline: Box) => {
+  const acrossMiddle = (outline[0] + outline[2]) / 2, upMiddle = (outline[1] + outline[3]) / 2;
+  return rail === 'left' ? dot[0] <= acrossMiddle : rail === 'right' ? dot[0] >= acrossMiddle : rail === 'above' ? dot[1] <= upMiddle : dot[1] >= upMiddle;
+};
 
 /** Below is the rail of last resort at a touch size. */
 const lastResort = (rail: Rail, input: Pick<SolveInput, 'touch'>) => !!input.touch && rail === 'below';
@@ -452,10 +465,11 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
 
 /**
  * The same answer with each line's dot end moved to where its dot is drawn on this frame. Label boxes and label ends
- * do not change. A label whose dot is not in `dots` keeps the end it had.
+ * do not change. A label whose dot is not in `dots` keeps the end it had. Each moved placement notes where its dot
+ * rested (`Placement.rest`): the end it had when it came here from `solve`, kept through any number of frames.
  */
 export function follow(solution: Solution, dots: Readonly<Record<string, Pt>>): Solution {
-  return {...solution, shown: solution.shown.map(p => dots[p.id] ? {...p, line: [dots[p.id], p.line[1]] as Seg} : p)};
+  return {...solution, shown: solution.shown.map(p => dots[p.id] ? {...p, line: [dots[p.id], p.line[1]] as Seg, rest: p.rest ?? p.line[0]} : p)};
 }
 
 /**
@@ -494,6 +508,10 @@ export function audit(input: SolveInput, solution: Solution): string[] {
     if (!pointInBox(p.line[1], screen)) out.push('line outside the screen: ' + p.id);
     if (boxesOverlap(p.box, inflate(input.heart.outline, resolveSpacing(input).outlineClear - 1e-6))) out.push('label over the heart: ' + p.id);
     if (segmentHitsBox(p.line, p.box)) out.push('line through its own label: ' + p.id);
+    // Where words may stand about the heart, asked of the dot at rest: the place `follow` noted, or the anchor as given.
+    const rested = p.rest ?? anchor.screen;
+    if (!overItsDot(p.rail, p.box, rested)) out.push(p.rail === 'above' ? 'words above the heart not over their own dot: ' + p.id : 'words below the heart not under their own dot: ' + p.id);
+    if (!onItsSide(p.rail, rested, input.heart.outline)) out.push(p.rail === 'left' ? 'words left of the heart for a dot that rests on its right: ' + p.id : p.rail === 'right' ? 'words right of the heart for a dot that rests on its left: ' + p.id : p.rail === 'above' ? 'words above the heart for a dot that rests in its lower half: ' + p.id : 'words below the heart for a dot that rests in its upper half: ' + p.id);
     for (const o of input.obstacles) {
       if (boxesOverlap(p.box, o.box)) out.push('label under ' + o.role + ': ' + p.id);
       if (segmentHitsBox(p.line, o.box)) out.push('line across ' + o.role + ': ' + p.id);
