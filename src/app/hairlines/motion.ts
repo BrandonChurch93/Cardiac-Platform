@@ -48,6 +48,12 @@ export const timings = {
   swap: viewSwitch.ms.interface!, panelOpen: panelOpen.ms.open!, panelClose: panelClose.ms.close!, fade: config.motion.reduced.fadeMs, unpin: pin.ms.unpin!,
 } as const;
 
+/**
+ * The step by which labels that begin to be drawn out together follow one another: row 1's `rowStagger`, the kit's one
+ * figure for things that come in one after another (ruling of the lead, 6 December 2026; the kit names none for labels).
+ */
+export const stepMs = panelOpen.ms.rowStagger!;
+
 const easeIn = bezier(curve(label.tokens.in!)), easeOut = bezier(curve(label.tokens.out!));
 const easeSwap = bezier(curve(viewSwitch.tokens.change!));
 const easeSourceIn = bezier(curve(panelOpen.tokens.fade!)), easeSourceOut = bezier(curve(panelClose.tokens.move!));
