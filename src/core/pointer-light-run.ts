@@ -84,6 +84,20 @@ export function pointerLightRun<E>(settings:PointerLightSettings,hooks:PointerLi
   function leave(){if(pointer!==null){pointer=null;moved=true;}}
   /** The page scrolled or changed size under a pointer that stood still. */
   function stale(){if(pointer!==null)moved=true;}
+  /** A screen commit removed its old DOM owners. A mounted panel may fade
+   * when the pointer leaves; a removed panel has no surface for that fade. */
+  function screenChanged(connected:(element:E)=>boolean){
+    if(lit&&!connected(lit.panel.element)){
+      lit=null;glass=noFade();shownGlass='';shownElement=null;hooks.lightGlass(null);
+    }
+    if(rest.holder!==null&&!connected(rest.holder))rest=noDwell<E>();
+    others=others.filter(connected);
+    for(const [element,entry] of dims)if(!connected(element)){
+      if(entry.shown!==0)hooks.dimPanel(element,0);
+      dims.delete(element);
+    }
+    stale(); // Keep the parked pointer; the next callback samples the new glass.
+  }
   /** The heart turned under a pointer that stood still: only the point on the tissue is looked for again, the page is not read. */
   function sceneMoved(){if(pointer!==null&&overCanvas&&rest.holder===null)again=true;}
 
@@ -159,5 +173,5 @@ export function pointerLightRun<E>(settings:PointerLightSettings,hooks:PointerLi
     for(const [element,entry] of dims)if(entry.shown!==0)hooks.dimPanel(element,0);
     dims.clear();
   }
-  return {move,leave,stale,sceneMoved,frame,read,where,dispose};
+  return {move,leave,stale,screenChanged,sceneMoved,frame,read,where,dispose};
 }

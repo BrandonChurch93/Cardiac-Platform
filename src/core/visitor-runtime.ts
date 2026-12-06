@@ -1,4 +1,5 @@
 import config from '../../config/showcase.json';
+import {bandQueries} from '../app/panelLayout';
 import {SceneCore} from './SceneCore';
 import type {makeAtlasWith} from '../world/heart/atlas-scene';
 import {createHeartFloor} from '../world/room/heart-floor';
@@ -412,6 +413,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const glow=document.createElement('div');glow.setAttribute('data-pointer-glow','');glow.setAttribute('aria-hidden','true');
       document.body.append(glow);cleanup.push(()=>glow.remove());
       let litPanel:HTMLElement|null=null;
+      // CaseHome.module.css paints the story, not the two layout wings, at
+      // this size only. The existing room-glass mark names the painted child.
+      const wideHome=typeof matchMedia==='function'?matchMedia(bandQueries(config.layout.breakpoints).wide):null;
       cleanup.push(()=>{litPanel?.removeAttribute('data-pointer-lit');if(host.dataset.pointerLit!==undefined)delete host.dataset.pointerLit;});
       return {
         panels():LivePanel<HTMLElement>[]{
@@ -422,8 +426,15 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
             if(!GLASS_ROLES.includes(role))continue;
             // The mark may sit on a panel's content, inside the element that draws its glass. Where the page names that element
             // (`data-pointer-glass`, on the panel or around it), its box is the glass; otherwise the marked element's own box is.
-            const r=(element.closest<HTMLElement>('[data-pointer-glass]')??element).getBoundingClientRect();
-            found.push({element,id:element.id||null,role,opened:Number(element.dataset.layoutOpened)||0,box:[r.left,r.top,r.right,r.bottom]});
+            let owner=element;
+            if(wideHome?.matches&&(element.id==='panel-views'||element.id==='panel-record')&&element.closest('main[data-room] > [data-case-home]')){
+              if(element.id==='panel-record')continue; // free-standing type, not glass
+              const story=element.querySelector<HTMLElement>('[data-room-glass="left"]');
+              if(!story)continue;
+              owner=story;
+            }
+            const r=(owner===element?element.closest<HTMLElement>('[data-pointer-glass]')??element:owner).getBoundingClientRect();
+            found.push({element:owner,id:element.id||null,role,opened:Number(element.dataset.layoutOpened)||0,box:[r.left,r.top,r.right,r.bottom]});
           }
           return found;
         },
@@ -586,7 +597,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // `data-rendered-state` stays "study" (lead, 12:58 AM MT, 5 December 2026): what the tissue shows is said by `data-tissue-layers`.
     const beat=(event?:Event)=>{
-      asked=askedOf(host,(event as CustomEvent<unknown>|undefined)?.detail);
+      const previous=asked;asked=askedOf(host,(event as CustomEvent<unknown>|undefined)?.detail);
+      if(previous.screen!==asked.screen||previous.caseId!==asked.caseId||previous.section!==asked.section)
+        light?.screenChanged(element=>element.isConnected);
       receipt.begin(asked.caseId,asked.screen,asked.heartState);
       core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState=RENDERED_STATE;placed();refreshFloor();
       // The channel picked in the list: "1", "2", "3", or "" for none; from the event's detail, or the element's own mark.
