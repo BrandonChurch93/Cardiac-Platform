@@ -8,6 +8,18 @@ const rows=config.motion.interactions as unknown as Row[],row=(n:number)=>rows.f
 const tokens=config.motion.tokens as unknown as Record<string,{values?:number[]}>;
 const source=readFileSync(new URL('./arrive.ts',import.meta.url),'utf8');
 
+// What is left of a leaving panel `ms` after the press: one less the curve's value there. The curve is a config token's
+// four numbers; its value is found by halving on the curve's own x. FRAME is one frame of a 25 a second recording, the
+// first moment a visitor can be shown anything; EPS is the arithmetic's own grain and nothing more.
+const FRAME=40,EPS=1e-9;
+function leftOf([x1,y1,x2,y2]:number[],duration:number){
+  const at=(a:number,b:number,u:number)=>3*(1-u)*(1-u)*u*a+3*(1-u)*u*u*b+u*u*u;
+  return(ms:number)=>{
+    const x=Math.min(1,Math.max(0,ms/duration));if(x===0)return 1;if(x===1)return 0;
+    let lo=0,hi=1;for(let i=0;i<80;i++){const u=(lo+hi)/2;if(at(x1,x2,u)<x)lo=u;else hi=u}
+    return 1-at(y1,y2,(lo+hi)/2);
+  };
+}
 describe('a change of screen: the times and curves',()=>{
   it('takes every time and curve from config motion, none typed here',()=>{
     expect(arriveMotion.open.ms).toBe(row(1).ms.open);
@@ -15,8 +27,8 @@ describe('a change of screen: the times and curves',()=>{
     expect(arriveMotion.scaleFrom).toBe(row(1).values.scaleFrom);
     expect(arriveMotion.startRatio).toBe(row(1).values.startFarEdgeRatio);
     expect(arriveMotion.fade).toBe('cubic-bezier('+tokens[row(1).tokens.fade].values!.join(',')+')');
-    expect(arriveMotion.leave.ms).toBe(row(34).ms.out);
-    expect(arriveMotion.leave.easing).toBe('cubic-bezier('+tokens[row(34).tokens.fade].values!.join(',')+')');
+    expect(arriveMotion.leave.ms).toBe(row(23).ms.interface);
+    expect(arriveMotion.leave.easing).toBe('cubic-bezier('+tokens[row(23).tokens.change].values!.join(',')+')');
     expect(arriveMotion.rowMs).toBe(row(23).ms.interface);
     expect(arriveMotion.reducedMs).toBe(config.motion.reduced.fadeMs);
   });
@@ -139,9 +151,9 @@ describe('a new panel takes no press until it shows',()=>{
     open();expect([a.has.has('inert'),b.style.pointerEvents]).toEqual([true,'']);
     b.style.pointerEvents='none';open();expect(b.style.pointerEvents).toBe('none');
   });
-  it('is given back wherever the copy is dropped, and the old is the quickest row with a fast start',()=>{
+  it('is given back wherever the copy is dropped, and the press is answered at once: by the config curve no more than half of the old panel is left 40 ms after it, and none at its end',()=>{
     expect(source).toMatch(/const dropCopy=\(\)=>\{[^}]*letIn\?\.\(\);letIn=null\}/);
-    const outs=rows.filter(r=>tokens[r.tokens.fade]?.values&&r.tokens.fade==='E-out'&&typeof r.ms.out==='number').map(r=>r.ms.out);
-    expect(arriveMotion.leave.ms).toBe(Math.min(...outs));
+    const left=leftOf(tokens[row(23).tokens.change].values!,row(23).ms.interface),mine=leftOf(arriveMotion.leave.easing.match(/-?[\d.]+/g)!.map(Number),arriveMotion.leave.ms);
+    for(const part of [left,mine]){expect(part(FRAME)).toBeLessThanOrEqual(.5+EPS);expect(part(arriveMotion.leave.ms)).toBe(0);expect(part(0)).toBe(1);}
   });
 });
