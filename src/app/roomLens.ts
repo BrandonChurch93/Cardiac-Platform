@@ -1,5 +1,6 @@
 import {useLayoutEffect} from 'react';
 import {config} from './routes';
+import {fitFindingsFold} from './roomFold';
 
 const rad=Math.PI/180;
 export const slabYaw=16;
@@ -39,6 +40,7 @@ export function useRoomLens(row:HTMLElement|null,on:boolean){
       const distance=Math.max(...measures.map(({el,box})=>slabLens(el.offsetWidth,box.top,box.bottom,horizon)));
       for(const {el,box} of measures){
         const side=el.dataset.slab!;
+        if(side==='right')fitFindingsFold(el);
         put(el,'--slab-hinge',horizon-box.top);put(el,'--slab-lens',distance);
         const ratio=distance/(distance+el.offsetWidth*Math.sin(slabYaw*rad));
         const projected=el.getBoundingClientRect(),drop=(projected.bottom-horizon)*(1-ratio);

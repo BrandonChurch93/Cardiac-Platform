@@ -9,8 +9,53 @@ import {serveBuilt} from '../src/app/smoke-server.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),rad=180/Math.PI;
 const limit=cfg.layout.text.maxSlantDeg,[least,most]=cfg.layout.panel.farEdgeRatio;
 const site=await serveBuilt();let browser;
+// Judge the BUILT first fold in the projected plane. A centre hit would
+// miss a cut descender and a visible label would miss a cut link target.
+async function firstFold(cdp,page){
+  const expression="document.querySelector('#panel-findings>section')";
+  const object=async e=>(await cdp.send('Runtime.evaluate',{expression:e})).result.objectId;
+  const section=await object(expression),port=(await cdp.send('DOM.getBoxModel',{objectId:section})).model.padding;
+  const line=(x,i,j)=>port[i+1]+(x-port[i])*(port[j+1]-port[i+1])/(port[j]-port[i]);
+  const marks=[];
+  const record=(name,q)=>{
+    const bottom=[],top=[];for(let i=0;i<8;i+=2){bottom.push(line(q[i],6,4)-q[i+1]);top.push(q[i+1]-line(q[i],0,2))}
+    marks.push({name,clear:Math.min(...bottom),aboveBottom:Math.max(...bottom),insideTop:Math.min(...top)});
+  };
+  assert.equal(await page.locator('#panel-findings>section').evaluate(s=>s.scrollTop),0,'first fold must be read before scrolling');
+  const entries=(await cdp.send('Runtime.callFunctionOn',{objectId:section,functionDeclaration:`function(){
+    const out=[...this.querySelectorAll('dl>div,footer,footer a,details>summary')].filter(e=>e.checkVisibility());
+    const walker=document.createTreeWalker(this,NodeFilter.SHOW_TEXT);while(walker.nextNode()){
+      const n=walker.currentNode;if(n.textContent.trim()&&n.parentElement.checkVisibility())out.push(n)}return out}`})).result.objectId;
+  const props=(await cdp.send('Runtime.getProperties',{objectId:entries,ownProperties:true})).result.filter(p=>/^\d+$/.test(p.name));
+  for(const p of props){const id=p.value.objectId;
+    const {value:m}=(await cdp.send('Runtime.callFunctionOn',{objectId:id,returnByValue:true,functionDeclaration:`function(){
+      return {text:this.nodeType===3,name:(this.nodeName+':'+this.textContent.trim()).slice(0,70)}}`})).result;
+    if(m.text){for(const q of (await cdp.send('DOM.getContentQuads',{objectId:id})).quads)record(m.name,q)}
+    else record(m.name,(await cdp.send('DOM.getBoxModel',{objectId:id})).model.border);
+  }
+  assert.ok(marks.some(m=>m.name==='A:Model limits')&&marks.some(m=>m.name.startsWith('FOOTER:')),'missing signature row or Model limits target');
+  const inside=m=>m.clear>=-.01&&m.insideTop>=-.01;
+  const data=marks.filter(m=>m.name.startsWith('DIV:'));
+  assert.ok(data.length===10&&data.every(inside),'all ten data rows must stay wholly visible on the first fold');
+  const signature=marks.find(m=>m.name.startsWith('FOOTER:')),link=marks.find(m=>m.name==='A:Model limits');
+  if(signature.aboveBottom<=.01){
+    await page.locator('#panel-findings>section').evaluate(s=>{s.scrollTop=s.querySelector('footer').offsetTop});
+    for(const selector of ['footer','footer a']){
+      const handle=await object(expression+'.querySelector('+JSON.stringify(selector)+')');
+      record('scrolled '+selector,(await cdp.send('DOM.getBoxModel',{objectId:handle})).model.border);
+      const scrolled=marks.pop();
+      assert.ok(inside(scrolled),'scrolling must reveal the whole signature and full Model limits target: '+JSON.stringify(scrolled));
+    }
+    await page.locator('#panel-findings>section').evaluate(s=>{s.scrollTop=0});
+  }
+  const spacing=await page.locator('#panel-findings>section').evaluate(s=>({
+    pad:parseFloat(getComputedStyle(s.querySelector('dl>div')).paddingTop),trim:s.style.getPropertyValue('--row-trim'),
+    signatureGap:s.style.getPropertyValue('--before-signature'),copyGap:s.style.getPropertyValue('--before-copy')
+  }));
+  return {cuts:marks.filter(m=>!inside(m)&&!(m.aboveBottom<=.01)),signature,link,spacing};
+}
 try{
-  browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',
+  browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',ignoreDefaultArgs:['--hide-scrollbars'],
     args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   const page=await browser.newPage({viewport:{width:1920,height:1080}}),cdp=await page.context().newCDPSession(page);
   const demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
@@ -22,6 +67,7 @@ try{
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'266');
     e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();
   });
+  const foldFailures=[];
   for(const [width,height] of [[1920,1080],[1512,860],[1440,900],[1440,840],[1440,940],[1440,1200],[2560,1440]]){
     await page.setViewportSize({width,height});await page.mouse.move(width/2,36);
     await page.waitForFunction(()=>{const el=document.querySelector('#priorbeat-heart'),r=el?.priorbeatReadout?.();return r?.frame.atRest&&r.canvas.cssBox&&r.frame.timeMs!==null});
@@ -67,7 +113,9 @@ try{
       assert.ok(worstVisibleText>0&&worstVisibleText<=limit,window+' '+id+': greatest visible text slope '+worstVisibleText);
       sides.push({id,horizon:y,ratio,slopes,worst,worstVisibleText,left:Math.min(x0,x3)});
     }
-    console.log(JSON.stringify({window,...scene,horizon,sides,outlineGap:sides[1].left-scene.outline[2],envelopeGap:sides[1].left-scene.envelope[2]}));
+    const fold=await firstFold(cdp,page);if(fold.cuts.length)foldFailures.push({window,cuts:fold.cuts});
+    console.log(JSON.stringify({window,...scene,horizon,sides,fold,outlineGap:sides[1].left-scene.outline[2],envelopeGap:sides[1].left-scene.envelope[2]}));
   }
-  console.log('FI-4 room: seven resized windows passed the live level-camera, horizon, slant and far-edge checks');
+  assert.equal(foldFailures.length,0,'FI-4 first fold cuts a projected text line, whole row or full link target: '+JSON.stringify(foldFailures));
+  console.log('FI-4 room: seven resized windows passed the live level-camera, horizon, slant, far-edge and whole first-fold checks');
 }finally{await browser?.close();await site.close()}

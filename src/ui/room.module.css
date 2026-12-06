@@ -850,9 +850,11 @@
     font-size:clamp(28px,2.1vw,43px);letter-spacing:-.04em;margin-block:6px 12px;
   }
   [data-slab-room][data-wave] .findings>.instrument{display:none}
-  [data-slab-room][data-wave] .findings h2{margin-block:0 6px}
+  [data-slab-room][data-wave] .findings h2{margin-block:0 6px;padding-top:3px}
   [data-slab-room][data-wave] .findings dl{clear:both}
-  [data-slab-room][data-wave] .findings dl>div{padding-block:clamp(2px,.26svh,4px)!important}
+  [data-slab-room][data-wave] .findings dl>div{padding-block:calc(clamp(2px,.26svh,4px) - var(--row-trim,0px))!important}
+  [data-slab-room][data-wave] .findings>footer{margin-top:calc(5px + var(--before-signature,0px));margin-bottom:var(--after-signature,0px)}
+  [data-slab-room][data-wave] .findings>details{padding-top:var(--before-copy,0px)}
   [data-slab-room][data-wave] .findings dd{font-size:max(var(--text-min),1.52vw)}
   [data-slab-room][data-wave] .findings dl>div[data-highlight=true]{
     background:linear-gradient(90deg,#ff9f3f2a,#b66b2b1f 65%,#f6ac5712);
