@@ -1,16 +1,17 @@
 // The pages of the reading "sharp" (sharp.mjs) and what each must be judged as. All are fixtures/sharp.html; ?case= names what
 // the page does. `says`: words the reason must hold. The clause is bitten both ways: a page that must pass (or be let off) and
 // its twin that must fail or stay unproven.
-const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
+const S = 'satisfied', F = 'failed', U = 'unproven';
 export const sharp = 'retain-text-sharpness-under-load';
 const fx = (name, size, result, words) => ({name: 'sharp-' + name + '-' + size, size, path: '/sharp.html?case=readout-' + name, expect: {[sharp]: result}, ...(words ? {says: {[sharp]: words}} : {})});
 // THE PAGES THAT NEED NO FREE VISIT: judged today, by the reading's own visit and judge.
 export const sharpFixtures = [
-  // No canvas of the scene: nothing steps (ACTS.md, ruling 54). Its twins: a canvas elsewhere on the page changes nothing; a
-  // canvas in the scene's host is never let off; a page whose readout speaks of a scene's canvas while the host holds none is unproven.
-  fx('no-canvas', 'wide', N, 'no canvas of the scene on this view'), fx('no-canvas', 'phone', N, 'no canvas of the scene on this view'),
-  fx('other-canvas', 'wide', N, '1 canvas elsewhere on the page'),
-  fx('no-canvas-speaks', 'wide', U, 'the kit\'s own record speaks of a scene here'),
+  // No canvas of the scene: nothing was read, and the reading says what it looked for and did not find. A reading taken from
+  // the page never says not applicable (ACTS.md, ruling 60). A canvas elsewhere on the page changes nothing; a page whose readout
+  // speaks of a scene's canvas while the host holds none says that too.
+  fx('no-canvas', 'wide', U, 'Not found: that element holds no canvas (the page holds no canvas at all)'), fx('no-canvas', 'phone', U, 'nothing was read'),
+  fx('other-canvas', 'wide', U, '1 canvas elsewhere on the page, which is not the scene\'s'),
+  fx('no-canvas-speaks', 'wide', U, 'The kit\'s own record speaks of a scene here'),
   // UNTIL THE JUDGE OWNER'S FIRST CHANGE (a live address with no level named): the kit names the level in every live address,
   // so the first load is no free visit, and the page that steps reads unproven and says so. It moves to the list below then.
   fx('steps', 'wide', U, 'the free visit was not free')

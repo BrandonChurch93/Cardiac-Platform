@@ -448,13 +448,17 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       reason says there is no canvas of the scene on this view, and that everything that sentence says a lower level
       changes is of the drawn scene. The canvas elements in the host and on the whole page are counted and printed: the
       word does not rest on a mark.
+      CHANGED by ruling 60 (the lead, December 5, 2026, 10:01 PM MT): the sentences above stay as the record of what was
+      ruled then. The reading no longer says not applicable on such a view, or on any; it reads unproven. The canvas
+      elements are counted and printed as before.
     - Where the kit's record speaks of a scene on this view and the host holds no canvas, the cell is unproven in those
       words, not not-applicable. AS BUILT: the kit's record of a view is the judge owner's look at the level when the
       reading began (`tree.mjs`, `levelSeen`, kept in the visit's record under `load.tree.fallback.atStart`). It "speaks
       of a scene" where the page's readout answered and gave a number as `canvas.pixelRatio`.
     - LIMIT: the kit's record holds nothing else about a scene on a view. A view whose readout gives no
-      `canvas.pixelRatio`, or that has no readout, and whose host holds no canvas reads not applicable. What the
-      product's screens without a staged heart give there is not measured.
+      `canvas.pixelRatio`, or that has no readout, and whose host holds no canvas reads not applicable (CHANGED by ruling
+      60: unproven, and the reason says the kit's record says nothing of a scene's canvas there). What the product's
+      screens without a staged heart give there is not measured.
     - A canvas in the host with no buffer or no box is not "no canvas": it is looked for, for the first bound, and the
       cell is then unproven. No element with the id `priorbeat-heart` at the first look: unproven. A canvas that had a
       buffer and a box and then lost one: unproven. A held visit that finds no canvas with a buffer and a box where the
@@ -528,6 +532,21 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       load of a reading that declares it, nothing the watch counts voids, and each is counted and printed in the
       audit): the free visit live, the pages that step, and the one line in `readings.mjs` that registers this reading.
       Until that line stands, no pass runs this reading.
+60. A reading taken from the page never says not-applicable (the lead, December 5, 2026, 10:01 PM MT; it changes ruling
+    54). Where the scene's host holds no canvas, the clause reads unproven in words of its own: nothing was read, and the
+    reason says what was looked for (a canvas inside the element with the id `priorbeat-heart`, at the free visit's first
+    look) and what was not found (that element holds none; the canvases elsewhere on the page are counted and named as
+    not the scene's). The reason also says what the kit's own record says of a scene on the view (ruling 54).
+    - Not-applicable is kept for what the config's own words rule out. This clause has no such case, so the reading
+      never says it: the word does not stand in `sharp.mjs`, and a test holds that.
+    - Why. By the judge's own rule (`judge.mjs`, the load fault "no visible heart canvas") every view must hold a
+      visible canvas of the scene, so a view without one has already failed `application-runs`. And the judge owner's
+      seam (`readings.mjs`) leaves a not-applicable observation standing where a reading's visit is void, because what
+      is not applicable by the config's own words was never read from the page; this reading's word was read from the
+      page, and so must not be that one.
+    - Pages, in a real browser: `no-canvas` at wide and phone, `other-canvas` (one canvas elsewhere on the page) and
+      `no-canvas-speaks` (the readout gives a `canvas.pixelRatio` all the same): each unproven. Before this ruling the
+      first three read not applicable.
 
 ## What a pass's self-test shows of the acts, and what it does not
 

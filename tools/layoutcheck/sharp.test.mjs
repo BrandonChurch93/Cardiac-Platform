@@ -116,9 +116,9 @@ test('sharp, the figures: the wait after a step is twice the basis\'s figure, wo
 
 // THE TWO VISITS AGAINST A PLAYED PAGE (ACTS.md, rulings 53, 56 and 58). The page is played by a clock of the test's own.
 const box = [1000, 600];
-function played({at = () => 1, named = false, host = true, inHost = 1, canvas = true, readMs = 0}) {
+function played({at = () => 1, named = false, host = true, inHost = 1, onPage = inHost, canvas = true, readMs = 0}) {
   let now = 500; const reads = [], io = {
-    look: async () => ({now, origin: 1700000000000, address: '/x' + (named ? '?tier=balanced' : ''), named, host, inHost, onPage: inHost, canvas: canvas === true || (typeof canvas === 'function' && canvas(now - 500)) ? {buffer: box.map(v => Math.floor(v * at(now - 500))), box} : null}),
+    look: async () => ({now, origin: 1700000000000, address: '/x' + (named ? '?tier=balanced' : ''), named, host, inHost, onPage, canvas: canvas === true || (typeof canvas === 'function' && canvas(now - 500)) ? {buffer: box.map(v => Math.floor(v * at(now - 500))), box} : null}),
     sleep: async ms => { now += ms; }, read: async suffix => { reads.push([suffix, now - 500]); now += readMs; }};
   return {io, reads, now: () => now - 500};
 }
@@ -207,9 +207,14 @@ test('sharp, the verdict: a held visit whose ratio moves did not take the word: 
   const {v} = await passOf({heldPage: {named: true, at: t => t < 4000 ? 1 : 0.75}});
   assert.equal(v.result, 'unproven', v.reason); assert.ok(v.reason.includes('the word was not taken'), v.reason);
 });
-test('sharp, the verdict: no canvas of the scene is not applicable on the kit\'s sentence; a canvas with no buffer or box is unproven', async () => {
+// A READING TAKEN FROM THE PAGE NEVER SAYS NOT APPLICABLE (ACTS.md, ruling 60). No canvas in the scene's host: nothing was read,
+// and the reason says what was looked for and not found. The word not-applicable does not stand in the module at all.
+test('sharp, the verdict: no canvas of the scene is unproven, nothing read, and says what was looked for and not found; a canvas with no buffer or box is unproven; the reading never says not applicable', async () => {
   const {v} = await passOf({page: {inHost: 0}});
-  assert.equal(v.result, 'not-applicable', v.reason); assert.equal(v.basis, 'kit'); assert.ok(v.reason.includes('no canvas of the scene on this view'), v.reason);
+  assert.equal(v.result, 'unproven', v.reason); assert.equal(v.basis, null);
+  for (const words of ['nothing was read', 'Looked for: a canvas inside the element with the id priorbeat-heart', 'Not found: that element holds no canvas (the page holds no canvas at all)', 'never says not applicable', 'ACTS.md, ruling 60']) assert.ok(v.reason.includes(words), words + ' | ' + v.reason);
+  const other = await passOf({page: {inHost: 0, onPage: 2}}); assert.equal(other.v.result, 'unproven'); assert.ok(other.v.reason.includes('Not found: that element holds no canvas (2 canvases elsewhere on the page, which are not the scene\'s)'), other.v.reason);
+  assert.equal(readFileSync(join(root, 'tools/layoutcheck/sharp.mjs'), 'utf8').includes('not-applicable'), false, 'sharp.mjs holds the word not-applicable');
   const blank = await passOf({page: {canvas: false}});
   assert.equal(blank.v.result, 'unproven', blank.v.reason); assert.ok(blank.v.reason.includes('no buffer or no box'), blank.v.reason);
 });
@@ -230,7 +235,7 @@ test('sharp, the judge: the observation is the clause\'s own, with the basis fou
   assert.equal(o.limit, 'performance'); assert.equal(o.clause, 'retain-text-sharpness-under-load'); assert.equal(o.result, 'satisfied'); assert.equal(o.basis.quote, 'Never give up the sharpness of text.'); assert.equal(o.facts.reading, 'sharp');
   const [n] = await judge({tuple: {id: 'x/wide'}, config, basis, read: () => null}); assert.equal(n.result, 'unproven');
   const na = await passOf({page: {inHost: 0}}), [a] = await judge({tuple: {id: 'x/wide'}, config, basis, read: s => s === '.record.json' ? Buffer.from(JSON.stringify(na.rec)) : null});
-  assert.equal(a.result, 'not-applicable'); assert.equal(a.basis.file, 'kit/02-SUBJECT.md'); assert.ok(a.basis.quote.startsWith('A lower level draws fewer pixels'));
+  assert.equal(a.result, 'unproven'); assert.equal(a.basis, undefined); assert.ok(a.reason.includes('nothing was read'), a.reason);
   assert.deepEqual(reading.clauses, ['performance/retain-text-sharpness-under-load']); assert.equal(reading.name, 'sharp');
 });
 test('sharp, the bound: a page that does not answer inside the reading\'s bound gives a fault in those words, and the visit returns', async () => {
@@ -256,6 +261,7 @@ test('sharp, in a real browser: every page of the reading that needs no free vis
       const stem = at.id.replaceAll('/', '-') + '.sharp', read = suffix => { const hit = readdirSync(dir).filter(n => n === stem + suffix); return hit.length ? readFileSync(join(dir, hit[0])) : null; };
       const got = await judge({tuple, config, basis: quoteFinder(root), read, visit: record}), o = got[0], want = f.expect['retain-text-sharpness-under-load'], words = f.says?.['retain-text-sharpness-under-load'];
       said.push(f.name + ' | ' + took + ' ms | the kit\'s watch: ' + (readingVoid(record)?.sentence ?? 'not void') + ' | ' + o.result + ': ' + o.reason);
+      if (o.result === 'not-applicable') wrong.push(f.name + ': a reading taken from the page said not applicable (' + o.reason + ')');
       if (got.length !== 1 || o.result !== want) wrong.push(f.name + ': wanted ' + want + ', got ' + o.result + ' (' + o.reason + ')');
       else if (words && !o.reason.includes(words)) wrong.push(f.name + ': the reason does not hold "' + words + '": ' + o.reason);
       if (!o.reason.includes('ACTS.md, ruling ') || /AM MT|PM MT/.test(o.reason)) wrong.push(f.name + ': the reason cites no ruling of ACTS.md, or cites a minute: ' + o.reason);
@@ -298,7 +304,7 @@ test('sharp, the rulings: every ruling a reason of this reading cites stands num
   const src = readFileSync(join(root, 'tools/layoutcheck/sharp.mjs'), 'utf8'), md = readFileSync(join(root, 'tools/layoutcheck/ACTS.md'), 'utf8');
   const head = '## The lead\'s rulings of December 5, 2026, provisional until the look sample', body = md.slice(md.indexOf(head) + head.length).split(/\n## /)[0], numbered = new Set([...body.matchAll(/^(\d+)\. \S/gm)].map(m => Number(m[1])));
   const cited = new Set([...src.matchAll(/\b(?:cite|prov)\(([\d, ]+)\)/g)].flatMap(m => m[1].split(',').map(Number)));
-  assert.deepEqual([...cited].sort((a, b) => a - b), [40, 53, 54, 55, 56, 57, 58, 59]); assert.deepEqual([...cited].filter(n => !numbered.has(n)), []);
+  assert.deepEqual([...cited].sort((a, b) => a - b), [40, 53, 54, 55, 56, 57, 58, 59, 60]); assert.deepEqual([...cited].filter(n => !numbered.has(n)), []);
   assert.ok(!/[AP]M MT/.test(src), 'sharp.mjs cites no minute of a mail');
   const flat = md.replace(/\s+/g, ' ');
   for (const limit of ['the text is read once, at the lowest ratio seen', 'the held visit is a second load in the page of the first, so what a page keeps between loads is carried into it', 'text the scene itself paints inside its canvas is not read by this reading', SHARP.tieRule])

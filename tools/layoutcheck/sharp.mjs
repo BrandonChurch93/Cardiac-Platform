@@ -2,7 +2,7 @@
 // the sharpness of text." kit/02-SUBJECT.md, Performance: a lower level "never changes the heart's shape or color, the data, or
 // any text". The judge makes no load: it waits for the page to lower its own pixel ratio, sees that from outside (the scene's
 // canvas, its buffer against its box), and compares the text read then with the text of the same view held at its level.
-// Every ruling stands in ACTS.md, rulings 53 to 59; every figure below is provisional until the look sample and prints so.
+// Every ruling stands in ACTS.md, rulings 53 to 60; every figure below is provisional until the look sample and prints so.
 //
 // THE VISIT, in this order, and nothing else (ACTS.md, ruling 53). Nothing is pressed, moved or put into the page.
 //   1. THE FREE VISIT, the first load: the scene's canvas is looked at every SHARP.everyMs from the first look that finds it with
@@ -199,8 +199,8 @@ export async function heldVisit(io, F, E, wanted = () => true) {
   return {...out, firstCanvasMs: t0, top, looks, moved, reads, end: 'read'};
 }
 
-// THE VERDICT, from the record and the three reads (rulings 53 to 59). basis: 'config' (the limit's own sentence), 'kit' (the
-// sentence a not-applicable stands on) or null. kitSpeaks: what the kit's own record says of a scene on this view, or null.
+// THE VERDICT, from the record and the three reads (rulings 53 to 60). basis: 'config' (the limit's own sentence) where the
+// text was compared, else null. kitSpeaks: what the kit's own record says of a scene on this view, or null.
 const size = v => v[0] + 'x' + v[1], num = v => String(Math.round(v * 1000) / 1000), ratioSays = c => { const [w, h] = ratioOf(c); return num(Math.min(w, h)) + ' (' + size(c.buffer) + ' in ' + size(c.box) + ')'; };
 const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many), upTo = (l, n = SHARP.named) => l.slice(0, n).join(', ') + (l.length > n ? ' and ' + (l.length - n) + ' more' : '');
 const LIMITS = 'Limits of this reading (' + cite(53, 55, 57) + '): the text is read once, at the lowest ratio seen, so the rungs passed on the way are seen as ratios and not as text; the reflection rungs of the basis change nothing outside the canvas and are not read; '
@@ -218,9 +218,11 @@ export function verdictOf(rec, reads, config, kitSpeaks = null) {
   const NOLOAD = 'The judge made no load: it waited for the page to lower its own pixel ratio (' + cite(53) + ').';
   if (free.end === 'no host') return out('unproven', 'the page holds no element with the id ' + HOST + ' at the free visit\'s first look, so the scene\'s canvas cannot be told from another (' + cite(54) + ').' + tail);
   if (free.end === 'no canvas') {
-    const canvases = 'the scene\'s canvas is a canvas inside the element with the id ' + HOST + ', as judge.mjs tells it, and that element holds none (' + (free.onPage ? plural(free.onPage, 'canvas', 'canvases') + ' elsewhere on the page' : 'the page holds no canvas at all') + ')';
-    if (kitSpeaks) return out('unproven', 'The host holds no canvas of the scene on this view (' + canvases + '), but the kit\'s own record speaks of a scene here: ' + kitSpeaks + '. The two words do not agree, so nothing is said of the text (' + cite(54) + ').' + tail);
-    return out('not-applicable', 'There is no canvas of the scene on this view: ' + canvases + ', and the kit\'s own record of the view says nothing of a scene\'s canvas here. Nothing steps, and everything the kit\'s sentence says a lower level changes is of the drawn scene (' + cite(54) + ').' + tail, {}, 'kit');
+    // A reading taken from the page never says that the clause does not apply (ruling 60): nothing was read, and it says what was looked for and not found.
+    const found = free.onPage ? plural(free.onPage, 'canvas', 'canvases') + ' elsewhere on the page, which ' + (free.onPage === 1 ? 'is' : 'are') + ' not the scene\'s' : 'the page holds no canvas at all';
+    return out('unproven', 'nothing was read: there is no canvas of the scene on this view. Looked for: a canvas inside the element with the id ' + HOST + ', which is the scene\'s canvas as judge.mjs tells it, at the free visit\'s first look. Not found: that element holds no canvas (' + found + '). '
+      + (kitSpeaks ? 'The kit\'s own record speaks of a scene here: ' + kitSpeaks + '; the two words do not agree. ' : 'The kit\'s own record of the view says nothing of a scene\'s canvas here. ')
+      + 'With no canvas there is no ratio to see a step by, so nothing is said of the text; a reading taken from the page never says not applicable (' + cite(54, 60) + ').' + tail);
   }
   if (free.end === 'the level is named') return out('unproven', 'the free visit was not free: its address ' + free.address + ' names the level, so the page holds its level and takes no step of its own. Nothing was waited for and nothing read (' + cite(53, 59) + ').' + tail);
   if (free.end === 'no buffer or box') return out('unproven', 'the scene\'s host holds ' + plural(free.inHost, 'canvas', 'canvases') + ', but none with a buffer and a box: looked for at ' + plural(free.looks, 'look') + ' over ' + free.lookedMs + ' ms. That is not "no canvas", and there is no buffer or no box to tell a step by (' + cite(54) + ').' + tail);
@@ -270,10 +272,10 @@ export function kitSpeaksOf(visit) {
   const a = visit?.load?.tree?.fallback?.atStart; if (!a || a.readout !== 'said' || typeof a.pixelRatio !== 'number') return null;
   return 'its look at the level when the reading began holds the scene\'s readout with canvas.pixelRatio ' + a.pixelRatio;
 }
-const SENTENCE = 'Never give up the sharpness of text.', LOWER = 'A lower level draws fewer pixels, smaller textures, a simpler wet layer, a softer reflection and less post.';
+const SENTENCE = 'Never give up the sharpness of text.';
 export async function judge({config, basis, read, visit}) {
   const raw = read('.record.json'), obs = v => [{limit: CLAUSE.split('/')[0], clause: CLAUSE.split('/')[1], result: v.result, reason: v.reason, facts: v.facts,
-    ...(v.basis === 'config' ? {basis: basis('config/showcase.json', SENTENCE)} : v.basis === 'kit' ? {basis: basis('kit/02-SUBJECT.md', LOWER)} : {})}];
+    ...(v.basis === 'config' ? {basis: basis('config/showcase.json', SENTENCE)} : {})}];
   if (!raw) return obs(verdictOf(null, null, config));
   const rec = JSON.parse(raw), get = s => { const b = read(s); return b ? JSON.parse(b) : null; };
   return obs(verdictOf(rec, {free: get(rec.free?.readAgain ? '.free-again.json' : '.free.json'), held: get('.held.json'), again: get('.held-again.json')}, config, kitSpeaksOf(visit)));
