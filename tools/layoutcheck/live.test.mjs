@@ -154,6 +154,16 @@ test('the watch round a reading\'s work: what a press changes is the press\'s ow
     assert.equal(got.quiet.waitedMs >= 650, true, String(got.quiet.waitedMs));
     assert.equal(readingVoid(moves), null, JSON.stringify(readingVoid(moves)));
 
+    // THE END AND THE TELLING (lead, 5 December 2026, 1:37 PM MT). The page's animation says 'finished' 150 ms before its real end,
+    // and the element is put in when the page is told of the real end: the wait is held until the judge has heard the finish
+    // itself, so the element is the press's own. LIMIT: this page widens the gap by the page's own hand (an own property on that
+    // one animation object). It stands in for the browser's gap between an animation's end and the telling, which no one has
+    // measured on purpose; the case above (act-animates) is the one that meets the browser's own gap, by chance.
+    const toldLate = clean(await go('act-animates-told-late', async (page, save, {act}) => { got = await act('press the button', button); await page.waitForTimeout(300); }));
+    assert.deepEqual({changes: got.changes, ...got.quiet.animations.withAnEnd}, {changes: 1, waitedFor: 1, names: ['fx-act-told-late on p'], stillRunning: 0, stillRunningNames: [], endedUntold: {count: 0, names: []}});
+    assert.equal(got.quiet.waitedMs >= 650, true, String(got.quiet.waitedMs));
+    assert.equal(readingVoid(toldLate), null, JSON.stringify(readingVoid(toldLate)));
+
     // One that outlasts the quiet's bound voids the reading, with the act's name and the animation's.
     const tooLong = clean(await go('act-animates-too-long', async (page, save, {act}) => { await act('press the button', button); }));
     assert.equal(readingVoid(tooLong).sentence, '1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; the visit of the reading probe, after the act press the button): fx-act-long on p');

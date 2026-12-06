@@ -103,6 +103,14 @@ export function listenForTree({styles, mark}) {
 // for its running animations (CSS animations, CSS transitions and those a script makes with Element.animate) at every look;
 // one whose timing has an end holds the wait. An endless one does not: it never ends, and the older rest wait (visit.mjs,
 // atRest) records it. Motion a script draws frame by frame is not an animation the page can be asked for, and is not seen here.
+// THE END AND THE TELLING (lead, 5 December 2026, 1:37 PM MT: "at the first look that sees a running animation with an end, listen
+// on that animation for its finish and cancel; the wait is held while any animation it saw says finished and has not been
+// heard. The 5,000 ms bound stays; run out on an ended animation never heard of, it is a new count with names and one new
+// void sentence"). An animation says 'finished' once the timeline's time is past its end; the page is told (the finished
+// promise, then the finish event) when the browser next services its animations, and what the page does at the telling is
+// the end-work of the animation. A look can fall between the two. The listeners here hear the finish event itself, which
+// comes after the promise's reactions; the look that ends the wait is a later timer task. An animation seen running again
+// must be heard of again. The listeners are taken off when the wait ends.
 // AFTER A PRESS (the watch round a reading's work, below): `from` is {atMs, origin}, the moment the function that made the
 // press returned, on the clock of the document the page then showed (lead, 5 December 2026, 8:36 AM MT; before that ruling it
 // was the moment just before the press, and a gesture longer than the quiet had no quiet after it). The quiet is counted
@@ -118,15 +126,20 @@ export function settle([quietMs, boundMs, from = null]) {
       return String(a.animationName || a.transitionProperty || a.id || 'unnamed').slice(0, 60) + ' on ' + (on ? on.tagName.toLowerCase() + (on.id ? '#' + on.id : '') + (a.effect.pseudoElement || '') : 'no element'); };
     const press = from && from.origin === performance.timeOrigin && typeof from.atMs === 'number' ? from.atMs : -Infinity;
     const seen = new Map(); // each animation with an end seen running at a look of this wait, and its name
+    const heard = new Set(), ears = []; // those whose finish or cancel was heard since they last ran; the listeners, to take off
+    const hear = a => { const told = () => heard.add(a); for (const kind of ['finish', 'cancel']) { a.addEventListener(kind, told); ears.push([a, kind, told]); } };
     const look = () => {
       const now = performance.now(), imgs = [...document.images], open = imgs.filter(i => !i.complete), since = now - Math.max(t && t.last !== null ? t.last : -Infinity, press);
       const h = document.getElementById('priorbeat-heart'), up = !!h && h.getAttribute('data-heart-ready') === 'true';
       const run = document.getAnimations().filter(a => a.playState === 'running' && Number.isFinite(timing(a).endTime));
-      for (const a of run) if (!seen.has(a)) seen.set(a, nameOf(a));
-      if (!((since >= quietMs && !open.length && up && !run.length) || now - began >= boundMs)) return setTimeout(look, 20);
+      for (const a of run) { if (!seen.has(a)) { seen.set(a, nameOf(a)); hear(a); } heard.delete(a); }
+      const untold = [...seen.keys()].filter(a => a.playState === 'finished' && !heard.has(a));
+      if (!((since >= quietMs && !open.length && up && !run.length && !untold.length) || now - began >= boundMs)) return setTimeout(look, 20);
+      for (const [a, kind, told] of ears) a.removeEventListener(kind, told);
       // changes: the watch's own count of counted changes when the wait ended; origin: this document's own start on the machine's
       // clock, by which a later look tells whether it is still the same document (the watch round a reading's work, below).
-      done({animations: {withAnEnd: {waitedFor: seen.size, names: [...seen.values()].slice(0, 20), stillRunning: run.length, stillRunningNames: run.slice(0, 20).map(nameOf)}},
+      done({animations: {withAnEnd: {waitedFor: seen.size, names: [...seen.values()].slice(0, 20), stillRunning: run.length, stillRunningNames: run.slice(0, 20).map(nameOf),
+        endedUntold: {count: untold.length, names: untold.slice(0, 20).map(a => seen.get(a))}}},
         changes: t ? t.n : null, layerChanges: t && t.layer ? t.layer.n : null, origin: performance.timeOrigin, countedFromMs: press === -Infinity ? null : r(press), watching: !!t, quietMs, boundMs, waitedMs: r(now - began), quiet: since >= quietMs, markStands: up, sinceLastChangeMs: since === Infinity ? null : r(since),
         beganAtMs: r(began), endedAtMs: r(now), beganAfterReadyMs: t && t.ready !== null ? r(began - t.ready) : null,
         imgs: {inTheDocument: imgs.length, notComplete: open.map(address), completeWithNoNaturalSize: imgs.filter(i => i.complete && !(i.naturalWidth > 0)).map(address)}});
@@ -205,6 +218,10 @@ function waitVoids(where, s, q, rest = null) {
   const an = q?.animations?.withAnEnd;
   if (an && an.stillRunning > 0) out.push(an.stillRunning + ' animation(s) with an end still ran when the ' + q.boundMs
     + ' ms the judge waits before a reading ran out (provisional figure; ' + where + '): ' + an.stillRunningNames.join(', '));
+  // One that had ended, with the page not yet told of it, when the bound ran out (lead, 1:37 PM MT): what the page does at
+  // the telling was still to come. A record made before this was asked holds no such count and reads as it did.
+  if (an?.endedUntold?.count > 0) out.push(an.endedUntold.count + ' animation(s) with an end had ended, and no finish or cancel of theirs had been heard, when the ' + q.boundMs
+    + ' ms the judge waits before a reading ran out (provisional figure; ' + where + '): ' + an.endedUntold.names.join(', '));
   return out;
 }
 // A STEP OF THE FRAME-RATE FALLBACK INSIDE A READING (lead, 5 December 2026, 8:11 AM MT: "a reading with a step inside it is void
@@ -248,8 +265,7 @@ export function voidOf(record) {
     // reading is void and says which"; 11:05 AM MT: "any of the three stated and not at rest there voids"; "no look after voids
     // the view"; 11:17 AM MT: "the record with no rest key too"). A visit that broke off before its waits holds no tree, and
     // one that was not made holds nothing: neither holds a look, and each is void by that.
-    // A void for want of a look (D) is marked `noLook`: it alone does not turn a load fault unproven (applyVoid).
-    const lost = lookAfterSentence(visit + ' visit', tree?.rest); if (lost) voids.push({visit, changes: null, first: null, sentence: lost, ...(!tree?.rest?.atStart || !tree.rest.atEnd ? {noLook: true} : {})});
+    const lost = lookAfterSentence(visit + ' visit', tree?.rest); if (lost) voids.push({visit, changes: null, first: null, sentence: lost});
     // Last: the label layer's word changed after the reading began, whatever the two looks say (11:05 AM MT).
     voids.push(...wordChangedOf(visit, tree));
   }
@@ -302,7 +318,8 @@ export function unstatedOf(record) {
 export function applyUnstated(observations, u) {
   if (!u) return observations;
   const by = u.unstated.map(x => x.sentence);
-  return observations.map(o => o.result === 'not-applicable' ? o : o.facts?.voided ? {...o, facts: {...o.facts, unstated: {by, said: o.facts.voided.said}}}
+  return observations.map(o => o.result === 'not-applicable' ? o : failedByLoadFault(o) ? keptFailed(o, u.sentence, by) // a load fault needs no rest to be a fault (applyVoid)
+    : o.facts?.voided ? {...o, facts: {...o.facts, unstated: {by, said: o.facts.voided.said}}}
     : {...o, result: 'unproven', reason: u.sentence + '. A reading begins only at rest, and rest is not known ' + unstatedWhere(by) + ', so the clause is unproven. The reading said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), unstated: {by, said: o.result}}});
 }
 // Where rest is not known, for the sentence a clause is unproven with: by what the unstated sentences say (rest.mjs, unstatedSentence).
@@ -423,16 +440,23 @@ export function readingPart(name, x) {
 // What a void does to a view's observations: every clause the reading spoke for reads unproven with the sentence, and what the
 // voided reading said is kept beside it. A clause that is not applicable by the config's own words was never read from the page.
 // A LOAD FAULT NEEDS NO REST TO BE A FAULT (lead, 5 December 2026, 11:58 AM MT: "A view whose record holds a load fault reads
-// FAILED, as it did before this round; D's sentence is added to the reason. D alone, with no load fault, reads unproven. Why:
-// the rest rules guard a judgement of layout; a load fault needs no rest to be a fault"). Where every void of the view is for
-// want of a look (D), a clause that failed by a load fault (judge.mjs marks it with the fault's words, facts.byLoadFault) stays
-// failed, with D's sentence added; every other clause is unproven as below. A void of another kind beside it reads as it did
-// before D was ruled: unproven, that clause too. The view stays void in the pass's lists either way.
+// FAILED, as it did before this round; D's sentence is added to the reason ... the rest rules guard a judgement of layout; a
+// load fault needs no rest to be a fault"; 12:30 PM MT: "A load fault is a fault whatever else the record lacks. Beside a void
+// of another kind (the page changed, not at rest) and beside an unstated word, application-runs reads failed with the fault's
+// words, and the sentence says what was not known ... What was read and failed stays failed; nothing unread becomes failed by
+// it"). A clause that failed by a load fault (judge.mjs marks it with the fault's words, facts.byLoadFault) stays failed
+// under a void and under an unstated word, with the sentence added to its reason and every sentence in facts.besideLoadFault.
+// Every other clause is unproven as it was, a clause that carries the mark and did not fail among them. The view stays in
+// the pass's lists of voided and of unstated views.
+const STAYS = '; the clause stays failed, since a load fault needs no rest to be a fault';
+const failedByLoadFault = o => o.result === 'failed' && !!o.facts?.byLoadFault;
+function keptFailed(o, first, sentences) {
+  const had = o.facts.besideLoadFault?.by ?? [], reason = had.length ? o.reason.slice(0, o.reason.length - STAYS.length) : o.reason;
+  return {...o, reason: reason + '. ' + first + STAYS, facts: {...o.facts, besideLoadFault: {by: [...had, ...sentences], said: o.result}}};
+}
 export function applyVoid(observations, v) {
   if (!v) return observations;
-  const wantOfALookAlone = v.voids.every(x => x.noLook);
-  return observations.map(o => o.result === 'not-applicable' ? o
-    : wantOfALookAlone && o.result === 'failed' && o.facts?.byLoadFault ? {...o, reason: o.reason + '. ' + v.sentence + '; the clause stays failed, since a load fault needs no rest to be a fault', facts: {...o.facts, noLook: {by: v.voids.map(x => x.sentence), said: o.result}}}
+  return observations.map(o => o.result === 'not-applicable' ? o : failedByLoadFault(o) ? keptFailed(o, v.sentence, v.voids.map(x => x.sentence))
     : {...o, result: 'unproven', reason: v.sentence + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), voided: {by: v.voids.map(x => x.sentence), said: o.result}}});
 }
 

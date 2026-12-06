@@ -269,6 +269,21 @@ test('a reading\'s own visit: a change of the layer\'s word inside an act\'s win
   assert.equal(q.layerChanges, 2);
 });
 
+test('a reading\'s own visit: ONE change of the layer\'s word outside every act is enough to void the reading', async () => {
+  let word = 0; const origin = 7, rows = [];
+  const waitOf = () => ({quiet: {watching: true, quiet: true, changes: 5, layerChanges: word, origin, endedAtMs: 1000}, settled: waited(), atReading: look(), rest: {atStart: look(), atEnd: null, boundMs: 15000, backToTheWait: 0}, fallback: {atStart: level, atEnd: null}});
+  const see = async () => ({watching: true, origin, changes: 5, nowMs: 1000, since: [], layerWord: {changes: word, changesSince: rows.length, since: rows.slice(0, 6)}});
+  const first = waitOf(), w = workWatch(first, see, async () => waitOf(), async () => level, async () => look());
+  await w.act('turn the heart', async () => {});
+  // After the act's quiet and before the end of the reading the word goes from held to pending, once, and stays.
+  word += 1; rows.push({atMs: 1500, afterReadyMs: 1400, on: 'main.screen', from: 'held', to: 'pending'});
+  await w.leave(); await w.close('the end of the reading');
+  assert.deepEqual(w.work.steps.map(s => s.kind), ['act', 'word']); assert.equal(w.work.steps[1].changes, 1);
+  const x = {reading: 'acts', load: {tree: {...first, reading: {beganAtMs: 1000, endedAtMs: 1900}, end: null, work: w.work}}, files: [], faults: []};
+  assert.equal(readingVoid(x)?.sentence, 'the label layer\'s word changed outside the acts of the reading acts: 1 change(s) of data-hairlines after the act turn the heart and before the end of the reading, the first from "held" to "pending" on main.screen 1400 ms after the ready mark');
+  assert.deepEqual(treeLists([{id: 'IN-1/wide', record: {...record(), readings: {acts: x}}}]).readingsVoided.map(v => [v.id, v.reading]), [['IN-1/wide', 'acts']]);
+});
+
 test('a layer with no word is unstated: every clause unproven with the sentence, the view listed, not void and not refused', () => {
   const no = look({layer: {word: null, elements: 0}}), two = look({layer: {word: 'held', elements: 2}}), odd = look({layer: {word: 'ready', elements: 1}});
   assert.equal(T.unstatedOf(record()), null);
@@ -349,63 +364,111 @@ test('a reading\'s own visit: every wait holds its two looks, the look after is 
 const config = JSON.parse(text('../../config/showcase.json'));
 const visitOf = t => ({files: [], faults: [], load: {http: 200, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: [], tree: t}});
 const onDisk = (plain = tree(), held = tree(), reduced = tree()) => ({...visitOf(plain), still: visitOf(held), reduced: visitOf(reduced)});
+// The door takes no reading but the registered ones, so a view judged here with no file holds one clause: application-runs,
+// failed by its load fault (the picture is missing). What a void and an unstated word do to every other clause is held on
+// observations handed to applyVoid and applyUnstated, below and in tree.test.mjs.
 const judged = rec => judgeFromDisk({dir: tmpdir(), record: rec, tuple: fixtureTuple(fixtures.find(f => f.name === 'ok-wide'), config), config, configText: '', basis: () => null, asked: []});
-
-test('judging from disk: an unstated view\'s clauses come out unproven with the unstated sentence, a void view\'s with the void\'s, and a view at rest as judged', async () => {
-  // A record with no file: at rest it is judged as it stands (no picture, so the application is not seen to run).
-  const rest = await judged(onDisk());
-  assert.ok(rest.observations.length > 0); assert.equal(rest.unstated, undefined); assert.equal(rest.voided, undefined);
-  const said = rest.observations.map(o => [o.limit + '/' + o.clause, o.result, o.reason]);
-  assert.ok(said.every(([, result]) => result !== 'not-applicable'), 'each observation here was read from the page, so each is held');
-  assert.ok(said.some(([, result, reason]) => result === 'failed' && /picture missing/.test(reason)), JSON.stringify(said));
-  // Unstated on one visit: every observation unproven, each with the sentence and what it said before.
-  const no = look({layer: {word: null, elements: 0}}), u = await judged(onDisk(tree(), tree(no, no)));
-  assert.equal(u.unstated?.sentence, 'the label layer\'s word is unstated (held visit): the page has no data-hairlines'); assert.equal(u.voided, undefined);
-  assert.deepEqual(u.observations.map(o => [o.limit + '/' + o.clause, o.result, o.reason]), said.map(([id, result, reason]) => [id, 'unproven',
-    'the label layer\'s word is unstated (held visit): the page has no data-hairlines. A reading begins only at rest, and rest is not known where the layer does not say its word, so the clause is unproven. The reading said ' + result + ': ' + reason]));
-  assert.deepEqual(u.observations.map(o => o.facts.unstated.said), said.map(([, result]) => result));
-  // Void on one visit: every observation unproven with the void's sentence.
-  const pending = look({atMs: 1901, layer: {word: 'pending', elements: 1}}), v = await judged(onDisk(tree(), tree(), tree(look(), pending)));
-  assert.equal(v.voided?.sentence, 'the page was at rest when the reading began and not when it ended (reduced visit): data-hairlines was "pending"'); assert.equal(v.unstated, undefined);
-  assert.deepEqual(v.observations.map(o => [o.limit + '/' + o.clause, o.result, o.reason]), said.map(([id, result, reason]) => [id, 'unproven',
-    v.voided.sentence + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + result + ': ' + reason]));
-  // Both: the void speaks first, and the unstated is kept beside it.
-  const both = await judged(onDisk(tree(look(), pending), tree(no, no)));
-  assert.ok(both.observations.every(o => o.result === 'unproven' && o.reason.startsWith('the page was at rest when the reading began and not when it ended (plain visit)') && o.facts.unstated.by[0] === 'the label layer\'s word is unstated (held visit): the page has no data-hairlines'));
-});
 
 // A LOAD FAULT NEEDS NO REST TO BE A FAULT (lead, 5 December 2026, 11:58 AM MT: "A view whose record holds a load fault reads
 // FAILED, as it did before this round; D's sentence is added to the reason. D alone, with no load fault, reads unproven. Why:
-// the rest rules guard a judgement of layout; a load fault needs no rest to be a fault").
+// the rest rules guard a judgement of layout; a load fault needs no rest to be a fault"; and 12:30 PM MT: "A load fault is a
+// fault whatever else the record lacks. Beside a void of another kind (the page changed, not at rest) and beside an unstated
+// word, application-runs reads failed with the fault's words, and the sentence says what was not known ... What was read and
+// failed stays failed; nothing unread becomes failed by it").
+const stays = '; the clause stays failed, since a load fault needs no rest to be a fault';
+const said3 = got => got.observations.map(o => [o.limit + '/' + o.clause, o.result, o.reason]);
+const runs = got => got.observations.filter(o => o.clause === 'application-runs').map(o => [o.result, o.reason]);
+const missing = 'picture missing or not 1920x1080';
+
+test('judging from disk: on an unstated view and on a void one the clause that failed by a load fault stays failed with the sentence added; a clause that did not is unproven with it', async () => {
+  // A record with no file: at rest it is judged as it stands. No picture, so the application is not seen to run: a load fault.
+  const rest = await judged(onDisk());
+  assert.equal(rest.unstated, undefined); assert.equal(rest.voided, undefined);
+  assert.deepEqual(said3(rest), [['smallerScreens/application-runs', 'failed', missing]]);
+  // Unstated on one visit.
+  const no = look({layer: {word: null, elements: 0}}), U = 'the label layer\'s word is unstated (held visit): the page has no data-hairlines', u = await judged(onDisk(tree(), tree(no, no)));
+  assert.equal(u.unstated?.sentence, U); assert.equal(u.voided, undefined);
+  assert.deepEqual(said3(u), [['smallerScreens/application-runs', 'failed', missing + '. ' + U + stays]]);
+  assert.deepEqual(u.observations.map(o => [o.facts.besideLoadFault ?? null, o.facts.unstated ?? null]), [[{by: [U], said: 'failed'}, null]]);
+  // The same view's clauses that no load fault failed: unproven with the sentence, each with what it said.
+  const layout = [{limit: 'smallerScreens', clause: 'application-runs', result: 'failed', reason: 'on arrival 1 surface(s) are cut by the window', facts: {}}, {limit: 'accentColor', clause: 'red-confined-to-heart', result: 'satisfied', reason: 'red is on the heart alone', facts: {}}];
+  assert.deepEqual(T.applyUnstated(layout, u.unstated).map(o => [o.result, o.reason, o.facts.unstated]), layout.map(o => ['unproven',
+    U + '. A reading begins only at rest, and rest is not known where the layer does not say its word, so the clause is unproven. The reading said ' + o.result + ': ' + o.reason, {by: [U], said: o.result}]));
+  // Void on one visit.
+  const pending = look({atMs: 1901, layer: {word: 'pending', elements: 1}}), v = await judged(onDisk(tree(), tree(), tree(look(), pending)));
+  const V = 'the page was at rest when the reading began and not when it ended (reduced visit): data-hairlines was "pending"';
+  assert.equal(v.voided?.sentence, V); assert.equal(v.unstated, undefined);
+  assert.deepEqual(said3(v), [['smallerScreens/application-runs', 'failed', missing + '. ' + V + stays]]);
+  assert.deepEqual(v.observations.map(o => [o.facts.besideLoadFault ?? null, o.facts.voided ?? null]), [[{by: [V], said: 'failed'}, null]]);
+  assert.deepEqual(T.applyVoid(layout, v.voided).map(o => [o.result, o.reason, o.facts.voided]), layout.map(o => ['unproven',
+    V + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + o.result + ': ' + o.reason, {by: [V], said: o.result}]));
+  // Both: the void speaks first, and the unstated is kept beside it, on the failed clause and on an unproven one.
+  const both = await judged(onDisk(tree(look(), pending), tree(no, no))), V1 = V.replace('reduced visit', 'plain visit');
+  assert.deepEqual(said3(both), [['smallerScreens/application-runs', 'failed', missing + '. ' + V1 + '. ' + U + stays]]);
+  assert.deepEqual(both.observations[0].facts.besideLoadFault, {by: [V1, U], said: 'failed'});
+  const twice = T.applyUnstated(T.applyVoid(layout, both.voided), both.unstated);
+  assert.ok(twice.every(o => o.result === 'unproven' && o.reason.startsWith(V1 + '. No reading is taken again yet') && o.facts.unstated.by[0] === U), JSON.stringify(twice));
+});
+
 test('a visit that broke off before its waits: by its load fault the view reads failed, with D\'s sentence added to the reason; D alone, with no load fault, reads unproven', async () => {
   const noLook = visit => 'the record holds no look of the rest reader (' + visit + ' visit): whether the page was at rest when the reading began and when it ended is not known';
-  const stays = '; the clause stays failed, since a load fault needs no rest to be a fault';
-  const runs = got => got.observations.filter(o => o.clause === 'application-runs').map(o => [o.result, o.reason]);
   // The plain visit broke off at its wait for the ready mark: a fault in the record, and no tree, so no look of the reader.
   const timeout = 'locator.waitFor: Timeout 150000ms exceeded.', off = {...visitOf(undefined), faults: [timeout]};
   const plain = await judged({...off, still: visitOf(tree()), reduced: visitOf(tree())});
   assert.equal(plain.voided?.sentence, noLook('plain'), 'the view is still void by D, and listed so');
-  assert.deepEqual(plain.faults, [timeout, 'picture missing or not 1920x1080']);
-  assert.deepEqual(runs(plain), [['failed', timeout + '; picture missing or not 1920x1080. ' + noLook('plain') + stays]]);
-  assert.deepEqual(plain.observations.find(o => o.clause === 'application-runs').facts.noLook, {by: [noLook('plain')], said: 'failed'});
+  assert.deepEqual(plain.faults, [timeout, missing]);
+  assert.deepEqual(runs(plain), [['failed', timeout + '; ' + missing + '. ' + noLook('plain') + stays]]);
+  assert.deepEqual(plain.observations.find(o => o.clause === 'application-runs').facts.besideLoadFault, {by: [noLook('plain')], said: 'failed'});
   // The plain visit broke off inside its reading: its record holds the look before and none after, and the fault. The same.
   const cut = await judged({...visitOf(tree(look(), null)), faults: [timeout], still: visitOf(tree()), reduced: visitOf(tree())});
-  assert.deepEqual(runs(cut), [['failed', timeout + '; picture missing or not 1920x1080. the page was not looked at after the reading (plain visit): whether it was at rest when the reading ended is not known' + stays]]);
+  assert.deepEqual(runs(cut), [['failed', timeout + '; ' + missing + '. the page was not looked at after the reading (plain visit): whether it was at rest when the reading ended is not known' + stays]]);
   // The visit with reduced motion broke off, and the plain one is whole: the beating check fails by that visit's load fault.
   const reduced = await judged({...visitOf(tree()), faults: [], still: visitOf(tree()), reduced: {...visitOf(undefined), faults: [timeout]}});
   assert.equal(reduced.voided?.sentence, noLook('reduced'));
   // (No file stands in this folder, so the plain visit's picture is missing: that fault speaks first, as it did.)
-  assert.deepEqual(runs(reduced), [['failed', 'picture missing or not 1920x1080. ' + noLook('reduced') + stays]]);
+  assert.deepEqual(runs(reduced), [['failed', missing + '. ' + noLook('reduced') + stays]]);
   // D alone: a record that holds no look and no load fault. Every clause read from the page is unproven with D's sentence.
   const said = [{limit: 'smallerScreens', clause: 'application-runs', result: 'failed', reason: 'on arrival 1 surface(s) are cut by the window', facts: {}}, {limit: 'accentColor', clause: 'red-confined-to-heart', result: 'satisfied', reason: 'red is on the heart alone', facts: {}}];
   const alone = voidOf(record(null)); assert.equal(alone.sentence, noLook('plain'));
   assert.deepEqual(T.applyVoid(said, alone).map(o => [o.result, o.reason]), said.map(o => ['unproven', noLook('plain') + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + o.result + ': ' + o.reason]));
-  // A failed clause that is a judgement of layout is voided by D, load fault beside it or not; the load fault's own stays.
-  const mixed = T.applyVoid([{...said[0], facts: {byLoadFault: true}}, said[0], said[1]], alone).map(o => o.result);
-  assert.deepEqual(mixed, ['failed', 'unproven', 'unproven']);
-  // A void of another kind beside D reads as it did before D was ruled: unproven, the load fault's clause too.
-  const pending = look({atMs: 1901, layer: {word: 'pending', elements: 1}}), two = await judged({...off, still: visitOf(tree()), reduced: visitOf(tree(look(), pending))});
-  assert.deepEqual(runs(two).map(([result]) => result), ['unproven']);
+  // A failed clause that is a judgement of layout is voided, load fault beside it or not; the load fault's own stays. And
+  // nothing that was not failed becomes failed by the mark: a clause marked and unproven, or satisfied, is voided like any other.
+  const marked = {byLoadFault: 'boom'}, mixed = T.applyVoid([{...said[0], facts: marked}, said[0], said[1], {...said[1], facts: marked}, {...said[0], result: 'unproven', facts: marked}], alone).map(o => o.result);
+  assert.deepEqual(mixed, ['failed', 'unproven', 'unproven', 'unproven', 'unproven']);
+  const u = {sentence: 'the label layer\'s word is unstated (plain visit): the page has no data-hairlines', unstated: [{visit: 'plain', sentence: 'the label layer\'s word is unstated (plain visit): the page has no data-hairlines'}]};
+  assert.deepEqual(T.applyUnstated([{...said[0], facts: marked}, said[0], said[1], {...said[1], facts: marked}, {...said[0], result: 'unproven', facts: marked}], u).map(o => o.result), ['failed', 'unproven', 'unproven', 'unproven', 'unproven']);
+});
+
+// Each alone (12:30 PM MT): a load fault the plain visit itself holds (a page error; the visit ran to its end), beside a void
+// of another kind and beside an unstated word.
+const withError = (plain = tree(), held = tree(), reduced = tree()) => { const r = onDisk(plain, held, reduced); return {...r, load: {...r.load, pageErrors: ['Error: boom']}}; };
+const fault = '1 page error(s): Error: boom; ' + missing;
+test('a load fault beside a page that changed after the reading began: application-runs stays failed with the fault\'s words and the void\'s sentence', async () => {
+  const changed = tree(look(), look({atMs: 1901}), {end: {watching: true, origin: 7, changes: 6, changesSince: 1, since: [{kind: 'element added', what: 'div', where: 'main', atMs: 1500, afterReadyMs: 1400}], changesAfterReady: 1, lastChangeAfterReadyMs: 1400,
+    mark: [{atMs: 100, to: 'up', waits: null}], notCounted: {attributes: 0, characters: 0, hiddenText: 0}, rowsKept: 6, rowsDropped: 0}});
+  const got = await judged(withError(changed)), V = got.voided?.sentence;
+  assert.equal(V, 'the page changed during the reading (plain visit): element added (div in main) 1400 ms after the ready mark');
+  assert.deepEqual(said3(got), [['smallerScreens/application-runs', 'failed', fault + '. ' + V + stays]]);
+  // Two visits void, the held one twice (not at rest at the bound, and the look after it, which is judged on its own): the
+  // first speaks in the reason, and the facts hold every sentence.
+  const not = look({atRest: false}), two = await judged(withError(changed, tree(not, {...not, atMs: 1901})));
+  const V2 = 'the page was not at rest inside the 15000 ms it is waited for after the ready mark (provisional figure; held visit): frame.atRest was false';
+  assert.deepEqual(said3(two), [['smallerScreens/application-runs', 'failed', fault + '. ' + V + stays]]);
+  assert.deepEqual(two.observations[0].facts.besideLoadFault, {by: [V, V2, 'the page was not at rest when the reading ended (held visit): frame.atRest was false'], said: 'failed'});
+});
+test('a load fault beside a page that was not at rest when the bound ran out: application-runs stays failed with the fault\'s words and the void\'s sentence', async () => {
+  const not = look({atRest: false}), got = await judged(withError(tree(), tree(not, {...not, atMs: 1901}))), V = got.voided?.sentence;
+  assert.equal(V, 'the page was not at rest inside the 15000 ms it is waited for after the ready mark (provisional figure; held visit): frame.atRest was false');
+  assert.deepEqual(said3(got), [['smallerScreens/application-runs', 'failed', fault + '. ' + V + stays]]);
+});
+test('a load fault beside an unstated word, the layer\'s or the readout\'s: application-runs stays failed with the fault\'s words and the unstated sentence', async () => {
+  const no = look({layer: {word: null, elements: 0}}), got = await judged(withError(tree(no, no)));
+  const U = 'the label layer\'s word is unstated (plain visit): the page has no data-hairlines';
+  assert.equal(got.unstated?.sentence, U); assert.equal(got.voided, undefined);
+  assert.deepEqual(said3(got), [['smallerScreens/application-runs', 'failed', fault + '. ' + U + stays]]);
+  const three = look({version: 3}), other = await judged(withError(tree(), tree(), tree(three, three)));
+  const R3 = 'the readout\'s word is unstated (reduced visit): the readout says version 3, and the judge reads a readout at version 1 and version 2 only';
+  assert.deepEqual(runs(other), [['failed', fault + '. ' + R3 + stays]]);
 });
 
 test('a reading whose own visit is unstated: its clauses come out unproven with that sentence, and a clause of another reading is left as it said', async () => {
@@ -473,8 +536,8 @@ test('a pass with a view or a reading unstated is incomplete, as with one voided
 // two tests at the top), the kit's look after (the kit's test), the judging from disk and the readings (their two tests), and
 // the pass's end with its printed lists and its code (ending.test.mjs). Until 11:05 AM MT this test looked for their text only
 // (the second reader: "look for the text only"); what is left here is what no behaviour holds: the wait that is gone, and the
-// source of the two lines the gate parses, which ending.test.mjs reads as printed.
-test('the wait on frame.settled alone is gone, and the two lines the gate parses are written as they were', async () => {
+// source of the last two printed lines (Audit, which the gate reads, and Written), which ending.test.mjs reads as printed.
+test('the wait on frame.settled alone is gone, and the last two printed lines, Audit and Written, are written as they were', async () => {
   assert.equal(T.settledWait, undefined, 'the reader\'s wait asks for the three; no other wait is exported');
   const cli = text('./ending.mjs'), tail = cli.slice(cli.indexOf("print('Audit: '"));
   assert.ok(tail.startsWith("print('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));\n    print('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');\n  }"));

@@ -7,18 +7,28 @@ import {readFileSync} from 'node:fs';
 import * as R from './rest.mjs';
 import {takeSettled} from './readout.mjs';
 
+// A BOUND OF THIS TEST'S OWN (lead, 5 December 2026, 12:30 PM MT: "A check that hangs is worse than a red one ... rest.test.mjs
+// gets a bound of its own"). The page made here is asked at most ASKINGS times and sets at most TIMERS timers; one more and it
+// throws, so the reader's promise is refused and the test is red. Why a count and not a time: this page's clock moves only
+// when the page sets a timer, and where a test plays the reader's clock that one moves only in the test's own `quiet`. A wait
+// that ends at once with the page not at rest sets no timer, so neither clock moves, the layer's word (which changes on a
+// timer here) never changes, and the reader goes back to the wait for ever. That loop is made of settled promises alone, so no
+// timer of the process runs while it spins: a time limit on the test, the runner's or this file's, is never rung.
+// The whole file, green, asks one page 4 times and sets 4 timers on one page at most (measured at this commit); a wait of the
+// product's own bound and step is 60 timers.
+const ASKINGS = 200, TIMERS = 2000;
 // A page made here. state: {readout: () => the readout's answer | null for no readout, layers: [words], up: whether the mark stands}.
 // `evaluate` runs the expression's text with this page's document, window and clock, as a browser would.
 const made = state => {
-  let now = 1000; const calls = [];
+  let now = 1000, askings = 0, timers = 0; const calls = [];
   const heart = {getAttribute: n => n === 'data-heart-ready' ? (state.up === false ? null : 'true') : null};
   Object.defineProperty(heart, 'priorbeatReadout', {get: () => state.readout ? () => { calls.push('readout'); return state.readout(); } : undefined});
   const document = {getElementById: id => id === 'priorbeat-heart' && state.heart !== false ? heart : null,
     querySelectorAll: s => { assert.equal(s, '[data-hairlines]'); return (state.layers ?? []).map(w => ({getAttribute: () => w})); }};
   const performance = {now: () => now}, window = {__layoutcheckTree: state.tree ?? null};
   // The page's clock runs only when the page waits: each timer moves it on by what was asked, then runs.
-  const setTimeout = (f, ms) => { now += ms; state.tick?.(now); queueMicrotask(f); };
-  const evaluate = async text => { assert.equal(typeof text, 'string'); calls.push(text === R.restAsk ? 'look' : 'wait');
+  const setTimeout = (f, ms) => { if (++timers > TIMERS) throw new Error('the page made here has set ' + TIMERS + ' timers and is asked for one more: the wait does not end'); now += ms; state.tick?.(now); queueMicrotask(f); };
+  const evaluate = async text => { if (++askings > ASKINGS) throw new Error('the page made here has been asked ' + ASKINGS + ' times and is asked once more: the reader goes back to the wait and nothing moves'); assert.equal(typeof text, 'string'); calls.push(text === R.restAsk ? 'look' : 'wait');
     return new Function('document', 'performance', 'window', 'setTimeout', 'return ' + text)(document, performance, window, setTimeout); };
   return {evaluate, calls, at: () => now, move: ms => { now += ms; }};
 };

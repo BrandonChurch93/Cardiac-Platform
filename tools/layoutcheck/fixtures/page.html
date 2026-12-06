@@ -20,6 +20,12 @@
   .wide .right{transform:perspective(900px) rotateY(-12deg);transform-origin:right center}
   .sheets .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:40vh}
   .sheets .bottom{bottom:calc(40vh + 12px);height:44px} /* below 1024 px the bottom line stands 12 px above the sheet's resting top */
+  /* The room's own paint (lead, 5 December 2026, 3:14 PM MT): an element with no paint of its own round the heart's canvas, with a glow
+     in one layer and a ring on the floor in the other. The insets are whole px, so each layer's own box is a whole number at every size:
+     the glow 40 px down and 8 px in from each side; the ring 144 px in from each side, 20 px up, 42 px tall with its 1 px border. */
+  .room{position:absolute;inset:0}
+  .room::before{content:"";position:absolute;inset:40px 8px 0;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,rgba(238,216,169,.045),transparent 61%)}
+  .room::after{content:"";position:absolute;left:144px;right:144px;height:40px;bottom:20px;border:1px solid rgba(214,197,164,.24);border-radius:50%;box-shadow:0 10px 26px rgba(214,178,115,.035);pointer-events:none}
   @keyframes fx-in{from{opacity:0}to{opacity:1}}
   @keyframes fx-pulse{from{opacity:.2}to{opacity:1}}
   button,a.btn{min-width:56px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:inherit;background:#333;border:0;padding:0 14px;box-sizing:border-box}
@@ -47,6 +53,9 @@
   if (q === 'rest-layer-two-elements') main.querySelector('header').setAttribute('data-hairlines', 'none');
   const notice = main.querySelector('.notice');
   const host = el('div', {id: 'priorbeat-heart'}), canvas = el('canvas'); host.append(canvas); main.append(host);
+  // The stage with the room's paint in it: stage > .room (two painted layers) > canvas, the canvas a control as the product's is.
+  const room = () => { const r = el('div', {class: 'room'}); host.setAttribute('data-layout-role', 'stage'); canvas.setAttribute('tabindex', '0');
+    canvas.setAttribute('aria-label', 'Stand-in heart. Drag to turn the study.'); host.append(r); r.append(canvas); return r; };
   if (band === 'wide') { main.append(panel('main', 'left'), panel('supporting', 'right')); }
   else if (band === 'medium') main.append(panel('main', 'right'));
   else main.append(panel('main', 'left'));
@@ -136,6 +145,14 @@
     // The press begins an animation with an end, by script, 700 ms long, and an element is put in when it ends: the quiet waits
     // for the animation, so the element is the press's own.
     'act-animates': () => first.querySelector('button').addEventListener('click', () => { p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act', duration: 700}).finished.then(() => document.body.append(el('span', {hidden: ''}))); }),
+    // THE END AND THE TELLING (tree.mjs, settle; lead, 5 December 2026, 1:37 PM MT). The same press and the same 700 ms animation,
+    // and this one object answers 'finished' from 550 ms on, 150 ms before its real end, by a property of its own. The element
+    // is put in when the page is told of the real end. Every look in those 150 ms sees nothing running: a wait that asks no
+    // more than that ends there, before the element. This widens the gap by the page's own hand; it stands in for the browser's
+    // own gap between an animation's end and the telling, which no one has measured on purpose.
+    'act-animates-told-late': () => first.querySelector('button').addEventListener('click', () => { const a = window.__fxToldLate = p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act-told-late', duration: 700}), from = performance.now();
+      Object.defineProperty(a, 'playState', {get: () => performance.now() - from >= 550 ? 'finished' : 'running'});
+      a.finished.then(() => document.body.append(el('span', {hidden: ''}))); }),
     // The press begins one that runs 60 s: the quiet's bound runs out on it.
     'act-animates-too-long': () => first.querySelector('button').addEventListener('click', () => { p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act-long', duration: 60000}); }),
     // The link in the top line goes to this page with case=ok: the press puts another document in the page's place.
@@ -282,7 +299,7 @@
     'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {},
     // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
     'rest-layer-no-word': () => {}, 'rest-layer-two-elements': () => {}, 'rest-layer-pending-for-ever': () => {}, 'readout-version-2-layer-pending-then-held': () => {}, 'readout-version-2-layer-held-then-pending': () => {}, 'readout-version-2-layer-held-pending-held': () => {}, 'readout-version-2-layer-word-comes-late': () => {},
-    'readout-agrees': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-level-held': () => {}, 'readout-version-2-level-not-held': () => {}, 'readout-version-2-level-steps': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-version-2-animation-after-the-rest-wait': () => {}, 'readout-version-2-animation-outlasts-the-quiet': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    'readout-agrees': () => {}, 'readout-mark-down-under-the-census': () => {}, 'readout-mark-down-after-the-census': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-level-held': () => {}, 'readout-version-2-level-not-held': () => {}, 'readout-version-2-level-steps': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-version-2-animation-after-the-rest-wait': () => {}, 'readout-version-2-animation-outlasts-the-quiet': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
     'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}, 'readout-one-arrival': () => {},
@@ -303,6 +320,12 @@
     // The window may cut its box, and so may a clipping box above it; what is left is its visible box. An empty visible box fails.
     'stage-marked': () => host.setAttribute('data-layout-role', 'stage'),
     'stage-holds-words': () => { host.setAttribute('data-layout-role', 'stage'); host.append(el('p', {style: 'position:absolute;left:8px;top:8px;margin:0'}, 'Loose words')); },
+    // The room's own paint (lead, 5 December 2026, 3:14 PM MT): inside the stage an element with no mark and no paint of its own, whose
+    // two layers paint a glow and a ring, round the heart's canvas, which is a control (it is turned by dragging). It "holds no text
+    // node and no control other than a canvas whose nearest mark is the stage": the room's own paint, no panel, named in the audit.
+    // The same with words in it, and the same with a button in it (no words, so the button alone speaks): unmarked, as before.
+    'stage-room-paint': () => room(), 'stage-room-paint-holds-words': () => room().append(el('p', {style: 'position:absolute;left:8px;top:8px;margin:0'}, 'Loose words')),
+    'stage-room-paint-holds-button': () => room().append(el('button', {'aria-label': 'Reset the view', style: 'position:absolute;left:8px;top:8px'})),
     // A stage 1.2 windows wide, under everything else; the scene's host inside it, where it stands on every other page.
     'stage-cut-by-window': () => { const s = el('div', {'data-layout-role': 'stage', class: 'stage', style: 'position:absolute;left:-10%;width:120%;top:64px;height:calc(55vh - 72px)'});
       main.prepend(s); s.append(host); host.style.cssText = 'left:33.3333%;width:33.3333%;top:0;height:100%'; },
@@ -396,6 +419,17 @@
     // page's expected reason ("changed once (a to b1") fails the page if the judge ever asks more before its first picture. It
     // cannot tell when the judge asks fewer: no picture falls between the asking after the first and the one before the second
     // (shown in a browser on 7801a22; README, Tests).
+    // THE READY MARK TAKEN DOWN BY THE ASKING (lead, 5 December 2026, 4:28 PM MT: "the same page gets the same word whenever the
+    // census lands"). Both pages have a readout of version 1, so each visit asks it three times before its census: the wait's
+    // one, the level's look and the reader's look, which has read the mark by the time it asks. 'readout-mark-down-under-the-census'
+    // takes the mark down at the third asking and puts it up at the fourth, which comes after the census: the census is read inside
+    // the fall. 'readout-mark-down-after-the-census' takes it down at the fourth and puts it up at the fifth: the census is read
+    // before the fall. By the asking and by no clock, so each falls the same on any machine. One fall in each page's life.
+    if (q === 'readout-mark-down-under-the-census' || q === 'readout-mark-down-after-the-census') { const plain = host.priorbeatReadout, down = q.endsWith('under-the-census') ? 3 : 4; let asked = 0;
+      host.priorbeatReadout = (...given) => { asked++;
+        if (asked === down) { host.dataset.heartWaits = 'things'; delete host.dataset.heartReady; }
+        else if (asked === down + 1) { delete host.dataset.heartWaits; host.dataset.heartReady = 'true'; }
+        return plain(...given); }; }
     if (q === 'readout-one-arrival' && !held) { const plain = host.priorbeatReadout; let asked = 0;
       host.priorbeatReadout = (...given) => { if (++asked === 6) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - 15, e.cy - 15, 30, 30); } return plain(...given); }; }
   }

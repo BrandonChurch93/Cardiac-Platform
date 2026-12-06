@@ -282,6 +282,11 @@ export const fixtures = [
   {...fx('tree-never-still', 'medium', {[runs]: U}, {[runs]: 'the page was not quiet for 200 ms inside the 5000 ms the judge waits before a reading (provisional figures; plain visit)'}), listed: ['quiet not reached in 5000 ms', '"voided":[{"id":"tree-never-still-medium","sentence":"the page was not quiet for 200 ms']},
   // The ready mark taken down under the reading: a change by name, with what the page said it waited for.
   {...fx('tree-mark-withdrawn', 'wide', {[runs]: U}, {[runs]: 'ready mark withdrawn (data-heart-waits: "things")'}), listed: [/mark up \d+, down \d+ \(data-heart-waits: "things"\), up \d+/, '"markNotOnceUp":["tree-mark-withdrawn-wide"]']},
+  // The same fall, timed by the judge's own asking of the readout and by no clock (lead, 5 December 2026, 4:28 PM MT: "the same
+  // page gets the same word whenever the census lands ... A mark that was seen up and is later found down is the changed-page
+  // case"): the first page's census is read inside the fall, the second's before it. One word for both, and the same sentence.
+  fx('readout-mark-down-under-the-census', 'wide', {[runs]: U, [stage]: U}, {[runs]: 'ready mark withdrawn (data-heart-waits: "things")'}),
+  fx('readout-mark-down-after-the-census', 'wide', {[runs]: U, [stage]: U}, {[runs]: 'ready mark withdrawn (data-heart-waits: "things")'}),
   // The mark taken down before the reading and standing again later: the judge waits for it again, reads then, and nothing is
   // void. The fall is still a counted change after the mark, and the view is listed for it.
   {...fx('tree-mark-down-before-reading', 'medium', {[runs]: S, [count]: S}), listed: [/waited for the mark again 1 time\(s\); mark up \d+, down \d+ \(data-heart-waits: "things"\), up \d+; 1 counted change\(s\) after the mark/, '"voided":[]', '"changedAfterReady":["tree-mark-down-before-reading-medium"]']},
@@ -318,6 +323,14 @@ export const fixtures = [
   fx('stage-marked', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {[stage]: stageNotBuilt}),
   fx('stage-holds-words', 'wide', {[stage]: U, [count]: F}, {[stage]: stageNotBuilt, [count]: '1 text node(s) lie outside every marked element'}),
   fx('stage-holds-words', 'phone', {[stage]: U, [count]: F, ...angles(U)}, {[count]: '1 text node(s) lie outside every marked element'}),
+  // The room's own paint (lead, 5 December 2026, 3:14 PM MT, after IN-1/wide failed the count on the stage slot of the product): "An
+  // element whose nearest mark is the stage, which holds no text node and no control other than a canvas whose nearest mark is the
+  // stage, is the room's own paint: not a panel, not counted under count." "It is not dropped silently. The audit names each such
+  // element". With a text node in it, or a button in it, it is unmarked as before and the count fails as before.
+  fx('stage-room-paint', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [wings]: U},
+    {[stage]: stageNotBuilt, [count]: '1 element(s) in the stage are the room\'s own paint, no panel, and are not counted: div.room at 576,64,768,522 px (no paint of its own; ::before image, its own box 584,104,752,482 px; ::after border, shadow, its own box 720,524,480,42 px)'}),
+  fx('stage-room-paint-holds-words', 'wide', {[stage]: U, [count]: F}, {[count]: '1 painted surface(s) and 1 text node(s) lie outside every marked element'}),
+  fx('stage-room-paint-holds-button', 'wide', {[stage]: U, [count]: F}, {[count]: '1 painted surface(s) and 0 text node(s) lie outside every marked element'}),
   fx('stage-cut-by-window', 'wide', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box -192,64,2304,522 px, visible box 0,64,1920,522 px'}),
   fx('stage-cut-by-window', 'medium', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box -128,64,1536,368 px, visible box 0,64,1280,368 px'}),
   fx('stage-cut-by-fixed-box', 'wide', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box 526,14,868,622 px, visible box 576,64,768,522 px'}),

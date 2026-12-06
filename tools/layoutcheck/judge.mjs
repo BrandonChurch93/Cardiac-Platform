@@ -166,6 +166,26 @@ export function pastWindow(rect, clippedBy, vw, vh) {
 }
 // What must be seen whole (lead, 7:02 PM MT, 4 December 2026): a figure, picture, chart or control. Running text and rows need only be reached.
 const wholeKind = e => ['figure', 'img', 'picture', 'svg', 'canvas', 'video'].includes(e.tag) || !!e.target;
+// The room's own paint. Lead's ruling of 5 December 2026, 3:14 PM MT, after the product's IN-1/wide failed the count on the element
+// that holds the heart's canvas (its two layers paint the floor ring and a glow; kit/02-SUBJECT.md "A thin ring on the floor under
+// the heart"): "My 2:57 AM ruling stands for every surface and text node but one case. An element whose nearest mark is the stage,
+// which holds no text node and no control other than a canvas whose nearest mark is the stage, is the room's own paint: not a panel,
+// not counted under count." "A painted element in the stage that holds a button, a link or any control but that canvas still counts
+// as unmarked, as today. Text in it: unmarked, as today." "It is not dropped silently. The audit names each such element: the element,
+// its layers' kinds, and the layer's own box" (census.mjs, layerBoxes), or the words that the box printed is the element's.
+// A text node here is any the census lists: painted, out of view, or clipped to nothing. A census that does not say where its hidden
+// text stands (one made before this rule) names no room paint. Every other check reads these elements as it did: they stay surfaces.
+export function roomPaint(census, surfaces) {
+  const texts = [...(census.runs ?? []), ...(census.outOfView ?? []), ...(census.clippedToNothing ?? [])], inStage = e => Number.isInteger(e.stage) && e.markedBy < 0;
+  return surfaces.filter(e => inStage(e) && texts.every(r => Array.isArray(r.ancestors) && !r.ancestors.includes(e.i)) &&
+    census.elements.every(c => !c.target || !c.ancestors.includes(e.i) || (c.tag === 'canvas' && inStage(c))));
+}
+// One element of the room's paint as the audit names it, and the same in words.
+const roomRow = e => { const layers = e.paintFromLayers ?? {}, has = Object.keys(layers).length > 0;
+  const own = !has ? 'its own paint: ' + Object.entries(e.paint).filter(x => x[1]).map(x => x[0]).join(', ') : e.paintsOfItsOwn ? 'paint of its own beside its layers\'' : 'no paint of its own';
+  const says = [own, ...Object.entries(layers).map(([w, kinds]) => w + ' ' + kinds.join(', ') + (e.layerBoxes?.[w] ? ', its own box ' + e.layerBoxes[w].join(',') + ' px' : ', its own box not read: the box printed is the element\'s, not the layer\'s'))];
+  return {element: e.desc, i: e.i, stage: e.stage, box: e.visible, paintOfItsOwn: has ? !!e.paintsOfItsOwn : true, layers, layerBoxes: e.layerBoxes ?? null, says: e.desc + ' at ' + e.visible.join(',') + ' px (' + says.join('; ') + ')'}; };
+export const sayRoom = rows => rows.length ? rows.length + ' element(s) in the stage are the room\'s own paint, no panel, and are not counted: ' + rows.map(r => r.says).join('; ') : '';
 export function measure(census, tuple) {
   const [vw, vh] = census.viewport, byIndex = new Map(census.elements.map(e => [e.i, e]));
   const visible = census.elements.filter(e => e.visible);
@@ -177,7 +197,8 @@ export function measure(census, tuple) {
   const surfaces = visible.filter(e => Object.values(e.paint).some(Boolean) && holds.has(e.i) && !e.target && !e.inTarget &&
     !['canvas', 'main'].includes(e.tag) && area(e.visible) < 0.9 * vw * vh);
   const marks = visible.filter(e => e.role !== null);
-  const unmarkedSurfaces = surfaces.filter(e => e.markedBy < 0), unmarkedText = census.runs.filter(r => r.markedBy < 0);
+  const room = roomPaint(census, surfaces);
+  const unmarkedSurfaces = surfaces.filter(e => e.markedBy < 0 && !room.includes(e)), unmarkedText = census.runs.filter(r => r.markedBy < 0);
   const host = census.host, centre = host ? [host.rect[0] + host.rect[2] / 2, host.rect[1] + host.rect[3] / 2] : null;
   const top = marks.filter(e => e.role === 'chrome' && e.visible[1] <= 1), topBottom = top.length ? Math.max(...top.map(e => e.visible[1] + e.visible[3])) : null;
   const roleFaults = [], unverified = [], bottomLine = [];
@@ -329,12 +350,12 @@ export function measure(census, tuple) {
   })();
   const role = r => marks.filter(e => e.role === r);
   const complete = !unmarkedSurfaces.length && !unmarkedText.length;
-  return {vw, vh, byIndex, surfaces, marks, role, containment, unmarkedSurfaces, unmarkedText, roleFaults, unverified, complete, centre, topBottom, lineEdges, k1,
+  return {vw, vh, byIndex, surfaces, marks, role, containment, unmarkedSurfaces, unmarkedText, roleFaults, unverified, complete, centre, topBottom, lineEdges, k1, room,
     panels: marks.filter(e => PANEL.includes(e.role)),
     glassRuns: census.runs.filter(r => r.markedBy >= 0 && PANEL.includes(byIndex.get(r.markedBy)?.role)),
     brief: {surfaces: surfaces.length, marked: marks.length, unmarkedSurfaces: unmarkedSurfaces.slice(0, 12).map(e => ({element: e.desc, box: e.visible})),
       unmarkedSurfaceCount: unmarkedSurfaces.length, unmarkedTextCount: unmarkedText.length, unmarkedText: unmarkedText.slice(0, 6).map(r => r.text.slice(0, 40)),
-      roleFaults: roleFaults.slice(0, 12), roleFaultCount: roleFaults.length, unverified: unverified.length,
+      ...(room.length ? {roomPaint: room.map(roomRow), roomPaintCount: room.length} : {}), roleFaults: roleFaults.slice(0, 12), roleFaultCount: roleFaults.length, unverified: unverified.length,
       counts: Object.fromEntries(ROLES.map(r => [r, role(r).length]))}};
 }
 
@@ -385,6 +406,20 @@ export function runsWithBeats(arrival, beats, facts) {
   return fault ? {...o, facts: {...o.facts, byLoadFault: fault.why}} : o;
 }
 
+// THE MARK FOUND DOWN UNDER THE READING. The visit reads its census only after the wait before the reading has ended with the
+// mark standing (visit.mjs, beforeReading; the record keeps it as load.tree.quiet.markStands). A census that then finds the
+// mark down was read on a page that changed under the reading: no load fault, and never a pass. The fall is a counted change
+// after the reading began, so the view is void and every clause unproven (tree.mjs, voidOf); should a record ever show no void,
+// application-runs still reads unproven here, by this sentence. The judge does not look again, so a mark that never comes back
+// reads the same as one that was down for a moment; the rule that would tell them apart is not built (README, the room's list).
+export const MARK_FELL = 'the ready mark stood when the reading began and was found down when the page was read; whether it came back was not looked at';
+const markDown = census => !census.host || census.host.data.heartReady !== 'true';
+const markStood = visit => visit?.load?.tree?.quiet?.markStands === true;
+export const markFell = (visit, census) => !!census && markDown(census) && markStood(visit);
+// What application-runs says on such a page: unproven by the sentence, whatever the census of that moment made of it. A clause
+// that failed by a load fault of another kind (a page error, a bad response) stays failed, as under any void.
+export const underAFall = observations => observations.map(o => o.clause !== 'application-runs' || (o.result === 'failed' && o.facts?.byLoadFault) ? o
+  : {...o, result: 'unproven', reason: MARK_FELL + '. Read from the page as it was then, the clause said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), markFell: {said: o.result}}});
 const loadFaults = (visit, tuple, census) => {
   const l = visit.load, f = [...visit.faults];
   if (l.http !== 200) f.push('HTTP status ' + l.http);
@@ -399,7 +434,10 @@ const loadFaults = (visit, tuple, census) => {
     if (mains.length !== 1 || mains[0].screen !== tuple.screen) f.push('the page does not show exactly one screen ' + tuple.screen);
     if (census.viewport[0] !== tuple.width || census.viewport[1] !== tuple.height) f.push('viewport is ' + census.viewport.join('x'));
     if (census.devicePixelRatio !== 1) f.push('device pixel ratio ' + census.devicePixelRatio);
-    if (!census.host || census.host.data.heartReady !== 'true') f.push('heart not ready');
+    // The ready mark at the census (lead, 5 December 2026, 4:28 and 4:40 PM MT: "the same page gets the same word whenever the
+    // census lands ... A mark that was seen up and is later found down is the changed-page case"). A mark found down is a load
+    // fault only where the record does not say that it stood when the reading began; where it does, see markFell.
+    if (markDown(census) && !markStood(visit)) f.push('heart not ready');
     const canvas = census.host && census.elements.find(e => e.tag === 'canvas' && e.ancestors.includes(census.host.i));
     if (!canvas || !(canvas.canvas.backing[0] > 0 && canvas.canvas.backing[1] > 0) || !canvas.visible) f.push('no visible heart canvas');
   }
@@ -506,6 +544,8 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     const sheets = m.role('sheet').length, main = m.role('main').length + (tuple.band === 'sheets' ? sheets : 0), supporting = m.role('supporting').length;
     const facts = {main, supporting, sheets, sheetsCountedAsMain: tuple.band === 'sheets', caps: L.panels, ...m.brief};
     const clause = 'open-main-and-supporting-caps-excluding-cards-and-chips';
+    // The room's own paint is named in the clause's own sentence, whatever the clause reads (lead, 3:14 PM MT: "not dropped silently").
+    const named = sayRoom(facts.roomPaint ?? []), n0 = out.length;
     // A marked element that does not measure as its role accounts for nothing inside it: surfaces it holds are uncounted panels.
     const holdsSurfaces = f => m.surfaces.some(s => s.i !== f.i && s.ancestors.includes(f.i));
     const fs = m.roleFaults.filter(f => ['panel', 'unknown', 'hairline'].includes(f.kind) || holdsSurfaces(f)), wait = awaiting('card', 'popover');
@@ -514,6 +554,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     else if (main > L.panels.main || supporting > L.panels.supporting) out.push(obs('count', clause, 'failed', main + ' main and ' + supporting + ' supporting panels open' + (tuple.band === 'sheets' && sheets ? ' (' + sheets + ' marked "sheet", each counted as a main panel)' : ''), facts));
     else if (wait.length) out.push(obs('count', clause, 'unproven', wait.length + ' element(s) claim a role that does not count toward the caps (card or popover): ' + wait[0].element + ', ' + wait[0].why, facts));
     else out.push(obs('count', clause, 'satisfied', main + ' main and ' + supporting + ' supporting; every surface and text node is inside a marked element that measures as its role', facts));
+    if (named) for (let k = n0; k < out.length; k++) out[k] = {...out[k], reason: out[k].reason + '; ' + named};
   }
   // smallerScreens, by band.
   if (tuple.band === 'medium') {
@@ -720,5 +761,6 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     out.push(small.length ? obs('smallerScreens', 'minimum-touch-targets', 'failed', small.length + ' of ' + targets.length + ' controls are smaller than ' + min + ' px', facts)
       : obs('smallerScreens', 'minimum-touch-targets', 'unproven', 'all ' + targets.length + ' controls in the resting view are at least ' + min + ' px; controls that appear only after an action are judged with the event clauses (slice 2)', facts));
   }
+  if (markFell(visit, census)) return {observations: underAFall(out), faults, brief: m.brief};
   return {observations: out, faults, brief: m.brief};
 }
