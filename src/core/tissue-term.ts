@@ -85,6 +85,7 @@ const head=`
 uniform float tissueOn;uniform sampler2D tissueMap;uniform vec2 tissueSize;uniform vec4 tissueChartU;uniform vec4 tissueChartV;
 uniform vec4 tissueScar;uniform vec3 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
 uniform float restingWeave;
+uniform float waveSurfaceLeave;
 uniform sampler2D waveArrival;uniform sampler2D waveOptics;uniform vec2 waveClock;uniform vec4 waveEnvelope;
 // Recover integer bytes before reconstructing ticks. No hardware filtering across dead cells.
 vec4 waveCell(ivec2 cell){
@@ -170,11 +171,12 @@ const body=(patch:string,scar:string,channels:string)=>`
             float fibre=clamp(.28+.40*tStrand+.27*tVeil+.34*mid,0.,1.);
             float relief=smoothstep(.12,.76,.35*micro.r+.37*tStrand+.20*tVeil+.16*mid);
             vec3 localPigment=clamp(muscle*vec3(7.,19.,15.),vec3(.1),vec3(1.3));
-            muscle+=tPatch*4.58*shoulder*scatter*(.19+.81*relief)*(.22+.78*localPigment);
+            float waveShown=1.-waveSurfaceLeave;
+            muscle+=tPatch*4.58*shoulder*scatter*(.19+.81*relief)*(.22+.78*localPigment)*waveShown;
             float collar=core*(1.-core)*arrived;
             totalEmissiveRadiance+=show*((6.4*warm*core+8.8*hot*core*core*core
                                       +2.13*warm*collar)*(.67+.33*fibre)
-                                      +15.54*shoulder*scatter*(.18+.82*relief));
+                                      +15.54*shoulder*scatter*(.18+.82*relief))*waveShown;
           }
         }
       }
@@ -214,12 +216,14 @@ export type TermUniforms={
   waveArrival:{value:unknown};waveClock:{value:[number,number]};
   waveEnvelope:{value:readonly [number,number,number,number]};
   waveOptics:{value:unknown};
+  /** Amount of Wave-only surface light to leave behind: 0 fully shown, 1 absent. */
+  waveSurfaceLeave:{value:number};
   restingWeave:{value:number};
 };
 export function termUniforms():TermUniforms{
   return {tissueOn:{value:0},tissueMap:{value:null},tissueSize:{value:[1,1]},tissueChartU:{value:[0,0,0,0]},tissueChartV:{value:[0,0,0,0]},
     tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]},
-    waveArrival:{value:null},waveClock:{value:[0,0]},waveEnvelope:{value:KEY_ENVELOPE},waveOptics:{value:null},restingWeave:{value:0}};
+    waveArrival:{value:null},waveClock:{value:[0,0]},waveEnvelope:{value:KEY_ENVELOPE},waveOptics:{value:null},restingWeave:{value:0},waveSurfaceLeave:{value:0}};
 }
 /** The chart's frame as the program takes it: axis and what to add, so that dot((rest,1),it) is the place on the chart. */
 export function chartUniform(frame:ChartFrame):{u:[number,number,number,number];v:[number,number,number,number]}{
