@@ -337,11 +337,11 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       the window and the boxes that clip). The reading does not say why. By reading `census.mjs`, and held by no page:
       a control that would come into view by a scroll reads the same.
     - The fourth word is a guard (the lead, 6:43 and 6:59 PM MT). The census's `disabled` comes true in one line only
-      (`census.mjs`, line 151: `e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true'`), by the two ways
+      (`census.mjs`, line 154: `e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true'`), by the two ways
       the reading names. A `disabled` attribute on an element that is no form control makes neither true: the census
       reads that control not disabled, and the chip is pressed. So no page reaches the word "that the census reads
       disabled at rest"; it stays for a record that holds a census `disabled` with neither word behind it, its result as
-      built, and the reading's own test holds line 151 as it stands.
+      built, and the reading's own test holds line 154 as it stands.
     - Named limit: below medium "exactly one chip came" is read by words. A chip that stands after the press with words a
       chip carried before it is not counted as come, so one chip with words of its own that cannot be pressed fails
       whatever other chips stand: ruling 51 is not carried past its own case, where no chip with words of its own came
