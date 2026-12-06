@@ -83,7 +83,13 @@ export function createCutMuscleFinish(T:typeof Three){
   material.onBeforeCompile=shader=>{
     shader.vertexShader='attribute vec2 rimMm;varying vec2 vCutRim;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvCutRim=rimMm;');
-    shader.fragmentShader='varying vec2 vCutRim;\n'+shader.fragmentShader
+    shader.fragmentShader=`varying vec2 vCutRim;
+float cutLobeWidth(float width,vec3 direction,float gate){
+  vec3 nx=dFdx(direction),ny=dFdy(direction);
+  float variance=gate*min(.16,.35*(dot(nx,nx)+dot(ny,ny)));
+  return variance>0.?sqrt(min(1.,width*width+variance)):width;
+}
+`+shader.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
 float grain=diffuseColor.r;
 // Keep the pigment and the cut rim at their native resolution. Only
@@ -106,7 +112,10 @@ vec2 reliefSlope=1.65*grainSlope+vec2(dFdx(rimRelief),dFdy(rimRelief));
 vec3 grad=sign(det)*(reliefSlope.x*rx+reliefSlope.y*ry)/max(abs(det),.00001);
 normal=normalize(normal-.88*grad);`)
       .replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>\nclearcoatNormal=normalize(mix(clearcoatNormal,normal,.76));')
-      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nfloat wet=smoothstep(.22,.48,grain);material.clearcoat=mix(.14,.72,wet);material.clearcoatRoughness=mix(.38,.16+.025*distant,wet);')
+      .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+float wet=smoothstep(.22,.48,grain);material.clearcoat=mix(.14,.72,wet);
+material.roughness=cutLobeWidth(material.roughness,normal,distant);
+material.clearcoatRoughness=cutLobeWidth(mix(.38,.16+.025*distant,wet),clearcoatNormal,distant);`)
       .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*.19;');
   };
   return {map,material};
