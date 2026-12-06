@@ -85,12 +85,29 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
 }
 // One installation at fixture creation. Inactive routes keep the actual
 // original update and beforeSample function identities, not per-draw wrappers.
-export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atlas:Atlas,fixture:F,bpm:number,held:()=>boolean,files:Loaders=catalog){
+type Opening=typeof import('./opening-set');
+export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atlas:Atlas,fixture:F,bpm:number,held:()=>boolean,files:Loaders=catalog,loadOpening:()=>Promise<Opening>=()=>import('./opening-set')){
   const original={update:fixture.update,before:fixture.beforeSample,dispose:fixture.dispose};
+  let starting=false,make:Opening['create']|undefined,set:ReturnType<Opening['create']>|undefined;
   let release:(()=>void)|undefined,key='',dead=false;
   const select=(event?:Event)=>{
     const detail=(event as CustomEvent<{section?:string;case?:string}>|undefined)?.detail;
     const section=detail?.section??host.dataset.section??'',caseId=detail?.case??host.dataset.case??'';
+    if(section==='S-1'&&host.closest?.('main[data-active-section]')?.hasAttribute?.('data-opening-set')){
+      if(dead||key==='opening')return;release?.();key='opening';
+      release=()=>{fixture.beforeSample=original.before;set?.hide();};
+      fixture.beforeSample=(r,c,format)=>{
+        if(format==='visitor'){
+          const doc=host.ownerDocument;
+          if(!starting&&(!doc?.getElementById('pb-first-line')||doc.documentElement.hasAttribute('data-opening-light'))){
+            starting=true;void loadOpening().then(m=>{if(!dead)make=m.create;},()=>{});
+          }
+          try{if(!set&&make)set=make(T,atlas.organ);set?.sample(r,c);}
+          catch{set?.dispose();set=undefined;make=undefined;}
+        }else set?.hide();
+        original.before(r,c,format);
+      };return;
+    }
     const load=section!=='S-1'&&/^S-[1-9]\d*$/.test(section)?files['./'+section+'.painter.ts']:undefined;
     const next=load?section+'/'+caseId:'';
     if(dead||next===key)return;release?.();release=undefined;key=next;
@@ -132,6 +149,6 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
     };
   };
   host.addEventListener('priorbeat:scene',select);select();
-  fixture.dispose=()=>{dead=true;host.removeEventListener('priorbeat:scene',select);try{release?.();}finally{original.dispose();}};
+  fixture.dispose=()=>{dead=true;host.removeEventListener('priorbeat:scene',select);try{release?.();set?.dispose();}finally{original.dispose();}};
   return fixture;
 }
