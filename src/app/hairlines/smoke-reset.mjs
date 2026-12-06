@@ -28,7 +28,8 @@
 // press is judged as every key-made press is. Where two pictures do not come in 20 s the press is a fault that says NOT MADE.
 // It is made on a moving page only: the page is asked for two pictures, and whether a held page (?studyFrame) would draw them
 // while it waits is not read here.
-// A key-made press that is not home in the first picture is a FAULT (the strict count).
+// A key-made press that is not home in the first picture is a FAULT (the strict count). What stands for home in a picture that
+// carries no envelope is ruled in the lines that follow, and the strict count is read with them.
 // A PICTURE WITHOUT AN ENVELOPE (the lead's ruling, 10:39 PM MT, 5 December 2026). The scene sends a picture's envelope only when
 // it holds a finished box for that picture's view; a picture of a new view can come without one. Left unjudged, a reset that
 // travelled through such pictures read UNPROVEN and the run ended 0: a hole. So: "The counted pictures carry the event's
@@ -42,6 +43,16 @@
 // of a pointer's travel)." That is asked of every picture heard between the reading before a press and the reading after it,
 // for every way of pressing, the key R too. "UNPROVEN remains only where the event has no `atHome` at all, and there it is a
 // failure: exit 1, in its own words." On the key R's rows `atHome` is printed beside a bare picture and judged no further.
+// WHERE THE CODE IS NARROWER OR WIDER THAN THE WORDS QUOTED ABOVE (said at the lead's order, 11:40 PM MT, 5 December 2026):
+// - "A bare picture before the home one is judged by the scene's word": the scene's word is asked only where EVERY picture
+//   before the home one is bare (`judge`: where one of them carries an envelope the press is the fault it was, and no word is
+//   asked), and only of a key-made press (Enter, Space, Space held) and of a pointer's press under reduced motion (the two
+//   calls of `judge`). A pointer's press with motion on travels, so there, as on the key R's rows, `atHome` is printed beside
+//   a bare picture and judged no further.
+// - "printed so on the row": the words HOME BY THE SCENE'S WORD ALONE are printed on a line of their own under the row.
+// - "UNPROVEN remains only where the event has no `atHome` at all": as the code has it, a press is UNPROVEN where no bare
+//   picture before the home one said false and at least one of them carried no boolean `atHome`; a mix of true and none is
+//   UNPROVEN too. A false on any of them is the fault, whatever the others carried.
 // The frame-rate fallback: with every picture the canvas's own width and height are noted (two attributes, no read of the
 // scene). The scene's readout (canvas.pixelRatio, quality.log) is read when "home" is taken, at each press, and after each
 // press's reading, not at every picture: one read takes tens of ms here and would itself lower the rate it asks about. A step
