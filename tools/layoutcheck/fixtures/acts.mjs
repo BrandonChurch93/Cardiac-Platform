@@ -35,6 +35,13 @@ export const actsFixtures = [
   fx('part-facing', 'wide', {[hover]: F}, {[hover]: 'did not face'}),
   fx('no-return', 'wide', {[hover]: F}, {[hover]: 'did not go back'}),
   fx('slow-facing', 'wide', {[hover]: U}, {[hover]: 'not settled'}),
+  // Settled (ACTS.md, ruling 52): a panel held part-way on its way stands still to the pixel and is not at rest. The one that goes
+  // back passes, and its twin that ends part-way fails; the one still on its way at the bound is unproven; the one held on its
+  // way to facing passes (its twin that turns part-way and no farther is part-facing, above).
+  fx('returns-held', 'wide', {[hover]: S}, {[hover]: 'went back when it left'}),
+  fx('no-return-held', 'wide', {[hover]: F}, {[hover]: 'did not go back'}),
+  fx('returns-late', 'wide', {[hover]: U}, {[hover]: 'a running animation with an end stood on it at the last look: a script\'s animation, 4000 ms long'}), // not settled after the pointer left, and what the look saw
+  fx('faces-held', 'wide', {[hover]: S}, {[hover]: 'faced the visitor under the pointer'}),
   fx('flat', 'wide', {[hover]: N, [dim]: S}, {[hover]: 'was flat at rest', [dim]: ink(0.8)}),
   // Panels dim when another has the pointer.
   fx('no-dim', 'wide', {[hover]: S, [dim]: F}, {[dim]: ink(1)}),

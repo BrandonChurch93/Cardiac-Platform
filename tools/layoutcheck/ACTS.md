@@ -23,6 +23,8 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
 5. The dimming is not applicable only where the view never held two panels at once in anything the judge opened. Where the
    chain holds two, it is read once there.
 6. Settled is two readings within 0.5 px of each other; the bound is 2,000 ms. Not settled reads unproven, with the frames seen.
+   CHANGED by ruling 52 (the lead, December 5, 2026, 7:33 PM MT): the sentence above stays as the record of what was ruled
+   then. What settled is, is said in ruling 52. The 0.5 px and the 2,000 ms stand, and not settled still reads unproven.
 7. A panel flat at rest: not applicable, "was flat at rest". The facing is satisfied only where one panel at least stood turned
    at rest and every turned one faced the visitor and went back.
 8. Light is a rise of 8 levels, across 16 px at least; on glass it is read in a band of 4 px inside the edge.
@@ -103,6 +105,9 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     equality is what proves the return. The 600 ms of ruling 29 stays printed and decides nothing. A drag that did not move
     the outline leaves the reset unproven (the builder's guard, so that an equal outline never rests on nothing; the lead has
     not yet ruled on it).
+    A NAMED LIMIT (the lead, December 5, 2026, 7:33 PM MT): this wait stays as it is and is not under ruling 52. It is the
+    page's own word, `frame.atRest`, on two reads 100 ms apart that agree; no look for a running animation and no count of
+    the page's frames stands between them. It speaks for no clause today (ruling 37).
 37. The reset and the drag are not among the eleven limits. They are printed as belonging to no clause until the judge owner's
     list names them, and the reset's verdict never turns the light's. The words: "Press the reset control or R to bring it
     back" (kit/02-SUBJECT.md line 73). The control half reads unproven; its words and the name the control is looked for by are ruling 45's, and the
@@ -244,6 +249,9 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       a wait that runs out voids the reading there, which reads unproven by his seam. Where the hit test names anything
       else, no press is made and the clause is unproven with the reason, never failed. A chip that holds no control, or a
       disabled one, cannot be pressed at all and fails as it did before this ruling.
+      WORDS MENDED for a chip that holds no control by the ruling of December 5, 2026, 6:43 PM MT (the lead; under ruling
+      50, "What the first of the three says"): the judge says only that the census lists no control with a part in view on
+      the chip or in it. "Cannot be pressed" is said only of the two disabled kinds.
       CHANGED BELOW MEDIUM by ruling 50 (the lead, December 5, 2026, 5:55 PM MT): the sentence above holds at wide and
       medium. Below medium such a chip fails only where exactly one chip came with the press, and is unproven otherwise.
     - THE CLAIMS ARE THE READING'S OWN. The judge owner's census copies an element's `id` only inside its description and
@@ -266,8 +274,9 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       phone; `chip-unstated` (unproven) and `chip-misnamed` (failed) at wide; `chips-alike` and `chip-covered`
       (unproven) at wide and phone; `chip-dead` at phone (failed, the press shown to land). Every other page states its
       panels and its chips in the product's own form.
-50. A chip nobody can press (the lead, December 5, 2026, 5:32 PM MT; below medium, 5:55 PM MT). Three are read: a chip that
-    holds no control, a chip whose control the browser reports disabled (`:disabled`), and a chip whose control states
+50. A chip nobody can press (the lead, December 5, 2026, 5:32 PM MT; below medium, 5:55 PM MT). Three are read: a chip on
+    which the census lists no control with a part in view (below: no control), a chip whose control the browser reports
+    disabled (`:disabled`), and a chip whose control states
     `aria-disabled="true"`. Disabled stays both, as the judge owner's census gives it (one word, `disabled`, for the two).
     No press is made on any of the three. They are read at rest, in the look the act already waits for; nothing new is
     waited for, and where rest was not reached the reading is void and unproven like any other.
@@ -346,24 +355,65 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       reads "no chip stands for it". If the product ever shows a chip that names the place of a panel that is open, the
       view goes to the lead.
     - Pages: `chip-returns` at phone (unproven). Twin: `restated` at phone (no chip stands after the press: failed).
+52. Settled, mended (the lead, December 5, 2026, 7:33 PM MT; it changes ruling 6). The rest that the facing of a panel and
+    the walk of the glass decide by corners. A panel is settled when (1) no running animation with an end is on the panel,
+    above it or inside it, looked for before the first reading and again after the second; and (2) two readings of its
+    corners, 100 ms or more apart and with two or more of the page's own animation frames between them, agree within
+    0.5 px. The 240 ms after the pointer leaves and the 440 ms after it comes (the config's back, and its dwell and turn)
+    stay. The bound stays 2,000 ms; past it the panel is not settled and the clause reads unproven with the reason, as
+    before. The figures print provisional with rulings 6 and 52.
+    - Why. The rule before it was (2) without the frames: two readings 100 ms apart within 0.5 px. A page that runs no
+      frame for a time and still answers gives the corners of its last frame twice, and a panel on its way was called
+      settled where it stood. Measured on the product (IN-1 at 1920 x 1080, subject 58912f9, December 5, 2026, 7:28 PM
+      MT): the panel's way back is one transition of 250 ms; no frame ran for 283 ms inside it; five readings over 200 ms
+      gave one and the same place, 2.109 px from rest.
+    - One rule, in one place (`settledPair` and `settleBy` in `acts.mjs`), used by every place of the visit that says a
+      panel has come to rest by its corners: the corners under the pointer and after it leaves (the facing); the same
+      after the pointer leaves a panel that did not turn, which was called settled on one reading before and is now read
+      twice under the rule; the corners the pointer's place is laid from in the walk of the glass; and every picture of
+      the glass. The look and the frames are asked in the page and change nothing there: `runningOn` reads
+      `document.getAnimations()` (running, with a finite end, on the very element whose corners are read, an element above
+      it or one inside it); `framesRun` counts callbacks of the page's own `requestAnimationFrame`.
+    - Nothing is loosened. Every pair of readings the mended rule calls settled, the rule before it called settled: it is
+      the same agreement within 0.5 px on two readings 100 ms or more apart, with two more things asked. Held by a test on
+      the decision itself (4,000 pairs of every kind). By reading, not by a test: the second reading now comes later than
+      it did (after the frames), so a visit reads at other moments than it would have.
+    - LIMIT, in the reason: a frame the page ran is counted, not a picture shown on a screen.
+    - LIMIT, in the reason: style that a script writes each frame is not an animation the look can see. A panel a script
+      holds still for the length of a pair, with frames running, is called settled where it stands.
+    - LIMIT: an animation with no end (one that repeats for ever) is not waited for; what it moves is caught by the
+      corners alone.
+    - A picture of the glass: the look, the first reading, the picture, the page's frames, the second reading, the look.
+      The frames are asked once the picture is taken, so nothing asked of the page stands between the first reading and
+      the picture, and what the picture shows is as it was. The second reading comes later than it did, by the frames and
+      by what is left of the 100 ms.
+    - LIMIT: the reset by key (ruling 36) is not under this rule; said there.
+    - Pages, at wide: `returns-held` (the panel goes back, held part-way on its way: satisfied; the rule before read it
+      failed, "did not go back"). Twin: `no-return-held` (the same move, ending part-way: failed). `returns-late` (still
+      on its way at the bound: unproven; the rule before read it failed). `faces-held` (held part-way on its way to
+      facing: satisfied; the rule before read it failed, "did not face"). Twin: `part-facing` (failed).
+    - LIMIT of the pages: each holds the panel by an animation with an end, so on a page it is the look (1) that bites.
+      No page of `fixtures/acts.html` stops its frames while it still answers: that cannot be made to the same result
+      on every machine. The two frames (2) are held without a browser, against a page played in the test
+      (`acts.test.mjs`, "settled, the readings"), and the product's own screen is where they are met live.
 
 ## What a pass's self-test shows of the acts, and what it does not
 
-A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 70 pages
-(ruling 47). The judge owner's live fixture test judges the same 70 in a part of its own.
+A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 74 pages
+(ruling 47). The judge owner's live fixture test judges the same 74 in a part of its own.
 
 What it shows of the acts, on every pass: each of the four clauses satisfied and failed (the facing, the dimming, the
 pointer's light, the fold), and unproven or not applicable where a page is written so; the ink of a dimmed panel at the six
 known opacities (0.5, 0.8 and 1, on flat panels and on turned ones), each held to its own figure; a press that asks for a
 download, refused and counted; a press that moves the address, counted and the page loaded again; and the page that gives no
-readout, unproven in those words. A pass stops at the self-test if one page of the 70 is judged otherwise than written.
+readout, unproven in those words. A pass stops at the self-test if one page of the 74 is judged otherwise than written.
 
 What it does not show: the 16 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
 address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
 real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
 them. Nor does it show the page that never answers (ruling 40): that one too is judged by the acts' own suite alone.
 It costs time: the 45 pages the list held before ruling 41 took 348 to 361 s in the judge owner's live test on the builder's
-machine (December 5, 2026); the 70 it holds now have not been timed there; and a pass's self-test carries them every time.
+machine (December 5, 2026); the 74 it holds now have not been timed there; and a pass's self-test carries them every time.
 
 ## The heart's box, and a held frame
 

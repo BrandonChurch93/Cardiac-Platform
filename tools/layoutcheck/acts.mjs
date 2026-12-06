@@ -9,8 +9,8 @@
 // THE VISIT, in this order, and nothing else:
 //   1. The pointer is parked on a point that is on no panel, chip, control or canvas. The census and a picture are taken at rest.
 //   2. Every panel that stands turned at rest (1024 px and wider) is given the pointer, at a point inside it that reaches it. Its
-//      four corners as drawn (the browser's own box model, with every transform) are read after the dwell and the turn, then every
-//      100 ms until two readings agree; then the pointer is parked again and the corners are read the same way. Where two panels or
+//      four corners as drawn (the browser's own box model, with every transform) are read after the dwell and the turn, until the
+//      panel is settled (ruling 52); then the pointer is parked again and the corners are read the same way. Where two panels or
 //      more are open, the others are pictured with their text and without it, at rest and while the first one has the pointer.
 //   3. The pointer rests on the tissue at two points, and a picture is taken at each. Then the heart is dragged by one eighth of
 //      the window's width in eight steps and pictured while held.
@@ -46,7 +46,7 @@ const CLAUSES = ['angles/hover-panel-facing', 'light/other-panels-dim', 'light/p
 export const cite = (...n) => n.map(k => 'ACTS.md, ruling ' + k).join(' and ');
 export const ACTS = {
   depth: 1,                                                   // R1: controls of the resting view only
-  settle: {everyMs: 100, withinPx: 0.5, boundMs: 2000},       // R6: settled is two readings that agree within 0.5 px; the bound is 2,000 ms
+  settle: {everyMs: 100, withinPx: 0.5, boundMs: 2000, frames: 2}, // R6: two readings that agree within 0.5 px; the bound is 2,000 ms. Ruling 52: no running animation with an end, and 2 of the page's own frames between the readings
   dimWithin: 0.05,                                            // R4: the ink stands at 1 - othersDim of rest, plus or minus 0.05 of rest
   light: {levels: 8, acrossPx: 16, bandPx: 4, ringPx: 24, cornerPx: 1}, // R8 and R9; cornerPx is the builder's own figure, printed provisional (ruling 25)
   turn: {share: 1 / 8, steps: 8, againMs: 600},               // R11: one eighth of the width, in 8 steps; ruling 29: the outline is asked again 600 ms after the reset key
@@ -57,6 +57,67 @@ export const ACTS = {
 };
 const prov = (...n) => 'provisional until the look sample; ' + cite(...n);
 const BOUND_PROVISIONAL = 'provisional until a full pass on the product has given the largest reading of one page; ' + cite(40);
+
+// ---- settled (ACTS.md, ruling 52): the one rule by which this reading says a panel has come to rest by its corners ----
+// ONE PAIR OF READINGS. A panel is settled when (1) no running animation with an end is on the panel, above it or inside it,
+// looked for before the first reading and again after the second; and (2) two readings of its corners, everyMs or more apart
+// and with `frames` or more of the page's own animation frames between them, agree within withinPx. The rule before this
+// ruling was the last of these alone (two readings everyMs apart within withinPx): every pair this calls settled, that rule
+// called settled. It asks more and lets nothing through that was held before.
+export function settledPair({first, second, gapMs, frames, before, after}, S = ACTS.settle) {
+  const off = Math.max(...second.map((v, i) => Math.abs(v - first[i]))), why = before.length || after.length ? 'animation' : frames < S.frames ? 'frames' : gapMs < S.everyMs ? 'early' : off > S.withinPx ? 'moved' : null;
+  return {settled: why === null, why, offPx: Math.round(off * 1000) / 1000};
+}
+// THE READINGS, against whatever is handed in as io: now() the clock in ms; quad() the corners; running() the running animations
+// with an end on the panel, above it or inside it (runningOn, asked in the page); ran({least, leastMs, capMs}) the page's own
+// animation frames (framesRun, asked in the page). A look, a reading, the wait, a reading, a look. A pair that is not settled is
+// followed by a new pair, until the bound; a pair that ends past the bound and is not settled ends the readings, and says why.
+// frames: every reading's time and edge ratio, and with each second reading the frames the page ran since the first (ran) and the
+// animations seen in its two looks (running).
+export async function settleBy(io, S = ACTS.settle) {
+  const from = io.now(), frames = [], ratio = q => Math.round(edgeRatio(q) * 1000) / 1000;
+  for (;;) { const before = await io.running(), first = await io.quad(), read = io.now() - from; frames.push({ms: read, ratio: ratio(first)});
+    const ran = await io.ran({least: S.frames, leastMs: S.everyMs, capMs: Math.max(S.everyMs, S.boundMs - read)}), second = await io.quad(), at = io.now() - from, after = await io.running();
+    const pair = settledPair({first, second, gapMs: at - read, frames: ran.frames, before, after}, S); frames.push({ms: at, ratio: ratio(second), ran: ran.frames, running: before.length + after.length});
+    if (pair.settled) return {settled: true, quad: second, frames};
+    if (at >= S.boundMs) return {settled: false, quad: second, frames, why: pair.why, running: (after.length ? after : before).slice(0, 4), ran: ran.frames, offPx: pair.offPx}; }
+}
+// ASKED IN THE PAGE, of the very element whose corners are read (`this`): the running animations that have an end and stand on it,
+// above it or inside it: a CSS transition, a CSS animation, an animation a script made. One that is not running, or has no end
+// (it repeats for ever), is not waited for. Style that a script writes frame by frame is no animation and is not seen here.
+export function runningOn(doc = document) {
+  const el = this, out = [];
+  for (const a of doc.getAnimations()) { let timing, target; try { timing = a.effect.getComputedTiming(); target = a.effect.target; } catch { continue; }
+    if (a.playState !== 'running' || !target || !Number.isFinite(timing.endTime)) continue;
+    const where = target === el ? 'on' : target.contains(el) ? 'above' : el.contains(target) ? 'inside' : null; if (!where) continue;
+    out.push({where, what: a.transitionProperty ? 'transition of ' + a.transitionProperty : a.animationName ? 'animation ' + a.animationName : 'a script\'s animation', endMs: Math.round(timing.endTime)}); }
+  return out;
+}
+// ASKED IN THE PAGE: the page's own animation frames. It answers on the first frame by which `least` frames have run and leastMs
+// have passed, with the count of frames the page ran, or after capMs with the count so far. A frame the page ran is counted (a
+// callback of its requestAnimationFrame), not a picture shown on a screen.
+export const framesRun = ({least, leastMs, capMs}, w = globalThis) => new Promise(done => { const t0 = w.performance.now(); let n = 0, over = false, timer = null;
+  const end = () => { if (over) return; over = true; w.clearTimeout?.(timer); done({frames: n, ms: Math.round(w.performance.now() - t0)}); };
+  const tick = () => { if (over) return; n++; if (n >= least && w.performance.now() - t0 >= leastMs) end(); else w.requestAnimationFrame(tick); };
+  w.requestAnimationFrame(tick); timer = w.setTimeout(end, capMs); });
+// The look, bound to the browser's own node (not to a place in a list, which a page that changes would shift).
+const lookOf = async (session, nodeId) => { const {object} = await session.send('DOM.resolveNode', {nodeId});
+  return async () => { const r = await session.send('Runtime.callFunctionOn', {objectId: object.objectId, functionDeclaration: String(runningOn), returnByValue: true});
+    if (r.exceptionDetails) throw Error('the look for running animations failed in the page: ' + String(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text).slice(0, 200));
+    return r.result.value; }; };
+// THE WORDS. The rule in its own terms, with its two limits in plain words; what a panel that was not settled is said with; and
+// the same rule as the pictures of the glass are held to it.
+const SETTLED_LIMITS = 'a frame the page ran is counted, not a picture shown on a screen, and style that a script writes each frame is not an animation the look can see';
+export const settledSays = (S = ACTS.settle) => 'settled is no running animation with an end on the panel, above it or inside it, looked for before the first reading and again after the second, and two readings of its corners, ' + S.everyMs + ' ms or more apart and with ' + S.frames
+  + ' or more of the page\'s own animation frames between them, that agree within ' + S.withinPx + ' px, for ' + S.boundMs + ' ms at most (' + prov(6, 52) + '); ' + SETTLED_LIMITS;
+export const steadySays = (S = ACTS.settle) => 'A picture is steady where no running animation with an end is on the panel, above it or inside it, looked for before the first reading of its corners and again after the second, and the corners read before the picture and after it, ' + S.everyMs
+  + ' ms or more apart and with ' + S.frames + ' or more of the page\'s own animation frames between them (asked once the picture is taken), agree within ' + S.withinPx + ' px; it is taken again every ' + S.everyMs + ' ms, for ' + S.boundMs + ' ms at most (' + prov(6, 52) + '). ' + SETTLED_LIMITS[0].toUpperCase() + SETTLED_LIMITS.slice(1) + '.';
+export function unsettledSays(x, S = ACTS.settle) {
+  const f = x.frames, a = x.running ?? [], place = {on: 'on it', above: 'above it', inside: 'inside it'}, head = f.length + ' readings, the last at ' + f.at(-1).ms + ' ms with the shorter edge at ' + f.at(-1).ratio + ' of the longer';
+  return head + (x.why === 'animation' && a.length ? '; ' + (a.length === 1 ? 'a running animation with an end stood ' + place[a[0].where] + ' at the last look: ' : a.length + ' running animations with an end stood on it, above it or inside it at the last look, the first ' + place[a[0].where] + ': ') + a[0].what + ', ' + a[0].endMs + ' ms long'
+    : x.why === 'frames' ? '; the page ran ' + x.ran + ' animation frame' + (x.ran === 1 ? '' : 's') + ' of its own between the last two, and ' + S.frames + ' are asked'
+    : x.why === 'moved' ? '; the last two stood ' + x.offPx + ' px apart' : x.why === 'early' ? '; the last two were read less than ' + S.everyMs + ' ms apart' : '');
+}
 export const FINGER = 'a mouse at a finger size; the kit names no hover for a finger'; // R12
 const FINGER_CITED = FINGER + ' (' + cite(12) + ')';
 
@@ -406,7 +467,7 @@ export const underNotReached = (result, count) => count > 0 && result !== 'faile
 // 32). covered: one place for every point not on top, once (the opposite edge is not reached by the same point).
 // No row: no panel is open. The reason prints the three counts and every edge with its own word and figures.
 export function glassHalf(rows, rule = ACTS.light) {
-  const S = ACTS.settle, how = ' Each edge is read against the picture with the pointer at the opposite point of the same panel, each picture in the band of ' + rule.bandPx + ' px inside its own edge as its own corners lay it, and never against the picture at rest: a panel that turns to the pointer differs from rest along its whole edge with no light at all (' + cite(32) + '; brighter by ' + rule.levels + ' levels along ' + rule.acrossPx + ' px: ' + prov(8) + '). Beside each figure stands the same measure between two pictures with the pointer unmoved, as far apart as the two pictures of the figure and no less than ' + ACTS.glass.unmovedLeastMs + ' ms (' + prov(33) + '). A picture is steady where the corners read before it and after it agree within ' + S.withinPx + ' px; it is taken again every ' + S.everyMs + ' ms, for ' + S.boundMs + ' ms at most (' + prov(6) + ').';
+  const S = ACTS.settle, how = ' Each edge is read against the picture with the pointer at the opposite point of the same panel, each picture in the band of ' + rule.bandPx + ' px inside its own edge as its own corners lay it, and never against the picture at rest: a panel that turns to the pointer differs from rest along its whole edge with no light at all (' + cite(32) + '; brighter by ' + rule.levels + ' levels along ' + rule.acrossPx + ' px: ' + prov(8) + '). Beside each figure stands the same measure between two pictures with the pointer unmoved, as far apart as the two pictures of the figure and no less than ' + ACTS.glass.unmovedLeastMs + ' ms (' + prov(33) + '). ' + steadySays(S);
   if (!rows.length) return {result: 'none', read: 0, unproven: 0, notOnTop: 0, why: 'no panel is open at rest, so the pointer has no glass to rest in and no edge to light; the kit asks the edge only over glass (' + cite(31) + ')', covered: []};
   // What each edge is: its point or the opposite one not on top; else unproven (not pictured, unsteady or out of place, not wholly seen, or changing by itself); else read.
   const state = r => !(r.onTop && r.oppositeOnTop) ? 'covered' : r.nearPx === null ? 'unpictured' : !r.steady || r.misplaced ? 'unsteady' : r.seenPx !== r.edgePx ? 'unseen' : r.unmovedPx >= rule.acrossPx ? 'self' : 'read';
@@ -599,10 +660,9 @@ async function work(page, save, where, config, {act: did, load: loadAgain}, stat
     if (nodeIds.length !== idx.length) throw Error('the page changed while its marked elements were being read');
     const out = new Map(); for (let k = 0; k < idx.length; k++) { let quad = null; try { quad = (await cdp.send('DOM.getBoxModel', {nodeId: nodeIds[k]})).model.border.map(r3); } catch { /* not drawn */ } out.set(idx[k], {nodeId: nodeIds[k], quad}); } return out; };
   const quadOf = async nodeId => (await cdp.send('DOM.getBoxModel', {nodeId})).model.border.map(r3);
-  // Read every 100 ms until two readings agree within 0.5 px, for 2,000 ms at most. frames: each reading's time and edge ratio.
-  const settle = async nodeId => { const from = Date.now(); let prev = await quadOf(nodeId); const frames = [{ms: 0, ratio: r3(edgeRatio(prev))}];
-    for (;;) { await page.waitForTimeout(S.everyMs); const q = await quadOf(nodeId), at = Date.now() - from; frames.push({ms: at, ratio: r3(edgeRatio(q))});
-      if (quadOff(q, prev) <= S.withinPx) return {settled: true, quad: q, frames}; prev = q; if (at >= S.boundMs) return {settled: false, quad: q, frames}; } };
+  // The corners once the panel is settled by the one rule (settleBy; ACTS.md, ruling 52), for 2,000 ms at most. The two questions
+  // it asks in the page (the running animations; the page's own frames) change nothing there.
+  const settle = async nodeId => settleBy({now: Date.now, quad: () => quadOf(nodeId), running: await lookOf(cdp, nodeId), ran: a => page.evaluate(framesRun, a)}, S);
   // The others, pictured with their text and without it (the judge's own way of hiding text, visit.mjs).
   const pair = async (suffix, clip) => { keep(suffix + '.png', await shot(clip)); const style = await page.addStyleTag({content: hideText}); try { keep(suffix + '-hidden.png', await shot(clip)); } finally { await style.evaluate(e => e.remove()); } };
   const park = await page.evaluate(parkPoint);
@@ -623,7 +683,7 @@ async function work(page, save, where, config, {act: did, load: loadAgain}, stat
     await did('the pointer leaves the panel "' + p.name + '" for its park', async () => {
       await toPark();
       if (back) { await page.waitForTimeout(ms.back); h.off = await settle(node.nodeId); }
-      else { await page.waitForTimeout(ACTS.afterActMs); h.off = {settled: true, quad: await quadOf(node.nodeId), frames: []}; } });
+      else { await page.waitForTimeout(ACTS.afterActMs); h.off = await settle(node.nodeId); } }); // a panel that did not turn is read twice under the same rule (ruling 52)
     if (back) await page.evaluate(atRest, REST_MS);
     return h;
   };
@@ -836,20 +896,25 @@ export async function liveGlass(thePage, keep, {where, config, press: thePress, 
   for (const [n, p] of s.panels.entries()) {
     const node = nodeIds[idx.indexOf(p.i)], row = {i: p.i, name: p.name, role: p.role, rest: null, clip: null, points: null, onTop: null, pairs: []}; glass.panels.push(row);
     try { row.rest = await quadOf(node); } catch { continue; } // not drawn
+    const moving = await lookOf(session, node); // the running animations with an end on this panel, above it or inside it (ruling 52)
     // A picture is cut round the panel as it lay at rest and as it lies just before the picture, with clipPx to spare, inside the window.
     const round = quad => { const x = boxOf(quad), m = ACTS.glass.clipPx, l = Math.max(0, Math.floor(Math.min(x[0], box[0]) - m)), t = Math.max(0, Math.floor(Math.min(x[1], box[1]) - m)), r = Math.min(vw, Math.ceil(Math.max(x[2], box[2]) + m)), b = Math.min(vh, Math.ceil(Math.max(x[3], box[3]) + m));
       return r - l < 1 || b - t < 1 ? null : {x: l, y: t, width: r - l, height: b - t}; };
     const box = boxOf(row.rest); row.clip = round(row.rest); if (!row.clip) continue;
     row.points = edgePoints(row.rest); row.onTop = await page.evaluate(onTopOf, {i: p.i, points: row.points});
     if (row.onTop.includes(false)) row.cover = (await page.evaluate(coverAt, row.points)).map((c, k) => row.onTop[k] ? null : c); // what stands on a point that is not on top (ruling 41)
-    // One picture. came: when the pointer came to its place. The corners are read before and after every take.
+    // One picture. came: when the pointer came to its place. The picture stands between the two readings of one pair of the
+    // rule (settledPair; ruling 52): a look, a reading, the picture, the page's frames, a reading, a look. The frames are asked
+    // once the picture is taken, so that nothing asked of the page stands between the first reading and the picture, and what
+    // the picture shows is as it was before this ruling; the second reading comes that much later than it did.
     const take = async (suffix, came) => { const began = Date.now();
-      for (let tries = 1; ; tries++) { const first = Date.now(), before = await quadOf(node), clip = round(before) ?? row.clip, bytes = await page.screenshot({type: 'png', caret: 'initial', clip}), at = Date.now(), after = await quadOf(node), steady = quadOff(before, after) <= S.withinPx;
-        if (steady || at - began >= S.boundMs) { keep(suffix, bytes); return {file: suffix, clip, quad: after, steady, tries, steadyMs: first - came, at: at - from}; }
+      for (let tries = 1; ; tries++) { const first = Date.now(), lookA = await moving(), before = await quadOf(node), read = Date.now(), clip = round(before) ?? row.clip, bytes = await page.screenshot({type: 'png', caret: 'initial', clip}), at = Date.now(),
+          ran = await page.evaluate(framesRun, {least: S.frames, leastMs: Math.max(0, S.everyMs - (at - read)), capMs: Math.max(S.everyMs, S.boundMs - (at - began))}), after = await quadOf(node), gapMs = Date.now() - read, lookB = await moving(),
+          pair = settledPair({first: before, second: after, gapMs, frames: ran.frames, before: lookA, after: lookB}, S), steady = pair.settled;
+        if (steady || at - began >= S.boundMs) { keep(suffix, bytes); return {file: suffix, clip, quad: after, steady, tries, steadyMs: first - came, at: at - from, ran: ran.frames, ...(steady ? {} : {unsteady: pair.why})}; }
         await page.waitForTimeout(S.everyMs); } };
-    // The corners as they stand once two reads, one every 100 ms, agree within 0.5 px, for 2,000 ms at most.
-    const drawn = async () => { const began = Date.now(); let a = await quadOf(node);
-      for (;;) { await page.waitForTimeout(S.everyMs); const b2 = await quadOf(node), steady = quadOff(a, b2) <= S.withinPx; if (steady || Date.now() - began >= S.boundMs) return {quad: b2, steady}; a = b2; } };
+    // The corners as they stand once the panel is settled by the one rule (settleBy; ruling 52), for 2,000 ms at most.
+    const drawn = async () => { const r = await settleBy({now: Date.now, quad: () => quadOf(node), running: moving, ran: a => page.evaluate(framesRun, a)}, S); return {quad: r.quad, steady: r.settled}; };
     // The pointer comes to place k as the panel lay at rest; a panel that turns to the pointer then lies otherwise, so the place
     // is laid again from the corners as they stand with the pointer in it, and the pointer goes there without leaving the panel.
     const rest = async (k, suffix) => { const first = row.points[k], came = await move(first[0], first[1], ms.dwell + ms.turn);
@@ -903,8 +968,7 @@ export async function judge({tuple, config, basis, read, still}) {
   const covered = {count: cov.count, places: cov.places}, unreachedNames = cov.places.map(p => p.what).join(' and '), Unreached = unreachedNames ? unreachedNames[0].toUpperCase() + unreachedNames.slice(1) : '';
   const depth = 'at depth 1 the judge pressed ' + pressed + ' of the resting view (' + (rec.notPressed?.length ? 'not pressed: ' + plural(rec.notPressed.length, 'other') + ', links, canvases, disabled or not reached; ' : '') + cov.words + ') (depth 1 is ' + prov(1) + ')';
   const Depth = 'Read ' + depth.replace('at depth 1 the judge', 'at depth 1: the judge'); // the same words at the head of a sentence; "at depth 1" stays as ruled (R1)
-  const settledSays = 'settled is two readings ' + S.everyMs + ' ms apart within ' + S.withinPx + ' px, for ' + S.boundMs + ' ms at most (' + prov(6) + ')';
-  const frames = f => f.length + ' readings, the last at ' + f.at(-1).ms + ' ms with the shorter edge at ' + f.at(-1).ratio + ' of the longer';
+  const SETTLED = settledSays(S); // the rule in its own terms and its two limits (ruling 52)
   const out = [];
 
   // angles/hover-panel-facing
@@ -922,14 +986,14 @@ export async function judge({tuple, config, basis, read, still}) {
       for (const p of turnedNow) { const h = rec.hovers.find(x => x.i === p.i);
         if (!h) open.push(q(p.name) + ' was not given the pointer');
         else if (h.unreached) open.push('the pointer could not rest on ' + q(p.name) + ': something stands above it at its middle and at four points toward its corners');
-        else if (!h.on.settled) open.push(q(p.name) + ' was not settled under the pointer (' + frames(h.on.frames) + ')');
+        else if (!h.on.settled) open.push(q(p.name) + ' was not settled under the pointer (' + unsettledSays(h.on, S) + ')');
         else if (edgeRatio(h.on.quad) < least) bad.push(q(p.name) + ' did not face the visitor: its shorter edge stood at ' + h.restRatio + ' of the longer at rest and at ' + r3(edgeRatio(h.on.quad)) + ' under the pointer; ' + least + ' is the least (config motion.interactions[3].values.facingFarEdgeRatioMin)');
-        else if (!h.off.settled) open.push(q(p.name) + ' was not settled after the pointer left (' + frames(h.off.frames) + ')');
+        else if (!h.off.settled) open.push(q(p.name) + ' was not settled after the pointer left (' + unsettledSays(h.off, S) + ')');
         else if (quadOff(h.off.quad, h.rest) > S.withinPx) bad.push(q(p.name) + ' faced the visitor (' + r3(edgeRatio(h.on.quad)) + ') and did not go back when the pointer left: a corner stands ' + r3(quadOff(h.off.quad, h.rest)) + ' px from where it was at rest');
         else good.push(q(p.name) + ' ' + h.restRatio + ' at rest, ' + r3(edgeRatio(h.on.quad)) + ' under the pointer'); }
       const result = bad.length ? 'failed' : open.length ? 'unproven' : 'satisfied';
       out.push(obs(HOVER, result, (result === 'satisfied' ? plural(good.length, 'turned panel') + ' faced the visitor under the pointer and went back when it left (shorter edge over longer: ' + good.join('; ') + '; least ' + least + ').'
-        : [...bad, ...open].join('; ') + '.') + flatSays + ' ' + settledSays[0].toUpperCase() + settledSays.slice(1) + '.' + tail, facts));
+        : [...bad, ...open].join('; ') + '.') + flatSays + ' ' + SETTLED[0].toUpperCase() + SETTLED.slice(1) + '.' + tail, facts));
     }
   }
 
@@ -954,7 +1018,7 @@ export async function judge({tuple, config, basis, read, still}) {
     else if (!d) dimSays('not-applicable', 'the view never held two panels at once in anything the judge opened (' + cite(5) + '): ' + plural(s0.panels.length, 'panel') + ' at rest, by the census; ' + depth
       + (rec.chain ? ', and the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + ' never held two' : ' and none opened a further panel') + '.', basis('config/showcase.json', 'Panels dim when another has the pointer.'));
     else if (!h || h.unreached) out.push(obs(DIM, 'unproven', 'the pointer could not rest on ' + q(d.hovered) + ', so the others were not read. ' + whereSays, facts));
-    else if (!h.on.settled) out.push(obs(DIM, 'unproven', q(d.hovered) + ' was not settled under the pointer (' + frames(h.on.frames) + '; ' + settledSays + '), so the others were not read. ' + whereSays, facts));
+    else if (!h.on.settled) out.push(obs(DIM, 'unproven', q(d.hovered) + ' was not settled under the pointer (' + unsettledSays(h.on, S) + '; ' + SETTLED + '), so the others were not read. ' + whereSays, facts));
     else if (!rows.length) out.push(obs(DIM, 'unproven', 'the pictures of the other panels were not saved. ' + whereSays, facts));
     else if (rows.some(r => r.inkRest < ACTS.inkFloor)) out.push(obs(DIM, 'unproven', rows.filter(r => r.inkRest < ACTS.inkFloor).map(r => q(r.name)).join(' and ') + ' shows too little text at rest to read a dimming from (' + figures + '). ' + whereSays, facts));
     else if (rows.some(r => r.coreShare === null)) out.push(obs(DIM, 'unproven', rows.filter(r => r.coreShare === null).map(r => q(r.name)).join(' and ') + ' shows no stroke at rest to read a dimming from (' + figures + '). ' + whereSays, facts));

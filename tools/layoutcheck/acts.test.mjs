@@ -14,6 +14,7 @@ import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {ACTS, capsOf, chainVerdict, censusWithClaims, claimsIn, stateOf, unstatedOf, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
 import {glassHalfUnread, lines} from './acts-unread.mjs';
 import {KIT_CHIP, noPressKind, noPressSays} from './acts.mjs';
+import * as actsAll from './acts.mjs';
 import * as actsPages from './fixtures/acts.mjs';
 import {actsBoundPages, actsFixtures, actsGlassPages, dim, fold, hover, light} from './fixtures/acts.mjs';
 import {decode} from './ink.mjs';
@@ -627,6 +628,116 @@ test('the reset is one observation with both halves, the control looked for by i
   assert.equal(dead.result, 'unproven'); assert.equal(dead.halves.key.result, 'failed'); assert.match(dead.why, /By key, failed: .*is not the outline at rest/); // a failed key half is printed as failed
   assert.match(dead.why, /By control, unproven: no control named "Reset view" on the page/);
   assert.equal(one([], []).halves.key.result, 'unproven');
+});
+
+// SETTLED (ACTS.md, ruling 52). What these hold without a browser: the decision on one pair of readings; the order and the
+// bound of the readings against a page that is played here (its frames, its corners as of the last frame it ran, its running
+// animations); the two questions asked inside the page, against stand-ins; the words; and that every place of the visit that
+// decides rest by corners goes through the one rule. The page played here can do what no page of fixtures/acts.html does
+// to the same result on every machine: run no frame for a time while it still answers.
+const QUAD_REST = [0, 0, 100, 0, 100, 50, 0, 50], QUAD_PART = [0, 0, 102.109, 0, 102.109, 50, 0, 50];
+const playedPage = ({frameAt, quadAt, runningAt = () => [], costMs = 1}) => { let t = 0; const calls = [], shown = () => Math.max(0, ...frameAt.filter(f => f <= t));
+  return {calls, at: () => t, io: {now: () => t,
+    quad: async () => { calls.push('quad'); t += costMs; return quadAt(shown()); },
+    running: async () => { calls.push('running'); t += costMs; return runningAt(t); },
+    // As the page answers it: at the first frame of its own by which "least" frames have run and leastMs have passed, or at capMs.
+    ran: async ({least, leastMs, capMs}) => { calls.push('ran'); const t0 = t, later = frameAt.filter(f => f > t0), end = later.find((f, n) => n + 1 >= least && f - t0 >= leastMs);
+      t = end !== undefined && end - t0 <= capMs ? end : t0 + capMs; return {frames: later.filter(f => f <= t).length, ms: t - t0}; }}}; };
+const every = (ms, from, to) => { const out = []; for (let f = from; f <= to; f += ms) out.push(f); return out; };
+
+test('settled, one pair of readings (ruling 52): no running animation with an end before or after, 100 ms and two frames of the page between, within 0.5 px; and nothing the mended rule calls settled was unsettled by the rule before it', () => {
+  const {settledPair} = actsAll, S = ACTS.settle;
+  assert.equal(typeof settledPair, 'function', 'acts.mjs exports settledPair');
+  assert.deepEqual(S, {everyMs: 100, withinPx: 0.5, boundMs: 2000, frames: 2}, 'the figures: 100 ms, 0.5 px and 2,000 ms as they stood (ruling 6), and two frames (ruling 52)');
+  const pair = over => ({first: QUAD_REST, second: QUAD_REST, gapMs: 100, frames: 2, before: [], after: [], ...over}), moved = by => QUAD_REST.map((v, k) => k === 2 ? v + by : v), one = [{where: 'on', what: 'transition of transform', endMs: 250}];
+  assert.deepEqual(settledPair(pair({})), {settled: true, why: null, offPx: 0});
+  assert.equal(settledPair(pair({second: moved(0.5)})).settled, true, 'within 0.5 px: 0.5 agrees');
+  assert.deepEqual(settledPair(pair({second: moved(0.501)})), {settled: false, why: 'moved', offPx: 0.501});
+  assert.equal(settledPair(pair({frames: 1})).why, 'frames', 'one frame between is not two');
+  assert.equal(settledPair(pair({frames: 0})).why, 'frames');
+  assert.equal(settledPair(pair({gapMs: 99})).why, 'early', '99 ms apart is not 100');
+  assert.equal(settledPair(pair({before: one})).why, 'animation', 'a running animation seen before the first reading');
+  assert.equal(settledPair(pair({after: one})).why, 'animation', 'and one seen after the second');
+  assert.equal(settledPair(pair({after: one, second: moved(3), frames: 0})).why, 'animation', 'the animation is said first');
+  // NOTHING LOOSENED. The rule before this ruling, word for word of its code: quadOff(q, prev) <= S.withinPx, on two readings
+  // 100 ms apart. Over pairs of every kind, each one the mended rule calls settled the rule before it calls settled too.
+  const before52 = p => quadOff(p.second, p.first) <= 0.5 && p.gapMs >= 100; let both = 0, olderOnly = 0, seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let n = 0; n < 4000; n++) { const p = pair({second: moved(rnd() < .5 ? rnd() * .5 : rnd() * 3), gapMs: 90 + Math.floor(rnd() * 40), frames: Math.floor(rnd() * 4), before: rnd() < .2 ? one : [], after: rnd() < .2 ? one : []}), now = settledPair(p).settled;
+    assert.ok(!now || before52(p), 'the mended rule called settled a pair the rule before it did not: ' + JSON.stringify(p));
+    if (now) both++; else if (before52(p)) olderOnly++; }
+  assert.ok(both > 100 && olderOnly > 100, 'pairs of both kinds were tried: ' + both + ' settled by both, ' + olderOnly + ' by the rule before only');
+});
+
+test('settled, the readings (ruling 52): a look, a reading, the wait for the page\'s frames, a reading, a look; a page that ran no frame, or holds an animation, is not settled where it stands; past the bound it is not settled, and says why', async () => {
+  const {settleBy} = actsAll, S = ACTS.settle;
+  assert.equal(typeof settleBy, 'function', 'acts.mjs exports settleBy');
+  // A page at rest: one pair, in this order, and the second reading carries the frames that ran.
+  const still = playedPage({frameAt: every(16, 16, 4000), quadAt: () => QUAD_REST}), a = await settleBy(still.io, S);
+  assert.deepEqual(still.calls, ['running', 'quad', 'ran', 'quad', 'running']);
+  assert.equal(a.settled, true); assert.deepEqual(a.quad, QUAD_REST); assert.equal(a.frames.length, 2); assert.ok(a.frames[1].ran >= 2 && a.frames[1].ms >= 100, JSON.stringify(a.frames));
+  // The page of IN-1 as it was measured: the panel is on its way back, the page runs no frame for 290 ms and still answers, so
+  // two readings 100 ms apart both give the corners of the last frame, 2.109 px from rest, and the rule before this ruling
+  // called that settled. Nothing here is an animation the look can see: the two frames alone hold it.
+  const stalled = {frameAt: [...every(16, 0, 0), ...every(16, 290, 4000)], quadAt: shown => shown < 290 ? QUAD_PART : QUAD_REST};
+  const older = playedPage(stalled), first = await older.io.quad(); older.io.ran({least: 0, leastMs: 100, capMs: 100}); const second = await older.io.quad();
+  assert.ok(quadOff(second, first) <= S.withinPx && quadOff(first, QUAD_REST) > 2, 'two readings 100 ms apart agree while the panel stands 2.109 px from rest');
+  const b = await settleBy(playedPage(stalled).io, S);
+  assert.equal(b.settled, true); assert.deepEqual(b.quad, QUAD_REST, 'settled only where the panel came to rest'); assert.equal(b.frames.length, 4, 'two pairs: the first moved across the frames waited for');
+  // The same with frames running and an animation with an end holding the panel part-way for 700 ms (the pages returns-held and faces-held): the look alone holds it.
+  const heldBy = {frameAt: every(16, 16, 4000), quadAt: shown => shown < 800 ? QUAD_PART : QUAD_REST, runningAt: t => t < 800 ? [{where: 'on', what: 'a script\'s animation', endMs: 800}] : []};
+  const c = await settleBy(playedPage(heldBy).io, S);
+  assert.equal(c.settled, true); assert.deepEqual(c.quad, QUAD_REST); assert.ok(c.frames.at(-1).ms >= 800 && c.frames.at(-1).ms < S.boundMs, JSON.stringify(c.frames.at(-1)));
+  // Past the bound: an animation that does not end in time; a page that runs no frame at all; a panel that never stands still.
+  const late = playedPage({...heldBy, quadAt: () => QUAD_PART, runningAt: () => [{where: 'above', what: 'transition of transform', endMs: 6000}]}), d = await settleBy(late.io, S);
+  assert.equal(d.settled, false); assert.equal(d.why, 'animation'); assert.deepEqual(d.running, [{where: 'above', what: 'transition of transform', endMs: 6000}]); assert.ok(late.at() >= S.boundMs && late.at() < S.boundMs + 300, 'it stops at the bound: ' + late.at());
+  const frameless = playedPage({frameAt: [], quadAt: () => QUAD_REST}), e = await settleBy(frameless.io, S);
+  assert.equal(e.settled, false); assert.equal(e.why, 'frames'); assert.equal(e.ran, 0); assert.ok(frameless.at() >= S.boundMs && frameless.at() < S.boundMs + 300, 'a page that runs no frame is not waited for past the bound: ' + frameless.at());
+  const restless = playedPage({frameAt: every(16, 16, 4000), quadAt: shown => QUAD_REST.map((v, k) => k === 2 ? v + shown / 10 : v)}), f = await settleBy(restless.io, S);
+  assert.equal(f.settled, false); assert.equal(f.why, 'moved'); assert.ok(f.offPx > S.withinPx);
+});
+
+test('settled, the two questions asked in the page (ruling 52): the running animations with an end on the panel, above it or inside it, and no other; the frames the page itself ran', async () => {
+  const {runningOn, framesRun} = actsAll;
+  assert.equal(typeof runningOn, 'function', 'acts.mjs exports runningOn'); assert.equal(typeof framesRun, 'function', 'acts.mjs exports framesRun');
+  // Elements stood in for by what the question asks of them: contains().
+  const child = {name: 'child', contains: () => false}, panel = {name: 'panel', contains: x => x === panel || x === child},
+    above = {name: 'main', contains: x => [above, panel, child].includes(x)}, other = {name: 'other', contains: x => x === other};
+  const anim = (target, over = {}) => ({playState: 'running', transitionProperty: 'transform', effect: {target, getComputedTiming: () => ({endTime: 250})}, ...over});
+  const doc = list => ({getAnimations: () => list});
+  assert.deepEqual(runningOn.call(panel, doc([anim(panel), anim(above), anim(child), anim(other)])), [{where: 'on', what: 'transition of transform', endMs: 250}, {where: 'above', what: 'transition of transform', endMs: 250}, {where: 'inside', what: 'transition of transform', endMs: 250}], 'another element\'s animation is not the panel\'s');
+  assert.deepEqual(runningOn.call(panel, doc([anim(panel, {playState: 'finished'}), anim(panel, {playState: 'paused'}), anim(panel, {effect: {target: panel, getComputedTiming: () => ({endTime: Infinity})}}), anim(panel, {effect: null})])), [], 'one that is not running, one with no end, one with nothing to read: none is waited for');
+  assert.deepEqual(runningOn.call(panel, doc([anim(panel, {transitionProperty: undefined, animationName: 'sway'}), anim(panel, {transitionProperty: undefined})])).map(x => x.what), ['animation sway', 'a script\'s animation']);
+  // The frames: a window stood in for, whose clock and frames are moved by hand.
+  const windowOf = () => { let now = 0, frames = [], timers = []; return {performance: {now: () => now}, requestAnimationFrame: f => { frames.push(f); }, setTimeout: (f, ms) => { timers.push({f, at: now + ms}); },
+    frame: ms => { now = ms; const run = frames; frames = []; for (const f of run) f(ms); }, pass: ms => { now = ms; for (const x of timers.filter(x => x.at <= now)) x.f(); timers = timers.filter(x => x.at > now); }}; };
+  let w = windowOf(), got = null; framesRun({least: 2, leastMs: 100, capMs: 2000}, w).then(x => { got = x; });
+  w.frame(16); w.frame(33); await null; assert.equal(got, null, 'two frames in 33 ms: 100 ms have not passed');
+  w.frame(120); await null; assert.deepEqual(got, {frames: 3, ms: 120}, 'it answers on a frame of the page, with the count of frames the page ran');
+  w = windowOf(); got = null; framesRun({least: 2, leastMs: 100, capMs: 2000}, w).then(x => { got = x; });
+  w.frame(150); await null; assert.equal(got, null, 'one frame in 150 ms is not two');
+  w.pass(2000); await null; assert.deepEqual(got, {frames: 1, ms: 2000}, 'a page that does not run two frames is waited for no longer than it was told');
+  w.frame(2100); await null; assert.deepEqual(got, {frames: 1, ms: 2000}, 'and answers once');
+});
+
+test('settled, the words and the places (ruling 52): the reason says the rule in its own terms and names its two limits; every place of the visit that decides rest by corners goes through the one rule; a picture is taken before the frames are asked', () => {
+  const {settledSays, unsettledSays, steadySays} = actsAll;
+  assert.equal(typeof settledSays, 'function', 'acts.mjs exports settledSays'); assert.equal(typeof unsettledSays, 'function', 'acts.mjs exports unsettledSays'); assert.equal(typeof steadySays, 'function', 'acts.mjs exports steadySays');
+  assert.equal(settledSays(), 'settled is no running animation with an end on the panel, above it or inside it, looked for before the first reading and again after the second, and two readings of its corners, 100 ms or more apart and with 2 or more of the page\'s own animation frames between them, that agree within 0.5 px, for 2000 ms at most (provisional until the look sample; ACTS.md, ruling 6 and ACTS.md, ruling 52); a frame the page ran is counted, not a picture shown on a screen, and style that a script writes each frame is not an animation the look can see');
+  assert.equal(steadySays(), 'A picture is steady where no running animation with an end is on the panel, above it or inside it, looked for before the first reading of its corners and again after the second, and the corners read before the picture and after it, 100 ms or more apart and with 2 or more of the page\'s own animation frames between them (asked once the picture is taken), agree within 0.5 px; it is taken again every 100 ms, for 2000 ms at most (provisional until the look sample; ACTS.md, ruling 6 and ACTS.md, ruling 52). A frame the page ran is counted, not a picture shown on a screen, and style that a script writes each frame is not an animation the look can see.');
+  const frames = [{ms: 0, ratio: 0.9}, {ms: 2004, ratio: 0.95, ran: 31, running: 1}];
+  assert.equal(unsettledSays({settled: false, frames, why: 'animation', running: [{where: 'on', what: 'a script\'s animation', endMs: 4000}], ran: 31, offPx: 0}), '2 readings, the last at 2004 ms with the shorter edge at 0.95 of the longer; a running animation with an end stood on it at the last look: a script\'s animation, 4000 ms long');
+  assert.equal(unsettledSays({settled: false, frames, why: 'animation', running: [{where: 'above', what: 'transition of transform', endMs: 250}, {where: 'inside', what: 'animation sway', endMs: 600}], ran: 31, offPx: 0}), '2 readings, the last at 2004 ms with the shorter edge at 0.95 of the longer; 2 running animations with an end stood on it, above it or inside it at the last look, the first above it: transition of transform, 250 ms long');
+  assert.equal(unsettledSays({settled: false, frames, why: 'frames', running: [], ran: 1, offPx: 0}), '2 readings, the last at 2004 ms with the shorter edge at 0.95 of the longer; the page ran 1 animation frame of its own between the last two, and 2 are asked');
+  assert.equal(unsettledSays({settled: false, frames, why: 'moved', running: [], ran: 31, offPx: 1.25}), '2 readings, the last at 2004 ms with the shorter edge at 0.95 of the longer; the last two stood 1.25 px apart');
+  assert.equal(unsettledSays({settled: false, frames}), '2 readings, the last at 2004 ms with the shorter edge at 0.95 of the longer', 'a record that says no why is given none');
+  const src = readFileSync(join(root, 'tools/layoutcheck/acts.mjs'), 'utf8'), body = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); assert.ok(a >= 0 && b > a, 'acts.mjs holds "' + from + '" and then "' + to + '"'); return src.slice(a, b); };
+  assert.equal(src.split('quadOff(').length - 1 - (src.split('quadOff(h.').length - 1) - (src.split('quadOff(mine.quad, p.rest)').length - 1), 0, 'no place of the visit or the judge holds two readings of the corners against each other by itself: that is settledPair\'s alone, and every use of quadOff left reads a panel against its own rest');
+  assert.ok(src.split('settledPair(').length - 1 >= 3 && src.split('settleBy(').length - 1 >= 3, 'the one rule is written once and used by the hover, by the corners the glass is laid from and by every picture of the glass');
+  assert.ok(!/settled: true, quad: await quadOf/.test(src), 'no place calls a panel settled on one reading');
+  assert.equal(src.split('h.off = await settle(node.nodeId)').length - 1, 2, 'after the pointer leaves the corners are read under the rule whether the panel had turned or not'); assert.equal(src.split('h.on = await settle(node.nodeId)').length - 1, 1);
+  const take = body('const take = async (suffix, came)', '// The corners as they stand once'), drawn = body('const drawn = async ()', '// The pointer comes to place k');
+  assert.ok(take.includes('settledPair(') && take.indexOf('page.screenshot(') > take.indexOf('await moving()') && take.indexOf('page.screenshot(') < take.indexOf('framesRun') && take.indexOf('framesRun') < take.lastIndexOf('await moving()'), 'the picture: a look, a reading, the picture, the frames, a reading, a look');
+  assert.ok(drawn.includes('settleBy('), 'the corners the place is laid from are read by the same rule');
 });
 
 test('every ruling a reason cites stands numbered in ACTS.md, and no reason cites a mail\'s minute', async () => {
