@@ -62,9 +62,10 @@
 .wave [type="range"]::-moz-range-thumb{width:var(--wave-thumb);height:var(--touch);border:0;border-radius:0;background:transparent}
 .signal:has([type="range"]:focus-visible) .rail{outline:2px solid var(--accent);outline-offset:7px;border-radius:4px}
 /* The time, written under the head. Its box is the whole row under the axis and does not change; the words stand
-   in it at the head, their end half a longest time to the right of it, and stop at the row's two ends. */
+   in it at the head, their end half a longest time to the right of it, and stop at the row's two ends. One line
+   always: at the left end the words' room is as narrow as the longest time, and must not fold. */
 .wave .time{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
-.wave .time>span{padding-inline-end:clamp(0px,calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
+.wave .time>span{white-space:nowrap;padding-inline-end:clamp(0px,calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
 /* Half the width of the longest time the axis shows, for words set in equal-width digits. */
 .wave,.scale{--beat-half:2.75ch}
 /* The end labels give way where the time stands. */
@@ -88,7 +89,7 @@
    line's own sheet says where). */
 .ends,.at{position:absolute;left:0;right:0;bottom:0;display:none;font-size:max(12px,var(--text-min));line-height:1.45;pointer-events:none}
 .ends{justify-content:space-between;color:var(--muted)}
-.at{color:var(--accent);text-align:end;padding-inline-end:clamp(0px,calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
+.at{color:var(--accent);text-align:end;white-space:nowrap;padding-inline-end:clamp(0px,calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
 /* Where the rail lies in the beat line's axis, from its top; the hairline of the time under the pointer drops to it. */
 .scale{--beat-rail-y:36px;--beat-tip-drop:var(--beat-rail-y)}
 /* A wide line (the bottom row of a screen at the medium breakpoint and up) has a row for the labels. */
