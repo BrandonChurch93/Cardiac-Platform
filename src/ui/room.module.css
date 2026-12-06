@@ -287,6 +287,20 @@
       background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 88%,transparent))
     }
   }
+  /* The uncalculated plan still has four recorded readings. Preserve their
+     order and type, but don't spend a second line's height between values. */
+  .workmain[data-screen="PL-4"]:not([data-guided] *)>.wings>.rightWing>.pane:has(>dl):not(:has([data-computed-study])){
+    &>dl{margin-block:5px}
+    &>dl>div{padding-block:3px}
+    &>label,&>p,&>div:first-child>p{margin-block:5px}
+    &>section[aria-label="Local wall study"]{margin-block-start:8px}
+    &>section[aria-label="Local wall study"]>h3{margin-block:6px 4px}
+  }
+  .workmain[data-screen="PL-4"]:not([data-guided] *)>.wings>.rightWing:has(>.pane>dl):not(:has([data-computed-study])){
+    &>.panelHead{margin-bottom:5px}
+    &>.panelFoot{margin-top:4px}
+    &>.panelFoot>.workflow{padding-top:4px}
+  }
 }
   /* At the intermediate width the scan link follows tall stacked readings.
      Pair neighbouring facts in source order without shrinking the numbers. */
