@@ -152,7 +152,7 @@ test('what the free first load held is kept and said: the counted changes and th
   assert.ok(T.readingPart('sharp', x(FREE, freeLooks(STEP), [stray(), held(fb({}, STEP))])).includes('; VOID: ' + stepWords('the load of /app/sign-in/')));
 });
 
-test('the kit\'s books hand back what the watch counted outside the acts on the document just left', async () => {
+test('with no act made, the kit\'s books hand back what the watch counted on the document just left since the quiet before the reading', async () => {
   let n = 5, words = 0, origin = 7;
   const first = {quiet: quiet({layerChanges: 0}), settled: null, atReading: null, fallback: {atStart: at(), atEnd: null}};
   const see = async () => ({watching: true, origin, changes: n, nowMs: 1000, since: [canvas], layerWord: {changes: words, since: []}});
