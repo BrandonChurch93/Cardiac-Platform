@@ -50,7 +50,16 @@ export function deformPoint(p:Vector3,c:BeatConfig,signal:{vent:number;atrial:nu
   const x1=x+23.02,y1=y-4.15,z1=z-36.81,x2=x-18.2,y2=y+11.34,z2=z-45.92;
   const pad=2-smooth(9,64,x1*x1+y1*y1+z1*z1)-smooth(9,64,x2*x2+y2*y2+z2*z2);
   const settle=pad*(.92*v-1.10*fill);
-  const descend=h*(.42*76*c.longAxisShortening+.58*ring)*load*(1-.65*upper);
+  // Fade the shared axial pull down each neck, from its oblique atlas rim into its root.
+  // Only ejection supplies this correction: no new clock, change of radius or twist.
+  let axialLoad=load;
+  if(y>22&&v>0){
+    const X=x+9.8,Y=y-52.1,Z=z-8.3,U=x-9.3,V=y-34.3,W=z-18.9;
+    const aortic=smooth(-13,-1,-.14*X+.8*Y+.59*Z)*(1-smooth(196,361,X*X+Y*Y+Z*Z));
+    const pulmonary=smooth(-13,-1,-.14*U+.8*V+.59*W)*(1-smooth(361,529,U*U+V*V+W*W));
+    axialLoad-=.52*.96*v*smooth(22,24,y)*Math.max(aortic,pulmonary);
+  }
+  const descend=h*(.42*76*c.longAxisShortening+.58*ring)*axialLoad*(1-.65*upper);
   // The AV plane descends along this specimen's slanted long axis, not world Y.
   return out.set(ax+(dx*Math.cos(r)+dz*Math.sin(r))*rr+(x-vx)*distend+descend*(24.7/77),
     y-descend+atr*(2.2*fill-3.1*kick)+settle,
@@ -72,6 +81,13 @@ vec3 heartDeform(vec3 p){
  float x1=p.x+23.02,y1=p.y-4.15,z1=p.z-36.81,x2=p.x-18.2,y2=p.y+11.34,z2=p.z-45.92;
  float pad=2.-smoothstep(9.,64.,x1*x1+y1*y1+z1*z1)-smoothstep(9.,64.,x2*x2+y2*y2+z2*z2),settle=pad*(.92*v-1.10*fill);
  vec2 xz=mat2(cos(r),-sin(r),sin(r),cos(r))*vec2(p.x-ax,p.z-az)*rr;
- float descend=h*(.42*76.*heartMechanics.z+.58*t)*load*(1.-.65*u);
+ float axialLoad=load;
+ if(p.y>22.&&v>0.){
+  float X=p.x+9.8,Y=p.y-52.1,Z=p.z-8.3,U=p.x-9.3,V=p.y-34.3,W=p.z-18.9;
+  float aortic=smoothstep(-13.,-1.,-.14*X+.8*Y+.59*Z)*(1.-smoothstep(196.,361.,X*X+Y*Y+Z*Z));
+  float pulmonary=smoothstep(-13.,-1.,-.14*U+.8*V+.59*W)*(1.-smoothstep(361.,529.,U*U+V*V+W*W));
+  axialLoad-=.52*.96*v*smoothstep(22.,24.,p.y)*clamp(aortic,pulmonary,1.);
+ }
+ float descend=h*(.42*76.*heartMechanics.z+.58*t)*axialLoad*(1.-.65*u);
  return vec3(ax+xz.x+(p.x-vx)*distend+descend*(24.7/77.),p.y-descend+atr*(2.2*fill-3.1*kick)+settle,az+xz.y+(p.z-vz)*distend+descend*(15.4/77.));
 }`;
