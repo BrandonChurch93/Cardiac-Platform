@@ -57,9 +57,9 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       vec4 vessel=texture2D(heartTree,chart)*(1.-smoothstep(.12,.72,hR.y));
       float sept=(.68*fabric.b+.32*micro.b)*smoothstep(.22,.78,hFat);
       float fat=smoothstep(.12,.95,hFat+.15*(mid-.5)+.07*(fleck-.5)-.11*sept);
-      vec3 native=mix(vec3(.067,.009,.017),vec3(.261,.038,.030),smoothstep(.13,.86,broad));
-      native=mix(native,vec3(.136,.023,.039),hR.x*.64);
-      native=mix(native,mix(vec3(.206,.055,.051),vec3(.350,.109,.072),broad),hR.y*.89);
+      vec3 native=mix(vec3(.047,.0045,.0085),vec3(.236,.027,.018),smoothstep(.13,.86,broad));
+      native=mix(native,vec3(.113,.012,.023),hR.x*.64);
+      native=mix(native,mix(vec3(.166,.031,.023),vec3(.316,.080,.045),broad),hR.y*.89);
       vec3 muscle=native*mix(.74,1.24,mid);
       muscle+=vec3(.021,.010,.009)*(fleck-.50);
       vec3 lipid=mix(vec3(.30,.122,.041),vec3(.68,.402,.146),smoothstep(.14,.81,.56*mid+.24*fleck+.20*hFat));
