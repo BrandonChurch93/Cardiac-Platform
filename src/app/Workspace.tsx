@@ -3,6 +3,7 @@ import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Scree
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
 import {initial,reading,STRUCTURE_SET,STRUCTURE_STATE,type Reading,type Settings} from '../core/structure-measure';
+import {illustrativeBandEnabled} from '../core/illustrative-band';
 import {approvedPlan} from './caseSession';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport,layerNames,LayerIcon,schematic} from './Wave';
@@ -71,6 +72,7 @@ export function RecordPane({screen,patient,layout,toolsElsewhere=false,tail}:{sc
     <div className={css.instrument}><span className={css.light}/><span>Record / {patient?.patient??screen.name}</span></div>
     <h2>{title}</h2>
     {screen.code==='SY-1'&&note&&<p>{note}</p>}
+    {screen.code==='SY-1'&&illustrativeBandEnabled&&<p>In the Wave view the bright band is illustrative. Its timing follows the simulated channel; its width and path on the heart are not a computed activation front.</p>}
     {screen.code==='PO-3'&&patient?.data!=='card-only'?
       rows.length>0&&<ol className={followUp.checks} role="list" aria-label="Device checks by month" data-follow-up-checks="true">
         {rows.map((r,j)=><li key={j}><span>{r.key}</span>{' '}<strong>{r.value}</strong></li>)}
