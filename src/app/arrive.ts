@@ -9,33 +9,35 @@ import {wingTurnDeg} from './wingFit';
 // unmount and one mount in the same commit; this file gives that commit a leaving and an arriving, and touches
 // neither the heart nor the top line.
 //
-// It is a switch (row 23), not a close and then an open: the old panels and the new ones change places from the
-// same instant, and nothing waits.
+// The old leaves first and the new comes after it, and the old is quick: its words are all but gone in the first
+// tenth of a second, so the press is answered at once.
 // Leaving: as the old workspace unmounts its panels are still in the page. A copy of the old main area is taken
 // then (a plain box, no ids, names or roles, hidden from readers and from the pointer), only its glass panels are
-// shown, it stands where the old one stood, and it fades and turns away on row 23's time and curve. Never two
+// shown, it stands where the old one stood, and it fades and turns away on row 34's time and curve. Never two
 // copies: a new change takes the older copy away at once.
-// Arriving: each new panel fades in on row 23's time and curve while it turns in from its own side on top of its
-// resting turn (the move is added to the sheet's own transform, never in place of it) on row 1's spring and
-// time; its rows follow, one after another.
+// Arriving: once the old has gone each new panel turns in from its own side on top of its resting turn (the move
+// is added to the sheet's own transform, never in place of it) and fades in, on row 1; its rows follow, one
+// after another. Until the old has gone the new panels take no press (they cannot be seen yet); that is given
+// back when the old ends, and whenever the change is cut short.
 // By key, in the guided replay and on first load nothing moves. With reduced motion both are a short fade, the
 // old one first and then the new one.
 //
 // Every time and curve is config motion's (motion.rules: no move is timed by hand):
-//   row 23 "View switch": ms.interface on tokens.change, the old panels' fade and turn away and the new panels'
-//          fade; ms.interface is also the time one row takes to come.
-//   row 1  "Panel opens": ms.open on tokens.move (a spring) for the turn in, tokens.fade for a row's fade,
-//          ms.rowStagger between rows, values.scaleFrom, values.startFarEdgeRatio.
+//   row 34 "Tooltip": ms.out on tokens.fade, the shortest time in the table on a curve that starts fast: the old
+//          panels' fade and turn away.
+//   row 1  "Panel opens": ms.open on tokens.move (a spring) for the turn in, tokens.fade for the panel's and a
+//          row's fade, ms.rowStagger between rows, values.scaleFrom, values.startFarEdgeRatio.
+//   row 23 "View switch": ms.interface, the time one row takes to come.
 //   motion.reduced.fadeMs.
 type Row={n:number,ms:Record<string,number>,values:Record<string,number>,tokens:Record<string,string>};
 const row=(n:number)=>(config.motion.interactions as unknown as Row[]).find(r=>r.n===n)!;
 const tokens=config.motion.tokens as unknown as Record<string,{values?:number[]}>;
 const bezier=(name:string)=>'cubic-bezier('+tokens[name].values!.join(',')+')';
-const opens=row(1),switches=row(23);
+const opens=row(1),switches=row(23),quick=row(34);
 export const arriveMotion={
-  swap:{ms:switches.ms.interface,easing:bezier(switches.tokens.change)},   // row 23: both fades, and the old panels' turn away
+  leave:{ms:quick.ms.out,easing:bezier(quick.tokens.fade)},   // row 34: the old panels' fade and turn away
   open:sheetMotion.rise,                                   // {ms, easing}: row 1 on its spring, the turn in
-  fade:bezier(opens.tokens.fade),                          // row 1's fade, for a row
+  fade:bezier(opens.tokens.fade),                          // row 1's fade, for a panel and for a row
   rowMs:switches.ms.interface,rowStagger:opens.ms.rowStagger,
   scaleFrom:opens.values.scaleFrom,startRatio:opens.values.startFarEdgeRatio,
   turnDeg:wingTurnDeg,                                     // the wings' own resting turn, the angle a panel turns in by
@@ -186,7 +188,16 @@ function listen(){
   window.addEventListener('keydown',()=>{byKey=true},{capture:true,passive:true});
   window.addEventListener('pointerdown',()=>{byKey=false},{capture:true,passive:true});
 }
-const dropCopy=()=>{copyNow?.remove();copyNow=null;if(styles)adopt(styles.sheet,false)};
+// A new panel takes no press while it cannot be seen. Only panels that were open to a press are shut, and the
+// same ones are opened again: when the old has gone, and whenever the copy is dropped for any other reason.
+type Shut={hasAttribute(name:string):boolean,setAttribute(name:string,value:string):void,removeAttribute(name:string):void};
+export function shut(panels:Shut[]):()=>void{
+  const mine=panels.filter(p=>!p.hasAttribute('inert'));
+  for(const p of mine)p.setAttribute('inert','');
+  return()=>{for(const p of mine.splice(0))p.removeAttribute('inert')};
+}
+let letIn:(()=>void)|null=null;
+const dropCopy=()=>{copyNow?.remove();copyNow=null;if(styles)adopt(styles.sheet,false);letIn?.();letIn=null};
 const still=()=>byKey||!!document.querySelector('[data-guided]')||typeof Element.prototype.animate!=='function';
 
 // The old main area as it stands, copied for the leaving. Its panels keep the turn they had under the pointer.
@@ -241,7 +252,7 @@ function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
     return parts.every((e,k)=>{const r=e.getBoundingClientRect(),b=was[k].box;return Math.abs(r.left-b[0])<=1&&Math.abs(r.top-b[1])<=1&&Math.abs(r.width-b[2])<=1&&Math.abs(r.height-b[3])<=1});
   });
   if(!same){dropCopy();return 0}
-  const ms=reduced?m.reducedMs:m.swap.ms,easing=reduced?'linear':m.swap.easing;
+  const ms=reduced?m.reducedMs:m.leave.ms,easing=reduced?'linear':m.leave.easing;
   let last:Animation|null=null;
   for(const g of ghosts){
     const turn=reduced?null:turnOf(g,mid,m);
@@ -250,7 +261,7 @@ function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
   }
   const gone=()=>{if(copyNow===copy)dropCopy();else copy.remove()};
   if(last)last.finished.then(gone,gone);else gone();
-  return reduced?ms:0;
+  return ms;
 }
 
 function arrive(from:Left,m=arriveMotion){
@@ -266,11 +277,13 @@ function arrive(from:Left,m=arriveMotion){
     if(reduced)sheet.animate([{opacity:0},{opacity:1}],{duration:m.reducedMs,easing:'linear'});else fadeRows(rowsOf(sheet),0);
     return;
   }
-  const r=main.getBoundingClientRect(),mid=r.left+r.width/2;
-  for(const p of panelsOf(main)){
+  const r=main.getBoundingClientRect(),mid=r.left+r.width/2,panels=panelsOf(main);
+  // The copy is in the page for as long as `wait`; dropCopy, which every ending goes through, opens them again.
+  if(wait&&copyNow)letIn=shut(panels);
+  for(const p of panels){
     if(reduced){p.animate([{opacity:0},{opacity:1}],{duration:m.reducedMs,delay:wait,easing:'linear',fill:'backwards'});continue}
     const turn=turnOf(p,mid,m);
-    p.animate([{opacity:0},{opacity:1}],{duration:m.swap.ms,delay:wait,easing:m.swap.easing,fill:'backwards'});
+    p.animate([{opacity:0},{opacity:1}],{duration:m.open.ms,delay:wait,easing:m.fade,fill:'backwards'});
     if(turn){
       const timing={duration:m.open.ms,delay:wait,fill:'backwards' as const,composite:'add' as const},frames=[{transform:turn.from},{transform:turn.to}];
       try{p.animate(frames,{...timing,easing:m.open.easing})}catch{try{p.animate(frames,{...timing,easing:m.fade})}catch{/* no added moves here: the fade alone */}}

@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {arriveMotion,atFirstSign,edgeRatio,fate,firstSigns,leavingSelector,lookFrom,rowDelays} from './arrive';
+import {arriveMotion,atFirstSign,edgeRatio,fate,firstSigns,leavingSelector,lookFrom,rowDelays,shut} from './arrive';
 import {config} from './routes';
 
 type Row={n:number,ms:Record<string,number>,values:Record<string,number>,tokens:Record<string,string>};
@@ -15,8 +15,8 @@ describe('a change of screen: the times and curves',()=>{
     expect(arriveMotion.scaleFrom).toBe(row(1).values.scaleFrom);
     expect(arriveMotion.startRatio).toBe(row(1).values.startFarEdgeRatio);
     expect(arriveMotion.fade).toBe('cubic-bezier('+tokens[row(1).tokens.fade].values!.join(',')+')');
-    expect(arriveMotion.swap.ms).toBe(row(23).ms.interface);
-    expect(arriveMotion.swap.easing).toBe('cubic-bezier('+tokens[row(23).tokens.change].values!.join(',')+')');
+    expect(arriveMotion.leave.ms).toBe(row(34).ms.out);
+    expect(arriveMotion.leave.easing).toBe('cubic-bezier('+tokens[row(34).tokens.fade].values!.join(',')+')');
     expect(arriveMotion.rowMs).toBe(row(23).ms.interface);
     expect(arriveMotion.reducedMs).toBe(config.motion.reduced.fadeMs);
   });
@@ -121,5 +121,25 @@ describe('the style rules are read before a press can need them',()=>{
   });
   it('is asked for where the page starts to listen',()=>{
     expect(source).toMatch(/function listen\(\)\{[^}]*atFirstSign\(window,\(\)=>\{stylesOf\(\)\}\)/);
+  });
+});
+
+describe('a new panel takes no press until it shows',()=>{
+  const panel=(inert=false)=>{const has=new Set<string>(inert?['inert']:[]);
+    return {has,hasAttribute:(n:string)=>has.has(n),setAttribute:(n:string)=>{has.add(n)},removeAttribute:(n:string)=>{has.delete(n)}}};
+  it('shuts the panels, and opens the same ones again',()=>{
+    const a=panel(),b=panel(),open=shut([a,b]);
+    expect([a.has.has('inert'),b.has.has('inert')]).toEqual([true,true]);
+    open();expect([a.has.has('inert'),b.has.has('inert')]).toEqual([false,false]);
+  });
+  it('leaves shut a panel that was shut before, and opens nothing twice',()=>{
+    const a=panel(true),b=panel(),open=shut([a,b]);
+    open();expect([a.has.has('inert'),b.has.has('inert')]).toEqual([true,false]);
+    b.has.add('inert');open();expect(b.has.has('inert')).toBe(true);
+  });
+  it('is given back wherever the copy is dropped, and the old is the quickest row with a fast start',()=>{
+    expect(source).toMatch(/const dropCopy=\(\)=>\{[^}]*letIn\?\.\(\);letIn=null\}/);
+    const outs=rows.filter(r=>tokens[r.tokens.fade]?.values&&r.tokens.fade==='E-out'&&typeof r.ms.out==='number').map(r=>r.ms.out);
+    expect(arriveMotion.leave.ms).toBe(Math.min(...outs));
   });
 });
