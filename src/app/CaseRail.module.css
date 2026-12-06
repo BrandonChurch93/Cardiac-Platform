@@ -92,7 +92,7 @@
     display: flex; align-items: flex-start; justify-content: center;
   }
   .rail .specimen img {
-    width: 132px; max-width: none; flex: none; height: 132px;
+    width: min(132px,105.6%); max-width: none; flex: none; height: auto; aspect-ratio: 1;
     margin-top: -13px; object-fit: contain;
   }
   .rail .identity { order: 3; justify-content: center; margin: 6px 0 4px; }
