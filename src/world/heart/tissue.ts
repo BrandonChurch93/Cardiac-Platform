@@ -64,10 +64,10 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       muscle+=vec3(.045,.013,.014)*(fleck-.50);
       vec3 lipid=mix(vec3(.48,.125,.014),vec3(1.0,.376,.052),smoothstep(.14,.81,.56*mid+.24*fleck+.20*hFat));
       vec3 flesh=mix(muscle,lipid,fat);
-      flesh=mix(flesh,vec3(.210,.077,.061),.14*vessel.b);
-      flesh=mix(flesh,vec3(.255,.012,.018),vessel.r*.53);
+      flesh=mix(flesh,vec3(.172,.040,.034),.14*vessel.b);
+      flesh=mix(flesh,vec3(.283,.002,.006),vessel.r*.53);
       flesh=mix(flesh,vec3(.084,.026,.045),vessel.g*.62);
-      flesh=mix(flesh,mix(vec3(.158,.016,.027),vec3(.34,.051,.041),mid),smoothstep(.075,.78,hC.r)*.88);
+      flesh=mix(flesh,mix(vec3(.151,.006,.011),vec3(.346,.021,.018),mid),smoothstep(.075,.78,hC.r)*.88);
       flesh=mix(flesh,vec3(.093,.025,.046),smoothstep(.07,.77,hC.g)*.86);
       flesh*=1.-.24*hC.b;
       // One translucent connective film crosses adipose, arteries and muscle.
@@ -86,6 +86,8 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       // Reuse the registered vessel relief and the sampled fibres; lipid softens the fine muscle grain.
       float fibreLift=(1.-.72*fat)*(.035*runnel+.027*micro.r);
       float relief=.046*yarn+.089*veil+.050*mid+.016*fleck+.003*fine-.08*sept+.072*vessel.a+fibreLift;
+      // Suppress the milky glint on fat only over the registered arterial cores, without widening their footprint.
+      float fatArtery=fat*vessel.r;
       // The baked region and lumen weights distinguish atrial tissue, outer wall, and the bore.
       // One local volume read: long axial cords on the trunks, shorter oblique folds on the ears.
       float trunk=smoothstep(.22,.85,hR.y)*(1.-smoothstep(.10,.80,hR.w));
@@ -109,7 +111,7 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.080*veil+.052*mid+.023*runnel+.040*yarn+.003*fine-.019*sept+.44*fibreLift+.61*localRelief);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
       material.clearcoat=mix(.07,.96,wet)*(1.-.48*hR.z);material.clearcoatRoughness=mix(.34,.064,wet)+.035*trunk;
-      material.specularColor*=mix(.53,1.06,wet)*(1.-.48*hR.z)*(1.-.48*fold);`);
+      material.specularColor*=mix(.53,1.06,wet)*(1.-.48*hR.z)*(1.-.48*fold)*(1.-.35*fatArtery);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
       reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.25,.095,.044)*edge*(.44+fat);
