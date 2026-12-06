@@ -87,7 +87,7 @@ it('never returns more chips than the chip row has room for, and closes the olde
 });
 
 // Every element drawn as a glass panel carries the marker the arrangement gave it.
-const glass=/<(section|aside)\b[^>]*class="[^"]*(?:_pane_|_leftWing_|_layers_|_findings_)[^"]*"[^>]*>/g;
+const glass=/<(section|aside)\b[^>]*class="[^"]*(?:_pane_|_leftWing_|_layers_|_findings_|_boardPane_)[^"]*"[^>]*>/g;
 const marks=(h:string,role:string)=>[...h.matchAll(new RegExp('data-layout-role="'+role+'"','g'))].length;
 function screen(path:string){
   const r=addresses.get(path)!;if(r.kind!=='screen')throw Error(path);
@@ -100,7 +100,9 @@ it('marks every drawn panel on every screen in every band, within the caps',()=>
   for(const b of ['wide','medium','sheet'] as Band[])for(const [path,r] of addresses){
     if(r.kind!=='screen')continue;band=b;const h=screen(path),panels=[...h.matchAll(glass)].map(m=>m[0]);
     const list=['IN-2','IN-3'].includes(r.screen.code);
-    expect(panels.length,b+' '+path).toBe(list?0:b==='wide'?2:1);
+    // A case list's board is the screen's one main panel from the medium breakpoint up (the lead's
+    // ruling of 6:22 PM MT, 5 December 2026); below it the list is the sheet's content, no panel.
+    expect(panels.length,b+' '+path).toBe(list?(b==='sheet'?0:1):b==='wide'?2:1);
     if(b==='sheet'){
       // Below the medium breakpoint the surface is the sheet (the lead's rulings of 10:20 PM and
       // 11:08 PM MT, 4 December 2026): the role "sheet" stands once, on the sheet's own element,
@@ -131,7 +133,7 @@ it('marks every drawn panel on every screen in every band, within the caps',()=>
         expect(inside,b+' '+path).toBeTruthy();expect(inside,b+' '+path).not.toContain('data-layout-role');
       }
     }
-    expect(marks(h,'main'),b+' '+path).toBe(list||b==='sheet'?0:1);
+    expect(marks(h,'main'),b+' '+path).toBe(b==='sheet'?0:1);
     expect(marks(h,'supporting'),b+' '+path).toBe(!list&&b==='wide'?1:0);
     expect(marks(h,'sheet'),b+' '+path).toBe(b==='sheet'?1:0);
     // A folded panel is a chip button with its own open order, not a hidden panel.

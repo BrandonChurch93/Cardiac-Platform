@@ -26,13 +26,13 @@ it('keeps internal route tokens out of workspace prose and accessible labels, no
     expect(h,path).toContain('data-screen="'+r.screen.code+'"');
     expect(text(h),path).not.toMatch(planning);
     for(const [,label] of h.matchAll(/\baria-label="([^"]*)"/g))expect(label,path).not.toMatch(planning);
-    // The stage paints no caption: its state is in its accessible name. Only the 36 screens' call claims a stage.
+    // The stage paints no caption: its state is in its accessible name. The call claims the stage on every
+    // screen, the two case lists with the 36 (the lead's ruling of 6:22 PM MT, 5 December 2026, point 6).
     const figure=h.match(/<figure\b[^>]*\baria-label="Heart workspace, [^"]*"[\s\S]*?<\/figure>/)![0];
     expect(figure.match(/\baria-label="([^"]*)"/)![1],path).toBe('Heart workspace, '+r.screen.heartState);
     expect(figure,path).not.toContain('<figcaption');expect(text(figure),path).toBe('');
-    const claims=r.screen.code!=='IN-2'&&r.screen.code!=='IN-3';
-    expect(/^<figure\b[^>]*\bdata-layout-role="stage"/.test(figure),path).toBe(claims);
-    expect(h.match(/data-layout-role="stage"/g)??[],path).toHaveLength(claims?1:0);
+    expect(/^<figure\b[^>]*\bdata-layout-role="stage"/.test(figure),path).toBe(true);
+    expect(h.match(/data-layout-role="stage"/g)??[],path).toHaveLength(1);
     if(r.patient)expect(text(h),path).toContain(r.patient.id);
     if(r.screen.code==='FI-4'&&r.patient?.slug===demo.slug)expect(text(h)).toContain('34 × 9 mm');
     if(r.screen.code==='PL-7'&&r.patient?.data==='calloway')expect(text(h)).toContain('Record / '+r.patient.patient);
