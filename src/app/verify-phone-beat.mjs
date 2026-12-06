@@ -108,23 +108,30 @@ try{
       const range=page.locator('[data-beat-line] input[type=range]');await range.focus();
       // One move is one message (the lead's law of 4 December, 9:57 PM): each key that moves the
       // scrubber sends the scene one transport payload, a pause at the place the scrubber then reads.
-      // A move is a key that changed the scrubber's value, read before and after that key; a key that
-      // changed nothing (End on a scrubber already at its end) is no move and owes no message. After
-      // End the value reads the scrubber's end and after Home its start, whatever it read before
-      // (the lead, 7:13 PM MT, 5 December 2026).
+      // By the lead's ruling of 8:15 PM MT, 5 December 2026, which replaces that of 7:13 PM:
+      // after each key the scrubber reads where that key sends it, read after that key: End its max, Home
+      // its min, ArrowRight more than before and at most its max, by the scrubber's own step where it gives
+      // one. A miss fails and names the key. A key owes one message where it changed the value, or where
+      // the line was playing before it; otherwise none (End on a scrubber already at its end).
       const scrub=async(keys,name)=>{
-        const before=(await page.evaluate(read)).sent.length;let moves=0;
-        for(const k of keys){const was=await range.inputValue();await page.keyboard.press(k);if(await range.inputValue()!==was)moves++}
+        const before=(await page.evaluate(read)).sent.length,misses=[];let moves=0,owed=0;
+        for(const [i,k] of keys.entries()){
+          const was=await range.evaluate(e=>({value:+e.value,max:+e.max,min:+e.min,step:e.hasAttribute('step')&&Number.isFinite(+e.step)?+e.step:null,playing:e.closest('[data-beat-line]').getAttribute('data-beat-line')==='playing'}));
+          await page.keyboard.press(k);const now=+await range.inputValue();
+          if(now!==was.value)moves++;if(now!==was.value||was.playing)owed++;
+          const sends=k==='End'?'its end '+was.max:k==='Home'?'its start '+was.min:k==='ArrowRight'?(was.step===null?'more than '+was.value:String(Math.min(was.max,was.value+was.step)))+', more than before and at most '+was.max:null;
+          const miss=k==='End'?now!==was.max:k==='Home'?now!==was.min:k==='ArrowRight'?!(now>was.value&&now<=was.max&&(was.step===null||now===Math.min(was.max,was.value+was.step))):false;
+          if(miss)misses.push('in a scrub to '+name+' key '+(i+1)+' of '+keys.length+' ('+k+') left the scrubber at '+now+' from '+was.value+'; it sends it to '+sends);
+        }
         await page.waitForTimeout(250);const s=await page.evaluate(read),messages=s.sent.slice(before);
-        return {to:name,position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,sceneBeat),line:s.line,keys:keys.length,moves,messages,
-          owed:keys.at(-1)==='End'?+await range.getAttribute('max'):keys.at(-1)==='Home'?+await range.getAttribute('min'):null};
+        return {to:name,position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,sceneBeat),line:s.line,keys:keys.length,moves,owed,misses,messages};
       };
-      const placed=s=>{if(s.owed!==null&&s.position!==s.owed)fail.push('after a scrub to '+s.to+' the scrubber reads '+s.position+', not '+s.owed)};
+      const placed=s=>fail.push(...s.misses);
       row.scrub=[await scrub(['End'],'the end'),await scrub(['Home'],'the start'),await scrub(Array(12).fill('ArrowRight'),'twelve steps')];
       // The beat's end and its start are one place in the beat.
       for(const s of row.scrub)if(s.apart>2||s.line!=='paused')fail.push('after a scrub to '+s.to+' the heart is '+s.apart+' ms from the page: '+JSON.stringify(s));
-      const oneEach=s=>s.messages.length===s.moves&&s.messages.every(d=>d&&d.transport==='pause'&&Object.keys(d).sort().join(',')==='positionMs,speed,transport')&&(!s.messages.length||s.messages.at(-1).positionMs===s.position);
-      for(const s of row.scrub){placed(s);if(!oneEach(s))fail.push('a scrub to '+s.to+' ('+s.keys+' keys, '+s.moves+' moves) sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
+      const oneEach=s=>s.messages.length===s.owed&&s.messages.every(d=>d&&d.transport==='pause'&&Object.keys(d).sort().join(',')==='positionMs,speed,transport')&&(!s.messages.length||s.messages.at(-1).positionMs===s.position);
+      for(const s of row.scrub){placed(s);if(!oneEach(s))fail.push('a scrub to '+s.to+' ('+s.keys+' keys, '+s.moves+' moves, '+s.owed+' messages owed) sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
       // 5. Speed: at each speed, play for a while; how far each moved against the clock.
       row.speeds=[];
       for(const speed of [1,0.5,w.playhead.speed.value]){
@@ -147,12 +154,12 @@ try{
         if(!both.within)fail.push('playing at '+speed+'x: the page is not at the last drawn picture\'s time: '+JSON.stringify(both.rows.filter(r=>!r.equal)));
         if(rec.apartAfterPause>2)fail.push('after playing at '+speed+'x and pausing the heart is '+rec.apartAfterPause+' ms from the page');
       }
-      // The same while the line plays: one move stops it and places it with one message.
+      // The same while the line plays: one key stops it and places it with one message, whether or not it changed the value.
       await page.getByRole('button',{name:'Play wave'}).tap();await page.waitForTimeout(300);await range.focus();
       row.scrubWhilePlaying=await scrub(['Home'],'the start while playing');
       {const s=row.scrubWhilePlaying;
         if(s.apart>2||s.line!=='paused')fail.push('after a scrub to '+s.to+' the heart is '+s.apart+' ms from the page: '+JSON.stringify(s));
-        placed(s);if(!oneEach(s))fail.push('a scrub to '+s.to+' ('+s.keys+' keys, '+s.moves+' moves) sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
+        placed(s);if(!oneEach(s))fail.push('a scrub to '+s.to+' ('+s.keys+' keys, '+s.moves+' moves, '+s.owed+' messages owed) sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
       // 6. The press and the playhead (the lead's order of 5 December, 10:08 AM MT, and ruling of 10:13 AM). The thumb's
       // width is read from the page, the property --beat-thumb on the line. The input must stand one thumb wider than
       // the scale, half at each end; a press at each end, each quarter and the middle of the scale must bring the
