@@ -13,6 +13,11 @@ export function flowCase(a:FlowRoute):string|undefined {
 const anchor='#include <alphamap_fragment>';
 const pigment=`
   float crest=smoothstep(.075,.69,hC.r)*(1.-smoothstep(.035,.27,max(hC.g,vessel.g)));
+  // The draped crown can cover both faces of the basal auricular fold.
+  // Only there does the independently baked artery chart arbitrate its edge.
+  float rootFold=(1.-smoothstep(-10.,0.,hRest.x))*smoothstep(2.,10.,hRest.y)
+    *smoothstep(.15,.70,max(hR.x,hR.z));
+  crest*=1.-rootFold*(1.-smoothstep(.025,.18,vessel.r));
   float shown=smoothstep(-5.,5.,hRest.y-mix(34.,-68.,flowReveal));
   float accent=.85+.10*flowLive*clamp(heartSignal.x,0.,1.);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.49,.72,.81)*(.88+.12*mid),crest*shown*accent);
@@ -30,7 +35,7 @@ export function withFlowView<F extends Fixture>(organ:Object3D,fixture:F,route:(
       s.uniforms.flowReveal=reveal;s.uniforms.flowLive=live;
       s.fragmentShader='uniform float flowReveal,flowLive; uniform vec2 heartSignal;\n'+s.fragmentShader.replace(anchor,pigment+anchor);
     };
-    material.customProgramCacheKey=function(){return key.call(this)+(on?'/fi7-crest-v1':'');};
+    material.customProgramCacheKey=function(){return key.call(this)+(on?'/fi7-crest-v2':'');};
     return ()=>{material.onBeforeCompile=make;material.customProgramCacheKey=key;};
   });
   const prior=fixture.beforeSample,dispose=fixture.dispose;
