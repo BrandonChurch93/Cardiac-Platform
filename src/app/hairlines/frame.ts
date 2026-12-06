@@ -159,6 +159,22 @@ export function capHeight(viewportHeight: number, heartHeight: number): number {
 /** The dot's radius for a capital height: K1's dot is 10 px across beside 20 px capitals. */
 export const dotRadius = (cap: number) => cap * k1.dotPx / k1.capPx / 2;
 
+/**
+ * How small the words may be made for a label that has no room (ruling of the lead, 3:00 PM MT, 6 December 2026): "whole
+ * pixels of capital height, the largest that fits. Floor 0.80 of the present size; under the floor the label is hidden
+ * as now." The present size is the size laid (`capHeight`).
+ */
+export const smallestWordsShare = 0.8;
+/**
+ * The capital heights to try under the size laid, the largest first: whole pixels, none under the lead's floor and none
+ * under the kit's text limit (`layout.text.minCapShare` of the screen's height), which stands where it is the higher.
+ */
+export function capsToTry(laid: number, viewportHeight: number): number[] {
+  const out: number[] = [];
+  for (let cap = laid - 1; cap / laid >= smallestWordsShare && cap >= config.layout.text.minCapShare * viewportHeight; cap--) out.push(cap);
+  return out;
+}
+
 export type PanelBox = {role: string, box: Box};
 /** A panel row that owns a line to the tissue: the anchor it names and the row's box on screen. */
 export type SourceRow = {anchor: string, box: Box, /** The box of the panel the row lies in, as it shows on screen. */ panel?: Box | null,
@@ -308,6 +324,35 @@ export function layOut(scene: Scene, previous: Solution | null = null): Layout {
     spots: scene.spots ?? [], spotClear: config.layout.minTouchPx / 2, touch: !!scene.touch,
   };
   return {input, solution: solve(input, previous), sources};
+}
+
+const besideTheHeart = (rail: Rail) => rail === 'left' || rail === 'right';
+/**
+ * The layout for a frame and the size of its words (rulings of the lead, 3:00 PM MT, 6 December 2026). The words stand at
+ * the size laid unless a label is hidden there as `no-room` and a smaller size brings it back beside the wall: "Trigger:
+ * only for a label that would otherwise be hidden as no-room and that a smaller size brings back beside the wall. Never
+ * to win a place above, below or across the heart." And: "one size for every label on the screen, the smallest that any
+ * shown label needs."
+ *
+ * `sceneAt` gives the frame with its words measured at a capital height. A smaller size is taken only if at that size
+ * every label that stood at the size laid still stands, on a rail beside the heart or on the rail it had; and every
+ * label it adds was hidden as `no-room` and stands on a rail beside the heart. Of such sizes the one that brings back the
+ * most labels is taken, and of those the largest. Where there is none the answer is the one at the size laid: the label
+ * is hidden as now. It is asked where a layout is solved, from resting values, so the size holds while the layout does.
+ */
+export function layOutFor(laid: number, viewportHeight: number, sceneAt: (cap: number) => Scene, previous: Solution | null = null): {cap: number, layout: Layout} {
+  const full = layOut(sceneAt(laid), previous), stood = full.solution.shown;
+  const noRoom = full.solution.hidden.filter(h => h.reason === 'no-room').map(h => h.id);
+  let best = {cap: laid, layout: full}, most = 0;
+  if (!noRoom.length) return best;
+  for (const cap of capsToTry(laid, viewportHeight)) {
+    const layout = layOut(sceneAt(cap), previous), shown = layout.solution.shown;
+    const still = stood.every(was => shown.some(p => p.id === was.id && (besideTheHeart(p.rail) || p.rail === was.rail)));
+    const back = shown.filter(p => !stood.some(was => was.id === p.id));
+    if (!still || !back.every(p => noRoom.includes(p.id) && besideTheHeart(p.rail)) || back.length <= most) continue;
+    best = {cap, layout}; most = back.length;
+  }
+  return best;
 }
 
 export type DrawnLine = {id: string, kind: 'label' | 'source', anchor: string, /** The dot, where the scene drew its tissue on this frame; then the far end. */ line: Seg, box: Box | null, rail: Rail | null};

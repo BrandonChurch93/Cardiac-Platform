@@ -1013,3 +1013,98 @@ describe('the audit knows where words may stand about the heart, without the sol
     }
   });
 });
+
+// Ruling of the lead, 3:00 PM MT, 6 December 2026, after the sweep found words right of the heart standing over the main
+// wall's upper edge with their line running up the heart: the place over a wall's upper edge is closed to a dot that
+// rests in the lower half of the heart's outline box, and the place under its lower edge to a dot that rests in the
+// upper half; the same halves as the ruling for words above and below. "A hidden label is better than a line up the
+// heart." The wall is the one the words have gone round: a surface in their column that stands level with their dot.
+describe('words beside the heart go round a wall only on the half their dot rests in', () => {
+  const f = fixture('wide'), base = inputFor(f), [l, t, r, b] = base.heart.outline, {width: W, height: H} = base.viewport;
+  const sp = resolveSpacing(base), size = labelSize('0.29 m/s', H, b - t), {width: w, height: h} = size, middle = (t + b) / 2;
+  // Nothing may stand left of the heart, and the wall on its right leaves less than the words' width beside it.
+  const left = {role: 'card', box: [0, 0, l - 2, H] as Box}, edge = r + sp.gap + w / 2;
+  const wall = (top: number, bottom: number) => ({role: 'main', box: [edge, top, W, bottom] as Box});
+  const one = (dot: Pt, obstacles: SolveInput['obstacles']): SolveInput => ({...base, anchors: [{id: 'a', screen: dot, facing: true}], sizes: {a: size}, obstacles});
+  const upper: Pt = [r - 40, middle - 100], lower: Pt = [r - 40, middle + 100];
+  const top = middle - 200, bottom = middle + 200;
+  const hiddenAlone = [{id: 'a', reason: 'no-room'}];
+
+  it('is hidden as no-room where the only room is past the wall on the other half', () => {
+    // The dot in the lower half, the wall down to the foot of the screen: the only room is over its upper edge.
+    const over = solve(one(lower, [left, wall(top, H)]));
+    expect(over.shown).toEqual([]);
+    expect(over.hidden).toEqual(hiddenAlone);
+    // And its mirror: the dot in the upper half, the wall from the head of the screen, the only room under its lower edge.
+    expect(solve(one(upper, [left, wall(0, bottom)])).hidden).toEqual(hiddenAlone);
+  });
+
+  it('stands past the wall on its own half, and the audit passes it', () => {
+    for (const [dot, obstacles, over] of [[upper, [left, wall(top, H)], true], [upper, [left, wall(top, bottom)], true], [lower, [left, wall(0, bottom)], false], [lower, [left, wall(top, bottom)], false]] as const) {
+      const input = one(dot, [...obstacles]), answer = solve(input);
+      expect(boxes(answer).map(p => p.slice(0, 2))).toEqual([['a', 'right']]);
+      const box = answer.shown[0].box;
+      expect(over ? box[3] <= top - sp.clearance : box[1] >= bottom + sp.clearance).toBe(true);
+      expect(audit(input, answer)).toEqual([]);
+    }
+  });
+
+  it('decides the half by the middle of the outline box: a dot on the middle may go either way, a dot one pixel off it only its own', () => {
+    const on: Pt = [r - 40, middle];
+    expect(ids(solve(one(on, [left, wall(top, H)])))).toEqual(['a']);
+    expect(ids(solve(one(on, [left, wall(0, bottom)])))).toEqual(['a']);
+    expect(solve(one([r - 40, middle + 1], [left, wall(top, H)])).hidden).toEqual(hiddenAlone);
+    expect(solve(one([r - 40, middle - 1], [left, wall(0, bottom)])).hidden).toEqual(hiddenAlone);
+    expect(ids(solve(one([r - 40, middle + 1], [left, wall(0, bottom)])))).toEqual(['a']);
+    expect(ids(solve(one([r - 40, middle - 1], [left, wall(top, H)])))).toEqual(['a']);
+  });
+
+  it('asks nothing about a surface that is not level with the dot: the foot of the screen is under every place beside the heart', () => {
+    // A strip across the foot, as the screen's bottom line is, and a wall that begins under the dot: the words stand
+    // beside their dot, over both, and no line runs up the heart for it.
+    for (const obstacles of [[left, {role: 'chrome', box: [0, b + 40, W, H] as Box}], [left, wall(lower[1] + 60, H)]]) {
+      const input = one(lower, obstacles), answer = solve(input);
+      expect(boxes(answer).map(p => p.slice(0, 2))).toEqual([['a', 'right']]);
+      expect(audit(input, answer)).toEqual([]);
+    }
+    // And the mirror, a wall that ends over the dot.
+    const input = one(upper, [left, wall(0, upper[1] - 60)]), answer = solve(input);
+    expect(ids(answer)).toEqual(['a']);
+    expect(audit(input, answer)).toEqual([]);
+  });
+
+  it('does not keep a place past the wall on the other half from the answer before', () => {
+    const box: Box = [r + sp.gap, top - sp.clearance - h - 20, r + sp.gap + w, top - sp.clearance - 20];
+    const before = (dot: Pt): Solution => ({shown: [{id: 'a', rail: 'right', box, line: [dot, attachPoint('right', box, sp.pad)]}], hidden: [], kept: 0});
+    // Its own half open: it goes there.
+    const moved = solve(one(lower, [left, wall(top, bottom)]), before(lower));
+    expect(moved.kept).toBe(0);
+    expect(moved.shown[0].box[1] >= bottom + sp.clearance).toBe(true);
+    // Its own half filled: it is hidden, not left with its line up the heart.
+    const hidden = solve(one(lower, [left, wall(top, H)]), before(lower));
+    expect(hidden.shown).toEqual([]);
+    expect(hidden.hidden).toEqual(hiddenAlone);
+    // The same place is kept for a dot that rests in the upper half.
+    const kept = solve(one(upper, [left, wall(top, H)]), before(upper));
+    expect(kept.kept).toBe(1);
+    expect(kept.shown[0].box).toEqual(box);
+  });
+
+  it('is named by the audit, without the solver, and asked of the dot at rest', () => {
+    const put = (dot: Pt, box: Box): Solution => ({shown: [{id: 'a', rail: 'right', box, line: [dot, attachPoint('right', box, sp.pad)]}], hidden: [], kept: 0});
+    const over: Box = [r + sp.gap, top - sp.clearance - h, r + sp.gap + w, top - sp.clearance], under: Box = [r + sp.gap, bottom + sp.clearance, r + sp.gap + w, bottom + sp.clearance + h];
+    const input = (dot: Pt) => one(dot, [wall(top, bottom)]);
+    expect(audit(input(lower), put(lower, over))).toEqual(['words over main for a dot that rests in the heart\'s lower half: a']);
+    expect(audit(input(upper), put(upper, under))).toEqual(['words under main for a dot that rests in the heart\'s upper half: a']);
+    expect(audit(input(upper), put(upper, over))).toEqual([]);
+    expect(audit(input(lower), put(lower, under))).toEqual([]);
+    // A dot exactly on the middle may go either way.
+    expect(audit(input([r - 40, middle]), put([r - 40, middle], over))).toEqual([]);
+    expect(audit(input([r - 40, middle]), put([r - 40, middle], under))).toEqual([]);
+    // Through `follow`: a dot that rests two pixels under the middle and is drawn on this frame ten pixels higher.
+    const rest: Pt = [r - 40, middle + 2], drawn: Pt = [r - 40, middle - 8];
+    const asDrawn = (i: SolveInput): SolveInput => ({...i, anchors: i.anchors.map(a => ({...a, screen: drawn}))});
+    expect(audit(asDrawn(input(rest)), follow(put(rest, under), {a: drawn}))).toEqual([]);
+    expect(audit(asDrawn(input(rest)), follow(put(rest, over), {a: drawn}))).toEqual(['words over main for a dot that rests in the heart\'s lower half: a']);
+  });
+});

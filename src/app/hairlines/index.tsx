@@ -29,7 +29,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, readPicture, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Picture, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOutFor, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, readPicture, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Picture, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, layerOn, layersOff, layersOffAttribute, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {stepMs, timings, unborn, type Look, type Manner} from './motion';
@@ -68,7 +68,13 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   const page = new Map<string, Parts>();
   const sizes = new Map<string, Size>(), spots = new Map<string, HTMLButtonElement>();
   let code = '', state = '', labels: Label[] = [], first = true;
-  let cap = 0, ratio = 0, key = '', layout: Layout | null = null;
+  /**
+   * The size of the words: `laid` is the capital height the screen and the heart ask for (frame.ts, capHeight); `cap` is
+   * the one in use, which is smaller only where a label had no room beside the wall and a smaller size brought it back
+   * (frame.ts, layOutFor; rulings of the lead, 3:00 PM MT, 6 December 2026). One size for every label; the dots follow
+   * it. `written` is the capital height whose font stands on the layer's element at this moment.
+   */
+  let cap = 0, laid = 0, written = 0, ratio = 0, key = '', layout: Layout | null = null;
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
   let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
@@ -162,13 +168,22 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     return capRatio;
   };
 
-  const sizeOf = (label: Label): Size => {
-    const known = sizes.get(label.id + '\n' + label.text);
+  /** The layer's one font, for a capital height. */
+  const write = (height: number) => {
+    if (height === written) return;
+    written = height;
+    root.style.setProperty('--hairline-font', px(height / ratio) + 'px');
+  };
+  /** A label's words as they measure at a capital height: at the one in use unless another is asked. The font in use is put back before it answers. */
+  const sizeOf = (label: Label, height = cap): Size => {
+    const name = height + '\n' + label.id + '\n' + label.text, known = sizes.get(name);
     if (known) return known;
+    write(height);
     measure.textContent = label.text;
     const box = measure.getBoundingClientRect(), size = {width: Math.ceil(box.width), height: Math.ceil(box.height)};
     measure.textContent = '';
-    sizes.set(label.id + '\n' + label.text, size);
+    write(cap);
+    sizes.set(name, size);
     return size;
   };
 
@@ -523,10 +538,11 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     }
 
     const wantCap = capHeight(viewport.height, drawn.envelope[3] - drawn.envelope[1]);
-    if (wantCap !== cap) {
-      cap = wantCap; ratio ||= capShare();
-      root.style.setProperty('--hairline-font', px(cap / ratio) + 'px');
-      sizes.clear();
+    if (wantCap !== laid) {
+      // Another size is laid: the words stand at it until the next layout has asked whether a label needs them smaller.
+      laid = cap = wantCap; ratio ||= capShare();
+      write(cap);
+      sizes.clear(); key = '';
     }
 
     // Which labels are asked for: those the screen shows at load, the selected, and the one the pointer has rested on.
@@ -538,8 +554,13 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     const wider = medium ? medium.matches : true;
     const sources = rows(), sourced = sourceLines(drawn, sources, viewport, undefined, wider);
     // A spot is offered only where its label could stand: not where a label shown at load or a row's line holds the dot's place.
-    const all = Object.fromEntries(labels.map(l => [l.id, sizeOf(l)]));
-    reachable = spotsFor(labels, drawn.anchors, walls, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel, places: s.places}))});
+    // Both are of a size of the words: every label's words as they measure at it, and the spots offered beside them.
+    const wordsAt = (height: number) => {
+      const all = Object.fromEntries(labels.map(l => [l.id, sizeOf(l, height)]));
+      return {all, reachable: spotsFor(labels, drawn.anchors, walls, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel, places: s.places}))})};
+    };
+    let words = wordsAt(cap);
+    reachable = words.reachable;
     hover = hoverAt(hover, pointer && !onPanel(pointer.at, surfaces) ? pointer : null, reachable, touchRadius, now);
     /** A selected label lets go, in the unpin time. */
     const release = (ids: readonly string[]) => {
@@ -548,26 +569,32 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     };
     let asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
 
-    const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected], wasAway), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: walls, rows: sources,
+    const sceneOf = (wanted: Label[], {all, reachable} = words): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected], wasAway), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: walls, rows: sources,
       // Every spot of the frame, asked for or not: words and lines keep a finger's reach from each. And whether a finger is the pointer here.
       spots: spotsAtRest(reachable, labels, drawn.anchors), touch: touchSize(wider, !!coarse?.matches), mediumOrWider: wider});
-    let scene = sceneOf(asked), nextKey = layoutKey(scene);
-    if (nextKey !== key || !layout) {
+    if (layoutKey(sceneOf(asked)) !== key || !layout) {
       // A frame held for study is laid out from itself alone. A live heart that is turning keeps a label in its slot while it can.
       const before = frozen ? null : layout?.solution ?? null;
-      layout = layOut(scene, before);
+      // The layout and the size of its words are one answer (frame.ts, layOutFor): asked from the size laid each time, so
+      // a size once taken holds while the layout does, through the beat, and is let go when no label needs it.
+      const tried = new Map<number, ReturnType<typeof wordsAt>>([[cap, words]]);
+      const at = (height: number) => { const known = tried.get(height) ?? wordsAt(height); tried.set(height, known); return known; };
+      const solved = (wanted: Label[]) => layOutFor(laid, viewport.height, height => sceneOf(wanted, at(height)), before);
+      let found = solved(asked);
       // Pressed always means shown: a selected label whose dot another now shares, or that has no slot, lets go. The
       // newest selection stands, so pressing a spot beside a selected one takes its place. And the limit holds at
       // every moment: when a new line would pass it, the oldest selected label lets go. A selection that is away is
       // not counted and blocks nothing; it lets go only when it faces again and no line is free.
-      const out = givingWay(layout.solution, asked, [...selected], sourced.length, wasAway);
+      const out = givingWay(found.layout.solution, asked, [...selected], sourced.length, wasAway);
       if (out.length) {
         release(out);
         asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
-        scene = sceneOf(asked); nextKey = layoutKey(scene);
-        layout = layOut(scene, before);
+        found = solved(asked);
       }
-      key = nextKey;
+      layout = found.layout;
+      words = at(found.cap); reachable = words.reachable;
+      cap = found.cap; write(cap);
+      key = layoutKey(sceneOf(asked));
       wasAway = away(layout.solution, [...selected]);
     }
     // A selected label whose tissue has turned away leaves in the unpin time. It stays selected.

@@ -885,3 +885,115 @@ describe('where the scene says each site\'s places through the beat (ruling of t
     });
   });
 });
+
+// Smaller words (rulings of the lead, 3:00 PM MT, 6 December 2026): "Trigger: only for a label that would otherwise be hidden
+// as no-room and that a smaller size brings back beside the wall. Never to win a place above, below or across the heart."
+// "Steps: whole pixels of capital height, the largest that fits. Floor 0.80 of the present size; under the floor the label is
+// hidden as now." "One size for every label on the screen, the smallest that any shown label needs."
+import {capsToTry, layOutFor, smallestWordsShare, type Layout} from './frame';
+import type {Size} from './solver';
+describe('smaller words for a label that has no room beside the wall', () => {
+  const f = fixture('wide'), drawn = readDrawn(drawnFor(f, 0))!;
+  /** Words as they would measure at a capital height: every letter and the line in proportion to it. Stand-in metrics, not a font. */
+  const sizeAt = (cap: number, text: string): Size => ({width: Math.ceil(text.length * 0.75 * cap), height: Math.ceil(1.6 * cap)});
+  /** The wide fixture with the main wall's near edge at `wallX`, standing from the bar at the head to the strip at the foot, or (`open`) from the window's head to its foot with no strip at the foot. */
+  const sceneWith = (wallX: number, texts: Record<string, string> = {}, open = false) => (cap: number): Scene => {
+    const labels = f.labels.filter(x => texts[x.id] !== '').map(x => label(x.id, texts[x.id] ?? x.text));
+    const panels = f.panels.filter(p => !(open && p.role === 'chrome' && p.box[1] > f.viewport.height / 2)).map(p => p.role === 'main' ? {role: p.role, box: [wallX, open ? 0 : 64, f.viewport.width, open ? f.viewport.height : 855] as [number, number, number, number]} : {role: p.role, box: p.box});
+    return {viewport: f.viewport, drawn, labels, sizes: Object.fromEntries(labels.map(l => [l.id, sizeAt(cap, l.text)])), panels, rows: []};
+  };
+  const laid = 25, height = f.viewport.height;
+  const shown = (layout: Layout) => layout.solution.shown.map(p => p.id + ' ' + p.rail), hidden = (layout: Layout) => layout.solution.hidden.map(h => h.id + ' ' + h.reason);
+
+  it('tries whole pixels under the size laid, the largest first, down to 0.80 of it and no further, and never under the kit\'s text limit', () => {
+    expect(smallestWordsShare).toBe(0.8);
+    expect(capsToTry(30, 1000)).toEqual([29, 28, 27, 26, 25, 24]);
+    expect(capsToTry(25, 1000)).toEqual([24, 23, 22, 21, 20]);
+    expect(capsToTry(24, 1000)).toEqual([23, 22, 21, 20]);
+    expect(capsToTry(31, 1000)).toEqual([30, 29, 28, 27, 26, 25]);
+    // The kit's limit stands above the lead's floor where it is the higher (layout.text.minCapShare of the window's height).
+    const least = (h: number) => Math.ceil(config.layout.text.minCapShare * h);
+    expect(capsToTry(30, 2650)).toEqual([29, 28, 27]);
+    expect(least(2650)).toBe(27);
+    expect(capsToTry(least(2650), 2650)).toEqual([]);
+    for (const [cap, h] of [[30, 1000], [20, 900], [13, 1200], [40, 3000]]) for (const c of capsToTry(cap, h)) {
+      expect(Number.isInteger(c) && c < cap).toBe(true);
+      expect(c / cap).toBeGreaterThanOrEqual(smallestWordsShare);
+      expect(c).toBeGreaterThanOrEqual(config.layout.text.minCapShare * h);
+    }
+  });
+
+  it('brings a label hidden as no-room back beside the wall at the largest whole size that fits, and every label takes that size', () => {
+    for (const [wallX, cap] of [[1338, 24], [1326, 22], [1308, 20]]) {
+      const sceneAt = sceneWith(wallX);
+      expect(hidden(layOut(sceneAt(laid))), 'at the size laid, wall ' + wallX).toEqual(['speed-channel no-room']);
+      const out = layOutFor(laid, height, sceneAt);
+      expect(out.cap, 'wall ' + wallX).toBe(cap);
+      expect(out.layout).toEqual(layOut(sceneAt(cap)));
+      expect(shown(out.layout)).toEqual(['speed-healthy left', 'wall-thinnest right', 'speed-channel right']);
+      // One size for every label: each label's box is the box of its words at that size.
+      for (const p of out.layout.solution.shown) expect([p.box[2] - p.box[0], p.box[3] - p.box[1]]).toEqual([out.layout.input.sizes[p.id].width, out.layout.input.sizes[p.id].height]);
+      // The largest that fits: one pixel larger and the label is still hidden.
+      expect(hidden(layOut(sceneAt(cap + 1)))).toEqual(['speed-channel no-room']);
+    }
+  });
+
+  it('leaves the size as laid, and the label hidden as now, where no size down to the floor brings it back', () => {
+    const sceneAt = sceneWith(1302, {'wall-thinnest': ''});
+    // It would come back one pixel under the floor.
+    for (const c of [laid, ...capsToTry(laid, height)]) expect(hidden(layOut(sceneAt(c))), 'at ' + c).toEqual(['speed-channel no-room']);
+    expect(hidden(layOut(sceneAt(capsToTry(laid, height).at(-1)! - 1)))).toEqual([]);
+    const out = layOutFor(laid, height, sceneAt);
+    expect(out.cap).toBe(laid);
+    expect(out.layout).toEqual(layOut(sceneAt(laid)));
+  });
+
+  it('asks for no other size where no label is hidden as no-room: the words stand at the size laid', () => {
+    const asked: number[] = [], sceneAt = sceneWith(1400), counted = (cap: number) => { asked.push(cap); return sceneAt(cap); };
+    const out = layOutFor(laid, height, counted);
+    expect(hidden(out.layout)).toEqual([]);
+    expect({cap: out.cap, asked}).toEqual({cap: laid, asked: [laid]});
+    // A label hidden for another reason asks for no smaller size either.
+    const away: Scene = {...sceneAt(laid), drawn: {...drawn, anchors: drawn.anchors.map(a => a.id === 'speed-channel' ? {...a, facing: false} : a)}};
+    const then: number[] = [];
+    expect(layOutFor(laid, height, cap => { then.push(cap); return {...away, sizes: sceneAt(cap).sizes}; }).cap).toBe(laid);
+    expect(then).toEqual([laid]);
+  });
+
+  it('takes one size for all, the smallest that any label brought back needs', () => {
+    const sceneAt = sceneWith(1314, {'wall-thinnest': '2.10 mm'});
+    expect(hidden(layOut(sceneAt(laid)))).toEqual(['wall-thinnest no-room', 'speed-channel no-room']);
+    // The one comes back two pixels down, the other four.
+    expect(hidden(layOut(sceneAt(23)))).toEqual(['speed-channel no-room']);
+    expect(hidden(layOut(sceneAt(22)))).toEqual(['speed-channel no-room']);
+    const out = layOutFor(laid, height, sceneAt);
+    expect(out.cap).toBe(21);
+    expect(shown(out.layout)).toEqual(['speed-healthy left', 'wall-thinnest right', 'speed-channel right']);
+    expect(out.layout).toEqual(layOut(sceneAt(21)));
+  });
+
+  it('where the floor stops one of two, takes the largest size at which the other stands', () => {
+    const sceneAt = sceneWith(1296);
+    expect(hidden(layOut(sceneAt(laid)))).toEqual(['wall-thinnest no-room', 'speed-channel no-room']);
+    const out = layOutFor(laid, height, sceneAt);
+    expect(out.cap).toBe(23);
+    expect(shown(out.layout)).toEqual(['speed-healthy left', 'wall-thinnest right']);
+    expect(hidden(out.layout)).toEqual(['speed-channel no-room']);
+    expect(hidden(layOut(sceneAt(24)))).toEqual(['wall-thinnest no-room', 'speed-channel no-room']);
+  });
+
+  it('never takes a smaller size to win a place above or below the heart', () => {
+    const sceneAt = sceneWith(1302, {}, true);
+    // At the size laid one label stands below and the other has no room. A pixel smaller the first stands beside the wall and the second takes the place below.
+    expect([shown(layOut(sceneAt(laid))), hidden(layOut(sceneAt(laid)))]).toEqual([['speed-healthy left', 'wall-thinnest below'], ['speed-channel no-room']]);
+    for (const c of capsToTry(laid, height)) expect(shown(layOut(sceneAt(c))), 'at ' + c).toEqual(['speed-healthy left', 'wall-thinnest right', 'speed-channel below']);
+    const out = layOutFor(laid, height, sceneAt);
+    expect(out.cap).toBe(laid);
+    expect(out.layout).toEqual(layOut(sceneAt(laid)));
+  });
+
+  it('keeps the kit\'s label size as the size laid: capHeight is not changed by it', () => {
+    expect(capHeight(941, 640)).toBe(20);
+    expect(capsToTry(capHeight(941, 640), 941)).toEqual([19, 18, 17, 16]);
+  });
+});
