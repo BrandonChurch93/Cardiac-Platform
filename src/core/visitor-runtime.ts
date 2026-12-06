@@ -180,7 +180,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const receipt=layerReceipt(host.dataset);cleanup.push(receipt.clear);
     // `pictured`: the heart's first picture has been drawn. On a moving page that is when the element says `data-heart-ready`.
     let pictured=false;
-    const wantsWave=()=>asked.screen==='FI-4'&&asked.heartState==='wave'&&!controls.state().layersOff.includes('Wave');
+    const wantsWave=()=>(asked.screen==='FI-4'||asked.section==='S-4')&&asked.heartState==='wave'&&!controls.state().layersOff.includes('Wave');
     // WHY NO LAYER IS DRAWN, as one code of the closed list in tissue-layers.ts; null when the last picture carried one. Read from
     // what is asked, what the glue can do and what the last picture was given: never from a mark on the page.
     const layerReason=():LayerReason|null=>{
@@ -533,7 +533,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The exact simulation time used by the following draw, not the presentation/RAF clock.
       const beatMs=config.cases.wren.patient.beatLength.value;
       const wave=wantsWave()?{ms:(frame()+within())*1000/config.film.fps%beatMs,changed:()=>{layersSettled=false;sayReady();}}:undefined;
-      const layersShown=tissue?.show(levels.at(pictureMs),asked.screen,wave)??'';layersSettled=!levels.moving(pictureMs);
+      const layersShown=tissue?.show(levels.at(pictureMs),asked.screen,wave,asked.section)??'';layersSettled=!levels.moving(pictureMs);
       core.draw(frame(),within());picturesDrawn++;lampDirty=false;lampDrawn=clock();
       // The ring as this picture carries it: the mark and the readout say it; the gap to this picture's end is taken.
       const laid=light?ringScene.drawn(core.camera):null;

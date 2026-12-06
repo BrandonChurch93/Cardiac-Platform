@@ -144,11 +144,12 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
     cannot:():LayerReason|null=>failed??(carried.length===0||carried.some(c=>c.carried()===false)?'no-term':texture&&placed&&mapFor===asked?null:'loading'),
     /** Sets what the next picture's program reads. Answers the layers that picture carries: lower case, in the kit's order, one
      * space between, empty when none (or when nothing can be drawn yet). */
-    show(levels:Levels,screen:string|undefined,wave?:{ms:number;changed:()=>void}):string{
+    show(levels:Levels,screen:string|undefined,wave?:{ms:number;changed:()=>void},section?:string):string{
       const can=!!texture&&placed&&mapFor===asked&&carried.every(c=>c.carried()!==false);
       const shown:Levels=can?levels:{scar:0,channels:[0,0,0]},names=shownNames(shown);
-      if(can&&wave&&screen==='FI-4')loadWave(mapFor,wave.changed);
-      const active=!!(can&&wave&&screen==='FI-4'&&waveTexture);
+      const waveRoute=screen==='FI-4'||section==='S-4';
+      if(can&&wave&&waveRoute)loadWave(mapFor,wave.changed);
+      const active=!!(can&&wave&&waveRoute&&waveTexture);
       uniforms.waveClock.value[0]=wave?.ms??0;uniforms.waveClock.value[1]=active?waveTick:0;
       uniforms.tissueOn.value=names||active?1:0;
       uniforms.tissueScar.value=[scar[0],scar[1],scar[2],LOOK.scar.amount*shown.scar];
