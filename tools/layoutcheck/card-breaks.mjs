@@ -6,20 +6,29 @@
 //   node tools/layoutcheck/card-breaks.mjs          run every break, one at a time; exit 0 where every one turned the test red
 //   node tools/layoutcheck/card-breaks.mjs --list   print the names and change nothing
 //
-// It writes judge.mjs in the working tree and puts it back after each break, in a `finally` and on a signal, and reads it back
-// at the end against the bytes it began with. It refuses to begin where tools/layoutcheck differs from the commit. No browser.
-// It touches no file outside tools/layoutcheck/judge.mjs. card-breaks.test.mjs holds that each string stands exactly once.
-//
-// HISTORY. The first run of these 38 names (5 December 2026, on the tree of fd0b944) was made by a runner that was not kept;
-// its log kept the names and which tests turned red. The strings below were written again from those names on ae90fab, so
-// whether each is letter for letter the first run's is not known.
+// What it holds itself to (lead, 5 December 2026, 10:09 PM MT), each seen in its own print:
+// (a) it does not start unless tools/layoutcheck/judge.mjs is the committed blob, by git's hash of the file; it reads the hash
+//     again after each break and at the end, and stops with the words if they ever differ;
+// (b) for each break it prints the name, the string it took out, the string it put in, and the tests that went red, word for
+//     word; a break that turns nothing red is printed as such and counted apart, and so is one whose string does not stand once;
+// (c) it prints its header (HEADER, below), which says what is UNKNOWN of these strings;
+// (d) the suite does not pick it up as a test (node --test and Vitest take *.test.mjs; this is card-breaks.mjs): it is run only
+//     by name. card-breaks.test.mjs reads this file's list and runs no break.
+// It writes no file but judge.mjs in the working tree, puts it back after each break in a `finally` and on a signal, and opens
+// no browser. It also refuses where anything else under tools/layoutcheck differs from the commit.
 import {execFileSync, spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..', '..');
 export const FILE = join(here, 'judge.mjs'), TEST = 'tools/layoutcheck/card.test.mjs';
+export const HEADER = 'the first run\'s strings were not kept: the first run of these names (5 December 2026, on the tree of fd0b944) was made by a runner that was not kept, and its log kept the names and which tests turned red. '
+  + 'These strings were written again from the names; whether each is letter for letter the first run\'s is UNKNOWN. '
+  + 'This file is no test and the suite does not pick it up: it is run only by name.';
+// git's own hash of a file's bytes (`git hash-object`).
+export const blobHash = bytes => createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
 
 // [name, the string as written, the string put in its place]
 export const BREAKS = [
@@ -71,28 +80,35 @@ export const BREAKS = [
 ];
 
 const run = () => { const r = spawnSync(process.execPath, ['--test', TEST], {cwd: root, encoding: 'utf8'});
-  return {exit: r.status, red: [...(r.stdout ?? '').matchAll(/^not ok (\d+)/gm)].map(m => m[1])}; };
+  return {exit: r.status, red: [...(r.stdout ?? '').matchAll(/^not ok \d+ - .*$/gm)].map(m => m[0])}; };
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (process.argv.includes('--list')) { for (const [name] of BREAKS) console.log(name); process.exit(0); }
-  const dirty = execFileSync('git', ['status', '--porcelain', '--', 'tools/layoutcheck'], {cwd: root, encoding: 'utf8'}).trim();
-  if (dirty) { console.error('refused: tools/layoutcheck differs from the commit, so a break could not be told from a change in hand:\n' + dirty); process.exit(2); }
-  const good = readFileSync(FILE, 'utf8'), back = () => writeFileSync(FILE, good);
-  for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => { back(); console.log('stopped by ' + s + '; judge.mjs put back'); process.exit(3); });
-  const head = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim(), notRed = [], notRun = [];
-  console.log('breaks of what a card is, on ' + head + ', each against ' + TEST);
-  const whole = run(); console.log('unbroken: exit ' + whole.exit + (whole.red.length ? ', not ok ' + whole.red.join(',') : ', no test failed'));
+  const git = (...a) => execFileSync('git', a, {cwd: root, encoding: 'utf8'}).trim(), hashNow = () => blobHash(readFileSync(FILE));
+  const head = git('rev-parse', 'HEAD'), committed = git('rev-parse', 'HEAD:tools/layoutcheck/judge.mjs'), began = hashNow();
+  console.log('breaks of what a card is, on ' + head + ', each against ' + TEST); console.log(HEADER);
+  console.log('judge.mjs: committed blob ' + committed + ', in the working tree ' + began);
+  if (began !== committed) { console.log('refused: tools/layoutcheck/judge.mjs is not the committed blob; nothing is run and nothing is written'); process.exit(2); }
+  const dirty = git('status', '--porcelain', '--', 'tools/layoutcheck');
+  if (dirty) { console.log('refused: tools/layoutcheck differs from the commit, so a break could not be told from a change in hand; nothing is run and nothing is written:\n' + dirty); process.exit(2); }
+  const good = readFileSync(FILE), text = good.toString('utf8'), back = () => writeFileSync(FILE, good);
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => { back(); console.log('stopped by ' + s + '; judge.mjs put back, its hash now ' + hashNow()); process.exit(3); });
+  const whole = run(); console.log('unbroken: exit ' + whole.exit + (whole.red.length ? '\n  ' + whole.red.join('\n  ') : ', no test failed'));
   if (whole.exit !== 0) { console.log('the test is red before any break: nothing is run'); process.exit(2); }
-  try {
-    for (const [name, from, to] of BREAKS) {
-      if (good.split(from).length !== 2) { notRun.push(name); console.log(name + ': NOT RUN, its string stands ' + (good.split(from).length - 1) + ' time(s) in judge.mjs'); continue; }
-      let r; try { writeFileSync(FILE, good.replace(from, () => to)); r = run(); } finally { back(); }
-      if (r.exit !== 0 && r.red.length) console.log(name + ': exit ' + r.exit + ', not ok ' + r.red.join(','));
-      else { notRed.push(name); console.log(name + ': NOT RED (exit ' + r.exit + ')'); }
-    }
-  } finally { back(); }
-  const same = readFileSync(FILE, 'utf8') === good;
-  console.log('breaks ' + BREAKS.length + ', turned the test red ' + (BREAKS.length - notRed.length - notRun.length) + ', not red ' + notRed.length + (notRed.length ? ' (' + notRed.join(', ') + ')' : '')
-    + ', not run ' + notRun.length + (notRun.length ? ' (' + notRun.join(', ') + ')' : '') + '; judge.mjs read back ' + (same ? 'as it began' : 'DIFFERENT FROM HOW IT BEGAN'));
-  process.exit(same && !notRed.length && !notRun.length ? 0 : 1);
+  const notRed = [], notRun = []; let red = 0, n = 0;
+  for (const [name, from, to] of BREAKS) {
+    n++; console.log('\n' + n + '. ' + name + '\n  taken out: ' + from + '\n  put in:    ' + (to === '' ? '(nothing: the string is taken out)' : to));
+    const stands = text.split(from).length - 1;
+    if (stands !== 1) { notRun.push(name); console.log('  NOT RUN: its string stands ' + stands + ' time(s) in judge.mjs'); continue; }
+    let r; try { writeFileSync(FILE, text.replace(from, () => to)); r = run(); } finally { back(); }
+    const after = hashNow();
+    if (after !== committed) { console.log('  STOPPED: after this break judge.mjs was put back and its hash is ' + after + ', not the committed ' + committed + '; nothing more is run or written'); process.exit(3); }
+    if (r.exit !== 0 && r.red.length) { red++; console.log('  exit ' + r.exit + ', turned red:\n    ' + r.red.join('\n    ') + '\n  judge.mjs put back, hash ' + after); }
+    else { notRed.push(name); console.log('  TURNED NOTHING RED (exit ' + r.exit + ')\n  judge.mjs put back, hash ' + after); }
+  }
+  const end = hashNow();
+  console.log('\nbreaks ' + BREAKS.length + '; turned a test red ' + red + '; turned nothing red ' + notRed.length + (notRed.length ? ' (' + notRed.join(', ') + ')' : '')
+    + '; not run ' + notRun.length + (notRun.length ? ' (' + notRun.join(', ') + ')' : ''));
+  console.log('judge.mjs at the end: hash ' + end + (end === committed ? ', the committed blob' : ', NOT THE COMMITTED BLOB ' + committed));
+  process.exit(end === committed && !notRed.length && !notRun.length ? 0 : 1);
 }
