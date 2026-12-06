@@ -209,7 +209,7 @@ test('a chip nobody can press: which of the three was read, no press made, the k
   // only, held here as it stands: by `:disabled` or by aria-disabled "true", the two the reading names. No page can make a
   // census `disabled` with neither behind it, so the word 'disabled' is never read from a page; if this line moves, this goes
   // red and the guard is read again.
-  assert.equal(censusLines[150], "      row.target = {disabled: e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true', pointerEvents: s.pointerEvents,");
+  assert.equal(censusLines[153], "      row.target = {disabled: e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true', pointerEvents: s.pointerEvents,");
   assert.equal(censusLines.filter(l => /\bdisabled:/.test(l)).length, 1);
   assert.match(noPressSays({chip: 'panel-rhythm', element: 'div.chip', panel: 'panel-rhythm', afterPress: 2, came: 1, kind: 'disabled', control: {element: 'button', name: 'Rhythm +', browser: false, aria: 'false'}}, 'wide', config).words, /holds a control \(button\) that the census reads disabled at rest\. No press was made\./);
   // WHAT STOPPED THE CHAIN, in the record (the lead, 6:59 PM MT): "cannot be pressed" is said only where the page itself says
