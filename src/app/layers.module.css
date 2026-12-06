@@ -1,0 +1,29 @@
+.panel .rows{display:grid;width:100%;min-width:0}
+.panel[aria-label] .rows>.row[class]{
+  box-sizing:border-box;display:grid;grid-template-columns:clamp(54px,5vw,98px) minmax(0,1fr) 24px;
+  justify-items:start;align-items:center;gap:clamp(10px,1vw,20px);
+  width:100%;min-height:clamp(58px,8.35svh,96px);padding:4px 3px;
+  border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;
+  background:transparent;color:var(--ink);font:inherit
+}
+.specimen{display:block;width:100%;height:auto;max-height:68px;overflow:visible}
+.name{font-size:max(var(--text-min),clamp(20px,1.58vw,32px));font-weight:450;line-height:1.13;letter-spacing:-.032em}
+.name small{display:block;margin-top:3px;color:var(--muted);font-size:max(var(--text-min),.48em);font-weight:450;letter-spacing:0}
+.lamp{display:grid;place-items:center;justify-self:center;box-sizing:border-box;width:18px;height:18px;border-radius:50%;
+  border:1px solid var(--muted);background:#201c18;box-shadow:inset 0 1px 3px #000a;
+  transition:background-color 150ms linear,border-color 150ms linear,box-shadow 150ms linear,scale 160ms ease-out}
+.lamp::before{content:"";width:10px;height:10px;border-radius:50%;background:transparent}
+.row[aria-checked=true] .lamp{border-color:var(--accent);box-shadow:0 0 12px var(--glow),inset 0 0 4px var(--accent)}
+.row[aria-checked=true] .lamp::before{background:var(--ink);box-shadow:0 0 5px var(--accent)}
+.panel .rows>button.row{cursor:pointer;transition:background-color 150ms linear}
+.panel[aria-label] .rows>button.row:is(:hover,:focus-visible){background-color:var(--glow);transition-duration:100ms}
+.row:is(:hover,:focus-visible) .lamp{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow),0 0 12px var(--accent);transition-duration:100ms}
+.panel .row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.row:is(:active,[data-held]) .lamp{scale:.97;background-color:var(--accent);box-shadow:0 0 0 3px var(--accent);transition-duration:80ms}
+@media(max-width:1023px){
+  .panel[aria-label] .rows>.row[class]{grid-template-columns:64px minmax(0,1fr) 24px;min-height:54px}
+}
+@media(prefers-reduced-motion:reduce){
+  .panel[aria-label] .rows>button.row,.panel .row .lamp{transition-property:none}
+  .panel .row:is(:active,[data-held]) .lamp{scale:none}
+}

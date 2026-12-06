@@ -11,20 +11,7 @@ import {ResetView} from './hairlines/ResetView';
 const w=config.cases.wren;
 export const layerNames=['Wave','Scar','Channels','Vessels','Fat'];
 function control(detail:Record<string,unknown>){document.getElementById('priorbeat-heart')?.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}))}
-export function LayerIcon({n}:{n:number}) {
-  const paths=[
-    'M3 19 C10 19 13 24 20 24 S32 12 41 16 M4 17 C12 17 14 21 21 21 S32 10 40 14',
-    'M6 22 C9 15 13 14 17 15 S23 11 28 13 S33 20 39 22 M8 25 Q15 18 21 21 T36 25 M12 14 L18 11 L22 13 M26 17 L32 18',
-    'M3 25 C10 13 14 10 20 18 S31 30 41 16 M3 22 C10 10 16 8 22 17 S33 26 41 13',
-    'M21 31 Q18 18 27 4 M20 24 L12 18 L7 18 M21 18 L31 13 L34 7 M22 14 L15 11 L12 7 M29 14 L36 14 M15 20 L11 12',
-    'M6 24 Q4 18 10 16 Q8 10 15 11 Q19 5 24 10 Q30 8 33 14 Q40 16 37 22 Q39 27 31 27 Q23 30 18 26 Q11 29 6 24 Z M10 19 Q14 16 17 19 M20 14 Q24 12 26 16 M24 22 Q27 17 31 20'
-  ];
-  return <svg className={css.layerIcon} viewBox="0 0 44 36" aria-hidden="true"><path d={paths[n]}/></svg>;
-}
-export function Layers({layout}:{layout?:Marker}){
-  const [values,setValues]=useState(layerNames.map(()=>true));
-  return <section className={css.layers} aria-label="Layer switches" {...layout}><div className={css.instrument}><i className={css.light}/> Display study</div><h2>Layers</h2>{layerNames.map((name,i)=><button key={name} type="button" aria-pressed={values[i]} onClick={()=>{const val=values.map((v,j)=>j===i?!v:v);setValues(val);control({layer:name,enabled:val[i]})}}><LayerIcon n={i}/><span>{name}</span><i/></button>)}</section>;
-}
+export {LayerIcon,Layers} from './LayerPanel';
 export function Findings({patient,layout}:{patient:Case,layout?:Marker}) {
   const channel=w.channels[0];
   const items=[
