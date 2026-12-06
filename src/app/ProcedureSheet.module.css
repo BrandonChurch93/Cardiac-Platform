@@ -1,0 +1,76 @@
+/* The procedure document uses the same folio, warm paper and ink as the
+   public chapter's recorded excerpt. Its contents and signature are live. */
+.desk { container-type: inline-size; }
+.paper {
+  --paper-ink: #29271f; --paper-muted: #514c3f; --rule: #a49e8d;
+  color: var(--paper-ink); background: linear-gradient(120deg,#ece8dc,#d9d4c7);
+  border: 1px solid #edeae0; border-radius: 4px; box-shadow: 0 12px 35px rgb(0 0 0 / 16%);
+  padding: clamp(16px,2.1cqi,30px) clamp(17px,3.8cqi,44px);
+}
+.paper .folio, .paper .signature {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .6em;
+  font-size: max(clamp(13px,1vw,17px),var(--text-min)); color: var(--paper-muted);
+}
+.desk .paper h2 { margin: .25em 0 .1em; color: var(--paper-ink); font-size: max(clamp(28px,3vw,52px),var(--text-min)); line-height: 1.03; letter-spacing: -.05em; }
+.desk .paper p { margin: 0; color: var(--paper-ink); font-size: max(clamp(14px,1vw,18px),var(--text-min)); line-height: 1.28; }
+.paper .identity { font-size: max(clamp(16px,1.27vw,22px),var(--text-min)); }
+.identity span,.schedule span { color: #796e55; }
+.paper .schedule { color: var(--paper-muted); margin-top: 3px; }
+.desk .paper .totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: clamp(10px,1.7cqi,20px) 0; border-block: 1px solid var(--rule); }
+.paper dl.totals > div { display: grid; grid-template-columns: 1fr; gap: 1px; align-content: center; padding: 8px 0; border: 0; }
+.desk .paper dt { color: var(--paper-muted); font-size: max(clamp(13px,.95vw,16px),var(--text-min)); }
+.desk .paper dd { text-align: start; color: var(--paper-ink); margin: 0; font-variant-numeric: tabular-nums; }
+.desk .paper .totals dd { font-size: max(clamp(22px,1.97vw,36px),var(--text-min)); line-height: 1.1; letter-spacing: -.04em; }
+.paper .body { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(13px,3.2cqi,36px); }
+.paper .column { min-width: 0; }
+.desk .paper .column h3 { margin: .7em 0 .25em; font-size: max(clamp(16px,1.22vw,22px),var(--text-min)); line-height: 1.15; color: var(--paper-ink); letter-spacing: -.025em; }
+.desk .paper .column h3:first-child { margin-top: 0; }
+.targets summary { min-height: var(--touch); cursor: pointer; display: flex; align-items: center; gap: .4em; color: #594526; text-decoration: underline; text-underline-offset: .15em; }
+.targets summary::before { content: '+'; }.targets[open] summary::before { content: '−'; }
+.paper summary:focus-visible { outline: 2px solid #5d492a; outline-offset: 2px; }
+.targets ol { list-style: none; margin: 0; padding: 0; }
+.targets li { color: var(--paper-ink); border-top: 1px solid #bdb7a8; padding: .3em 0; font-size: max(clamp(14px,1vw,18px),var(--text-min)); line-height: 1.2; }
+.targets li strong { margin-inline-end: .3em; }.targets li small { display: block; color: var(--paper-muted); font-size: max(clamp(14px,1vw,18px),var(--text-min)); }
+.desk .paper .numbers { margin: 0; }.desk .paper .numbers > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25em .6em; border-bottom: 1px solid #bdb7a8; padding: .25em 0; }
+.paper .note { margin-block: .4em; color: var(--paper-muted); }
+.desk .paper .signature { border-top: 1px solid var(--rule); margin-top: clamp(12px,2cqi,24px); padding-top: .55em; flex-wrap: wrap; }
+.signature p { text-align: start; }.paper .unselected { margin-block: 1.5em; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: end; padding-block-start: 10px; }
+.controls > label { flex: 1 1 22ch; margin: 0; }
+@container (min-width: 660px) {
+  .paper .body:has(> :nth-child(3)) { grid-template-columns: 1.12fr 1fr 1fr; }
+  .desk .controls > label { display: grid; grid-template-columns: max-content minmax(0,1fr); align-items: center; gap: 12px; }
+}
+@container (max-width: 440px) {
+  .paper .body { grid-template-columns: 1fr; }
+  .paper .folio,.paper .signature { flex-wrap: wrap; }
+}
+/* Match the space available whether the surrounding room is in its wide
+   or medium arrangement. A folded working panel needs no sheet layout. */
+@media (min-width: 1024px) {
+  main[data-screen="HO-2"][data-room] > div:has(.paper):has([id="panel-working"][data-panel-place]) {
+    grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); grid-template-rows: minmax(0,1fr);
+    gap: clamp(12px,2vw,40px); position: relative; perspective: none;
+  }
+  main[data-screen="HO-2"][data-room] > div:has(.paper) > [id="panel-working"][data-panel-place] {
+    grid-area: 1 / 2; background: none; border: none; box-shadow: none; padding: 0;
+    align-self: center; min-width: 0; max-height: 100%; transform: none;
+  }
+  [data-screen="HO-2"] [id="panel-working"]:has(.paper) > div:first-child:has(h1) {
+    display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .8em; margin: 0 0 .45em;
+  }
+  [data-screen="HO-2"] [id="panel-working"]:has(.paper) > div:first-child h1 { font-size: clamp(20px,1.52vw,30px); margin: 0; }
+  [data-screen="HO-2"] [id="panel-working"]:has(.paper) > div:last-child:not(:first-child) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .3em 1em;
+  }
+  [data-screen="HO-2"] [id="panel-working"]:has(.paper) > div:last-child > div:first-child { flex: 1 1 auto; }
+  main[data-screen="HO-2"][data-room] > div:has(.paper) > figure[data-layout-role="stage"][aria-label] {
+    grid-area: 1 / 1; position: relative; inset: auto; align-self: center;
+    margin: 0; height: min(74svh,100%); min-height: 0; width: 100%;
+  }
+  main[data-screen="HO-2"][data-room] > div:has(.paper) > [id="panel-views"] {
+    grid-area: 1 / 1; align-self: end; justify-self: start;
+    width: max-content; max-width: 100%; padding: 0 clamp(12px,1.2vw,22px); margin-block-end: 8px; z-index: 2; transform: none;
+  }
+  [data-sheet-nav] > summary { cursor: pointer; min-height: var(--touch); align-content: center; }
+}

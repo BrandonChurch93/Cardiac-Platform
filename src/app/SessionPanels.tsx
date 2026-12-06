@@ -10,6 +10,7 @@ import type {WallBook,WallAction} from './wallPoint';
 import {TwinIntake} from './TwinIntake';
 import {fixed,type Marker} from './panelLayout';
 import {usePictureFit} from './pictureFit';
+import {ProcedureSheet} from './ProcedureSheet';
 
 const w=config.cases.wren;
 export const CaseContext=createContext<{book:WallBook,dispatch:React.Dispatch<WallAction>,phoneChart?:boolean,restoreBeforeGuide?:()=>void}>({book:emptyBook(),dispatch:()=>{}});
@@ -81,7 +82,7 @@ export const hasWorkingPanel=(code:string)=>['TW-1','TW-2','TW-3','TW-4','PL-1',
 // them (the lead's ruling C (i), 6:42 PM MT, 4 December 2026).
 export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout?:Marker,headed?:boolean}){
   const {book,dispatch,phoneChart}=useContext(CaseContext);const s=book.current,code=screen.code;
-  const bare=headed&&(code==='PL-4'||code==='TW-4');
+  const bare=code==='HO-2'||headed&&(code==='PL-4'||code==='TW-4');
   // A figure is never taller than the window it scrolls in: in the room this panel is that window.
   const pane=usePictureFit(headed);
   let title='',content:React.ReactNode=null;
@@ -94,6 +95,10 @@ export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout?
   else if(code.startsWith('TW-')){
     title=({'TW-1':'Scan intake','TW-2':'Case brief','TW-3':'Synthetic reconstruction','TW-4':'Twin review'}as Record<string,string>)[code];
     content=<TwinIntake s={s} dispatch={dispatch} code={code}/>;
+  }else if(code==='HO-2'){
+    title='One-page plan';
+    content=<ProcedureSheet session={s} controls={<><Versions session={s} choose={choose}/>
+      {s.selected===approvedPlan&&s.twinSign==='record'&&!s.signature&&<button data-guide-target="load-plan-record" className={css.action} onClick={()=>dispatch({type:'loadPlanRecord'})}>Use recorded team sign-off</button>}</>}/>;
   }else if(code==='SY-2'){
     title='Version history';const t=w.versions.twin.find(v=>v.v===s.inspectedTwinVersion)!;
     content=<><label className={css.field}>Inspect recorded twin version<select value={s.inspectedTwinVersion} onChange={e=>dispatch({type:'inspectTwin',version:e.target.value})}>{w.versions.twin.map(v=><option key={v.v} value={v.v}>Twin {v.v}</option>)}</select></label><p>{t.what} · {t.when}</p>
@@ -104,14 +109,13 @@ export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout?
     content=<>{resultFirst(code)&&<div className={css.study}>{studyResult(s,code)}</div>}<div className={css.state}>{twinLabel(s)} <b>/</b> {planLabel(s.selected)}</div>
       {code!=='HO-3'&&<Versions session={s} choose={choose}/>}
       {code==='HO-3'?<DownloadForm key={s.selected+String(s.signature)} session={s} dispatch={dispatch}/>:<>
-        {code==='HO-2'||code==='PO-1'?<><Facts rows={[[ 'Demo patient',demo.patient],['Demo destination',w.handoff.room.value],...(s.selected===approvedPlan?[['Recorded approach',w.plans.approach.value] as const]:[])]}/>{s.sketch&&s.selected===approvedPlan&&<p>This sheet uses the recorded plan. The wall sketch is separate and cannot be signed or exported.</p>}</>:null}
+        {code==='PO-1'?<><Facts rows={[[ 'Demo patient',demo.patient],['Demo destination',w.handoff.room.value],...(s.selected===approvedPlan?[['Recorded approach',w.plans.approach.value] as const]:[])]}/>{s.sketch&&s.selected===approvedPlan&&<p>This sheet uses the recorded plan. The wall sketch is separate and cannot be signed or exported.</p>}</>:null}
         {code==='PO-1'&&s.lastReceipt&&<DockCard session={s}/>}
-        {code==='PL-5'?<>{s.selected===approvedPlan?<><h3>Recorded safety distances</h3><Facts rows={[[ 'Nearest artery',w.safety.nearestArtery.value+' '+w.safety.nearestArtery.unit],['Breathing nerve',w.safety.breathingNerve.value+' '+w.safety.breathingNerve.unit],['Clot',w.safety.clot.value]]}/><p>From the approved demo record, not a new measurement.</p></>:<p>No safety measurements are available for this selection.</p>}</>:<PlanFacts session={s} detail={code==='PL-2'||code==='HO-2'}/>}
+        {code==='PL-5'?<>{s.selected===approvedPlan?<><h3>Recorded safety distances</h3><Facts rows={[[ 'Nearest artery',w.safety.nearestArtery.value+' '+w.safety.nearestArtery.unit],['Breathing nerve',w.safety.breathingNerve.value+' '+w.safety.breathingNerve.unit],['Clot',w.safety.clot.value]]}/><p>From the approved demo record, not a new measurement.</p></>:<p>No safety measurements are available for this selection.</p>}</>:<PlanFacts session={s} detail={code==='PL-2'}/>}
         {code==='PL-1'||code==='PL-3'||code==='PL-4'?<>{workingPlan(s)&&<p>The plan details directly above are recorded values.</p>}<LocalStudy session={s} dispatch={dispatch} code={code}/></>:null}
         {code==='PL-2'&&<WallSketch book={book} session={s} dispatch={dispatch} phone={!!phoneChart}/>}
         {(code==='PL-2'||code==='PL-5')&&s.selected===approvedPlan?<p>{word('through-the-wall')}</p>:null}
-        {['HO-1','HO-2','PO-1'].includes(code)&&<><p role="status">{signatureText(s)}</p>
-          {code==='HO-2'&&s.selected===approvedPlan&&s.twinSign==='record'&&!s.signature&&<button data-guide-target="load-plan-record" className={css.action} onClick={()=>dispatch({type:'loadPlanRecord'})}>Use recorded team sign-off</button>}
+        {['HO-1','PO-1'].includes(code)&&<><p role="status">{signatureText(s)}</p>
           {code==='HO-1'&&s.twin==='signed'&&s.selected===approvedPlan&&!s.signature&&<button className={css.action} onClick={()=>dispatch({type:'signPlan'})}>Sign this plan in this sitting</button>}
           {code==='HO-1'&&s.twin!=='signed'&&<a className={css.actionLink} href={screenPath('TW-4',demo)}>Review and sign the twin →</a>}
           {code==='HO-1'&&s.selected!==approvedPlan&&<p>Only the approved recorded version can be signed for handoff.</p>}</>}
