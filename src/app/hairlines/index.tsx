@@ -90,6 +90,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   /** The turn of the heart by a hand (turn.ts): while it is on the labels are away. And the pointers that are down on the heart. */
   let turn = noTurn;
   const hands = new Set<number>();
+  /** The labels that have stood in this visit to the screen: their numbers do not count up again. */
+  const counted = new Set<string>();
   let ring: HTMLElement | null = null;
   /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
   let wasAway: string[] = [];
@@ -290,7 +292,11 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       }
       const at = px(g.box[0]) + ',' + px(g.box[1]);
       if (at !== parts.at) { parts.text.style.left = px(g.box[0]) + 'px'; parts.text.style.top = px(g.box[1]) + 'px'; parts.at = at; }
-      const figure = countAt(item.label, look.count);
+      // Kit row 16: the number counts up as the label comes. Once for a label in a visit to a screen, in the arrival in
+      // which it first comes to stand; a label that has stood returns with its whole figure from the first picture of
+      // its words, the unit coming as before (ruling of the lead, 5:29:21 AM MT, 6 December 2026, way (i)).
+      const figure = counted.has(item.id) ? item.label.number : countAt(item.label, look.count);
+      if (phase === 'held') counted.add(item.id);
       if (parts.number!.textContent !== figure) parts.number!.textContent = figure;
       parts.number!.style.opacity = px(look.number); parts.unit!.style.opacity = px(look.unit);
       parts.text.setAttribute('data-hairline-state', phase);
@@ -619,6 +625,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
         selected.clear();
         // The picture held is the screen's that was: nothing of the new screen is laid out from it.
         study = null;
+        // Another visit to a screen: no label has stood in it yet.
+        counted.clear();
       }
       pieces = pieces.map(p => { const l = next.find(x => x.id === p.id); return l ? {...p, label: l} : p; });
       code = nextCode; state = nextState; labels = next; first = false; key = '';

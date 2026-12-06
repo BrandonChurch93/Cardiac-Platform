@@ -287,3 +287,95 @@ describe('a turn by hand for a visitor who asked for less motion', () => {
     expect(word(p)).toBe('held');
   });
 });
+
+// The lead, 5:29:21 AM MT, 6 December 2026, on kit row 16 "Hairline label" (ms.number 200): "way (i), once per label per
+// visit to a screen, on its first standing; not again when a switch brings the label back."
+describe('the count of a label\'s number', () => {
+  type Seen = {figure: string, number: number, unit: number, state: string | null};
+  /** Each label's words in the page: the figure as it is written, the strength of the figure and of the unit, its state. */
+  const figures = (p: StandIn): Record<string, Seen> => Object.fromEntries(els(p, 'label').map(el => [el.getAttribute('data-hairline-id'),
+    {figure: el.children[0].textContent, number: Number(el.children[0].style.opacity), unit: Number(el.children[1].style.opacity), state: el.getAttribute('data-hairline-state')}]));
+  /** Pictures, one a sixtieth after another, until every label stands; what each showed of each label's words. */
+  const until = (p: StandIn, from: number, opts: Shot = {}) => {
+    const seen: Record<string, Seen[]> = {}; let now = from;
+    for (let n = 0; n < 200; n++) {
+      shot(p, now += tick, opts);
+      for (const [id, s] of Object.entries(figures(p))) (seen[id] ??= []).push(s);
+      if (ids(p, 'label').length === 3 && states(p).join() === 'held') return {seen, now};
+    }
+    throw new Error('the labels did not come to stand');
+  };
+  const finals = (p: StandIn) => Object.fromEntries(Object.entries(figures(p)).map(([id, s]) => [id, s.figure]));
+  /** The unit's strength through an arrival, to the millionth: the times of an arrival, read from the page. */
+  const units = (rows: Seen[]) => rows.map(r => Math.round(r.unit * 1e6) / 1e6);
+  /** Whether the figure was seen on its way up: written, and not yet the number it ends at. */
+  const counted = (rows: Seen[], final: string) => rows.some(r => r.number > 0 && r.figure !== final);
+
+  it('counts up as each label first comes to stand; after a turn by hand each returns with its whole figure from the first picture of its words, the unit coming as before, in the same time', () => {
+    const p = mount();
+    const first = until(p, -tick), final = finals(p);
+    expect(Object.keys(final).sort()).toEqual(['speed-channel', 'speed-healthy', 'wall-thinnest']);
+    for (const id of Object.keys(final)) expect({id, counted: counted(first.seen[id], final[id])}).toEqual({id, counted: true});
+    let now = first.now;
+    down(p);
+    for (let n = 1; n <= 30; n++) shot(p, now += tick, {dx: n, envelope: false});
+    expect(p.parts()).toEqual([]);
+    up(p);
+    shot(p, now += tick, {dx: 30, envelope: false});
+    const back = until(p, now, {dx: 30});
+    for (const id of Object.keys(final)) {
+      // The whole figure in every picture that has the words, the first among them.
+      expect({id, figures: [...new Set(back.seen[id].map(r => r.figure))]}).toEqual({id, figures: [final[id]]});
+      // The unit still comes: it is not whole in the first picture of the words, and it comes as it came the first time.
+      expect(back.seen[id][0].unit).toBeLessThan(1);
+      expect(units(back.seen[id])).toEqual(units(first.seen[id]));
+      expect(back.seen[id].map(r => r.number)).toEqual(first.seen[id].map(r => r.number));
+    }
+  });
+
+  it('does not count again when a switch brings the label back, nor the others that stayed', () => {
+    const p = mount();
+    const first = until(p, -tick), final = finals(p);
+    let now = first.now;
+    p.heart.setAttribute('data-layers-off', 'Wave');
+    for (const end = now + departureMs('draw') + 3 * tick; now < end;) shot(p, now += tick);
+    expect(ids(p, 'label').sort()).toEqual(['speed-channel', 'wall-thinnest']);
+    p.heart.setAttribute('data-layers-off', '');
+    const back = until(p, now);
+    expect([...new Set(back.seen['speed-healthy'].map(r => r.figure))]).toEqual([final['speed-healthy']]);
+    expect(back.seen['speed-healthy'][0].unit).toBeLessThan(1);
+    expect(back.seen['speed-healthy'].length).toBeGreaterThan(3);
+    for (const id of ['speed-channel', 'wall-thinnest']) expect([...new Set(back.seen[id].map(r => r.figure))]).toEqual([final[id]]);
+  });
+
+  it('counts for a label that was taken away before it had stood: its first standing is the one it comes to', () => {
+    const p = mount(); let now = -tick;
+    // Until the figure of the label that goes with the wave is on its way up.
+    for (let n = 0; n < 200 && !(figures(p)['speed-healthy']?.number > 0); n++) shot(p, now += tick);
+    const midway = figures(p)['speed-healthy'];
+    expect(midway.state).toBe('drawing');
+    p.heart.setAttribute('data-layers-off', 'Wave');
+    for (const end = now + departureMs('draw') + 3 * tick; now < end;) shot(p, now += tick);
+    expect(ids(p, 'label').includes('speed-healthy')).toBe(false);
+    p.heart.setAttribute('data-layers-off', '');
+    const back = until(p, now), final = finals(p);
+    expect(midway.figure).not.toBe(final['speed-healthy']);
+    expect(counted(back.seen['speed-healthy'], final['speed-healthy'])).toBe(true);
+  });
+
+  it('counts again on another visit to the screen: a label that stood in an earlier visit and first stands late in this one', () => {
+    const p = mount();
+    const first = until(p, -tick), final = finals(p);
+    let now = first.now;
+    // Away to another screen and back, the wave's layer off: its label has no place in this visit yet.
+    p.heart.setAttribute('data-layers-off', 'Wave');
+    layer!.show('PL-5', config.screens.find(s => s.code === 'PL-5')!.heartState);
+    for (let n = 0; n < 40; n++) shot(p, now += tick);
+    layer!.show('FI-4', fi4.heartState);
+    for (let n = 0; n < 40; n++) shot(p, now += tick);
+    expect(ids(p, 'label').includes('speed-healthy')).toBe(false);
+    p.heart.setAttribute('data-layers-off', '');
+    const back = until(p, now);
+    expect(counted(back.seen['speed-healthy'], final['speed-healthy'])).toBe(true);
+  });
+});
