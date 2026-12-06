@@ -14,8 +14,13 @@
 //     aria-disabled="true" and no native `disabled`, and send nothing when pressed. Where the scene's event carries `atHome` this
 //     is read REAL, from the scene's own pictures. Where it does not, that part is a FIXTURE and says so on every line: the last
 //     real drawn event is sent again from the heart's element with `atHome: true` added. The script says which it met.
-// The pictures counted after a press are those drawn at or after the press's own first event; a picture of the beat that was
-// drawn between the reading before the press and the press itself is not one of them.
+// WHERE THE COUNT STARTS (the lead's ruling, 9:43 PM MT, 5 December 2026): "THE COUNT STARTS AT THE CLICK. For every press, by
+// pointer or by key, the first counted picture is the first one after the click event the browser gives the control, heard by
+// the smoke's own listener (nothing in the product). Not the key down, and not the control's own message." The browser gives a
+// press by Space to the control at the key's release and a press by Enter at the key down; the page cannot answer a press the
+// browser has not yet given it, and a count from the control's own message would hide a message sent late. The key R is no
+// press of the control and the browser gives no click for it: its count starts at the key down, as it did. Before and after are
+// told by the order in which this page heard the events (one running number for all of them), not by their times.
 // A key-made press that is not home in the first picture is a FAULT (the strict count). Where the pictures before the home
 // picture carried no envelope, they prove neither way: such a press is UNPROVEN, counted apart, and not a fault of the control.
 // The frame-rate fallback: with every picture the canvas's own width and height are noted (two attributes, no read of the
@@ -47,9 +52,11 @@
 // could not make (the font was not held back, or did not come, or the edge's two windows read the same) is a fault that says
 // NOT MADE. Where a screen has no rate's words at a size, or no edge between 320 px and 1920 px, there is nothing to read; it is
 // printed and counted, and is no fault.
-// THE TIMES OF A PRESS (print only; the lead, 9:01 PM MT, 5 December 2026): beside the counted pictures, what the page heard from
-// the press's first event on, each with its time: the key going down, the key's release, the control's own message. And beside
-// the canvas, the scene's own frame.settled and scene.drawn, read where the readout is already read. Nothing is judged on them.
+// THE TIMES OF A PRESS (print only; the lead, 9:01 PM and 9:43 PM MT, 5 December 2026): beside the counted pictures, what the
+// page heard from the reading before the press up to the first counted picture, in the order it was heard and numbered so: the
+// key going down, the key's release, the click, the control's own message, each picture drawn before the count starts, and the
+// first counted picture; each with its time from where the count starts. And beside the canvas, the scene's own frame.settled
+// and scene.drawn, read where the readout is already read. Nothing is judged on them.
 //
 // Run after `npm run build`, from the repo root:
 //   node src/app/hairlines/smoke-reset.mjs <new folder outside the repo>
@@ -91,7 +98,10 @@ try {
       const where = [name + ' ' + width + 'x' + height, code, kind, ...(reduced ? ['REDUCED MOTION'] : [])].join(' | ');
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference'});
       await context.addInitScript(() => {
-        window.__d = []; window.__k = []; window.__up = []; window.__marks = [];
+        window.__d = []; window.__k = []; window.__up = []; window.__c = []; window.__n = 0; window.__marks = [];
+        // Where the count of a press starts: the click the browser gave the control, the first since the reading before the press `m`;
+        // for the key R, which is no press of the control, the key going down. Null where none was heard.
+        window.__zero = (m, byClick) => (byClick ? window.__c[m.c] : window.__k[m.k]) ?? null;
         // The rate's words in every frame, asked before the frame is painted: whether they lie in the line's flow (drawn) or are held out of it
         // (the sheet's rule for a screen reader's words). Each change is kept, in order.
         const frame = () => { const el = document.querySelector('[data-beat-rate]'), m = !el ? null : getComputedStyle(el).position === 'absolute' ? 'not drawn' : 'drawn'; if (m !== null && window.__marks.at(-1) !== m) window.__marks.push(m); requestAnimationFrame(frame); };
@@ -104,11 +114,13 @@ try {
           // word on the canvas (its buffer and ratio), both at that picture. Printed; nothing is judged on it.
           const bare = envelope || !window.__watch ? null : (() => { const heart = document.getElementById('priorbeat-heart'), b = c?.getBoundingClientRect(); let r = null; try { r = heart?.priorbeatReadout?.() ?? null; } catch (error) { r = {error: String(error)}; }
             return {box: b ? [b.left, b.top, b.width, b.height].map(v => Math.round(v * 10) / 10) : null, readoutCanvas: r?.error ? r : r?.canvas ? JSON.parse(JSON.stringify(r.canvas)) : null}; })();
-          window.__d.push({at: performance.now(), envelope, keys: Object.keys(e.detail ?? {}), atHome: e.detail?.atHome, frame: e.detail?.frame?.index ?? null, canvas: c ? [c.width, c.height] : null, bare}); }, true);
-        window.addEventListener('keydown', e => window.__k.push({at: performance.now(), what: 'key ' + e.key}), true);
+          window.__d.push({n: ++window.__n, at: performance.now(), envelope, keys: Object.keys(e.detail ?? {}), atHome: e.detail?.atHome, frame: e.detail?.frame?.index ?? null, canvas: c ? [c.width, c.height] : null, bare}); }, true);
+        window.addEventListener('keydown', e => window.__k.push({n: ++window.__n, at: performance.now(), what: 'key ' + e.key}), true);
         // The key's release, kept apart from what the press said: printed with its time, nothing is judged on it.
-        window.addEventListener('keyup', e => window.__up.push({at: performance.now(), what: 'the release of key ' + e.key}), true);
-        window.addEventListener('priorbeat:controls', e => window.__k.push({at: performance.now(), what: JSON.stringify(e.detail)}), true);
+        window.addEventListener('keyup', e => window.__up.push({n: ++window.__n, at: performance.now(), what: 'the release of key ' + e.key}), true);
+        // The click the browser gives the control, heard at the window before the page's own handlers hear it.
+        window.addEventListener('click', e => { if (e.target instanceof Element && e.target.closest('[data-reset-view]')) window.__c.push({n: ++window.__n, at: performance.now(), what: 'the click'}); }, true);
+        window.addEventListener('priorbeat:controls', e => window.__k.push({n: ++window.__n, at: performance.now(), what: JSON.stringify(e.detail)}), true);
       });
       const page = await context.newPage(), errors = [];
       page.on('pageerror', e => errors.push(e.message));
@@ -192,27 +204,34 @@ try {
           ['the key R', async () => { await page.keyboard.press('r'); }]];
         const ways = reduced ? all.slice(0, 1) : all;
         for (const [how, press] of ways) {
+          // The count starts at the click the browser gives the control; for the key R, which the browser gives no click, at the key down.
+          const byClick = how !== 'the key R';
           // Away by hand: a turn and a zoom on the heart.
           await page.mouse.move(cx, cy); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(cx + i * 20, cy); await wait(30); } await page.mouse.up();
           await page.mouse.wheel(0, -240);
           const away = await rest(), moved = away ? round(Math.max(...away.map((v, i) => Math.abs(v - home[i])))) : null;
           const q0 = await quality();
-          const before = await page.evaluate(() => ({d: window.__d.length, k: window.__k.length, disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome}));
+          const before = await page.evaluate(() => ({d: window.__d.length, k: window.__k.length, c: window.__c.length, n: window.__n, disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome}));
           await page.evaluate(() => { window.__watch = true; });
           await press();
           const end = Date.now() + 20000; let back = null;
           while (Date.now() < end) {
-            back = await page.evaluate(([m, home]) => { const t = window.__k[m.k]?.at ?? null, after = t === null ? [] : window.__d.slice(m.d).filter(d => d.at >= t);
-              const i = after.findIndex(d => d.envelope && d.envelope.every((v, j) => Math.abs(v - home[j]) <= 0.5)); return i < 0 ? null : {t, i, after: after.slice(0, i + 1)}; }, [before, home]);
+            back = await page.evaluate(([m, home, byClick]) => { const zero = window.__zero(m, byClick), after = zero === null ? [] : window.__d.slice(m.d).filter(d => d.n > zero.n);
+              const i = after.findIndex(d => d.envelope && d.envelope.every((v, j) => Math.abs(v - home[j]) <= 0.5)); return i < 0 ? null : {t: zero.at, i, after: after.slice(0, i + 1)}; }, [before, home, byClick]);
             if (back) break; await wait(200);
           }
           await wait(700);
-          const after = await page.evaluate(m => ({said: window.__k.slice(m.k).map(k => k.what),
-            // What the page heard from the press's first event on, each with its time from that event; the key's release among them.
-            heard: (t => t === null ? [] : [...window.__k.slice(m.k), ...window.__up.filter(u => u.at >= t)].sort((a, b) => a.at - b.at).map(k => ({what: k.what, ms: Math.round((k.at - t) * 10) / 10})))(window.__k[m.k]?.at ?? null),
+          const after = await page.evaluate(([m, byClick]) => (zero => ({said: window.__k.slice(m.k).map(k => k.what), zero: zero !== null,
+            // What the page heard since the reading before the press, in the order it was heard (the running number): the key, its release,
+            // the click, the control's message; the pictures up to the first counted one. Each with its time from where the count starts
+            // (from the first of them where no start was heard).
+            heard: (() => { const pictures = window.__d.slice(m.d), first = zero === null ? null : pictures.find(d => d.n > zero.n) ?? null;
+              const list = [...window.__k.slice(m.k), ...window.__up.filter(u => u.n > m.n), ...window.__c.slice(m.c),
+                ...pictures.filter(d => first ? d.n <= first.n : zero === null).map(d => ({n: d.n, at: d.at, what: d === first ? 'counted picture #1' : zero === null ? 'a picture' : 'a picture before the count starts, not counted'}))].sort((a, b) => a.n - b.n);
+              const t = zero?.at ?? list[0]?.at ?? 0; return list.map(e => ({what: e.what, ms: Math.round((e.at - t) * 10) / 10})); })(),
             focus: document.activeElement?.hasAttribute('data-reset-view') ? 'the control' : document.activeElement?.tagName.toLowerCase() ?? null,
             disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome, late: window.__d.slice(m.d).map(d => d.envelope),
-            all: (t => t === null ? [] : window.__d.slice(m.d).filter(d => d.at >= t).map(d => ({ms: Math.round((d.at - t) * 10) / 10, frame: d.frame, canvas: d.canvas, envelope: d.envelope, bare: d.bare})))(window.__k[m.k]?.at ?? null)}), before);
+            all: zero === null ? [] : window.__d.slice(m.d).filter(d => d.n > zero.n).map(d => ({ms: Math.round((d.at - zero.at) * 10) / 10, frame: d.frame, canvas: d.canvas, envelope: d.envelope, bare: d.bare}))}))(window.__zero(m, byClick)), [before, byClick]);
           await page.evaluate(() => { window.__watch = false; });
           const q1 = await quality();
           // The pictures the count rests on: up to the home picture, or every picture since the press where it never came home.
@@ -220,7 +239,8 @@ try {
           const changed = counted.findIndex((d, i) => size(d.canvas) !== size(i ? counted[i - 1].canvas : q0.canvas));
           // A step of the pixel ratio is told by the canvas's size alone; any other kind by its atFrame against the pictures' frame indices.
           const stepIn = changed >= 0 || newSteps.some(e => e.kind !== 'pixel-ratio' && counted.some(d => d.frame !== null && d.frame >= e.atFrame));
-          const stepLine = 'heard from the press\'s first event (print only): ' + (after.heard.length ? after.heard.map(h => h.what + ' +' + h.ms + ' ms').join(', ') : 'nothing')
+          const stepLine = 'heard, in the order heard, timed from ' + (!after.zero ? 'the first of them (NO START OF THE COUNT WAS HEARD)' : byClick ? 'the click' : 'the key down') + ' (print only): '
+            + (after.heard.length ? after.heard.map((h, i) => (i + 1) + ' ' + h.what + ' ' + (h.ms >= 0 ? '+' : '') + h.ms + ' ms').join(', ') : 'nothing')
             + ' | canvas at the press ' + size(q0.canvas) + ', pixelRatio ' + q0.ratio + ', quality.log ' + q0.log.length + ', ' + scene(q0) + ' | the counted pictures: ' + counted.map((d, i) => '#' + (i + 1) + ' +' + d.ms + ' ms frame ' + d.frame + ' canvas ' + size(d.canvas) + (d.envelope ? '' : ' NO ENVELOPE' + (d.bare ? ' (the canvas\'s box ' + JSON.stringify(d.bare.box) + ', the readout\'s canvas ' + JSON.stringify(d.bare.readoutCanvas) + ')' : ' (nothing read beside it)'))).slice(0, 12).join(', ') + (counted.length > 12 ? ', and ' + (counted.length - 12) + ' more' : '')
             + ' | after the reading: canvas ' + size(q1.canvas) + ', pixelRatio ' + q1.ratio + ', quality.log ' + q1.log.length + ', ' + scene(q1) + (newSteps.length ? ' (new: ' + newSteps.map(step).join('; ') + ')' : '')
             + ' | A STEP BETWEEN THE PRESS AND THE ' + (back ? 'HOME PICTURE' : 'LAST PICTURE') + ': ' + (stepIn ? 'YES' + (changed >= 0 ? ', the canvas\'s size first differs at picture #' + (changed + 1) : ', by the log\'s atFrame alone') : 'no' + (newSteps.length ? ' (the new step fell after the counted pictures)' : ''));
@@ -233,6 +253,7 @@ try {
           console.log('   ' + how, '| away by', moved, 'px of envelope | said', JSON.stringify(after.said), '| home again:', back ? (back.i === 0 ? 'AT ONCE, in the first picture, ' : 'over ') + ms + ' ms, ' + (back.i + 1) + ' picture(s)' + (bare ? ', ' + bare + ' of them without an envelope' : '') : 'NOT in 20 s',
             '| still home 0.7 s later', stayed, '| control disabled before/after', before.disabled + '/' + after.disabled, hasFact ? '| atHome before/after ' + before.atHome + '/' + after.atHome : '', '| focus after:', after.focus);
           if (moved === null || moved <= 0.5) fault(where, how + ': the hand did not move the view away (' + moved + ')');
+          if (!after.zero) fault(where, how + ': NOT MADE: ' + (byClick ? 'no click on the control was heard' : 'no key down was heard') + ', so no picture is counted');
           if (how !== 'the key R' && resets !== 1) fault(where, how + ': sent the reset ' + resets + ' times');
           if (how !== 'the key R' && resets === 1 && !after.said.includes(want)) fault(where, how + ': said ' + JSON.stringify(after.said) + ', not ' + want);
           console.log('      ' + stepLine);
