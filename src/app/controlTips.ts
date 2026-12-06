@@ -1,5 +1,6 @@
 import {config} from './routes';
 import {reducedMotion} from '../core/reduced-motion';
+import {freeTip,type Rect} from './tipClearance';
 import css from './controlTips.module.css';
 
 const row=config.motion.interactions.find(r=>r.n===34)!;
@@ -19,6 +20,22 @@ export function tipPosition(anchor:Box,width:number,height:number,viewWidth:numb
   return {left,top};
 }
 
+export function tipFigures(product:HTMLElement){
+    const boxes:Rect[]=[];
+    for(const bar of product.querySelectorAll('[data-beat-line],section[aria-label="Wave playback study"]')){
+      // Measure glyph ranges: the live time is aligned inside a full-width
+      // wrapper. Treating its wrapper as the figure would block the whole bar.
+      const walk=product.ownerDocument.createTreeWalker(bar,NodeFilter.SHOW_TEXT),range=product.ownerDocument.createRange();
+      for(let node=walk.nextNode();node;node=walk.nextNode()){
+        if(!/\d/.test(node.textContent||''))continue;
+        const el=node.parentElement;if(!el||el.closest('select,svg')||el.checkVisibility?.({visibilityProperty:true,opacityProperty:true})===false)continue;
+        range.selectNodeContents(node);for(const box of range.getClientRects())if(box.width&&box.height)boxes.push(box);
+      }
+      for(const select of bar.querySelectorAll('select'))if(select.checkVisibility?.()!==false)boxes.push(select.getBoundingClientRect());
+    }
+    return boxes;
+}
+
 // Pointer/focus input belongs to the current workspace. Escape also works
 // before any control has focus; all listeners leave with the screen. The bubble repeats an existing accessible
 // name visually; no description or second name is added to the control.
@@ -27,16 +44,27 @@ function bind(product:HTMLElement){
   let showTimer:number|undefined,hideTimer:number|undefined,suppressed:HTMLElement|null=null;
   const abort=new AbortController(),options={signal:abort.signal};
   const anchor=(t:EventTarget|null)=>t instanceof Element?t.closest<HTMLElement>(icons):null;
+  let raf=0;
   function layout(){
     if(!tip||!owner)return;
     if(!owner.isConnected){clear();return}
     const name=iconName(owner);if(!name){clear();return}
     if(tip.textContent!==name)tip.textContent=name;
-    const box=tip.getBoundingClientRect(),at=tipPosition(owner.getBoundingClientRect(),box.width,box.height,document.documentElement.clientWidth,window.innerHeight);
-    tip.style.left=at.left+'px';tip.style.top=at.top+'px';
+    const box=tip.getBoundingClientRect(),s=getComputedStyle(tip),v=window.visualViewport;
+    const safe=(side:string)=>parseFloat(s.getPropertyValue('--tip-safe-'+side))||0;
+    const x=v?.offsetLeft??0,y=v?.offsetTop??0;
+    const inset={left:x+safe('left'),top:y+safe('top'),right:x+(v?.width??document.documentElement.clientWidth)-safe('right'),
+      bottom:y+(v?.height??window.innerHeight)-safe('bottom')};
+    const at=freeTip(owner.getBoundingClientRect(),box.width,box.height,inset,tipFigures(product),reducedMotion()?0:row.values.risePx!);
+    tip.style.visibility=at?'':'hidden';
+    if(at){tip.style.left=at.left+'px';tip.style.top=at.top+'px'}
   }
+  // Only while a tip is present: the playback clock, the moving time text,
+  // a wing transform or a sheet slide may change position without resizing.
+  function follow(){raf=0;layout();if(tip)raf=requestAnimationFrame(follow)}
   const size=new ResizeObserver(layout),rename=new MutationObserver(layout);
   function clear(){
+    cancelAnimationFrame(raf);raf=0;
     window.clearTimeout(showTimer);window.clearTimeout(hideTimer);size.disconnect();rename.disconnect();
     tip?.remove();tip=null;owner=null;
   }
@@ -59,7 +87,7 @@ function bind(product:HTMLElement){
       }
       owner=el;rename.disconnect();rename.observe(el,{attributes:true,attributeFilter:['aria-label']});
       size.disconnect();size.observe(product);size.observe(el);layout();
-      if(tip){getComputedStyle(tip).opacity;tip.dataset.open='true'}
+      if(tip){getComputedStyle(tip).opacity;tip.dataset.open='true';if(!raf)raf=requestAnimationFrame(follow)}
     };
     if(byKey||tip)reveal();else showTimer=window.setTimeout(reveal,row.ms.dwell);
   }
