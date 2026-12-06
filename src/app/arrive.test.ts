@@ -15,8 +15,8 @@ describe('a change of screen: the times and curves',()=>{
     expect(arriveMotion.scaleFrom).toBe(row(1).values.scaleFrom);
     expect(arriveMotion.startRatio).toBe(row(1).values.startFarEdgeRatio);
     expect(arriveMotion.fade).toBe('cubic-bezier('+tokens[row(1).tokens.fade].values!.join(',')+')');
-    expect(arriveMotion.close.ms).toBe(row(2).ms.close);
-    expect(arriveMotion.close.easing).toBe('cubic-bezier('+tokens[row(2).tokens.move].values!.join(',')+')');
+    expect(arriveMotion.swap.ms).toBe(row(23).ms.interface);
+    expect(arriveMotion.swap.easing).toBe('cubic-bezier('+tokens[row(23).tokens.change].values!.join(',')+')');
     expect(arriveMotion.rowMs).toBe(row(23).ms.interface);
     expect(arriveMotion.reducedMs).toBe(config.motion.reduced.fadeMs);
   });
