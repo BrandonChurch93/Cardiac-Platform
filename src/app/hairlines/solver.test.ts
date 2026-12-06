@@ -944,3 +944,72 @@ describe('words above or below the heart stand in the half their dot rests in', 
     expect(kept.shown[0].box).toEqual(box);
   });
 });
+
+// The audit is given one frame at a time, often with the dots where that frame draws them, and judges without the
+// solver. The three rulings of 6 December 2026 about where words may stand about the heart (below or above only over or
+// under their own dot; left or right only on the side their dot rests on; above or below only in the half it rests in)
+// are all asked of the dot at REST. So `follow`, which moves a line's dot end to where the dot is drawn, notes on the
+// placement where that dot rested, and the audit asks the rules of that place; of an answer that has not been through
+// `follow` it asks them of the anchor it is given, which is then the dot at rest.
+describe('the audit knows where words may stand about the heart, without the solver', () => {
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline, {height: H} = base.viewport;
+  const sp = resolveSpacing(base), size = labelSize('0.29 m/s', H, b - t), {width: w, height: h} = size, across = (l + r) / 2, up = (t + b) / 2;
+  // One label and no surface, so that a place a hand puts it in breaks no rule but the one in question.
+  const one = (dot: Pt): SolveInput => ({...base, anchors: [{id: 'a', screen: dot, facing: true}], sizes: {a: size}, obstacles: []});
+  const put = (dot: Pt, rail: Rail, box: Box): Solution => ({shown: [{id: 'a', rail, box, line: [dot, attachPoint(rail, box, sp.pad)]}], hidden: [], kept: 0});
+  const below = (x: number): Box => [x, b + sp.gap, x + w, b + sp.gap + h], above = (x: number): Box => [x, t - sp.gap - h, x + w, t - sp.gap];
+  const right = (y: number): Box => [r + sp.gap, y, r + sp.gap + w, y + h], left = (y: number): Box => [l - sp.gap - w, y, l - sp.gap, y + h];
+  const low: Pt = [across + 60, up + 60], high: Pt = [across - 60, up - 60];
+
+  it('names words below or above the heart that are not under or over their own dot', () => {
+    expect(audit(one(low), put(low, 'below', below(low[0] - w / 2)))).toEqual([]);
+    expect(audit(one(low), put(low, 'below', below(low[0] + 1)))).toEqual(['words below the heart not under their own dot: a']);
+    expect(audit(one(high), put(high, 'above', above(high[0] - w / 2)))).toEqual([]);
+    expect(audit(one(high), put(high, 'above', above(high[0] - w - 1)))).toEqual(['words above the heart not over their own dot: a']);
+  });
+
+  it('names words left or right of the heart on the far side from their dot', () => {
+    expect(audit(one(low), put(low, 'right', right(low[1] - h / 2)))).toEqual([]);
+    expect(audit(one(low), put(low, 'left', left(low[1] - h / 2)))).toEqual(['words left of the heart for a dot that rests on its right: a']);
+    expect(audit(one(high), put(high, 'left', left(high[1] - h / 2)))).toEqual([]);
+    expect(audit(one(high), put(high, 'right', right(high[1] - h / 2)))).toEqual(['words right of the heart for a dot that rests on its left: a']);
+    // A dot exactly on the middle is on both sides.
+    expect(audit(one([across, up + 60]), put([across, up + 60], 'left', left(up + 60 - h / 2)))).toEqual([]);
+    expect(audit(one([across, up + 60]), put([across, up + 60], 'right', right(up + 60 - h / 2)))).toEqual([]);
+  });
+
+  it('names words above or below the heart in the other half from their dot, though straight over or under it', () => {
+    expect(audit(one(low), put(low, 'above', above(low[0] - w / 2)))).toEqual(['words above the heart for a dot that rests in its lower half: a']);
+    expect(audit(one(high), put(high, 'below', below(high[0] - w / 2)))).toEqual(['words below the heart for a dot that rests in its upper half: a']);
+    // A dot exactly on the middle is in both halves.
+    expect(audit(one([across + 60, up]), put([across + 60, up], 'above', above(across + 60 - w / 2)))).toEqual([]);
+    expect(audit(one([across + 60, up]), put([across + 60, up], 'below', below(across + 60 - w / 2)))).toEqual([]);
+  });
+
+  it('asks all three of the dot at rest when the answer has been through follow, wherever the frame draws the dot', () => {
+    // A dot that rests two pixels right of the middle and two under it, and is drawn on this frame ten pixels up and to the left.
+    const rest: Pt = [across + 2, up + 2], drawn: Pt = [across - 8, up - 8];
+    const asDrawn = (input: SolveInput): SolveInput => ({...input, anchors: input.anchors.map(a => ({...a, screen: drawn}))});
+    // Its own places, right and below, are still its own on that frame, though the drawn dot is on the other side and in the other half.
+    for (const good of [put(rest, 'right', right(rest[1] - h / 2)), put(rest, 'below', below(rest[0] - w / 2))]) {
+      const followed = follow(good, {a: drawn});
+      expect(followed.shown[0].line[0]).toEqual(drawn);
+      expect(followed.shown[0].rest).toEqual(rest);
+      expect(audit(asDrawn(one(rest)), followed)).toEqual([]);
+      // And followed again to another frame, the place noted is still where the dot rested.
+      expect(follow(followed, {a: [across - 3, up - 3]}).shown[0].rest).toEqual(rest);
+    }
+    // And a place that was never its own is still named on that frame, though it would suit the dot as drawn.
+    expect(audit(asDrawn(one(rest)), follow(put(rest, 'left', left(rest[1] - h / 2)), {a: drawn}))).toEqual(['words left of the heart for a dot that rests on its right: a']);
+    expect(audit(asDrawn(one(rest)), follow(put(rest, 'above', above(rest[0] - w / 2)), {a: drawn}))).toEqual(['words above the heart for a dot that rests in its lower half: a']);
+    expect(audit(asDrawn(one(rest)), follow(put(rest, 'below', below(across - 8 - w + 4)), {a: drawn}))).toEqual(['words below the heart not under their own dot: a']);
+  });
+
+  it('passes what the solver answers on every rail', () => {
+    for (const dot of [low, high, [across + 60, up - 60] as Pt, [across - 60, up + 60] as Pt]) for (const rails of [['left', 'right'], ['above', 'below'], allRails] as Rail[][]) {
+      const input = {...one(dot), rails}, answer = solve(input);
+      expect(ids(answer)).toEqual(['a']);
+      expect(audit(input, answer)).toEqual([]);
+    }
+  });
+});
