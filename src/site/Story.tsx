@@ -49,40 +49,55 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
   const story=React.useRef<HTMLElement>(null);
   React.useLayoutEffect(()=>{
-    const root=story.current;if(!root||(index!==6&&index!==7))return;
+    const root=story.current;if(!root||index<5)return;
     const frame=root.querySelector<HTMLElement>('.pb-frame')!,figure=frame.querySelector('figure')!;
-    const title=root.querySelector('#title-S-7')!,figures=root.querySelector('.pb-case-figures')!;
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const cases=root.querySelector('#s-7')!,caseCopy=cases.firstElementChild as HTMLElement,plan=root.querySelector('#s-8')!;
+    const previewCopy=root.querySelector<HTMLElement>('#s-6 > div')!;
+    const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+    const smooth=(n:number)=>{const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t)};
     const place=()=>{
-      const bounds=figures.getBoundingClientRect(),h=innerHeight,phone=innerWidth<=650;
+      const w=root.clientWidth,h=innerHeight,phone=innerWidth<=650;
       const guard=phone?162:Math.max(85,h*.10);
-      // When the case specimen has cleared the upper crop, reuse its one live
-      // canvas below the record. Use document geometry on BOTH sides of the
-      // chapter switch: the incoming pose must not reset at the 48% line.
       const smallHeight=phone?h*.21:Math.max(300,h*.40);
-      const distance=guard+16+.13*smallHeight-bounds.top;
-      const arriving=!reduced.matches&&distance>=0;
+      const endRight=phone?0:w*(w<=1023?.05:.09);
+      const endWidth=phone?w*.39:(w-endRight)*.56,endHeight=phone?h*.17:h*.80;
+      const endTop=phone?guard:h*.11;
+      const planTop=plan.getBoundingClientRect().top;
+      // End the approach in exactly the first handoff pose. The remaining
+      // .63 viewport of wheel grows the backing itself at its resting anchor.
+      const distance=h*.63-planTop;
+      const arriving=distance>=0;
       frame.toggleAttribute('data-plan-arrival',arriving);
       if(arriving){
-        const top=frame.getBoundingClientRect().top+figure.offsetTop;
-        const p=Math.min(1,distance/(h*.63)),ease=1-(1-p)*(1-p);
-        const foot=root.querySelector('[data-current] > .pb-chapter-foot')!.getBoundingClientRect().top;
+        const ease=smooth(distance/(h*.63));
         const scale=.56+.44*ease;
         frame.style.setProperty('--plan-scale',String(scale));
-        const launch=foot-.18*figure.offsetHeight;
-        const y=Math.max(top,(1-ease)*launch+ease*top,bounds.bottom+16);
-        frame.style.setProperty('--plan-dy',(y-top)+'px');
-      }else if(index===6){
-        const top=frame.getBoundingClientRect().top+figure.offsetTop;
-        const y=Math.min(title.getBoundingClientRect().top,bounds.top-figure.offsetHeight-16);
-        frame.style.setProperty('--case-specimen-travel',(y-top)+'px');
+        frame.style.setProperty('--plan-dy',((1-ease)*(phone?12:h*.16))+'px');
+        figure.style.cssText='';
+      }else{
+        // [right inset, top, width, height] in physical layout pixels. The
+        // active chapter is deliberately not an input to this interpolation.
+        const planning=phone?[16,guard,w-32,Math.max(guard+128,h*.46)-guard]:
+          [endRight,endTop,endWidth,endHeight];
+        const corner=[phone?0:w*.065,phone?guard+8:guard+h*.14,phone?w*.42:w*.89*.37,smallHeight];
+        const launch=[endRight,endTop+(phone?12:h*.16),endWidth*.56,endHeight*.56];
+        const intoCase=smooth((h*.96-cases.getBoundingClientRect().top)/(h*.90));
+        const intoPlan=smooth((h*1.03-planTop)/(h*.40));
+        const [right,top,width,height]=planning.map((v,k)=>mix(mix(v,corner[k],intoCase),launch[k],intoPlan));
+        Object.assign(figure.style,{position:'absolute',right:right+'px',top:top+'px',width:width+'px',height:height+'px',minHeight:'0',transform:'none'});
+      }
+      // A departing phone record must scroll behind the upper specimen lane,
+      // too. Clipping the copy leaves both its flow size and the live pixels intact.
+      for(const copy of [caseCopy,previewCopy]){
+        if(phone&&(copy===caseCopy||index!==5))copy.style.clipPath='inset('+Math.max(0,figure.getBoundingClientRect().bottom+6-copy.getBoundingClientRect().top)+'px 0 0)';
+        else copy.style.removeProperty('clip-path');
       }
     };
-    place();const size=new ResizeObserver(place);for(const node of [frame,figure,title,figures])size.observe(node);
+    place();const size=new ResizeObserver(place);for(const node of [root,cases,plan])size.observe(node);
     window.addEventListener('scroll',place,{passive:true});
-    reduced.addEventListener('change',place);
-    return ()=>{size.disconnect();window.removeEventListener('scroll',place);reduced.removeEventListener('change',place);
-      frame.removeAttribute('data-plan-arrival');for(const v of ['--case-specimen-travel','--plan-dy','--plan-scale'])frame.style.removeProperty(v);};
+    return ()=>{size.disconnect();window.removeEventListener('scroll',place);figure.style.cssText='';
+      for(const copy of [caseCopy,previewCopy])copy.style.removeProperty('clip-path');
+      frame.removeAttribute('data-plan-arrival');for(const v of ['--plan-dy','--plan-scale'])frame.style.removeProperty(v);};
   },[index]);
   return <main ref={story} className={css.story+' pb-story'} data-active-section={active.code}>
     {/* The native opening needs its final frame before the interactive entry loads. */}
