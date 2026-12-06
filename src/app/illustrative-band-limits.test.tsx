@@ -7,9 +7,9 @@ const paragraph='<p>'+words+'</p>';
 
 async function limits(enabled?:boolean){
   vi.resetModules();
-  vi.doUnmock('../core/illustrative-band');
-  if(enabled!==undefined)vi.doMock('../core/illustrative-band',async importOriginal=>({
-    ...await importOriginal<typeof import('../core/illustrative-band')>(),illustrativeBandEnabled:enabled,
+  vi.doUnmock('../core/illustrative-switch');
+  if(enabled!==undefined)vi.doMock('../core/illustrative-switch',async importOriginal=>({
+    ...await importOriginal<typeof import('../core/illustrative-switch')>(),illustrativeBandEnabled:enabled,
   }));
   const {RecordPane}=await import('./Workspace');
   const {byCode,demo}=await import('./routes');
@@ -19,7 +19,7 @@ async function limits(enabled?:boolean){
     <RecordPane screen={byCode('SY-1')} patient={demo}/>
   </CaseContext.Provider>);
 }
-afterEach(()=>{vi.doUnmock('../core/illustrative-band');vi.resetModules();});
+afterEach(()=>{vi.doUnmock('../core/illustrative-switch');vi.resetModules();});
 it('matches the actual build-time switch without a module override',async()=>{
   expect((await limits()).includes(paragraph)).toBe(process.env.VITE_FI4_ILLUSTRATIVE_BAND==='1');
 });

@@ -73,7 +73,8 @@ export class SceneCore {
     this.accumulate=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:copy,uniforms:{frameMap:{value:this.target.texture},weight:{value:1}},transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,depthTest:false,depthWrite:false,toneMapped:false});
     this.present=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output,uniforms:{frameMap:{value:this.sum.texture},texel:{value:new THREE.Vector2(1,1)}},depthTest:false,depthWrite:false,toneMapped:true});
     if(coverage)this.presentCover=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:visitorEdgeFragment,
-      uniforms:{...this.present.uniforms,frameMap:{value:this.sum.texture},edgeEnabled:{value:0},contourEnabled:{value:0},sourcePx:{value:new THREE.Vector2()},studyHalo:{value:null},studyHaloOn:{value:0}},depthTest:false,depthWrite:false,toneMapped:true});
+      uniforms:{...this.present.uniforms,frameMap:{value:this.sum.texture},edgeEnabled:{value:0},contourEnabled:{value:0},sourcePx:{value:new THREE.Vector2()},
+        ...(illustrativeBandEnabled?{studyHalo:{value:null},studyHaloOn:{value:0}}:{})},depthTest:false,depthWrite:false,toneMapped:true});
     this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.accumulate);this.quad.frustumCulled=false;this.stage.add(this.quad);
   }
   /** The picture's px, and the camera's proportion. Without `proportion` the camera takes the px' own, w over h, as the film and

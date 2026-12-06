@@ -3,7 +3,7 @@ import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Scree
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
 import {initial,reading,STRUCTURE_SET,STRUCTURE_STATE,type Reading,type Settings} from '../core/structure-measure';
-import {illustrativeBandEnabled} from '../core/illustrative-band';
+import {illustrativeBandEnabled} from '../core/illustrative-switch';
 import {approvedPlan} from './caseSession';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport,layerNames,LayerIcon,schematic} from './Wave';
