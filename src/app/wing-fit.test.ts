@@ -185,3 +185,209 @@ it('caps both wings of a wave screen by that height in the sheet, and by the row
   expect(wingDepthVar).toBe('--wing-depth');expect(hook).toMatch(/getPropertyValue\(wingDepthVar\)/);
   expect(hook).not.toMatch(/from\s*'[^']*tools\//);
 });
+
+// The lead's order (6 December 2026, 7:34): outside Findings, Plan and Wave the row of panels
+// has a lens of its own (.wings, perspective:1600px), and a wing turned there is seen through
+// both, so its lines slant more than the wing's own lens alone gives. The greatest height counts
+// both. Where the row has no lens the height is exactly what it was.
+import {wingLens,wingSideVar,wingSteady,type Lens} from './wingFit';
+
+// A point of a turned wing as the browser shows it, by the two lenses one after the other and
+// no closed sum: x across from the wing's turning edge, y down from its middle. The wing turns
+// by `side` * the turn about that edge at its own depth; the row's lens then stands `far` off,
+// its vanishing point `x` across and `y` down from the wing's turning edge (so -x, -y from it).
+type Seen={laid:number,depth:number,side:1|-1,far:number,edgeFromPoint:{x:number,y:number}};
+const shown=(x:number,y:number,s:Seen)=>{
+  const turn=s.side*wingTurnDeg*rad,across=x*Math.cos(turn),deep=-x*Math.sin(turn);
+  const own=1-deep/(s.laid*s.depth),both=own-deep/s.far;
+  return [(across+s.edgeFromPoint.x*own)/both,(y+s.edgeFromPoint.y*own)/both] as const;
+};
+// The slant of a line y from the wing's middle: from one end of the wing to the other.
+const slantSeen=(y:number,s:Seen)=>{
+  const far=shown(s.side*s.laid,y,s),near=shown(0,y,s);
+  return Math.atan(Math.abs((far[1]-near[1])/(far[0]-near[0])))/rad;
+};
+// How the hook hands the same wing to wingMost.
+const lensFor=(s:Seen):Lens=>({far:s.far,across:-s.side*s.edgeFromPoint.x,down:s.edgeFromPoint.y});
+// Right wings as they stand in a row with the sheet's lens: the row about 1368 px wide at a
+// 1440 px window and 1824 px at 1920 px, the wing's turning (right) edge at the row's right
+// edge, its middle on the row's middle or a little off it.
+const rowLens=1600;
+const rightWings:Seen[]=[
+  {laid:332,depth:2.27,side:-1,far:rowLens,edgeFromPoint:{x:684,y:0}},
+  {laid:332,depth:2.27,side:-1,far:rowLens,edgeFromPoint:{x:684,y:38}},
+  {laid:442,depth:2.27,side:-1,far:rowLens,edgeFromPoint:{x:912,y:-52}},
+  {laid:240,depth:2.27,side:-1,far:rowLens,edgeFromPoint:{x:500,y:120}},
+];
+
+it('gives exactly today\'s greatest height where the row has no lens: Findings, Plan and Wave',()=>{
+  // The sheet takes the row's lens away on every Findings and Plan screen; Wave is one of them (FI-4).
+  expect(all('.wings',null,'perspective')).toEqual([rowLens+'px']);
+  expect(all('.workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .wings',wide,'perspective')).toEqual(['none']);
+  expect(readFileSync('src/app/Workspace.tsx','utf8')).toMatch(/const wave=s\.code==='FI-4'&&/);
+  // No lens is read from a row that has none, whatever else the row holds.
+  for(const none of ['none','','0px','auto'])expect(wingLens(none,'684px 380px','332px 380px','-1',1036,0),none).toBeNull();
+  // And with no lens the height is the one this file gave before, to the px, at every size.
+  const depth=sheetDepth();
+  for(const laid of [240,265,332,442,442.5,610])for(const edge of [0,16,edge1440,31]){
+    const before=Math.floor(2*(laid*depth*Math.tan(limit*rad)/Math.tan(wingTurnDeg*rad)+edge))+'px';
+    expect(wingMost(laid,depth,edge),laid+' '+edge).toBe(before);
+    expect(wingMost(laid,depth,edge,limit,wingTurnDeg,null),laid+' '+edge).toBe(before);
+    expect(wingMost(laid,depth,edge,limit,wingTurnDeg,wingLens('none','684px 380px',laid+'px 380px','-1',1036,0)),laid+' '+edge).toBe(before);
+  }
+});
+
+it('reads the row\'s lens as a wing meets it: how far off, and where the wing\'s turning edge stands from its vanishing point',()=>{
+  expect(wingSideVar).toBe('--wing-side');
+  // A right wing 332 px wide laid 1036 px in and 60 px down in a row 1368x900: its turning edge is
+  // its right one, 684 px right of the row's middle; its middle is 30 px under the row's.
+  expect(wingLens('1600px','684px 450px','332px 420px','-1',1036,60)).toEqual({far:1600,across:684,down:30});
+  // A left wing at the row's left edge stands as far out on its own side.
+  expect(wingLens('1600px','684px 450px','0px 420px','1',0,60)).toEqual({far:1600,across:684,down:30});
+  // A side the sheet does not give is not guessed in the wing's favour.
+  expect(wingLens('1600px','684px 450px','332px 420px','',1036,60)).toEqual({far:1600,across:-684,down:30});
+  // Lengths the browser has not resolved to px give no height at all, not a guessed one.
+  const loose=wingLens('1600px','50% 50%','332px 420px','-1',1036,60);
+  expect(loose).not.toBeNull();
+  expect(wingMost(332,2.27,24,limit,wingTurnDeg,loose)).toBeNull();
+  for(const bad of [{far:0,across:684,down:0},{far:-1,across:684,down:0},{far:Number.NaN,across:684,down:0},{far:1600,across:Number.NaN,down:0},{far:1600,across:684,down:Number.POSITIVE_INFINITY}])
+    expect(wingMost(332,2.27,24,limit,wingTurnDeg,bad),JSON.stringify(bad)).toBeNull();
+});
+
+it('holds a wing\'s farthest line at or under the limit through the row\'s lens and its own',()=>{
+  for(const s of rightWings){
+    const edge=24,name=JSON.stringify(s);
+    // The height this file gave before counts the wing's own lens only: through both, the far
+    // edge of the farthest line's box slants over the limit.
+    const before=Number.parseFloat(wingMost(s.laid,s.depth,edge)!);
+    const worst=(high:number)=>Math.max(slantSeen(high/2-edge,s),slantSeen(-(high/2-edge),s));
+    expect(worst(before),name).toBeGreaterThan(limit);
+    // With the row's lens counted the wing is lower, its farthest line is at or under the limit,
+    // and no more height is given away than the whole px it is rounded down by.
+    const most=Number.parseFloat(wingMost(s.laid,s.depth,edge,limit,wingTurnDeg,lensFor(s))!);
+    expect(most,name).toBeLessThan(before);
+    expect(worst(most),name).toBeLessThanOrEqual(limit);
+    expect(worst(most+1),name).toBeGreaterThan(limit);
+  }
+  // The same holds for a left wing, which turns the other way about its left edge.
+  const left:Seen={laid:265,depth:2.27,side:1,far:rowLens,edgeFromPoint:{x:-684,y:-20}};
+  const most=Number.parseFloat(wingMost(left.laid,left.depth,16,limit,wingTurnDeg,lensFor(left))!);
+  expect(Math.max(slantSeen(most/2-16,left),slantSeen(-(most/2-16),left))).toBeLessThanOrEqual(limit);
+  expect(Math.max(slantSeen((most+1)/2-16,left),slantSeen(-((most+1)/2-16),left))).toBeGreaterThan(limit);
+  // A row lens very far off is no lens: the height comes back to the one without it.
+  expect(Number.parseFloat(wingMost(332,2.27,24,limit,wingTurnDeg,{far:1e12,across:684,down:38})!)).toBe(Number.parseFloat(wingMost(332,2.27,24)!));
+  // A wing so far from the vanishing point that its middle line is over the limit keeps its edge and no room for text.
+  expect(wingMost(332,2.27,24,limit,wingTurnDeg,{far:1600,across:684,down:2000})).toBe('48px');
+});
+
+it('does not raise a wing\'s greatest height by a px or two, so the fit comes to rest',()=>{
+  // The wing's place is read in whole px and moves as the wing changes height: the lower height is kept.
+  expect(wingSteady('640px','641px')).toBe('640px');
+  expect(wingSteady('640px','642px')).toBe('640px');
+  // Lower is always taken; so is a real rise, a first height, and none.
+  expect(wingSteady('640px','639px')).toBe('639px');
+  expect(wingSteady('640px','643px')).toBe('643px');
+  expect(wingSteady('640px','640px')).toBe('640px');
+  expect(wingSteady('','641px')).toBe('641px');
+  expect(wingSteady('640px',null)).toBeNull();
+});
+
+it('reads the row\'s lens in the hook, and fits again when the row changes size',()=>{
+  const hook=readFileSync('src/app/wingFit.ts','utf8');
+  expect(hook).toMatch(/\.perspective\b/);expect(hook).toMatch(/\.perspectiveOrigin\b/);expect(hook).toMatch(/\.transformOrigin\b/);
+  expect(hook).toMatch(/getPropertyValue\(wingSideVar\)/);
+  // The wing's place in the row is its laid one, not the turned one the screen shows.
+  expect(hook).toMatch(/\.offsetLeft\b/);expect(hook).toMatch(/\.offsetTop\b/);expect(hook).not.toMatch(/getBoundingClientRect/);
+  // The limit hangs on where the wing stands in the row, so the row is watched with the wings.
+  expect(hook).toMatch(/sizes\?\.observe\(row\)/);
+  // The steadying is for a row with a lens only: without one the height is written as it is reckoned.
+  expect(hook).toMatch(/lens\?wingSteady\(/);
+});
+
+// The lead's terms for the row's watch (6 December 2026, 7:40): the fit runs again when the row
+// changes and the wing does not; where no row lens stands a row change writes nothing; and the
+// row's watch ends where the wing's own ends. The hook is run here as it stands, with the
+// browser's parts stood in for: its effect is taken from React and called, the two observers
+// keep what they are given to watch and can be fired, and each element answers with the style
+// the browser would hold for it.
+import {vi} from 'vitest';
+type Watcher={kind:'size'|'parts',seen:Set<unknown>,run:()=>void};
+const room=async(lens:string)=>{
+  const made:Watcher[]=[];
+  const watcher=(kind:Watcher['kind'])=>class{
+    seen=new Set<unknown>();
+    constructor(run:()=>void){made.push({kind,seen:this.seen,run})}
+    observe(target:unknown){this.seen.add(target)}
+    disconnect(){this.seen.clear()}
+  };
+  // A right wing 332 px wide at the right edge of a row 1368x900, its middle on the row's middle.
+  const row={clientLeft:0,clientTop:0,offsetLeft:36,offsetTop:200,computed:{perspective:lens,perspectiveOrigin:'684px 450px'},querySelectorAll:()=>[right]};
+  const right=Object.assign(wing(332),{offsetLeft:1036,offsetTop:60,offsetParent:row,parentElement:row,computed:{
+    borderTopWidth:'1px',paddingTop:'23px',borderBottomWidth:'1px',paddingBottom:'23px',transformOrigin:'332px 390px',transform:'none',
+    getPropertyValue:(name:string)=>name==='--wing-depth'?'2.27':name==='--wing-side'?'-1':''}});
+  vi.stubGlobal('ResizeObserver',watcher('size'));vi.stubGlobal('MutationObserver',watcher('parts'));
+  vi.stubGlobal('getComputedStyle',(element:{computed:unknown})=>element.computed);
+  let effect:(()=>unknown)|null=null;
+  vi.resetModules();vi.doMock('react',()=>({useLayoutEffect:(run:()=>unknown)=>{effect=run}}));
+  const fresh=await import('./wingFit');
+  fresh.useWingFit(row as unknown as HTMLElement,true);
+  const leave=effect!() as ()=>void;
+  // An observer speaks only of what it was given to watch.
+  const fire=(kind:Watcher['kind'],target:unknown)=>{for(const w of made)if(w.kind===kind&&w.seen.has(target))w.run()};
+  const done=()=>{vi.doUnmock('react');vi.unstubAllGlobals();vi.resetModules()};
+  // The window narrows by 300 px: the row is 1068 px wide, the wing as wide as before and 300 px further left.
+  const narrow=()=>{row.computed.perspectiveOrigin='534px 450px';right.offsetLeft=736};
+  return {row,right,made,fire,leave,done,narrow};
+};
+
+it('fits a wing again when the row changes width and the wing\'s own size does not',async()=>{
+  const {row,right,fire,done,narrow}=await room('1600px');
+  try{
+    const first=wingMost(332,2.27,24,limit,wingTurnDeg,{far:1600,across:684,down:0});
+    expect(right.held.get('--wing-most')).toBe(first);
+    narrow();
+    // Only the row has changed size, so only the row's watch speaks.
+    fire('size',row);
+    const second=wingMost(332,2.27,24,limit,wingTurnDeg,{far:1600,across:534,down:0});
+    expect(Number.parseFloat(second!)).toBeLessThan(Number.parseFloat(first!)-2);
+    expect(right.held.get('--wing-most')).toBe(second);
+    expect(right.held.get('--wing-width')).toBe('332px');
+  }finally{done()}
+});
+
+it('writes nothing on a row change where no row lens stands: Findings, Plan and Wave',async()=>{
+  for(const screen of ['Findings','Plan','Wave']){
+    const {row,right,made,fire,done,narrow}=await room('none');
+    try{
+      // The height is the one this file gave before, and the row is watched all the same.
+      expect(right.held.get('--wing-most'),screen).toBe(wingMost(332,2.27,24));
+      expect(made.filter(w=>w.kind==='size'&&w.seen.has(row)),screen).toHaveLength(1);
+      const before=right.log.length;
+      narrow();fire('size',row);
+      row.offsetTop=260;row.computed.perspectiveOrigin='534px 300px';right.offsetTop=10;fire('size',row);
+      expect(right.log.length,screen).toBe(before);
+      expect(right.held.get('--wing-most'),screen).toBe(wingMost(332,2.27,24));
+    }finally{done()}
+  }
+});
+
+it('ends the row\'s watch where the wing\'s own ends, and leaves nothing watching',async()=>{
+  const {row,right,made,fire,leave,done,narrow}=await room('1600px');
+  try{
+    // One observer of sizes holds the row and the wing together; one of parts holds the row.
+    const sizes=made.filter(w=>w.kind==='size'),parts=made.filter(w=>w.kind==='parts');
+    expect(sizes).toHaveLength(1);expect(parts).toHaveLength(1);
+    expect([...sizes[0].seen]).toEqual([row,right]);expect([...parts[0].seen]).toEqual([row]);
+    // The row's parts change (a panel opened or closed): both are watched again, each once.
+    fire('parts',row);
+    expect([...sizes[0].seen]).toEqual([row,right]);
+    // The view changes: the effect is left. Nothing is watched, the wing keeps nothing, and a later change does nothing.
+    leave();
+    for(const w of made)expect(w.seen.size,w.kind).toBe(0);
+    expect([...right.held.keys()]).toEqual([]);
+    const after=right.log.length;
+    narrow();fire('size',row);fire('size',right);fire('parts',row);
+    expect(right.log.length).toBe(after);
+    expect(made).toHaveLength(2);
+  }finally{done()}
+});
