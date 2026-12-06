@@ -81,6 +81,7 @@
       (--beat-gap). It is a gradient like the others, drawn --beat-far times as long, so that across the end
       time's own width it changes by less than one step of a screen's 255; the sheet has no other way to turn a
       length into a strength. */
+/* No fallback is written for a browser that knows neither mask-composite nor -webkit-mask-composite (ruling of the lead, 8:15:36 AM MT, 6 December 2026). */
 .fade{
   -webkit-mask-image:linear-gradient(to right,#000 calc(var(--beat-mid) - var(--beat-half) - 14px),transparent calc(var(--beat-mid) - var(--beat-half) - 4px),transparent var(--beat-end),#000 var(--beat-end)),linear-gradient(to right,#000 var(--beat-end),transparent var(--beat-end)),linear-gradient(to right,transparent calc(var(--beat-end) - var(--beat-gap) * var(--beat-far)),#000 calc(var(--beat-end) - var(--beat-gap) * var(--beat-far) + 10px * var(--beat-far)));
   mask-image:linear-gradient(to right,#000 calc(var(--beat-mid) - var(--beat-half) - 14px),transparent calc(var(--beat-mid) - var(--beat-half) - 4px),transparent var(--beat-end),#000 var(--beat-end)),linear-gradient(to right,#000 var(--beat-end),transparent var(--beat-end)),linear-gradient(to right,transparent calc(var(--beat-end) - var(--beat-gap) * var(--beat-far)),#000 calc(var(--beat-end) - var(--beat-gap) * var(--beat-far) + 10px * var(--beat-far)));
