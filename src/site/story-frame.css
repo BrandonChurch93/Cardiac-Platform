@@ -17,6 +17,12 @@ html:has(.pb-story) {
   backdrop-filter: blur(16px);
   box-shadow: 0 1px 0 rgb(0 0 0 / 24%);
 }
+.pb-story[data-active-section="S-1"] > .pb-navbar {
+  background: transparent;
+  border-bottom: 0;
+  backdrop-filter: none;
+  box-shadow: none;
+}
 
 .pb-story .pb-frame figure > figcaption {
   position: absolute;
