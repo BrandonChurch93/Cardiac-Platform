@@ -15,7 +15,9 @@ export type Studio = Readonly<{
   // plane in local rest millimetres. Neither source material nor mesh changes.
   cutSkin(id:string,normal:readonly [number,number,number],backWall?:boolean):(depth:number)=>void;
   // Only for chapter-owned materials on geometry in atlas-local rest space.
-  followTissueBeat(material:Material):void;
+  // An artery ID borrows only its live deformation uniforms for an owned
+  // overlay without requiring a cut skin. No native program is changed.
+  followTissueBeat(material:Material,arteryId?:string):void;
 }>;
 export type Painter = Readonly<{
   fullDetail:boolean; poster:number; description:string;
