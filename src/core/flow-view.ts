@@ -22,7 +22,7 @@ export function withFlowView<F extends Fixture>(organ:Object3D,fixture:F,route:(
   const reveal={value:0},live={value:0},materials=new Set<Material>();
   organ.traverse(o=>{const m=o as Mesh;if(m.isMesh&&m.userData.layer==='muscle')
     for(const material of Array.isArray(m.material)?m.material:[m.material])materials.add(material);});
-  let on=false,entry:string|undefined,start:number|undefined;
+  let on=false,entry:string|undefined,previous:number|undefined,elapsed=0;
   const restore=[...materials].map(material=>{
     const make=material.onBeforeCompile,key=material.customProgramCacheKey;
     material.onBeforeCompile=function(s,r){
@@ -35,13 +35,16 @@ export function withFlowView<F extends Fixture>(organ:Object3D,fixture:F,route:(
   });
   const prior=fixture.beforeSample,dispose=fixture.dispose;
   return {...fixture,beforeSample(r,c,f){
-    const next=flowCase(route());if(next!==entry){entry=next;start=undefined;}
+    const next=flowCase(route());if(next!==entry){entry=next;previous=undefined;elapsed=0;}
     const draw=!!next&&f==='visitor';
     if(draw!==on){on=draw;for(const m of materials)m.needsUpdate=true;}
     if(draw){
-      const now=performance.now();start??=now;
+      const now=performance.now();
       const still=held()||reducedMotion();
-      reveal.value=still?1:Math.min(1,(now-start)/1150);live.value=still?0:1;
+      // Compilation, a background tab or a slow renderer must not eat the wipe.
+      // Normal frames keep wall-clock timing; after a stall show the next part.
+      elapsed=still?1150:Math.min(1150,elapsed+Math.min(145,Math.max(0,now-(previous??now))));
+      previous=now;reveal.value=elapsed/1150;live.value=still?0:1;
     }
     prior.call(fixture,r,c,f);
   },dispose(){for(const release of restore)release();dispose.call(fixture);}};
