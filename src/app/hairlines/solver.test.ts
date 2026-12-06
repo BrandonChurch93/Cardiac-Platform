@@ -834,3 +834,49 @@ describe('words left or right of the heart stand on the side their dot rests on'
     expect(kept.shown[0].box).toEqual(box);
   });
 });
+
+// Ruling of the lead, 6 December 2026, 1:20 PM MT: a label with no place of its own is hidden alone, and the less
+// important are still solved. Hiding a label that has a free place because a more important one has none helps nobody:
+// the dropped label gains nothing by it. Found on the turning heart above and on the built page (FI-4, 1440 by 900, the
+// visitor's beat): "0.29 m/s" had no place, and "2.1 mm", less important, was hidden with it though its place was free.
+describe('a label with no place of its own is hidden alone', () => {
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline, {width: W, height: H} = base.viewport;
+  const size = labelSize('0.29 m/s', H, b - t), y = (t + b) / 2;
+  // The room above and below the heart filled, and the room on the right: only the left is open.
+  const walls = [{role: 'chrome', box: [0, 0, W, t - 2] as Box}, {role: 'card', box: [0, b + 1, W, H] as Box}, {role: 'main', box: [r + 2, 0, W, H] as Box}];
+  const dot = (id: string, x: number, dy = 0): Anchor => ({id, screen: [x, y + dy], facing: true});
+  // In order of importance. The first and third rest on the right, where there is no room; the second and fourth on the left.
+  const anchors = [dot('none-1', r - 40, -60), dot('left-1', l + 40, -20), dot('none-2', r - 60, 20), dot('left-2', l + 60, 60)];
+  const input: SolveInput = {...base, anchors, sizes: Object.fromEntries(anchors.map(a => [a.id, size])), obstacles: walls};
+
+  it('the less important labels after it still stand where they have room', () => {
+    const answer = solve(input);
+    expect(ids(answer)).toEqual(['left-1', 'left-2']);
+    expect(answer.shown.map(p => p.rail)).toEqual(['left', 'left']);
+    expect(answer.hidden).toEqual([{id: 'none-1', reason: 'no-room'}, {id: 'none-2', reason: 'no-room'}]);
+    expect(audit(input, answer)).toEqual([]);
+    // Each of the two that stand is where it stands when the two with no place are not asked for at all.
+    const without = solve({...input, anchors: [anchors[1], anchors[3]]});
+    expect(answer.shown).toEqual(without.shown);
+  });
+
+  it('and they keep their places from the answer before, as ever', () => {
+    const first = solve(input), again = solve(input, first);
+    expect(again.shown).toEqual(first.shown);
+    expect(again.kept).toBe(2);
+    expect(again.hidden).toEqual(first.hidden);
+  });
+
+  it('where the labels that have places cannot all stand together, the least important of them is still the one left out', () => {
+    // The left filled but for a strip twice the words' height: room for one label there, not for two.
+    const strip = [{role: 'card', box: [0, 0, l - 2, y - size.height] as Box}, {role: 'card', box: [0, y + size.height, l - 2, H] as Box}];
+    const three = [dot('none-1', r - 40, -60), dot('first', l + 40, -10), dot('second', l + 80, 10)];
+    const crowded: SolveInput = {...input, anchors: three, sizes: Object.fromEntries(three.map(a => [a.id, size])), obstacles: [...walls, ...strip]};
+    expect(ids(solve({...crowded, anchors: [three[1]]}))).toEqual(['first']);
+    expect(ids(solve({...crowded, anchors: [three[2]]}))).toEqual(['second']);
+    const answer = solve(crowded);
+    expect(ids(answer)).toEqual(['first']);
+    expect(answer.hidden).toEqual([{id: 'none-1', reason: 'no-room'}, {id: 'second', reason: 'no-room'}]);
+    expect(audit(crowded, answer)).toEqual([]);
+  });
+});

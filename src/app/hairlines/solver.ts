@@ -427,9 +427,12 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
   const most = 1 + priced.reduce((sum, l) => sum + (l.length ? Math.max(...l.map(c => c.cost)) - Math.min(...l.map(c => c.cost)) : 0), 0);
   const lists = priced.map(l => l.map(c => last(c) ? {...c, cost: c.cost + most} : c));
 
-  // 3. The cheapest allowed set. When there is none, leave out the least important label and try again.
-  let count = eligible.length, picked: Candidate[] | null = null;
-  while (count > 0 && !(picked = lists.slice(0, count).every(l => l.length) ? search(lists.slice(0, count), input, sp) : null)) count--;
+  // 3. A label with no place of its own is hidden alone (ruling of the lead, 6 December 2026: hiding a label that has
+  // a free place because a more important one has none helps nobody). Of the labels that have places, the cheapest
+  // allowed set; when there is none, leave out the least important of them and try again.
+  const placeable = eligible.filter((_, i) => lists[i].length), theirs = lists.filter(l => l.length);
+  let count = placeable.length, picked: Candidate[] | null = null;
+  while (count > 0 && !(picked = search(theirs.slice(0, count), input, sp))) count--;
   // A label left on the rail of last resort moves to its cheapest slot on another rail that is free beside the labels
   // as they now stand, looked for on the whole ladder and not only among its nearest. One that moves may free a slot
   // for another, so this runs until none moves; each move takes one label off the rail, so it ends.
@@ -437,12 +440,13 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
     moved = false;
     for (let i = 0; i < picked!.length && !moved; i++) {
       if (!last(picked![i])) continue;
-      const free = freeSlots(eligible[i].anchor, eligible[i].size, input, sp, rails).find(c => !last(c) && picked!.every((d, j) => j === i || allowedTogether(c, d, input, sp)));
+      const free = freeSlots(placeable[i].anchor, placeable[i].size, input, sp, rails).find(c => !last(c) && picked!.every((d, j) => j === i || allowedTogether(c, d, input, sp)));
       if (free) { picked![i] = free; moved = true; }
     }
   }
-  for (let i = count; i < eligible.length; i++) hidden.push({id: eligible[i].anchor.id, reason: 'no-room'});
-  const shown = (picked ?? []).map((c, i): Placement => ({id: eligible[i].anchor.id, rail: c.rail, box: c.box, line: c.line}));
+  const standing = new Set(placeable.slice(0, picked ? count : 0));
+  for (const label of eligible) if (!standing.has(label)) hidden.push({id: label.anchor.id, reason: 'no-room'});
+  const shown = (picked ?? []).map((c, i): Placement => ({id: placeable[i].anchor.id, rail: c.rail, box: c.box, line: c.line}));
   return {shown, hidden, kept: (picked ?? []).filter(c => c.kept).length};
 }
 
