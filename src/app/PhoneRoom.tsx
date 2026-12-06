@@ -64,7 +64,7 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
     <main className={css.main} data-screen={s.code} data-wave={layers.length?'true':undefined}>
       <div className={css.stage} data-heart-stage={chips.length?'chips':'clear'}>
         <div className={css.slot} data-heart-slot="true"/>
-        <figure className={css.heartBox} aria-label={'Heart workspace, '+s.heartState}>
+        <figure className={css.heartBox} aria-label={'Heart workspace, '+s.heartState} {...(list?{}:fixed('stage'))}>
           <div className={css.heartSlot} ref={slot}/>
         </figure>
         {/* The labels are the figure's next sibling, outside its mask, as at the wider sizes. */}
