@@ -45,10 +45,10 @@ test('a wide size shorter than the least height is inventoried as medium, with t
 test('a fixture page is judged in its own window where it names one, and in the config\'s size where it does not', () => {
   const {fixtureTuple} = inv;
   assert.equal(typeof fixtureTuple, 'function');
-  const own = fixtures.find(f => f.name === 'ok-1440x900'), sized = fixtures.find(f => f.name === 'ok-wide');
-  assert.deepEqual(fixtureTuple(own, config), {id: 'fixture/ok-1440x900', screen: 'FX-1', size: '1440x900', path: '/page.html?case=ok', width: 1440, height: 900, band: 'medium'});
+  const own = fixtures.find(f => f.name === 'ok-1440x800'), sized = fixtures.find(f => f.name === 'ok-wide');
+  assert.deepEqual(fixtureTuple(own, config), {id: 'fixture/ok-1440x800', screen: 'FX-1', size: '1440x800', path: '/page.html?case=ok', width: 1440, height: 800, band: 'medium'});
   assert.deepEqual(fixtureTuple(sized, config), {id: 'fixture/ok-wide', screen: 'FX-1', size: 'wide', path: '/page.html?case=ok', ...config.layout.sizes.wide, band: 'wide'});
-  assert.equal(fixtureTuple(fixtures.find(f => f.name === 'ok-1440x940'), config).band, 'wide');
+  assert.equal(fixtureTuple(fixtures.find(f => f.name === 'ok-1440x840'), config).band, 'wide');
   assert.throws(() => fixtureTuple({name: 'x', size: 'nowhere', path: '/'}, config), /window/);
 });
 test('a config without the number is refused by the live judge with the key and the file named, and replayed by the width alone with that said', () => {

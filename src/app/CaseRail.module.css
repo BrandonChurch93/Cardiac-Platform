@@ -68,7 +68,7 @@
 }
 /* At smaller desktop widths the cards travel on their original interactive
    rail. At a generous reading size, the whole arc is the default view. */
-@media (min-width: 1680px) and (min-height: 940px) {
+@media (min-width: 1440px) and (min-height: 940px) {
   main[data-screen="IN-2"][data-room] > [data-panel-place]:has(.rail) { width: 72%; }
   .rail.rail { --arc-overview: 1; --arc-gap: 6px; padding: 12px 3px 30px; scrollbar-width: none; }
   .rail:not([data-reading]) {

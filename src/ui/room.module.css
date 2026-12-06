@@ -133,8 +133,8 @@
 /* A link on the turned rail shows a little smaller than it is laid: the turn carries it back.
    The touch size is read on the screen (the lead's order of 9:43 PM MT, 4 December 2026), so
    the rail's links are laid one pixel over it; turned-touch.test.ts works the sum. */
-@media(min-width:1440px) and (min-height:940px){.leftWing{transform:perspective(880px) rotateY(9deg);transform-origin:left center}.leftWing:hover,.leftWing:has(:focus-visible:not(h1,h2)){transform:none}.leftWing{transition:transform var(--snap) var(--ease)}.leftWing{--touch-turned:calc(var(--touch) + 1px)}.leftWing .navList a{min-height:var(--touch-turned)}.caseCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1024px) and (not ((min-width:1440px) and (min-height:940px))){.leftWing{order:1}.wings{grid-template-columns:minmax(0,1.8fr) minmax(270px,.9fr)}.mobileViews{display:block}}
+@media(min-width:1440px) and (min-height:840px){.leftWing{transform:perspective(880px) rotateY(9deg);transform-origin:left center}.leftWing:hover,.leftWing:has(:focus-visible:not(h1,h2)){transform:none}.leftWing{transition:transform var(--snap) var(--ease)}.leftWing{--touch-turned:calc(var(--touch) + 1px)}.leftWing .navList a{min-height:var(--touch-turned)}.caseCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px) and (not ((min-width:1440px) and (min-height:840px))){.leftWing{order:1}.wings{grid-template-columns:minmax(0,1.8fr) minmax(270px,.9fr)}.mobileViews{display:block}}
 @media(max-width:1023px){.topline,.siteTop{padding-inline:20px;gap:20px}.topline nav,.siteTop nav{gap:16px}.context,.workmain,.bottomline{padding-inline:20px}.leftWing{order:1}.mobileViews{display:block}.wings{grid-template-columns:minmax(0,1.35fr) minmax(230px,1fr);min-height:49vh}.caseBoard{width:100%}.directoryStage{position:relative;top:auto;right:auto;width:100%;height:210px;margin-top:15px}.directoryStage .stage figcaption{justify-content:center;gap:20px}.caseCards{grid-template-columns:repeat(2,minmax(0,1fr))}.caseBoard{margin-top:20px}.chapterCopy{width:43%}.stickyStage{padding-right:5%}.rail{display:none}.storyBadge{right:20px}.siteTop nav{margin-left:auto}.topCta{margin-left:auto}}
 .mobileViews>button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;color:var(--muted);border-bottom:1px solid var(--line);margin-top:8px}.mobileViews nav{display:flex;flex-wrap:wrap;gap:0 15px}.mobileViews nav a{color:var(--accent)}
 @media(max-width:650px){.topline{min-height:0;display:grid;grid-template-columns:1fr auto;gap:0 10px;padding-inline:16px}.topline .mark{min-height:50px}.indexButton{font-size:max(13px,var(--text-min));padding:0}.topline nav{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:8px;border-top:1px solid var(--line)}.topline nav a{font-size:max(14px,var(--text-min))}.context,.workmain,.bottomline{padding-inline:16px}.context{min-height:45px;font-size:max(12px,var(--text-min))}.workmain{padding-top:9px;min-height:auto}.screenHead{align-items:flex-start;gap:9px;flex-wrap:wrap}.screenHead h1{font-size:33px}.identity{text-align:left}.identity span{font-size:max(14px,var(--text-min))}.identity small{font-size:max(12px,var(--text-min))}.screenHead .eyebrow{font-size:max(10px,var(--text-min))}.wings{display:flex;flex-direction:column;margin-top:10px;gap:10px}.wings>.stage{min-height:0;height:clamp(195px,38svh,380px);width:100%;order:0}.rightWing{width:100%;order:1}.pane{padding:16px;border-radius:7px}.pane dl>div{padding:8px 0}.pane dt,.pane dd{font-size:max(15px,var(--text-min))}.pane h2{font-size:22px}.workflow{font-size:max(13px,var(--text-min))}.workflow a{font-size:max(13px,var(--text-min));gap:6px}.workflow .next{padding:7px 12px}.quietLink{max-width:46%}.bottomline{font-size:max(11px,var(--text-min));min-height:51px}.directoryStage{height:150px}.caseBoard{margin-top:15px}.caseCard{padding:12px}.cardMiddle strong{font-size:max(17px,var(--text-min))}.cardMiddle i{display:none}.cardMeta{font-size:max(10px,var(--text-min));letter-spacing:.06em}.cardProcedure,.cardFoot{font-size:max(12px,var(--text-min))}.cardMiddle{margin-top:12px}.cardMeta span:last-child{display:none}.boardHead{gap:8px}.boardHead h2{font-size:26px}.boardHead .primary{padding:8px 13px;font-size:max(14px,var(--text-min))}.tabrow{gap:8px}.tabrow button,.tabrow a{font-size:max(13px,var(--text-min))}.caseList .caseCard{grid-template-columns:1fr 1fr}.caseList .cardMiddle{grid-column:1;grid-row:1}.caseList .cardMeta,.caseList .cardFoot{justify-self:end}.filters label{flex-basis:40%}.indexGrid{grid-template-columns:1fr}.guide{gap:7px;font-size:max(13px,var(--text-min));padding:9px}.guide small{display:none}
@@ -233,9 +233,9 @@
   .product:has(main[data-screen="TW-4"]) .context{top:env(safe-area-inset-top,0px)}
   .product:has(main[data-screen="TW-4"]) .context::before{content:"";position:absolute;inset:auto 0 100%;height:env(safe-area-inset-top,0px);background:var(--bg);pointer-events:none}
 }
-@media(min-width:1440px) and (min-height:940px){.product:has(.workmain[data-wave]) .topline{min-height:54px}.product:has(.workmain[data-wave]) .context{min-height:44px}.workmain[data-wave] .screenHead{height:48px}.workmain[data-wave] .wings{min-height:clamp(580px,70svh,1150px)!important}}
+@media(min-width:1440px) and (min-height:840px){.product:has(.workmain[data-wave]) .topline{min-height:54px}.product:has(.workmain[data-wave]) .context{min-height:44px}.workmain[data-wave] .screenHead{height:48px}.workmain[data-wave] .wings{min-height:clamp(580px,70svh,1150px)!important}}
 @media(max-width:650px){.stickyStage .stage{align-self:flex-end}.story:not([data-active-section="S-1"]) .stickyStage .stage{height:calc(100% - 14px)}.story:not([data-active-section="S-1"]) .storyBadge{top:8px}.topline nav a,.siteTop nav a{justify-content:flex-start}}
-@media(min-width:1440px) and (min-height:940px){.workmain[data-wave]{padding-top:0}.workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}.workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}.workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr);--wing-depth:2.27}.layerWing{--wing-side:1;transform-origin:left center}.workmain[data-wave] .rightWing{--wing-side:-1;transform-origin:right center}.layerWing,.workmain[data-wave] .rightWing{transform:perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*12deg));transition:transform var(--snap) var(--ease)}.layerWing:hover,.layerWing:has(:focus-visible:not(h1,h2)),.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:has(:focus-visible:not(h1,h2)){transform:none}.workmain[data-wave][data-room]>.wings>.layerWing,.workmain[data-wave][data-room]>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}}
+@media(min-width:1440px) and (min-height:840px){.workmain[data-wave]{padding-top:0}.workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}.workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}.workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr);--wing-depth:2.27}.layerWing{--wing-side:1;transform-origin:left center}.workmain[data-wave] .rightWing{--wing-side:-1;transform-origin:right center}.layerWing,.workmain[data-wave] .rightWing{transform:perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*12deg));transition:transform var(--snap) var(--ease)}.layerWing:hover,.layerWing:has(:focus-visible:not(h1,h2)),.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:has(:focus-visible:not(h1,h2)){transform:none}.workmain[data-wave][data-room]>.wings>.layerWing,.workmain[data-wave][data-room]>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}}
 @media(max-width:1023px){.workmain[data-wave] .layerWing{grid-column:1/-1;align-self:start;order:3}.workmain[data-wave] .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;margin-top:10px}.workmain[data-wave] .layers h2{font-size:max(16px,var(--text-min));margin:0 7px 0 0}.workmain[data-wave] .layers .instrument{display:none}.workmain[data-wave] .layers button{display:inline-flex;gap:5px;flex:0 1 auto;width:auto;min-height:var(--touch);padding:0 3px;border-top:0;font-size:max(14px,var(--text-min))}.workmain[data-wave] .layerIcon{width:24px;height:22px}.workmain[data-wave] .layers button i{width:5px;height:5px}.workmain[data-wave] .wings>.stage{order:1}.workmain[data-wave] .rightWing{order:2}}
 @media(max-width:650px){.viewBar{margin-top:0}.workmain[data-wave] .layerWing{width:100%}.workmain[data-wave] .layers{margin:0}.findings{padding:16px;border-radius:7px}.findings dl>div{padding:7px 0}.findings dt,.findings dd{font-size:max(15px,var(--text-min))}.waveTransport{grid-template-columns:1fr auto;gap:6px 15px;margin-top:15px}.rate{font-size:22px}.rate small{display:inline-block;margin-left:6px}.signal{grid-column:1/-1;grid-row:2}.transportTools{grid-column:2;grid-row:1}}
 
@@ -284,7 +284,7 @@
 /* One shared wide room. The viewport-sized specimen occupies only the empty
    middle strip; long records, sticky disclosure and real controls retain
    their own document flow. Neither the camera nor any panel scales. */
-@media(min-width:1440px) and (min-height:940px){
+@media(min-width:1440px) and (min-height:840px){
   .product:has(.workmain:is([data-screen^="FI-"],[data-screen^="PL-"])){
     position:relative;background:radial-gradient(ellipse at 50% 68%,#12110f,#0e0d0c 52%,#0b0b0a 88%)
   }
@@ -336,7 +336,7 @@
    hangs under the square, in the middle, clear of the panel. The row keeps room for
    both (the page above the row is 220px high; the caption is 44px), so that nothing
    below the panels rises into the heart. */
-@media(min-width:1024px) and (not ((min-width:1440px) and (min-height:940px))){
+@media(min-width:1024px) and (not ((min-width:1440px) and (min-height:840px))){
   .workmain:has(>.wings),.workmain>.wings{position:static;perspective:none}
   .workmain>.wings{--stage:min(56svh,44vw);min-height:calc(50svh + var(--stage)/2 - 176px)}
   .workmain>.wings>.stage{
@@ -397,7 +397,7 @@
   .workmain[data-screen="FI-4"][data-wave]>.workflow>a{translate:0 -14px}
 }
 
-@media(min-width:1440px) and (max-width:1799px) and (min-height:940px){
+@media(min-width:1440px) and (max-width:1799px) and (min-height:840px){
   .workmain[data-screen="PL-4"]:not([data-guided] *) .rightWing>.pane:has([data-guide-target="computed-before"]):has([data-computed-study]){
     /* Auto width resolves against the right track; borrow only from its start.
        Keep the whole caption clear and reserve 296px for the native select. */
@@ -525,7 +525,7 @@
    it had under the two rows that stood above it (the context row, 59px, and the
    title, 96px) and the two gaps between them; the case lists' heart, which hangs
    from the main area's top, comes down by the context row's height at both sizes. */
-@media(min-width:1440px) and (min-height:940px){
+@media(min-width:1440px) and (min-height:840px){
   .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings>.stage{margin-top:calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px));margin-top:round(calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px)),1px)}
   /* The figure the heart's canvas fills, in whole pixels on these screens. The main area's side
      padding is whole, the row's gap is whole and its two side columns are whole, so the middle
@@ -557,7 +557,7 @@
 /* K1, the standing room only. The room remains the substrate; neither wing
    gets a second card behind its information. Different light on the two cuts
    of the same slab makes the mirrored inward hinges visible at rest. */
-@media(min-width:1440px) and (min-height:940px){
+@media(min-width:1440px) and (min-height:840px){
   .workmain[data-room][data-wave]>.wings{
     grid-template-columns:minmax(210px,1fr) minmax(0,1.98fr) minmax(290px,1.18fr)
   }
@@ -632,7 +632,7 @@
    The indexed glass sits at the historic slot-ring coordinates. Its original
    single border box and the heart camera stay exactly as authored. */
 .product svg.dialMarks{display:none}
-@media(min-width:1440px) and (min-height:940px){
+@media(min-width:1440px) and (min-height:840px){
   .product:has(.workmain[data-room]:is([data-screen^="FI-"],[data-screen^="PL-"])){
     background:
       radial-gradient(ellipse 42% 9% at 50% 77%,#8d75592e,transparent 91%),
@@ -644,7 +644,7 @@
     overflow:visible;pointer-events:none;z-index:-1;fill:none;stroke:#e6d9c3;stroke-width:1.15px;
   }
 }
-@media(min-width:1440px) and (min-height:940px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@media(min-width:1440px) and (min-height:840px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing){
     scale:1;transition-property:transform,scale;transition-duration:var(--wing-back,var(--snap));
     transition-timing-function:var(--wing-back-curve,var(--ease));
@@ -657,7 +657,7 @@
     scale:1;transition:none;
   }
 }
-@media(min-width:1440px) and (min-height:940px) and (prefers-reduced-motion:reduce){
+@media(min-width:1440px) and (min-height:840px) and (prefers-reduced-motion:reduce){
   .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing){scale:none}
   .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before{
     opacity:.8;transition:opacity var(--wing-fade) var(--ease)!important

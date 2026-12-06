@@ -209,9 +209,10 @@ export const fixtures = [
   fx('stage-out-of-view', 'wide', {[stage]: F, [runs]: S, [count]: S}, {[stage]: 'has an empty visible box'}),
   fx('stage-out-of-view', 'phone', {[stage]: F, [runs]: S, [count]: S}, {[stage]: 'has an empty visible box'}),
   // The wide band (lead, 5 December 2026, 3:13 AM MT): "The judge reads it from the config by name, the width and
-  // layout.breakpoints.wideMinHeight together. A window 1440 wide and under 940 high is medium." The same page in three windows:
-  // 1440 x 900 is judged as medium (one panel at a time is asked, the wide wings are not); 1440 x 940 and 1440 x 939 stand either side of the line.
-  fxAt('ok', 1440, 900, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
-  fxAt('ok', 1440, 939, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
-  fxAt('ok', 1440, 940, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero)
+  // layout.breakpoints.wideMinHeight together. A window 1440 wide and under 940 high is medium." 940 was the number of that hour.
+  // Lead, 6 December 2026, 7:43 AM MT: "The number is 840, as you measured it." A window 1440 wide and under 840 high is medium. The same page in three windows:
+  // 1440 x 800 is judged as medium (one panel at a time is asked, the wide wings are not); 1440 x 840 and 1440 x 839 stand either side of the line.
+  fxAt('ok', 1440, 800, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
+  fxAt('ok', 1440, 839, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
+  fxAt('ok', 1440, 840, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero)
 ];
