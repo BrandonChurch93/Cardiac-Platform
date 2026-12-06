@@ -117,13 +117,18 @@
 
 /* The bottom line in one row. */
 /* The scrubber's thumb is this wide, typed here once (the lead's ruling, 5 December 2026, 10:13 AM MT). */
-.beat{display:flex;align-items:center;gap:8px;min-height:var(--touch);--beat-thumb:16px}
-.beatPlay{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);padding:0;border:1px solid var(--line)!important;border-radius:50%;color:var(--accent)}
+.beat{display:flex;align-items:center;gap:8px;min-height:var(--touch);--beat-thumb:16px;container-type:inline-size}
+.beatPlay{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);padding:0;border:1px solid var(--line)!important;border-radius:50%;color:var(--accent);transition:transform var(--beat-release) var(--beat-release-curve)}
+/* A press (config motion row 6): down a touch at once, then the release. The times and curves come from the config (BeatAxis.tsx). */
+.beatPlay:active{transform:scale(var(--beat-press));transition:transform var(--beat-down) var(--beat-down-curve)}
 .beatPlay svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .beatAxis{position:relative;flex:1 1 0;min-width:0;height:var(--touch);display:block}
-.beatTrace{position:absolute;inset:6px 0;width:100%;height:calc(100% - 12px);fill:none;stroke:var(--muted);stroke-width:1.4;vector-effect:non-scaling-stroke;overflow:visible}
+/* The axis inside the label: the trace above, the rail under it (the shared look is src/ui/beat.module.css, which also
+   says where the rail lies, --beat-rail-y). The head's line runs from the top of the trace down to the rail. */
+.beatScale{cursor:ew-resize}
+.beatTrace{position:absolute;inset:2px 0 12px;width:100%;height:calc(100% - 14px);fill:none;stroke:#e5dfd4;stroke-width:1.4;vector-effect:non-scaling-stroke;overflow:visible}
 .beatTrace path{vector-effect:non-scaling-stroke}
-.beatHead{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:var(--accent);border-radius:1px;pointer-events:none}
+.beatHead{position:absolute;top:2px;bottom:calc(100% - var(--beat-rail-y));width:2px;margin-left:-1px;background:var(--accent);border-radius:1px;pointer-events:none}
 /* A range input runs its thumb's middle from half a thumb inside one end to half a thumb inside the other. So the
    input is one thumb wider than the scale, half at each end, and the thumb's middle runs the scale from end to end:
    the playhead comes to stand under the press. The thumb is --beat-thumb wide in fact, its native look off. One rule
@@ -143,6 +148,16 @@
 .beat .beatReset{flex:none;display:grid;place-items:center;min-width:var(--touch);height:var(--touch);padding:0 12px;border:1px solid var(--line);border-radius:22px;font-size:max(14px,var(--text-min));white-space:nowrap}
 .beatReset svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .beatReset[aria-disabled="true"]{opacity:.35}
+/* A wide line (the bottom row of a screen from the medium breakpoint up) has room for more than one row of ink: the
+   rate stands large at the left, as on the wave screen's transport; the trace is taller; the rail, its ticks, the end
+   labels and the time under the head have a row of their own (beat.module.css draws them). The order in the page, and
+   so the order of the keys, is as it was. */
+@container (min-width:880px){
+  .beatAxis{height:100px}
+  .beatTrace{inset:0 0 40px;height:calc(100% - 40px);stroke:var(--ink);stroke-width:2}
+  .beatHead{top:0;width:1px;margin-left:0}
+  .beatRate{order:-1;margin-inline-end:clamp(8px,1.6vw,32px);font-size:max(clamp(20px,2.1vw,41px),var(--text-min));font-weight:420;letter-spacing:-.055em}
+}
 
 /* The sheet. Its bottom is the room's bottom; only its height changes, never a transform. */
 .sheet{--sheet-offset:0px;position:absolute;z-index:3;left:0;right:0;bottom:0;height:calc(var(--box) - var(--room)*var(--heart-share) - var(--sheet-offset));display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line);font-weight:var(--weight-glass)}
