@@ -85,6 +85,22 @@ export function labelsFor(code: string, state: string, source: Source = config a
   return out;
 }
 
+/**
+ * The layer of the heart each tissue site goes with, by the site's anchor: a label, or a panel row's line, is shown only
+ * while that layer is on. Ruling of the lead, 6 December 2026 (the kit is silent): the healthy speed with Wave; the
+ * channel's speed and the Channel 1 row's site with Channels; the thinnest wall with Scar. A site not named here goes
+ * with no layer. The names are the scene's own (src/core/beat-controls.ts, LAYERS).
+ */
+export const anchorLayers: Readonly<Record<string, string>> = {
+  'speed-healthy': 'Wave', 'speed-channel': 'Channels', 'speed-channel-entrance': 'Channels', 'wall-thinnest': 'Scar',
+};
+/** Where the scene states the layers asked off: an attribute of the heart's element (src/core/visitor-runtime.ts). */
+export const layersOffAttribute = 'data-layers-off';
+/** The layers asked off, as the scene states them there: names separated by spaces. */
+export const layersOff = (text: string | null | undefined): string[] => (text ?? '').split(/\s+/).filter(Boolean);
+/** Whether the layer a site goes with is on. A site that goes with no layer is always on. */
+export const layerOn = (anchor: string, off: readonly string[]): boolean => { const layer = anchorLayers[anchor]; return !layer || !off.includes(layer); };
+
 /** The number of a label part-way through its count, written with the same decimals as the finished number. */
 export function countAt(label: Pick<Label, 'amount' | 'decimals' | 'number'>, progress: number): string {
   if (label.amount === null || !(progress < 1)) return label.number;

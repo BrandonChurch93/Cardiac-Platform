@@ -99,9 +99,12 @@ export function pageTime(drawn: Drawn): number | null {
  * The manner of whatever begins to move on this frame. A frame held for study has no motion. A visitor who asked for
  * less motion gets fades. And on the first frame that carries an envelope after frames that carried none, the labels
  * come in as a fade of `motion.reduced.fadeMs` and are not drawn out one part after another (ruling of the lead).
+ * `first`: this is the first frame with an envelope the layer has had at all, the screen's arrival. There the labels are
+ * drawn out, whatever frames came before it; an envelope that returns after a gap has the fade (ruling of the lead,
+ * 6 December 2026).
  */
-export function calmFor(frozen: boolean, reducedMotion: boolean, afterNoEnvelope: boolean): 'instant' | 'reduced' | 'draw' {
-  return frozen ? 'instant' : reducedMotion || afterNoEnvelope ? 'reduced' : 'draw';
+export function calmFor(frozen: boolean, reducedMotion: boolean, afterNoEnvelope: boolean, first = false): 'instant' | 'reduced' | 'draw' {
+  return frozen ? 'instant' : reducedMotion || (afterNoEnvelope && !first) ? 'reduced' : 'draw';
 }
 
 /**
