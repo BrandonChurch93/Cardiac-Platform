@@ -41,7 +41,11 @@ export function heartFlight(card:Box,rest:Box){
  * its backing from that element's box, which therefore never changes. The flight begins just after the scene has fitted the
  * heart to its new place, in the same frame, before anything is painted. For the flight only, the clip of the heart's element
  * and of its figure is lifted and the figure stands above the panels, by held animations that leave nothing in any style.
- * The phone room keeps the flown picture as it was. */
+ * An engine that does not lift a clip by an animation would cut the flying heart at an edge: once the held animations are
+ * made, what the browser holds for the overflow of the two is read, and where either is still clipped the live flight ends
+ * before anything is painted and that visitor gets the picture flight instead. No engine is named; the browser's own word
+ * decides. The phone room keeps the flown picture as it was. */
+const clipped=(e:Element)=>{const held=getComputedStyle(e);return[held.overflowX,held.overflowY].some(v=>!!v&&v!=='visible');};
 export function flyCaseAtlas(from:FlightSource,host:HTMLElement){
   if(location.href!==from.href||reduced()||typeof host.animate!=='function')return;
   if(host.closest('[data-phone-room]'))return flyPicture(from,host);
@@ -49,9 +53,11 @@ export function flyCaseAtlas(from:FlightSource,host:HTMLElement){
   if(!canvas||!end||!end.width||!end.height||end.bottom<=0||end.top>=innerHeight)return;
   const plan=heartFlight(from.box,end);if(!plan)return;
   const figure=host.closest<HTMLElement>('figure'),media=matchMedia('(prefers-reduced-motion: reduce)');
-  let held:Animation[]=[],watch:ResizeObserver|undefined,over=false;
+  let held:Animation[]=[],watch:ResizeObserver|undefined,over=false,picture:(()=>void)|undefined;
   const stop=()=>{
-    if(over)return;over=true;watch?.disconnect();for(const a of held){a.onfinish=null;a.cancel();}held=[];host.removeAttribute(TRANSIT);
+    // Ended already: what is left to end is the picture flight given in the live one's place, where one was.
+    if(over){picture?.();picture=undefined;return;}
+    over=true;watch?.disconnect();for(const a of held){a.onfinish=null;a.cancel();}held=[];host.removeAttribute(TRANSIT);
     for(const e of STOPS)window.removeEventListener(e,stop,true);media.removeEventListener('change',stop);
   };
   const begin=()=>{
@@ -60,6 +66,7 @@ export function flyCaseAtlas(from:FlightSource,host:HTMLElement){
     const open={overflow:'visible'},above=figure?.parentElement?1+Math.max(0,...[...figure.parentElement.children].map(e=>Number(getComputedStyle(e).zIndex)||0)):0;
     held=[canvas.animate(plan.frames,{duration:plan.duration}),host.animate([open,open],{duration:plan.duration})];
     if(figure)held.push(figure.animate([{...open,zIndex:above},{...open,zIndex:above}],{duration:plan.duration}));
+    if([host,figure].some(e=>!!e&&clipped(e))){stop();picture=flyPicture(from,host);return;}
     held[0].onfinish=stop;
   };
   host.setAttribute(TRANSIT,'');
