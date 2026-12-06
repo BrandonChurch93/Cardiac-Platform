@@ -86,6 +86,12 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       // Reuse the registered vessel relief and the sampled fibres; lipid softens the fine muscle grain.
       float fibreLift=(1.-.72*fat)*(.035*runnel+.027*micro.r);
       float relief=.046*yarn+.089*veil+.050*mid+.016*fleck+.003*fine-.08*sept+.072*vessel.a+fibreLift;
+      // Tiny discontinuous wet pockets follow the fascicles. A dry fascicle scatters the room's
+      // softbox; only its wet neighbour can reproduce the hard edge of the light.
+      float myocardium=(1.-fat)*(1.-max(max(hR.x,hR.y),hR.w));
+      float pocket=smoothstep(.35,.76,.56*runnel+.29*micro.r+.15*mid);
+      float fascicle=myocardium*(.096*(runnel-.5)+.040*(micro.r-.5))*(.48+.52*mid);
+      relief+=fascicle;
       // Suppress the milky glint on fat only over the registered arterial cores, without widening their footprint.
       float fatArtery=fat*vessel.r;
       // The baked region and lumen weights distinguish atrial tissue, outer wall, and the bore.
@@ -113,17 +119,42 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       }
       `);
     s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor=mix(.63,.24,wet)+.015*fat+.15*fold;`);
+      roughnessFactor=mix(.63,.24,wet)+.015*fat+.15*fold+myocardium*(1.-pocket)*.075;`);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       normal=microNormal(-vViewPosition,normal,relief);`);
     s.fragmentShader=s.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.080*veil+.052*mid+.023*runnel+.040*yarn+.003*fine-.019*sept+.44*fibreLift+.61*localRelief);`);
+      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.080*veil+.052*mid+.023*runnel+.040*yarn+.003*fine-.019*sept+.44*fibreLift+.61*localRelief+fascicle);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
       material.clearcoat=mix(.07,.96,wet)*(1.-.48*hR.z);material.clearcoatRoughness=mix(.34,.064,wet)+.035*trunk;
+      material.clearcoat*=mix(1.,.57+.43*pocket,myocardium);
+      material.clearcoatRoughness+=.095*myocardium*(1.-pocket);
       material.specularColor*=mix(.53,1.06,wet)*(1.-.48*hR.z)*(1.-.48*fold)*(1.-.35*fatArtery);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
       reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.25,.095,.044)*edge*(.44+fat);
+      // Shallow red scatter around the key's terminator; no light, no added radiance.
+      #if NUM_DIR_LIGHTS > 0
+        float nl=dot(nonPerturbedNormal,directionalLights[0].direction);
+        float wrap=max(0.,(nl+.38)/1.38)-max(0.,nl);
+        reflectedLight.directDiffuse+=material.diffuseColor*directionalLights[0].color*RECIPROCAL_PI*myocardium*wrap*vec3(.43,.48,.48);
+      #endif
+      // The thick upper oblique pad has a longer diffuse path than the thin descending groove.
+      // Millimetres at rest delimit the pad, not the camera. The outer wet reflection stays neutral.
+      float upperPad=smoothstep(-23.,-9.,p.y)*(1.-smoothstep(8.,20.,p.y))
+        *(1.-smoothstep(-21.,-2.,p.x))*smoothstep(8.,25.,p.z);
+      float padDepth=upperPad*fat*(1.-max(max(hC.r,hC.g),max(vessel.r,vessel.g)));
+      vec3 padTransmission=mix(vec3(1.),vec3(.86,.50,.045),padDepth);
+      reflectedLight.directDiffuse*=padTransmission;
+      reflectedLight.indirectDiffuse*=padTransmission;
+      // The mixed shoulder transmits some key light into the shadow beside a lobule.
+      // Use the existing tissue weights, excluding vascular cores, not a wider lipid mask.
+      #if NUM_DIR_LIGHTS > 0
+        float shoulder=smoothstep(.018,.19,hFat)*(1.-smoothstep(.085,.72,fat))
+          *(1.-max(max(hC.r,hC.g),max(vessel.r,vessel.g)));
+        float through=max(0.,(nl+.78)/1.78)-max(0.,nl);
+        vec3 shortPath=sqrt(max(material.diffuseColor,vec3(0.)))*vec3(.66,.38,.28);
+        reflectedLight.directDiffuse+=directionalLights[0].color*RECIPROCAL_PI*through*shoulder*shortPath;
+      #endif
       // The pale cut collagen scatters the room's incident diffuse light, not an emissive ring.
       reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31)+wallScatter*vec3(.12,.54,.48);
       reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91)+wallScatter*vec3(.20,.66,.54);`);

@@ -1,6 +1,7 @@
 import React from 'react';
 import {config,screenPath,type Case} from './routes';
 import {display, type Row} from '../copy/record';
+import room from '../ui/room.module.css';
 import style from './CaseHome.module.css';
 
 // Only the fully authored case gets this composition. These are record
@@ -20,7 +21,9 @@ export function CaseStory({patient,children}:{patient:Case,children:React.ReactN
   </div>;
 }
 export function CaseReadings({rows,patient,children}:{rows:Row[],patient:Case,children:React.ReactNode}){
-  return <div className={style.summary}><h2>Key findings</h2>
+  return <div className={style.summary}>
+    <div className={room.instrument}><span className={room.light}/><span>Record / {patient.patient}</span></div>
+    <h2>Key findings</h2>
     <dl className={style.readings}>{[{key:'Recorded rhythm',value:display(w.patient.badRhythmBeatLength)},...rows].map(r=>
       <div key={r.key} data-pump={r.key===w.patient.pumpingStrength.label||undefined}><dt>{r.key}</dt><dd>{r.value}</dd></div>)}</dl>
     <details className={style.compactStory}><summary>Case story</summary><StoryNotes patient={patient}/></details>{children}

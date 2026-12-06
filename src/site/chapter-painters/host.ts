@@ -1,6 +1,7 @@
 import type * as Three from 'three';
 import type {Painter,Part,Studio} from './contract';
 import {reducedMotion} from '../../core/reduced-motion';
+import {beatGLSL} from '../../world/heart/beat';
 
 type Loaders=Record<string,()=>Promise<{default:Painter}>>;
 // The device-only esbuild bundle has neither a site nor Vite's module glob.
@@ -23,6 +24,8 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
   });
   const leases=new Map<Three.Object3D,{old:boolean;next:boolean}>();
   const resources:(()=>void)[]=[];
+  let beat:Record<string,{value:unknown}>|undefined,poster=false;
+  const idleSignal=new T.Vector2(),idleMechanics=new T.Vector4();
   const lease=(obj:Three.Object3D,on:boolean)=>{let l=leases.get(obj);if(!l){l={old:obj.visible,next:on};leases.set(obj,l)}l.next=on;obj.visible=on;};
   const api:Studio={chapter,caseId,group,parts,signal,
     own(x){resources.push(()=>x.dispose());return x;},
@@ -33,6 +36,43 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
         if(!leases.has(m.parent)){for(const sibling of m.parent.children)lease(sibling,false);lease(m.parent,true);}
       }
       lease(m,on);
+    },
+    cutSkin(id,normal,backWall=false){
+      const mesh=native.get(id);if(!mesh||Array.isArray(mesh.material))throw Error('Missing single-material cut surface '+id);
+      const source=mesh.material,material=api.own(source.clone()),plane={value:new T.Vector4(...normal,0)};
+      if(backWall)material.side=T.DoubleSide;
+      material.onBeforeCompile=(shader,renderer)=>{
+        // Three does not clone custom callbacks. Run the actual live chain
+        // first (including today's tissue fields), then add only a plane.
+        source.onBeforeCompile.call(source,shader,renderer);
+        if(shader.uniforms.heartSignal){
+          const liveSignal=shader.uniforms.heartSignal;
+          shader.uniforms.heartSignal={get value(){return poster?idleSignal:liveSignal.value}};
+          beat=shader.uniforms;
+        }
+        shader.uniforms.chapterCutPlane=plane;
+        shader.vertexShader='varying vec3 chapterCutRest;\n'+shader.vertexShader.replace('#include <project_vertex>',
+          'chapterCutRest=position;\n#include <project_vertex>');
+        shader.fragmentShader='varying vec3 chapterCutRest;uniform vec4 chapterCutPlane;\n'+shader.fragmentShader
+          .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(dot(chapterCutRest,chapterCutPlane.xyz)>chapterCutPlane.w)discard;');
+      };
+      material.customProgramCacheKey=()=>source.customProgramCacheKey()+'/chapter-cut-rest-v1';
+      group.add(new T.Mesh(mesh.geometry,material));
+      return depth=>{plane.value.w=depth;};
+    },
+    followTissueBeat(material){
+      const make=material.onBeforeCompile,key=material.customProgramCacheKey();
+      material.onBeforeCompile=function(shader,renderer){
+        make.call(this,shader,renderer);
+        // The canonical deformation field, driven by the live tissue's own
+        // uniform objects. No second clock or reconstructed pose parameters.
+        shader.uniforms.heartSignal={get value(){return beat?.heartSignal?.value??idleSignal}};
+        shader.uniforms.heartMechanics={get value(){return beat?.heartMechanics?.value??idleMechanics}};
+        shader.uniforms.heartSideMm={get value(){return beat?.heartSideMm?.value??0}};
+        shader.vertexShader=beatGLSL+'\n'+shader.vertexShader.replace('#include <project_vertex>',
+          'transformed=heartDeform(position);\n#include <project_vertex>');
+      };
+      material.customProgramCacheKey=()=>key+'/chapter-native-beat-v1';
     },
     skin(id,ordered){
       const mesh=native.get(id);if(!mesh)throw Error('Unknown chapter skin '+id);
@@ -45,7 +85,7 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
       resources.push(()=>{for(const key of Object.keys(g.attributes))g.deleteAttribute(key);g.dispose()});
       return count=>g.setDrawRange(0,Math.min(ordered.length,3*Math.max(0,Math.floor(count))));
     }};
-  return {api,show(on:boolean){group.visible=on;for(const [obj,l] of leases)obj.visible=on?l.next:l.old;},
+  return {api,still(on:boolean){poster=on;},show(on:boolean){group.visible=on;for(const [obj,l] of leases)obj.visible=on?l.next:l.old;},
     release(){group.removeFromParent();for(const [obj,l] of leases)obj.visible=l.old;
       for(const fn of resources.reverse())try{fn()}catch{/* A broken disposer must not strand the rest. */}}};
 }
@@ -85,6 +125,7 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
           if(!entered){room=studio(T,atlas,section,caseId,controller.signal);entered=painter.enter(room.api);}
           room!.show(true);
           const reduced=reducedMotion(),rect=el.getBoundingClientRect();
+          room!.still(reduced);
           const progress=reduced?clamp(painter.poster):clamp((innerHeight*.48-rect.top)/Math.max(1,rect.height));
           const seconds=reduced?0:t,delta=reduced||prior===undefined?0:Math.max(0,seconds-prior);prior=seconds;
           entered.update({progress,seconds,delta,beatPhase:((seconds*bpm/60)%1+1)%1,reduced,held:held(),fullDetail});

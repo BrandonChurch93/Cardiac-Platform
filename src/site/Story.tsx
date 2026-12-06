@@ -47,13 +47,25 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const planAction=!current||(current.selected===approvedPlan&&current.signature==='record')?'Read the recorded plan':
     current.selected==='sketch'?'Return to your wall sketch':'Open your plan workspace';
   const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
-  return <main className={css.story+' pb-story'} data-active-section={active.code}>
+  const story=React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(()=>{
+    const root=story.current;if(index!==6||!root)return;
+    const frame=root.querySelector<HTMLElement>('.pb-frame')!,figure=frame.querySelector('figure')!;
+    const title=root.querySelector('#title-S-7')!,figures=root.querySelector('.pb-case-figures')!;
+    const place=()=>{const top=frame.getBoundingClientRect().top+figure.offsetTop;
+      const y=Math.min(title.getBoundingClientRect().top,figures.getBoundingClientRect().top-figure.offsetHeight-16);
+      frame.style.setProperty('--case-specimen-travel',(y-top)+'px');};
+    place();const size=new ResizeObserver(place);for(const node of [frame,figure,title,figures])size.observe(node);
+    window.addEventListener('scroll',place,{passive:true});
+    return ()=>{size.disconnect();window.removeEventListener('scroll',place);frame.style.removeProperty('--case-specimen-travel');};
+  },[index]);
+  return <main ref={story} className={css.story+' pb-story'} data-active-section={active.code}>
     {/* The native opening needs its final frame before the interactive entry loads. */}
     <style>{storyFrame}</style>
     <header className={css.siteTop+' pb-navbar'} {...fixed('chrome')}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
     <div className={css.storyBadge+' pb-notice'}>{nativeOpening&&index===0?<OpeningNotice/>:<DemoChip open={open}/>}</div>
     <div className={css.stickyStage+' pb-frame'}><Stage nativeHero useSlot={slot} code={active.code} state={active.heartState} caption="A three-dimensional heart with branching vessels on its outer surface."/></div>
-    <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} className={css.chapter} aria-labelledby={'title-'+s.code}>
+    <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} data-current={i===index?'':undefined} className={css.chapter} aria-labelledby={'title-'+s.code}>
       <div className={css.chapterCopy}><div className={css.eyebrow}><i className={css.light}/> {String(i+1).padStart(2,'0')} <b>/</b> {labels[i]}</div>
         {i===0?<h1 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
         <p>{s.code==='S-7'?word('demo-data-site'):fill(s.line,s.values)}</p>
@@ -63,7 +75,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
         <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>
         {i===7&&<p className={css.footline}>{config.brand.footLine}</p>}
       </div>
-      <div className={css.chapterFoot} {...fixed('chrome')}><span>{config.brand.name} <b>/</b> Digital twin study</span>{i<sections.length-1?<a href={sectionPath(sections[i+1].code)}>Next chapter <span aria-hidden="true">↓</span></a>:<a href={sectionPath(sections[0].code)}>Back to top ↑</a>}</div>
+      <div className={css.chapterFoot+' pb-chapter-foot'} {...fixed('chrome')}><span>{config.brand.name} <b>/</b> Digital twin study</span>{i<sections.length-1?<a href={sectionPath(sections[i+1].code)}>Next chapter <span aria-hidden="true">↓</span></a>:<a href={sectionPath(sections[0].code)}>Back to top ↑</a>}</div>
     </section>)}</div>
     <nav className={css.rail} {...fixed('chrome')} aria-label="Story progress">{sections.map((s,i)=><a key={s.code} href={sectionPath(s.code)} aria-label={'Chapter '+(i+1)+': '+s.headline} aria-current={index===i?'step':undefined}><i/></a>)}</nav>
   </main>;

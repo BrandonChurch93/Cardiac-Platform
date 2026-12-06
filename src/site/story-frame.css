@@ -1,4 +1,15 @@
 /* Only the visitor story owns this glass; application chrome stays unchanged. */
+html:has(.pb-story) {
+  color-scheme: dark;
+  scrollbar-color: #796e5b #181714;
+}
+.pb-story [data-section]:not([data-current]) > .pb-chapter-foot { display: none; }
+.pb-story [data-current] > .pb-chapter-foot {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
+  background: #171613;
+}
 .pb-story > .pb-navbar {
   position: fixed;
   inset: 0 0 auto;
@@ -64,11 +75,13 @@
 .pb-story[data-active-section="S-7"] > .pb-frame {
   align-items: flex-start;
   padding: max(85px, 10svh) 11% 0 0;
+  clip-path: inset(var(--specimen-top, max(85px, 10svh)) 0 -100svh);
 }
 .pb-story[data-active-section="S-7"] > .pb-frame > figure[class] {
   align-self: flex-start;
   width: 37%;
   height: 40svh;
+  transform: translateY(var(--case-specimen-travel, 0px));
 }
 .pb-story .pb-case-figures {
   display: grid;
@@ -147,4 +160,37 @@
   .pb-story[data-active-section="S-8"] > .pb-frame > figure[class] { width: 39%; height: 17svh; align-self: flex-start; }
   .pb-story .pb-plan-sheet { padding: 12px 15px 2px; }
   .pb-story #s-8 > div > p:last-child { margin-top: 12px; }
+}
+
+/* The sticky specimen starts below both rows of chrome and its demo badge,
+   not at the top of a canvas hidden behind the navbar. Dense record chapters
+   keep their own layouts. Short viewports keep a scrollable document. */
+@media (max-width: 650px) {
+  .pb-story { --specimen-top: 162px; }
+  .pb-story:is([data-active-section="S-7"],[data-active-section="S-8"]) > .pb-frame { padding-top: var(--specimen-top); background: transparent; }
+  .pb-story:not([data-active-section="S-1"],[data-active-section="S-7"],[data-active-section="S-8"]) > .pb-frame > figure[class] {
+    height: calc(100% - var(--specimen-top));
+  }
+}
+@media (max-width: 650px) and (min-height: 680px) {
+  .pb-story[data-active-section="S-2"] { --specimen-share: 66svh; }
+  .pb-story:is([data-active-section="S-2"],[data-active-section="S-3"],[data-active-section="S-4"],[data-active-section="S-5"]) {
+    --specimen-end: min(var(--specimen-share, 64svh), calc(100svh - 224px));
+  }
+  .pb-story:is([data-active-section="S-2"],[data-active-section="S-3"],[data-active-section="S-4"],[data-active-section="S-5"]) > .pb-frame {
+    height: var(--specimen-end);
+    margin-bottom: calc(-1 * var(--specimen-end));
+    z-index: 3;
+  }
+  .pb-story > .pb-notice { z-index: 4; }
+  .pb-story :is(#s-2,#s-3,#s-4,#s-5)[data-current] > :first-child {
+    position: fixed;
+    inset: var(--specimen-end) 0 49px;
+    width: auto;
+    max-width: none;
+    padding: 18px;
+    overflow-y: auto;
+    background: #171613;
+    z-index: 2;
+  }
 }
