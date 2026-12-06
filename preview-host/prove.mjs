@@ -1,9 +1,10 @@
-// node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first]
+// node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first] [--window WIDTHxHEIGHT]
 // One browser over the preview build, served by serve-copy.mjs as the private preview address serves it.
 // It opens the site, enters the application, opens every address of config/showcase.json by its address,
 // follows a link from each, goes Back and Forward, reloads one address reached by a link in each section,
 // starts the three workers, and writes what it measured to REPORT-FOLDER/proof.json. --first: one address
-// per section. It decides nothing: the numbers are for a reader.
+// per section. --window: the window the one browser is given (1440x900 unless named); every row carries the
+// window the page itself read (innerWidth x innerHeight) when the row was taken. It decides nothing: the numbers are for a reader.
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -13,6 +14,9 @@ import {serveCopy} from './serve-copy.mjs';
 import {servedPath} from './served.mjs';
 
 const out=resolve(process.argv[2]),reportDir=resolve(process.argv[3]),first=process.argv.includes('--first');
+const windowArg=process.argv.indexOf('--window'),windowAsked=windowArg>0?process.argv[windowArg+1]:'1440x900';
+assert.match(windowAsked??'',/^\d+x\d+$/,'--window takes WIDTHxHEIGHT');
+const [windowWidth,windowHeight]=windowAsked.split('x').map(Number);
 mkdirSync(reportDir,{recursive:true});
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8'));
 // The addresses, made as tools/route-files.mjs makes them.
@@ -29,7 +33,7 @@ const {server,origin,mount}=await serveCopy(out);
 const rootUrl=origin+mount,real=url=>rootUrl+servedPath(url).slice(1)+'index.html',short=u=>String(u).split(rootUrl).join('<root>/');
 const browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',headless:true,
   args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-first-run','--disable-background-networking']});
-const page=await (await browser.newContext({viewport:{width:1440,height:900}})).newPage();
+const page=await (await browser.newContext({viewport:{width:windowWidth,height:windowHeight}})).newPage();
 const trouble=[],requests={count:0,outsideTheSite:0,byType:{}};let where='start';
 page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')trouble.push({at:where,kind:'console '+m.type(),text:short(m.text()).slice(0,400)});});
 page.on('pageerror',e=>trouble.push({at:where,kind:'page error',text:short(e).slice(0,400)}));
@@ -80,7 +84,7 @@ async function heart(wait=8000){
   }
 }
 const settle=async want=>{try{await page.waitForFunction(t=>document.title===t&&!!document.querySelector('h1'),want,{timeout:10000});return true;}catch{return false;}};
-const report={made:new Date().toISOString(),output:out,mount,first,pages:[],reloads:[],workers:{},heart:{},environment:{}};
+const report={made:new Date().toISOString(),output:out,mount,first,pages:[],reloads:[],workers:{},heart:{},environment:{},windowAsked};
 
 // 1. The site.
 where='site';await page.goto(real(cfg.routes.site),{waitUntil:'load'});
@@ -106,7 +110,7 @@ const list=first?app.filter(a=>{if(groupsDone.has(a.group))return false;groupsDo
 for(const a of list){
   where=a.url;await tallyWorkers();
   const response=await page.goto(real(a.url),{waitUntil:'load'}),ok=await settle(title(a)),seen=await see();
-  const row={url:a.url,code:a.code,group:a.group,status:response?.status()??null,settled:ok,address:short(seen.href),path:seen.path,meta:seen.meta,h1:seen.h1,notFound:seen.notFound,
+  const row={url:a.url,code:a.code,group:a.group,window:await page.evaluate(()=>innerWidth+'x'+innerHeight),status:response?.status()??null,settled:ok,address:short(seen.href),path:seen.path,meta:seen.meta,h1:seen.h1,notFound:seen.notFound,
     fromSlash:seen.fromSlash,leaves:seen.leaves,linksAstray:astray(seen),pictures:seen.pictures.length,picturesLoaded:seen.pictures.filter(p=>p[0]).length,heart:await heart(a.group==='SY'?1500:8000)};
   // An address in a folder the host does not serve under its own name: a reload on that screen, at its served address.
   if(servedPath(a.url)!==a.url){
@@ -179,6 +183,8 @@ writeFileSync(join(reportDir,'proof.json'),JSON.stringify(report,null,1));
 const bad=report.pages.filter(p=>!p.settled||p.notFound||p.status!==200||p.path!==p.url||p.meta!==p.code||p.fromSlash||p.leaves||p.linksAstray.length);
 const more=report.pages.flatMap(p=>p.more.map(m=>({from:p.url,...m})));
 const badMoves=report.pages.filter(p=>p.link&&!(p.link.settled&&p.link.addressIsTheLinks&&!p.link.notFound&&!p.link.linksAstray.length&&p.back.settled&&p.back.sameAddress&&p.forward.settled&&p.forward.sameAddress));
+const windows={};for(const p of report.pages)windows[p.window]=(windows[p.window]??0)+1;
+console.log('window asked: '+windowAsked+'; window read by the page on each row opened by address: '+JSON.stringify(windows));
 console.log('addresses opened by address: '+report.pages.length+'; not as they should be: '+bad.length+(bad.length?' ('+bad.map(p=>p.url).join(', ')+')':''));
 const moved=report.pages.filter(p=>p.servedAs),badMoved=moved.filter(p=>bad.includes(p)||!p.servedAs.includes(servedPath(p.url).slice(1))||!(p.reloadThere.status===200&&p.reloadThere.settled&&p.reloadThere.sameAddress&&p.reloadThere.path===p.url&&p.reloadThere.meta===p.code&&!p.reloadThere.notFound));
 console.log('addresses in a folder the host does not serve under its own name: '+moved.length+'; opened by the served address, speaking their own, and reloaded there: '+moved.length+'; not as they should be: '+badMoved.length+(moved.length?' ('+moved.map(p=>p.url+' at '+p.servedAs).join(', ')+')':''));

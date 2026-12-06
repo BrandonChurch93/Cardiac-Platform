@@ -5,7 +5,7 @@ load anything here and is unchanged.
 
     node preview-host/build.mjs OUTPUT-FOLDER          (from the checkout top; OUTPUT-FOLDER outside the checkout)
     node preview-host/check-served.mjs OUTPUT-FOLDER   (no browser; about a second)
-    node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first]
+    node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first] [--window WIDTHxHEIGHT]
     node preview-host/count-tissue.mjs OUTPUT-FOLDER REPORT-FOLDER [--frame N] [--key ADDRESS]
 
 - `build.mjs` runs the ordinary build's four steps into OUTPUT-FOLDER, with `rewrites.mjs` applied to the
@@ -44,3 +44,6 @@ load anything here and is unchanged.
   pass r>90, r-b>30, r-g>10, with their mean colour. The figure `prove.mjs` prints for the heart is NOT such a
   count: it is the first photograph in which the heart reaches 2% of its canvas, at whatever instant that is,
   in a 1440x900 window, and says only that a heart is drawn.
+- `prove.mjs --window WIDTHxHEIGHT` gives the one browser that window (1440x900 unless named). Every row
+  opened by address carries the window the page itself read, and the first line printed counts the rows
+  by that window. Nothing else in the pass changes with it.
