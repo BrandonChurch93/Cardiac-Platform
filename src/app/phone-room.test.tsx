@@ -270,6 +270,18 @@ it('draws the labels as the heart figure\'s next sibling, outside its mask',()=>
   expect(rules).toMatch(/\.heartBox\{[^}]*mask-image:/);
   for(const rule of rules.matchAll(/(?:^|\n)\.stage[^{]*\{([^}]*)\}/g))expect(rule[1]).not.toMatch(/mask/);
 });
+// The lead, 3:13 AM MT, 5 December 2026: below the medium breakpoint the heart's figure carries the
+// stage's mark, as the wider room's figure does (chrome.tsx, a Stage handed `mark`). On the two case
+// lists it carries none, as there (Workspace.tsx hands the lists' Stage no mark).
+it('marks the heart\'s figure as the stage on every screen but the two case lists',()=>{
+  for(const r of addresses.values()){
+    if(r.kind!=='screen'||(r.screen.case&&r.patient?.slug!==demo.slug))continue;
+    const code=r.screen.code,h=screen(code),list=code==='IN-2'||code==='IN-3';
+    expect(count(h,/data-layout-role="stage"/g),code).toBe(list?0:1);
+    expect(h,code).toMatch(list?/<figure class="[^"]*_heartBox_[^"]*" aria-label="Heart workspace, [^"]+">/
+      :/<figure class="[^"]*_heartBox_[^"]*" aria-label="Heart workspace, [^"]+" data-layout-role="stage">/);
+  }
+});
 it('draws the sheet with a handle that is a named button and says whether it is raised',()=>{
   const sheet=(at:'rest'|'raised')=>render(<PhoneSheet name="Findings" at={at} move={()=>{}} heading={<h1>Wave</h1>} foot={<p>foot</p>}><section>panel</section></PhoneSheet>);
   const rest=sheet('rest'),id=rest.match(/aria-controls="([^"]+)"/)![1];
