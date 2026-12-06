@@ -58,16 +58,16 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       float sept=(.68*fabric.b+.32*micro.b)*smoothstep(.22,.78,hFat);
       float fat=smoothstep(.12,.95,hFat+.15*(mid-.5)+.07*(fleck-.5)-.11*sept);
       vec3 native=mix(vec3(.018,.002,.006),vec3(.143,.018,.019),smoothstep(.13,.86,broad));
-      native=mix(native,vec3(.205,.042,.049),hR.x*.64);
-      native=mix(native,mix(vec3(.199,.033,.043),vec3(.348,.080,.083),broad),hR.y*.89);
+      native=mix(native,vec3(.191,.037,.046),hR.x*.64);
+      native=mix(native,mix(vec3(.170,.025,.035),vec3(.398,.100,.095),broad),hR.y*.89);
       vec3 muscle=native*mix(.74,1.24,mid);
       muscle+=vec3(.045,.013,.014)*(fleck-.50);
       vec3 lipid=mix(vec3(.48,.125,.014),vec3(1.0,.376,.052),smoothstep(.14,.81,.56*mid+.24*fleck+.20*hFat));
       vec3 flesh=mix(muscle,lipid,fat);
-      flesh=mix(flesh,vec3(.210,.077,.061),.14*vessel.b);
-      flesh=mix(flesh,vec3(.255,.012,.018),vessel.r*.53);
+      flesh=mix(flesh,vec3(.172,.040,.034),.14*vessel.b);
+      flesh=mix(flesh,vec3(.283,.002,.006),vessel.r*.53);
       flesh=mix(flesh,vec3(.084,.026,.045),vessel.g*.62);
-      flesh=mix(flesh,mix(vec3(.158,.016,.027),vec3(.34,.051,.041),mid),smoothstep(.075,.78,hC.r)*.88);
+      flesh=mix(flesh,mix(vec3(.151,.006,.011),vec3(.346,.021,.018),mid),smoothstep(.075,.78,hC.r)*.88);
       flesh=mix(flesh,vec3(.093,.025,.046),smoothstep(.07,.77,hC.g)*.86);
       flesh*=1.-.24*hC.b;
       // One translucent connective film crosses adipose, arteries and muscle.
@@ -86,19 +86,47 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       // Reuse the registered vessel relief and the sampled fibres; lipid softens the fine muscle grain.
       float fibreLift=(1.-.72*fat)*(.035*runnel+.027*micro.r);
       float relief=.046*yarn+.089*veil+.050*mid+.016*fleck+.003*fine-.08*sept+.072*vessel.a+fibreLift;
+      // Suppress the milky glint on fat only over the registered arterial cores, without widening their footprint.
+      float fatArtery=fat*vessel.r;
+      // The baked region and lumen weights distinguish atrial tissue, outer wall, and the bore.
+      // One local volume read: long axial cords on the trunks, shorter oblique folds on the ears.
+      float trunk=smoothstep(.22,.85,hR.y)*(1.-smoothstep(.10,.80,hR.w));
+      float ear=smoothstep(.24,.86,hR.x)*(1.-trunk),fold=0.,lip=0.,localRelief=0.,wallScatter=0.;
+      vec2 axialUV=vec2(q.x+.36*q.y+.72*(mid-.5),q.z-.19*q.y)*vec2(.91,.97);
+      vec2 axialSpan=fwidth(axialUV);
+      if(trunk+ear>.001){
+        vec3 axial=vec3(axialUV,q.y*.09);
+        vec3 oblique=vec3(.43*q.x+.20*q.y,.83*q.y-.39*q.x+.26*q.z+1.25*(mid-.5),.27*q.z-.10*q.y);
+        float strand=grain(mix(oblique,axial,trunk/max(.001,trunk+ear)));
+        // Foreshortened cords must not turn into wire-bright tracks at a grazing edge.
+        float resolved=1.-smoothstep(.16,.62,max(axialSpan.x,axialSpan.y));
+        #ifndef FLAT_SHADED
+          resolved*=smoothstep(.15,.55,abs(dot(normalize(vNormal),normalize(vViewPosition))));
+        #endif
+        float core=(1.-smoothstep(.025,.11,abs(strand-.42)))*smoothstep(.16,.71,mid);
+        wallScatter=trunk*resolved*(.12+.37*strand-.84*core)*(.67+.33*veil);
+        fold=ear*(1.-smoothstep(.16,.75,strand))*(.63+.37*hR.z);
+        localRelief=trunk*mix(.035,.22,resolved)*(strand-.5)+ear*.19*(smoothstep(.17,.84,strand)-.5)*(.45+.55*mid);
+        lip=trunk*smoothstep(29.,41.,p.y)*smoothstep(.41,.84,dot(normalize(hRestN),normalize(vec3(-.40,1.,.42))));
+        wet=clamp(wet*(1.-.77*fold)*(1.-.21*trunk)+.14*trunk*(strand-.5),0.,1.);
+        relief+=localRelief;
+      }
       `);
     s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor=mix(.63,.24,wet)+.015*fat;`);
+      roughnessFactor=mix(.63,.24,wet)+.015*fat+.15*fold;`);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       normal=microNormal(-vViewPosition,normal,relief);`);
     s.fragmentShader=s.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.080*veil+.052*mid+.023*runnel+.040*yarn+.003*fine-.019*sept+.44*fibreLift);`);
+      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.080*veil+.052*mid+.023*runnel+.040*yarn+.003*fine-.019*sept+.44*fibreLift+.61*localRelief);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-      material.clearcoat=mix(.07,.96,wet)*(1.-.48*hR.z);material.clearcoatRoughness=mix(.34,.064,wet);
-      material.specularColor*=mix(.53,1.06,wet)*(1.-.48*hR.z);`);
+      material.clearcoat=mix(.07,.96,wet)*(1.-.48*hR.z);material.clearcoatRoughness=mix(.34,.064,wet)+.035*trunk;
+      material.specularColor*=mix(.53,1.06,wet)*(1.-.48*hR.z)*(1.-.48*fold)*(1.-.35*fatArtery);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
-      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.25,.095,.044)*edge*(.44+fat);`);
+      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.25,.095,.044)*edge*(.44+fat);
+      // The pale cut collagen scatters the room's incident diffuse light, not an emissive ring.
+      reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31)+wallScatter*vec3(.12,.54,.48);
+      reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91)+wallScatter*vec3(.20,.66,.54);`);
   };
   m.customProgramCacheKey=()=> 'registered-tissue-v1-'+(heavy?'study':'live');return m;
 }
