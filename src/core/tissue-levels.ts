@@ -12,7 +12,8 @@ import {CHANNELS} from './tissue-fields';
  *   heart.layers.channels.states). No state's name is written here: the lists are read, and they grow by the lead's table;
  * - the layer's own switch (the names the controls send, src/core/beat-controls.ts). A layer switched off does not show;
  * - the channel picked in the list ("1", "2", "3", or "" for none). With none picked every channel is at
- *   look.layers.channels.level.unpicked; with one picked it is at .chosen and the rest at .others.
+ *   look.layers.channels.level.unpicked, except on the two Wave views whose label already points to Channel 1.
+ *   A picked or labelled channel is at .chosen and the rest at .others.
  *
  * HOW IT GETS THERE. A layer that comes or goes takes row 23's ms.surface on its token (lead, 12:58 AM, for a change of state
  * and for a switch alike). A channel that only brightens or dims takes motion.layers.ms.choose on motion.layers.tokens.choose.
@@ -41,6 +42,8 @@ export const SWITCH={scar:'Scar',channels:'Channels'} as const;
 /** The strength of each layer: the scar, and the three channels by their number. 0 is not shown; the scar is whole at 1. */
 export type Levels={scar:number;channels:[number,number,number]};
 export type Ask={
+  /** The Wave label names Channel 1 on FI-4 and S-4; it sets a default, not a visitor pick. */
+  screen?:string;section?:string;
   /** The state the screen asks (the heart element's data-heart-state). */
   state:string;
   /** The switches that are off, by the names the controls send. */
@@ -52,7 +55,9 @@ export type Ask={
 export function wanted(ask:Ask,rules:typeof LAYER_RULES=LAYER_RULES):Levels{
   const scar=rules.scarStates.includes(ask.state)&&!ask.off.includes(SWITCH.scar)?1:0;
   const shown=rules.channelStates.includes(ask.state)&&!ask.off.includes(SWITCH.channels);
-  const picked=/^[1-9]\d*$/.test(ask.channel)&&Number(ask.channel)<=CHANNELS?Number(ask.channel):0;
+  const label=ask.state==='wave'&&(ask.section?ask.section==='S-4':ask.screen==='FI-4')?'1':'';
+  const channel=ask.channel||label;
+  const picked=/^[1-9]\d*$/.test(channel)&&Number(channel)<=CHANNELS?Number(channel):0;
   const channels=[0,0,0].map((_,k)=>!shown?0:picked===0?rules.level.unpicked:picked===k+1?rules.level.chosen:rules.level.others) as [number,number,number];
   return {scar,channels};
 }
