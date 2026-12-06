@@ -56,7 +56,12 @@ load anything here and is unchanged.
      straight after the draw (src/core/scene-readout.ts). So it tests that the scene's own draw call ran and
      reported; it does NOT test what the picture shows, nor that the picture has an envelope (the count of
      events with one is printed beside it). An event that fails any of the three is counted apart and is not
-     a drawn picture. "At or after the row's navigation": the document's start for a row opened by address;
+     a drawn picture; the pass prints the total of those and every reading that had one, with which of the
+     three it failed, so a risen version or a renamed host shows as events heard and not counted, not as
+     silence. ONLY THE TIMES OF THE FIRST 20000 DRAWN PICTURES OF A DOCUMENT ARE KEPT: one heard after that
+     is counted as not kept, and a reading at which that happened says so in capitals on its row and in a
+     line of its own. A stay on the site long enough to spend the 20000 before the press would leave the
+     entry with no kept picture, and the entry's line would say the limit was reached. "At or after the row's navigation": the document's start for a row opened by address;
      the press of the site's link for the entry, which keeps its document (its ms are that document's).
   The pass waits for both up to 30000 ms from the moment the row has settled. Each row says "heart read" or
   "no heart"; a "no heart" says "no heart host" (no such host in the page at the limit) or "limit reached"
@@ -68,9 +73,12 @@ load anything here and is unchanged.
   printed, with the rows under 0.02 and the rows with no such canvas. It decides nothing: light that is not
   tissue passes that rule. Until the commit before this one the mark was that share reaching 0.02, and
   before that the largest canvas in view; no figure from one rule is laid beside a figure from another.
-  THE ENTRY'S LINE counts from the press: its drawn pictures, those of them with an envelope, and its
-  "full first at" (the first look, at or after the press, at which the host read "full") are the entry's
-  own; every ms is the kept document's. Only "words seen" is the document's from its start.
+  THE ENTRY keeps the site's document, and the site alone could meet both halves: its host may read "full"
+  before the press, and one picture drawn between the press and the cases screen is a drawn picture. So
+  the entry's drawn pictures are counted twice and both counts are printed: from the press, and from the
+  moment the cases screen has settled (its title and its h1). THE ENTRY'S MARK RESTS ON THE SECOND, with
+  "full" read after it. Its "full first at" is the first look at or after the press at which the host read
+  "full"; every ms is the kept document's. Only "words seen" is the document's from its start.
   The heart lines are readings: the tool sets no exit code from them (it never set one from any row).
 - `prove.mjs --withhold-heart` is the proof that the mark can say no: every canvas of every page is refused
   a WebGL context (`getContext` answers null for a webgl kind), so the scene cannot draw. The run says at
@@ -81,8 +89,11 @@ load anything here and is unchanged.
   not hold that mark (src/core/README.md). A watch is in every document from its first script and looks every
   100 ms; all its milliseconds are from the navigation of that document. After the row's heart has been read
   the row says in words "no layer rows" (no such panel in the page then; only the wave screens have one),
-  "layers read" (no row has said "Loading" for 500 ms; with the ms at which the last one stopped, the ms at
-  which the panel was first seen, and the rows that said it) or "limit reached" (60000 ms from navigation).
+  "layers read" (a row was seen to say "Loading" and none has said it for 500 ms; with the ms at which the
+  last one stopped, the ms at which the panel was first seen, and the rows that said it), "no row said
+  Loading" (the panel is there and the watch never saw a row of it say "Loading": it has no loading time,
+  is counted apart, and its ms, which is only when it was read, is kept out of least, middle and most) or
+  "limit reached" (60000 ms from navigation).
   The mark is printed on every row that has the panel, with the host's `data-heart-ready`, the last
   `data-heart-waits` seen, `data-tissue-reason`, `data-tissue-layers` and the ms at which that last first named
   wave; the rows without the panel are printed as one list under the same mark. If the panel's label or the
@@ -90,6 +101,12 @@ load anything here and is unchanged.
 - The site's chapter 4 in `prove.mjs`, the last step of the pass. The site has no Layers panel and so no Wave
   row. The marks read there are the chapter's own `data-current` (`section[data-section="S-4"]`) and wave named
   in the host's `data-tissue-layers`, up to 30 s after the chapter is put in view, in ms from navigation; the
-  line says so, and "limit reached" if either did not come.
+  line says so, and "limit reached" if either did not come. "The host names wave" is THE HOST'S WORD that
+  the wave is in the picture, as "full" is for the heart; no pixel of the picture is read for it.
+  The workers are tallied after this step, so the workers of chapter 4's document are in the tally. Until
+  the commit before this one they were not; a workers figure from before is not laid beside one from after.
 - `prove.mjs --only ADDRESS[,ADDRESS]` opens by address only the application addresses named (the site, the
-  entry, the study, the credits and chapter 4 are still done). It refuses an address the application has not.
+  entry, the study, the credits and chapter 4 are still done). The run says so in its first line, carries
+  the addresses in `proof.json` as `only`, and gives the figure of addresses not reached by a link as not
+  applying (null in the file), as `--first` does. It refuses in words, before anything is started, an
+  address the application has not and an `--only` with no address after it (exit 2).
