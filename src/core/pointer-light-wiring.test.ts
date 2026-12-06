@@ -153,3 +153,49 @@ describe('the pointer\'s light, in the running scene',()=>{
     expect(s.glow().gone).toBe(true);expect(s.lamp()).toBeUndefined();expect(s.host.dataset.pointerLit).toBeUndefined();
   });
 });
+// Mounted route regressions. Use distinct nodes even when React reuses the panel's id.
+// The ordinary pointer-out/fade and idle behaviour are covered independently above.
+function routedGlass(){
+  const s=setup({search:'?studyFrame=19',reduced:true});s.doc.on='page';
+  type Rect=[number,number,number,number];
+  class Panel extends El{
+    id='panel-views';role='supporting';child:Panel|null=null;home=false;isConnected=false;
+    constructor(public rect:Rect){super();this.dataset.layoutRole=this.role;}
+    getBoundingClientRect(){const [left,top,right,bottom]=this.rect;return {left,top,right,bottom,width:right-left,height:bottom-top};}
+    closest(q:string){if(q.includes('[data-case-home]'))return this.home?this:null;return null;}
+    querySelector(q:string){return q.includes('data-room-glass')?this.child:null;}
+  }
+  const panel=(rect:Rect)=>new Panel(rect);
+  let live:Panel[]=[];s.doc.querySelectorAll=(()=>live) as typeof s.doc.querySelectorAll;
+  const route=(screen:string)=>s.host.dispatchEvent(Object.assign(new Event('priorbeat:scene'),{detail:{screen,case:'c-0417',state:'rest',section:''}}));
+  return {...s,panel,show:(...nodes:Panel[])=>{for(const n of live)n.isConnected=false;for(const n of nodes)n.isConnected=true;live=nodes;},route};
+}
+
+describe('glass follows the rendered screen, not the removed owner',()=>{
+  it('does not fade a removed panel in the empty room under a parked pointer',()=>{
+    const s=routedGlass(),a=s.panel([80,70,260,350]);try{
+      s.route('IN-2');s.show(a);s.pointer('pointermove',105,150);s.run(320);
+      expect(s.glow().getAttribute('data-edge')).toBe('left');
+      s.show();s.route('FI-7');
+      expect(s.glow().getAttribute('data-edge')).toBeNull();s.run(40);
+      expect(s.glow().getAttribute('data-edge')).toBeNull();
+    }finally{s.dispose();}
+  });
+  it('severs the old DOM owner at commit even if the new screen reuses its id; relights the replacement with no pointer event',()=>{
+    const s=routedGlass(),a=s.panel([80,70,260,350]),b=s.panel([32,100,110,300]);try{
+      s.route('FI-7');s.show(a);s.pointer('pointermove',105,150);s.run(320);
+      expect(a.getAttribute('data-pointer-lit')).toBe('left');s.show(b);s.route('FI-9');
+      expect(a.getAttribute('data-pointer-lit')).toBeNull();s.run(240);
+      expect(b.getAttribute('data-pointer-lit')).toBe('right');
+    }finally{s.dispose();}
+  });
+  it('excludes the wide Case home bare band and naked record, and lights the actual story edge',()=>{
+    const s=routedGlass(),parent=s.panel([70,280,410,756]),story=s.panel([80,435,390,750]),record=s.panel([1410,100,1810,850]);try{
+      parent.home=record.home=true;parent.child=story;record.id='panel-record';
+      s.route('FI-1');s.show(parent,record);s.pointer('pointermove',240,300);s.run(320);
+      expect(s.glow().getAttribute('data-edge')).toBeNull();s.pointer('pointermove',235,440);s.run(320);
+      expect(story.getAttribute('data-pointer-lit')).toBe('top');
+      s.pointer('pointermove',1500,190);s.run(320);expect(s.glow().getAttribute('data-edge')).toBeNull();
+    }finally{s.dispose();}
+  });
+});
