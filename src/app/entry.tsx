@@ -10,6 +10,7 @@ import {CaseContext} from './SessionPanels';
 import {emptyBook,type Book} from './caseSession';
 import {wallBookReducer} from './wallPoint';
 import {caseAtlasSource,flyCaseAtlas} from './caseAtlasFlight';
+import {lastAct,withCause,type NavigationCause} from './changeCause';
 import {chartScreenPoint,cuesFor,matchesGuidedChart,operate} from './guideActions';
 import {guideAim} from './guideAim';
 import {bringIntoView} from './aimIntoView';
@@ -24,7 +25,9 @@ import './controlTips';
 import {placeProductHeart,type HeartHooks} from '../core/early-hero';
 
 export type ProductHooks=HeartHooks;
-export type SceneDetail={screen:string,case:string,state:string,section:string};
+export type SceneDetail={screen:string,case:string,state:string,section:string,navigationCause?:NavigationCause};
+// What the visitor did last in the page, a pointer press or a key: it goes with every ask the scene hears.
+const actOf=typeof window==='undefined'?()=>undefined:lastAct(window);
 type ShellDialog={kind:'index'|'demo',invoker:HTMLButtonElement};
 const readRoute=()=>resolveRoute(location.pathname,location.hash);
 const phoneQuery='(max-width:650px)';
@@ -106,7 +109,7 @@ export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:b
   useLayoutEffect(()=>{
     const siteCase=active.heartState==='flow'?byCode('FI-7').case:demo.slug;
     const scene:SceneDetail=route.kind==='screen'?{screen:route.screen.code,case:route.patient?.slug??'',state:route.screen.heartState,section:''}:{screen:route.kind==='site'&&active.opensOn?active.opensOn:'',case:route.kind==='site'?siteCase??demo.slug:'',state:active.heartState,section:active.code};
-    if(heart.current){Object.assign(heart.current.dataset,{screen:scene.screen,case:scene.case,heartState:scene.state,section:scene.section});heart.current.dispatchEvent(new CustomEvent('priorbeat:scene',{detail:scene,bubbles:true}))}
+    if(heart.current){Object.assign(heart.current.dataset,{screen:scene.screen,case:scene.case,heartState:scene.state,section:scene.section});heart.current.dispatchEvent(new CustomEvent('priorbeat:scene',{detail:withCause(scene,guideIndex>=0?undefined:actOf()),bubbles:true}))}
     document.title=(route.kind==='screen'?route.screen.name:route.kind==='site'?active.headline:'Screen not found')+' | '+config.brand.name;
     const source=pendingFlight.current;pendingFlight.current=null;
     if(source&&heart.current)return flyCaseAtlas(source,heart.current);
