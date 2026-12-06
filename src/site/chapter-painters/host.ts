@@ -12,6 +12,26 @@ type Atlas={organ:Three.Group;cavities:Three.Group;vessels:Three.Group};
 type Fixture={update:(s:number)=>void;beforeSample:(r:Three.WebGLRenderer,c:Three.PerspectiveCamera,format:string)=>void;dispose:()=>void};
 type Mesh=Three.Mesh<Three.BufferGeometry,Three.Material|Three.Material[]>;
 
+// Where the full title clears the reading window, not where the section
+// crosses the route threshold. Only S-3 uses this early stretch of its wheel.
+function cutEntrance(el:HTMLElement){
+  const title=el.querySelector?.('h2'),foot=el.querySelector?.('.pb-chapter-foot');
+  if(!title||!foot)return;
+  const ink=el.ownerDocument.createRange();ink.selectNodeContents(title);
+  const copy=title.parentElement!,nav=el.closest('main')?.querySelector('.pb-navbar');
+  return (p:number,height:number)=>{
+    const text=ink.getBoundingClientRect(),bottom=Math.min(innerHeight,foot.getBoundingClientRect().top)-4;
+    const top=nav?.getBoundingClientRect().bottom??0;
+    if(text.bottom>bottom||text.height>bottom-top)return 0;
+    // On tall phones the copy is docked and already in view on entry.
+    const fixed=getComputedStyle(copy).position==='fixed';
+    const start=fixed?0:clamp(p+(text.bottom-bottom)/height);
+    if(fixed&&text.top<top)return 0;
+    const meet=Math.max(.24,start+.12);
+    return p>=meet?p:meet*clamp((p-start)/(meet-start));
+  };
+}
+
 function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal){
   const group=new T.Group();group.name='Story '+chapter;atlas.organ.add(group);
   const native=new Map<string,Mesh>(),parts:Part[]=[];
@@ -77,6 +97,7 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
     if(!load)return;
     const el=host.closest?.('main[data-active-section]')?.querySelector<HTMLElement>('#'+section.toLowerCase());
     if(!el){key='';return;}
+    const entrance=section==='S-3'?cutEntrance(el):undefined;
     const controller=new AbortController();let painter:Painter|undefined,room:ReturnType<typeof studio>|undefined;
     let entered:ReturnType<Painter['enter']>|undefined,t=0,prior:number|undefined;
     const oldDescription=host.getAttribute('aria-description');
@@ -100,7 +121,8 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
           room!.show(true);
           const reduced=reducedMotion(),rect=el.getBoundingClientRect();
           room!.still(reduced);
-          const progress=reduced?clamp(painter.poster):clamp((innerHeight*.48-rect.top)/Math.max(1,rect.height));
+          const height=Math.max(1,rect.height),raw=clamp((innerHeight*.48-rect.top)/height);
+          const progress=reduced?clamp(painter.poster):(entrance?.(raw,height)??raw);
           const seconds=reduced?0:t,delta=reduced||prior===undefined?0:Math.max(0,seconds-prior);prior=seconds;
           entered.update({progress,seconds,delta,beatPhase:((seconds*bpm/60)%1+1)%1,reduced,held:held(),fullDetail});
           if(host.dataset.chapterPainter!==section){host.dataset.chapterPainter=section;host.setAttribute('aria-description',painter.description);}
