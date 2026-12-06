@@ -59,6 +59,36 @@ html:has(.pb-story) {
 .pb-story[data-active-section="S-1"] > .pb-frame > figure {
   align-self: center;
 }
+/* The canvas spans the heading, but its keyboard mark belongs to the specimen.
+   Keep the native outline in browsers that cannot draw the replacement. */
+@supports selector(:has(canvas:focus-visible)) {
+  .pb-story[data-active-section="S-1"] #priorbeat-heart canvas:focus-visible {
+    outline: none;
+  }
+  .pb-story[data-active-section="S-1"] > .pb-frame:has(#priorbeat-heart canvas:focus-visible)::after {
+    content: "Heart controls";
+    position: absolute;
+    top: 35%;
+    right: clamp(12px, 2vw, 36px);
+    z-index: 4;
+    pointer-events: none;
+    background: #171613;
+    color: #ffe2a6;
+    border: 2px solid currentColor;
+    outline: 2px solid #171613;
+    border-radius: 4px;
+    padding: 5px 9px;
+    font: 600 14px/1.2 system-ui, sans-serif;
+  }
+  @media (forced-colors: active) {
+    .pb-story[data-active-section="S-1"] > .pb-frame:has(#priorbeat-heart canvas:focus-visible)::after {
+      forced-color-adjust: none;
+      background: Canvas;
+      color: CanvasText;
+      outline-color: Canvas;
+    }
+  }
+}
 @media (min-width: 651px) {
   .pb-story[data-active-section="S-1"] > .pb-frame > figure[class] {
     width: 78%;
