@@ -167,6 +167,50 @@ describe('a turn by hand', () => {
     expect(p.asked()).toBe(stoodAt);
   });
 
+  // The lead, 5:29:21 AM MT, 6 December 2026: "GO on the bound… hand up and view unmoved: ask only while a piece is leaving."
+  // Before it the layer asked at every picture of a turn until one carried an envelope: where none came, without end.
+  it('with the hand up and the view unmoved asks for the next picture only while a piece is still leaving: a heart that has settled with no envelope is asked nothing more, and the picture that carries one brings the labels', () => {
+    const p = mount(); let now = stood(p);
+    down(p);
+    shot(p, now += tick, {dx: 5, envelope: false});
+    const grab = now;
+    expect(p.parts().length).toBeGreaterThan(0);
+    up(p);
+    // The heart does not move again and no picture carries an envelope: one asking for each picture that still has a piece in it, and none after.
+    const asking: boolean[] = [];
+    for (let n = 0; n < 40; n++) {
+      const before = p.asked();
+      shot(p, now += tick, {dx: 5, envelope: false});
+      const leaving = p.parts().length > 0;
+      expect({picture: n, leaving, asked: p.asked() - before}).toEqual({picture: n, leaving, asked: leaving ? 1 : 0});
+      asking.push(leaving);
+      expect(word(p)).toBe('pending');
+    }
+    expect(asking[0]).toBe(true);
+    expect(asking.at(-1)).toBe(false);
+    // Once it has stopped it does not begin again, and it stopped within the leaving time of the grab's picture and one picture more.
+    expect(asking.slice(asking.indexOf(false)).filter(Boolean)).toEqual([]);
+    expect(asking.filter(Boolean).length * tick).toBeLessThanOrEqual(departureMs('draw') + tick);
+    expect(grab + departureMs('draw')).toBeLessThan(now);
+    // The envelope comes in a picture the scene sends by itself: the labels begin to arrive, and the layer asks on for its own motion.
+    const before = p.asked();
+    shot(p, now += tick, {dx: 5});
+    expect(ids(p, 'dot').length).toBeGreaterThan(0);
+    expect(p.asked() - before).toBe(1);
+  });
+
+  it('asks at every picture while the hand is down, though it is still and nothing of the layer is left in the page, and through the coast', () => {
+    const p = mount(); let now = stood(p);
+    down(p);
+    for (let n = 1; n <= 30; n++) shot(p, now += tick, {dx: n, envelope: false});
+    expect(p.parts()).toEqual([]);
+    for (let n = 0; n < 5; n++) { const before = p.asked(); shot(p, now += tick, {dx: 30, envelope: false}); expect(p.asked() - before).toBe(1); }
+    up(p);
+    for (let n = 1; n <= 5; n++) { const before = p.asked(); shot(p, now += tick, {dx: 30 + n, envelope: false}); expect(p.asked() - before).toBe(1); }
+    // Settled with no envelope: nothing more is asked.
+    for (let n = 0; n < 5; n++) { const before = p.asked(); shot(p, now += tick, {dx: 35, envelope: false}); expect(p.asked() - before).toBe(0); }
+  });
+
   it('takes the rows\' lines to the tissue with the labels, and brings them back with them', () => {
     const p = mount();
     const panel = p.body.appendChild(p.make('div', {'data-layout-role': 'main'}, [1338, 86, 1849, 769]));

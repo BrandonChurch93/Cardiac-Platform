@@ -55,6 +55,27 @@ describe('a turn by hand', () => {
   it('is not kept on a page held for study: every picture there is laid out from itself', () => {
     expect(through([seen({frozen: true}), seen({frozen: true, hand: true, rests: sites(4)}), seen({frozen: true, hand: true, rests: sites(8)})])).toEqual([false, false, false]);
   });
+  // The lead, 5:29:21 AM MT, 6 December 2026: "GO on the bound… hand up and view unmoved: ask only while a piece is leaving."
+  it('is going while the hand is down or the view moved since the last picture; with the hand up and the view unmoved it only waits for a picture with an envelope', () => {
+    let turn = noTurn;
+    const at = (p: Seen) => { turn = turnAt(turn, p); return [turn.away, turn.going]; };
+    expect(noTurn.going).toBe(false);
+    expect(at(seen())).toEqual([false, false]);
+    // The grab's first moved picture, and a hand that then holds still.
+    expect(at(seen({hand: true, rests: sites(4), envelope: false}))).toEqual([true, true]);
+    expect(at(seen({hand: true, rests: sites(4), envelope: false}))).toEqual([true, true]);
+    // The coast: the hand is up, the view still moves.
+    expect(at(seen({rests: sites(9), envelope: false}))).toEqual([true, true]);
+    // Settled, and no envelope yet: the turn is on, and it is not going.
+    expect(at(seen({rests: sites(9), envelope: false}))).toEqual([true, false]);
+    expect(at(seen({rests: sites(9), envelope: false}))).toEqual([true, false]);
+    // The picture that carries one ends it.
+    expect(at(seen({rests: sites(9)}))).toEqual([false, false]);
+    // No turn, no going: a press that moves nothing, a view that moves with no hand, a page held for study.
+    expect(turnAt(noTurn, seen({hand: true})).going).toBe(false);
+    expect(turnAt({...noTurn, rests: sites()}, seen({rests: sites(4)})).going).toBe(false);
+    expect(turnAt({...noTurn, rests: sites()}, seen({frozen: true, hand: true, rests: sites(4)})).going).toBe(false);
+  });
   it('where the scene gives no resting points nothing is known to have moved: no turn begins, and one that is on ends with the hand up', () => {
     expect(through([seen({rests: null}), seen({rests: null, hand: true}), seen({rests: null, hand: true})])).toEqual([false, false, false]);
     expect(through([seen(), seen({hand: true, rests: sites(4)}), seen({hand: true, rests: null}), seen({rests: null})])).toEqual([false, true, true, false]);

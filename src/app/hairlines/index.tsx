@@ -405,9 +405,13 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     reach();
     laidOut = false; rowsOwed = rowsInPage(); resting = false;
     say();
-    // The next picture is asked for, for as long as the turn is on: a held wave draws none by itself, and the picture
-    // in which the heart has settled is the one the labels arrive in.
-    askForPicture(heart);
+    // The next picture is asked for while the turn is going (the hand is down or the view moved): a held wave draws none
+    // by itself. Once the hand is up and the view is unmoved it is asked for only while something of the layer's own is
+    // still leaving: a piece for what is left of its leaving time, a press's dot until it is forgotten. After that the
+    // layer asks nothing and waits: the picture that carries the envelope is the scene's to send, and the labels
+    // arrive in it (ruling of the lead, 5:29:21 AM MT, 6 December 2026: the bound).
+    const leaving = pieces.length > 0 || [...answers.values()].some(answer => !still(answer, now));
+    if (turn.going || leaving) askForPicture(heart);
   }
 
   function onDrawn(event: Event) {
