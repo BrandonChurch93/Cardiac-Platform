@@ -169,8 +169,19 @@ const within=(p:Element)=>[p,...p.querySelectorAll('*')];
 type Left={key:string,copy:HTMLElement|null,at:DOMRect|null,stood:Drawn[][]};
 let left:Left|null=null,copyNow:HTMLElement|null=null,byKey=false,listening=false;
 
+// The style rules are read before a press can need them: at the visitor's first pointer move or first touch, or
+// in a quiet moment (the hook asks for one), whichever comes first. Once; the listeners then take themselves away.
+// A key is left out: by key nothing moves, so no copy is made and no rules are needed.
+export const firstSigns=['pointermove','touchstart'] as const;
+type Hears={addEventListener(name:string,heard:()=>void,how:AddEventListenerOptions):void,removeEventListener(name:string,heard:()=>void,how:boolean):void};
+export function atFirstSign(target:Hears,read:()=>void){
+  const once=()=>{for(const name of firstSigns)target.removeEventListener(name,once,true);read()};
+  for(const name of firstSigns)target.addEventListener(name,once,{capture:true,passive:true});
+}
+
 function listen(){
   if(listening||typeof window==='undefined')return;listening=true;
+  atFirstSign(window,()=>{stylesOf()});
   // The last thing the visitor did: a key, or the pointer. By key nothing moves (motion.rules).
   window.addEventListener('keydown',()=>{byKey=true},{capture:true,passive:true});
   window.addEventListener('pointerdown',()=>{byKey=false},{capture:true,passive:true});
@@ -274,7 +285,8 @@ export function useArrive(key:string){
     listen();
     const from=left;left=null;
     if(from&&from.key!==key)arrive(from);
-    // The style rules are read in a quiet moment, not in the change itself.
+    // The style rules are read in a quiet moment, not in the change itself (and see atFirstSign: a quiet moment
+    // may not come before the first press).
     const quiet=window.requestIdleCallback?.(()=>{stylesOf()});
     return()=>{
       if(quiet!==undefined)window.cancelIdleCallback?.(quiet);

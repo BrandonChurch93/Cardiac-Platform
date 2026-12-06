@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {arriveMotion,edgeRatio,fate,leavingSelector,lookFrom,rowDelays} from './arrive';
+import {arriveMotion,atFirstSign,edgeRatio,fate,firstSigns,leavingSelector,lookFrom,rowDelays} from './arrive';
 import {config} from './routes';
 
 type Row={n:number,ms:Record<string,number>,values:Record<string,number>,tokens:Record<string,string>};
@@ -101,5 +101,25 @@ describe('the leaving copy cannot be found as a live element',()=>{
   });
   it('no written rule can reach a live element: every selector ends at one bound to the copy',()=>{
     for(const s of ['a','main','.p .q',':root','html','body *','.a:not([data-x])'])expect(leavingSelector(s)).toContain(':where([data-l])');
+  });
+});
+
+describe('the style rules are read before a press can need them',()=>{
+  const ear=()=>{const heard=new Map<string,()=>void>();
+    return {heard,addEventListener:(name:string,f:()=>void)=>{heard.set(name,f)},removeEventListener:(name:string,f:()=>void)=>{if(heard.get(name)===f)heard.delete(name)}}};
+  it('listens for the first pointer move and the first touch, and for no key',()=>{
+    const e=ear();atFirstSign(e,()=>{});
+    expect([...e.heard.keys()].sort()).toEqual(['pointermove','touchstart']);
+    expect(firstSigns.some(name=>name.startsWith('key'))).toBe(false);
+  });
+  it('reads once at whichever comes first, and then listens no more',()=>{
+    for(const first of firstSigns){
+      const e=ear();let read=0;atFirstSign(e,()=>{read++});
+      e.heard.get(first)!();
+      expect(read).toBe(1);expect(e.heard.size).toBe(0);
+    }
+  });
+  it('is asked for where the page starts to listen',()=>{
+    expect(source).toMatch(/function listen\(\)\{[^}]*atFirstSign\(window,\(\)=>\{stylesOf\(\)\}\)/);
   });
 });
