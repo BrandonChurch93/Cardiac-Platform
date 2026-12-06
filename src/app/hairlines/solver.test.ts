@@ -627,7 +627,7 @@ describe('words below the heart at a touch size', () => {
   const f = fixture('phone'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline;
   const size = labelSize('0.29 m/s', base.viewport.height, b - t);
   // A dot low in the middle of the heart: the slot below it is the cheapest by far.
-  const low: Pt = [(l + r) / 2, b - 12];
+  const low: Pt = [(l + r) / 2, b - least];
   const input: SolveInput = {...base, anchors: [{id: 'a', screen: low, facing: true}], sizes: {a: size}, obstacles: [], spots: [{id: 'a', screen: low}], spotClear: least};
 
   // Surfaces that fill the room left of, right of and above the heart, the whole height of the window.
@@ -682,5 +682,93 @@ describe('words below the heart at a touch size', () => {
     // Never more words below than where touch is not said; and at the phone size, where the rail below is used, fewer.
     expect(below).toBeLessThanOrEqual(moved);
     if (name === 'phone') expect(moved).toBeGreaterThan(below);
+  });
+});
+
+// Ruling of the lead, 6 December 2026, 12:46 PM MT: words below or above the heart stand only where their own dot's
+// resting x lies within their width. A place that is not so is not offered, and a label with no other place free is
+// hidden as no-room: a line across the heart is worse than a hidden label, whose figure is still in the panel's row.
+describe('words below or above the heart stand over or under their own dot', () => {
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline, {width: W, height: H} = base.viewport;
+  const sp = resolveSpacing(base), size = labelSize('0.29 m/s', H, b - t);
+  // A dot on the right of the heart, and the room right of it, left of it and above it filled the whole way.
+  const dot: Pt = [r - 40, (t + b) / 2];
+  const sides = [{role: 'chrome', box: [0, 0, W, t - 2] as Box}, {role: 'card', box: [0, 0, l - 2, H] as Box}, {role: 'card', box: [r + 2, 0, W, H] as Box}];
+  const one = (obstacles = sides): SolveInput => ({...base, anchors: [{id: 'a', screen: dot, facing: true}], sizes: {a: size}, obstacles});
+  const over = (p: Placement, x: number) => p.box[0] <= x && x <= p.box[2];
+  // A surface under the heart from well left of the dot to the right edge: what is left below is far to the left.
+  const under = {role: 'card', box: [dot[0] - size.width - 4 * sp.pitch, b + 1, W, H] as Box};
+
+  it('is hidden as no-room rather than stand below to one side with its line across the heart', () => {
+    // With room under its dot it stands there.
+    const open = solve(one());
+    expect(boxes(open).map(x => x.slice(0, 2))).toEqual([['a', 'below']]);
+    expect(over(open.shown[0], dot[0])).toBe(true);
+    expect(audit(one(), open)).toEqual([]);
+    // With the surface under it there is still room below, clear of every surface: a label whose dot is over that room takes it.
+    const beside: Pt = [under.box[0] - sp.clearance - size.width / 2 - sp.pitch, dot[1]];
+    expect(beside[0]).toBeGreaterThan(l + sp.pitch);
+    const there = solve({...one([...sides, under]), anchors: [{id: 'a', screen: beside, facing: true}]});
+    expect(boxes(there).map(x => x.slice(0, 2))).toEqual([['a', 'below']]);
+    // The dot on the right has none of it.
+    const answer = solve(one([...sides, under]));
+    expect(answer.shown).toEqual([]);
+    expect(answer.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // And goes to another rail that is free before it is hidden.
+    expect(boxes(solve(one([sides[0], sides[1], under]))).map(x => x.slice(0, 2))).toEqual([['a', 'right']]);
+  });
+
+  it('does not keep such a place from the answer before, however near', () => {
+    // The answer before held the words below, their right edge one pixel short of the dot's x: as cheap a place as any.
+    const box: Box = [dot[0] - 1 - size.width, b + sp.gap, dot[0] - 1, b + sp.gap + size.height];
+    const before: Solution = {shown: [{id: 'a', rail: 'below', box, line: [dot, attachPoint('below', box, sp.pad)]}], hidden: [], kept: 0};
+    const answer = solve(one(), before);
+    expect(answer.kept).toBe(0);
+    expect(ids(answer)).toEqual(['a']);
+    expect(over(answer.shown[0], dot[0])).toBe(true);
+    // One pixel further right it is under its dot, and is kept as ever.
+    const under1: Box = [box[0] + 1, box[1], box[2] + 1, box[3]];
+    const kept = solve(one(), {...before, shown: [{...before.shown[0], box: under1, line: [dot, attachPoint('below', under1, sp.pad)]}]});
+    expect(kept.kept).toBe(1);
+    expect(kept.shown[0].box).toEqual(under1);
+  });
+
+  // The corner where this ruling meets ruling (i) of 5 December (a spot's own words keep half the least touch size from
+  // it). A dot with a spot, nearer the heart's lower edge than that clearance: straight under the dot the words would be
+  // too near their own spot, and the only places below that clear it are aside, with the line across the heart. Ruled by
+  // the lead, 6 December 2026: such a label is hidden rather than drawn so. The 12 is the figure the touch-size fixture
+  // above stood on until that day, kept here because it is less than the clearance. As of 6 December 2026 no label of
+  // the product has a spot.
+  describe('a spotted dot nearer the lower edge than its spot\'s clearance', () => {
+    const least = config.layout.minTouchPx / 2, nearerThanTheClearance = 12;
+    const phone = inputFor(fixture('phone'), {rails: allRails}), [pl, pt, pr, pb] = phone.heart.outline;
+    const words = labelSize('0.29 m/s', phone.viewport.height, pb - pt), low: Pt = [(pl + pr) / 2, pb - nearerThanTheClearance];
+    const spotted: SolveInput = {...phone, anchors: [{id: 'a', screen: low, facing: true}], sizes: {a: words}, obstacles: [], spots: [{id: 'a', screen: low}], spotClear: least};
+    // Surfaces that fill the room left of, right of and above the heart, the whole height of the window.
+    const walls = [{role: 'chrome', box: [pl - 2, 0, pr + 2, pt - 2] as Box}, {role: 'card', box: [0, 0, pl - 2, phone.viewport.height] as Box}, {role: 'card', box: [pr + 2, 0, phone.viewport.width, phone.viewport.height] as Box}];
+
+    it('is the corner: the dot is nearer the lower edge than the clearance, and the words straight under it would be too near', () => {
+      expect(nearerThanTheClearance).toBeLessThan(least);
+      expect(nearerThanTheClearance + resolveSpacing(spotted).gap).toBeLessThan(least);
+    });
+
+    it('with no walls is shown, not on the rail below, and the audit is clean', () => {
+      const answer = solve(spotted);
+      expect(ids(answer)).toEqual(['a']);
+      expect(answer.shown[0].rail).not.toBe('below');
+      expect(audit(spotted, answer)).toEqual([]);
+    });
+
+    it('with the walls is hidden as no-room, and nothing is placed below and aside', () => {
+      const walled = {...spotted, obstacles: walls}, answer = solve(walled);
+      expect(answer.shown).toEqual([]);
+      expect(answer.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+      // Nor is such a place kept from an answer before: the one the solver gave there until this ruling.
+      const aside: Box = [low[0] - 16 - words.width, pb + resolveSpacing(walled).gap, low[0] - 16, pb + resolveSpacing(walled).gap + words.height];
+      const before: Solution = {shown: [{id: 'a', rail: 'below', box: aside, line: [low, attachPoint('below', aside, resolveSpacing(walled).pad)]}], hidden: [], kept: 0};
+      const again = solve(walled, before);
+      expect(again.shown).toEqual([]);
+      expect(again.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    });
   });
 });
