@@ -38,14 +38,14 @@ const graduation=Array.from({length:48},(_,i)=>{
 });
 // The stage paints no caption in the application: its state is in its accessible name. The site's story keeps its own.
 // The Stage claims nothing by itself: a call that passes `mark` claims that this figure's box is the stage.
-export function Stage({useSlot,code,state,nativeHero=false,mark=false}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string,nativeHero?:boolean,mark?:boolean}) {
+export function Stage({useSlot,code,state,nativeHero=false,mark=false,caption}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string,nativeHero?:boolean,mark?:boolean,caption?:string}) {
   const figure=useRef<HTMLElement>(null);
   useEffect(()=>{if(mark&&code==='FI-4'&&figure.current)return registerWingOptics(figure.current)},[mark,code]);
   return <><figure ref={figure} className={css.stage} aria-label={'Heart workspace, '+state} {...(mark?fixed('stage'):{})}>
     {nativeHero?<div className={css.stageSlot} data-first-heart-slot={css.heart} ref={useSlot} suppressHydrationWarning dangerouslySetInnerHTML={imperativeChildren}/>:<div className={css.stageSlot} ref={useSlot}>
       {mark&&/^(FI|PL)-/.test(code)&&<svg aria-hidden="true" focusable="false" className={css.dialMarks} viewBox="0 0 600 60" preserveAspectRatio="none">{graduation}</svg>}
     </div>}
-    {nativeHero&&<figcaption><span>Scene {code}</span><span>{state} <b> / </b> stand-in</span></figcaption>}
+    {nativeHero&&<figcaption>{caption??<><span>Scene {code}</span><span>{state} <b> / </b> stand-in</span></>}</figcaption>}
   </figure>
   <HairlineLayer code={code} state={state}/></>;
 }

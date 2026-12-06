@@ -6,6 +6,7 @@ import {CaseContext} from '../app/SessionPanels';
 import {approvedPlan} from '../app/caseSession';
 import {Arrow,DemoChip,Mark,Stage} from '../ui/chrome';
 import css from '../ui/room.module.css';
+import storyFrame from './story-frame.css?inline';
 import {arrange,fixed,marker} from '../app/panelLayout';
 import {useBand} from '../app/useBand';
 
@@ -27,16 +28,18 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const planAction=!current||(current.selected===approvedPlan&&current.signature==='record')?'Read the recorded plan':
     current.selected==='sketch'?'Return to your wall sketch':'Open your plan workspace';
   const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
-  return <main className={css.story} data-active-section={active.code}>
-    <header className={css.siteTop} {...fixed('chrome')}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
-    <div className={css.storyBadge}>{nativeOpening&&index===0?<OpeningNotice/>:<DemoChip open={open}/>}</div>
-    <div className={css.stickyStage}><Stage nativeHero useSlot={slot} code={active.code} state={active.heartState}/></div>
+  return <main className={css.story+' pb-story'} data-active-section={active.code}>
+    {/* The native opening needs its final frame before the interactive entry loads. */}
+    <style>{storyFrame}</style>
+    <header className={css.siteTop+' pb-navbar'} {...fixed('chrome')}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
+    <div className={css.storyBadge+' pb-notice'}>{nativeOpening&&index===0?<OpeningNotice/>:<DemoChip open={open}/>}</div>
+    <div className={css.stickyStage+' pb-frame'}><Stage nativeHero useSlot={slot} code={active.code} state={active.heartState} caption="A three-dimensional heart with branching vessels on its outer surface."/></div>
     <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} className={css.chapter} aria-labelledby={'title-'+s.code}>
       <div className={css.chapterCopy}><div className={css.eyebrow}><i className={css.light}/> {String(i+1).padStart(2,'0')} <b>/</b> {labels[i]}</div>
         {i===0?<h1 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
         <p>{s.code==='S-7'?word('demo-data-site'):fill(s.line,s.values)}</p>
         {s.code==='S-7'&&<dl className={css.numbers}>{[['slices','Scan slices'],['points','Test points'],['found','Loops found'],['lines','Treatment lines'],['after','Loops after']].map(([key,label])=><div key={key}><dt>{label}</dt><dd>{String(metricAt((s.values as Record<string,string>)[key]).value)}{key==='lines'&&<small> / {String(metricAt(s.values!.length!).value)} mm</small>}</dd></div>)}</dl>}
-        {s.code==='S-6'&&<div className={css.embedded}><small>{word('live-application')} · Flow study</small><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/><button className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div>}
+        {s.code==='S-6'&&<div className={css.embedded+' pb-preview'}><small>{word('live-application')}</small><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/><button className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div>}
         <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>
         {i===7&&<p className={css.footline}>{config.brand.footLine}</p>}
       </div>
