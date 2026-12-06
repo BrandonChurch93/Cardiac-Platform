@@ -1,0 +1,105 @@
+import {describe,expect,it} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {arriveMotion,edgeRatio,fate,leavingSelector,lookFrom,rowDelays} from './arrive';
+import {config} from './routes';
+
+type Row={n:number,ms:Record<string,number>,values:Record<string,number>,tokens:Record<string,string>};
+const rows=config.motion.interactions as unknown as Row[],row=(n:number)=>rows.find(r=>r.n===n)!;
+const tokens=config.motion.tokens as unknown as Record<string,{values?:number[]}>;
+const source=readFileSync(new URL('./arrive.ts',import.meta.url),'utf8');
+
+describe('a change of screen: the times and curves',()=>{
+  it('takes every time and curve from config motion, none typed here',()=>{
+    expect(arriveMotion.open.ms).toBe(row(1).ms.open);
+    expect(arriveMotion.rowStagger).toBe(row(1).ms.rowStagger);
+    expect(arriveMotion.scaleFrom).toBe(row(1).values.scaleFrom);
+    expect(arriveMotion.startRatio).toBe(row(1).values.startFarEdgeRatio);
+    expect(arriveMotion.fade).toBe('cubic-bezier('+tokens[row(1).tokens.fade].values!.join(',')+')');
+    expect(arriveMotion.close.ms).toBe(row(2).ms.close);
+    expect(arriveMotion.close.easing).toBe('cubic-bezier('+tokens[row(2).tokens.move].values!.join(',')+')');
+    expect(arriveMotion.rowMs).toBe(row(23).ms.interface);
+    expect(arriveMotion.reducedMs).toBe(config.motion.reduced.fadeMs);
+  });
+  it('writes no time of its own: no duration, delay or bezier is a typed number in the file',()=>{
+    expect(source).not.toMatch(/duration:\s*\d|delay:\s*\d|cubic-bezier\(\s*[\d.]/);
+    expect(source).not.toMatch(/setTimeout|setInterval/);
+  });
+});
+
+describe('the rows of an arriving panel',()=>{
+  const m={...arriveMotion,open:{ms:450,easing:'linear'},rowMs:200,rowStagger:30};
+  it('come one after another, the stagger apart',()=>{
+    expect(rowDelays(4,m)).toEqual([0,30,60,90]);
+    expect(rowDelays(0,m)).toEqual([]);
+  });
+  it('none is still coming after the panel has settled: the late ones come together',()=>{
+    const d=rowDelays(30,m);
+    expect(Math.max(...d)+m.rowMs).toBeLessThanOrEqual(m.open.ms);
+    expect(d.at(-1)).toBe(d.at(-2));
+    for(let i=1;i<d.length;i++)expect(d[i]).toBeGreaterThanOrEqual(d[i-1]);
+  });
+  it('holds for the times in config',()=>{
+    const d=rowDelays(40);
+    expect(Math.max(...d)+arriveMotion.rowMs).toBeLessThanOrEqual(arriveMotion.open.ms);
+  });
+});
+
+describe('the turn a panel arrives by',()=>{
+  it('reads a flat panel as no turn',()=>{
+    expect(edgeRatio('none',300,500,0,250)).toBe(1);
+    expect(edgeRatio('matrix(1, 0, 0, 1, 0, 0)',300,500,0,250)).toBe(1);
+  });
+  it('looks from the distance that leaves the far edge the asked share of the near one',()=>{
+    const width=300,height=500,share=0.78,deg=12,d=lookFrom(0,width,share,deg)!;
+    // perspective(d) rotateY(deg) about the left edge, written out as the matrix a browser computes.
+    const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+    const matrix='matrix3d('+[c,0,-s,s/d,0,1,0,0,s,0,c,-c/d,0,0,0,1].join(', ')+')';
+    expect(edgeRatio(matrix,width,height,0,height/2)).toBeCloseTo(share,6);
+    // The same about the right edge, turned the other way.
+    const other='matrix3d('+[c,0,s,-s/d,0,1,0,0,-s,0,c,-c/d,0,0,0,1].join(', ')+')';
+    expect(edgeRatio(other,width,height,width,height/2)).toBeCloseTo(share,6);
+  });
+  it('asks for no turn where there is none to make',()=>{
+    expect(lookFrom(0,300,1,12)).toBeNull();
+    expect(lookFrom(0,300,1.2,12)).toBeNull();
+    expect(lookFrom(0,0,0.78,12)).toBeNull();
+  });
+});
+
+describe('the leaving copy cannot be found as a live element',()=>{
+  const marks=new Set(['data-layout-role','data-screen','aria-pressed','aria-label','id','type']);
+  it('carries no id, name, role, link, tab stop, label, data mark or aria state under its own name',()=>{
+    for(const name of ['id','name','role','for','tabindex','title','alt','placeholder','data-layout-role','data-screen','data-testid','data-highlight','aria-label','aria-pressed','aria-current','aria-labelledby','aria-controls']){
+      const to=fate(name,'div',marks);
+      expect(to===null||to==='data-l-'+name,name).toBe(true);
+    }
+    expect(fate('href','a',marks)).toBeNull();
+  });
+  it('carries what a style rule reads under another name, and drops what no rule reads',()=>{
+    expect(fate('data-layout-role','div',marks)).toBe('data-l-data-layout-role');
+    expect(fate('aria-pressed','button',marks)).toBe('data-l-aria-pressed');
+    expect(fate('id','section',marks)).toBe('data-l-id');
+    expect(fate('data-testid','div',marks)).toBeNull();
+    expect(fate('role','div',marks)).toBeNull();
+  });
+  it('keeps what only draws',()=>{
+    for(const name of ['class','style','type','d','viewBox','src','width','open'])expect(fate(name,'div',marks)).toBe(name);
+    expect(fate('href','use',marks)).toBe('href');
+  });
+  it('writes each style rule to answer to the other names, bound to the copy at no weight',()=>{
+    expect(leavingSelector('.a [data-layout-role]:not([data-layout-role=chrome]) *'))
+      .toBe('.a [data-l-data-layout-role]:not([data-l-data-layout-role=chrome]) *:where([data-l])');
+    expect(leavingSelector('main[data-screen="IN-2"][data-room] > [id="panel-cases"]'))
+      .toBe('div[data-l-data-screen="IN-2"][data-l-data-room] > [data-l-id="panel-cases"]:where([data-l])');
+    expect(leavingSelector('.x button[aria-pressed=true] i,.y:is(main,.z)>b'))
+      .toBe('.x button[data-l-aria-pressed=true] i:where([data-l]),.y:is(div,.z)>b:where([data-l])');
+    expect(leavingSelector('.row::before')).toBe('.row:where([data-l])::before');
+    expect(leavingSelector('.row:hover::after')).toBe('.row:hover:where([data-l])::after');
+    expect(leavingSelector('.row:after')).toBe('.row:where([data-l]):after');
+    expect(leavingSelector('.remain .domain')).toBe('.remain .domain:where([data-l])');
+    expect(leavingSelector('[type=button],[class*="a,b"]')).toBe('[type=button]:where([data-l]),[class*="a,b"]:where([data-l])');
+  });
+  it('no written rule can reach a live element: every selector ends at one bound to the copy',()=>{
+    for(const s of ['a','main','.p .q',':root','html','body *','.a:not([data-x])'])expect(leavingSelector(s)).toContain(':where([data-l])');
+  });
+});

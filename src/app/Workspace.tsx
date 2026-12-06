@@ -19,6 +19,7 @@ import {useSheetFit} from './useSheetFit';
 import {useWingFit} from './wingFit';
 import followUp from './FollowUpChecks.module.css';
 import {CaseReadings,CaseStory,StudyEntrances} from './CaseHome';
+import {useArrive} from './arrive';
 
 type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
 export function RecordPane({screen,patient,layout}:{screen:Screen,patient?:Case,layout?:Marker}) {
@@ -108,6 +109,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // The bottom line's beat: one per case, for whichever line the size mounts (the
   // phone room's below medium). Made here because a hook may not follow the branch below.
   const beat=useBeat(p);
+  useArrive(s.code+(p?.slug??''));
   // Below the medium breakpoint the room is PhoneRoom's: its own head, the heart, the
   // layer marks, the one-row bottom line and the sheet. On the two case lists the list is the sheet's content.
   // The sheet is the surface there, so the one "sheet" mark goes to the sheet's own element and the pane
