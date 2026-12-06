@@ -92,8 +92,10 @@ vec4 waveCell(ivec2 cell){
   return floor(texelFetch(waveArrival,cell,0)*255.+.5);
 }
 float waveTicks(vec4 cell){return dot(cell.rgb,vec3(1.,256.,65536.));}
+float waveOwnAge;
 vec3 waveAt(vec2 chart,ivec2 own){
   vec4 c=waveCell(own);
+  waveOwnAge=c.a>0.?waveClock.x-waveTicks(c)*waveClock.y:-1.;
   if(c.a==0.)return vec3(0.);
   // Interpolate arrival over the local, connected, same-kind neighbourhood only.
   // At a missing neighbour, extend the own-cell time to its boundary; never give the missing cell light.
@@ -142,26 +144,28 @@ const body=(patch:string,scar:string,channels:string)=>`
           }else totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
           if(waveClock.y>0.){
             vec2 optics=texture2D(waveOptics,(tPlace+vec2(.5))/tissueSize).rg;
-            // Only optical scatter may cross a validity boundary; a hot core
-            // still requires positive energy from the original arrival field.
+            // Look up the arrival once. The wider light is softly confined
+            // within the arrived footprint; the own-cell age is a final guard.
             vec3 registered=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
             float source=max(max(registered.r,registered.g),registered.b);
             float core=optics.r*smoothstep(0.,.07,source);
-            float scatter=optics.g;
+            float arrived=smoothstep(0.,8.,waveOwnAge);
+            float scatter=optics.g*arrived;
             // Scalar exposure and saturation only: no independently authored hue.
             // A black token stays black, including the brightest part of the core.
             float peak=max(max(tissueAccent.r,tissueAccent.g),tissueAccent.b);
             vec3 tint=tissueAccent/max(peak,.00001);
             vec3 warm=peak*pow(tint,vec3(2.4)),hot=peak*pow(tint,vec3(.77));
+            vec3 shoulder=peak*pow(tint,vec3(3.8));
             float show=tPatch*(1.-fat)*(1.-.79*max(max(vessel.r,vessel.g),max(hC.r,hC.g)));
             float fibre=clamp(.28+.40*tStrand+.27*tVeil+.34*mid,0.,1.);
             float relief=smoothstep(.12,.76,.35*micro.r+.37*tStrand+.20*tVeil+.16*mid);
             vec3 localPigment=clamp(muscle*vec3(7.,19.,15.),vec3(.1),vec3(1.3));
-            muscle+=tPatch*2.08*warm*scatter*(.09+.91*relief)*(.24+.76*localPigment);
-            float collar=core*(1.-core);
+            muscle+=tPatch*4.58*shoulder*scatter*(.19+.81*relief)*(.22+.78*localPigment);
+            float collar=core*(1.-core)*arrived;
             totalEmissiveRadiance+=show*((6.4*warm*core+8.8*hot*core*core*core
                                       +2.13*warm*collar)*(.67+.33*fibre)
-                                      +4.0*warm*scatter*(.12+.88*relief));
+                                      +15.54*shoulder*scatter*(.18+.82*relief));
           }
         }
       }
