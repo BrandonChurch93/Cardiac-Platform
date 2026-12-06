@@ -52,7 +52,7 @@ export function CaseRail({list}:{list:Case[]}){
   function advance(dir:number){
     const el=rail.current;if(!el)return;
     if(overview&&list.length>1){
-      const current=selected??Math.max(0,Array.from(el.children).indexOf(document.activeElement as Element));
+      const current=selected??Array.from(el.children).indexOf(document.activeElement as Element);
       const next=Math.min(list.length-1,Math.max(0,current+dir));
       if(detail&&selected===next)return;
       remember(el);setSelected(next);return;
