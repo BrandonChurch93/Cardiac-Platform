@@ -35,7 +35,7 @@
   //   a drag turns the heart, and the R key (config: motion.interactions[11].values.resetKey) puts it back at once;
   //   "Open notes" opens a further panel, and a panel beyond the caps folds the oldest into a chip that opens it again.
   // The address also says whether the scene gives a readout: case=readout-<name> does, case=<name> does not (the judge owner's
-  // rule for every fixture page, live.test.mjs: "the pages named readout- have one, the others none"). No case sets it by itself.
+  // rule for every fixture page, the live tests: "the pages named readout- have one, the others none"). No case sets it by itself.
   const named = new URLSearchParams(location.search).get('case') || 'readout-faces', q = named.replace(/^readout-/, ''), held = new URLSearchParams(location.search).has('studyFrame');
   const cases = {
     'faces': {},

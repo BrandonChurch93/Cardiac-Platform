@@ -210,7 +210,7 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     one test, ran out of its own 1,200,000 ms (about 1,477 s, December 5, 2026, with nothing else running on the machine).
     The judge owner has since split that test in parts, each under the same 1,200,000 ms, one part for each registered
     reading (`readings.mjs`, `fixtureParts`), and the cut is taken back. A test without a browser holds it
-    (`acts.test.mjs`): a registered list shorter than the whole is red and names the pages left out; and every list of pages
+    (the acts tests): a registered list shorter than the whole is red and names the pages left out; and every list of pages
     in `fixtures/acts.mjs`, every case `fixtures/acts.html` knows and every page of the reading on disk is judged in a real
     browser by a test of that file or is registered. One in neither is red. Ruling 24 stands as written.
 48. Rest is the judge owner's (`rest.mjs`; his README, "Rest"): a reading begins only when one look finds `frame.settled` true,
@@ -412,7 +412,7 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     - LIMIT of the pages: each holds the panel by an animation with an end, so on a page it is the look (1) that bites.
       No page of `fixtures/acts.html` stops its frames while it still answers: that cannot be made to the same result
       on every machine. The two frames (2) are held without a browser, against a page played in the test
-      (`acts.test.mjs`, "settled, the readings"), and the product's own screen is where they are met live.
+      (the acts tests, "settled, the readings"), and the product's own screen is where they are met live.
 53. The reading `sharp`, clause `performance/retain-text-sharpness-under-load`: its form (the lead, December 5, 2026, 7:51 PM,
     9:17 PM, 9:36 PM and 9:43 PM MT). Rulings 53 to 59 belong to `sharp.mjs`, a second reading by the same builder, and stand
     in this file because its reasons cite them here. The judge makes no load. It waits for the page to lower its own pixel
@@ -559,7 +559,7 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       `fixtures/sharp.html`). They are judged in a real browser by the reading's own suite and, through the one line of
       `readings.mjs` that registers the reading, by every pass's self-test and by the judge owner's live fixture test
       in a part of their own. Should a view's free address name the level all the same, the reading says "the free
-      visit was not free" and reads unproven; that word is held without a browser (`sharp.test.mjs`).
+      visit was not free" and reads unproven; that word is held without a browser (the sharp tests).
 60. A reading taken from the page never says not-applicable (the lead, December 5, 2026, 10:01 PM MT; it changes ruling
     54). Where the scene's host holds no canvas, the clause reads unproven in words of its own: nothing was read, and the
     reason says what was looked for (a canvas inside the element with the id `priorbeat-heart`, at the free visit's first
@@ -592,7 +592,7 @@ readout, unproven in those words. A pass stops at the self-test if one page of t
 
 What it does not show: the 16 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
 address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
-real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
+real browser, by the command the judge's README gives for the acts tests under "Tests". A pass that is green says nothing of
 them. Nor does it show the page that never answers (ruling 40): that one too is judged by the acts' own suite alone.
 It costs time: the 45 pages the list held before ruling 41 took 348 to 361 s in the judge owner's live test on the builder's
 machine (December 5, 2026); the 76 it holds now have not been timed there; and a pass's self-test carries them every time.

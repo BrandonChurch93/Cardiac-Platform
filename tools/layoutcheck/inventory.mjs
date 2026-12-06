@@ -32,7 +32,7 @@ function check(ok, reason) { if (!ok) throw Error(reason); }
 // The list is fixed here, as the clauses of the limits are. It is in no cell and in no count of the cells: the config's limits
 // stay eleven and the cells stay screens × sizes × limits. A reading (readings.mjs) may own a behaviour by the name
 // 'behaviours/<id>', whole, as it owns a clause; what it says of a view is kept in rows of its own (behavioursOf, below).
-// The words are those of the kit's line, held to the line by test (behaviours.test.mjs): this file names the kit and never
+// The words are those of the kit's line, held to the line by test (the behaviours tests): this file names the kit and never
 // changes it.
 export const BEHAVIOURS = 'behaviours';
 const freeze = b => Object.freeze({...b, kit: Object.freeze(b.kit)});
@@ -93,7 +93,7 @@ export function bandOf(breakpoints, width, height) {
   return width >= breakpoints.wide && height >= breakpoints.wideMinHeight ? 'wide' : width >= breakpoints.medium ? 'medium' : 'sheets';
 }
 // The view of one of the judge's own pages: one of the config's sizes by name, or a window of the page's own (fixtures/index.mjs, fxAt),
-// and the band of that window. cli.mjs, live.test.mjs and every reading's own test take a fixture's view from here.
+// and the band of that window. cli.mjs, the live tests and every reading's own test take a fixture's view from here.
 export function fixtureTuple(f, config) {
   const size = {...config.layout.sizes[f.size], ...(f.window ?? {})};
   check(Number.isInteger(size.width) && Number.isInteger(size.height), 'fixture ' + f.name + ' names no size of the config and no window of its own');
