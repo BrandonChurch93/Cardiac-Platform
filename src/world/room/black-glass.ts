@@ -23,7 +23,7 @@ export function blackGlassRig(scene:T.Scene){
   }
   // The right rake catches the open section's striations. Keep the left
   // source and studio, and restore the right one as soon as the section closes.
-  function section(open:boolean){if(right)right.intensity=open?0:rightPower;} // same shader light count on either side of the cut
+  function section(open:boolean,whole=open?0:1){if(right)right.intensity=rightPower*whole;} // same shader light count throughout the cut
   return {mount,lights,show,section,dispose(){show(false);scene.remove(mount);for(const l of lights)l.dispose();environment.dispose();}};
 }
 
@@ -63,7 +63,8 @@ void main(){
   float rr=dot(pool,pool),support=1.-smoothstep(.20,1.,rr);
   // The reflected clipped outer shell lacks the section face and reads as
   // detached below the ring. Leave contact radiance only on the wetted area.
-  if(glassClip.x>0.)r*=support;
+  if(glassClip.x>=1.)r*=support;
+  else if(glassClip.x>0.)r*=mix(1.,support,glassClip.x);
   // End the image before the directory transport, not behind its buttons.
   // This is the current view, not the fixed-world reference used for the ring.
   float down=.5-.5*roomClip.y/roomClip.w;
