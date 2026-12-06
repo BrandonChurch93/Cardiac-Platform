@@ -6,11 +6,11 @@ import {caseSurface,sectionCount,surfaceMs,surfacePair,whole} from './case-surfa
 import {sectionNormal} from './atlas-section';
 import {cubicBezier} from './heart-turn';
 import {withStructureView} from './structure-view';
-import {initial,reading,station,STRUCTURE_SET} from './structure-measure';
+import {initial,reading,STRUCTURE_SET} from './structure-measure';
 
 const route=(screen:string,heartState:string,caseId='c-0417')=>({screen,heartState,caseId,section:''});
 const wave=route('FI-4','wave'),slice=route('FI-9','slice'),flow=route('FI-7','flow'),measure=route('FI-10','measure');
-const target=station(initial.depth);
+const wanted=(v:number)=>Math.round((139-46*v/100)*65)/65,target=wanted(initial.depth);
 const row=config.motion.interactions.find(x=>x.n===23)!,ms=row.ms.surface!,std=cubicBezier(config.motion.tokens[row.tokens.change as 'E-std'].values);
 afterEach(()=>vi.unstubAllGlobals());
 it('allows exactly the two directions of the supported same-case Wave / Slice pair',()=>{
@@ -45,18 +45,38 @@ it('a grab holds the presented cut; release resumes there; reduce or a key can t
   expect(p.picture(ms*6,false,true)).toBe(midway);expect(p.picture(ms*7,false,false)).toBe(midway);
   expect(p.picture(ms*7.1,false,false)).toBeLessThan(midway);
   expect(p.picture(ms*7.1,true,false)).toBe(target);expect(p.moving()).toBe(false);
-  p.peel(95,true);p.picture(ms*8,false,false);p.peel(5,false);expect(p.picture(ms*8,false,false)).toBe(station(5));
+  p.peel(95,true);p.picture(ms*8,false,false);p.peel(5,false);expect(p.picture(ms*8,false,false)).toBe(wanted(5));
 });
 it('manual changes track repeated input, preserve the current peel on mid-close reversal and reset after departure',()=>{
   const p=caseSurface();p.route({},slice,undefined,true);p.picture(0,false,false);p.peel(70,true);p.picture(1,false,false);
-  let prior=target;
-  for(let i=1;i<=5;i++){p.peel(70+i,true);const s=p.picture(i*ms/30,false,false);expect(s).toBeLessThan(prior);prior=s;}
-  expect(p.picture(2*ms,false,false)).toBe(station(75));
+  for(let i=1;i<=5;i++){p.peel(70+i,true);expect(p.picture(i*ms/30,false,false)).toBe(wanted(70+i));expect(p.moving()).toBe(false);}
+  expect(p.picture(2*ms,false,false)).toBe(wanted(75));
   p.route(slice,wave,'pointer',false);p.picture(3*ms,false,false);const mid=p.picture(3.2*ms,false,false);
   p.route(wave,slice,'pointer',false);expect(p.picture(4*ms,false,false)).toBe(mid);
-  expect(p.picture(5*ms,false,false)).toBe(station(75));
+  expect(p.picture(5*ms,false,false)).toBe(wanted(75));
   p.route(slice,wave,'pointer',false);p.picture(6*ms,false,false);p.picture(7*ms,false,false);
   p.route(wave,slice,'pointer',false);p.picture(8*ms,false,false);expect(p.picture(9*ms,false,false)).toBe(target);
+});
+it('pickup changes only the destination of the original switch, then stays absolute at rest or moving',()=>{
+  const p=caseSurface();p.route(wave,slice,'pointer',false);p.picture(0,false,false);
+  const pickup=p.picture(ms*.3,false,false);p.peel(initial.depth,true);
+  expect(p.picture(ms*.3,false,false)).toBe(pickup);
+  p.peel(60,true);const moved=p.picture(ms*.3,false,false);
+  expect(moved-pickup).toBeCloseTo((wanted(60)-target)*std(.3),10);
+  for(const [phase,v] of [[.35,40],[.5,50],[.8,72],[.98,80],[1,84],[1.1,81],[1.3,70]]){
+    p.peel(v,true);
+    expect(p.picture(phase*ms,false,false)).toBeCloseTo(whole+(wanted(v)-whole)*std(phase),10);
+    expect(p.moving()).toBe(phase<1);
+  }
+  expect(p.picture(ms*2,false,false)).toBe(wanted(70));
+});
+it('finishes at the original deadline if the hand releases early, and key takes over without waiting',()=>{
+  const p=caseSurface();p.route(wave,slice,'pointer',false);p.picture(0,false,false);
+  p.picture(ms*.3,false,false);p.peel(70,true);p.picture(ms*.4,false,false);
+  expect(p.picture(ms,false,false)).toBe(wanted(70));expect(p.moving()).toBe(false);
+  p.route(slice,wave,'pointer',false);p.picture(ms,false,false);p.picture(ms*1.1,false,false);
+  p.route(wave,slice,'pointer',false);p.picture(ms*1.2,false,false);p.peel(69,false);
+  expect(p.picture(ms*1.2,false,false)).toBe(wanted(69));expect(p.moving()).toBe(false);
 });
 
 // Verify the real skin and cap on the existing mesh, not a second representation.
@@ -97,7 +117,7 @@ it('uses one live shell, an actual advancing cut face and the same beat through 
 it('stays direct on key/unguessed manual controls and restores the native program for FI-7 even mid-entry',()=>{
   const r=rig();r.navigate(slice,'key');expect(r.draw(1)).toBeCloseTo(target,3);
   r.h.dispatchEvent(new CustomEvent(STRUCTURE_SET,{detail:{key:'depth',value:88,caseId:slice.caseId,screen:slice.screen}}));
-  expect(r.draw(9)).toBeCloseTo(station(88),3);
+  expect(r.draw(9)).toBeCloseTo(wanted(88),3);
   r.navigate(wave,'pointer');r.draw(10);r.draw(100);r.navigate(flow,'pointer');expect(r.draw(101)).toBe(whole);
   expect(r.organ.getObjectByName('Structure / atlas section')).toBeUndefined();
   r.navigate(slice,'pointer');expect(r.draw(102)).toBeCloseTo(target,3);expect(r.draw(103,'film')).toBe(whole);r.end();

@@ -7,7 +7,7 @@ import {askForPicture,DRAWN,drawnPictureMs} from './drawn-time';
 import {cubicBezier} from './heart-turn';
 import {reducedMotion} from './reduced-motion';
 import {initial,measuringRim,publish,setting,station,STRUCTURE_SET,type Mode,type Settings} from './structure-measure';
-import {sectionCount,whole,type CaseSurface} from './case-surface';
+import {sectionCount,subdivisions,whole,type CaseSurface} from './case-surface';
 
 type T3=typeof Three;
 type Atlas={organ:Three.Group;cavities:Three.Group;pointAtTime(p:Three.Vector3,s:number,out?:Three.Vector3):Three.Vector3};
@@ -97,7 +97,7 @@ function make(T:T3,atlas:Atlas){
   return {show,apply(mode:Mode,controls:Settings,time:number,ink:number,at=station(controls.depth)){
     // Odd subdivision preserves every original station centre. Both clipped
     // skins and the true cut face get the same plane, even between stations.
-    const subdivisions=65,count=sectionCount*subdivisions;
+    const count=sectionCount*subdivisions;
     const next=Math.max(1,Math.min(count,Math.round((at-.5)*subdivisions+.5)));
     if(idx!==next){
       const slice=section(scans,next,count),bands=sectionBands(slice),g=new T.BufferGeometry();
