@@ -494,16 +494,22 @@ function scrollOwners(still, byIndex, cutSurfaces) {
 // reflection are split by brightness alone, which proves no split, so the heart's own height is not read.
 // A marked stage does not hold this clause: the ruling that holds the centre clause (STAGE_NOT_BUILT) names the stage's
 // conditions and the centre rules, and this share is of the window, not of the stage.
+// THE WHOLE HEART (lead, 5 December 2026, 7:08 PM and 7:13 PM MT). The centre and the height read the heart from the two still
+// pictures with every marked element hidden (still.whole; disk.mjs), not from the two with the marks shown, in which a panel over
+// the heart cuts the drawn body short: "Then a disagreement means what it says." A record with no such pictures reads both clauses
+// unproven: "NO FALLBACK ... One clause name, one way of reading it."
+const NO_D_AND_E = 'this record holds no pictures d and e, so the whole heart is not read', WHOLE_READ = '; the body is read with every marked element but the stage hidden';
+const noWhole = still => still?.error ? 'no picture of the still page with its canvases hidden: ' + still.error : NO_D_AND_E;
 export const asksHeartHeight = ({screen, band}) => band === 'wide' && (/^(FI|PL)-/.test(screen) || screen === 'FX-1');
 export function heartHeight({tuple, config, still}) {
-  const clause = 'visible-heart-height-share', o = still?.outline ?? null, H = tuple.height, fill = config?.checks?.heartFill, facts = {address: still?.record?.load?.address ?? null, outline: o};
+  const clause = 'visible-heart-height-share', o = still?.whole ?? null, H = tuple.height, fill = config?.checks?.heartFill, facts = {address: still?.record?.load?.address ?? null, outline: o};
   const say = (result, reason, more = {}) => obs('stage', clause, result, reason, {...facts, ...more});
   const bad = !fill || typeof fill !== 'object' ? 'checks.heartFill' : !Number.isFinite(fill.share) ? 'checks.heartFill.share' : !Number.isFinite(fill.tolerance) ? 'checks.heartFill.tolerance'
     : !(fill.share > fill.tolerance && fill.tolerance >= 0 && fill.share + fill.tolerance <= 1) ? 'checks.heartFill' : null;
   if (bad) return say('unproven', 'the config gives no usable figure at ' + bad + ' (' + JSON.stringify(fill ?? null) + '), and no figure is invented');
   const {share, tolerance} = fill, lowest = share - tolerance, highest = share + tolerance;
   facts.heartFill = {share, tolerance, lowest, highest};
-  if (!o) return say('unproven', 'no picture of the still page with its canvases hidden' + (still?.error ? ': ' + still.error : ''));
+  if (!o) return say('unproven', noWhole(still));
   const big = o.drawn?.largest ?? null, said = still?.readout ?? null, q = said?.before ?? null, same = JSON.stringify(said?.before ?? null) === JSON.stringify(said?.after ?? null);
   if (!big) return say('failed', 'no pixel changed inside any canvas when the canvases were hidden, so no heart is drawn and its height on screen is 0.0000 of the window\'s ' + H + ' px, under the least allowed ' + lowest.toFixed(4) + ' (checks.heartFill.share ' + share + ' less checks.heartFill.tolerance ' + tolerance + ')', {heightPx: 0, heightShare: 0});
   if (!q) return say('unproven', 'no scene readout on this page, so the heart and its reflection are split by brightness alone, which proves no split, and the heart\'s own height is not read; the largest drawn body is ' + (big.box[3] - big.box[1]) + ' px high', {readout: null, largestDrawnBodyPx: big.box});
@@ -514,7 +520,7 @@ export function heartHeight({tuple, config, still}) {
   if (q.frame?.frozen !== true) return say('unproven', 'the scene readout does not say the frame is frozen at the still address (frame.frozen is ' + JSON.stringify(q.frame?.frozen) + ')');
   if (!cross.agrees) return say('unproven', 'the scene readout and the pictures disagree by more than ' + readoutSays + ', so which drawn body is the heart is not shown and its height is not read: ' + cross.why);
   const px = big.box[3] - big.box[1], got = px / H, by = q.heart.outline[3] - q.heart.outline[1];
-  const read = 'the heart\'s drawn body is ' + px + ' px high in the still picture, ' + got.toFixed(4) + ' of the window\'s ' + H + ' px', how = '; the body is the readout\'s heart box within ' + readoutSays + ' (the readout says ' + by.toFixed(1) + ' px high)';
+  const read = 'the heart\'s drawn body is ' + px + ' px high in the still picture, ' + got.toFixed(4) + ' of the window\'s ' + H + ' px', how = '; the body is the readout\'s heart box within ' + readoutSays + ' (the readout says ' + by.toFixed(1) + ' px high)' + WHOLE_READ;
   const more = {heightPx: px, heightShare: got, heartBoxPx: big.box, readoutHeightPx: by};
   return got < lowest ? say('failed', read + ', under the least allowed ' + lowest.toFixed(4) + ' (checks.heartFill.share ' + share + ' less checks.heartFill.tolerance ' + tolerance + ')' + how, more)
     : got > highest ? say('failed', read + ', over the most allowed ' + highest.toFixed(4) + ' (checks.heartFill.share ' + share + ' and checks.heartFill.tolerance ' + tolerance + ')' + how, more)
@@ -739,13 +745,14 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     for (const c of notApplicableRules['angles-below-medium'].clauses)
       out.push(gate('angles', c, ['panel', 'unknown'], m.brief) ?? na('angles', c, 'angles-below-medium'));
   }
-  // stage: where the heart stands, from the judge's own pictures of the still page (text hidden, then canvases hidden).
+  // stage: where the heart stands, from the judge's own pictures of the still page (text and every marked element hidden, then the
+  // canvases hidden as well: THE WHOLE HEART, above).
   // The focal plane is not in any picture; it is read from the scene readout and cross-checked (slice 3), so this
   // clause can fail here and cannot yet be satisfied here.
   {
-    const clause = 'center-and-focal-plane', o = still?.outline ?? null, none = noStageHeart[tuple.screen], R = STAGE_RULE, W = tuple.width, H = tuple.height, before = out.length;
+    const clause = 'center-and-focal-plane', o = still?.whole ?? null, none = noStageHeart[tuple.screen], R = STAGE_RULE, W = tuple.width, H = tuple.height, before = out.length;
     const facts = {address: still?.record?.load?.address ?? null, rule: R, topShare: L.phone.heartTopShare, outline: o};
-    if (!o) out.push(obs('stage', clause, 'unproven', 'no picture of the still page with its canvases hidden' + (still?.error ? ': ' + still.error : ''), facts));
+    if (!o) out.push(obs('stage', clause, 'unproven', noWhole(still), facts));
     else if (none) {
       const b = basis(none.file, none.sentence), big = o.drawn?.largest ?? o.heart, seen = big ? (o.drawn?.bodies ?? o.bodies) + ' drawn bodies, the largest ' + (big.box[2] - big.box[0]) + ' x ' + (big.box[3] - big.box[1]) + ' px at ' + big.box.slice(0, 2).join(',') : 'no pixel changed inside any canvas when the canvases were hidden';
       out.push(big ? obs('stage', clause, 'unproven', 'a canvas stands on ' + tuple.screen + ' with a drawn body in it (' + seen + '), so "no stage heart" is not shown by this run; the kit sentence is ' + b.file + ' line ' + b.line + ': "' + b.quote + '"', {...facts, proposedBasis: b})
@@ -769,7 +776,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
         const cv = o.canvases ?? [];
         if (cross && !cv.some(c => box[0] >= c[0] - READOUT_PX && box[1] >= c[1] - READOUT_PX && box[2] <= c[0] + c[2] + READOUT_PX && box[3] <= c[1] + c[3] + READOUT_PX)) bad.push('the readout\'s heart box ' + box.map(v => v.toFixed(1)).join(',') + ' is not whole inside any canvas by more than ' + readoutSays + ', so the heart is cut by its canvas');
         Object.assign(facts, {heartBoxPx: body.box, centreShare: [cx, cy], bottomShare: b / H, heartFoundBy: cross ? 'largest joined body of changed pixels, equal to the readout\'s heart.outline within ' + READOUT_PX + ' px' : 'brightness rule alone (no readout on this page)'});
-        const how = cross ? ', and is the readout\'s heart box within ' + READOUT_PX + ' px (sides differ by ' + cross.sides.join(', ') + ' px)' : '; no readout on this page, so heart and reflection are split by brightness alone, which proves no split';
+        const how = (cross ? ', and is the readout\'s heart box within ' + READOUT_PX + ' px (sides differ by ' + cross.sides.join(', ') + ' px)' : '; no readout on this page, so heart and reflection are split by brightness alone, which proves no split') + WHOLE_READ;
         if (unruled) Object.assign(facts, {noRuledCentre: true});
         out.push(bad.length ? obs('stage', clause, 'failed', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px): ' + bad.join('; '), facts)
           : unruled ? obs('stage', clause, 'unproven', NO_RULED_CENTRE + '; measured: the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px) stands at ' + cx.toFixed(4) + ', ' + cy.toFixed(4) + ' of the window' + how, facts)

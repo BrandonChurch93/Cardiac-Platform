@@ -23,7 +23,7 @@ const visit = {files: [], faults: [], load: {address: 'a', http: 200, finalPath:
 const box = px => [760, Math.round(H * .411 - px / 2), 1160, Math.round(H * .411 - px / 2) + px];
 const readout = (b, over = {}) => ({version: 1, frame: {frozen: true, timeMs: 0}, heart: {outline: b}, ...over});
 const still = (b, said = b && readout(b), after = said) => ({record: {path: '/x', faults: [], load: {...visit.load, address: 'a?still'}}, census: null, readout: said ? {before: said, after} : null, ink: null, layout: null, scrolled: null, error: null,
-  outline: {bodySum: 80, canvases: [[0, 0, W, H]], bodies: b ? 1 : 0, heart: b ? {box: b} : null, drawn: {bodies: b ? 1 : 0, largest: b ? {box: b} : null, next: []}}});
+  whole: {bodySum: 80, canvases: [[0, 0, W, H]], bodies: b ? 1 : 0, heart: b ? {box: b} : null, drawn: {bodies: b ? 1 : 0, largest: b ? {box: b} : null, next: []}}}); // the reading of pictures d and e (whole.test.mjs)
 const tuple = (over = {}) => ({screen: 'FI-4', size: 'wide', width: W, height: H, band: 'wide', path: '/x', id: 'FI-4/wide', ...over});
 const judge = (s, t = tuple()) => J.judgeTuple({tuple: t, config, configText: '', visit, census: page(t.screen), probe: {fonts: [], styles: []}, picture: {width: W, height: H}, basis: () => null, still: s});
 const said = (s, t) => judge(s, t).observations.filter(o => o.clause === 'visible-heart-height-share');
@@ -66,7 +66,7 @@ test('a heart whose height on screen is within the tolerance of the share is sat
 test('unproven, with the reason, wherever the pictures and the readout do not make one witnessed frame', () => {
   const b = box(px(share)), far = box(px(share) - 40);
   const cases = [
-    [null, 'no picture of the still page with its canvases hidden'],
+    [null, 'this record holds no pictures d and e, so the whole heart is not read'],
     [still(b, null), 'no scene readout on this page'],
     [still(b, {error: 'boom'}), 'the scene readout threw: boom'],
     [still(b, readout(b), readout(far)), 'the scene readout changed between the first and the last still picture'],
