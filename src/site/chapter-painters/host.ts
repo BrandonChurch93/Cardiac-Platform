@@ -60,19 +60,28 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
       group.add(new T.Mesh(mesh.geometry,material));
       return depth=>{plane.value.w=depth;};
     },
-    followTissueBeat(material){
+    followTissueBeat(material,arteryId){
+      const donor=arteryId===undefined?undefined:native.get(arteryId);
+      if(arteryId&&(!donor||donor.userData.layer!=='artery'||Array.isArray(donor.material)))throw Error('Missing beat donor '+arteryId);
       const make=material.onBeforeCompile,key=material.customProgramCacheKey();
       material.onBeforeCompile=function(shader,renderer){
+        // Ask the artery's real material recipe for its beat on an isolated
+        // compile descriptor. Its geometry, material, cache key and uniforms
+        // on the native program are never written. This also follows a beat
+        // changed by the visitor; the story has no clock of its own.
+        let live=beat;
+        if(donor){const source=donor.material as Three.Material,scratch={...shader,uniforms:{}} as typeof shader;
+          source.onBeforeCompile.call(source,scratch,renderer);live=scratch.uniforms;}
         make.call(this,shader,renderer);
         // The canonical deformation field, driven by the live tissue's own
         // uniform objects. No second clock or reconstructed pose parameters.
-        shader.uniforms.heartSignal={get value(){return beat?.heartSignal?.value??idleSignal}};
-        shader.uniforms.heartMechanics={get value(){return beat?.heartMechanics?.value??idleMechanics}};
-        shader.uniforms.heartSideMm={get value(){return beat?.heartSideMm?.value??0}};
+        shader.uniforms.heartSignal={get value(){return (donor?live:beat)?.heartSignal?.value??idleSignal}};
+        shader.uniforms.heartMechanics={get value(){return (donor?live:beat)?.heartMechanics?.value??idleMechanics}};
+        shader.uniforms.heartSideMm={get value(){return (donor?live:beat)?.heartSideMm?.value??0}};
         shader.vertexShader=beatGLSL+'\n'+shader.vertexShader.replace('#include <project_vertex>',
           'transformed=heartDeform(position);\n#include <project_vertex>');
       };
-      material.customProgramCacheKey=()=>key+'/chapter-native-beat-v1';
+      material.customProgramCacheKey=()=>key+'/chapter-native-beat-v1'+(donor?'/artery':'');
     },
     skin(id,ordered){
       const mesh=native.get(id);if(!mesh)throw Error('Unknown chapter skin '+id);
