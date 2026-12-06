@@ -83,8 +83,10 @@ try{
           await page.touchscreen.tap(2,at.rest.headBox[3]-2);const before=await page.screenshot({path:join(out,size+'-'+code+'-top-no-ring.png')});
           // Every keyboard stop in the head on the way to the mark: where its ring starts, worked from its box and its
           // computed outline. Tab then Shift+Tab first, so that the first stop too is reached by the keyboard.
-          const stop=()=>page.evaluate(()=>{const e=document.activeElement,h=document.querySelector('[data-phone-head]');if(!e||!h?.contains(e))return null;const st=getComputedStyle(e),drawn=st.outlineStyle!=='none';
-            return{what:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,40),visible:e.matches(':focus-visible'),top:e.getBoundingClientRect().top,ringTop:drawn?e.getBoundingClientRect().top-parseFloat(st.outlineOffset)-parseFloat(st.outlineWidth):null}});
+          // Under a name the mark's ring is drawn round its painted capsule (the ::before), not round its box: there
+          // the stop's own outline is none, and the ring's start is worked from the capsule's place in the box.
+          const stop=()=>page.evaluate(()=>{const e=document.activeElement,h=document.querySelector('[data-phone-head]');if(!e||!h?.contains(e))return null;const st=getComputedStyle(e),ps=getComputedStyle(e,'::before'),drawn=st.outlineStyle!=='none',capsule=!drawn&&ps.content!=='none'&&ps.outlineStyle!=='none',top=e.getBoundingClientRect().top;
+            return{what:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,40),visible:e.matches(':focus-visible'),top,ringOn:drawn?'box':capsule?'capsule':null,ringTop:drawn?top-parseFloat(st.outlineOffset)-parseFloat(st.outlineWidth):capsule?top+parseFloat(ps.top)-parseFloat(ps.outlineOffset)-parseFloat(ps.outlineWidth):null}});
           await page.locator('[data-phone-head] a').first().focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
           at.stops=[await stop()];
           for(let n=0;n<12&&!await chip.evaluate(e=>document.activeElement===e);n++){await page.keyboard.press('Tab');at.stops.push(await stop())}
