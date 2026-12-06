@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {outside,pixels,section,type Mesh,type Slice} from '../../app/sliceMesh';
+import {bounds,outside,pixels,section,type Mesh,type Slice} from '../../app/sliceMesh';
 import {createCutMuscleFinish} from '../../core/atlas-section-skin';
 import {sectionNormal,sectionMesh,sectionBands} from '../../core/atlas-section';
 export {sectionMesh,sectionBands} from '../../core/atlas-section';
@@ -7,7 +7,12 @@ import type {Painter} from './contract';
 
 const [nx,,nz]=sectionNormal;
 const samples=160;
-export const station=(p:number)=>Math.round(samples*(.97-.31*Math.max(0,Math.min(1,(p-.08)/.76))));
+const whole=samples+1;
+export function station(p:number){
+  if(p<=.85)return Math.round(samples*(.97-.31*Math.max(0,Math.min(1,(p-.08)/.76))));
+  const u=Math.min(1,(p-.85)/.135),deep=Math.round(samples*.66);
+  return Math.round(deep+(whole-deep)*u*u*(3-2*u));
+}
 
 // Raster reference for cross-checking the vector section. The two sides of each material
 // transition are kept distinct: outside is transparent, an open chamber
@@ -53,9 +58,14 @@ const cutaway:Painter={
     const finish=createCutMuscleFinish(T),g=owned(new T.BufferGeometry());
     owned(finish.map);const cutMaterial=owned(finish.material);
     studio.followTissueBeat(cutMaterial);face.add(new T.Mesh(g,cutMaterial));
-    let last=-1;
+    const beyond=bounds(scans).high+.001;let last=-1;
     return {update({progress}){
-      const idx=station(progress);if(idx===last)return;last=idx;
+      const idx=station(progress);if(idx===last)return;
+      // The final endpoint is outside the series, not the midpoint of slice
+      // 160. Stop borrowing the shell before the chapter host releases us.
+      if(idx===whole||last===whole)for(const child of studio.group.children)child.visible=idx!==whole;
+      last=idx;
+      if(idx===whole){depth.value=beyond;setShell(beyond);studio.visible(outside,true);return;}
       const cut=section(scans,idx,samples);
       depth.value=cut.y;setShell(cut.y);
       const bands=sectionBands(cut);
