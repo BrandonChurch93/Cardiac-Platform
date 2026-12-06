@@ -27,7 +27,7 @@ whole on a piece of its own, which copies the spot's computed outline and takes 
 
 ### Walls
 
-No label, line or spot stands under a wall, and a pointer over a wall rests on no spot. Which marked elements
+No label, line or spot stands under a wall, and a pointer over a wall rests on no spot; a modal dialog (`MODAL`) is a wall for the pointer alone. Which marked elements
 (`data-layout-role`) are walls is in `surfaces.ts`, in two lists: the walls (the glass roles, read from
 `src/core/pointer-light.ts`, and chrome, chip, card and notice) and the not-walls (the stage, where the labels stand).
 No role is a wall or a hole by default: `surfaces.test.ts` fails when a role the layout marks is in neither list or in
