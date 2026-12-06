@@ -19,6 +19,8 @@ import {heartShareVar} from './useSheetFit';
 import {textFloor} from '../ui/text-floor';
 import {frameFloor,frameFloorVar} from '../ui/frame-floor';
 import {glassWeightVar} from '../ui/glass-text';
+import {beatMotion as controlMotion} from './BeatAxis';
+import './controlTips';
 import {placeProductHeart,type HeartHooks} from '../core/early-hero';
 
 export type ProductHooks=HeartHooks;
@@ -167,7 +169,7 @@ export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:b
     const a=(e.target as Element).closest<HTMLAnchorElement>('a[href]');if(!a||a.target||a.hasAttribute('download'))return;
     const u=new URL(a.href);if(u.origin!==location.origin||resolveRoute(u.pathname,u.hash).kind==='unknown')return;e.preventDefault();pendingFlight.current=caseAtlasSource(a);visit(u.href);
   };
-  const styles={'--snap':config.motion.tokens['S-snap'].aboutMs+'ms','--ease':'cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')','--touch':config.layout.minTouchPx+'px','--text-min':textFloor(config.layout.text.minCapShare),[frameFloorVar]:frameFloor(config.layout.text.minCapShare),[glassWeightVar]:config.layout.text.weightOnGlass,[heartShareVar]:config.layout.phone.heartTopShare} as React.CSSProperties;
+  const styles={...(route.kind==='screen'?{...controlMotion,'--control-fade':config.motion.reduced.fadeMs+'ms'}:{}),'--snap':config.motion.tokens['S-snap'].aboutMs+'ms','--ease':'cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')','--touch':config.layout.minTouchPx+'px','--text-min':textFloor(config.layout.text.minCapShare),[frameFloorVar]:frameFloor(config.layout.text.minCapShare),[glassWeightVar]:config.layout.text.weightOnGlass,[heartShareVar]:config.layout.phone.heartTopShare} as React.CSSProperties;
   return <CaseContext.Provider value={{book,dispatch,phoneChart:phone&&guideIndex<0,restoreBeforeGuide:origin.current?restoreBeforeGuide:undefined}}><div className={css.product} style={styles} onClick={click} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
     <div ref={surface} className={css.surface}>
     {route.kind==='site'?<Story nativeOpening={firstSite} active={active} slot={slot} open={chip=>openDialog('demo',chip)} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')+restart} screen={route.screen} patient={route.patient} dockedTools={!!handoffTools} slot={slot} open={openDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
