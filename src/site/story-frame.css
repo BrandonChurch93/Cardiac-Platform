@@ -17,6 +17,9 @@ html:has(.pb-story) {
   backdrop-filter: blur(16px);
   box-shadow: 0 1px 0 rgb(0 0 0 / 24%);
 }
+.pb-story[data-active-section="S-1"][data-compact-nav] > .pb-navbar {
+  background: linear-gradient(115deg, rgb(27 26 23), rgb(24 23 21));
+}
 .pb-story:not([data-compact-nav]) > .pb-navbar {
   position: absolute;
   background: transparent;
