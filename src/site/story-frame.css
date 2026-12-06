@@ -76,8 +76,16 @@ html:has(.pb-story) {
   .pb-story #s-5 { padding-bottom: 0; }
   .pb-story #s-5 > :first-child { position: sticky; top: 84px; }
 }
-/* The case folio: labels are ordinary document text, not a second scene.
-   The five attachment points will come from the renderer, never this grid. */
+/* The case folio: live ink is separate from ordinary, selectable text. */
+.pb-case-leaders { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.pb-case-leaders g { display: none; }
+.pb-case-leaders g[data-present] { display: inline; }
+.pb-case-leaders path { fill: none; stroke: #e3dfd6; stroke-opacity: .64; stroke-width: 1; }
+.pb-case-leaders circle { fill: #fffdf7; }
+.pb-case-figures > [data-withdrawn] { visibility: hidden; }
+@media (max-width: 650px) {
+  .pb-case-leaders { display: none; }
+}
 .pb-story #s-7 { padding: 0; overflow: clip; }
 .pb-story #s-7 > :first-child { position: relative; width: 100%; max-width: none; height: 100svh; pointer-events: none; }
 .pb-story #s-7 > :first-child > a { pointer-events: auto; }

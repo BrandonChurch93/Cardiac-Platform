@@ -10,10 +10,127 @@ import storyFrame from './story-frame.css?inline';
 import {arrange,fixed,marker} from '../app/panelLayout';
 import {useBand} from '../app/useBand';
 import {reducedMotion,watchReducedMotion} from '../core/reduced-motion';
+import {DRAWN,askForPicture} from '../core/drawn-time';
 
 type Props={active:Section,slot:(el:HTMLElement|null)=>void,open:(invoker:HTMLButtonElement)=>void,play:()=>void,nativeOpening?:boolean};
 const labels=['Introduction','Acquisition','Structure','Rhythm','Flow','Planning','Case record','Handoff'];
 const links=['IN-2','TW-1','FI-9','FI-4','FI-7','PL-2','HO-2','IN-2'];
+const caseSites=['s7-slices','s7-points','s7-loops','s7-lines','s7-after'] as const;
+function CaseLeaders(){
+  return <svg className="pb-case-leaders" aria-hidden="true" focusable="false">{caseSites.map(id=>
+    <g key={id} data-case-site={id}><path/><circle r="3.2"/></g>)}</svg>;
+}
+type Point=[number,number];
+type CasePicture={atHome:boolean;anchors:{id:string;screen:Point|null;facing:boolean;visibleThroughBeat:boolean}[]};
+type TypeBox={left:number;right:number;top:number;bottom:number};
+// Straight is the default. At the parked eye both type banks are on the
+// same side of the organ. A small visibility graph of type-box corners
+// lets a blocked hairline pass the words without drawing across them.
+function typePaths(boxes:TypeBox[],top:number,bottom:number,width:number){
+  const corners:Point[]=boxes.flatMap(r=>[[r.left,r.top],[r.right,r.top],[r.left,r.bottom],[r.right,r.bottom]] as Point[])
+    .filter(([x,y])=>x>=0&&x<=width&&y>=top&&y<=bottom);
+  const clear=([x,y]:Point,[u,v]:Point)=>!boxes.some(r=>{
+    let lo=0,hi=1;
+    for(const [start,d,min,max] of [[x,u-x,r.left+.01,r.right-.01],[y,v-y,r.top+.01,r.bottom-.01]]){
+      if(Math.abs(d)<1e-8){if(start<min||start>max)return false;continue;}
+      const a=(min-start)/d,b=(max-start)/d;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(lo>=hi)return false;
+    }return true;
+  });
+  const length=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  // Build the static graph lazily: most pictures need only a straight line.
+  let edges:number[][]|undefined;
+  const routes=new Map<string,{cost:number[];prev:number[]}>();
+  const join=(s:Point,p:Point):Point[]|null=>{
+    if(clear(s,p))return [s,p];if(!edges)edges=corners.map((a,i)=>corners.map((b,j)=>i!==j&&clear(a,b)?length(a,b):Infinity));
+    const key=s.join(',');let tree=routes.get(key);
+    if(!tree){
+      const cost=corners.map(c=>clear(s,c)?length(s,c):Infinity),prev=corners.map(()=>-1),done=new Set<number>();
+      for(;;){let at=-1,best=Infinity;for(let i=0;i<cost.length;i++)if(!done.has(i)&&cost[i]<best){best=cost[i];at=i;}
+        if(at<0)break;done.add(at);
+        edges[at].forEach((n,i)=>{if(best+n<cost[i]){cost[i]=best+n;prev[i]=at;}});
+      }tree={cost,prev};routes.set(key,tree);
+    }
+    let at=-1,best=Infinity;corners.forEach((c,i)=>{const n=tree.cost[i]+length(c,p);if(n<best&&clear(c,p)){best=n;at=i;}});
+    if(at<0)return null;
+    const path=[p];while(at>=0){path.unshift(corners[at]);at=tree.prev[at];}return [s,...path];
+  };return join;
+}
+// Cache type bounds, never tissue positions. Geometry changes withdraw the
+// old ink immediately; only the scene's next drawn picture can restore it.
+function caseLettering(root:HTMLElement,chapter:HTMLElement){
+  const groups=Array.from(chapter.querySelectorAll<HTMLElement>('.pb-case-figures > div'));
+  const ink=Array.from(root.querySelectorAll<SVGGElement>('.pb-case-leaders g')).map(g=>({
+    g,path:g.querySelector('path')!,dot:g.querySelector('circle')!}));
+  const nav=root.querySelector('.pb-navbar')!;
+  type Start={x:number;y:number};
+  let starts:(Start|null)[]=[],top=0,bottom=0,width=0,phone=false;
+  let scene:TypeBox|null=null;
+  let route:ReturnType<typeof typePaths>|undefined;
+  function hide(){for(const {g} of ink)g.removeAttribute('data-present');}
+  function update(phoneFloor:number|null){
+    hide();
+    const r=chapter.getBoundingClientRect(),foot=root.querySelector('[data-current] .pb-chapter-foot');
+    width=root.clientWidth;phone=phoneFloor!==null;
+    top=nav.getBoundingClientRect().bottom;bottom=foot?.getBoundingClientRect().top??innerHeight;
+    const typeTop=Math.max(top,r.top,phoneFloor??0),typeBottom=Math.min(bottom,r.bottom);
+    const parked=root.hasAttribute('data-case-parked');
+    const boxes:TypeBox[]=[];
+    const block=(r:DOMRect,lo=typeTop,hi=typeBottom)=>{const y=Math.max(lo,r.top),b=Math.min(hi,r.bottom);
+      if(b>y)boxes.push({left:r.left-3,right:r.right+3,top:y-3,bottom:b+3});};
+    starts=groups.map((g,i)=>{
+      const b=g.getBoundingClientRect(),whole=b.top>=typeTop&&b.bottom<=typeBottom&&b.left>=0&&b.right<=width;
+      g.toggleAttribute('data-withdrawn',!whole);if(!whole||phone)return null;
+      const num=g.querySelector('dd')!,words=g.querySelector('dt')!,range=document.createRange();
+      range.selectNodeContents(num);const n=range.getBoundingClientRect();
+      range.selectNodeContents(words);const label=range.getBoundingClientRect();
+      block(n);block(label);
+      const right=parked||i<3;
+      const x=right?n.right+6:n.left-6,y=n.top+n.height*.63;
+      return {x,y};
+    });
+    if(phone)return;
+    const range=document.createRange();
+    for(const el of chapter.querySelectorAll(':scope > div:first-child > :is(h2,p,a,div:first-child)')){
+      range.selectNodeContents(el);for(const b of range.getClientRects())block(b);
+    }
+    if(root.dataset.activeSection!=='S-7')return;
+    for(const adjacent of root.querySelectorAll<HTMLElement>('#s-6 > div:first-child,#s-8 > div:first-child')){
+      const clip=getComputedStyle(adjacent).clipPath,lo=clip==='none'?top:Math.max(top,adjacent.getBoundingClientRect().top+parseFloat(clip.slice(6)));
+      for(const el of adjacent.children){
+        if(el.matches('.pb-preview,.pb-plan-sheet'))block(el.getBoundingClientRect(),lo,bottom);
+        else{range.selectNodeContents(el);for(const rect of range.getClientRects())block(rect,lo,bottom);}
+      }
+    }
+    route=typePaths(boxes,top,bottom,width);
+    const host=root.querySelector('#priorbeat-heart'),canvas=host?.querySelector('canvas')?.getBoundingClientRect();
+    const frame=root.querySelector('.pb-frame')!,clip=getComputedStyle(frame).clipPath;
+    scene=canvas?{left:Math.max(0,canvas.left),right:Math.min(width,canvas.right),bottom:Math.min(bottom,canvas.bottom),
+      top:Math.max(top,canvas.top,clip==='none'?top:frame.getBoundingClientRect().top+parseFloat(clip.slice(6)))}:null;
+    if(host)askForPicture(host);
+  }
+  const draw=(event:Event)=>{
+    const host=event.target,d=(event as CustomEvent<CasePicture>).detail;
+    if(phone||!(host instanceof HTMLElement)||host.id!=='priorbeat-heart')return;
+    const home=root.dataset.activeSection==='S-7'&&host.dataset.section==='S-7'&&!host.dataset.screen&&d?.atHome===true;
+    for(const [i,{g,path,dot}] of ink.entries()){
+      const s=starts[i],a=home&&Array.isArray(d.anchors)?d.anchors.find(p=>p.id===caseSites[i]):null;
+      // These registered sites were proved unobstructed over the complete
+      // beat at HOME only. Facing alone is not an occlusion test off home.
+      const p=a?.screen;
+      if(!s||!a?.facing||!a.visibleThroughBeat||!p||p.length!==2||!p.every(Number.isFinite)||!scene||
+        p[0]<scene.left||p[0]>scene.right||p[1]<scene.top||p[1]>scene.bottom){
+        g.removeAttribute('data-present');continue;
+      }
+      const [x,y]=p,start:Point=[s.x,s.y];
+      const points=route?.(start,p);
+      if(!points){g.removeAttribute('data-present');continue;}
+      path.setAttribute('d',points.map((v,i)=>(i?'L':'M')+v.join(' ')).join(' '));
+      dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y));
+      g.setAttribute('data-present','');
+    }
+  };
+  root.addEventListener(DRAWN,draw);return {update,stop:()=>{root.removeEventListener(DRAWN,draw);hide();for(const g of groups)g.removeAttribute('data-withdrawn');}};
+}
 function CaseFigures({section}:{section:Section}){
   // The pinned sentence is also the source of the labels, punctuation and
   // units. Split only at its clause boundaries; don't maintain another copy.
@@ -60,6 +177,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
     const frame=root.querySelector<HTMLElement>('.pb-frame')!,casePage=root.querySelector<HTMLElement>('#s-7')!;
     const caseCopy=casePage.firstElementChild as HTMLElement,planPage=root.querySelector('#s-8')!;
     const previewCopy=root.querySelector<HTMLElement>('#s-6 > div')!;
+    const lettering=caseLettering(root,casePage);
     const place=()=>{
       const h=innerHeight,w=root.clientWidth,phone=innerWidth<=650;
       const guard=phone?162:Math.max(85,h*.10);
@@ -100,11 +218,12 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
         if(phone&&leaves)copy.style.clipPath='inset('+Math.max(0,slot[1]+slot[3]+4-copy.getBoundingClientRect().top)+'px 0 0)';
         else copy.style.removeProperty('clip-path');
       }
+      lettering.update(phone?slot[1]+slot[3]+4:null);
     };
     place();const unwatch=watchReducedMotion(place),size=new ResizeObserver(place);
     for(const node of [root,casePage,planPage])size.observe(node);
     window.addEventListener('scroll',place,{passive:true});
-    return ()=>{size.disconnect();unwatch();window.removeEventListener('scroll',place);
+    return ()=>{size.disconnect();unwatch();lettering.stop();window.removeEventListener('scroll',place);
       for(const attr of ['data-plan-arrival','data-case-slot'])frame.removeAttribute(attr);
       root.removeAttribute('data-case-parked');for(const prop of ['--case-incoming','--case-outgoing'])casePage.style.removeProperty(prop);
       for(const prop of ['--case-x','--case-y','--case-w','--case-h','--plan-dy','--plan-scale'])frame.style.removeProperty(prop);
@@ -127,6 +246,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
       </div>
       <div className={css.chapterFoot+' pb-chapter-foot'} {...fixed('chrome')}><span>{config.brand.name} <b>/</b> Digital twin study</span>{i<sections.length-1?<a href={sectionPath(sections[i+1].code)}>Next chapter <span aria-hidden="true">↓</span></a>:<a href={sectionPath(sections[0].code)}>Back to top ↑</a>}</div>
     </section>)}</div>
+    <CaseLeaders/>
     <nav className={css.rail} {...fixed('chrome')} aria-label="Story progress">{sections.map((s,i)=><a key={s.code} href={sectionPath(s.code)} aria-label={'Chapter '+(i+1)+': '+s.headline} aria-current={index===i?'step':undefined}><i/></a>)}</nav>
   </main>;
 }
