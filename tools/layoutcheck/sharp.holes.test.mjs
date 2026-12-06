@@ -206,3 +206,28 @@ test('sharp, the figure: a reason names three differences and counts the rest; t
   const two = (await passOf({texts: {held: base, again: same(base), free: differs(2)}})).v;
   assert.equal(named(two), 2, two.reason); holds(two, '2 differences. '); assert.ok(!/; and \d+ more\. /.test(two.reason), two.reason);
 });
+
+// THE KIT'S OWN RECORD (ACTS.md, ruling 54). Where the scene's host holds no canvas, the reading hears what the kit's record of
+// the view says of a scene (tree.mjs, levelSeen: load.tree.fallback.atStart) and prints it: the two words do not agree, or the
+// record says nothing. The live page no-canvas-speaks holds the same words in a real browser.
+test('sharp, the kit\'s record: with no canvas of the scene, a record of the visit whose look at the level holds the scene\'s readout with a pixel ratio is heard and printed as not agreeing; a record that says nothing of one is said so', async () => {
+  const {kitSpeaksOf} = await import('./sharp.mjs'), basis = quoteFinder(root), {rec} = await passOf({page: {inHost: 0}});
+  assert.equal(rec.free.end, 'no canvas');
+  const look = over => ({load: {tree: {fallback: {atStart: {atMs: 1, path: '/x', named: false, readout: 'said', pixelRatio: 0.75, ...over}}}}});
+  const ask = async visit => (await judge({tuple: {id: 'x/wide'}, config, basis, visit, read: s => s === '.record.json' ? Buffer.from(JSON.stringify(rec)) : null}))[0];
+  const speaks = await ask(look({}));
+  assert.equal(speaks.result, 'unproven', speaks.reason); assert.equal(speaks.basis, undefined);
+  holds(speaks, 'nothing was read: there is no canvas of the scene on this view', 'The kit\'s own record speaks of a scene here: its look at the level when the reading began holds the scene\'s readout with canvas.pixelRatio 0.75; the two words do not agree. ');
+  assert.ok(!speaks.reason.includes('says nothing of a scene\'s canvas here'), speaks.reason);
+  assert.equal(kitSpeaksOf(look({})), 'its look at the level when the reading began holds the scene\'s readout with canvas.pixelRatio 0.75');
+  // Its twins: no readout, a readout that threw (each with no pixel ratio, as the kit writes them, and with one, which the reading
+  // must not hear either), a readout with no pixel ratio of a canvas, a record with no look, no record.
+  for (const visit of [look({readout: 'no readout', pixelRatio: null}), look({readout: 'the readout threw', pixelRatio: null}), look({readout: 'no readout'}), look({readout: 'the readout threw'}),
+    look({pixelRatio: null}), look({pixelRatio: undefined}), look({pixelRatio: '0.75'}), {load: {tree: {}}}, {}, undefined]) {
+    assert.equal(kitSpeaksOf(visit), null, JSON.stringify(visit));
+    const silent = await ask(visit);
+    assert.equal(silent.result, 'unproven', silent.reason);
+    holds(silent, 'nothing was read: there is no canvas of the scene on this view', 'The kit\'s own record of the view says nothing of a scene\'s canvas here. ');
+    assert.ok(!silent.reason.includes('speaks of a scene here'), silent.reason);
+  }
+});
