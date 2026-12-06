@@ -29,7 +29,7 @@ test('the same physical heart slot crosses both chapter boundaries without a pos
   });
   for(const [i,triplet] of poses.entries())for(const [j,s] of triplet.entries()){
     assert.ok(s.same,'replaced live canvas');
-    if(j){const previous=triplet[j-1];assert.ok(s.pose.every((n,k)=>Math.abs(n-previous.pose[k])<12),
+    if(j){const previous=triplet[j-1];assert.ok(s.pose.every((n,k)=>Math.abs(n-previous.pose[k])<4),
       'S-'+(i+7)+' boundary, 4 scroll px: '+JSON.stringify(previous.pose)+' -> '+JSON.stringify(s.pose));}
   }
   // The seams alone do not catch the old exit through the upper crop,
