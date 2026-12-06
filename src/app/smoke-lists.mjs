@@ -20,7 +20,7 @@ import {existsSync,lstatSync,readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 
 export const GATE=[
-  {file:'src/app/verify-built-against-dev.mjs',how:'new',why:'the built page against the development server, element for element, every screen at the phone and tablet sizes; exit 1 on a difference it lists'},
+  {file:'src/app/verify-built-against-dev.mjs',how:'new',why:'the built page against the development server, element for element, every screen at the phone and tablet sizes, each page read once its heart says it is ready; exit 1 on a difference it lists, and where a heart does not say so inside the page\'s bound'},
   {file:'src/app/verify-case-atlas-unavailable.mjs',how:'made',why:'the case list with WebGL off: the cases are still listed and one opens; stops at its first failed assert'},
   {file:'src/app/verify-case-atlas.mjs',how:'own',why:'the case atlas at two sizes in one serial run; stops at its first failed assert'},
   {file:'src/app/verify-case-handoff.mjs',how:'own',why:'a visitor\'s walk through the handoff, with history and a real download, on a build of its own; stops at its first failed assert'},

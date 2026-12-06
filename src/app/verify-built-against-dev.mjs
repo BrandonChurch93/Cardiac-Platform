@@ -8,12 +8,20 @@
 //   node src/app/verify-built-against-dev.mjs <new private directory> [sizes] [screen codes]
 //   sizes: 390x844,834x1194 by default (layout.sizes phone and tablet); e.g. 1280x800,1920x1080
 // Run `npm run build` first: a stale dist is refused.
-// A HAND INSTRUMENT, not a gate (lead, 4 December 2026, 11:20 PM MT). index.html links
+// IN THE GATE by the list (src/app/smoke-lists.mjs, since 5 December 2026); it began as a hand
+// instrument (lead, 4 December 2026, 11:20 PM MT). index.html links
 // /src/ui/room.module.css, so the development server reads the room's sheet a second
 // time, after every module's styles, and the build reads it once, first. While that
 // link stands this goes on failing wherever another file's rule ties with a room rule
 // (session.module.css has such rules). BUILT is the page a visitor and the judge get;
 // DEV is the odd one. phone-ties.test.ts holds phone.module.css free of such ties.
+// WHAT IT WAITS FOR before each read (lead, 12:16 AM MT, 6 December 2026): the page's own mark that
+// the heart is drawn and the cards are owed nothing, #priorbeat-heart[data-heart-ready="true"], inside
+// the page's default bound; then the fonts and the fixed wait as before. A read on the clock alone can
+// come before the heart's picture of itself reaches the case cards (CaseRail.tsx: a span until then, an
+// img after), and the two pages then differ by when they were read. Where the mark does not come inside
+// the bound the row fails in words of its own, naming the site and what the page says it waits for
+// (data-heart-waits), is counted with the failures, and the run goes on; the two pages are still compared.
 // One build against another: PRIORBEAT_BEFORE=<the dist folder of an earlier build>
 // puts that build (named BEFORE) in the development server's place.
 import {chromium} from 'playwright-core';
@@ -60,13 +68,18 @@ try{
     const below=size.width<cfg.layout.breakpoints.medium,label=size.width+'x'+size.height;
     const context=await browser.newContext({viewport:size,deviceScaleFactor:1,...(below?{isMobile:true,hasTouch:true}:{})});
     for(const s of screens){
-      const got={},pages={};
+      const got={},pages={},unready=[];
       for(const site of [first,built]){
         const page=pages[site.kind]=await context.newPage();page.setDefaultTimeout(20000);
         await page.goto(site.base+address(s),{waitUntil:'domcontentloaded'});await page.locator('main[data-screen="'+s.code+'"]').waitFor();
+        // The product's own mark, inside the page's default bound set above; no number of this smoke's.
+        if(!await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor().then(()=>true,()=>false)){
+          const waits=await page.evaluate(()=>{const heart=document.querySelector('#priorbeat-heart');return heart?heart.getAttribute('data-heart-waits'):false});
+          unready.push(site.kind+': the heart\'s mark (data-heart-ready="true") did not come inside the page\'s bound; '+(waits===false?'there is no #priorbeat-heart on the page':waits===null?'the page gives no data-heart-waits':'data-heart-waits is "'+waits+'"'));}
         await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(2500);got[site.kind]=await page.evaluate(read);
       }
       const row={size:label,screen:s.code,elements:[got[A].length,got.BUILT.length],styles:0,boxes:0,firstBox:null,differences:[]};
+      if(unready.length)row.unready=unready;
       if(got[A].length!==got.BUILT.length)row.note='the two pages hold different numbers of elements';
       else for(let i=0;i<got[A].length;i++){const a=got[A][i],b=got.BUILT[i];
         if(a.el!==b.el){row.note='element '+i+' is '+a.el+' on '+A+' and '+b.el+' in the build';break}
@@ -77,8 +90,8 @@ try{
         if(a.box.some((v,j)=>Math.abs(v-b.box[j])>0.05)){row.boxes++;row.firstBox??={element:a.el,dev:a.box,built:b.box}}}
       for(const page of Object.values(pages))await page.close();
       receipt.rows.push(row);
-      if(row.note||row.styles||row.boxes)receipt.failures.push(label+' '+s.code+': '+(row.note??row.styles+' styles and '+row.boxes+' boxes differ'+(row.firstBox?', first box '+JSON.stringify(row.firstBox):'')));
-      console.log(label,s.code,'elements '+A+'/BUILT',row.elements.join('/'),'| styles that differ',row.styles,'| boxes that differ',row.boxes,row.firstBox?'| first '+row.firstBox.element+' '+A+' '+row.firstBox.dev.join(',')+' BUILT '+row.firstBox.built.join(','):'',row.note?'| '+row.note:'');
+      if(row.note||row.styles||row.boxes||row.unready)receipt.failures.push(label+' '+s.code+': '+(row.unready?row.unready.join('; ')+'; ':'')+(row.note??row.styles+' styles and '+row.boxes+' boxes differ'+(row.firstBox?', first box '+JSON.stringify(row.firstBox):'')));
+      console.log(label,s.code,'elements '+A+'/BUILT',row.elements.join('/'),'| styles that differ',row.styles,'| boxes that differ',row.boxes,row.firstBox?'| first '+row.firstBox.element+' '+A+' '+row.firstBox.dev.join(',')+' BUILT '+row.firstBox.built.join(','):'',row.note?'| '+row.note:'',row.unready?'| '+row.unready.join(' | '):'');
     }
     await context.close();
   }
