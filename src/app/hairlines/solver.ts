@@ -289,6 +289,14 @@ function allowedTogether(a: Candidate, b: Candidate, input: SolveInput, sp: Spac
  */
 const overItsDot = (rail: Rail, box: Box, dot: Pt) => rail === 'left' || rail === 'right' || (box[0] <= dot[0] && dot[0] <= box[2]);
 
+/**
+ * Words left or right of the heart stand only on the side of the heart their dot rests on (ruling of the lead,
+ * 6 December 2026): a line across the heart is never an answer. The side is the dot's resting x against the middle of
+ * the heart's outline box, the box the rails stand off; a dot exactly on the middle is on both sides. No band about the
+ * middle: the ruling gives no width for one.
+ */
+const onItsSide = (rail: Rail, dot: Pt, outline: Box) => rail === 'left' ? dot[0] <= (outline[0] + outline[2]) / 2 : rail === 'right' ? dot[0] >= (outline[0] + outline[2]) / 2 : true;
+
 /** Below is the rail of last resort at a touch size. */
 const lastResort = (rail: Rail, input: Pick<SolveInput, 'touch'>) => !!input.touch && rail === 'below';
 
@@ -297,7 +305,7 @@ function freeSlots(anchor: Anchor, size: Size, input: SolveInput, sp: Spacing, r
   const {outline} = input.heart, {width: W, height: H} = input.viewport, {width: w, height: h} = size;
   const found: Candidate[] = [], travel = reach(anchor), path = pathOf(anchor);
   const add = (rail: Rail, box: Box) => {
-    if (!overItsDot(rail, box, anchor.screen)) return;
+    if (!overItsDot(rail, box, anchor.screen) || !onItsSide(rail, anchor.screen, outline)) return;
     const line: Seg = [anchor.screen, attachPoint(rail, box, sp.pad)];
     if (allowedAlone(anchor.id, {box, line, travel, path}, input, sp, 1)) found.push({rail, box, line, cost: slotCost(rail, anchor.screen, line[1], sp.slope), kept: false, travel, path});
   };
@@ -383,7 +391,7 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
   // 2. Each label's slots: the one it holds now, if that is still allowed and not stale, then its nearest free ones.
   const keptSlot = ({anchor, size}: {anchor: Anchor, size: Size}): Candidate | null => {
     const before = previous?.shown.find(p => p.id === anchor.id);
-    if (!before || !rails.includes(before.rail) || !overItsDot(before.rail, before.box, anchor.screen) || Math.abs(before.box[2] - before.box[0] - size.width) >= 0.5 || Math.abs(before.box[3] - before.box[1] - size.height) >= 0.5) return null;
+    if (!before || !rails.includes(before.rail) || !overItsDot(before.rail, before.box, anchor.screen) || !onItsSide(before.rail, anchor.screen, input.heart.outline) || Math.abs(before.box[2] - before.box[0] - size.width) >= 0.5 || Math.abs(before.box[3] - before.box[1] - size.height) >= 0.5) return null;
     const line: Seg = [anchor.screen, attachPoint(before.rail, before.box, sp.pad)], path = pathOf(anchor);
     if (!allowedAlone(anchor.id, {box: before.box, line, travel: reach(anchor), path}, input, sp, 0)) return null;
     return {rail: before.rail, box: before.box, line, cost: slotCost(before.rail, anchor.screen, line[1], sp.slope), kept: true, travel: reach(anchor), path};

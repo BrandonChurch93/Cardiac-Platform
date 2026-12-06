@@ -772,3 +772,65 @@ describe('words below or above the heart stand over or under their own dot', () 
     });
   });
 });
+
+// Ruling of the lead, 6 December 2026, 1:14 PM MT: words left or right of the heart stand only on the side of the heart
+// their dot rests on; where that side has no room the label is hidden as no-room. A line across the heart is never an
+// answer. The case it was ruled on, measured on the built page that day: FI-4 at 1440 by 900 on the visitor's beat, the
+// room right of the heart 107.9 px for 110 px of words, and "0.29 m/s", its dot on the right, sent to the left rail with
+// a line of 468.6 px across the heart.
+//
+// How the side is decided: by the dot's resting x against the middle of the heart's outline box, the mean of its left
+// and right edges, which is the box the rails stand off. Left of the middle, the left rail only; right of it, the right
+// rail only. A dot exactly on the middle is on both sides and may stand on either. There is no band about the middle:
+// the ruling gives no width for one, so a dot one pixel off the middle is on its side like any other.
+describe('words left or right of the heart stand on the side their dot rests on', () => {
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline, {width: W, height: H} = base.viewport;
+  const sp = resolveSpacing(base), size = labelSize('0.29 m/s', H, b - t), middle = (l + r) / 2, y = (t + b) / 2;
+  // The room above the heart filled, and a surface under it the whole width: the two sides are all there is.
+  const above = {role: 'chrome', box: [0, 0, W, t - 2] as Box}, under = {role: 'card', box: [0, b + 1, W, H] as Box};
+  const onTheRight = {role: 'main', box: [r + 2, 0, W, H] as Box}, onTheLeft = {role: 'card', box: [0, 0, l - 2, H] as Box};
+  const one = (dot: Pt, obstacles: SolveInput['obstacles']): SolveInput => ({...base, anchors: [{id: 'a', screen: dot, facing: true}], sizes: {a: size}, obstacles});
+  const rail = (answer: Solution) => boxes(answer).map(x => x.slice(0, 2));
+  const right: Pt = [r - 40, y], left: Pt = [l + 40, y];
+
+  it('is hidden as no-room where its own side has none, though the other side is free', () => {
+    // The case: the dot on the right, the right filled, the left open.
+    const answer = solve(one(right, [above, under, onTheRight]));
+    expect(answer.shown).toEqual([]);
+    expect(answer.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // And its mirror.
+    expect(solve(one(left, [above, under, onTheLeft])).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // With its own side open it stands there, whatever the other side has.
+    for (const [dot, walls, side] of [[right, [above, under], 'right'], [right, [above, under, onTheLeft], 'right'], [left, [above, under], 'left'], [left, [above, under, onTheRight], 'left']] as const) {
+      const input = one(dot, [...walls]), stands = solve(input);
+      expect(rail(stands)).toEqual([['a', side]]);
+      expect(audit(input, stands)).toEqual([]);
+    }
+  });
+
+  it('decides the side by the middle of the outline box: a dot on the middle may take either, a dot one pixel off it only its own', () => {
+    expect(rail(solve(one([middle, y], [above, under, onTheRight])))).toEqual([['a', 'left']]);
+    expect(rail(solve(one([middle, y], [above, under, onTheLeft])))).toEqual([['a', 'right']]);
+    expect(solve(one([middle + 1, y], [above, under, onTheRight])).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    expect(solve(one([middle - 1, y], [above, under, onTheLeft])).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    expect(rail(solve(one([middle + 1, y], [above, under, onTheLeft])))).toEqual([['a', 'right']]);
+    expect(rail(solve(one([middle - 1, y], [above, under, onTheRight])))).toEqual([['a', 'left']]);
+  });
+
+  it('does not keep a place on the other side from the answer before', () => {
+    const box: Box = [l - sp.gap - size.width, y - size.height / 2, l - sp.gap, y + size.height / 2];
+    const before: Solution = {shown: [{id: 'a', rail: 'left', box, line: [right, attachPoint('left', box, sp.pad)]}], hidden: [], kept: 0};
+    // Its own side free: it goes there.
+    const moved = solve(one(right, [above, under]), before);
+    expect(moved.kept).toBe(0);
+    expect(rail(moved)).toEqual([['a', 'right']]);
+    // Its own side filled: it is hidden, not left across the heart.
+    const hidden = solve(one(right, [above, under, onTheRight]), before);
+    expect(hidden.shown).toEqual([]);
+    expect(hidden.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // The same place is kept for a dot that rests on that side.
+    const kept = solve(one(left, [above, under]), {...before, shown: [{...before.shown[0], line: [left, attachPoint('left', box, sp.pad)]}]});
+    expect(kept.kept).toBe(1);
+    expect(kept.shown[0].box).toEqual(box);
+  });
+});
