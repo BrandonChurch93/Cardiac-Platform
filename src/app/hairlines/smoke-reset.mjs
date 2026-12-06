@@ -34,6 +34,19 @@
 // would hold them and the least; words not drawn that are no longer in the page; and the words read both ways in the frames
 // since the load (each frame is asked before it is painted: words drawn and then taken away would show there). Drawn or
 // not is read from the words' own box (in the line's flow, or held out of it); the page carries no mark for this smoke.
+// THE LATE FONT (the lead's rule, 8:18 PM MT, 5 December 2026: "The words are decided before the first picture, and decided again
+// when a font comes, as a resize decides them again, and at no other time. So the frames from load until the font comes are of
+// one kind, and the frames after it are of one kind and are what the rule gives with the widths read after. Anything else is
+// 'drawn one way and then the other' and stands as a fault."). After a size's pages, on fresh held pages: the font is held back by
+// this smoke's own route (every request for a .woff or .woff2 waits; nothing in the product is changed), the line is read, the
+// font is let go, and the line is read again two frames after the page's fonts are ready; no other wait. Read at the size
+// itself, and at THE EDGE: the narrowest window of this size's height at which the words are drawn with the font held back,
+// found at run time by halving between 320 px and 1920 px and printed, and the window 1 px under it. Faults: the words against
+// the line as measured, before the font and after it; and a change of the words in the frames that no font's coming stands
+// before (each frame is asked, and each change is kept with how many times the fonts had come by then). A reading the smoke
+// could not make (the font was not held back, or did not come, or the edge's two windows read the same) is a fault that says
+// NOT MADE. Where a screen has no rate's words at a size, or no edge between 320 px and 1920 px, there is nothing to read; it is
+// printed and counted, and is no fault.
 // THE TIMES OF A PRESS (print only; the lead, 9:01 PM MT, 5 December 2026): beside the counted pictures, what the page heard from
 // the press's first event on, each with its time: the key going down, the key's release, the control's own message. And beside
 // the canvas, the scene's own frame.settled and scene.drawn, read where the readout is already read. Nothing is judged on them.
@@ -42,6 +55,7 @@
 //   node src/app/hairlines/smoke-reset.mjs <new folder outside the repo>
 // HAIRLINE_SMOKE_SIZES (wide,medium,tablet,phone), HAIRLINE_SMOKE_SCREENS (codes) and HAIRLINE_SMOKE_PAGES (held,moving) narrow it.
 // HAIRLINE_SMOKE_MORE_SIZES (as 375x667,360x640) adds sizes the config does not name; they are read after the config's own.
+// HAIRLINE_SMOKE_PAGES given empty reads no page of the control (the late font alone); HAIRLINE_SMOKE_FONT=off leaves the late font out.
 import {preview} from 'vite';
 import {chromium} from 'playwright-core';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -54,13 +68,14 @@ mkdirSync(out, {recursive: true});
 const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
 const list = (name, all) => (process.env[name] ?? all).split(',').map(s => s.trim()).filter(Boolean);
 const sizes = list('HAIRLINE_SMOKE_SIZES', 'wide,medium,tablet,phone'), codes = list('HAIRLINE_SMOKE_SCREENS', 'FI-4,PL-2'), kinds = list('HAIRLINE_SMOKE_PAGES', 'held,moving');
+const fontStep = (process.env.HAIRLINE_SMOKE_FONT ?? 'on') !== 'off';
 const touch = cfg.layout.minTouchPx, medium = cfg.layout.breakpoints.medium, word = 'Reset view';
 const round = n => n === null || n === undefined ? null : Math.round(n * 10) / 10, wait = ms => new Promise(r => setTimeout(r, ms));
 const near = (a, b) => !!a && !!b && a.every((v, i) => Math.abs(v - b[i]) <= 0.5);
 const server = await preview({logLevel: 'error', preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim();
-const report = {BUILT: commit, rows: [], faults: [], unproven: []};
+const report = {BUILT: commit, rows: [], font: [], faults: [], unproven: []};
 const fault = (where, what) => { report.faults.push(where + ': ' + what); console.log('   FAULT', where + ':', what); };
 console.log('BUILT, dist of', commit, '| home = the heart\'s envelope in the drawn event within 0.5 px of the envelope before any hand');
 
@@ -71,7 +86,7 @@ try {
   for (const [name, size] of [...Object.entries(cfg.layout.sizes).filter(([name]) => sizes.includes(name)), ...more]) {
     const [width, height] = Array.isArray(size) ? size : [size.width, size.height], wantGlyph = width < medium;
     const runs = codes.flatMap(code => kinds.map(kind => ({code, kind, reduced: false})));
-    runs.push({code: codes[0], kind: kinds.includes('moving') ? 'moving' : kinds[0], reduced: true});
+    if (kinds.length) runs.push({code: codes[0], kind: kinds.includes('moving') ? 'moving' : kinds[0], reduced: true});
     for (const {code, kind, reduced} of runs) {
       const where = [name + ' ' + width + 'x' + height, code, kind, ...(reduced ? ['REDUCED MOTION'] : [])].join(' | ');
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference'});
@@ -286,8 +301,110 @@ try {
       } catch (e) { fault(where, 'ERROR ' + e.message + ' ' + JSON.stringify(errors)); }
       finally { await context.close(); }
     }
+    if (fontStep) {
+      // THE LATE FONT: see the head of this file. Fresh pages of their own; the control's pages above are not touched.
+      const least = cfg.layout.phone?.beatScaleMinPx, r2 = n => n === null || n === undefined ? null : Math.round(n * 100) / 100;
+      const open = async (code, w) => {
+        const context = await browser.newContext({viewport: {width: w, height}, deviceScaleFactor: 1});
+        await context.addInitScript(() => {
+          // How many times the page's fonts have said a load is done, and the words in every frame beside that count, asked before the
+          // frame is painted: each change of either is kept, in order. This listener is set before any of the page's own.
+          window.__came = 0; window.__seen = [];
+          document.fonts.addEventListener('loadingdone', () => { window.__came++; });
+          const frame = () => { const el = document.querySelector('[data-beat-rate]'), mark = !el ? null : getComputedStyle(el).position === 'absolute' ? 'not drawn' : 'drawn', last = window.__seen.at(-1);
+            if (mark !== null && (!last || last.mark !== mark || last.came !== window.__came)) window.__seen.push({mark, came: window.__came}); requestAnimationFrame(frame); };
+          requestAnimationFrame(frame);
+        });
+        const page = await context.newPage(), errors = [], held = {asked: 0};
+        page.on('pageerror', e => errors.push(e.message));
+        const gate = new Promise(r => { held.release = r; });
+        // The font held back by this smoke's own route, and by nothing in the product: every request for a font file waits here.
+        await page.route(/\.woff2?(\?|$)/, async route => { held.asked++; await gate; await route.continue().catch(() => {}); });
+        await page.goto(base + path(code) + '?studyFrame=19', {waitUntil: 'commit'});
+        await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 60000});
+        const rest = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const read = () => page.evaluate(() => { const rate = document.querySelector('[data-beat-rate]'), line = rate?.parentElement, scale = line?.querySelector('input[type="range"]')?.closest('label'), range = rate ? document.createRange() : null; range?.selectNodeContents(rate);
+          return {fonts: document.fonts.status, came: window.__came, rate: !!rate, words: rate?.textContent ?? null, mark: !rate ? null : getComputedStyle(rate).position === 'absolute' ? 'not drawn' : 'drawn',
+            scalePx: scale ? scale.getBoundingClientRect().width : null, wordsPx: range ? range.getBoundingClientRect().width : null, gapPx: line ? parseFloat(getComputedStyle(line).columnGap) || 0 : null, linePx: line ? line.getBoundingClientRect().width : null,
+            seen: window.__seen.map(s => ({...s}))}; });
+        await rest();
+        return {context, page, errors, held, rest, read};
+      };
+      // The words against the line as it is measured, in the state the words are in: drawn, the scale is no narrower than the least;
+      // not drawn, the line would not hold them and a scale of the least.
+      const agrees = b => b.mark === 'drawn' ? b.scalePx >= least : b.scalePx - b.wordsPx - b.gapPx < least;
+      const say = b => 'fonts ' + b.fonts + ', loads done ' + b.came + ' | words ' + JSON.stringify(b.words) + ' ' + b.mark.toUpperCase() + ', their own width ' + r2(b.wordsPx) + ' px | scale ' + r2(b.scalePx) + ' px | gap ' + b.gapPx + ' | line ' + r2(b.linePx) + ' px'
+        + (b.mark === 'not drawn' ? ' | drawn they would leave the scale ' + r2(b.scalePx - b.wordsPx - b.gapPx) + ' px' : '');
+      // One held page from the font held back to the font come, read and judged. It answers whether the page had the rate's words.
+      const late = async (code, w, what) => {
+        const where = [name + ' ' + width + 'x' + height, code, 'THE LATE FONT', what + ' ' + w + 'x' + height].join(' | ');
+        let p = null;
+        try {
+          p = await open(code, w);
+          const early = await p.read();
+          if (!early.rate) { console.log(where, '| the record has no rate\'s words here: nothing to read'); report.font.push({where, read: false, why: 'no rate\'s words'}); return false; }
+          p.held.release(); await p.page.evaluate(() => document.fonts.ready.then(() => null)); await p.rest();
+          const after = await p.read(), row = {where, read: true, fontRequestsHeld: p.held.asked, early, after, changed: early.mark !== after.mark};
+          report.font.push(row);
+          console.log(where, '| font requests held', p.held.asked);
+          console.log('   FONT HELD BACK:', say(early));
+          console.log('   FONT COME     :', say(after), '| the font changed the words\' width by', r2(after.wordsPx - early.wordsPx), 'px | the words changed:', row.changed ? 'YES, ' + early.mark + ' to ' + after.mark : 'no');
+          console.log('   the words in the frames since the load, each with the loads done by then:', after.seen.map(s => s.mark + ' (' + s.came + ')').join(', ') || 'none');
+          if (typeof least !== 'number') { fault(where, 'config key layout.phone.beatScaleMinPx is missing'); return true; }
+          if (early.fonts !== 'loading' || early.came !== 0 || p.held.asked === 0) fault(where, 'NOT MADE: the font was not held back (document.fonts ' + early.fonts + ', loads done ' + early.came + ', font requests held ' + p.held.asked + ')');
+          else if (after.fonts !== 'loaded' || after.came === 0) fault(where, 'NOT MADE: the font did not come (document.fonts ' + after.fonts + ', loads done ' + after.came + ')');
+          else {
+            if (!agrees(early)) fault(where, 'before the font the rate\'s words are ' + early.mark + ' against the line as measured then (scale ' + r2(early.scalePx) + ' px, words ' + r2(early.wordsPx) + ' px, gap ' + early.gapPx + ', least ' + least + ')');
+            if (!agrees(after)) fault(where, 'after the font the rate\'s words are ' + after.mark + ' against the line as measured then (scale ' + r2(after.scalePx) + ' px, words ' + r2(after.wordsPx) + ' px, gap ' + after.gapPx + ', least ' + least + ')');
+            // The frames: between two comings of a font the words are of one kind. A change with no coming before it is the fault.
+            const loose = after.seen.filter((s, i) => i > 0 && s.mark !== after.seen[i - 1].mark && s.came === after.seen[i - 1].came);
+            if (loose.length) fault(where, 'the rate\'s words were drawn one way and then the other with no font\'s coming between: ' + after.seen.map(s => s.mark + ' (' + s.came + ')').join(', '));
+            if (after.seen.length && after.seen.at(-1).mark !== after.mark) fault(where, 'the last frame asked says ' + after.seen.at(-1).mark + ' and the page read after it says ' + after.mark);
+          }
+          if (p.errors.length) fault(where, 'page errors ' + JSON.stringify(p.errors));
+          return true;
+        } catch (e) { fault(where, 'ERROR ' + e.message); return true; }
+        finally { p?.held.release(); await p?.context.close(); }
+      };
+      let on = null;
+      for (const code of codes) if (await late(code, width, 'this size') && on === null) on = code;
+      // THE EDGE, on the first screen that has the rate's words at this size: with the font held back, the narrowest window of this
+      // size's height at which the words are drawn, found by halving between 320 px and 1920 px; then two fresh pages, at that width
+      // and 1 px under it. No width here is typed: the edge is where the page puts it in this run.
+      const where = [name + ' ' + width + 'x' + height, on ?? 'no screen', 'THE LATE FONT', 'THE EDGE'].join(' | ');
+      if (on === null) { console.log(where, '| no screen read here has the rate\'s words: nothing to read'); report.font.push({where, read: false, why: 'no rate\'s words'}); }
+      else {
+        let edge = null, why = null, made = true, seek = null;
+        try {
+          seek = await open(on, width);
+          const at = async w => { await seek.page.setViewportSize({width: w, height}); await seek.rest(); return (await seek.read()).mark; };
+          const first = await seek.read();
+          if (first.fonts !== 'loading' || first.came !== 0) { why = 'the font was not held back (document.fonts ' + first.fonts + ', loads done ' + first.came + ')'; made = false; }
+          else { let lo, hi;   // lo: not drawn, hi: drawn
+            if (first.mark === 'drawn') { hi = width; lo = 320; if (lo >= hi || await at(lo) === 'drawn') why = 'the words are drawn at every width from 320 px to ' + width + ' px'; }
+            else { lo = width; hi = 1920; if (lo >= hi || await at(hi) !== 'drawn') why = 'the words are not drawn at any width from ' + width + ' px to 1920 px'; }
+            if (!why) { while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (await at(mid) === 'drawn') hi = mid; else lo = mid; }
+              const pair = [await at(hi), await at(lo)], still = await seek.read();
+              if (still.fonts !== 'loading' || still.came !== 0) { why = 'the font came while the edge was sought'; made = false; }
+              else if (pair[0] !== 'drawn' || pair[1] !== 'not drawn') { why = 'asked again, ' + hi + ' px says ' + pair[0] + ' and ' + lo + ' px says ' + pair[1]; made = false; }
+              else edge = hi; } }
+        } catch (e) { why = 'ERROR ' + e.message; made = false; }
+        finally { seek?.held.release(); await seek?.context.close(); }
+        if (edge === null) { report.font.push({where, read: false, why});
+          if (made) console.log(where, '| no edge between 320 px and 1920 px: ' + why + ': nothing to read'); else fault(where, 'NOT MADE: ' + why); }
+        else {
+          console.log(where, '| found in this run: ' + edge + ' px, the narrowest window ' + height + ' px high at which the words are drawn with the font held back');
+          report.font.push({where, read: true, edgePx: edge});
+          const before = report.font.length;
+          await late(on, edge, 'the edge'); await late(on, edge - 1, '1 px under the edge');
+          const [a, b] = report.font.slice(before).map(r => r.early?.mark ?? null);
+          if (a !== 'drawn' || b !== 'not drawn') fault(where, 'NOT MADE: on fresh pages with the font held back the words at ' + edge + ' px are ' + a + ' and at ' + (edge - 1) + ' px ' + b);
+        }
+      }
+    }
   }
 } finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1));
+if (fontStep) console.log('the late font: read ' + report.font.filter(r => r.early).length + ' page(s), the words changed when the font came on ' + report.font.filter(r => r.changed).length + ' | nothing to read ' + report.font.filter(r => !r.read).length + ' | the edges found in this run: ' + (report.font.filter(r => r.edgePx).map(r => r.where.split(' | ')[0] + ' ' + r.edgePx + ' px').join(', ') || 'none'));
 console.log(report.faults.length ? 'FAULTS ' + report.faults.length : 'no faults', '| unproven (no envelope in the pictures before the home one)', report.unproven.length, '| output', out);
 process.exit(report.faults.length ? 1 : 0);
