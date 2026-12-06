@@ -128,14 +128,16 @@ describe('a new panel takes no press until it shows',()=>{
   const panel=(inert=false)=>{const has=new Set<string>(inert?['inert']:[]);
     return {has,hasAttribute:(n:string)=>has.has(n),setAttribute:(n:string)=>{has.add(n)},removeAttribute:(n:string)=>{has.delete(n)}}};
   it('shuts the panels, and opens the same ones again',()=>{
-    const a=panel(),b=panel(),open=shut([a,b]);
-    expect([a.has.has('inert'),b.has.has('inert')]).toEqual([true,true]);
-    open();expect([a.has.has('inert'),b.has.has('inert')]).toEqual([false,false]);
+    const a={...panel(),style:{pointerEvents:''}},b={...panel(),style:{pointerEvents:'auto'}},open=shut([a,b]);
+    // To the pointer only: a panel made inert would refuse the focus its heading takes after a change by press.
+    expect([a.style.pointerEvents,b.style.pointerEvents,a.has.has('inert'),b.has.has('inert')]).toEqual(['none','none',false,false]);
+    open();expect([a.style.pointerEvents,b.style.pointerEvents]).toEqual(['','auto']);
   });
   it('leaves shut a panel that was shut before, and opens nothing twice',()=>{
-    const a=panel(true),b=panel(),open=shut([a,b]);
-    open();expect([a.has.has('inert'),b.has.has('inert')]).toEqual([true,false]);
-    b.has.add('inert');open();expect(b.has.has('inert')).toBe(true);
+    const a={...panel(true),style:{pointerEvents:''}},b={...panel(),style:{pointerEvents:''}},open=shut([a,b]);
+    expect([a.style.pointerEvents,b.style.pointerEvents]).toEqual(['','none']);
+    open();expect([a.has.has('inert'),b.style.pointerEvents]).toEqual([true,'']);
+    b.style.pointerEvents='none';open();expect(b.style.pointerEvents).toBe('none');
   });
   it('is given back wherever the copy is dropped, and the old is the quickest row with a fast start',()=>{
     expect(source).toMatch(/const dropCopy=\(\)=>\{[^}]*letIn\?\.\(\);letIn=null\}/);

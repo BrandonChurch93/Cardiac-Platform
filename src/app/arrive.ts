@@ -190,11 +190,17 @@ function listen(){
 }
 // A new panel takes no press while it cannot be seen. Only panels that were open to a press are shut, and the
 // same ones are opened again: when the old has gone, and whenever the copy is dropped for any other reason.
-type Shut={hasAttribute(name:string):boolean,setAttribute(name:string,value:string):void,removeAttribute(name:string):void};
+// Shut to the pointer only, written on the panel itself. Not `inert`: the heading of the new screen sits in a
+// panel and takes the focus right after a change by press, and an inert panel refuses it (measured: the focus
+// stayed on the body). The leaving copy keeps its own `inert`.
+// THE HOLE: pointer-events is inherited, so a rule that gives it back to something inside a panel
+// (`pointer-events:auto`, or any value but none) opens that thing to a press while the panel is shut. No rule in
+// src/ui or src/app does so inside a panel today. Whoever writes one must shut that element here too.
+type Shut={hasAttribute(name:string):boolean,style:{pointerEvents:string}};
 export function shut(panels:Shut[]):()=>void{
-  const mine=panels.filter(p=>!p.hasAttribute('inert'));
-  for(const p of mine)p.setAttribute('inert','');
-  return()=>{for(const p of mine.splice(0))p.removeAttribute('inert')};
+  const mine=panels.filter(p=>!p.hasAttribute('inert')&&p.style.pointerEvents!=='none').map(p=>({p,was:p.style.pointerEvents}));
+  for(const {p} of mine)p.style.pointerEvents='none';
+  return()=>{for(const {p,was} of mine.splice(0))p.style.pointerEvents=was};
 }
 let letIn:(()=>void)|null=null;
 const dropCopy=()=>{copyNow?.remove();copyNow=null;if(styles)adopt(styles.sheet,false);letIn?.();letIn=null};
