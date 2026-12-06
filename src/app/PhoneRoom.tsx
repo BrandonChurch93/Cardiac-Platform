@@ -59,6 +59,7 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
   // when the press was the keyboard's; the next Tab goes on into the sheet. A focus there does not move the sheet.
   const room=useRef<HTMLDivElement>(null),pressed=useRef<string|null>(null);
   useLayoutEffect(()=>{const id=pressed.current;if(!id)return;pressed.current=null;if(!chips.some(c=>c.id===id))room.current?.querySelector<HTMLElement>('[data-phone-sheet]>button')?.focus({preventScroll:true})});
+  const place=<p className={css.place}><span>{config.cases.hospital}</span>{list&&<span>{config.cases.today}</span>}{p&&<span>{p.procedure} · {p.status}</span>}</p>;
   return <div ref={room} className={css.room} data-phone-room={at} data-room-list={list?'true':undefined} style={{[sheetRestVar]:keys.sheetRestTopShare,[heartAimVar]:keys.heartAimShare,[heartFillVar]:heartMeasure.outlineOverCanvas,[heartMiddleVar]:heartMeasure.middleBelowCanvasMiddle} as React.CSSProperties}>
     <PhoneHead patient={p} stages={stages} views={views} open={open}/>
     <main className={css.main} data-screen={s.code} data-wave={layers.length?'true':undefined}>
@@ -78,11 +79,13 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
           <BeatLine beat={beat} trace={trace} inBand/>
         </div>
       </div>
-      <PhoneSheet name={panelName} at={at} move={setAt} keys={keys} panelId={panelId} held={list} mark={sheetMark} strip={strip}
+      {/* The group line and the title stand above the sheet's scrolling box. A list keeps its whole head row
+          there; elsewhere the place line is the first thing that scrolls. */}
+      <PhoneSheet name={panelName} at={at} move={setAt} keys={keys} panelId={panelId} held={list} mark={sheetMark} strip={strip} lead={list?undefined:place}
         heading={<>
           <div className={css.groupLine}>{group} <b>/</b> {s.view??'Overview'}</div>
           <h1 tabIndex={-1}>{title[0].toUpperCase()+title.slice(1)}</h1>
-          <p className={css.place}><span>{config.cases.hospital}</span>{list&&<span>{config.cases.today}</span>}{p&&<span>{p.procedure} · {p.status}</span>}</p>
+          {list&&place}
           {play&&<button type="button" className={css.listPlay} data-list-play="true" onClick={play}><span aria-hidden="true">▷</span> {word('play-the-case')}</button>}
         </>}
         foot={<>

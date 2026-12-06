@@ -10,8 +10,12 @@
 //   in the guided case the sheet arrives raised only where the resting body is lower than the row;
 //   the page is never longer than the window.
 // The rule acts where the list has brought its lit row to its own top (the phone widths). Where the
-// list keeps its order (the tablet size, where the lit row is the sixth) the body must stay at 0
-// and the sheet's title must be whole in view at rest.
+// list keeps its order (the tablet size, where the lit row is the sixth) the body must stay at 0.
+// The sheet's title is whole in view at every size, at rest and raised, scrolled or not (the lead,
+// 6:59 PM MT, 5 December 2026): its box is whole inside the window above the safe line and inside every
+// box above it that scrolls or clips, it is on top where it stands, and the box that scrolls starts at
+// or below the title's foot, so nothing scrolls under the title and "no line cut at the body's top
+// edge" is no line cut under the title's foot.
 // The body stands again when the page's fonts arrive or its content changes its box, and the
 // visitor's hand wins: with the page's fonts held back, a body the visitor has scrolled by finger
 // is set by the product no more, not when the fonts arrive and not when its content changes its box.
@@ -50,10 +54,15 @@ function look(){
     for(const c of range.getClientRects())if(c.height>0&&c.width>0)lines.push({text:n.nodeValue.trim().slice(0,30),top:c.top,bottom:c.bottom});
   }
   const hit=[...row.children].every(el=>{const q=el.getBoundingClientRect();return [q.left+2,(q.left+q.right)/2,q.right-2].every(x=>[q.top+1,(q.top+q.bottom)/2,q.bottom-1].every(y=>row.contains(document.elementFromPoint(x,y))))});
-  const active=document.activeElement,title=body.querySelector('h1')?.getBoundingClientRect();
+  // The sheet's title, wherever in the sheet it stands, and what is left of its box inside every box above it that scrolls or clips.
+  const active=document.activeElement,h1=sheet.querySelector('h1'),title=h1?.getBoundingClientRect();
+  let inside=!!title&&title.height>0&&title.top>=-0.5&&title.bottom<=innerHeight-safe+0.5;
+  for(let p=h1?.parentElement;inside&&p&&p!==document.documentElement;p=p.parentElement){const s=getComputedStyle(p);
+    if(/auto|scroll|hidden|clip/.test(s.overflowX+' '+s.overflowY)){const q=p.getBoundingClientRect();inside=title.top>=q.top-0.5&&title.bottom<=q.bottom+0.5&&title.left>=q.left-0.5&&title.right<=q.right+0.5}}
+  const onTop=!!title&&title.width>4&&[title.left+2,(title.left+title.right)/2,title.right-2].every(x=>{const e=document.elementFromPoint(x,(title.top+title.bottom)/2);return !!e&&(h1.contains(e)||e.contains(h1)&&e.closest('[data-phone-sheet]')===sheet)});
   // Whether the list has brought the lit row to its top: no other row of the list starts above it.
   const leads=![...row.parentElement.children].some(c=>c!==row&&c.getClientRects().length>0&&c.getBoundingClientRect().top<r.top-0.5);
-  return {leads,title:title?[title.top,title.bottom]:null,titleWhole:!!title&&title.height>0&&title.top>=b.top-0.5&&title.bottom<=edge+0.5,at:sheet.dataset.sheetAt,scrollTop:body.scrollTop,most:body.scrollHeight-body.clientHeight,bodyTop:b.top,bodyBottom:b.bottom,edge,safe,row:[r.top,r.bottom],text:row.innerText.replace(/\s+/g,' '),
+  return {leads,title:title?[title.top,title.bottom]:null,titleWhole:inside&&onTop,titleInside:inside,titleOnTop:onTop,bodyUnderTitle:!!title&&b.top>=title.bottom-0.5,at:sheet.dataset.sheetAt,scrollTop:body.scrollTop,most:body.scrollHeight-body.clientHeight,bodyTop:b.top,bodyBottom:b.bottom,edge,safe,row:[r.top,r.bottom],text:row.innerText.replace(/\s+/g,' '),
     whole:r.top>=b.top-0.5&&r.bottom<=edge+0.5,hit,cut:lines.filter(l=>l.top<b.top-0.5&&l.bottom>b.top+0.5).map(l=>l.text+' '+l.top.toFixed(1)+'-'+l.bottom.toFixed(1)),
     first:lines.filter(l=>l.bottom>b.top+0.5).sort((x,y)=>x.top-y.top)[0]?.text??null,
     content:{lit:[r.top-from,r.bottom-from],lines:lines.map(l=>[l.top-from,l.bottom-from])},room:edge-b.top,
@@ -68,8 +77,14 @@ function least(m){
   for(let a=need;a<=last;a++)if(!m.content.lines.some(([t,b])=>t<a-0.5&&b>a+0.5))return a;
   return Math.max(0,Math.min(Math.max(need,last),Math.floor(m.most)));
 }
+// The title, at every reading: whole in view, and the box that scrolls starts at or below its foot.
+const titled=(what,m)=>{
+  if(!m.titleWhole)fail(what+': the title '+JSON.stringify(m.title)+' is not whole in view (inside every box above it '+m.titleInside+', on top '+m.titleOnTop+'), the sheet '+m.at+', the body from '+m.bodyTop+' scrolled '+m.scrollTop);
+  if(!m.bodyUnderTitle)fail(what+': the box that scrolls starts at '+m.bodyTop+', above the title\'s foot '+(m.title?m.title[1]:null));
+};
 const judge=(what,m,height)=>{
   if(m.doc>height||m.scrollY!==0)fail(what+': the page is '+m.doc+' px long in a window of '+height+', scrolled '+m.scrollY);
+  titled(what,m);
   if(!m.leads)return;
   if(!m.whole)fail(what+': the lit row '+JSON.stringify(m.row)+' is not whole between the body\'s top '+m.bodyTop+' and the edge '+m.edge);
   if(!m.hit)fail(what+': the lit row\'s label and value are not on top');
@@ -97,7 +112,7 @@ try{for(const [size,width,height] of sizes.filter(s=>!only||only.includes(s[0]))
   // 2. Raised by the handle's key, and lowered.
   const handle=page.locator('[data-phone-sheet]>button');
   await handle.focus();await page.keyboard.press('Home');await settle();
-  const up=row.raised=await page.evaluate(look);
+  const up=row.raised=await page.evaluate(look);titled('raised by Home',up);
   if(up.at!=='raised'||up.scrollTop!==0)fail('raised by Home the sheet is '+up.at+' and the body is scrolled '+up.scrollTop);
   await page.keyboard.press('Escape');await settle();
   const down=row.lowered=await page.evaluate(look);judge('lowered by Escape',down,height);
@@ -107,7 +122,7 @@ try{for(const [size,width,height] of sizes.filter(s=>!only||only.includes(s[0]))
   const touch=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:Math.round(width*.5),y}]});
   const start=Math.round((down.bodyTop+down.edge)/2+10);await touch('touchStart',start);for(let n=1;n<=4;n++)await touch('touchMove',start-n*8);await touch('touchEnd',0);
   await page.waitForFunction(was=>document.querySelector('[data-sheet-body]').scrollTop!==was,down.scrollTop).catch(()=>{});await page.waitForTimeout(250);
-  const fingered=row.fingered=await page.evaluate(look);
+  const fingered=row.fingered=await page.evaluate(look);titled('scrolled by the finger',fingered);
   if(fingered.scrollTop===down.scrollTop)fail('the finger did not move the resting body from '+down.scrollTop);
   await handle.focus();await page.keyboard.press('Home');await settle();
   const kept=row.raisedAfterFinger=await page.evaluate(look),want=Math.min(fingered.scrollTop,kept.most);

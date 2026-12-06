@@ -72,7 +72,9 @@ function read(){
     return {name:(e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\s+/g,' ').slice(0,60),tag:e.tagName.toLowerCase(),box:[r.left,r.top,r.right,r.bottom].map(v=>+v.toFixed(2)),width:+r.width.toFixed(2),height:+r.height.toFixed(2),
       inWindow:r.top>=-0.5&&r.bottom<=H+0.5,inStrip:!!t&&r.top>=t[1]-0.5&&r.bottom<=t[3]+0.5,cut:!!t&&(r.top<Math.min(t[3],H)-0.5&&r.bottom>Math.min(t[3],H)+0.5||r.top<t[1]-0.5&&r.bottom>t[1]+0.5),onTop:!!top&&(top===e||e.contains(top))}}):[];
   return {window:[W,H],screen:q('main[data-screen]')?.getAttribute('data-screen')??null,documentHeight:document.documentElement.scrollHeight,room:b(q('[data-phone-room]')),sheet:s,at:sheet?.dataset.sheetAt??null,held:sheet?.hasAttribute('data-sheet-held')??null,
-    handle:!!sheet?.querySelector(':scope>button'),expanded:sheet?.querySelector(':scope>button')?.getAttribute('aria-expanded')??null,heading:b(sheet?.querySelector('header h1')),headingOnTop:(()=>{const h=sheet?.querySelector('header h1');if(!h)return null;const r=h.getBoundingClientRect(),cy=(r.top+r.bottom)/2,top=cy>=0&&cy<H?document.elementFromPoint((r.left+r.right)/2,cy):null;return !!top&&(top===h||h.contains(top)||top.contains(h))})(),handleBox:b(sheet?.querySelector(':scope>button')),headingAway:sheet?.dataset.sheetHeading==='away',rowAway:sheet?.dataset.sheetRow==='away',stripBorder:strip?.clientTop??null,bodyDrawn:body?getComputedStyle(body).visibility!=='hidden':null,stripScrollTop:strip?.scrollTop??null,
+    handle:!!sheet?.querySelector(':scope>button'),expanded:sheet?.querySelector(':scope>button')?.getAttribute('aria-expanded')??null,heading:b(sheet?.querySelector('header h1')),headingOnTop:(()=>{const h=sheet?.querySelector('header h1');if(!h)return null;const r=h.getBoundingClientRect(),cy=(r.top+r.bottom)/2,top=cy>=0&&cy<H?document.elementFromPoint((r.left+r.right)/2,cy):null;return !!top&&(top===h||h.contains(top)||top.contains(h))})(),handleBox:b(sheet?.querySelector(':scope>button')),headingAway:sheet?.dataset.sheetHeading==='away',rowAway:sheet?.dataset.sheetRow==='away',stripBorder:strip?.clientTop??null,bodyDrawn:body?getComputedStyle(body).visibility!=='hidden':null,
+    // The heading's own box (it stands above the box that scrolls) and whether it is drawn.
+    head:b(sheet?.querySelector('header:has(h1)')),headDrawn:(h=>h?getComputedStyle(h).visibility!=='hidden':null)(sheet?.querySelector('header:has(h1)')),stripScrollTop:strip?.scrollTop??null,
     focus:(()=>{const a=document.activeElement;if(!a||a===document.body)return null;const r=a.getBoundingClientRect();return {tag:a.tagName.toLowerCase(),name:(a.getAttribute('aria-label')||a.textContent||'').trim().replace(/\s+/g,' ').slice(0,60),drawn:shown(a),box:[+r.top.toFixed(2),+r.bottom.toFixed(2)],inStrip:!!strip?.contains(a),inBody:!!body?.contains(a),handle:a===sheet?.querySelector(':scope>button')}})(),marks:document.querySelectorAll('[data-layout-role="sheet"]').length,markOnSheet:sheet?.getAttribute('data-layout-role')??null,band,gap:s&&band?+(s[1]-band[3]).toFixed(2):null,
     guide:b(q('aside[aria-label="Guided case"]')),strip:t,stripLast:!!strip&&sheet.lastElementChild===strip,stripOpen:strip?.querySelector('details')?.open??null,stripScroll:strip?[strip.scrollHeight,strip.clientHeight]:null,
     body:b(body),bodyScroll:body?[body.scrollHeight,body.clientHeight]:null,controls,oldAside:!!q('aside[aria-label="Handoff working copy"]')};
@@ -87,8 +89,9 @@ function reach(){
 }
 const fail=(row,what)=>{row.failures.push(what);receipt.failures.push(row.size+' '+row.code+' '+row.mode+' '+row.state+': '+what)};
 const n=v=>v==null?'none':typeof v==='number'?String(+v.toFixed(2)):v;
-// How many px of the heading's height show: inside the box it stands in, above the strip, inside the window.
-const headingShown=r=>{if(!r.heading||!r.body)return 0;const top=Math.max(r.heading[1],r.body[1],0),bottom=Math.min(r.heading[3],r.body[3],r.strip?r.strip[1]:Infinity,r.window[1]);return +Math.max(0,bottom-top).toFixed(2)};
+// How many px of the heading's height show: inside the box it stands in (its own, above the box that scrolls,
+// since the lead's 6:59 PM MT ruling of 5 December 2026), inside the sheet, above the strip, inside the window.
+const headingShown=r=>{if(!r.heading||!r.head||!r.sheet)return 0;const top=Math.max(r.heading[1],r.head[1],r.sheet[1],0),bottom=Math.min(r.heading[3],r.head[3],r.sheet[3],r.strip?r.strip[1]:Infinity,r.window[1]);return +Math.max(0,bottom-top).toFixed(2)};
 function judge(row){
   const r=row.read,[,H]=r.window,e=row.expect;
   if(r.screen!==row.code)fail(row,'the page shows '+r.screen);
@@ -145,19 +148,19 @@ function judge(row){
       if(!r.heading)fail(row,'the sheet has no heading');
       else if(r.headingAway){
         // The heading gave way. It is not drawn at all, and the room under it would not have held one whole control.
-        if(r.bodyDrawn)fail(row,'the heading gave way but the box it stands in is still drawn: '+row.headingShown+' px of the heading show');
+        if(r.bodyDrawn||r.headDrawn)fail(row,'the heading gave way but the box it stands in or the box under it is still drawn: '+row.headingShown+' px of the heading show');
         const under=r.sheet[3]-r.heading[3],from=r.strip[1]-r.stripScrollTop,would=r.controls.filter(c=>c.tag!=='summary'&&c.box[3]-from<=under+0.5);
         row.roomUnderHeading=+under.toFixed(2);
         if(would.length)fail(row,'the heading gave way, but the '+n(under)+' px under it hold "'+would[0].name+'" whole (it ends '+n(would[0].box[3]-from)+' px into the row)');
       }
-      else if(row.headingShown<r.heading[3]-r.heading[1]-0.5||!r.headingOnTop)fail(row,'the sheet\'s heading is not whole in view: '+row.headingShown+' px of '+n(r.heading[3]-r.heading[1])+' shown, heading '+r.heading[1]+' to '+r.heading[3]+', the box it stands in '+(r.body?r.body[1]+' to '+r.body[3]:'none')+', the strip from '+r.strip[1]+(r.headingOnTop?'':', something lies over it'));
+      else if(row.headingShown<r.heading[3]-r.heading[1]-0.5||!r.headingOnTop)fail(row,'the sheet\'s heading is not whole in view: '+row.headingShown+' px of '+n(r.heading[3]-r.heading[1])+' shown, heading '+r.heading[1]+' to '+r.heading[3]+', the box it stands in '+(r.head?r.head[1]+' to '+r.head[3]:'none')+', the strip from '+r.strip[1]+(r.headingOnTop?'':', something lies over it'));
       if(!r.handleBox||r.handleBox[1]<-0.5||r.handleBox[3]>r.strip[1]+0.5||r.handleBox[1]<r.sheet[1]-0.5)fail(row,'the handle is not whole in view: '+JSON.stringify(r.handleBox));
       // The lead's stop: less room than the summary and one whole control.
       if(!buttons.length)fail(row,'the open strip shows less than its summary and one whole control: strip '+r.strip[1]+' to '+r.strip[3]);
     }
     if(!r.stripOpen){
       // Closed: the heading is back. Raised, it is whole in view (unless the focus went into the box and scrolled it to the focused thing).
-      if(r.headingAway||r.bodyDrawn===false)fail(row,'the row is closed and the sheet\'s heading is still away');
+      if(r.headingAway||r.bodyDrawn===false||r.headDrawn===false)fail(row,'the row is closed and the sheet\'s heading is still away');
       if(r.at==='raised'&&e.focus!=='body'&&r.heading&&(headingShown(r)<r.heading[3]-r.heading[1]-0.5||!r.headingOnTop))fail(row,'the row is closed, the sheet raised, and the heading is not whole in view: '+headingShown(r)+' px of '+n(r.heading[3]-r.heading[1]));
     }
   }

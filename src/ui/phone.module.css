@@ -152,7 +152,7 @@
    share, so it is whole in view on arrival; the heart takes what the two leave. */
 .room[data-room-list] .main{padding-bottom:calc(var(--box) - var(--room)*var(--heart-share))}
 .room[data-room-list] .low{height:auto;padding-top:8px}
-.sheet[data-sheet-held] .sheetBody{padding-top:8px}
+.sheet[data-sheet-held] .sheetHead{padding:8px 16px 10px}
 /* A list's heading carries the list's own head row: "Play the case" stands beside
    the h1, a whole touch target, and takes no row of its own. */
 .sheetHead:has(.listPlay){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
@@ -180,26 +180,38 @@
    never more than the sheet has left, and what does not fit scrolls inside it. */
 .sheetStrip{flex:0 1 auto;min-height:var(--touch);overflow-y:auto;overscroll-behavior:contain;padding:0 16px var(--sheet-under);border-top:1px solid var(--line)}
 .sheetStrip>details{margin:0}
-/* The strip stands over the safe inset then, so the box above it does not. */
-.sheetBody:has(+.sheetStrip){padding-bottom:16px}
-/* While the strip is open the sheet's heading stays whole in view: the box above the strip
-   keeps its height down to the heading's foot (--sheet-keep, measured by PhoneSheet.tsx from
-   the heading's own box) and stands still at its top; the strip takes the rest and scrolls. */
-.sheetBody:has(+.sheetStrip details[open]){min-height:var(--sheet-keep,0px);overflow-y:hidden}
+/* The strip stands over the safe inset then, so the box above it does not. Its room under the
+   foot is the foot's own there, so that the box keeps no height of its own and gives way to the
+   strip down to nothing: the heading above it is what the sheet keeps. */
+.sheetBody:has(+.sheetStrip){padding-bottom:0}
+.sheetBody:has(+.sheetStrip) .sheetFoot{padding-bottom:16px}
+/* While the strip is open the sheet's heading stays whole in view: it is its own box above the
+   one that scrolls and keeps its height by itself. The box between it and the strip keeps none
+   and stands still at its top; the strip takes the rest and scrolls. */
+.sheetBody:has(+.sheetStrip details[open]){overflow-y:hidden}
 /* Where the open strip's content does not fit, it ends above the control its foot would cut
    (--sheet-row, measured by PhoneSheet.tsx): a control is whole or it is not shown. */
 .sheetStrip:has(details[open]){max-height:var(--sheet-row,none)}
 /* A short window: the room under the heading would show the open strip's summary alone. The
    heading gives way (data-sheet-heading="away", set by PhoneSheet.tsx from the boxes as they
-   stand): the box above the strip is not drawn and keeps nothing, and the strip takes all the
-   sheet has under its handle. The heading is back when the strip closes. */
-.sheet[data-sheet-heading=away] .sheetBody:has(+.sheetStrip details[open]){min-height:0;padding-bottom:0;visibility:hidden}
+   stand): the heading and the box above the strip are not drawn and keep nothing, and the strip
+   takes all the sheet has under its handle. The heading keeps its lines (its box is still read
+   for its height) and is back when the strip closes. */
+.sheet[data-sheet-heading=away] .sheetBody:has(+.sheetStrip details[open]){visibility:hidden}
+.sheet[data-sheet-heading=away]:has(.sheetStrip details[open]) .sheetHead{height:0;overflow:hidden;visibility:hidden}
 /* At rest nothing is cut. Where the resting sheet cannot hold the closed strip whole under its
    heading (data-sheet-row="away", set by PhoneSheet.tsx from the boxes as they stand), the strip
    is not shown at rest: it keeps no height and its line is not drawn. It still takes the focus,
    and a focus on it raises the sheet, where it is whole. */
 .sheet[data-sheet-at=rest][data-sheet-row=away] .sheetStrip{flex:none;height:0;min-height:0;overflow:hidden;border-top-color:transparent}
-.sheetHead{padding-bottom:10px}
+/* The heading stands above the box that scrolls, right under the handle (the lead, 6:59 PM MT,
+   5 December 2026): the group line and the title, and on a list its whole head row. Nothing
+   scrolls under the title, so it needs no ground of its own. The place line leads the box that
+   scrolls and keeps the room it had under the title and above the panel. The heading keeps its
+   height wherever the sheet has it; where a sheet is lower than its handle and its heading
+   together, the heading's box ends at the sheet's bottom, as the box it stood in did before. */
+.sheetHead{flex:0 1 auto;min-height:0;padding:0 16px}
+.sheetLead{padding-bottom:10px}
 .groupLine{font-size:var(--text-min);line-height:1.2;color:var(--muted)}
 .groupLine b,.signedLine b{color:var(--faint);margin:0 .45em}
 .room .sheetHead h1{scroll-margin-top:3em;font-size:max(22px,var(--text-min));line-height:1.15;font-weight:var(--weight-glass);letter-spacing:-.03em;margin-top:2px}
@@ -225,6 +237,8 @@
    So does the head's row of stage words: the chart's last control needs its
    height at 375 x 667. Aside is not drawn: no box, no focus, back at "Close wall chart". */
 .room:has([data-wall-workspace=phone]) :is(.headNavs,.stage,.low,.handle,.sheetHead,.sheetFoot){display:none}
+/* The place line leads the box that scrolls: it stands aside with the heading. */
+.room:has([data-wall-workspace=phone]) .sheetLead{display:none}
 /* That workspace's page already keeps itself under the top inset (room.module.css),
    so the head does not keep it a second time. */
 .room:has([data-wall-workspace=phone]) .head{padding-top:0}
