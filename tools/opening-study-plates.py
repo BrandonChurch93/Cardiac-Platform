@@ -36,7 +36,11 @@ for z in [-22,-15,-8,-1,6,13]:
         cv2.drawContours(plate,outline,-1,203 if role=='muscle' else 168,1,cv2.LINE_AA)
     tissue=plate>30
     noise=rng.normal(0,7,(N,N))+cv2.resize(rng.normal(0,12,(14,14)),(N,N),interpolation=cv2.INTER_CUBIC)
-    tiles.append(np.clip(plate+np.where(tissue,noise,noise*.12),0,255).astype('uint8'))
+    flesh=(plate==126);inside=cv2.distanceTransform(flesh.astype('uint8'),cv2.DIST_L2,5)
+    # This is an illustrative atlas section, not measured CT intensity.
+    # A finite wall reads differently from the chamber lumen or cut edge.
+    signal=plate.astype('float32')+np.where(flesh,30*np.exp(-inside/3)-9*np.minimum(inside,8)/8,0)
+    tiles.append(np.clip(signal+np.where(tissue,noise,noise*.12),0,255).astype('uint8'))
 cv2.imwrite(str(root/'src/site/opening-study-plates.jpg'),np.hstack(tiles),[cv2.IMWRITE_JPEG_QUALITY,85])
 
 # The anterior interventricular trunk and its seventeen registered branches.

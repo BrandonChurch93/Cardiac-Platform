@@ -125,7 +125,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     let study:ReturnType<typeof import('../site/opening-study').openingStudy>|undefined,requested=false,live=true;
     const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:(r,c,format)=>{
       const on=asked.section==='S-1'&&format==='visitor';
-      if(on&&!requested){requested=true;void import('../site/opening-study').then(m=>{if(live)study=m.openingStudy(t,scene,atlas.organ,atlas.vessels);});}
+      if(on&&!requested){requested=true;void import('../site/opening-study').then(m=>{if(live)study=m.openingStudy(t,scene,atlas.organ,atlas.vessels);}).catch(()=>{if(live)host.dataset.openingStudy='unavailable';});}
       study?.sample(on,r,c);floor.beforeSample(r,c,format);
     },dispose:()=>{live=false;study?.dispose();layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
     return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked,{plane,ms:()=>planeClock(),hand:()=>handOnPlane()}),config.heart.beat.restBpm,()=>chapterHeld());

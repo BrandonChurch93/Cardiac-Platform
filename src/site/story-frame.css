@@ -287,9 +287,9 @@ html:has(.pb-story) {
   }
   .pb-story #s-1 { padding:14.5svh 3.9vw 8svh; align-items:flex-start; }
   .pb-story #s-1 > :first-child { width:43%; max-width:none; }
-  .pb-story #s-1 h1 { font-size:clamp(54px,5.08vw,119px); }
-  .pb-story #s-1 > div > p { font-size:clamp(18px,1.52vw,36px); margin:2.6svh 0 0; line-height:1.28; }
-  .pb-story #s-1 > div:first-child > a { width:25.35vw; height:8.9svh; min-height:48px; margin-top:5.7svh; font-size:clamp(22px,2.1vw,48px); padding:0 12px; }
+  .pb-story #s-1 h1 { font-size:clamp(54px,5.08vw,119px); letter-spacing:-.021em; transform:scaleX(1.05); transform-origin:left top; }
+  .pb-story #s-1 > div > p { font-size:clamp(18px,1.68vw,38px); margin:2.4svh 0 0; line-height:1.28; }
+  .pb-story #s-1 > div:first-child > a { width:25.35vw; height:8.9svh; min-height:48px; margin-top:5.48svh; font-size:clamp(22px,2.1vw,48px); padding:0 12px; }
   .pb-story #s-1 > div:first-child > a svg { width:.85em; height:.85em; }
   .pb-story[data-active-section="S-1"] > .pb-navbar > a:first-child { font-size:clamp(26px,2.6vw,57px); }
   .pb-story[data-active-section="S-1"] > .pb-navbar nav a { font-size:clamp(16px,1.32vw,29px); }
