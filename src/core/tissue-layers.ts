@@ -50,7 +50,9 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
   // The heart's muscle: the meshes the heart's own making marks so (src/world/heart/atlas-scene.ts, userData.layer).
   const muscle:Three.Mesh[]=[];
   organ.traverse(o=>{if((o as Three.Mesh).isMesh&&o.userData.layer==='muscle')muscle.push(o as Three.Mesh);});
-  const carried=[...new Set(muscle.map(m=>m.material as Three.Material))].map(m=>carryTerm(m as never,uniforms,{patch:LOOK.patchFadeCurve,scar:LOOK.scar.edgeCurve,channels:LOOK.channels.edgeCurve}));
+  let siteFlank=false;
+  const materials=[...new Set(muscle.map(m=>m.material as Three.Material))];
+  const carried=materials.map(m=>carryTerm(m as never,uniforms,{patch:LOOK.patchFadeCurve,scar:LOOK.scar.edgeCurve,channels:LOOK.channels.edgeCurve},()=>siteFlank));
   // `asked`: the case last prepared for. `mapFor`: the case the map in hand belongs to. A layer is drawn only when they agree.
   let texture:Three.DataTexture|undefined,worker:Worker|undefined,placed=false,asked='',mapFor='',why='',failed:LayerReason|null=null,live=true,accentFor:string|undefined,accent=accentOf(undefined);
   let deadline:ReturnType<typeof setTimeout>|undefined;
@@ -145,6 +147,8 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
     /** Sets what the next picture's program reads. Answers the layers that picture carries: lower case, in the kit's order, one
      * space between, empty when none (or when nothing can be drawn yet). */
     show(levels:Levels,screen:string|undefined,wave?:{ms:number;changed:()=>void},section?:string):string{
+      const story=section!==undefined&&/^S-[1-8]$/.test(section);
+      if(story!==siteFlank){siteFlank=story;for(const m of materials)m.needsUpdate=true;}
       const can=!!texture&&placed&&mapFor===asked&&carried.every(c=>c.carried()!==false);
       const shown:Levels=can?levels:{scar:0,channels:[0,0,0]},names=shownNames(shown);
       const waveRoute=screen==='FI-4'||section==='S-4';
