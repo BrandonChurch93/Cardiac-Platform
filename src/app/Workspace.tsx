@@ -2,6 +2,7 @@ import React,{useContext,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
+import {initial,reading,STRUCTURE_SET,STRUCTURE_STATE,type Reading,type Settings} from '../core/structure-measure';
 import {approvedPlan} from './caseSession';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport,layerNames,LayerIcon,schematic} from './Wave';
@@ -21,6 +22,37 @@ import followUp from './FollowUpChecks.module.css';
 import {CaseReadings,CaseStory,StudyEntrances} from './CaseHome';
 
 type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
+function StructureTools({screen,caseId}:{screen:string;caseId:string}){
+  const [values,set]=useState<Reading|null>(null),measure=screen==='FI-10';
+  const pointerStart=useRef<EventTarget|null>(null);
+  useEffect(()=>{
+    const sync=()=>{const host=document.getElementById('priorbeat-heart'),r=host&&reading(host);
+      if(r&&r.mode===(measure?'measure':'slice'))set(r);};
+    const down=(e:PointerEvent)=>{pointerStart.current=e.target;};
+    document.addEventListener('pointerdown',down,true);document.addEventListener(STRUCTURE_STATE,sync);sync();
+    return ()=>{document.removeEventListener('pointerdown',down,true);document.removeEventListener(STRUCTURE_STATE,sync);};
+  },[caseId,measure]);
+  function slider(key:keyof Settings,label:string){
+    return <label style={{display:'grid',gridTemplateColumns:'minmax(75px,auto) 1fr',alignItems:'center',gap:12,minHeight:'var(--touch)',fontSize:'var(--text-min)'}}>
+      <span>{label}</span><input aria-label={label} type="range" min="0" max="100" step="1" value={values?.[key]??initial[key]}
+        disabled={!values?.ready} style={{width:'100%',minWidth:0,height:'var(--touch)',accentColor:'var(--accent)'}}
+        onMouseDownCapture={e=>{
+          // A sheet raised on touch-up may put a slider under that same tap's
+          // compatibility mousedown. It did not begin an edit on this slider.
+          if(typeof PointerEvent!=='undefined'&&e.detail>0&&pointerStart.current!==e.currentTarget)e.preventDefault();
+        }}
+        onChange={e=>{const value=Number(e.currentTarget.value);set(v=>v?{...v,[key]:value}:v);
+          document.getElementById('priorbeat-heart')?.dispatchEvent(new CustomEvent(STRUCTURE_SET,{detail:{screen,caseId,key,value}}));}}/>
+    </label>;
+  }
+  return <section aria-label={measure?'Atlas caliper':'Atlas section'} style={{paddingBottom:14,marginBottom:15,borderBottom:'1px solid var(--line)'}}>
+    <div className={css.instrument}>{measure?'Atlas measurement':'Atlas section'}</div>
+    {measure&&<h2><span data-atlas-measure="true">{values?.mm!=null?values.mm.toFixed(1)+' mm':values?.ready?'No open rim':'Preparing section'}</span></h2>}
+    {slider('depth','Peel depth')}
+    {measure&&<>{slider('a','Endpoint A')}{slider('b','Endpoint B')}
+      <p>Between two chamber-rim points at this beat. Not saved to the case.</p></>}
+  </section>;
+}
 export function RecordPane({screen,patient,layout}:{screen:Screen,patient?:Case,layout?:Marker}) {
   const {book}=useContext(CaseContext);
   const {title,rows,note}=record(screen.code,patient);
@@ -30,6 +62,7 @@ export function RecordPane({screen,patient,layout}:{screen:Screen,patient?:Case,
     {book.current&&<ReviewLog s={book.current}/>}<a className={css.textLink} href={screenPath('TW-1',demo)}>Review this case’s scan series →</a>
   </CaseReadings></section>;
   return <section className={css.pane} aria-label={title} {...layout}>
+    {patient?.screens.includes(screen.code)&&(screen.code==='FI-9'||screen.code==='FI-10')&&<StructureTools screen={screen.code} caseId={patient.slug}/>}
     <div className={css.instrument}><span className={css.light}/><span>Record / {patient?.patient??screen.name}</span></div>
     <h2>{title}</h2>
     {screen.code==='SY-1'&&note&&<p>{note}</p>}

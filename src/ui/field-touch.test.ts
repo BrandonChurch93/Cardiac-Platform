@@ -36,7 +36,7 @@ const kinds=()=>{
 it('draws four kinds of input and no other: three a visitor types in, and the range',()=>{
   expect(kinds()).toEqual({
     number:['src/app/WallPointEditor.tsx','src/app/WallSketch.tsx'],
-    range:['index.html','src/app/BeatLine.tsx','src/app/TwinIntake.tsx','src/app/Wave.tsx'],
+    range:['index.html','src/app/BeatLine.tsx','src/app/TwinIntake.tsx','src/app/Wave.tsx','src/app/Workspace.tsx'],
     search:['src/app/Workspace.tsx'],
     text:['src/app/SessionPanels.tsx'],
   });
