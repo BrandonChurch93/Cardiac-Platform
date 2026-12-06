@@ -62,16 +62,20 @@
 .wave [type="range"]::-moz-range-thumb{width:var(--wave-thumb);height:var(--touch);border:0;border-radius:0;background:transparent}
 .signal:has([type="range"]:focus-visible) .rail{outline:2px solid var(--accent);outline-offset:7px;border-radius:4px}
 /* The time, written under the head. Its box is the whole row under the axis and does not change; the words stand
-   in it at the head, their end half a longest time to the right of it, and stop at the row's two ends. One line
+   in it at the head, their end half a longest time to the right of it. They stop at the row's left end, and at
+   the right they stop short of the end time (--beat-stop): the head's time never stands on the end time. One line
    always: at the left end the words' room is as narrow as the longest time, and must not fold. */
 .wave .time{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
-.wave .time>span{white-space:nowrap;padding-inline-end:clamp(0px,calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
-/* Half the width of the longest time the axis shows, for words set in equal-width digits. */
-.wave,.scale{--beat-half:2.75ch}
-/* The end labels give way where the time stands. */
+.wave .time>span{white-space:nowrap;padding-inline-end:clamp(var(--beat-stop),calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
+/* Half the width of the longest time the axis shows, for words set in equal-width digits. And how far from the
+   row's right end the time's words stop: the end time's own width (a longest time) and the 14px at which the mask
+   below lets a label show whole. */
+.wave,.scale{--beat-half:2.75ch;--beat-stop:calc(2*var(--beat-half) + 14px)}
+/* The start label gives way where the time stands. The end time never does: the time's words stop short of it, and
+   the gap in this mask stops with them, so the end time is whole wherever the head is. */
 .fade{
-  -webkit-mask-image:linear-gradient(to right,#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) - var(--beat-half) - 14px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) - var(--beat-half) - 4px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) + var(--beat-half) + 4px),#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) + var(--beat-half) + 14px));
-  mask-image:linear-gradient(to right,#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) - var(--beat-half) - 14px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) - var(--beat-half) - 4px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) + var(--beat-half) + 4px),#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) + var(--beat-half) + 14px))}
+  -webkit-mask-image:linear-gradient(to right,#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half) - var(--beat-stop)) - var(--beat-half) - 14px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half) - var(--beat-stop)) - var(--beat-half) - 4px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half) - var(--beat-stop)) + var(--beat-half) + 4px),#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half) - var(--beat-stop)) + var(--beat-half) + 14px));
+  mask-image:linear-gradient(to right,#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half) - var(--beat-stop)) - var(--beat-half) - 14px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half) - var(--beat-stop)) - var(--beat-half) - 4px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half) - var(--beat-stop)) + var(--beat-half) + 4px),#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half) - var(--beat-stop)) + var(--beat-half) + 14px))}
 /* A press on the transport's own buttons (row 6): down a touch, then the release. */
 .tools button{transition:transform var(--beat-release) var(--beat-release-curve)}
 .tools button:active{transform:scale(var(--beat-press));transition:transform var(--beat-down) var(--beat-down-curve)}
@@ -89,7 +93,7 @@
    line's own sheet says where). */
 .ends,.at{position:absolute;left:0;right:0;bottom:0;display:none;font-size:max(12px,var(--text-min));line-height:1.45;pointer-events:none}
 .ends{justify-content:space-between;color:var(--muted)}
-.at{color:var(--accent);text-align:end;white-space:nowrap;padding-inline-end:clamp(0px,calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
+.at{color:var(--accent);text-align:end;white-space:nowrap;padding-inline-end:clamp(var(--beat-stop),calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
 /* Where the rail lies in the beat line's axis, from its top; the hairline of the time under the pointer drops to it. */
 .scale{--beat-rail-y:36px;--beat-tip-drop:var(--beat-rail-y)}
 /* A wide line (the bottom row of a screen at the medium breakpoint and up) has a row for the labels. */
