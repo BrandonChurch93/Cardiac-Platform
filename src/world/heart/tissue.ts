@@ -146,6 +146,15 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       vec3 padTransmission=mix(vec3(1.),vec3(.86,.50,.045),padDepth);
       reflectedLight.directDiffuse*=padTransmission;
       reflectedLight.indirectDiffuse*=padTransmission;
+      // The mixed shoulder transmits some key light into the shadow beside a lobule.
+      // Use the existing tissue weights, excluding vascular cores, not a wider lipid mask.
+      #if NUM_DIR_LIGHTS > 0
+        float shoulder=smoothstep(.018,.19,hFat)*(1.-smoothstep(.085,.72,fat))
+          *(1.-max(max(hC.r,hC.g),max(vessel.r,vessel.g)));
+        float through=max(0.,(nl+.78)/1.78)-max(0.,nl);
+        vec3 shortPath=sqrt(max(material.diffuseColor,vec3(0.)))*vec3(.66,.38,.28);
+        reflectedLight.directDiffuse+=directionalLights[0].color*RECIPROCAL_PI*through*shoulder*shortPath;
+      #endif
       // The pale cut collagen scatters the room's incident diffuse light, not an emissive ring.
       reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31)+wallScatter*vec3(.12,.54,.48);
       reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91)+wallScatter*vec3(.20,.66,.54);`);
