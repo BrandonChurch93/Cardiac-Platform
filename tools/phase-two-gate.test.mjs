@@ -2973,4 +2973,18 @@ describe('an older record line does not pass',()=>{
     expect(fakeRun({layout:[lines[0]],changeIO:atOlder}).ok).toBe(true);
     expect(fakeRun({layout:lines}).ok).toBe(true);
   });
+  // The same hold on three record lines, each with its own pin (the lead's order of 10:59 PM MT, 5 December 2026, on the second
+  // reader's finding): on a list of two the last line is the second line as well, so a gate that gave the second line of three would
+  // pass the test above. The three runs are held in one list, so that a failure tells which line the gate took.
+  it('of three record lines, each with its own pin, the last alone is in force: a judge at the first line\'s pin or at the second line\'s is a HOLD, and a judge at the last line\'s passes',()=>{
+    const first='9'.repeat(64),second='8'.repeat(64),lines=[{...standInLayout[0],judgePin:first},{...standInLayout[0],judgePin:second},standInLayout[0]];
+    expect(new Set([first,second,standInPin]).size).toBe(3);
+    const at=pin=>fakeRun({layout:lines,changeIO:io=>{io.judge=()=>({...standInJudge(),pin});}});
+    expect([first,second,standInPin].map(pin=>at(pin).ok)).toEqual([false,false,true]);
+    for(const pin of [first,second]){
+      const line=at(pin).line('layoutcheck');
+      expect(line,pin).toMatch(/^HOLD: layoutcheck — /);
+      expect(line,pin).toContain('the judge\'s own files at HEAD (tools/layoutcheck without its test files: SHA-256 '+pin+') are not those of the recorded pass ('+standInPin+'); a changed judge needs a fresh recorded pass');
+    }
+  });
 });
