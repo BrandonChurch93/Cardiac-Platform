@@ -42,6 +42,9 @@ test('all four hold: the card no longer waits, and is named with its case', () =
   // the patient's name among other words, and in two text nodes
   const split = read(page([main, card()], {runs: [words('Thu 07:30', {order: 3}), words('Tobias', {order: 4}), words('Vellquern', {order: 5}), words('VT ablation', {order: 6})]}));
   assert.deepEqual([split.faults, split.waits, split.cards.length], [[], [], 1]);
+  // the words are read in the order of their `order` figure, not in the order the record hands them (lead, 5 December 2026, 10:45 PM MT)
+  const handedBackwards = read(page([main, card()], {runs: [words('VT ablation', {order: 6}), words('Vellquern', {order: 5}), words('Tobias', {order: 4}), words('Thu 07:30', {order: 3})]}));
+  assert.deepEqual([handedBackwards.faults, handedBackwards.waits, handedBackwards.cards.map(c => c.case)], [[], [], ['c-0417']]);
   // another entry, whose screen is another: Lucia Fenquell opens on HO-3
   const other = read(page([main, card({card: {href: '/app/case/c-0415/handoff/export/', path: '/app/case/c-0415/handoff/export/', headings: []}})], {runs: [words('Lucia Fenquell')]}));
   assert.deepEqual([other.faults, other.waits, other.cards[0].case], [[], [], 'c-0415']);
@@ -78,7 +81,8 @@ test('condition 2: the painted words hold the patient of exactly one entry', () 
 });
 
 test('condition 3: its address is that entry\'s own', () => {
-  for (const [path, why] of [['/app/case/c-0415/findings/', 'another case'], ['/app/case/c-0417/twin/scan/', 'another screen'], ['/app/case/c-0417/findings', 'no closing stroke'], ['/case/c-0417/findings/', 'not under routes.app']]) {
+  for (const [path, why] of [['/app/case/c-0415/findings/', 'another case'], ['/app/case/c-0417/twin/scan/', 'another screen'], ['/app/case/c-0417/findings', 'no closing stroke'], ['/case/c-0417/findings/', 'not under routes.app'],
+    ['/old/app/case/c-0417/findings/', 'the entry\'s own with more written before it']]) {
     const r = read(page([main, card({card: {href: path, path, headings: []}})]));
     assert.deepEqual(r.waits, [], why); assert.equal(r.faults.length, 1, why);
     assert.deepEqual([r.faults[0].kind, r.faults[0].why], ['panel', 'a card\'s address is its entry\'s own: the path is ' + path + ' and the entry\'s (Tobias Vellquern, c-0417, opens on FI-1) is ' + PATH + ENDS], why);
