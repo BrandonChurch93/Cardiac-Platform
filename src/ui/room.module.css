@@ -510,6 +510,12 @@
   /* The count of Find a case: the last item of the search line, in the line's own flow, as tall
      as a field is at least, in the size and the tone the sheet's count has. */
   .workmain[data-room]>.caseBoard>.boardPane>.filters>span[data-case-count]{flex:none;display:flex;align-items:center;min-height:var(--touch);font-size:var(--text-min);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+  /* The fields of Find a case: each filter takes its own width, which holds its widest option,
+     and the search field takes the rest of the line. The four fields are one height: each label
+     is as tall as the tallest, and its field takes what its words leave. */
+  .workmain[data-room]>.caseBoard>.boardPane>.filters>label:has(>select){flex:none}
+  .workmain[data-room]>.caseBoard>.boardPane>.filters>label>select{display:block}
+  .workmain[data-room]>.caseBoard>.boardPane>.filters>label{align-self:stretch;display:grid;grid-template-rows:auto 1fr}
   /* A folded panel's chip hangs under the top line's right end. The open panel
      starts under it; the stage is not moved. */
   .surface:has(>.topline>.folds)>.workmain[data-room]>.wings{padding-top:var(--touch)}

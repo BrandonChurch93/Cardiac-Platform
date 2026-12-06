@@ -81,6 +81,10 @@ describe.each(['wide','medium'] as const)('from the medium breakpoint up (%s)',s
       expect(pane).toMatch(/^<section\b[^>]*><div class="[^"]*_filters_[^"]*"><label>Search cases<input/);
       const line=whole(pane,pane.indexOf('<div'));
       expect(count(line,/<label>/g)).toBe(4);
+      // The search field's words (the lead's, 7:33 PM MT, 5 December 2026): short enough to show whole at the smallest
+      // medium screen. The label stays. One field, so the sheet below the medium breakpoint draws the same words.
+      expect(line).toMatch(/^<div class="[^"]*"><label>Search cases<input\b[^>]*\bplaceholder="Name or case"[^>]*><\/label>/);
+      expect(count(readFileSync('src/app/Workspace.tsx','utf8'),/placeholder="/g)).toBe(1);
       expect(line.endsWith('</label><span role="status" data-case-count="true">'+config.cases.list.length+' cases</span></div>')).toBe(true);
       expect(count(h,/data-case-count="true"/g)).toBe(1);
       expect(count(pane,/<div class="[^"]*_caseList_[^"]*">/g)).toBe(1);
@@ -182,13 +186,23 @@ it('pins the panel\'s one rule and the rows\' and the list\'s declarations from 
   // The count on IN-3's search line from the medium breakpoint up (the lead's ruling of 7:10 PM MT, 5 December 2026):
   // in the line's own flow, its last item, as tall as a field is at least, in the sheet's count's size and tone.
   expect(bodies('.workmain[data-room]>.caseBoard>.boardPane>.filters>span[data-case-count]')).toEqual(['flex:none;display:flex;align-items:center;min-height:var(--touch);font-size:var(--text-min);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap']);
+  // The fields' widths from the medium breakpoint up (the lead's ruling of 7:33 PM MT, 5 December 2026): each filter
+  // takes its own width, which holds its widest option, and the search field takes the rest. The line's own rules stand.
+  expect(bodies('.workmain[data-room]>.caseBoard>.boardPane>.filters>label:has(>select)')).toEqual(['flex:none']);
+  expect(bodies('.workmain[data-room]>.caseBoard>.boardPane>.filters>label>select')).toEqual(['display:block']);
+  expect(bodies('.filters label')).toEqual(['flex:1;min-width:110px;font-size:max(13px,var(--text-min));color:var(--muted)','flex-basis:40%']);
+  expect(bodies('.filters input,.filters select')).toEqual(['margin-top:4px;width:100%']);
+  // The four fields are one height: each label is as tall as the tallest, and its field takes what its words leave.
+  expect(bodies('.workmain[data-room]>.caseBoard>.boardPane>.filters>label')).toEqual(['align-self:stretch;display:grid;grid-template-rows:auto 1fr']);
   const phone=readFileSync('src/ui/phone.module.css','utf8');
   expect(phone).toContain('.sheetPanel>[data-case-board] [data-case-count]{font-size:var(--text-min);font-weight:var(--weight-glass);font-variant-numeric:tabular-nums;color:var(--muted)}');
 });
-it('reaches the board\'s panel on the two lists and nothing else: the class is named in four rules and drawn once',()=>{
+it('reaches the board\'s panel on the two lists and nothing else: the class is named in seven rules and drawn once',()=>{
   // In the sheets: every rule that names the class hangs it under the board's place in the room.
   const named=rules.filter(r=>/\.boardPane(?![\w-])/.test(r.selector)).map(r=>r.selector);
-  expect(named).toEqual(['.workmain[data-room]>.caseBoard[data-panel-place]>.boardPane','.workmain[data-room]>.caseBoard>.boardPane>*','.workmain[data-room]>.caseBoard>.boardPane>.caseList','.workmain[data-room]>.caseBoard>.boardPane>.filters>span[data-case-count]']);
+  expect(named).toEqual(['.workmain[data-room]>.caseBoard[data-panel-place]>.boardPane','.workmain[data-room]>.caseBoard>.boardPane>*','.workmain[data-room]>.caseBoard>.boardPane>.caseList','.workmain[data-room]>.caseBoard>.boardPane>.filters>span[data-case-count]',
+    '.workmain[data-room]>.caseBoard>.boardPane>.filters>label:has(>select)','.workmain[data-room]>.caseBoard>.boardPane>.filters>label>select',
+    '.workmain[data-room]>.caseBoard>.boardPane>.filters>label']);
   for(const dir of ['src/ui','src/app','src/site'])for(const f of readdirSync(dir).filter(f=>f.endsWith('.css')&&f!=='room.module.css'))
     expect(readFileSync(dir+'/'+f,'utf8'),dir+'/'+f).not.toMatch(/boardPane/);
   // In the product: one element is drawn with it, the section the case lists' own component returns where it is not the sheet's.
