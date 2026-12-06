@@ -24,7 +24,7 @@
 .entrances a:is(:hover,:focus-visible) svg { color: var(--accent); transform: translateY(-4px); }
 .entrances a:active svg { transform: translateY(-1px) scale(.96); }
 
-@media (min-width: 1440px) and (min-height: 940px) {
+@media (min-width: 1440px) and (min-height: 800px) {
   main[data-room] > [data-case-home] > [id="panel-views"] {
     background: none; border: 0; padding: 0; box-shadow: none; transform: none;
     overflow: visible; align-self: center;

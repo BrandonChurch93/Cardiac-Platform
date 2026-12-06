@@ -72,7 +72,7 @@ function room(where:string,selector:string){
   expect(found.length,where+' '+selector).toBeGreaterThan(0);
   return Object.fromEntries(found.flatMap(r=>r.nodes.flatMap(n=>n.type==='decl'?[[n.prop,n.value+(n.important?'!important':'')]]:[])));
 }
-const up='media (min-width:1024px)',mid='media (min-width:1024px) and (not ((min-width:1440px) and (min-height:940px)))',wideOnly='media (min-width:1440px) and (min-height:940px)';
+const up='media (min-width:1024px)',mid='media (min-width:1024px) and (not ((min-width:1440px) and (min-height:800px)))',wideOnly='media (min-width:1440px) and (min-height:800px)';
 const sizes=config.layout.sizes;
 
 it('makes the page as high as the window from the medium breakpoint up, so a result lengthens the panel, not the page',()=>{

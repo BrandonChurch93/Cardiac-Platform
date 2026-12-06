@@ -153,6 +153,21 @@ it('holds the 1440x1200 wing at or under the limit, and leaves the 1440x940 wing
   expect(stands(760)).toBe(760);
 });
 
+// ADDED on the lead's order of 6 December 2026, 3:40 AM MT ("A window at least 1440 wide and at least 800 high is wide."):
+// the smallest wide window, 1440x800, as read from the build (one browser, 3:57 AM MT). The right wing of FI-4 is laid
+// 367 px wide and 631 px high there, and the hook has told it --wing-width 367px and --wing-most 871px.
+const laid1440x800=367,high1440x800=631,told1440x800='871px';
+
+it('holds the 1440x800 wing, the smallest wide window, under the limit as the build tells it',()=>{
+  expect([config.layout.breakpoints.wide,config.layout.breakpoints.wideMinHeight]).toEqual([1440,800]);
+  const depth=sheetDepth(),most=wingMost(laid1440x800,depth,edge1440);
+  // What the hook told the wing in the browser is what the rule gives for the width laid there.
+  expect(most).toBe(told1440x800);
+  // 631 px high: the greatest height does not bite, and the far edge of the farthest line's box is under the limit.
+  expect(high1440x800).toBeLessThan(Number.parseFloat(most!));
+  expect(slantDeg(high1440x800/2-edge1440,laid1440x800,depth)).toBeLessThan(limit);
+});
+
 it('tells a wing its greatest height with its width, and takes both away together',()=>{
   const right=wing(332),settled:Wing[]=[];
   expect(tellWing(right,w=>settled.push(w),'793px')).toBe(true);

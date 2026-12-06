@@ -26,7 +26,8 @@ const clauses = {
 
 function check(ok, reason) { if (!ok) throw Error(reason); }
 // The band of a window. Lead, 5 December 2026, 3:13 AM MT: "The judge reads it from the config by name, the width and
-// layout.breakpoints.wideMinHeight together. A window 1440 wide and under 940 high is medium." The product reads the same
+// layout.breakpoints.wideMinHeight together." The line itself, in place of the one of that hour: "Lead, 6 December 2026, 3:40 AM MT:
+// A window at least 1440 wide and at least 800 high is wide. A window 1440 wide and under 800 high is medium. This is a smaller promise than every laptop: below 1440 wide or 800 high the room stays medium." The product reads the same
 // numbers the same way (src/app/panelLayout.ts). The number is not guessed: breakpoints without it stop the caller.
 export function bandOf(breakpoints, width, height) {
   check(Number.isFinite(breakpoints?.wide) && Number.isFinite(breakpoints?.medium), 'layout.breakpoints must give wide and medium as numbers');

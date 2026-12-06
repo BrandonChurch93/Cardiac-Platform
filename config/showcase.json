@@ -5358,7 +5358,7 @@
     "breakpoints": {
       "wide": 1440,
       "medium": 1024,
-      "wideMinHeight": 940
+      "wideMinHeight": 800
     },
     "phone": {
       "heartTopShare": 0.55,

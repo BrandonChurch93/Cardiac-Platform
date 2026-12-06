@@ -118,10 +118,11 @@ it('applies a declaration only on screens its media conditions admit',()=>{
   expect(applies(['(min-width:1024px) and (max-width:1439px)'],1280,800)).toBe(true);
   expect(applies(['(min-width:1024px) and (max-width:1439px) and (max-height:840px)'],1280,900)).toBe(false);
   // The medium band, written as what the wide band is not.
-  const medium='(min-width:1024px) and (not ((min-width:1440px) and (min-height:940px)))';
+  const medium='(min-width:1024px) and (not ((min-width:1440px) and (min-height:800px)))';
   expect(applies([medium],1280,800)).toBe(true);
-  expect(applies([medium],1920,800)).toBe(true);
-  expect(applies([medium],1440,939.5)).toBe(true);
+  expect(applies([medium],1920,799)).toBe(true);
+  expect(applies([medium],1920,800)).toBe(false);
+  expect(applies([medium],1440,799.5)).toBe(true);
   expect(applies([medium],1920,1080)).toBe(false);
   expect(applies([medium],834,1194)).toBe(false);
   expect(applies(['(prefers-reduced-motion:reduce)'],390,844)).toBe(true);

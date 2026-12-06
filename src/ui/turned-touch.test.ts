@@ -54,3 +54,29 @@ it('lays a link on the turned rail high enough to show the touch size on the scr
   // No more than the next whole pixel over what the turn takes.
   expect(shown(laid-1)).toBeLessThan(touch);
 });
+
+// ADDED on the lead's order of 6 December 2026, 3:40 AM MT ("A window at least 1440 wide and at least 800 high is wide."):
+// the smallest wide window, 1440x800, as read from the build (PL-2, one browser, 3:57 AM MT). The rail is turned there;
+// its padding is 23.04 px (1.6vw) and its border 1 px; its five links are laid 45 px high and show 45.98, 44.81, 45.19,
+// 46.74 and 48.29 px high on the screen.
+const laid1440x800=45,shown1440x800=[45.98,44.81,45.19,46.74,48.29];
+
+it('shows the touch size on the turned rail of the smallest wide window, as read from the build',()=>{
+  expect([config.layout.breakpoints.wide,config.layout.breakpoints.wideMinHeight]).toEqual([1440,800]);
+  const turn=/^perspective\((\d+(?:\.\d+)?)px\) rotateY\((\d+(?:\.\d+)?)deg\)$/.exec(first('.leftWing',wide,'transform')??'');
+  expect(turn,'the rail turns at wide').not.toBeNull();
+  const depth=Number(turn![1]),sin=Math.sin(Number(turn![2])*Math.PI/180),rowDepth=px(first('.wings',null,'perspective')!,{});
+  // The rail's own edge at a window 1440 px wide: the share of the width the sheet gives its padding, and its border.
+  const pad=/^clamp\((\d+)px,([\d.]+)vw,(\d+)px\)$/.exec(flat(first('.leftWing',null,'padding')??'')),border=/^(\d+)px solid/.exec(first('.leftWing',null,'border')??'');
+  expect(pad).not.toBeNull();expect(border).not.toBeNull();
+  const near=Math.min(Number(pad![3]),Math.max(Number(pad![1]),1440*Number(pad![2])/100))+Number(border![1]);
+  expect(near).toBeCloseTo(24.04,2);
+  // The height the sheet lays a link at there is the height the browser laid.
+  const names={'--touch':touch+'px'} as Record<string,string>;
+  for(const d of pick('.leftWing',wide))for(const [prop,value] of Object.entries(d))if(prop.startsWith('--'))names[prop]=value;
+  expect(px(first('.leftWing .navList a',wide,'min-height')??first('.product a:not(.mark)',null,'min-height')!,names)).toBe(laid1440x800);
+  // Every link shows the touch size, and none shows less than its near edge, which is the least the turn leaves.
+  const least=laid1440x800/(1+near*sin/depth)*rowDepth/(rowDepth+near*sin);
+  expect(least).toBeGreaterThanOrEqual(touch);
+  for(const height of shown1440x800){expect(height).toBeGreaterThanOrEqual(touch);expect(height).toBeGreaterThanOrEqual(least-.005);}
+});
