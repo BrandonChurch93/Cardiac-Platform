@@ -92,13 +92,21 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       // One local volume read: long axial cords on the trunks, shorter oblique folds on the ears.
       float trunk=smoothstep(.22,.85,hR.y)*(1.-smoothstep(.10,.80,hR.w));
       float ear=smoothstep(.24,.86,hR.x)*(1.-trunk),fold=0.,lip=0.,localRelief=0.,wallScatter=0.;
+      vec2 axialUV=vec2(q.x+.36*q.y+.72*(mid-.5),q.z-.19*q.y)*vec2(.91,.97);
+      vec2 axialSpan=fwidth(axialUV);
       if(trunk+ear>.001){
-        vec3 axial=vec3(q.x+.36*q.y+.72*(mid-.5),q.z-.19*q.y,q.y*.10)*vec3(.91,.97,.9);
+        vec3 axial=vec3(axialUV,q.y*.09);
         vec3 oblique=vec3(.43*q.x+.20*q.y,.83*q.y-.39*q.x+.26*q.z+1.25*(mid-.5),.27*q.z-.10*q.y);
         float strand=grain(mix(oblique,axial,trunk/max(.001,trunk+ear)));
-        wallScatter=trunk*(smoothstep(.28,.78,strand)-.28)*(.65+.35*veil);
+        // Foreshortened cords must not turn into wire-bright tracks at a grazing edge.
+        float resolved=1.-smoothstep(.16,.62,max(axialSpan.x,axialSpan.y));
+        #ifndef FLAT_SHADED
+          resolved*=smoothstep(.15,.55,abs(dot(normalize(vNormal),normalize(vViewPosition))));
+        #endif
+        float core=(1.-smoothstep(.025,.11,abs(strand-.42)))*smoothstep(.16,.71,mid);
+        wallScatter=trunk*resolved*(.12+.37*strand-.84*core)*(.67+.33*veil);
         fold=ear*(1.-smoothstep(.16,.75,strand))*(.63+.37*hR.z);
-        localRelief=trunk*.22*(strand-.5)+ear*.19*(smoothstep(.17,.84,strand)-.5)*(.45+.55*mid);
+        localRelief=trunk*mix(.035,.22,resolved)*(strand-.5)+ear*.19*(smoothstep(.17,.84,strand)-.5)*(.45+.55*mid);
         lip=trunk*smoothstep(29.,41.,p.y)*smoothstep(.41,.84,dot(normalize(hRestN),normalize(vec3(-.40,1.,.42))));
         wet=clamp(wet*(1.-.77*fold)*(1.-.21*trunk)+.14*trunk*(strand-.5),0.,1.);
         relief+=localRelief;
@@ -117,8 +125,8 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
       reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.25,.095,.044)*edge*(.44+fat);
       // The pale cut collagen scatters the room's incident diffuse light, not an emissive ring.
-      reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31)+wallScatter*vec3(.12,.29,.26);
-      reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91)+wallScatter*vec3(.20,.42,.33);`);
+      reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31)+wallScatter*vec3(.12,.54,.48);
+      reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91)+wallScatter*vec3(.20,.66,.54);`);
   };
   m.customProgramCacheKey=()=> 'registered-tissue-v1-'+(heavy?'study':'live');return m;
 }
