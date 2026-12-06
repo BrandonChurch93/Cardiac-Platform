@@ -75,11 +75,13 @@ html:has(.pb-story) {
 .pb-story[data-active-section="S-7"] > .pb-frame {
   align-items: flex-start;
   padding: max(85px, 10svh) 11% 0 0;
+  clip-path: inset(var(--specimen-top, max(85px, 10svh)) 0 -100svh);
 }
 .pb-story[data-active-section="S-7"] > .pb-frame > figure[class] {
   align-self: flex-start;
   width: 37%;
   height: 40svh;
+  transform: translateY(var(--case-specimen-travel, 0px));
 }
 .pb-story .pb-case-figures {
   display: grid;
@@ -165,7 +167,7 @@ html:has(.pb-story) {
    keep their own layouts. Short viewports keep a scrollable document. */
 @media (max-width: 650px) {
   .pb-story { --specimen-top: 162px; }
-  .pb-story:is([data-active-section="S-7"],[data-active-section="S-8"]) > .pb-frame { padding-top: var(--specimen-top); }
+  .pb-story:is([data-active-section="S-7"],[data-active-section="S-8"]) > .pb-frame { padding-top: var(--specimen-top); background: transparent; }
   .pb-story:not([data-active-section="S-1"],[data-active-section="S-7"],[data-active-section="S-8"]) > .pb-frame > figure[class] {
     height: calc(100% - var(--specimen-top));
   }
