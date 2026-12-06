@@ -192,18 +192,43 @@ test('the chain by what the page states: at wide the chip whose aria-controls is
   // no chip came at all: failed, below medium as above it
   assert.match(chainVerdict([st('rest', [a]), st('open', [b])], 'sheets', config).faults[0], /"Working copy sheet" left the view, but no chip stands for it/);
 });
-test('a chip nobody can press: which of the three was read, no press made, the kit\'s line; below medium failed only where one chip came (ruling 50)', () => {
+test('a chip nobody can press: which of the three was read, no press made, the kit\'s line; below medium failed only where one chip came (ruling 50)', async () => {
   // the kit's sentence stands once in the config, in one row of motion.interactions, and the reason names that row
   assert.equal(configText.split(KIT_CHIP).length - 1, 1); const row = config.motion.interactions.find(x => x.moves.includes(KIT_CHIP)), kit = 'The kit: "Pressing the chip opens it again." (config/showcase.json, motion.interactions n ' + row.n + ', "' + row.name + '"; ACTS.md, ruling 50).';
   // which of the three: no control; the browser's own word first; aria-disabled "true"; a census word with neither behind it is said as that
   assert.equal(noPressKind(null), 'no-control'); assert.equal(noPressKind({off: {i: 3, browser: true, aria: null}}), 'browser-disabled'); assert.equal(noPressKind({off: {i: 3, browser: true, aria: 'true'}}), 'browser-disabled');
   assert.equal(noPressKind({off: {i: 3, browser: false, aria: 'true'}}), 'aria-disabled'); assert.equal(noPressKind({off: {i: 3, browser: false, aria: 'false'}}), 'disabled'); assert.equal(noPressKind({off: null}), 'disabled');
+  // The first of the three says what was read and no more (the lead, December 5, 2026, 6:43 PM MT): what the judge owner's census
+  // lists as a control, by its own test, and that it lists none on the chip or in it. The two lines of census.mjs the words name
+  // are held here as they stand: if what the census lists as a control changes, this goes red and the words are read again.
+  const censusLines = readFileSync(join(root, 'tools/layoutcheck/census.mjs'), 'utf8').split('\n');
+  assert.equal(censusLines[96], "  const targetSel = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=link],[role=slider],' +");
+  assert.equal(censusLines[97], "    '[role=checkbox],[role=switch],[role=radio],[role=menuitem],[role=option],[tabindex]:not([tabindex=\"-1\"]),[contenteditable=\"\"],[contenteditable=true]';");
+  // THE FOURTH WORD IS A GUARD (the lead, December 5, 2026, 6:43 and 6:59 PM MT). The census's `disabled` comes true in one line
+  // only, held here as it stands: by `:disabled` or by aria-disabled "true", the two the reading names. No page can make a
+  // census `disabled` with neither behind it, so the word 'disabled' is never read from a page; if this line moves, this goes
+  // red and the guard is read again.
+  assert.equal(censusLines[150], "      row.target = {disabled: e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true', pointerEvents: s.pointerEvents,");
+  assert.equal(censusLines.filter(l => /\bdisabled:/.test(l)).length, 1);
+  assert.match(noPressSays({chip: 'panel-rhythm', element: 'div.chip', panel: 'panel-rhythm', afterPress: 2, came: 1, kind: 'disabled', control: {element: 'button', name: 'Rhythm +', browser: false, aria: 'false'}}, 'wide', config).words, /holds a control \(button\) that the census reads disabled at rest\. No press was made\./);
+  // WHAT STOPPED THE CHAIN, in the record (the lead, 6:59 PM MT): "cannot be pressed" is said only where the page itself says
+  // it, the two disabled kinds. Where the census lists no control with a part in view, that is said and no more.
+  const {stoppedSays} = await import('./acts.mjs'); assert.equal(typeof stoppedSays, 'function');
+  assert.equal(stoppedSays('panel-rhythm', 'div.chip', null), 'the census lists no control with a part in view on the chip "panel-rhythm" or in it, so no press was made');
+  assert.equal(stoppedSays(null, 'div.chip', null), 'the census lists no control with a part in view on the chip (div.chip) or in it, so no press was made');
+  assert.equal(stoppedSays(null, null, null), 'the census lists no control with a part in view on the chip (a chip) or in it, so no press was made');
+  assert.equal(stoppedSays('panel-rhythm', 'div.chip', {off: {i: 3, browser: true, aria: null}}), 'the chip "panel-rhythm" holds a control that cannot be pressed: the browser reports it disabled (:disabled)');
+  assert.equal(stoppedSays('panel-rhythm', 'div.chip', {off: {i: 3, browser: false, aria: 'true'}}), 'the chip "panel-rhythm" holds a control that the page says is not to be pressed: it states aria-disabled "true"');
+  assert.equal(stoppedSays('panel-rhythm', 'div.chip', {off: null}), 'the chip "panel-rhythm" holds a control that the census reads disabled at rest, so no press was made');
+  for (const k of [null, {off: null}]) assert.doesNotMatch(stoppedSays('panel-rhythm', 'div.chip', k), /holds no control|cannot be pressed|nothing in it/);
+  const unseen = 'is not seen to hold a control: the judge owner\'s census lists as a control a link with an href, a button, a form field, a summary, and an element with a pressable role, a tabindex other than -1 or contenteditable (tools/layoutcheck/census.mjs, lines 97 and 98), and at rest it lists none with a part in view on the chip or in it';
   const button = (browser, aria) => ({element: 'button', name: 'Rhythm +', browser, aria}), n = (kind, control, more = {}) => ({chip: 'panel-rhythm', element: 'div.chip', panel: 'panel-rhythm', afterPress: 2, came: 1, kind, control, ...more});
   // wide and medium: failed for each of the three, whatever came; the words say which, that no press was made, and carry the kit's line
   for (const band of ['wide', 'medium']) {
     const none = noPressSays(n('no-control', null), band, config), off = noPressSays(n('browser-disabled', button(true, null)), band, config), aria = noPressSays(n('aria-disabled', button(false, 'true'), {came: 2}), band, config);
     assert.deepEqual([none.result, off.result, aria.result], ['failed', 'failed', 'failed']);
-    assert.equal(none.words, 'The oldest panel "panel-rhythm" folded into a chip after press 2, and the chip that names its place (div.chip, aria-controls "panel-rhythm") holds no control at rest (the census lists none in it or on it): there is nothing in it to press. No press was made. ' + kit);
+    assert.equal(none.words, 'The oldest panel "panel-rhythm" folded into a chip after press 2, and the chip that names its place (div.chip, aria-controls "panel-rhythm") ' + unseen + '. No press was made. ' + kit);
+    assert.ok(!none.words.includes('holds no control') && !none.words.includes('nothing in it to press'), 'the reason does not say bare that the chip holds no control, nor that nothing in it can be pressed');
     assert.equal(off.words, 'The oldest panel "panel-rhythm" folded into a chip after press 2, and the chip that names its place (div.chip, aria-controls "panel-rhythm") holds a control (button) that the browser itself reports disabled at rest (:disabled): the browser gives it no press. No press was made. ' + kit);
     assert.equal(aria.words, 'The oldest panel "panel-rhythm" folded into a chip after press 2, and the chip that names its place (div.chip, aria-controls "panel-rhythm") holds a control (button) that states aria-disabled "true" at rest: the page itself says it is not to be pressed. No press was made. ' + kit);
     for (const x of [none, off, aria]) assert.ok(!x.words.includes('did not open it again'), 'no press was made, and the reason does not say one was');
@@ -216,7 +241,9 @@ test('a chip nobody can press: which of the three was read, no press made, the k
   assert.equal(one.words, 'After press 1 the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip, words "Findings +"). It holds a control (button) that the browser itself reports disabled at rest (:disabled): the browser gives it no press. No press was made. ' + ground);
   const said = noPressSays(sheet('aria-disabled', button(false, 'true')), 'sheets', config); assert.equal(said.result, 'failed'); assert.ok(said.words.includes('It holds a control (button) that states aria-disabled "true" at rest: the page itself says it is not to be pressed. No press was made. ' + ground));
   const bare = noPressSays(sheet('no-control', null, {chip: null}), 'sheets', config); assert.equal(bare.result, 'failed');
-  assert.equal(bare.words, 'After press 1 the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip). It holds no control at rest (the census lists none in it or on it): there is nothing in it to press. No press was made. ' + ground);
+  assert.equal(bare.words, 'After press 1 the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip). It ' + unseen + '. No press was made. ' + ground.replace('then it cannot be pressed to open it again', 'then the census lists no control to press it by and open it again'));
+  assert.ok(!bare.words.includes('holds no control') && !bare.words.includes('nothing in it to press') && !bare.words.includes('cannot be pressed'), 'below medium too, and the ground says what was read');
+  assert.ok(ground.includes('then it cannot be pressed to open it again'), 'the two disabled words keep the ground as it was');
   // twin: two chips came with the one press, or the count is not known: the ground does not reach, unproven for each of the three, never failed
   for (const came of [2, 3, null]) for (const x of [sheet('browser-disabled', button(true, null), {came}), sheet('aria-disabled', button(false, 'true'), {came}), sheet('no-control', null, {chip: null, came})]) {
     const two = noPressSays(x, 'sheets', config); assert.equal(two.result, 'unproven'); assert.match(two.words, /No press was made\. Below medium a chip stands for a panel only by the press \(ACTS\.md, ruling 49\): with more than one chip come, the judge cannot say that the one it cannot press is the one that stands for "Findings sheet", so the clause is neither passed nor failed \(ACTS\.md, ruling 50\)\.$/); }

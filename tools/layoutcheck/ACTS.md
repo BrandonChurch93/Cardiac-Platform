@@ -285,15 +285,45 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     - Below medium, where two or more chips came with the one press, the ground does not reach and the clause is UNPROVEN
       for all three, with the reason. This turns the "failed" a disabled chip read there before this ruling into
       "unproven". "It is not a loosening: nothing that did not pass now passes, and the reason says what was read" (the lead).
-    - "Cannot be pressed" is a fact of the page, not the judge's own limit. A chip that holds no control at all (the judge
-      owner's census lists no control in it or on it: the same test at every width) is the first of the three. A chip that
-      holds a control which only lacks a name is not: a visitor can press it, and this judge, which tells a chip below
+    - "Cannot be pressed" is said only where the page itself says it: the two disabled kinds (the lead, December 5, 2026,
+      6:59 PM MT). Of the first of the three the reading says what it read and no more: the judge owner's census lists no
+      control with a part in view on the chip or in it (the same test at every width). The record's own word for what
+      stopped the chain (`chain.stopped`) says the same. A chip that
+      holds a control which only lacks a name is not one of the three: a visitor can press it, and this judge, which tells a chip below
       medium by the name of its control, does not. That one stays UNPROVEN in ruling 49's words, which gain that a control
       without a name was found.
     - Which of the two words a disabled control carries is the reading's own claim, read in the same call inside the page
       as the census (`claimsIn`: for a chip, itself and every element in it that matches `:disabled` or carries an
       `aria-disabled`, with both as they stand). Where the browser reports a control disabled and it states
       `aria-disabled="true"` as well, the reason names the browser's word first and says the other.
+    - What the first of the three says (the lead, December 5, 2026, 6:43 PM MT). The reason says what was read and no more:
+      what the judge owner's census lists as a control, by its own test (`census.mjs`, lines 97 and 98, `targetSel`: a link
+      with an href, a button, a form field, a summary, and an element with a pressable role, a tabindex other than -1 or
+      contenteditable), and that at rest it lists none with a part in view on the chip or in it. It does not say bare that
+      the chip holds no control, nor that nothing in it can be pressed. The result does not change: failed at wide and
+      medium, and below medium by the ground. The reading's own test holds the two lines of `census.mjs` as they stand.
+    - Named limit: a chip that hears a press itself without holding a control, an element in the chip that hears one and
+      is none of what the census lists as a control, and a control in the chip that has no part in view all read as no
+      control. No press is tried on the chip's own box.
+    - The third of those (the lead, December 5, 2026, 6:59 PM MT): a control the census does list in the chip, with no
+      part in view, is dropped by this reading's own filter (`acts.mjs`, `stateOf`, its first line:
+      `c.elements.filter(e => e.visible)`), and the result stands as built: it reads as the first of the three, and no
+      press is tried on the chip's box. LIMIT, not built: the reason's words do not yet tell it from a chip where the
+      census lists nothing. They say "at rest it lists none with a part in view on the chip or in it", which is true of
+      both. The words that would tell them apart (that the census lists a control there, what it is and its box, that no
+      part of it is in view, and that the dropping is this reading's own filter) are ruled and owed; they need a page
+      of their own with its twin.
+    - The fourth word is a guard (the lead, 6:43 and 6:59 PM MT). The census's `disabled` comes true in one line only
+      (`census.mjs`, line 151: `e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true'`), by the two ways
+      the reading names. A `disabled` attribute on an element that is no form control makes neither true: the census
+      reads that control not disabled, and the chip is pressed. So no page reaches the word "that the census reads
+      disabled at rest"; it stays for a record that holds a census `disabled` with neither word behind it, its result as
+      built, and the reading's own test holds line 151 as it stands.
+    - Named limit: below medium "exactly one chip came" is read by words. A chip that stands after the press with words a
+      chip carried before it is not counted as come, so one chip with words of its own that cannot be pressed fails
+      whatever other chips stand: ruling 51 is not carried past its own case, where no chip with words of its own came
+      (the lead, 6:43 PM MT). The path with a press reads the same way: the chip that came is pressed, and a press that
+      does not open the panel fails, whatever other chips stand.
     - Pages: `chip-no-control`, `chip-disabled` and `chip-aria-disabled`, each at wide and at phone (failed, by the words);
       `chips-two-disabled` at phone (two chips came, the first disabled: unproven); `chip-nameless` at phone (unproven,
       with the gained words). Twins: `fold` at wide and phone (satisfied); `chip-disabled` at phone against
@@ -306,6 +336,15 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     come as the other left. Where no chip stands after the press with such words, "no chip stands for it" is read and
     the clause fails as before. This rule is built below medium only, as ordered; at wide and medium a chip is told by the
     place it names, and the like case there (a chip that names the place before the press and after it) is not built.
+    - Named limit (the lead, December 5, 2026, 6:43 PM MT): by words alone the narrow case and the wide one are one case.
+      Below medium a fold with no chip of its own words reads unproven wherever any chip stands before and after with its
+      words, so a panel that truly shrank to no chip beside an older chip reads unproven, not failed. The press that would
+      tell the two apart (that chip pressed, and the sheet it brings up read) is not built; the lead holds it, to be
+      ordered if a product screen ever reads unproven by this ruling.
+    - At wide and medium the like case stands as built, failed, and nothing is built for it (the lead, 6:43 PM MT): there
+      the page states the place a chip names, and a fold with which no chip came that names a place no chip named before
+      reads "no chip stands for it". If the product ever shows a chip that names the place of a panel that is open, the
+      view goes to the lead.
     - Pages: `chip-returns` at phone (unproven). Twin: `restated` at phone (no chip stands after the press: failed).
 
 ## What a pass's self-test shows of the acts, and what it does not

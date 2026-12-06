@@ -17,7 +17,7 @@ const ink = share => '(' + share.toFixed(1) + ' to one decimal place';
 // The kit's line as the reason of a chip nobody can press carries it (ACTS.md, ruling 50), up to the number of the config's row.
 const kitChip = 'The kit: "Pressing the chip opens it again." (config/showcase.json, motion.interactions n ';
 // Which of the three was read, and the one ground on which the three fail below medium, as the reason prints them.
-const noControl = 'holds no control at rest (the census lists none in it or on it): there is nothing in it to press';
+const noControl = 'is not seen to hold a control: the judge owner\'s census lists as a control a link with an href, a button, a form field, a summary, and an element with a pressable role, a tabindex other than -1 or contenteditable (tools/layoutcheck/census.mjs, lines 97 and 98), and at rest it lists none with a part in view on the chip or in it';
 const byBrowser = 'that the browser itself reports disabled at rest (:disabled): the browser gives it no press';
 const byAria = 'that states aria-disabled "true" at rest: the page itself says it is not to be pressed';
 const ground = 'Either that chip stands for "Findings sheet", and then it cannot be pressed to open it again; or it does not, and then the panel that left folded into no chip (the same row: "The oldest panel moves back and shrinks to a chip."): the kit\'s line fails both ways. ' + kitChip;
@@ -131,7 +131,7 @@ export const actsFixtures = [
   // press a panel left and exactly ONE chip came, and that chip cannot be pressed. Either it stands for the panel, and then
   // it cannot be pressed to open it again, or it does not, and then the panel that left folded into no chip.
   // Twin of all three: fold at phone above, satisfied; and chips-two-disabled below, where the ground does not reach.
-  fx('chip-no-control', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip). It ' + noControl + '. No press was made. ' + ground}),
+  fx('chip-no-control', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip). It ' + noControl + '. No press was made. ' + ground.replace('then it cannot be pressed to open it again', 'then the census lists no control to press it by and open it again')}),
   fx('chip-disabled', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip, words "Findings +"). It holds a control (button) ' + byBrowser + '. No press was made. ' + ground}),
   fx('chip-aria-disabled', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip, words "Findings +"). It holds a control (button) ' + byAria + '. No press was made. ' + ground}),
   // Two chips came with the one press and the one the judge would press is disabled: the ground does not reach, and a chip

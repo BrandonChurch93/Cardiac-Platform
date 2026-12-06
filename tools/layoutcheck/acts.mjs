@@ -107,9 +107,9 @@ const lite = s => ({panels: s.panels.map(p => ({role: p.role, name: p.says, ...(
 export const UNSTATED = {wide: 'states no id', medium: 'states no id', sheets: 'states no aria-label'};
 export const unstatedOf = (s, band, when) => s.panels.filter(p => p.says === null).map(p => ({element: p.desc, role: p.role, when, why: UNSTATED[band]}));
 const centre = b => [Math.round(b[0] + b[2] / 2), Math.round(b[1] + b[3] / 2)];
-// A CHIP NOBODY CAN PRESS (ruling 50). Three are read, each at rest, in the look the act already waits for: a chip that holds no
-// control at all, a chip whose control the browser itself reports disabled, and a chip whose control states aria-disabled
-// "true". No press is made on any of the three. The reason says which of the three was read, that no press was made, and
+// A CHIP NOBODY CAN PRESS (ruling 50). Three are read, each at rest, in the look the act already waits for: a chip in which the
+// census lists no control with a part in view, a chip whose control the browser itself reports disabled, and a chip whose
+// control states aria-disabled "true". No press is made on any of the three. The reason says which of the three was read, that no press was made, and
 // carries the kit's line.
 //   At wide and medium the page states which chip stands for the panel (its aria-controls), and the clause FAILS: the first
 //   two cannot be pressed, and the third is the page's own statement against the kit's sentence.
@@ -120,11 +120,25 @@ const centre = b => [Math.round(b[0] + b[2] / 2), Math.round(b[1] + b[3] / 2)];
 // kind: which of the three, as the visit read it ('disabled': the census read the control disabled and the claims hold neither
 // word for it, which the one call inside the page should never give).
 export const KIT_CHIP = 'Pressing the chip opens it again.';
+// The first of the three says what was read and no more (the lead, December 5, 2026, 6:43 PM MT): what the judge owner's census
+// lists as a control, by its own test (census.mjs, targetSel, the two lines named), and that it lists none with a part in view
+// on the chip or in it. It does not say bare that the chip holds no control, nor that nothing in it can be pressed: a chip that
+// hears a press itself, and an element in it that hears one and is none of what the census lists, read the same, and no press
+// is tried on the chip's own box (ACTS.md, ruling 50, named limit). The reading's own test holds the two lines as they stand.
+const UNSEEN = 'is not seen to hold a control: the judge owner\'s census lists as a control a link with an href, a button, a form field, a summary, and an element with a pressable role, a tabindex other than -1 or contenteditable (tools/layoutcheck/census.mjs, lines 97 and 98), and at rest it lists none with a part in view on the chip or in it';
 export const noPressKind = control => !control ? 'no-control' : control.off?.browser ? 'browser-disabled' : control.off?.aria === 'true' ? 'aria-disabled' : 'disabled';
+// What stopped the chain where no press was made on a chip, in the record's own words (the lead, December 5, 2026, 6:59 PM MT):
+// "cannot be pressed" is said only where the page itself says it, the two disabled kinds. Where the census lists no control
+// with a part in view on the chip or in it, that is said and no more. The fourth word is a guard no page reaches (ACTS.md, ruling 50).
+export const stoppedSays = (chip, element, control) => { const who = 'the chip ' + (chip === null ? '(' + (element ?? 'a chip') + ')' : '"' + chip + '"'), kind = noPressKind(control);
+  return kind === 'no-control' ? 'the census lists no control with a part in view on ' + who + ' or in it, so no press was made'
+    : kind === 'browser-disabled' ? who + ' holds a control that cannot be pressed: the browser reports it disabled (:disabled)'
+    : kind === 'aria-disabled' ? who + ' holds a control that the page says is not to be pressed: it states aria-disabled "true"'
+    : who + ' holds a control that the census reads disabled at rest, so no press was made'; };
 export function noPressSays(n, band, config) {
   const row = config.motion.interactions.find(x => typeof x.moves === 'string' && x.moves.includes(KIT_CHIP)), c = n.control, sheets = band === 'sheets', P = '"' + n.panel + '"';
   const folds = row ? row.moves.replace(KIT_CHIP, '').trim() : '', el = n.element ?? 'a chip';
-  const which = n.kind === 'no-control' ? 'holds no control at rest (the census lists none in it or on it): there is nothing in it to press'
+  const which = n.kind === 'no-control' ? UNSEEN
     : n.kind === 'browser-disabled' ? 'holds a control (' + c.element + ') that the browser itself reports disabled at rest (:disabled)' + (c.aria === 'true' ? ' and that states aria-disabled "true"' : '') + ': the browser gives it no press'
     : n.kind === 'aria-disabled' ? 'holds a control (' + c.element + ') that states aria-disabled "true" at rest: the page itself says it is not to be pressed'
     : 'holds a control (' + c.element + ') that the census reads disabled at rest';
@@ -132,7 +146,7 @@ export function noPressSays(n, band, config) {
   if (!sheets) return {result: 'failed', words: 'The oldest panel ' + P + ' folded into a chip after press ' + n.afterPress + ', and the chip that names its place (' + el + ', aria-controls "' + n.chip + '") ' + which + '. No press was made. ' + kit};
   const words = n.chip === null ? '' : ', words "' + n.chip + '"';
   if (n.came === 1) return {result: 'failed', words: 'After press ' + n.afterPress + ' the panel ' + P + ' left the view and exactly one chip came with that press (' + el + words + '). It ' + which + '. No press was made. '
-    + 'Either that chip stands for ' + P + ', and then it cannot be pressed to open it again; or it does not, and then the panel that left folded into no chip' + (folds ? ' (the same row: "' + folds + '")' : '') + ': the kit\'s line fails both ways. ' + kit};
+    + 'Either that chip stands for ' + P + ', and then ' + (n.kind === 'no-control' ? 'the census lists no control to press it by and open it again' : 'it cannot be pressed to open it again') + '; or it does not, and then the panel that left folded into no chip' + (folds ? ' (the same row: "' + folds + '")' : '') + ': the kit\'s line fails both ways. ' + kit};
   return {result: 'unproven', words: 'After press ' + n.afterPress + ' the panel ' + P + ' left the view and ' + (n.came ?? 'an unknown number of') + ' chips came with that press. The one the judge would press (' + el + words + ') ' + which + '. No press was made. '
     + 'Below medium a chip stands for a panel only by the press (' + cite(49) + '): with more than one chip come, the judge cannot say that the one it cannot press is the one that stands for ' + P + ', so the clause is neither passed nor failed (' + cite(50) + ').'};
 }
@@ -192,8 +206,8 @@ export function chainVerdict(steps, band, config) {
     if (!sheets) { chip = fresh.find(c => c.name === gone[0]);
       if (!chip && fresh.some(c => c.name === null || c.name === undefined)) { out.unclear.push(what + ' and "' + gone[0] + '" left the view; a chip came (' + (fresh.find(c => c.name === null || c.name === undefined).element ?? 'a chip') + ') that names no place (it has no aria-controls), so the page does not state that it stands for "' + gone[0] + '" (' + cite(49) + ')'); return; }
       if (!chip) { out.faults.push(what + ' and "' + gone[0] + '" left the view, but no chip stands for it: the chip that came names ' + fresh.map(c => '"' + c.name + '"').join(' and ') + ' by its aria-controls (' + cite(49) + ')'); return; } }
-    // A chip that came below medium and carries no words. Where it holds no control at all, nothing in it can be pressed by
-    // anyone: that is a fact of the page, and the visit says which it read (ruling 50). Where it holds a control that only
+    // A chip that came below medium and carries no words. Where the census lists no control with a part in view on it or in
+    // it, the visit says so and which of the three it read, and no more (ruling 50). Where it holds a control that only
     // lacks a name, a visitor can press it and this judge, which tells a chip by the name of its control, does not: unproven.
     const wordless = sheets && (chip.name === null || chip.name === undefined);
     if (wordless && chip.control !== 'none') { out.unclear.push(what + ' and "' + gone[0] + '" left the view; a chip came (' + (chip.element ?? 'a chip') + ') that holds no control with a name, so it cannot be pressed to show which panel it stands for (' + cite(49) + ')'
@@ -736,7 +750,7 @@ async function work(page, save, where, config, {act: did, load: loadAgain}, stat
         // not disabled is tried at its middle, and whether the press lands is the page's own word at that point, asked inside the act.
         if (!chip?.control || chip.control.disabled) { const k = chip?.control ?? null, element = chip?.desc ?? v.pending.element ?? null;
           chain.noPress = {chip: v.pending.chip, element, panel: v.pending.panel, afterPress: steps.length - 1, came: v.came ?? null, kind: noPressKind(k), control: k ? {element: k.desc, name: k.name, browser: k.off?.browser ?? null, aria: k.off?.aria ?? null} : null};
-          chain.stopped = 'the chip ' + (v.pending.chip === null ? '(' + (element ?? 'a chip') + ')' : '"' + v.pending.chip + '"') + ' holds no control that can be pressed'; break; }
+          chain.stopped = stoppedSays(v.pending.chip, element, k); break; }
         if (!await act('chip', centre(chip.control.box), chip.control.name, {reopens: v.pending.panel}, chip.control.i)) break;
         chain.chipPresses++;
       } else {
