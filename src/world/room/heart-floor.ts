@@ -31,15 +31,15 @@ vec4 returned(vec2 uv){
   float fall=exp(-range/27.)*band;
   return vec4(texture2D(heartMap,uv).rgb,1.)*fall;
 }
+vec4 centerReturn(vec2 uv){
+  // Filter returned light, never raw depth. Missing tissue contributes zero.
+  vec2 px=uv/texel-.5,lo=(floor(px)+.5)*texel,f=fract(px);
+  return mix(mix(returned(lo),returned(lo+vec2(texel.x,0.)),f.x),
+             mix(returned(lo+vec2(0.,texel.y)),returned(lo+texel),f.x),f.y);
+}
 vec4 tap(vec2 uv,vec2 offset,float w){
-  // Filter returned light, not raw depth. Each colour comes from the centre
-  // of the texel whose depth admitted it; missing tissue contributes zero.
-  // The outer taps name the footprint edges. Set their interpolation centres
-  // one texel inward so reconstruction never widens the mirror's 2.4-texel reach.
-  vec2 center=sign(offset)*mix(abs(offset),max(abs(offset)-1.,0.),step(vec2(2.),abs(offset)));
-  vec2 px=uv/texel-.5+center,lo=(floor(px)+.5)*texel,f=fract(px);
-  return w*mix(mix(returned(lo),returned(lo+vec2(texel.x,0.)),f.x),
-               mix(returned(lo+vec2(0.,texel.y)),returned(lo+texel),f.x),f.y);
+  // Each outer tap uses one texel's colour and that same texel's depth and ray.
+  return w*returned((floor(uv/texel+offset)+.5)*texel);
 }
 // Look straight up from this floor station at three physical heights. Reproject
 // into the existing reflected depth and accept only a nearby real underside.
@@ -69,7 +69,7 @@ void main(){
   float grazing=.15+.32*pow(1.-incidence,3.);
   // A rubbed finish spreads the reflected source along the floor; every
   // tap still needs a real tissue depth, never a painted halo or duplicate.
-  vec4 c=tap(uv,vec2(0.),.20);
+  vec4 c=.20*centerReturn(uv);
   c+=tap(uv,vec2(1.,0.),.14)+tap(uv,vec2(-1.,0.),.14);
   c+=tap(uv,vec2(0.,1.),.14)+tap(uv,vec2(0.,-1.),.14);
   c+=tap(uv,vec2(2.4,2.4),.06)+tap(uv,vec2(-2.4,2.4),.06);
