@@ -1,7 +1,7 @@
 import {BYTE,FIELDS,FIELD_MAX_MM,FIELD_MIN_MM,toByte,type TissueMap} from './tissue-fields';
 import {cellOf,HALF_CELL,type ChartFrame} from './tissue-chart';
 import {patchCurve,patchFade,type PatchCurve} from './tissue-place';
-import {WAVE_LOOK} from './wave-look';
+import {KEY_ENVELOPE,WAVE_LOOK} from './wave-look';
 
 /** The term the tissue's shader works for the layers in the tissue: the scar, and the channels through it.
  *
@@ -85,7 +85,7 @@ const head=`
 uniform float tissueOn;uniform sampler2D tissueMap;uniform vec2 tissueSize;uniform vec4 tissueChartU;uniform vec4 tissueChartV;
 uniform vec4 tissueScar;uniform vec3 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
 uniform float restingWeave;
-uniform sampler2D waveArrival;uniform vec2 waveClock;
+uniform sampler2D waveArrival;uniform vec2 waveClock;uniform vec4 waveEnvelope;
 // Recover integer bytes before reconstructing ticks. No hardware filtering across dead cells.
 vec4 waveCell(ivec2 cell){
   if(any(lessThan(cell,ivec2(0)))||any(greaterThanEqual(cell,ivec2(tissueSize))))return vec4(0.);
@@ -104,11 +104,11 @@ vec3 waveAt(vec2 chart,ivec2 own){
   float txy=(xy.a==c.a&&(x.a==c.a||y.a==c.a))?waveTicks(xy):.5*(tx+ty);
   float age=waveClock.x-mix(mix(a,tx,f.x),mix(ty,txy,f.x),f.y)*waveClock.y;
   if(age<=0.||age>=${glsl(WAVE_LOOK.shoulderEndMs)})return vec3(0.);
-  float rise=smoothstep(0.,${glsl(WAVE_LOOK.riseMs)},age);
-  float cooling=smoothstep(${glsl(WAVE_LOOK.riseMs)},${glsl(WAVE_LOOK.shoulderEndMs)},age);
-  float core=1.-smoothstep(${glsl(WAVE_LOOK.riseMs)},${glsl(WAVE_LOOK.coreEndMs)},age);
+  float rise=smoothstep(0.,waveEnvelope.x,age);
+  float cooling=smoothstep(waveEnvelope.x,${glsl(WAVE_LOOK.shoulderEndMs)},age);
+  float core=1.-smoothstep(waveEnvelope.x,waveEnvelope.y,age);
   vec3 heat=mix(vec3(1.,${glsl(WAVE_LOOK.headGreen)},${glsl(WAVE_LOOK.headBlue)}),vec3(1.),cooling);
-  return heat*rise*(${glsl(WAVE_LOOK.coreLight)}*core+${glsl(WAVE_LOOK.shoulderLight)}*(1.-cooling));
+  return heat*rise*(waveEnvelope.z*core+waveEnvelope.w*(1.-cooling));
 }
 `;
 const body=(patch:string,scar:string,channels:string)=>`
@@ -178,12 +178,13 @@ export type TermUniforms={
   /** The light of each channel now: look.layers.channels.glow times the channel's level. */
   tissueChannels:{value:[number,number,number]};
   waveArrival:{value:unknown};waveClock:{value:[number,number]};
+  waveEnvelope:{value:readonly [number,number,number,number]};
   restingWeave:{value:number};
 };
 export function termUniforms():TermUniforms{
   return {tissueOn:{value:0},tissueMap:{value:null},tissueSize:{value:[1,1]},tissueChartU:{value:[0,0,0,0]},tissueChartV:{value:[0,0,0,0]},
     tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]},
-    waveArrival:{value:null},waveClock:{value:[0,0]},restingWeave:{value:0}};
+    waveArrival:{value:null},waveClock:{value:[0,0]},waveEnvelope:{value:KEY_ENVELOPE},restingWeave:{value:0}};
 }
 /** The chart's frame as the program takes it: axis and what to add, so that dot((rest,1),it) is the place on the chart. */
 export function chartUniform(frame:ChartFrame):{u:[number,number,number,number];v:[number,number,number,number]}{
