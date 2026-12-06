@@ -1,5 +1,7 @@
 import React,{useEffect} from 'react';
 import css from '../ui/phone.module.css';
+import look from '../ui/beat.module.css';
+import {AxisTip,axisVars,beatMotion,useAxisPointer} from './BeatAxis';
 import {fixed} from './panelLayout';
 import {useBeatState,type Beat} from './beat';
 import {ResetView} from './hairlines/ResetView';
@@ -23,16 +25,27 @@ export function BeatLine({beat,trace,inBand=false}:{beat:Beat,trace:string,inBan
   const share=position/duration,words=useRateWords(rate?rate.value+' '+rate.unit:null);
   // The line runs from the moment it mounts, and tells the scene so; held under a study frame.
   useEffect(()=>{beat.start()},[beat]);
+  // The pointer over the axis: the time under it, a press to a place (the head glides there) and a drag (it follows the hand).
+  const axis=useAxisPointer(Math.round(duration));
   return <section className={css.beat} aria-label="Wave playback" data-beat-line={playing?'playing':'paused'} {...(inBand?undefined:fixed('chrome'))}>
-    <button type="button" className={css.beatPlay} onClick={()=>beat.play(!playing)} aria-label={playing?'Pause wave':'Play wave'}>
+    <button type="button" className={css.beatPlay} style={beatMotion} onClick={()=>beat.play(!playing)} aria-label={playing?'Pause wave':'Play wave'}>
       <svg viewBox="0 0 24 24" aria-hidden="true">{playing?<path d="M8 5v14M16 5v14"/>:<path d="M8 5l11 7-11 7z"/>}</svg>
     </button>
     <label className={css.beatAxis}>
       <span className={css.sr}>Scrub wave time in milliseconds</span>
-      <svg className={css.beatTrace} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={trace}/></svg>
-      <i className={css.beatHead} aria-hidden="true" data-follows-time="place" style={{left:share*100+'%'}}/>
-      <input type="range" min="0" max={figure(duration)} step="1" value={Math.round(position)} aria-valuetext={figure(position)+' of '+figure(duration)+' ms'}
-        onChange={e=>beat.seek(Number(e.target.value))}/>
+      {/* The axis: everything in it but the range input is drawn for the eye and not read out. The time under the head
+          changes its words and their place inside a box that does not change; the head changes its place only. */}
+      <span className={css.beatScale+' '+look.scale} style={axisVars(share,duration)} data-beat-glide={axis.glide&&!playing?'true':undefined} data-beat-over={axis.hover?'true':undefined} data-beat-press={axis.pressed?'true':undefined} {...axis.handlers}>
+        <svg className={css.beatTrace} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={trace}/></svg>
+        <svg className={css.beatTrace+' '+look.lit} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={trace}/></svg>
+        <span className={look.rail} aria-hidden="true"/><span className={look.ticks} aria-hidden="true"/>
+        <span className={look.ends+' '+look.fade} aria-hidden="true"><span>0</span><span>{figure(duration)} ms</span></span>
+        <span className={look.at} aria-hidden="true" data-follows-time="words">{figure(position)} ms</span>
+        <i className={css.beatHead} aria-hidden="true" data-follows-time="place" style={{left:share*100+'%'}}/>
+        <input type="range" min="0" max={figure(duration)} step="1" value={Math.round(position)} aria-valuetext={figure(position)+' of '+figure(duration)+' ms'}
+          onChange={e=>beat.seek(Number(e.target.value))}/>
+        <AxisTip hover={axis.hover}/>
+      </span>
     </label>
     {rate&&<span ref={words.words} className={words.drawn?css.beatRate:css.beatRate+' '+css.sr} data-beat-rate="true">{rate.value} {rate.unit}</span>}
     <label className={css.beatSpeed}><span className={css.sr}>Playback speed</span>

@@ -1,0 +1,100 @@
+/* The look the two bottom lines share: the wave screen's transport (src/app/Wave.tsx) and the beat line of every
+   other screen (src/app/BeatLine.tsx). One trace, one rail, one head, one way to show a time.
+
+   Each line hands its axis three things (src/app/BeatAxis.tsx): --beat-at, where the head stands, as a share of
+   the axis; --beat-tick, how far apart the tick marks are, as a share of the axis; and the times and curves of
+   config motion as --beat-* (no time and no curve is typed in this sheet).
+
+   Nothing here changes a box with the time. The rail's fill, the trace's bright part, the place of the time's
+   words and the gap in the end labels are all paint inside boxes that keep their size and place, so a still
+   picture and a playing one lay out alike. */
+
+/* --beat-at is a percentage the browser can move between two values: a press to a place glides everything that
+   follows the head (fill, bright part, words) in one move. An engine that does not know @property jumps instead. */
+@property --beat-at{syntax:"<percentage>";inherits:true;initial-value:0%}
+
+/* ---- Parts both lines draw ---- */
+
+/* The rail: the view's accent from the start to the head, a hairline from there on. */
+.rail{position:absolute;left:0;right:0;top:var(--beat-rail-y,50%);height:var(--beat-rail,2px);margin-top:calc(var(--beat-rail,2px)/-2);border-radius:2px;pointer-events:none;
+  background:linear-gradient(to right,var(--accent) 0 var(--beat-at),color-mix(in srgb,var(--faint) 55%,transparent) var(--beat-at) 100%)}
+/* The tick marks across it: one every --beat-tick, and one at the end. */
+.ticks{position:absolute;left:0;right:0;top:calc(var(--beat-rail-y,50%) - var(--beat-tick-h,8px)/2);height:var(--beat-tick-h,8px);border-right:1px solid var(--muted);pointer-events:none;opacity:.7;
+  background:repeating-linear-gradient(to right,var(--muted) 0 1px,transparent 1px var(--beat-tick))}
+/* The trace's bright part: the same path again, lit, shown only in the stretch that ends at the head (config
+   motion row 19: "The trace draws with a bright head"). */
+.lit{pointer-events:none;filter:drop-shadow(0 0 3px var(--accent));
+  -webkit-mask-image:linear-gradient(to right,transparent calc(var(--beat-at) - 16%),#000 var(--beat-at),transparent var(--beat-at));
+  mask-image:linear-gradient(to right,transparent calc(var(--beat-at) - 16%),#000 var(--beat-at),transparent var(--beat-at))}
+.lit path{stroke:var(--ink);stroke-width:2.4}
+/* The time under the pointer, above the axis, with a hairline down to the rail. It comes at once (row 34, no dwell). */
+.tip{position:absolute;z-index:3;bottom:calc(100% - var(--beat-tip-y,0px));transform:translateX(-50%);padding:1px 8px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);font-size:max(12px,var(--text-min));line-height:1.45;white-space:nowrap;pointer-events:none;
+  animation:tipIn var(--beat-tip-in) var(--beat-tip-curve) both}
+.tip::after{content:"";position:absolute;left:50%;top:100%;height:var(--beat-tip-drop,0px);border-left:1px solid var(--line)}
+@keyframes tipIn{from{opacity:0;translate:0 var(--beat-tip-rise)}to{opacity:1;translate:0 0}}
+
+/* ---- The wave screen's transport ---- */
+
+/* The thumb of the transport's range input is this wide; the input is one thumb wider than the axis, half at each
+   end, so the thumb's middle runs the axis from end to end and the head comes to stand under the press. */
+.wave{--wave-thumb:16px;--beat-rail:3px;--beat-tick-h:11px}
+/* The trace as bright and as firm as the approved picture's. */
+.wave .plot path{stroke:var(--ink);stroke-width:2}
+.wave .plot .lit path{stroke-width:2.4}
+.wave[data-beat-glide="true"]{transition:--beat-at var(--beat-settle) var(--beat-settle-curve)}
+.wave[data-beat-glide="true"] .plot i{transition:left var(--beat-settle) var(--beat-settle-curve)}
+.signal{position:relative;--beat-tip-y:17px;--beat-tip-drop:calc(clamp(28px,3.8vh,44px) + 10px)}
+/* The plot stands in front of the scrubber's row, so the head's dot is drawn over the rail; it takes no press. */
+.wave .plot{z-index:1;pointer-events:none}
+.wave .lit{position:absolute;inset:0}
+/* The head: the room's line, as high as the plot, with a stem down to the rail and a dot on it. The dot lights
+   under the pointer and under a press (rows 5 and 6). */
+.plot i::after{content:"";position:absolute;left:-1px;top:100%;height:10px;border-left:1px solid var(--accent)}
+.plot i::before{content:"";position:absolute;left:-7px;top:calc(100% + 3.5px);width:13px;height:13px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 0 var(--glow);transition:box-shadow var(--beat-light-out) linear}
+.wave[data-beat-over="true"] .plot i::before{box-shadow:0 0 0 5px var(--glow);transition:box-shadow var(--beat-light-in) linear}
+.wave[data-beat-press="true"] .plot i::before{box-shadow:0 0 0 8px var(--glow),0 0 12px var(--accent);transition:box-shadow var(--beat-down) var(--beat-down-curve)}
+/* The range input itself is not drawn: the rail, the ticks and the head are. It keeps its place, its height and
+   its keys. It is named by its kind: the transport's markup is held as written and gives it no class. */
+.wave [type="range"]{opacity:0;width:calc(100% + var(--wave-thumb));max-width:none;margin:0 calc(var(--wave-thumb)/-2);-webkit-appearance:none;appearance:none;touch-action:pan-y}
+.wave [type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--wave-thumb);height:var(--touch);border:0;border-radius:0;background:transparent}
+.wave [type="range"]::-moz-range-thumb{width:var(--wave-thumb);height:var(--touch);border:0;border-radius:0;background:transparent}
+.signal:has([type="range"]:focus-visible) .rail{outline:2px solid var(--accent);outline-offset:7px;border-radius:4px}
+/* The time, written under the head. Its box is the whole row under the axis and does not change; the words stand
+   in it at the head, their end half a longest time to the right of it, and stop at the row's two ends. One line
+   always: at the left end the words' room is as narrow as the longest time, and must not fold. */
+.wave .time{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
+.wave .time>span{white-space:nowrap;padding-inline-end:clamp(0px,calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
+/* Half the width of the longest time the axis shows, for words set in equal-width digits. */
+.wave,.scale{--beat-half:2.75ch}
+/* The end labels give way where the time stands. */
+.fade{
+  -webkit-mask-image:linear-gradient(to right,#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) - var(--beat-half) - 14px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) - var(--beat-half) - 4px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) + var(--beat-half) + 4px),#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) + var(--beat-half) + 14px));
+  mask-image:linear-gradient(to right,#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) - var(--beat-half) - 14px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) - var(--beat-half) - 4px),transparent calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) + var(--beat-half) + 4px),#000 calc(clamp(var(--beat-half),var(--beat-at),100% - var(--beat-half)) + var(--beat-half) + 14px))}
+/* A press on the transport's own buttons (row 6): down a touch, then the release. */
+.tools button{transition:transform var(--beat-release) var(--beat-release-curve)}
+.tools button:active{transform:scale(var(--beat-press));transition:transform var(--beat-down) var(--beat-down-curve)}
+
+/* ---- The beat line's axis (the box inside its label that holds the trace, the head and the range input) ---- */
+.scale{position:absolute;inset:0;display:block}
+.scale[data-beat-glide="true"]{transition:--beat-at var(--beat-settle) var(--beat-settle-curve)}
+.scale[data-beat-glide="true"] i{transition:left var(--beat-settle) var(--beat-settle-curve)}
+/* The head's dot, on the rail, at the foot of the head's line. */
+.scale i::before{content:"";position:absolute;left:50%;bottom:0;width:var(--beat-dot,9px);height:var(--beat-dot,9px);margin:0 0 calc(var(--beat-dot,9px)/-2) calc(var(--beat-dot,9px)/-2);border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 0 var(--glow);transition:box-shadow var(--beat-light-out) linear}
+.scale[data-beat-over="true"] i::before{box-shadow:0 0 0 4px var(--glow);transition:box-shadow var(--beat-light-in) linear}
+.scale[data-beat-press="true"] i::before{box-shadow:0 0 0 7px var(--glow),0 0 10px var(--accent);transition:box-shadow var(--beat-down) var(--beat-down-curve)}
+/* The end labels and the time under the head: drawn where the line is wide enough to give them a row (the beat
+   line's own sheet says where). */
+.ends,.at{position:absolute;left:0;right:0;bottom:0;display:none;font-size:max(12px,var(--text-min));line-height:1.45;pointer-events:none}
+.ends{justify-content:space-between;color:var(--muted)}
+.at{color:var(--accent);text-align:end;white-space:nowrap;padding-inline-end:clamp(0px,calc(100% - var(--beat-at) - var(--beat-half)),calc(100% - 2*var(--beat-half)))}
+/* Where the rail lies in the beat line's axis, from its top; the hairline of the time under the pointer drops to it. */
+.scale{--beat-rail-y:36px;--beat-tip-drop:var(--beat-rail-y)}
+/* A wide line (the bottom row of a screen at the medium breakpoint and up) has a row for the labels. */
+@container (min-width:880px){
+  .scale{--beat-rail-y:70px;--beat-dot:13px;--beat-rail:3px;--beat-tick-h:11px}
+  .ends{display:flex}
+  .at{display:block}
+}
