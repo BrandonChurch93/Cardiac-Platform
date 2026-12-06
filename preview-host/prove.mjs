@@ -67,28 +67,40 @@ const see=()=>page.evaluate(()=>({href:location.href,path:window.__pbHost?.path(
   links:[...document.querySelectorAll('a[href]')].map(a=>{const u=window.__pbHost.virtual(a.href);return u.origin===location.origin?u.pathname:null;}).filter(Boolean)}));
 const known=new Set([...rows.keys(),cfg.routes.probe,'/credits/']),astray=seen=>[...new Set(seen.links.filter(l=>!known.has(l)&&!/\.[a-z0-9]+$/i.test(l)))];
 const lean=({links,pictures,...rest})=>({...rest,pictures:pictures.length,picturesLoaded:pictures.filter(p=>p[0]).length,pictureKinds:[...new Set(pictures.map(p=>p[1]))],linksAstray:astray({links})});
-async function heart(wait=8000){
-  const until=Date.now()+wait;let last=null;
+// The heart of a row. The pass waits, up to HEART_LIMIT ms from the moment the row has settled, for a canvas with a box
+// inside #priorbeat-heart (the product's own host of the heart), and takes its tissue reading there, not at the largest
+// canvas in view. It goes on reading until tissue is on 2% of that canvas or the limit is reached. Every row says, in
+// words, which it was: "heart read", "no heart host" (no such host in the page at the limit), or "limit reached" (with
+// what was missing), and carries the milliseconds waited: canvasMs to the canvas, tissueMs to tissue on 2% of it.
+const HEART_LIMIT=30000;
+async function heart(){
+  const start=Date.now();let canvasMs=null,last=null;
   for(;;){
     const box=await page.evaluate(()=>{
-      const boxes=[...document.querySelectorAll('canvas')].map(c=>c.getBoundingClientRect()).filter(b=>b.width>50&&b.height>50&&b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth);
-      if(!boxes.length)return null;const b=boxes.sort((a,b)=>b.width*b.height-a.width*a.height)[0],x=Math.max(0,b.left),y=Math.max(0,b.top);
-      return {x,y,width:Math.min(innerWidth,b.right)-x,height:Math.min(innerHeight,b.bottom)-y};});
-    if(box){
-      const {data,info}=await sharp(await page.screenshot({clip:box})).raw().toBuffer({resolveWithObject:true});let red=0;
+      const host=document.getElementById('priorbeat-heart');if(!host)return {host:false};
+      const boxes=[...host.querySelectorAll('canvas')].map(c=>c.getBoundingClientRect()).filter(b=>b.width>50&&b.height>50&&b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth);
+      if(!boxes.length)return {host:true};const b=boxes.sort((a,b)=>b.width*b.height-a.width*a.height)[0],x=Math.max(0,b.left),y=Math.max(0,b.top);
+      return {host:true,x,y,width:Math.min(innerWidth,b.right)-x,height:Math.min(innerHeight,b.bottom)-y};});
+    if(box.width){
+      canvasMs??=Date.now()-start;
+      const {data,info}=await sharp(await page.screenshot({clip:{x:box.x,y:box.y,width:box.width,height:box.height}})).raw().toBuffer({resolveWithObject:true});let red=0;
       for(let i=0;i<data.length;i+=info.channels){const r=data[i],g=data[i+1],b=data[i+2];if(r>90&&r-b>30&&r-g>10)red++;}
       last={canvas:[info.width,info.height],tissuePixels:red,share:Number((red/(info.width*info.height)).toFixed(4))};
-      if(last.share>=0.02)return last;
+      if(last.share>=0.02)return {said:'heart read',canvasMs,tissueMs:Date.now()-start,...last};
     }
-    if(Date.now()>until)return last;await page.waitForTimeout(400);
+    const waitedMs=Date.now()-start;
+    if(waitedMs>HEART_LIMIT)return !box.host?{said:'no heart host',waitedMs}
+      :last?{said:'limit reached',what:'the canvas inside the heart host was there; tissue was under 2% of it',canvasMs,waitedMs,...last}
+      :{said:'limit reached',what:'no canvas with a box inside the heart host',waitedMs};
+    await page.waitForTimeout(250);
   }
 }
 const settle=async want=>{try{await page.waitForFunction(t=>document.title===t&&!!document.querySelector('h1'),want,{timeout:10000});return true;}catch{return false;}};
-const report={made:new Date().toISOString(),output:out,mount,first,pages:[],reloads:[],workers:{},heart:{},environment:{},windowAsked};
+const report={made:new Date().toISOString(),output:out,mount,first,pages:[],reloads:[],workers:{},heart:{},environment:{},windowAsked,heartLimitMs:HEART_LIMIT};
 
 // 1. The site.
 where='site';await page.goto(real(cfg.routes.site),{waitUntil:'load'});
-const siteOk=await settle(title(rows.get(cfg.routes.site)));report.heart.site=await heart(20000);
+const siteOk=await settle(title(rows.get(cfg.routes.site)));report.heart.site=await heart();
 report.environment=await page.evaluate(()=>{const tried=name=>{try{void window[name];return 'read';}catch(e){return e.name;}};
   return {windowOrigin:window.origin,locationOrigin:location.origin,localStorage:tried('localStorage'),sessionStorage:tried('sessionStorage'),appendedByHost:window.__standInAppended??0,
     top:window.top===window,frames:window.length};});
@@ -111,7 +123,7 @@ for(const a of list){
   where=a.url;await tallyWorkers();
   const response=await page.goto(real(a.url),{waitUntil:'load'}),ok=await settle(title(a)),seen=await see();
   const row={url:a.url,code:a.code,group:a.group,window:await page.evaluate(()=>innerWidth+'x'+innerHeight),status:response?.status()??null,settled:ok,address:short(seen.href),path:seen.path,meta:seen.meta,h1:seen.h1,notFound:seen.notFound,
-    fromSlash:seen.fromSlash,leaves:seen.leaves,linksAstray:astray(seen),pictures:seen.pictures.length,picturesLoaded:seen.pictures.filter(p=>p[0]).length,heart:await heart(a.group==='SY'?1500:8000)};
+    fromSlash:seen.fromSlash,leaves:seen.leaves,linksAstray:astray(seen),pictures:seen.pictures.length,picturesLoaded:seen.pictures.filter(p=>p[0]).length,heart:await heart()};
   // An address in a folder the host does not serve under its own name: a reload on that screen, at its served address.
   if(servedPath(a.url)!==a.url){
     where=a.url+' (reload at its served address)';await tallyWorkers();const again=await page.reload({waitUntil:'load'}),reOk=await settle(title(a)),re=await see();
@@ -193,7 +205,12 @@ console.log('further links taken and left by Back: '+more.length+'; not as they 
 console.log('site: '+JSON.stringify(report.site));console.log('entry: '+JSON.stringify(report.entry));
 console.log('application addresses reached by a link: '+report.reachedByLink.length+(first?'':' of '+app.length+'; not reached by a link: '+report.notReachedByLink.length));
 console.log('reloads at an address reached by a link: '+report.reloads.length+'; not as they should be: '+report.reloads.filter(r=>!r.settled||!r.sameAddress||r.notFound||r.linksAstray.length).length+' ('+report.reloads.map(r=>r.section+' '+r.path).join(', ')+')');
-console.log('heart on the site: '+JSON.stringify(report.heart.site)+'; pages with a canvas: '+report.pages.filter(p=>p.heart).length+', with tissue on 2% or more of it: '+report.pages.filter(p=>p.heart&&p.heart.share>=0.02).length);
+const hearts=report.pages.map(p=>({url:p.url,...p.heart})),read=hearts.filter(h=>h.said==='heart read'),ms=(list,k)=>{const v=list.map(h=>h[k]).sort((a,b)=>a-b);return v.length?v[0]+' / '+v[v.length>>1]+' / '+v[v.length-1]:'none';};
+console.log('heart of each row, read at the canvas inside #priorbeat-heart, limit '+HEART_LIMIT+' ms: rows '+hearts.length+'; heart read: '+read.length+'; no heart host: '+hearts.filter(h=>h.said==='no heart host').length+'; limit reached: '+hearts.filter(h=>h.said==='limit reached').length);
+for(const h of hearts.filter(h=>h.said!=='heart read'))console.log('  '+h.url+' | '+h.said+(h.what?' | '+h.what:'')+' | waited '+h.waitedMs+' ms'+(h.canvas?' | canvas '+h.canvas.join('x')+', tissue '+h.tissuePixels+' px, share '+h.share:''));
+console.log('ms waited by the rows whose heart was read, least / middle / most: to the canvas '+ms(read,'canvasMs')+'; to tissue on 2% of it '+ms(read,'tissueMs'));
+console.log('ms waited, each row (to the canvas, to tissue on 2%): '+hearts.map(h=>h.url+' '+(h.said==='heart read'?h.canvasMs+', '+h.tissueMs:h.said+' at '+h.waitedMs)).join('; '));
+console.log('heart on the site: '+JSON.stringify(report.heart.site)+'; in the application on entering: '+JSON.stringify(report.entry.heart));
 console.log('workers: '+JSON.stringify(report.workers));
 console.log('local study: '+JSON.stringify(report.study));
 console.log('credits: '+JSON.stringify(report.credits));

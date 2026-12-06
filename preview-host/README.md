@@ -43,7 +43,14 @@ load anything here and is unchanged.
   same byte for byte; each row says which of these it had. The figure is the pixels of the whole window that
   pass r>90, r-b>30, r-g>10, with their mean colour. The figure `prove.mjs` prints for the heart is NOT such a
   count: it is the first photograph in which the heart reaches 2% of its canvas, at whatever instant that is,
-  in a 1440x900 window, and says only that a heart is drawn.
+  and says only that a heart is drawn.
 - `prove.mjs --window WIDTHxHEIGHT` gives the one browser that window (1440x900 unless named). Every row
   opened by address carries the window the page itself read, and the first line printed counts the rows
   by that window. Nothing else in the pass changes with it.
+- The heart of each row in `prove.mjs`: the pass waits, up to 30000 ms from the moment the row has settled, for
+  a canvas with a box inside `#priorbeat-heart`, and takes the tissue reading at that canvas, not at the
+  largest canvas in view; it goes on reading until tissue is on 2% of that canvas or the limit is reached.
+  Each row says in words which it was ("heart read", "no heart host", "limit reached" with what was missing)
+  and carries the milliseconds waited to the canvas and to tissue on 2% of it; the second includes the time
+  the photographs themselves took. Before this the pass read the largest canvas in view for 8 seconds (1.5
+  on the system screens, 20 on the site), so a figure from this rule is never laid beside an earlier one.
