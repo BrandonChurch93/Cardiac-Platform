@@ -49,6 +49,51 @@ export function outlineOf({b, c, canvases = null, differ = STAGE.differ, bodySum
     heart: bodies[0] ?? null, nextBodies: bodies.slice(1, 6), pixelsOutsideHeart: bodies.slice(1).reduce((s, x) => s + x.pixels, 0)};
 }
 
+// WHAT STANDS OVER THE HEART (panelZones/panels-outside-heart-outline; lead, 5 December 2026, 5:34 PM MT). Four pictures of the still
+// page: b (text hidden), c (canvases hidden as well), d (text and every marked element hidden, canvases shown) and e (the same with
+// the canvases hidden). The heart's shape is read from d and e as `drawn` is read from b and c above: every pixel that changed by
+// `differ` levels or more inside a canvas, joined by sides and corners, the largest body. In d nothing marked stands over it, so the
+// shape is whole where a panel covers it in b. A pixel is a panel's paint where it lies in that panel's box ([left, top, width,
+// height], cut to the picture) and the picture changed by `differ` or more when the marked elements were hidden, with the canvases
+// shown (b against d) or hidden (c against e). `onHeartPixels` counts the painted pixels that are the heart's; `onHeartBox` is their
+// box (left, top, right, bottom). A panel with `hidden: false` was not hidden by the style and is not read. No mask is kept.
+export function coverOf({b, c, d, e, canvases = null, panels = [], differ = STAGE.differ}) {
+  const W = d.width, H = d.height;
+  for (const p of [b, c, e]) if (p.width !== W || p.height !== H) throw Error('the four pictures are not one size');
+  const far = (x, y, i) => { const p = i * 3; return Math.max(Math.abs(x.data[p] - y.data[p]), Math.abs(x.data[p + 1] - y.data[p + 1]), Math.abs(x.data[p + 2] - y.data[p + 2])) >= differ; };
+  const label = new Int32Array(W * H), stack = new Int32Array(W * H), bodies = [];
+  if (canvases) { for (const [x, y, w, h] of canvases) for (let py = Math.max(0, Math.floor(y)); py < Math.min(H, Math.ceil(y + h)); py++) label.fill(-2, py * W + Math.max(0, Math.floor(x)), py * W + Math.max(Math.max(0, Math.floor(x)), Math.min(W, Math.ceil(x + w)))); }
+  else label.fill(-2);
+  for (let i = 0; i < W * H; i++) label[i] = label[i] === -2 && far(d, e, i) ? -1 : 0; // -1: changed inside a canvas, not yet joined
+  for (let i = 0; i < W * H; i++) {
+    if (label[i] !== -1) continue;
+    const id = bodies.length + 1; let n = 0, top = 0, l = W, t = H, r = -1, bt = -1;
+    stack[top++] = i; label[i] = id;
+    while (top) {
+      const k = stack[--top], x = k % W, y = (k - x) / W;
+      n++; if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > bt) bt = y;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const X = x + dx, Y = y + dy;
+        if ((dx || dy) && X >= 0 && Y >= 0 && X < W && Y < H && label[Y * W + X] === -1) { label[Y * W + X] = id; stack[top++] = Y * W + X; }
+      }
+    }
+    bodies.push({id, pixels: n, box: [l, t, r + 1, bt + 1]});
+  }
+  bodies.sort((p, q) => q.pixels - p.pixels);
+  const bare = x => ({pixels: x.pixels, box: x.box}), heart = bodies[0] ?? null;
+  const read = p => {
+    if (!p.hidden) return {...p, paintedPixels: null, onHeartPixels: null, onHeartBox: null};
+    const [x, y, w, h] = p.box, x0 = Math.max(0, Math.floor(x)), x1 = Math.min(W, Math.ceil(x + w)), y0 = Math.max(0, Math.floor(y)), y1 = Math.min(H, Math.ceil(y + h));
+    let painted = 0, on = 0, l = W, t = H, r = -1, bt = -1;
+    for (let py = y0; py < y1; py++) for (let px = x0; px < x1; px++) { const i = py * W + px;
+      if (!far(b, d, i) && !far(c, e, i)) continue;
+      painted++;
+      if (heart && label[i] === heart.id) { on++; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > bt) bt = py; } }
+    return {...p, paintedPixels: painted, onHeartPixels: heart ? on : null, onHeartBox: on ? [l, t, r + 1, bt + 1] : null};
+  };
+  return {differ, canvases, drawn: {bodies: bodies.length, largest: heart ? bare(heart) : null, next: bodies.slice(1, 4).map(bare)}, heart: heart ? bare(heart) : null, panels: panels.map(read)};
+}
+
 // The largest joined body of changed pixels against the box the scene's readout gives for the heart (CSS px, not clipped).
 // Each side must agree within `tolerance` px after the readout's box is clipped to the window.
 export function againstReadout({drawn, box, width, height, tolerance}) {

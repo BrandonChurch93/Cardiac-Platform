@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
 const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
-  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings', height = 'visible-heart-height-share';
+  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings', height = 'visible-heart-height-share', outside = 'panels-outside-heart-outline';
 // A fourth argument: words that the reason of a named clause must hold, so what the judge prints is itself held to a fixture.
 const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
 // A page in a window of its own, not one of the config's four sizes: the name and the size say the window.
@@ -351,5 +351,26 @@ export const fixtures = [
   fx('readout-heart-height-short', 'wide', {[height]: F}, {[height]: 'under the least allowed 0.6291 (checks.heartFill.share 0.6790648246546227 less checks.heartFill.tolerance 0.05)'}),
   fx('readout-heart-height-tall', 'wide', {[height]: F}, {[height]: 'over the most allowed 0.7291 (checks.heartFill.share 0.6790648246546227 and checks.heartFill.tolerance 0.05)'}),
   fx('readout-heart-height-disagrees', 'wide', {[height]: U}, {[height]: 'disagree by more than 2 px (provisional), so which drawn body is the heart is not shown and its height is not read'}),
-  fx('heart-height-no-readout', 'wide', {[height]: U}, {[height]: 'no scene readout on this page'})
+  fx('heart-height-no-readout', 'wide', {[height]: U}, {[height]: 'no scene readout on this page'}),
+  // THE PANELS AND THE HEART'S SHAPE (lead's order, 5 December 2026, 4:50 PM and 5:34 PM MT; judge.mjs, panelsOutside; cover.test.mjs).
+  // "Panels stand in two wings outside the heart's outline." The heart's shape and each panel's paint are read from the judge's own
+  // pictures, the marked elements hidden. The panels where they stand on every other page: none on the heart. An opaque panel over
+  // the heart's side, and one of glass. A panel inside the heart's box in the corner its shape leaves bare: satisfied, which a box
+  // could not say. An opaque panel over the heart with no readout, and with a readout whose box the pictures do not bear out: the
+  // heart is not witnessed, so nothing is held to it. Below medium, a sheet that rises over the heart's lower part.
+  fx('readout-panels-clear-of-heart', 'wide', {[outside]: S}, {[outside]: 'none of the 2 panel(s) on this view paints a pixel on the heart\'s shape'}),
+  fx('readout-panels-clear-of-heart', 'medium', {[outside]: S}, {[outside]: 'none of the 1 panel(s) on this view paints a pixel on the heart\'s shape'}),
+  fx('readout-panels-clear-of-heart', 'phone', {[outside]: S}, {[outside]: 'none of the 1 panel(s) on this view paints a pixel on the heart\'s shape'}),
+  fx('readout-panel-over-heart', 'wide', {[outside]: F}, {[outside]: '1 of the 2 panel(s) on this view paints on the heart\'s shape: section.panel (supporting) on '}),
+  fx('readout-panel-over-heart', 'medium', {[outside]: F}, {[outside]: '1 of the 1 panel(s) on this view paints on the heart\'s shape: section.panel (main) on '}),
+  fx('readout-glass-panel-over-heart', 'wide', {[outside]: F}, {[outside]: '1 of the 2 panel(s) on this view paints on the heart\'s shape: section.panel (supporting) on '}),
+  fx('readout-panel-in-heart-box-corner', 'wide', {[outside]: S}, {[outside]: 'the shape is read from the judge\'s pictures because the page states the heart\'s outline only as a box'}),
+  fx('panel-over-heart-no-readout', 'wide', {[outside]: U}, {[outside]: 'no scene readout on this page, so which drawn body is the heart is not shown and no panel is held to it'}),
+  fx('readout-panel-over-heart-box-disagrees', 'wide', {[outside]: U}, {[outside]: 'disagree by more than 2 px (provisional), so which drawn body is the heart is not shown and no panel is held to it'}),
+  fx('readout-sheet-over-heart', 'phone', {[outside]: F}, {[outside]: '1 of the 1 panel(s) on this view paints on the heart\'s shape: section.panel (main) on '}),
+  // A panel whose box lies over the heart's side and which paints nothing in that part of it: what is read is the panel's paint.
+  fx('readout-panel-box-over-heart-paints-nothing-there', 'wide', {[outside]: S}, {[outside]: 'none of the 2 panel(s) on this view paints a pixel on the heart\'s shape'}),
+  // Panels with a 2 s fade of their own: hidden and shown again by the judge with no fade, so the last picture equals the first and
+  // the capital height is read from every word as on any other page.
+  fx('readout-panels-fade-by-transition', 'wide', {[outside]: S, [cap]: S}, {[outside]: 'none of the 2 panel(s) on this view paints a pixel on the heart\'s shape'})
 ];

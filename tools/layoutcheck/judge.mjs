@@ -521,6 +521,53 @@ export function heartHeight({tuple, config, still}) {
     : say('satisfied', read + ', within ' + lowest.toFixed(4) + ' to ' + highest.toFixed(4) + ' (checks.heartFill.share ' + share + ', checks.heartFill.tolerance ' + tolerance + ')' + how, more);
 }
 
+// PANELS OUTSIDE THE HEART'S OUTLINE (lead's order, 5 December 2026, 4:50 PM and 5:34 PM MT; panelZones/panels-outside-heart-outline).
+// The limit: "Panels stand in two wings outside the heart's outline." The kit's framing check (kit/02-SUBJECT.md): "Nothing covers the
+// heart: no panel, chip or line of text overlaps the heart's outline." The lead, 5:34 PM: "The sentence names that the shape is read
+// from the picture because the page states the outline only as a box."
+// Who is asked: every element in view that is marked main, supporting, sheet or popover (the judge's own panel kind less the card,
+// which is ruled "one press and no panel"). Chips, cards, lines of text and hairlines are the next clause's and are not read here.
+// What is read: the heart's shape and each panel's paint, both from the judge's own pictures (outline.mjs, coverOf; visit.mjs,
+// hideMarked). The shape is the heart's only where the page's readout gives the heart's box, says the frame is frozen, did not change
+// between the pictures, and the largest drawn body with the marks hidden is that box within READOUT_PX (provisional): the readout is
+// a claim and the pictures are what is measured, as for the heart's height. Anything short of that is unproven and says which.
+// One painted pixel on the shape is an overlap: the kit gives no figure for how much may overlap, and none is made here. The 8 levels
+// are the stage's own figure for a changed pixel (outline.mjs, STAGE.differ); it has no kit source and is printed each time.
+// A panel that holds the heart's host, or is it, is not hidden by the style and is not read: unproven, by name.
+// The cover of the marks stands as for every clause of the panel kind (held, below): a role fault of the panel kind fails where the
+// pictures show no overlap, and a surface outside every mark leaves it unproven. A marked stage does not hold this clause.
+export const PANELS_READ = ['main', 'supporting', 'sheet', 'popover'];
+export function panelsToHide(census) {
+  if (!census?.elements) return [];
+  const host = census.host?.i ?? null, own = host === null ? null : census.elements.find(e => e.i === host), inside = host === null || own ? null : census.elements.find(e => (e.ancestors ?? []).includes(host));
+  const above = own ? own.ancestors ?? [] : inside ? inside.ancestors.slice(inside.ancestors.indexOf(host) + 1) : [];
+  return census.elements.filter(e => PANELS_READ.includes(e.role) && e.visible).map(e => ({i: e.i, element: e.desc, role: e.role, box: e.visible, hidden: !(e.i === host || above.includes(e.i))}));
+}
+export function panelsOutside({tuple, still, held = null}) {
+  const clause = 'panels-outside-heart-outline', k = still?.cover ?? null, facts = {address: still?.record?.load?.address ?? null, cover: k};
+  const say = (result, reason, more = {}) => obs('panelZones', clause, result, reason, {...facts, ...more});
+  const read = () => {
+    if (!k) return say('unproven', 'no picture of the still page with its marked elements hidden' + (still?.error ? ': ' + still.error : ''));
+    if (!k.heart) return say('unproven', 'no pixel changed inside any canvas when the canvases were hidden with every marked element hidden as well, so no heart\'s shape is in the pictures to hold a panel clear of');
+    const said = still?.readout ?? null, q = said?.before ?? null, same = JSON.stringify(said?.before ?? null) === JSON.stringify(said?.after ?? null);
+    if (!q) return say('unproven', 'no scene readout on this page, so which drawn body is the heart is not shown and no panel is held to it; the largest drawn body with the marked elements hidden is at ' + k.heart.box.join(',') + ' (left, top, right, bottom)', {readout: null});
+    const cross = q.error ? null : againstReadout({drawn: k.drawn, box: q.heart?.outline ?? null, width: tuple.width, height: tuple.height, tolerance: READOUT_PX});
+    Object.assign(facts, {readout: said, readoutSameBeforeAndAfterThePictures: same, readoutAgainstPixels: cross});
+    if (q.error) return say('unproven', 'the scene readout threw: ' + q.error);
+    if (!same) return say('unproven', 'the scene readout changed between the first and the last still picture, so the pictures and the readout are not of one frame');
+    if (q.frame?.frozen !== true) return say('unproven', 'the scene readout does not say the frame is frozen at the still address (frame.frozen is ' + JSON.stringify(q.frame?.frozen) + ')');
+    if (!cross.agrees) return say('unproven', 'the scene readout and the pictures disagree by more than ' + readoutSays + ', so which drawn body is the heart is not shown and no panel is held to it: ' + cross.why);
+    const all = k.panels, over = all.filter(p => p.onHeartPixels > 0), unread = all.filter(p => !p.hidden), name = p => p.element + ' (' + p.role + ')';
+    const how = '; the shape is read from the judge\'s pictures because the page states the heart\'s outline only as a box: a pixel is the heart\'s where the picture changed by ' + k.differ + ' levels of 255 or more when the canvases were hidden, every marked element but the stage hidden as well, and it is joined to the largest such body (' + k.heart.pixels + ' px, box ' + k.heart.box.join(',') +
+      '), which is the readout\'s heart box within ' + readoutSays + '; a pixel is a panel\'s where the picture changed as much inside that panel\'s box when the marked elements were hidden; cards, chips, lines of text and hairlines are not read here';
+    if (over.length) return say('failed', over.length + ' of the ' + all.length + ' panel(s) on this view paint' + (over.length === 1 ? 's' : '') + ' on the heart\'s shape: ' + over.map(p => name(p) + ' on ' + p.onHeartPixels + ' px, inside ' + p.onHeartBox.join(',')).join('; ') + ' (left, top, right, bottom)' + how, {panelsOnTheHeart: over});
+    if (unread.length) return say('unproven', unread.length + ' of the ' + all.length + ' panel(s) on this view could not be hidden by the judge\'s style, because it holds the heart\'s own host or is that host, so its paint is not read: ' + name(unread[0]), {panelsNotRead: unread});
+    return say('satisfied', (all.length ? 'none of the ' + all.length + ' panel(s) on this view paints a pixel on the heart\'s shape' : 'no element marked ' + PANELS_READ.slice(0, -1).join(', ') + ' or ' + PANELS_READ.at(-1) + ' is in view on this view, so none paints on the heart\'s shape') + how, {panelsOnTheHeart: []});
+  };
+  const got = read();
+  return got.result === 'failed' || !held ? got : held.result === 'failed' || got.result === 'satisfied' ? {...held, facts: {...held.facts, ...got.facts, pictures: {result: got.result, reason: got.reason}}} : got;
+}
+
 export function judgeTuple({tuple, config, configText, visit, census, probe, picture, basis, still = null, beat = null}) {
   const out = [], faults = loadFaults(visit, tuple, census);
   if (!picture || picture.width !== tuple.width || picture.height !== tuple.height) faults.push('picture missing or not ' + tuple.width + 'x' + tuple.height);
@@ -664,6 +711,8 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
   }
   // stage: the heart's height as a share of the window's, where the inventory asks it (heartHeight, above).
   if (asksHeartHeight(tuple)) out.push(heartHeight({tuple, config, still}));
+  // panelZones: no panel paints on the heart's shape, read from the judge's own pictures (panelsOutside, above).
+  out.push(panelsOutside({tuple, still, held: gate('panelZones', 'panels-outside-heart-outline', ['panel', 'unknown'], m.brief)}));
   // depthLayers: flat top and bottom line, chips under the right end of the top line, no more than the maximum.
   {
     const chips = m.role('chip').length, chrome = m.role('chrome'), clause = 'flat-chrome-chip-position-and-maximum';

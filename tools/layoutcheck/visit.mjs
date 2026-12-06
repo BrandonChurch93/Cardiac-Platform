@@ -121,7 +121,7 @@ export const browserFlags = ['--no-sandbox', '--disable-dev-shm-usage', '--use-g
   '--no-first-run', '--disable-background-networking'];
 // The watch on the tree (tree.mjs) is set before any script of the page runs, in every page the judge opens. It is told the
 // exact text of the judge's own style tags so that it does not count them.
-export const watchTree = page => page.addInitScript(listenForTree, {styles: [hideText, hideCanvas], mark: OWN_MARK});
+export const watchTree = page => page.addInitScript(listenForTree, {styles: ownStyles, mark: OWN_MARK});
 // BEFORE A READING (lead, 5 December 2026, 3:48, 4:09 and 4:17 AM MT). The judge does not say that nothing more is coming: that
 // is the product's own word, its ready mark. The judge's part is to take its reading on a still page. So it waits, bounded,
 // until the mark stands, nothing counted has changed for QUIET_MS and every img of the page is complete (tree.mjs, settle).
@@ -275,6 +275,15 @@ export async function reducedVisit(browser, {origin, path, code, viewport, id, d
 export const hideText = '*,*::before,*::after{-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;transition:none!important}';
 // A fourth picture is taken after every canvas is hidden as well: where it differs from the third, a canvas painted.
 export const hideCanvas = 'canvas{visibility:hidden!important}';
+// Two more pictures are taken with every marked element hidden but the stage and whatever holds the heart's own host (lead, 5 December
+// 2026, 5:34 PM MT, panelZones/panels-outside-heart-outline): first with the canvases hidden still, then with them shown. Where those
+// two differ the heart is drawn, whole, whatever stood over it; where a picture changed when the marks were hidden, a mark painted.
+// It hides by opacity alone. The tree watch calls a text node hidden by visibility and display (tree.mjs), and this touches neither,
+// so what counts as a change on the page is as it was; opacity moves no box. It is put in and taken out while hideText is in, whose
+// `transition:none` keeps the page's own fades from running on it.
+export const hideMarked = '[data-layout-role]:not([data-layout-role="stage"]):not(#priorbeat-heart):not(:has(#priorbeat-heart)),[data-hairline-part]:not(#priorbeat-heart):not(:has(#priorbeat-heart)){opacity:0!important}';
+// Every style tag the judge itself puts into a page, by its exact text: the tree watch does not see them (tree.mjs, listenForTree).
+export const ownStyles = [hideText, hideCanvas, hideMarked];
 export const stillPath = (path, frame = 0) => path + (path.includes('?') ? '&' : '?') + 'studyFrame=' + frame;
 // Lead's rulings (4 December 2026, about 4:45 PM MT, (b) and (c)): a surface or text cut by a clipping box is allowed only where
 // that box is its own panel's or sheet's scrolling box and the thing can be scrolled into view. "The judge proves it by scrolling
@@ -362,9 +371,19 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     const canvasStyle = await page.addStyleTag({content: hideCanvas});
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     save('.still.c.png', await page.screenshot(SHOT));
-    // Last, both styles of the judge's own are taken away again. On a page that holds still this picture equals the first;
-    // where it does not, what was read there between the pictures proves nothing.
-    await textStyle.evaluate(n => n.remove()); await canvasStyle.evaluate(n => n.remove());
+    // The marked elements hidden as well (e), then the canvases shown again (d): see hideMarked.
+    const markedStyle = await page.addStyleTag({content: hideMarked});
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    save('.still.e.png', await page.screenshot(SHOT));
+    await canvasStyle.evaluate(n => n.remove());
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    save('.still.d.png', await page.screenshot(SHOT));
+    // Last, the styles of the judge's own are taken away again: the marks' first, while hideText still holds the page's fades, then
+    // hideText. On a page that holds still this picture equals the first; where it does not, what was read there between the pictures
+    // proves nothing.
+    await markedStyle.evaluate(n => n.remove());
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await textStyle.evaluate(n => n.remove());
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     save('.still.a3.png', await page.screenshot(SHOT));
     said.after = await readout();
@@ -375,5 +394,5 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     await afterReading(page, load.tree);
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
-  return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText, hideCanvas, scrolled};
+  return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText, hideCanvas, hideMarked, scrolled};
 }

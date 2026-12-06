@@ -11,11 +11,12 @@
 //   visit     optional: async (browser, at) => a visit's record (reading-kit.mjs, opened). It runs after the judge's three.
 //   judge     ({tuple, config, configText, basis, census, still, saved, visit, read}) => observations, each
 //             {limit, clause, result, reason, facts, basis?}. census and still are what the judge itself read back from disk
-//             (still.census, still.ink, still.outline, still.readout, still.scrolled, as disk.mjs builds them).
+//             (still.census, still.ink, still.outline, still.cover, still.readout, still.scrolled, as disk.mjs builds them).
 //             saved(which, suffix) gives the bytes of a file the judge's own visits wrote for this tuple, checked against its
 //             digest, or null when there is none: which is 'plain', 'still' or 'reduced', and suffix is the whole of the name
 //             after the tuple's (plain '.census.json', '.png', '.probe.json'; still '.still.census.json', '.still.a1.png',
 //             '.still.a2.png', '.still.a3.png', '.still.b.png' (text hidden), '.still.c.png' (text and canvases hidden),
+//             '.still.e.png' (text, canvases and marked elements hidden), '.still.d.png' (text and marked elements hidden),
 //             '.still.readout.json'). decode in ink.mjs turns a picture's bytes into pixels.
 //             visit is this reading's own record and read(suffix) gives its saved bytes, checked the same way.
 //             'satisfied' and 'not-applicable' speak for the WHOLE clause (inventory.mjs); a part of a clause can only fail it

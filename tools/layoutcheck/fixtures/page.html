@@ -305,6 +305,13 @@
     // high on these pages, so a heart of the ruled height fits in it; the heart itself is drawn below (hearts). At the wide size
     // (1920 x 1080) the config's share 0.6790648246546227 and tolerance 0.05 allow 679.4 to 787.4 px.
     'readout-heart-height-inside': tallHost, 'readout-heart-height-short': tallHost, 'readout-heart-height-tall': tallHost, 'readout-heart-height-disagrees': tallHost, 'heart-height-no-readout': tallHost,
+    // THE PANELS AND THE HEART'S SHAPE (judge.mjs, panelsOutside; panelZones/panels-outside-heart-outline). The panels stand where they
+    // stand on every other page on the first; on the others one panel is moved once the heart is drawn (hearts, below).
+    'readout-panels-clear-of-heart': () => {}, 'readout-panel-over-heart': () => {}, 'readout-glass-panel-over-heart': () => {}, 'readout-panel-in-heart-box-corner': () => {},
+    'panel-over-heart-no-readout': () => {}, 'readout-panel-over-heart-box-disagrees': () => {}, 'readout-sheet-over-heart': () => {}, 'readout-panel-box-over-heart-paints-nothing-there': () => {},
+    // Panels that fade by a transition of their own, 2 s long. The judge's style hides them and shows them again with no fade (visit.mjs,
+    // hideMarked), so the last still picture equals the first and every word's ink is read as on any other page.
+    'readout-panels-fade-by-transition': () => { for (const pn of main.querySelectorAll('.panel')) pn.style.transition = 'opacity 2s'; },
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
     'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}, 'readout-one-arrival': () => {},
@@ -361,15 +368,34 @@
     // 'heart-height-no-readout' draws the heart inside the range and has no readout: brightness alone proves no split.
     'readout-heart-height-inside': () => { e.ry = innerHeight * .6333 / 2; }, 'heart-height-no-readout': () => { e.ry = innerHeight * .6333 / 2; },
     'readout-heart-height-short': () => { e.ry = innerHeight * .6204 / 2; }, 'readout-heart-height-disagrees': () => { e.ry = innerHeight * .6204 / 2; },
-    'readout-heart-height-tall': () => { e.cy = innerHeight * .44 - host.getBoundingClientRect().top; e.ry = innerHeight * .737 / 2; }
+    'readout-heart-height-tall': () => { e.cy = innerHeight * .44 - host.getBoundingClientRect().top; e.ry = innerHeight * .737 / 2; },
+    // The panels and the heart's shape. The right-hand panel (the supporting one at wide, the main one at medium), with few words in
+    // it, is moved so that its box as the page gives it (turned, at wide) begins 30 px inside the heart's right edge. 'over': its top
+    // 40 px above the heart's middle, so it lies over the heart's side; opaque, or the glass every panel here is made of. 'corner': its
+    // bottom 30 px under the heart's top, so it stands inside the heart's box, in the corner the ellipse leaves bare (at the wide size
+    // the ellipse is 77 px short of its middle there and the panel ends 106 px above it). The sheet page is for below medium: the sheet
+    // is 62 hundredths of the window high and rises over the heart's lower part.
+    'readout-panel-over-heart': () => overHeart('over', '#2b3a4a'), 'readout-glass-panel-over-heart': () => overHeart('over'), 'readout-panel-in-heart-box-corner': () => overHeart('corner', '#2b3a4a'),
+    'panel-over-heart-no-readout': () => overHeart('over', '#2b3a4a'), 'readout-panel-over-heart-box-disagrees': () => overHeart('over', '#2b3a4a'),
+    'readout-sheet-over-heart': () => { first.style.height = '62vh'; },
+    // The same box as 'over', and nothing painted in the part of it that lies on the heart: no border, a fill that begins 60 px in
+    // from the panel's left edge, the words 76 px in. The panel's box overlaps the heart's shape and its paint does not.
+    'readout-panel-box-over-heart-paints-nothing-there': () => { const pn = main.querySelector('.panel.right') ?? first; pn.style.border = '0'; pn.style.paddingLeft = '76px';
+      overHeart('over', 'linear-gradient(to right, transparent 0 60px, #2b3a4a 60px)'); }
   };
+  const overHeart = (where, fill = null) => { const pn = main.querySelector('.panel.right') ?? first, at = host.getBoundingClientRect();
+    pn.querySelector('p').textContent = 'Rate 72.'; if (fill) pn.style.background = fill;
+    pn.style.right = 'auto'; pn.style.left = '0px'; pn.style.top = '0px';
+    const r = pn.getBoundingClientRect();
+    pn.style.left = (at.left + e.cx + e.rx - 30 - r.left) + 'px';
+    pn.style.top = (where === 'over' ? at.top + e.cy - 40 - r.top : at.top + e.cy - e.ry + 30 - r.bottom) + 'px'; };
   if (hearts[q]) hearts[q]();
   if (e) { g.fillStyle = '#7a2c22'; g.beginPath(); g.ellipse(e.cx, e.cy, e.rx, e.ry, 0, 0, 7); g.fill(); }
   if (said) {
     // The reflection: dim, under the heart, 6 px clear of it unless the case joins them.
     const gap = q === 'readout-heart-joined-to-reflection' ? 0 : 6, top = e.cy + e.ry + gap;
     g.fillStyle = '#2a211c'; g.fillRect(e.cx - e.rx * .6, top, e.rx * 1.2, Math.max(0, Math.min(18, canvas.height - top)));
-    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0, taller = q === 'readout-heart-height-disagrees' ? innerHeight * (.6333 - .6204) / 2 : 0, bornAt = performance.now(); let calls = 0;
+    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' || q === 'readout-panel-over-heart-box-disagrees' ? 10 : 0, taller = q === 'readout-heart-height-disagrees' ? innerHeight * (.6333 - .6204) / 2 : 0, bornAt = performance.now(); let calls = 0;
     // THE LEVEL (readout.mjs). Every page here with a readout says quality.held true where its address names the level
     // (tier=balanced) and false elsewhere, as the scene does (STATED, the scene builder's), with an empty quality.log and
     // canvas.pixelRatio 1. Three pages, all of version 2: 'readout-version-2-level-held' is that and no more;
