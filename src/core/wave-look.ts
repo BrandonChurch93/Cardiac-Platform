@@ -9,3 +9,9 @@ export const WAVE_LOOK=Object.freeze({
   // emphasize red at the fresh head, then recover the unmodified accent as the light fades.
   headGreen:.26,headBlue:.035,
 });
+
+/** Rise/end of the fresh head (ms after that cell's own arrival), then head/tail
+ * radiance. Chapter 4 presents the field at story speed; let several frames
+ * share the rise and fall, instead of holding a near-flat bright afterimage. */
+export const KEY_ENVELOPE=[WAVE_LOOK.riseMs,WAVE_LOOK.coreEndMs,WAVE_LOOK.coreLight,WAVE_LOOK.shoulderLight] as const;
+export const STORY_ENVELOPE=[48,112,.78,.22] as const;

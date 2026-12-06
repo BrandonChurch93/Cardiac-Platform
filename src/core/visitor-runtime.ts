@@ -269,7 +269,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // Nothing can be drawn yet, or the heart carries another case: no layer is asked, so the next one comes in from nothing.
       if(!tissue?.ready()){if(levels.ask(NO_LAYERS,now,'at once'))layersSettled=false;sayReady();return;}
       const how:How=fixed!==null?'at once':reducedMotion()?'reduced':'moving';
-      if(levels.ask({state:asked.heartState??'',off:controls.state().layersOff,channel},now,how))layersSettled=false;
+      if(levels.ask({state:asked.heartState??'',screen:asked.screen,section:asked.section,off:controls.state().layersOff,channel},now,how))layersSettled=false;
       sayReady();
     };
     // The engine's wall, the map and the worker that asks the registration: loaded when the heart carries a case and its first
