@@ -85,15 +85,17 @@ const head=`
 uniform float tissueOn;uniform sampler2D tissueMap;uniform vec2 tissueSize;uniform vec4 tissueChartU;uniform vec4 tissueChartV;
 uniform vec4 tissueScar;uniform vec3 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
 uniform float restingWeave;
-uniform sampler2D waveArrival;uniform vec2 waveClock;uniform vec4 waveEnvelope;
+uniform sampler2D waveArrival;uniform sampler2D waveOptics;uniform vec2 waveClock;uniform vec4 waveEnvelope;
 // Recover integer bytes before reconstructing ticks. No hardware filtering across dead cells.
 vec4 waveCell(ivec2 cell){
   if(any(lessThan(cell,ivec2(0)))||any(greaterThanEqual(cell,ivec2(tissueSize))))return vec4(0.);
   return floor(texelFetch(waveArrival,cell,0)*255.+.5);
 }
 float waveTicks(vec4 cell){return dot(cell.rgb,vec3(1.,256.,65536.));}
+float waveOwnAge;
 vec3 waveAt(vec2 chart,ivec2 own){
   vec4 c=waveCell(own);
+  waveOwnAge=c.a>0.?waveClock.x-waveTicks(c)*waveClock.y:-1.;
   if(c.a==0.)return vec3(0.);
   // Interpolate arrival over the local, connected, same-kind neighbourhood only.
   // At a missing neighbour, extend the own-cell time to its boundary; never give the missing cell light.
@@ -107,8 +109,7 @@ vec3 waveAt(vec2 chart,ivec2 own){
   float rise=smoothstep(0.,waveEnvelope.x,age);
   float cooling=smoothstep(waveEnvelope.x,${glsl(WAVE_LOOK.shoulderEndMs)},age);
   float core=1.-smoothstep(waveEnvelope.x,waveEnvelope.y,age);
-  vec3 heat=mix(vec3(1.,${glsl(WAVE_LOOK.headGreen)},${glsl(WAVE_LOOK.headBlue)}),vec3(1.),cooling);
-  return heat*rise*(waveEnvelope.z*core+waveEnvelope.w*(1.-cooling));
+  return vec3(rise*(waveEnvelope.z*core+waveEnvelope.w*(1.-cooling)));
 }
 `;
 const body=(patch:string,scar:string,channels:string)=>`
@@ -141,7 +142,31 @@ const body=(patch:string,scar:string,channels:string)=>`
             muscle+=tissueAccent*tFixed*(.24+.60*tThread);
             totalEmissiveRadiance+=tissueAccent*tFixed*(.08+.19*tThread)*(1.-fat);
           }else totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
-          if(waveClock.y>0.)totalEmissiveRadiance+=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
+          if(waveClock.y>0.){
+            vec2 optics=texture2D(waveOptics,(tPlace+vec2(.5))/tissueSize).rg;
+            // Look up the arrival once. The wider light is softly confined
+            // within the arrived footprint; the own-cell age is a final guard.
+            vec3 registered=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
+            float source=max(max(registered.r,registered.g),registered.b);
+            float core=optics.r*smoothstep(0.,.07,source);
+            float arrived=smoothstep(0.,8.,waveOwnAge);
+            float scatter=optics.g*arrived;
+            // Scalar exposure and saturation only: no independently authored hue.
+            // A black token stays black, including the brightest part of the core.
+            float peak=max(max(tissueAccent.r,tissueAccent.g),tissueAccent.b);
+            vec3 tint=tissueAccent/max(peak,.00001);
+            vec3 warm=peak*pow(tint,vec3(2.4)),hot=peak*pow(tint,vec3(.77));
+            vec3 shoulder=peak*pow(tint,vec3(3.8));
+            float show=tPatch*(1.-fat)*(1.-.79*max(max(vessel.r,vessel.g),max(hC.r,hC.g)));
+            float fibre=clamp(.28+.40*tStrand+.27*tVeil+.34*mid,0.,1.);
+            float relief=smoothstep(.12,.76,.35*micro.r+.37*tStrand+.20*tVeil+.16*mid);
+            vec3 localPigment=clamp(muscle*vec3(7.,19.,15.),vec3(.1),vec3(1.3));
+            muscle+=tPatch*4.58*shoulder*scatter*(.19+.81*relief)*(.22+.78*localPigment);
+            float collar=core*(1.-core)*arrived;
+            totalEmissiveRadiance+=show*((6.4*warm*core+8.8*hot*core*core*core
+                                      +2.13*warm*collar)*(.67+.33*fibre)
+                                      +15.54*shoulder*scatter*(.18+.82*relief));
+          }
         }
       }
       `;
@@ -179,12 +204,13 @@ export type TermUniforms={
   tissueChannels:{value:[number,number,number]};
   waveArrival:{value:unknown};waveClock:{value:[number,number]};
   waveEnvelope:{value:readonly [number,number,number,number]};
+  waveOptics:{value:unknown};
   restingWeave:{value:number};
 };
 export function termUniforms():TermUniforms{
   return {tissueOn:{value:0},tissueMap:{value:null},tissueSize:{value:[1,1]},tissueChartU:{value:[0,0,0,0]},tissueChartV:{value:[0,0,0,0]},
     tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]},
-    waveArrival:{value:null},waveClock:{value:[0,0]},waveEnvelope:{value:KEY_ENVELOPE},restingWeave:{value:0}};
+    waveArrival:{value:null},waveClock:{value:[0,0]},waveEnvelope:{value:KEY_ENVELOPE},waveOptics:{value:null},restingWeave:{value:0}};
 }
 /** The chart's frame as the program takes it: axis and what to add, so that dot((rest,1),it) is the place on the chart. */
 export function chartUniform(frame:ChartFrame):{u:[number,number,number,number];v:[number,number,number,number]}{

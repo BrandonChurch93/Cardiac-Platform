@@ -8,6 +8,7 @@ import type {PlaceAnswer,PlaceAsk} from './tissue-place.worker';
 import type {LayerReason} from './tissue-reasons';
 import type {WaveAnswer} from './wave-arrival.worker';
 import {KEY_ENVELOPE,STORY_ENVELOPE} from './wave-look';
+import {opticalStudy} from './wave-optical-study';
 
 /** The layers in the tissue, joined to a heart: the term carried in the muscle's program from the making, and what it reads.
  *
@@ -68,8 +69,9 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
     unreadable=undefined;
   };
   let waveWorker:Worker|undefined,waveTexture:Three.DataTexture|undefined,waveTick=0,waveFailed=false;
+  let optics:ReturnType<typeof opticalStudy>|undefined;
   const endWave=()=>{if(waveWorker){waveWorker.onmessage=null;waveWorker.onerror=null;waveWorker.terminate();waveWorker=undefined;}};
-  const clearWave=()=>{endWave();waveTexture?.dispose();waveTexture=undefined;waveTick=0;waveFailed=false;uniforms.waveArrival.value=null;};
+  const clearWave=()=>{endWave();optics?.dispose();optics=undefined;uniforms.waveOptics.value=null;waveTexture?.dispose();waveTexture=undefined;waveTick=0;waveFailed=false;uniforms.waveArrival.value=null;};
   function loadWave(caseId:string,changed:()=>void){
     if(waveWorker||waveTexture||waveFailed)return;
     const fail=()=>{endWave();waveFailed=true;changed();};
@@ -82,6 +84,7 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
           f.data.length!==4*f.width*f.height||!(f.tickMs>0)){fail();return;}
         waveTexture=new T.DataTexture(f.data,f.width,f.height,T.RGBAFormat,T.UnsignedByteType);
         waveTexture.magFilter=waveTexture.minFilter=T.NearestFilter;waveTexture.needsUpdate=true;
+        if(texture){optics=opticalStudy(T,f.data,f.width,f.height,f.tickMs,texture.image.data as Uint8Array);uniforms.waveOptics.value=optics.map;}
         uniforms.waveArrival.value=waveTexture;waveTick=f.tickMs;changed();
       };
       waveWorker.onerror=e=>{e.preventDefault();fail();};
@@ -158,6 +161,7 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
       uniforms.restingWeave.value=(section?section==='S-4':screen==='FI-4')?1:0;
       if(can&&wave&&waveRoute)loadWave(mapFor,wave.changed);
       const active=!!(can&&wave&&waveRoute&&waveTexture);
+      if(active&&wave)optics?.draw(wave.ms);
       uniforms.waveClock.value[0]=wave?.ms??0;uniforms.waveClock.value[1]=active?waveTick:0;
       uniforms.tissueOn.value=names||active?1:0;
       uniforms.tissueScar.value=[scar[0],scar[1],scar[2],LOOK.scar.amount*shown.scar];
