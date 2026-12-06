@@ -145,3 +145,5 @@
   .rail .card .specimen, .rail .card:is(:hover,:active,:focus-visible) .specimen { transform: none; transition: none; }
   .rail .card::after { transition: opacity calc(var(--snap) / 2) linear; }
 }
+/* The inner section clips at the controls' edge. Keep the keyboard ring on the button. */
+.controls.controls button:focus-visible { outline-offset: -3px; }
