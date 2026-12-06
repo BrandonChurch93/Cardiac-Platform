@@ -8,7 +8,7 @@ import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inventory, settle} from './inventory.mjs';
+import {inventory, knownClauses, settle} from './inventory.mjs';
 import {fixtures} from './fixtures/index.mjs';
 import {fixtureRow, listing} from './listing.mjs';
 import {allFixtures, checkReadings, foldParts, holdAsked, isFixtureView, judgeReadings, readings, readingsFor} from './readings.mjs';
@@ -17,7 +17,7 @@ import {spawnSync} from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url)), sha = b => createHash('sha256').update(b).digest('hex');
 const config = JSON.parse(readFileSync(join(here, '../../config/showcase.json'), 'utf8')), cells = inventory(config);
-const known = new Set(cells.flatMap(c => c.clauses.map(k => c.limit + '/' + k.id)));
+const known = knownClauses(cells); // the clauses of the limits and the subject's behaviours, as cli.mjs holds a reading to them
 const red = 'accentColor/red-confined-to-heart', dim = 'light/other-panels-dim';
 const page = (name, expect) => ({name, size: 'wide', path: '/colour.html?case=' + name, expect});
 const good = (over = {}) => ({name: 'colour', clauses: [red], judge: () => [], fixtures: [page('red-on-heart-wide', {'red-confined-to-heart': 'satisfied'}), page('red-on-glass-wide', {'red-confined-to-heart': 'failed'})], ...over});

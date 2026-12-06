@@ -2,21 +2,22 @@
 // It needs a clean checkout at HEAD and a built dist, drives a real browser
 // over every screen at every size, writes what it saw into a directory that
 // did not exist, and judges only those files. See README.md.
-import {writeFileSync, readdirSync, statSync} from 'node:fs';
+import {writeFileSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
-import {bandRule, fixtureTuple, inventory, settle, summarize} from './inventory.mjs';
-import {distFingerprint, newOutput, root, sha, subject} from './bind.mjs';
+import {bandRule, fixtureTuple, inventory, knownClauses} from './inventory.mjs';
+import {distFingerprint, newOutput, root, subject} from './bind.mjs';
 import {quoteFinder} from './basis.mjs';
 import {judgeFromDisk} from './disk.mjs';
-import {acrossScreens} from './judge.mjs';
 import {serve} from './serve.mjs';
-import {browserFlags, browserPath, launch} from './visit.mjs';
+import {launch} from './visit.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
-import {fixtureRow, listing, verdictOf} from './listing.mjs';
-import {allFixtures, checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
+import {fixtureRow} from './listing.mjs';
+import {allFixtures, checkReadings, readings, readingsFor, viewHanded, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
+import {unlisted} from './tree.mjs';
+import {endOfPass} from './ending.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
 
@@ -40,7 +41,7 @@ async function main() {
   const cells = inventory(config), tuples = new Map();
   // The readings registered beside the judge (readings.mjs) are held to the inventory before anything is visited: a reading that
   // is not whole refuses the pass (exit 2), it does not colour a verdict.
-  checkReadings(readings, new Set(cells.flatMap(c => c.clauses.map(k => c.limit + '/' + k.id))));
+  checkReadings(readings, knownClauses(cells)); // the clauses of the limits, and the subject's behaviours, which stand beside them (inventory.mjs)
   const fixtures = allFixtures();
   for (const c of cells) if (!tuples.has(c.screen + '/' + c.size)) tuples.set(c.screen + '/' + c.size, {id: c.screen + '/' + c.size, screen: c.screen, size: c.size, path: c.path, width: c.width, height: c.height, band: c.band});
   let chosen = [...tuples.values()];
@@ -61,7 +62,7 @@ async function main() {
     selfTest = [];
     for (const f of fixtures) { // the judge's own pages, then each registered reading's
       const tuple = fixtureTuple(f, config); // one of the config's sizes, or a window of the page's own; the band from the width and the height together
-      const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
+      const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000, jobs: 1}; // jobs: the judge's own pages are visited one at a time
       const asked = readingsFor(f), record = await visitAll(browser, at, asked); // a reading is asked on the fixture pages that name it, and no other
       // The version guard, on the judge's own pages first: the page that says a version the judge does not know must be refused,
       // and is then not judged; any other page that is refused is not as written.
@@ -73,7 +74,8 @@ async function main() {
       }
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens: f.tokens, asked}); // a fixture's own tokens reach its own view and no other
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
-        .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations));
+        .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations))
+        .concat(unlisted(f, record).map(u => ({clause: 'tree watch', want: 'the view\'s line and lists to hold ' + u.want, got: [u.got]})));
       selfTest.push(fixtureRow(f, record, wrong, readings.length ? asked : undefined));
     }
     const broken = selfTest.filter(t => !t.ok);
@@ -84,71 +86,15 @@ async function main() {
     say('Judge self-test: ' + selfTest.length + ' fixture pages judged as written.');
     let done = 0;
     records = await pool(chosen, jobs, async t => {
-      const at = {origin: site.origin, path: t.path, code: t.screen, viewport: t, id: t.id, dir}, r = await visitAll(browser, at);
+      const at = viewHanded({origin: site.origin, tuple: t, dir, jobs}), r = await visitAll(browser, at); // the view, and the jobs figure of this pass
       // A readout version the judge does not know ends the pass here: exit 2, no verdict, no audit (readout.mjs).
       const refusal = readoutRefusal(r, t.id); if (refusal) throw Error(refusal);
       if (!v.json && (++done % 10 === 0 || done === chosen.length)) console.log('visited ' + done + ' of ' + chosen.length);
       return r;
     });
   } finally { await browser.close().catch(() => {}); await site.close(); await fx.close(); }
-  const version = browser.version(), tupleRows = [];
-  const judged = [];
-  for (const [n, t] of chosen.entries()) judged.push({tuple: t, ...await judgeFromDisk({dir, record: records[n], tuple: t, config, configText, basis})});
-  // What is judged across the screens of one size (the content edges of the top and the bottom line), among the tuples of this run.
-  const across = acrossScreens(judged);
-  for (const [n, t] of chosen.entries()) {
-    const j = judged[n];
-    for (const o of j.observations) {
-      const cell = cells.find(c => c.screen === t.screen && c.size === t.size && c.limit === o.limit), rule = cell?.clauses.find(c => c.id === o.clause);
-      if (!rule) throw Error('observation for an unknown clause ' + o.limit + '/' + o.clause);
-      if (rule.when.startsWith('excluded:')) continue; // outside this band or group by the inventory
-      cell.observations.push({clause: o.clause, result: o.result, reason: o.reason, facts: o.facts, ...(o.basis ? {basis: o.basis} : {}), address: o.facts?.address ?? records[n].load.address});
-    }
-    tupleRows.push({...t, started: records[n].started, ended: records[n].ended, load: records[n].load, faults: j.faults, files: records[n].files, still: {address: records[n].still.load.address, started: records[n].still.started, ended: records[n].still.ended, load: records[n].still.load, faults: records[n].still.faults, files: records[n].still.files},
-      reduced: {address: records[n].reduced.load.address, started: records[n].reduced.started, ended: records[n].reduced.ended, load: records[n].reduced.load, faults: records[n].reduced.faults, files: records[n].reduced.files}, census: j.brief,
-      ...(records[n].readings ? {readings: Object.fromEntries(Object.entries(records[n].readings).map(([name, x]) => [name, {address: x.load.address, started: x.started, ended: x.ended, load: x.load, faults: x.faults, files: x.files}]))} : {})});
-  }
-  cells.forEach(settle);
-  const distAfter = distFingerprint(dist), again = subject(), ended = new Date();
-  const counts = summarize(cells), faulted = tupleRows.filter(t => t.faults.length).map(t => t.id);
-  const bound = distAfter === distBefore && again.commit === s.commit && again.tree === s.tree;
-  // Every file in the output folder is named in the audit with its bytes and SHA-256, and every file named is there, once.
-  // A mismatch is written into the audit and printed, and the pass is then INCOMPLETE whatever the cells say (see verdictOf).
-  const listed = listing({selfTest, tuples: tupleRows}, readdirSync(dir).filter(n => statSync(join(dir, n)).isFile()));
-  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed});
-  const clauseCounts = {};
-  for (const c of cells) for (const k of c.clauses) { const row = clauseCounts[c.limit + '/' + k.id] ??= {passed: 0, failed: 0, unproven: 0, notApplicable: 0}; row[k.status]++; }
-  const report = {schema: 'cardiac-layout-live/1', scope: 'live layout judgement of committed source; not overall Phase 2 acceptance',
-    verdict, partial, complete,
-    subject: {commit: s.commit, tree: s.tree, configBlob: s.configBlob, configSha256: s.configSha256}, judge: s.judgeFiles,
-    dist: {before: distBefore, after: distAfter, unchanged: distAfter === distBefore, note: 'this command does not build; it shows the dist was the same before and after the pass'},
-    window: {started: started.toISOString(), ended: ended.toISOString(), seconds: (ended - started) / 1000},
-    browser: {path: browserPath(), version, flags: browserFlags, deviceScaleFactor: 1, jobs}, machine: {cores: availableParallelism(), platform: process.platform, node: process.version},
-    ...(readings.length ? {readings: readings.map(r => ({name: r.name, clauses: r.clauses, ...(r.parts ? {parts: r.parts} : {}), bands: r.bands ?? ['wide', 'medium', 'sheets'], visit: !!r.visit, fixtures: r.fixtures.length}))} : {}),
-    output: dir, selfTest, tuplesExpected: tuples.size, tuplesVisited: chosen.length, tuplesWithFaults: faulted, counts, clauseCounts, acrossScreens: across,
-    limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells};
-  // What the pass wrote, for the gate's free-disk figure: every file in the output folder but the audit, then the audit itself.
-  const written = readdirSync(dir).map(f => statSync(join(dir, f))).filter(st => st.isFile());
-  report.written = {filesBeforeTheAudit: written.length, bytesBeforeTheAudit: written.reduce((n, st) => n + st.size, 0), note: 'the audit file itself is one file more; its bytes are printed at the end of the pass', ...listed, asListed,
-    listedIn: 'selfTest[].files, selfTest[].still.files, selfTest[].reduced.files, tuples[].files, tuples[].still.files, tuples[].reduced.files'};
-  const auditBytes = Buffer.from(JSON.stringify(report));
-  writeFileSync(join(dir, 'audit.json'), auditBytes, {flag: 'wx'});
-  if (v.json) console.log(JSON.stringify(report));
-  else {
-    console.log('Layout, measured live: ' + report.verdict + ' | source ' + s.commit);
-    console.log('dist ' + distBefore + (distAfter === distBefore ? ' (unchanged during the pass)' : ' CHANGED DURING THE PASS to ' + distAfter));
-    console.log(chosen.length + ' of ' + tuples.size + ' screen/size tuples visited in ' + report.window.seconds.toFixed(1) + ' s with ' + jobs + ' page(s) at a time; ' + faulted.length + ' with load faults.');
-    console.log(config.screens.length + ' screens × ' + Object.keys(config.layout.sizes).length + ' sizes × ' + config.layout.limits.length + ' limits = ' + counts.total + ' cells.');
-    // The result stands on a line of its own so that a caller can match the whole line.
-    console.log(counts.passed + ' passed; ' + counts.failed + ' failed; ' + counts.unproven + ' unproven; ' + counts.notApplicable + ' not applicable.');
-    for (const [k, c] of Object.entries(clauseCounts)) if (c.passed || c.failed) console.log('  ' + k + ': ' + c.passed + ' passed, ' + c.failed + ' failed, ' + c.unproven + ' unproven, ' + c.notApplicable + ' outside this size by the inventory or not applicable');
-    if (faulted.length) console.log('Load faults: ' + faulted.join(', '));
-    if (!asListed) console.log('Files not as the audit lists them: ' + listed.inTheFolderAndNotListed.length + ' in the folder and not listed, ' + listed.listedAndNotInTheFolder.length + ' listed and not in the folder, ' + listed.listedTwice.length + ' listed twice.');
-    if (partial) console.log('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
-    console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));
-    console.log('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');
-  }
-  return complete ? 0 : 1;
+  // The end of the pass (ending.mjs): the judging from disk, the audit, the printed lines and the code this command exits with.
+  return endOfPass({dir, chosen, records, config, configText, basis, cells, tuples, selfTest, partial, jobs, started, s, dist, distBefore, version: browser.version(), json: !!v.json});
 }
 
 try { process.exitCode = await main(); }
