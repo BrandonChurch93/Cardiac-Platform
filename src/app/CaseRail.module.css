@@ -1,0 +1,146 @@
+/* Keep the directory's glass and atlas in the room's existing colour and
+   motion system. Only the gallery owns these surfaces, not search results. */
+.rail.rail {
+  --arc-overview: 0;
+  --arc-edge: color-mix(in srgb, var(--ink) 35%, transparent);
+  --arc-gap: 12px;
+  gap: var(--arc-gap);
+  padding: 14px 5px 16px;
+  scroll-padding-inline: 5px;
+}
+.rail.rail > .card {
+  --lift: 0px;
+  --grow: 1;
+  --arc-offset: 0px;
+  --yaw: 0deg;
+  border-radius: 12px;
+  border-color: var(--arc-edge);
+  background:
+    radial-gradient(ellipse at 42% 0%, var(--glow), transparent 68%),
+    linear-gradient(150deg, color-mix(in srgb, var(--ink) 10%, var(--bg)), var(--bg) 75%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 26%, transparent),
+    0 7px 12px color-mix(in srgb, var(--bg) 85%, transparent);
+  transform: perspective(660px) translateY(calc(var(--arc-offset) + var(--lift))) rotateY(var(--yaw)) scale(var(--grow));
+  transition: transform var(--snap) var(--ease), box-shadow var(--snap) var(--ease);
+}
+.rail.rail > .card:first-child { border-color: color-mix(in srgb, var(--accent) 64%, var(--line)); }
+.rail > .card::after {
+  content: ''; pointer-events: none; position: absolute; inset: -1px; border-radius: inherit;
+  border: 1px solid var(--accent); opacity: 0;
+  box-shadow: inset 0 0 16px var(--glow), 0 0 12px var(--glow);
+  transition: opacity calc(var(--snap) / 2) var(--ease);
+}
+.card .specimen {
+  background: transparent;
+  isolation: auto;
+  mix-blend-mode: lighten;
+  transition: transform var(--snap) var(--ease);
+}
+.card .specimen img { border-radius: 0; }
+.card .specimen::after {
+  inset: auto; top: 50%; left: 50%;
+  width: 100%; aspect-ratio: 1;
+  border-color: var(--line); border-top-color: var(--accent);
+  transform: translate(-50%,-50%) rotate(var(--stage-angle));
+}
+.rail .card:focus-visible { --lift: -4px; z-index: 1; }
+.rail .card:focus-visible::after, .rail .card:active::after { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .rail .card:hover { --lift: -6px; --yaw: 0deg; --grow: 1.015; z-index: 1; color: var(--ink); }
+  .rail .card:hover::after { opacity: 1; }
+  .rail .card:hover .specimen { transform: translateY(-2px) scale(1.075); }
+}
+.rail .card:active { --lift: -1px; --grow: .99; transition-duration: calc(var(--snap) / 3); }
+.rail .card:active .specimen { transform: scale(1.02); }
+.controls.controls { margin-top: 0; }
+.controls .reset { width: auto; padding: 0 12px; border-radius: 100vw; }
+
+/* The wide board is sized to its actual contents. Its sibling beat line
+   stays in the room's bottom band; the separate, live heart stays mounted. */
+@media (min-width: 1024px) and (min-height: 940px) {
+  main[data-screen="IN-2"][data-room] > [data-panel-place]:has(.rail) {
+    flex: 0 1 auto;
+    margin-block: auto;
+  }
+  main[data-screen="IN-2"][data-room] > [id="panel-cases"][data-panel-place] > section:has(> .rail) { flex: 0 0 auto; }
+}
+/* At smaller desktop widths the cards travel on their original interactive
+   rail. At a generous reading size, the whole arc is the default view. */
+@media (min-width: 1680px) and (min-height: 940px) {
+  main[data-screen="IN-2"][data-room] > [data-panel-place]:has(.rail) { width: 72%; }
+  .rail.rail { --arc-overview: 1; --arc-gap: 6px; padding: 12px 3px 30px; scrollbar-width: none; }
+  .rail:not([data-reading]) {
+    display: grid;
+    grid-template-columns: repeat(var(--arc-count), minmax(0,1fr));
+  }
+  .rail:not([data-reading]) > .card {
+    --arc-offset: var(--arc-y);
+    --yaw: var(--arc-yaw);
+    align-items: stretch;
+    min-height: 310px;
+    padding: 12px 9px;
+    text-align: center;
+  }
+  .rail:not([data-reading]) .meta { order: 2; justify-content: center; gap: 0; }
+  .rail:not([data-reading]) .meta > :last-child { display: none; }
+  .rail:not([data-reading]) .study { display: contents; }
+  .rail:not([data-reading]) .specimen {
+    order: 0; margin: 0 auto 13px;
+    width: min(100%,125px); height: 126px;
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+  .rail:not([data-reading]) .specimen img {
+    width: 132px; max-width: none; flex: none; height: 132px;
+    margin-top: -13px; object-fit: contain;
+  }
+  .rail:not([data-reading]) .specimen::after {
+    top: auto; bottom: 0; left: calc(50% - 11px); width: 22px;
+    transform: rotate(var(--stage-angle)); border-width: 2px;
+  }
+  .rail:not([data-reading]) .identity { order: 3; justify-content: center; margin: 6px 0 4px; }
+  .rail:not([data-reading]) .identity strong { font-size: max(19px,var(--text-min)); line-height: 1.08; }
+  .rail:not([data-reading]) .procedure { order: 4; margin: 0; line-height: 1.2; }
+  .rail:not([data-reading]) .stage {
+    order: 5; margin-block: 9px 13px; gap: 0;
+    font-size: var(--text-min); line-height: 1.2; color: var(--muted);
+  }
+  .rail:not([data-reading]) .stage small { display: none; }
+  .rail:not([data-reading]) .preposition { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .rail:not([data-reading]) .foot { order: 6; justify-content: center; min-height: 34px; padding-top: 8px; line-height: 1.2; }
+  .rail:not([data-reading]) .foot svg { display: none; }
+  .rail[data-reading] { align-items: center; padding-block: 20px; }
+  .rail[data-reading] > .card { flex: 0 0 19%; }
+  .rail[data-reading] > [data-reading-focus] {
+    flex-basis: 30%; border-color: var(--accent);
+    box-shadow: inset 0 1px 0 var(--accent), 0 0 18px var(--glow);
+  }
+  .rail[data-reading] [data-reading-focus] .specimen { width: 94px; height: 94px; }
+}
+@media (max-width: 650px) {
+  .rail.rail {
+    padding: 4px 0 6px;
+    scroll-padding-inline: 0; scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .rail.rail > .card {
+    flex: 0 0 100%; min-height: 0; padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 76px minmax(0,1fr);
+    grid-template-areas: "image meta" "image name" "image procedure" "stage status";
+    align-items: center; gap: 2px 14px;
+    scroll-snap-align: start;
+  }
+  .rail .study { display: contents; }
+  .rail .specimen { grid-area: image; width: 72px; height: 72px; }
+  .rail .stage { grid-area: stage; font-size: var(--text-min); color: var(--muted); line-height: 1.15; }
+  .rail .stage small { display: none; }
+  .rail .meta { grid-area: meta; }
+  .rail .identity { grid-area: name; margin: 0; }
+  .rail .identity strong { font-size: max(19px,var(--text-min)); }
+  .rail .procedure { grid-area: procedure; margin: 0; }
+  .rail .foot { grid-area: status; align-self: stretch; margin: 4px 0 0; padding-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail > .card, .rail .card:is(:hover,:active,:focus-visible),
+  .rail .card .specimen, .rail .card:is(:hover,:active,:focus-visible) .specimen { transform: none; transition: none; }
+}
