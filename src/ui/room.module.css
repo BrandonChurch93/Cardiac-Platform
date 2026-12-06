@@ -837,7 +837,13 @@
     height:61svh!important;max-height:min(calc(100% - 2svh),var(--slab-high,100%))!important;margin-bottom:15svh;
     position:relative;top:var(--slab-offset,0px);
   }
-  [data-slab-room][data-wave] [data-slab="right"]{padding:clamp(11px,1.3svh,19px) clamp(17px,1.38vw,29px)!important}
+  [data-slab-room][data-wave] [data-slab="right"]{
+    /* Near 16:10 the right-hand channel speed needs more air. Taper
+       the inner cut, not the outer hinge, and retain the full track on
+       either side of this aspect range. No label size is assumed here. */
+    justify-self:end;inline-size:calc(100% - clamp(0px,min(100svh - 59vw,65vw - 100svh),2.25vw));
+    padding:clamp(11px,1.3svh,19px) clamp(17px,1.38vw,29px)!important
+  }
   [data-slab-room][data-wave] [data-slab="left"]>section{height:100%;display:flex;flex-direction:column}
   [data-slab-room][data-wave] [data-slab="left"] h2+div{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));flex:1}
   [data-slab-room][data-wave] .layers{padding:clamp(20px,1.55vw,32px)!important}
