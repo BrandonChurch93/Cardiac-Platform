@@ -17,6 +17,9 @@
 //   the down; and as the count of pictures between the down and it (1: the very first picture after the down);
 // - the same from the scene's pictures: which drawn event after the down first has the dot in the page;
 // - what the answer is NOT read from: the spot's `data-hairline-press` mark is printed, and no reading passes on it;
+// - the layer's word (`data-hairlines` on the layer's own element), read once the layer has heard each report of the
+//   scene and once it has drawn each picture: while the press's answer still moves the word reads `pending`, and a
+//   moment at which it reads anything else is a failure (the lead, 3:20 PM MT, 5 December 2026);
 // - that the spot reads selected only from the lift, and that the label then opens.
 // Named limits of the stand-in look, printed and not passed:
 //   (a) how many screen pixels change at the down, at each size;
@@ -61,7 +64,7 @@
 // from the handing to the scene's first picture, the picture control and how many gaps it was taken from. Each NOT
 // SHOWN case is a debt by name, owed on a machine with a real graphics card.
 // Ends with exit 1 on any error or any FAIL (of the answer, of the dot's place in the scene's first picture, of the
-// selection or the label); with exit 2 where the only shortfall is NOT SHOWN: by C above, or a label that had no time
+// layer's word while the answer moves, of the selection or the label); with exit 2 where the only shortfall is NOT SHOWN: by C above, or a label that had no time
 // to open because the scene's own pictures after the lift carried one time (each such press printed, with their count).
 // Before it builds anything the smoke checks its reading on made-up logs, and ends at once with exit 1 if one reads
 // wrong; `node src/app/hairlines/smoke-answer.mjs --reading` does that check alone and prints each log's reading.
@@ -151,7 +154,44 @@ const checkTheReading = say => { const fb = 100, h = 1000, wrong = [], X = 'A\'s
       if ((got.reading === 'PASS') !== should) wrong.push('PASS is ' + (should ? 'owed and not read' : 'read and not owed') + ': ' + JSON.stringify({pictures, firstWith, control, pictureControl, lifted}) + ' read ' + got.reading + ' by ' + got.by); }
   say?.((wrong.some(w => w.startsWith('PASS is')) ? 'WRONG | ' : 'ok    | ') + 'a capture at or under feedbackMs is the only PASS | ' + mixes + ' mixes of times, ' + passes + ' read PASS');
   return wrong; };
-{ const alone = process.argv[2] === '--reading', wrong = checkTheReading(alone ? l => console.log(l) : null);
+/**
+ * The layer's word while a press's answer still moves (the lead, 3:20 PM MT, 5 December 2026): it reads `pending`. It takes the logs and nothing else: no clock, no page.
+ * `events` the scene's reports of the press and of its end, in order, each {type, heard, word}: the word the page held once the layer had heard the report;
+ * `pictures` the scene's pictures in order, from before the press on, each {at, word, dot}: the word and the spot's dot ({r, strength}; null where there is none) once the layer had drawn that picture.
+ * The answer still moves at a moment when the dot looks different in the scene's next picture and no report of the scene lies between the two:
+ *   once a report is heard, where the first picture after it differs from the last before it; at a picture after the press, where the next differs from it and no report came between.
+ * A dot that changes across a report was not moving before it: the picture before decides nothing. Returns {judged, faults}: how many such moments there were, and each at which the word did not read `pending`.
+ */
+const wordWhileMoving = ({events, pictures}) => { const look = d => d ? 'radius ' + d.r + ' strength ' + d.strength : 'no dot', faults = [], from = events[0]?.heard ?? Infinity; let judged = 0;
+  for (const e of events) { const before = pictures.filter(p => p.at < e.heard).at(-1), after = pictures.find(p => p.at >= e.heard);
+    if (!before || !after || look(before.dot) === look(after.dot)) continue;
+    judged++; if (e.word !== 'pending') faults.push('once the ' + (e.type === 'press' ? 'press' : 'press\'s end') + ' was reported the word read ' + JSON.stringify(e.word) + ', and the dot went from ' + look(before.dot) + ' to ' + look(after.dot) + ' in the scene\'s next picture'); }
+  pictures.forEach((p, i) => { const next = pictures[i + 1];
+    if (p.at < from || !next || look(p.dot) === look(next.dot) || events.some(e => e.heard >= p.at && e.heard <= next.at)) return;
+    judged++; if (p.word !== 'pending') faults.push('at the scene\'s picture ' + Math.round((p.at - from) * 10) / 10 + ' ms after the press was reported the word read ' + JSON.stringify(p.word) + ', and the dot went from ' + look(p.dot) + ' to ' + look(next.dot) + ' in the next picture, no report between'); });
+  return {judged, faults}; };
+/** The word's reading checked on made-up logs (no browser). Returns the logs that read wrong. */
+const checkTheWord = say => { const wrong = [], P = 'pending', H = 'held', N = 'none', small = {r: 3, strength: 0.6}, mid = {r: 5, strength: 0.8}, full = {r: 7, strength: 1};
+  // Each picture [came, word, dot]; each report [type, heard, word]; then how many moments are judged and how many are faults.
+  const logs = [
+    ['the word pending from the press until the dot stands, and after the lift until it stands again', {pictures: [[0, H, small], [20, P, mid], [40, P, full], [60, H, full], [120, P, mid], [140, H, small], [160, H, small]], events: [['press', 10, P], ['press-end', 100, P]]}, 4, 0],
+    ['once the press is reported the word reads held, and the dot differs in the next picture', {pictures: [[0, H, small], [20, P, mid], [40, H, full]], events: [['press', 10, H]]}, 2, 1],
+    ['once the press is reported the word reads none: no dot before, a dot in the next picture', {pictures: [[0, N, null], [20, P, mid], [40, P, full], [60, H, full]], events: [['press', 10, N]]}, 2, 1],
+    ['no dot before the press, one after it, the word pending', {pictures: [[0, N, null], [20, P, mid], [40, H, full], [60, H, full]], events: [['press', 10, P]]}, 2, 0],
+    ['once the press\'s end is reported the word reads held, and the dot differs in the next picture', {pictures: [[0, H, small], [20, P, full], [40, H, full], [120, P, small], [140, H, small]], events: [['press', 10, P], ['press-end', 100, H]]}, 2, 1],
+    ['a picture reads held and the dot differs in the next, no report between', {pictures: [[0, H, small], [20, H, mid], [40, P, full], [60, H, full]], events: [['press', 10, P]]}, 2, 1],
+    ['a picture reads none and the dot differs in the next, no report between', {pictures: [[0, H, small], [20, P, mid], [40, N, full], [60, H, small]], events: [['press', 10, P]]}, 3, 1],
+    ['the dot stands whole while down and changes only across the lift: the picture before the lift decides nothing', {pictures: [[0, H, small], [20, P, full], [40, H, full], [120, P, small], [140, H, small]], events: [['press', 10, P], ['press-end', 100, P]]}, 2, 0],
+    ['the dot does not change at the press\'s end: the word there decides nothing', {pictures: [[0, H, small], [20, P, full], [40, H, full], [120, H, full]], events: [['press', 10, P], ['press-end', 100, H]]}, 1, 0],
+    ['no picture after the press: nothing to judge', {pictures: [[0, H, small]], events: [['press', 10, H]]}, 0, 0],
+    ['a dot that changes before the press is not the press\'s answer', {pictures: [[-40, H, mid], [-20, H, small], [0, H, small], [20, P, full], [40, H, full]], events: [['press', 10, P]]}, 1, 0],
+    ['the strength alone changes and the word reads held', {pictures: [[0, H, small], [20, P, {r: 7, strength: 0.5}], [40, H, {r: 7, strength: 0.7}], [60, H, {r: 7, strength: 1}], [80, H, {r: 7, strength: 1}]], events: [['press', 10, P]]}, 3, 1],
+  ];
+  for (const [name, l, judged, faults] of logs) { const got = wordWhileMoving({events: l.events.map(([type, heard, word]) => ({type, heard, word})), pictures: l.pictures.map(([at, word, dot]) => ({at, word, dot}))}), ok = got?.judged === judged && got?.faults?.length === faults;
+    if (!ok) wrong.push('the word: ' + name + ': read ' + got?.judged + ' moments judged and ' + got?.faults?.length + ' faults, should read ' + judged + ' and ' + faults);
+    say?.((ok ? 'ok    | ' : 'WRONG | ') + 'the word: ' + name + ' | ' + JSON.stringify(l) + ' | moments judged ' + got?.judged + ' | faults ' + JSON.stringify(got?.faults ?? null)); }
+  return wrong; };
+{ const alone = process.argv[2] === '--reading', wrong = [...checkTheReading(alone ? l => console.log(l) : null), ...checkTheWord(alone ? l => console.log(l) : null)];
   console.log('the reading, on made-up logs |', wrong.length ? 'WRONG ' + JSON.stringify(wrong) : 'as it should read');
   if (alone) process.exit(wrong.length ? 1 : 0);
   if (wrong.length) { console.log('the smoke\'s own reading is wrong: nothing was built or pressed'); process.exit(1); } }
@@ -219,8 +259,10 @@ const inPage = ({spot, red, corner}) => {
   // After the layer has taken the picture (a bubbling event reaches the window last): what the page then holds.
   const lengthOf = l => l ? Math.hypot(Number(l.getAttribute('x2')) - Number(l.getAttribute('x1')), Number(l.getAttribute('y2')) - Number(l.getAttribute('y1'))) : null;
   const numberOf = t => t?.firstElementChild ? Number(t.firstElementChild.style.opacity) : null;
+  // The layer's word as the page holds it now, on the layer's own element.
+  const wordNow = () => document.querySelector('[data-hairline-layer]')?.getAttribute('data-hairlines') ?? null;
   window.addEventListener('priorbeat:drawn', () => { const entry = window.__drawn.at(-1), b = document.querySelector('button[data-hairline-spot="' + spot + '"]'), dot = part(spot, 'dot');
-    Object.assign(entry, {done: performance.now(), mark: b?.getAttribute('data-hairline-press') ?? null, selected: b?.getAttribute('aria-pressed') === 'true',
+    Object.assign(entry, {done: performance.now(), word: wordNow(), mark: b?.getAttribute('data-hairline-press') ?? null, selected: b?.getAttribute('aria-pressed') === 'true',
       // While a press is open: whether the spot's button in the page is still the element that was pressed (the scene judges the lift against that element).
       button: !window.__pressed ? null : !b ? 'none in the page' : b === window.__pressed ? 'the one pressed' : 'ANOTHER',
       dot: dot ? {r: Number(dot.getAttribute('r')), strength: Number(dot.getAttribute('fill-opacity')), state: dot.getAttribute('data-hairline-state')} : null, line: !!part(spot, 'line'), label: !!part(spot, 'label'), lineLength: lengthOf(part(spot, 'line')), number: numberOf(part(spot, 'label'))});
@@ -239,7 +281,7 @@ const inPage = ({spot, red, corner}) => {
   for (const type of ['priorbeat:press', 'priorbeat:press-end']) {
     window.addEventListener(type, e => { window.__press.push({type: type.replace('priorbeat:', ''), heard: performance.now(), why: e.detail?.why ?? null, spot: e.detail?.spot ?? null, pageMs: e.detail?.pageMs ?? null});
       if (red === 'unheard' && type === 'priorbeat:press') e.stopImmediatePropagation(); }, true);
-    window.addEventListener(type, () => { const b = document.querySelector('button[data-hairline-spot="' + spot + '"]'); Object.assign(window.__press.at(-1), {markAfter: b?.getAttribute('data-hairline-press') ?? null, selectedAfter: b?.getAttribute('aria-pressed') === 'true'}); });
+    window.addEventListener(type, () => { const b = document.querySelector('button[data-hairline-spot="' + spot + '"]'); Object.assign(window.__press.at(-1), {markAfter: b?.getAttribute('data-hairline-press') ?? null, selectedAfter: b?.getAttribute('aria-pressed') === 'true', wordAfter: wordNow()}); });
   }
   if (red === 'unseen') document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '[data-hairline-part][data-hairline-id="' + spot + '"]{visibility:hidden !important}'; document.head.append(s); });
 };
@@ -449,6 +491,13 @@ try {
           + ', the capture control ' + (control === null ? 'not measured (' + line.control.capture.notMeasuredBecause + ')' : line.control.capture.figureMs + ' ms from ' + line.control.capture.pictures + ' pictures at rest')
           + (read.by === 'C' || read.by === 'B' ? '' : ' | the scene\'s first picture after the down came ' + line.answer.scenesFirstPictureAfterTheDownMsAfterHanded + ' ms after it was handed, the picture control '
             + (pictureControl === null ? 'not measured (' + line.control.picture.notMeasuredBecause + ')' : line.control.picture.figureMs + ' ms from ' + line.control.picture.gaps + ' gaps at rest'));
+        // The layer's word while the press's answer still moves: from the scene's reports and its pictures, the last three before the press among them.
+        const told = wordWhileMoving({events: seen.press.map(p => ({type: p.type, heard: p.heard, word: p.wordAfter ?? null})),
+          pictures: [...seen.drawnBefore, ...seen.drawn].filter(d => d.done !== undefined).map(d => ({at: d.at, word: d.word ?? null, dot: d.dot ? {r: d.dot.r, strength: d.dot.strength} : null}))});
+        // Each of the scene's pictures after the down: ms after the down was handed, the word once the layer had drawn it, the dot's radius, its strength.
+        line.word = {onceThePressWasReported: press.wordAfter ?? null, onceItsEndWasReported: end ? end.wordAfter ?? null : 'no end reported', momentsJudged: told.judged, faults: told.faults,
+          inTheScenesPictures: drawnAfter.slice(0, 24).map(d => [round(d.at - handed), d.word ?? null, d.dot?.r ?? null, d.dot?.strength ?? null]), picturesAfterTheDown: drawnAfter.length};
+        for (const fault of told.faults) report.failed.push(where + 'the layer\'s word: ' + fault);
         if (!before) report.failed.push(where + 'no picture was captured before the down');
         else if (read.reading === 'FAIL') report.failed.push(said);
         else if (read.reading === 'NOT SHOWN') report.notShownOnThisMachine.push(said);
@@ -484,6 +533,9 @@ for (const [name, row] of Object.entries(report.sizes)) for (const c of row.case
     '| the scene\'s first picture after the down', c.answer.scenesFirstPictureAfterTheDownMsAfterHanded, '| its first answering picture', c.answer.scenesFirstAnsweringPictureMsAfterHanded, '| the lift', c.answer.liftMsAfterHanded,
     '| took A\'s exception', JSON.stringify(c.answer.tookAsException), '| the square', JSON.stringify(c.answer.theSquare), '|', c.answer.why);
   else console.log('answer |', name + ', ' + c.case, '| NOT READ:', c.error ? 'error' : 'no reading'); }
+// The layer's word for each press: once the press was reported, once its end was, how many moments at which the answer still moved, each fault, and the word in the scene's pictures after the down.
+for (const [name, row] of Object.entries(report.sizes)) for (const c of row.cases) if (c.word) console.log('word |', name + ', ' + c.case, '| once the press was reported', JSON.stringify(c.word.onceThePressWasReported), '| once its end was', JSON.stringify(c.word.onceItsEndWasReported),
+  '| moments at which the answer still moved', c.word.momentsJudged, '| of them not pending', c.word.faults.length, JSON.stringify(c.word.faults), '| the scene\'s pictures after the down [ms, word, radius, strength], the first', c.word.inTheScenesPictures.length, 'of', c.word.picturesAfterTheDown, JSON.stringify(c.word.inTheScenesPictures));
 console.log('the controls | pictures read at rest over all cases', controlPictures, '| added to the run', controlAddedMs, 'ms');
 if (red && !report.failed.length) report.failed.push('RED (' + red + '): the press\'s answer was taken away and no press failed: the smoke\'s fault');
 console.log('errors', JSON.stringify(report.errors));
