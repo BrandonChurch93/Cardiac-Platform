@@ -1,5 +1,6 @@
 import type * as Three from 'three';
 import {createHeartFloor} from '../../world/room/heart-floor';
+import {createPlates} from './opening-plates';
 
 // A closed tube, in room coordinates. Its near and far arcs use the same
 // depth buffer as the organ: no screen-space masks, second beat or light.
@@ -46,12 +47,13 @@ export function create(T:typeof Three,organ:Three.Group){
   const floor=createHeartFloor(pass,proxy);floor.resolution=256;
   const receiver=pass.getObjectByName('FI-4 rough floor · heart only')!;
   const glass=trace(T);receiver.name='S-1 reflected apex';scene.add(receiver,glass);
+  const plates=createPlates(T,scene);
   const clip=new T.Vector3(),rim=glass.geometry.getAttribute('position');
   // The helper's own workspace bounce has no path to either main or mirror
   // light lists. Its owner still releases it when the fixture is disposed.
   pass.getObjectByName('Warm floor return')?.removeFromParent();
   glass.visible=false;proxy.matrixAutoUpdate=false;
-  const hide=()=>{glass.visible=false;floor.enabled=false;};
+  const hide=()=>{glass.visible=false;floor.enabled=false;plates.hide();};
   return {sample(r:Three.WebGLRenderer,c:Three.PerspectiveCamera){
     organ.updateWorldMatrix(true,false);rig.updateWorldMatrix(true,true);
     proxy.matrix.copy(organ.matrixWorld);pass.environment=scene.environment;
@@ -64,8 +66,8 @@ export function create(T:typeof Three,organ:Three.Group){
         clip.fromBufferAttribute(rim,i*13+side).applyMatrix4(glass.matrixWorld).project(c);span=Math.max(span,Math.abs(clip.x));}
       if(span>.94)glass.scale.x*=.94/span;
     }
-    floor.enabled=true;floor.sample(r,c);
-  },hide,dispose(){hide();scene.remove(glass,receiver);floor.dispose();glass.geometry.dispose();glass.material.dispose();
+    plates.sample(organ.scale.x,c);floor.enabled=true;floor.sample(r,c);
+  },hide,dispose(){hide();plates.dispose();scene.remove(glass,receiver);floor.dispose();glass.geometry.dispose();glass.material.dispose();
     rigView.children.length=0;for(const k of Object.keys(g.attributes))g.deleteAttribute(k);g.setIndex(null);g.dispose();
   }};
 }
