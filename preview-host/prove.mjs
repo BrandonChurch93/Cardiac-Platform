@@ -1,0 +1,185 @@
+// node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first]
+// One browser over the preview build, served by serve-copy.mjs as the private preview address serves it.
+// It opens the site, enters the application, opens every address of config/showcase.json by its address,
+// follows a link from each, goes Back and Forward, reloads one address reached by a link in each section,
+// starts the three workers, and writes what it measured to REPORT-FOLDER/proof.json. --first: one address
+// per section. It decides nothing: the numbers are for a reader.
+import assert from 'node:assert/strict';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {chromium} from 'playwright-core';
+import sharp from 'sharp';
+import {serveCopy} from './serve-copy.mjs';
+
+const out=resolve(process.argv[2]),reportDir=resolve(process.argv[3]),first=process.argv.includes('--first');
+mkdirSync(reportDir,{recursive:true});
+const cfg=JSON.parse(readFileSync('config/showcase.json','utf8'));
+// The addresses, made as tools/route-files.mjs makes them.
+const rows=new Map(),add=(url,code,title,group)=>{if(!rows.has(url))rows.set(url,{code,title,group});};
+add(cfg.routes.site,'site',cfg.site.sections[0].headline,'site');add(cfg.routes.app,'IN-2','Cases','IN');
+for(const s of cfg.screens){
+  add(cfg.routes.app+s.address,s.code,s.name,s.group);
+  if(s.pattern.includes('{case}'))for(const c of cfg.cases.list.filter(c=>c.screens.includes(s.code)))add(cfg.routes.app+s.pattern.replace('{case}',c.slug),s.code,s.name,s.group);
+}
+const app=[...rows].filter(([url])=>url!==cfg.routes.site&&url!==cfg.routes.app).map(([url,row])=>({url,...row}));
+const title=row=>row.title+' | '+cfg.brand.name;
+
+const {server,origin,mount}=await serveCopy(out);
+const rootUrl=origin+mount,real=url=>rootUrl+url.slice(1)+'index.html',short=u=>String(u).split(rootUrl).join('<root>/');
+const browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',headless:true,
+  args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-first-run','--disable-background-networking']});
+const page=await (await browser.newContext({viewport:{width:1440,height:900}})).newPage();
+const trouble=[],requests={count:0,outsideTheSite:0,byType:{}};let where='start';
+page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')trouble.push({at:where,kind:'console '+m.type(),text:short(m.text()).slice(0,400)});});
+page.on('pageerror',e=>trouble.push({at:where,kind:'page error',text:short(e).slice(0,400)}));
+page.on('requestfailed',r=>trouble.push({at:where,kind:'request failed',text:short(r.url())+' '+(r.failure()?.errorText??'')}));
+page.on('response',r=>{requests.count++;const t=r.request().resourceType();requests.byType[t]=(requests.byType[t]??0)+1;
+  if(!r.url().startsWith(rootUrl)&&!/^(data|blob):/.test(r.url()))requests.outsideTheSite=(requests.outsideTheSite??0)+1;
+  if(r.status()>=400)trouble.push({at:where,kind:'status '+r.status(),text:short(r.url())});});
+await page.addInitScript(()=>{
+  const N=window.Worker;window.__workers=[];
+  window.Worker=class extends N{constructor(u,o){super(u,o);const rec={url:decodeURIComponent(String(u)),messages:0,errors:0,ended:false};window.__workers.push(rec);this.__rec=rec;
+    this.addEventListener('message',()=>rec.messages++);this.addEventListener('error',()=>rec.errors++);}
+    terminate(){if(this.__rec&&!this.__rec.messages)this.__rec.ended=true;return super.terminate();}};
+});
+const workerName=u=>u.match(/assets\/([A-Za-z.-]+?)-[A-Za-z0-9_-]{8}\.js/)?.[1]??u.slice(0,60);
+const workersSeen={};
+// Each record of a worker lives in its document; count it once, when the document is about to be left or read.
+const tallyWorkers=async()=>{
+  await page.waitForLoadState('networkidle',{timeout:8000}).catch(()=>{});
+  await page.waitForFunction(()=>(window.__workers??[]).every(w=>w.messages>0||w.errors>0||w.ended),null,{timeout:6000}).catch(()=>{});
+  for(const w of await page.evaluate(()=>{const list=window.__workers??[];window.__workers=[];window.__tallied=(window.__tallied??[]).concat(list);return list;})){
+  const k=workerName(w.url),r=workersSeen[k]??={started:0,answered:0,endedByThePageBeforeAnAnswer:0,neither:0,errors:0,by:new Set()};
+  r.started++;if(w.messages>0)r.answered++;else if(w.ended)r.endedByThePageBeforeAnAnswer++;else r.neither++;r.errors+=w.errors;r.by.add(w.url.startsWith('data:text/javascript,import ')?'data: module worker importing the file':short(w.url).slice(0,80));}
+};
+const see=()=>page.evaluate(()=>({href:location.href,path:window.__pbHost?.path()??null,title:document.title,h1:document.querySelector('h1')?.textContent?.trim().slice(0,80)??null,
+  meta:document.querySelector('meta[name="priorbeat-route"]')?.content??null,notFound:/Screen not found/i.test(document.body.innerText),
+  fromSlash:document.querySelectorAll('a[href^="/"]').length,leaves:document.querySelectorAll('a[target]:not([target="_self"]),form[target]:not([target="_self"])').length,
+  pictures:[...document.images].map(i=>[i.complete&&i.naturalWidth>0,i.src.split(':')[0]]),
+  links:[...document.querySelectorAll('a[href]')].map(a=>{const u=window.__pbHost.virtual(a.href);return u.origin===location.origin?u.pathname:null;}).filter(Boolean)}));
+const known=new Set([...rows.keys(),cfg.routes.probe,'/credits/']),astray=seen=>[...new Set(seen.links.filter(l=>!known.has(l)&&!/\.[a-z0-9]+$/i.test(l)))];
+const lean=({links,pictures,...rest})=>({...rest,pictures:pictures.length,picturesLoaded:pictures.filter(p=>p[0]).length,pictureKinds:[...new Set(pictures.map(p=>p[1]))],linksAstray:astray({links})});
+async function heart(wait=8000){
+  const until=Date.now()+wait;let last=null;
+  for(;;){
+    const box=await page.evaluate(()=>{
+      const boxes=[...document.querySelectorAll('canvas')].map(c=>c.getBoundingClientRect()).filter(b=>b.width>50&&b.height>50&&b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth);
+      if(!boxes.length)return null;const b=boxes.sort((a,b)=>b.width*b.height-a.width*a.height)[0],x=Math.max(0,b.left),y=Math.max(0,b.top);
+      return {x,y,width:Math.min(innerWidth,b.right)-x,height:Math.min(innerHeight,b.bottom)-y};});
+    if(box){
+      const {data,info}=await sharp(await page.screenshot({clip:box})).raw().toBuffer({resolveWithObject:true});let red=0;
+      for(let i=0;i<data.length;i+=info.channels){const r=data[i],g=data[i+1],b=data[i+2];if(r>90&&r-b>30&&r-g>10)red++;}
+      last={canvas:[info.width,info.height],tissuePixels:red,share:Number((red/(info.width*info.height)).toFixed(4))};
+      if(last.share>=0.02)return last;
+    }
+    if(Date.now()>until)return last;await page.waitForTimeout(400);
+  }
+}
+const settle=async want=>{try{await page.waitForFunction(t=>document.title===t&&!!document.querySelector('h1'),want,{timeout:10000});return true;}catch{return false;}};
+const report={made:new Date().toISOString(),output:out,mount,first,pages:[],reloads:[],workers:{},heart:{},environment:{}};
+
+// 1. The site.
+where='site';await page.goto(real(cfg.routes.site),{waitUntil:'load'});
+const siteOk=await settle(title(rows.get(cfg.routes.site)));report.heart.site=await heart(20000);
+report.environment=await page.evaluate(()=>{const tried=name=>{try{void window[name];return 'read';}catch(e){return e.name;}};
+  return {windowOrigin:window.origin,locationOrigin:location.origin,localStorage:tried('localStorage'),sessionStorage:tried('sessionStorage'),appendedByHost:window.__standInAppended??0,
+    top:window.top===window,frames:window.length};});
+report.site={...lean(await see()),settled:siteOk};await page.waitForTimeout(1500);await tallyWorkers();
+await page.screenshot({path:join(reportDir,'site.png')});
+// 2. Into the application by the site's own link.
+where='site link to the application';
+const entered=await page.evaluate(()=>{const a=[...document.querySelectorAll('a[href]')].find(a=>window.__pbHost.virtual(a.href).pathname==='/app/cases/');if(!a)return null;const href=a.href;a.click();return href;});
+const enteredOk=entered&&await settle(title(rows.get(cfg.routes.app+'cases/')));
+await page.waitForFunction(()=>[...document.querySelectorAll('img[data-case-atlas-image]')].some(i=>i.complete&&i.naturalWidth>0),null,{timeout:8000}).catch(()=>{});
+report.entry={link:short(entered),...lean(await see()),settled:!!enteredOk,heart:await heart()};
+await page.screenshot({path:join(reportDir,'cases.png')});
+where='reload after entering';await tallyWorkers();await page.reload({waitUntil:'load'});
+report.entry.reload={settled:await settle(title(rows.get(cfg.routes.app+'cases/'))),...lean(await see())};
+
+// 3. Every application address: by its address, by a link from it, Back, Forward; one reload in each section.
+const groupsDone=new Set(),reachedByLink=new Set(['/app/cases/']);
+const list=first?app.filter(a=>{if(groupsDone.has(a.group))return false;groupsDone.add(a.group);return true;}):app;groupsDone.clear();
+for(const a of list){
+  where=a.url;await tallyWorkers();
+  const response=await page.goto(real(a.url),{waitUntil:'load'}),ok=await settle(title(a)),seen=await see();
+  const row={url:a.url,code:a.code,group:a.group,status:response?.status()??null,settled:ok,address:short(seen.href),path:seen.path,meta:seen.meta,h1:seen.h1,notFound:seen.notFound,
+    fromSlash:seen.fromSlash,leaves:seen.leaves,linksAstray:astray(seen),pictures:seen.pictures.length,picturesLoaded:seen.pictures.filter(p=>p[0]).length,heart:await heart(a.group==='SY'?1500:8000)};
+  // A link of this page that the product takes itself and that leads to another address.
+  where=a.url+' (link)';
+  const pick=want=>page.evaluate(({known,want,app})=>{
+    const here=window.__pbHost.path(),all=[...document.querySelectorAll('a[href]')].filter(a=>{const u=window.__pbHost.virtual(a.href);return u.origin===location.origin&&known.includes(u.pathname)&&u.pathname!==here&&!a.target&&!a.hasAttribute('download');});
+    const path=a=>window.__pbHost.virtual(a.href).pathname;
+    const a=want?all.find(a=>want.includes(path(a))):all.find(a=>path(a).startsWith(app))??all[0];
+    if(!a)return null;const u=window.__pbHost.virtual(a.href),href=a.href;a.click();return {href,path:u.pathname,hash:u.hash};},{known:[...rows.keys()],want,app:cfg.routes.app});
+  const fresh=()=>app.map(x=>x.url).filter(u=>!reachedByLink.has(u)&&u!==a.url);
+  // Every link of this page to an address no link has reached yet: taken, looked at, and left by Back.
+  row.more=[];
+  for(let n=0;n<(first?2:16);n++){
+    const extra=await pick(fresh());if(!extra)break;
+    const t=rows.get(extra.path),okThere=await settle(title(t)),there=await see();
+    const good=okThere&&there.href===extra.href&&there.path===extra.path&&!there.notFound;if(good)reachedByLink.add(extra.path);
+    where=a.url+' (Back from '+extra.path+')';await tallyWorkers();await page.goBack({waitUntil:'load'});
+    const okBack=await settle(title(a)),b=await see();
+    row.more.push({to:extra.path,good,astray:astray(there),back:okBack&&b.href===seen.href});
+    if(!good||!(okBack&&b.href===seen.href)){if(!(okBack&&b.href===seen.href))await page.goto(real(a.url),{waitUntil:'load'}),await settle(title(a));break;}
+    where=a.url+' (link)';
+  }
+  // The link for Back, Forward and the section's reload: an address of this same section where the page has one.
+  const link=(groupsDone.has(a.group)?null:await pick(app.filter(x=>x.group===a.group&&x.url!==a.url).map(x=>x.url)))??await pick(null);
+  if(link){
+    const target=rows.get(link.path),linkOk=await settle(title(target)),after=await see();
+    row.link={to:link.path,settled:linkOk,address:short(after.href),addressIsTheLinks:after.href===link.href,path:after.path,notFound:after.notFound,linksAstray:astray(after)};
+    if(linkOk&&after.path===link.path&&link.path.startsWith(cfg.routes.app))reachedByLink.add(link.path);
+    if(!groupsDone.has(a.group)){
+      groupsDone.add(a.group);where=a.url+' (reload at '+link.path+')';await tallyWorkers();await page.reload({waitUntil:'load'});
+      const reloadOk=await settle(title(target)),re=await see();
+      report.reloads.push({section:a.group,address:short(re.href),path:re.path,settled:reloadOk,notFound:re.notFound,sameAddress:re.href===after.href,linksAstray:astray(re)});
+    }
+    where=a.url+' (Back)';await tallyWorkers();await page.goBack({waitUntil:'load'});
+    const backOk=await settle(title(a)),back=await see();row.back={settled:backOk,path:back.path,sameAddress:back.href===seen.href,notFound:back.notFound};
+    where=a.url+' (Forward)';await tallyWorkers();await page.goForward({waitUntil:'load'});
+    const forwardOk=await settle(title(target)),forward=await see();row.forward={settled:forwardOk,path:forward.path,sameAddress:forward.href===after.href,notFound:forward.notFound};
+  }else row.link=null;
+  report.pages.push(row);
+}
+// 4. The credits page, by the product's own link to it.
+where='credits link';await tallyWorkers();
+const creditsFrom=app.find(a=>a.group==='SY');await page.goto(real(creditsFrom.url),{waitUntil:'load'});await settle(title(creditsFrom));
+const credits=await page.evaluate(()=>{const a=[...document.querySelectorAll('a[href]')].find(a=>window.__pbHost.virtual(a.href).pathname==='/credits/');if(!a)return null;const href=a.href;a.click();return href;});
+if(credits){await page.waitForURL(u=>String(u)===credits,{timeout:10000}).catch(()=>{});await page.waitForLoadState('load').catch(()=>{});}
+report.credits={from:creditsFrom.url,link:short(credits),address:short(page.url()),h1:await page.evaluate(()=>document.querySelector('h1')?.textContent?.trim().slice(0,80)??null),
+  fromSlash:await page.evaluate(()=>document.querySelectorAll('a[href^="/"]').length)};
+// 5. The third worker: the local study of the plan.
+where='local study';await tallyWorkers();
+const study=app.find(a=>a.code==='PL-1');await page.goto(real(study.url),{waitUntil:'load'});await settle(title(study));
+const button=page.locator('[data-guide-target="run-study"]').first();
+let studyResult={button:await button.count()};
+if(studyResult.button){
+  await button.scrollIntoViewIfNeeded();await button.click();
+  try{await page.waitForFunction(()=>(window.__workers??[]).some(w=>w.messages>0)&&!document.querySelector('[data-guide-target="run-study"]')?.disabled&&!/Starting the local worker|Tested \d+ of \d+ sites/.test(document.body.innerText),null,{timeout:60000});studyResult.finished=true;}
+  catch{studyResult.finished=false;}
+  studyResult.text=await page.evaluate(()=>document.querySelector('[aria-label="Local wall study"]')?.innerText.replace(/\s+/g,' ').slice(0,300)??null);
+  studyResult.failedWords=/could not finish/.test(studyResult.text??'');
+}
+report.study=studyResult;await tallyWorkers();
+for(const [k,v] of Object.entries(workersSeen))report.workers[k]={...v,by:[...v.by]};
+report.requests=requests;report.trouble=trouble;
+report.reachedByLink=[...reachedByLink].sort();report.notReachedByLink=first?null:app.map(a=>a.url).filter(u=>!reachedByLink.has(u));
+await browser.close();server.close();
+writeFileSync(join(reportDir,'proof.json'),JSON.stringify(report,null,1));
+const bad=report.pages.filter(p=>!p.settled||p.notFound||p.status!==200||p.path!==p.url||p.meta!==p.code||p.fromSlash||p.leaves||p.linksAstray.length);
+const more=report.pages.flatMap(p=>p.more.map(m=>({from:p.url,...m})));
+const badMoves=report.pages.filter(p=>p.link&&!(p.link.settled&&p.link.addressIsTheLinks&&!p.link.notFound&&!p.link.linksAstray.length&&p.back.settled&&p.back.sameAddress&&p.forward.settled&&p.forward.sameAddress));
+console.log('addresses opened by address: '+report.pages.length+'; not as they should be: '+bad.length+(bad.length?' ('+bad.map(p=>p.url).join(', ')+')':''));
+console.log('link, Back and Forward tried from: '+report.pages.filter(p=>p.link).length+'; no link found on: '+report.pages.filter(p=>!p.link).length+'; not as they should be: '+badMoves.length+(badMoves.length?' ('+badMoves.map(p=>p.url).join(', ')+')':''));
+console.log('further links taken and left by Back: '+more.length+'; not as they should be: '+more.filter(m=>!m.good||!m.back||m.astray.length).length);
+console.log('site: '+JSON.stringify(report.site));console.log('entry: '+JSON.stringify(report.entry));
+console.log('application addresses reached by a link: '+report.reachedByLink.length+(first?'':' of '+(app.length+1)+'; not reached by a link: '+report.notReachedByLink.length));
+console.log('reloads at an address reached by a link: '+report.reloads.length+'; not as they should be: '+report.reloads.filter(r=>!r.settled||!r.sameAddress||r.notFound||r.linksAstray.length).length+' ('+report.reloads.map(r=>r.section+' '+r.path).join(', ')+')');
+console.log('heart on the site: '+JSON.stringify(report.heart.site)+'; pages with a canvas: '+report.pages.filter(p=>p.heart).length+', with tissue on 2% or more of it: '+report.pages.filter(p=>p.heart&&p.heart.share>=0.02).length);
+console.log('workers: '+JSON.stringify(report.workers));
+console.log('local study: '+JSON.stringify(report.study));
+console.log('credits: '+JSON.stringify(report.credits));
+console.log('environment: '+JSON.stringify(report.environment));
+console.log('requests: '+requests.count+' '+JSON.stringify(requests.byType)+', outside the site\'s folder: '+requests.outsideTheSite+'; console errors and warnings, page errors, failed requests, statuses of 400 or more: '+trouble.length);
+for(const t of trouble.slice(0,40))console.log('  '+t.at+' | '+t.kind+' | '+t.text);
