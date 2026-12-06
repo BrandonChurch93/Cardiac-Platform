@@ -619,11 +619,16 @@ const marksToHide = (census, pick) => {
   if (!census?.elements) return [];
   const host = census.host?.i ?? null, own = host === null ? null : census.elements.find(e => e.i === host), inside = host === null || own ? null : census.elements.find(e => (e.ancestors ?? []).includes(host));
   const above = own ? own.ancestors ?? [] : inside ? inside.ancestors.slice(inside.ancestors.indexOf(host) + 1) : [];
-  return census.elements.filter(e => e.role && pick(e.role) && e.visible).map(e => ({i: e.i, element: e.desc, role: e.role, box: e.visible, hidden: !(e.i === host || above.includes(e.i))}));
+  return census.elements.filter(e => e.role && pick(e.role, e) && e.visible).map(e => ({i: e.i, element: e.desc, role: e.role + (e.role === 'hairline' && e.hairline?.part ? ' ' + e.hairline.part : ''), box: e.visible, hidden: !(e.i === host || above.includes(e.i))}));
 };
 export const panelsToHide = census => marksToHide(census, r => PANELS_READ.includes(r));
-// Every other marked element in view, whatever its role, but the stage and the hairlines.
-export const marksRead = census => marksToHide(census, r => !PANELS_READ.includes(r) && r !== 'stage' && r !== 'hairline');
+// Every other marked element in view, whatever its role, but the stage and a hairline's line and dot (lead, 5 December 2026, 8:15 PM
+// MT: "the line and the dot excused; the label read as a marked element by its box paint; its words read as text as now"). A
+// hairline part that is neither, or a hairline row that names no part, is not known to be a line or a dot and is read. A label is
+// named "hairline label". A LIMIT: one style hides every hairline part at once, so the pixels of a line or a dot inside its own
+// label's box count as the label's; it reads too much there, never too little.
+export const HAIRLINE_PARTS_EXCUSED = ['line', 'dot'];
+export const marksRead = census => marksToHide(census, (r, e) => !PANELS_READ.includes(r) && r !== 'stage' && !(r === 'hairline' && HAIRLINE_PARTS_EXCUSED.includes(e.hairline?.part)));
 export function textsToRead(census) {
   return (census?.runs ?? []).map((run, n) => { const v = run.visible;
     return {run: n, element: run.parentDesc, words: String(run.text ?? '').slice(0, 60), boxes: !v || !run.chars ? [] : run.chars.map(([, x, y, w, h]) => { const l = Math.max(x, v[0]), t = Math.max(y, v[1]);

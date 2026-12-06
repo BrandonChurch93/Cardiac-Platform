@@ -389,6 +389,7 @@ export const fixtures = [
   fx('readout-chrome-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: p.over (chrome) on '}),
   fx('readout-notice-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: span.notice (notice) on '}),
   fx('readout-hairline-label-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paints on the heart\'s shape: span "Wall 11 mm" (line of text) on '}),
+  fx('readout-hairline-label-fill-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'span (hairline label) on '}),
   fx('readout-hairline-line-and-dot-on-heart', 'wide', {[outside]: S, [occ]: S}, {[occ]: 'not read here: hairlines and their dots, controls with no text'}),
   fx('readout-panel-words-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: h2 "Findings" (line of text) on '}),
   fx('readout-bare-control-over-heart', 'wide', {[outside]: S, [occ]: S}, {[occ]: 'not read here: hairlines and their dots, controls with no text'})

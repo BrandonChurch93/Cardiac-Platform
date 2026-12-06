@@ -183,22 +183,26 @@ test('the cover of the marks stands where nothing is read over the heart: a loos
   assert.equal(said(still(covered({texts: [text(0, 'p', 'x', 30, 1, [900, 400, 901, 401])]})), loose)[0].result, 'failed');
 });
 
-test('what is asked: every marked element in view whatever its role, but the stage and the hairlines; and every text node of the census by the boxes of its characters as far as they are in view', () => {
+test('what is asked: every marked element in view whatever its role, but the stage and a hairline\'s line and dot; and every text node of the census by the boxes of its characters as far as they are in view', () => {
   // lead, 5 December 2026, 7:13 PM MT: "any marked element's paint on the heart's shape fails clause 3, whatever its role (panel,
   // chip, card, chrome, popover, notice), and any line of text; except the two things the kit names, and except a hairline's line and dot"
   const at = (i, x) => [x, 60, 90, 28], mark = (i, desc, role, x, more = {}) => row(i, desc, {parent: 1, ancestors: [1], role, rect: at(i, x), visible: at(i, x), ...more});
   const census = page([mark(4, 'div.chip', 'chip', 1800), mark(5, 'div.chip', 'chip', 2000, {visible: null}), mark(6, 'section.p', 'supporting', 10), mark(7, 'a.card', 'card', 200), mark(8, 'header.top', 'chrome', 300),
-    mark(9, 'span.notice', 'notice', 400), mark(10, 'div.pop', 'popover', 500), mark(11, 'div.line', 'hairline', 600), mark(12, 'div.stage', 'stage', 700), mark(13, 'div.odd', 'banner', 800)],
+    mark(9, 'span.notice', 'notice', 400), mark(10, 'div.pop', 'popover', 500), mark(11, 'line', 'hairline', 600, {hairline: {part: 'line'}}), mark(12, 'div.stage', 'stage', 700), mark(13, 'div.odd', 'banner', 800),
+    // lead, 8:15 PM MT: "the line and the dot excused; the label read as a marked element by its box paint". A part that is neither, and a
+    // hairline row that names no part, are not known to be a line or a dot and are read.
+    mark(14, 'circle', 'hairline', 900, {hairline: {part: 'dot'}}), mark(15, 'span.label', 'hairline', 1000, {hairline: {part: 'label'}}), mark(16, 'i.tick', 'hairline', 1100, {hairline: {part: 'tick'}}), mark(17, 'b.bare', 'hairline', 1200)],
   [{text: 'Hi', parentDesc: 'p', style: {}, opacity: 1, visible: [105, 104, 10, 12], chars: [['H', 100, 100, 10, 20], ['i', 110, 100, 10, 20]]}, // cut on all four sides
     {text: 'gone', parentDesc: 'p.out', style: {}, opacity: 1, visible: [0, 0, 0, 0], chars: [['g', 3000, 100, 10, 20]]}, {text: 'none', parentDesc: 'p.none', style: {}, opacity: 1, visible: [0, 0, 50, 50], chars: null}]);
-  assert.deepEqual(J.marksRead(census).map(m => [m.i, m.element, m.role, m.hidden]), [[4, 'div.chip', 'chip', true], [7, 'a.card', 'card', true], [8, 'header.top', 'chrome', true], [9, 'span.notice', 'notice', true], [13, 'div.odd', 'banner', true]]);
+  assert.deepEqual(J.marksRead(census).map(m => [m.i, m.element, m.role, m.hidden]), [[4, 'div.chip', 'chip', true], [7, 'a.card', 'card', true], [8, 'header.top', 'chrome', true], [9, 'span.notice', 'notice', true], [13, 'div.odd', 'banner', true],
+    [15, 'span.label', 'hairline label', true], [16, 'i.tick', 'hairline tick', true], [17, 'b.bare', 'hairline', true]]);
   assert.deepEqual(J.panelsToHide(census).map(m => [m.i, m.role]), [[6, 'supporting'], [10, 'popover']]);
   assert.deepEqual(J.textsToRead(census), [{run: 0, element: 'p', words: 'Hi', boxes: [[105, 104, 5, 12], [110, 104, 5, 12]]}, {run: 1, element: 'p.out', words: 'gone', boxes: []}, {run: 2, element: 'p.none', words: 'none', boxes: []}]);
   assert.deepEqual([J.marksRead(null), J.textsToRead(null)], [[], []]);
 });
 
 test('a card, a line of chrome, a notice and an element of a role the judge does not know fail it by their own paint, each named with its role', () => {
-  for (const [desc, role] of [['a.card', 'card'], ['header.top', 'chrome'], ['span.notice', 'notice'], ['div.odd', 'banner']]) {
+  for (const [desc, role] of [['a.card', 'card'], ['header.top', 'chrome'], ['span.notice', 'notice'], ['div.odd', 'banner'], ['span.label', 'hairline label']]) {
     const [o] = said(still(covered({panels: PANELS, marks: [read(6, desc, role, [1000, 378, 90, 28], 2500, 2500, [1000, 378, 1090, 406])], texts: TEXTS})));
     assert.equal(o.result, 'failed', role);
     assert.ok(o.reason.startsWith('1 of the 2 panel(s), 1 other marked element(s) and 3 line(s) of text on this view paints on the heart\'s shape: ' + desc + ' (' + role + ') on 2500 px, inside 1000,378,1090,406 (left, top, right, bottom); '), o.reason);
