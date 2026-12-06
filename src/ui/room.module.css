@@ -668,6 +668,15 @@
   }
   .workmain[data-room][data-wave] .layerIcon{height:clamp(32px,3.8vh,44px);color:var(--ink);stroke:currentColor}
   .workmain[data-room][data-wave] .layers button:first-of-type .layerIcon{color:var(--accent)}
+  /* Move the native bar into the glass inset, not into the readings:
+     matching margin and padding leave the measured text width unchanged. */
+  .workmain[data-room][data-wave]>.wings>.rightWing>.findings{
+    margin-inline-end:-14px;padding-inline-end:14px;
+    scrollbar-color:color-mix(in srgb,var(--accent) 62%,var(--bg)) var(--bg)
+  }
+  @media(forced-colors:active){
+    .workmain[data-room][data-wave]>.wings>.rightWing>.findings{scrollbar-color:auto}
+  }
   .workmain[data-room][data-wave] .findings dl{display:grid;grid-template-columns:minmax(0,1fr) max-content}
   .workmain[data-room][data-wave] .findings dl>div{
     grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;column-gap:clamp(10px,1.2vw,24px);
