@@ -186,17 +186,35 @@ export function linearColor(hex:string):[number,number,number]{
 }
 
 type Material={onBeforeCompile:(shader:{uniforms:Record<string,unknown>;vertexShader:string;fragmentShader:string},renderer:never)=>void;customProgramCacheKey:()=>string};
+// The exposed lean wall on the right flank turns past the study key. In the
+// visitor's site and application, return some incident light on the tissue side of the
+// terminator. The window is in atlas rest mm, not the camera or the chart.
+// The native muscle and collagen bound the return even under the scar stain.
+const flankLight=`
+      #if NUM_DIR_LIGHTS > 0
+        vec3 flankOffset=(hRest-vec3(28.,-27.,38.))/vec3(22.,44.,23.);
+        float flankReturn=1.-smoothstep(.38,1.,length(flankOffset));
+        float flankCore=max(max(hC.r,hC.g),max(vessel.r,vessel.g));
+        flankReturn*=(1.-smoothstep(.012,.13,fat))*(1.-smoothstep(.025,.20,flankCore));
+        flankReturn*=1.-smoothstep(.015,.10,max(hR.w,max(hR.x,hR.y)));
+        float flankKey=dot(nonPerturbedNormal,directionalLights[0].direction);
+        float flankWrap=max(0.,(flankKey+.74)/1.74)-max(0.,flankKey);
+        vec3 flankPigment=min(material.diffuseColor,mix(native*mix(.74,1.24,mid),vec3(.52,.285,.207),collagen));
+        reflectedLight.directDiffuse+=directionalLights[0].color*RECIPROCAL_PI*max(flankPigment,vec3(0.))*(.74*flankWrap*flankReturn);
+      #endif
+`;
 /** Put the term in a tissue material's program, the patch's fade and each layer's edge by the curves named (config look.layers).
  * Call it before the material is first drawn. The material's own making of its program runs first, untouched; if the lines the
  * term hangs on are not there, or a curve's name is not known, the program is left as the heart made it and `carried()` says so. */
-export function carryTerm(material:Material,uniforms:TermUniforms,curves:TermCurves):{carried():boolean|null}{
+export function carryTerm(material:Material,uniforms:TermUniforms,curves:TermCurves,visitorFlank?:()=>boolean):{carried():boolean|null}{
   const made=material.onBeforeCompile,key=material.customProgramCacheKey;let carried:boolean|null=null;
   material.onBeforeCompile=function(shader,renderer){
     made.call(this,shader,renderer);
     const both=withTerm(shader.vertexShader,shader.fragmentShader,curves);carried=both!==null;if(!both)return;
-    Object.assign(shader.uniforms,uniforms);shader.vertexShader=both.vertexShader;shader.fragmentShader=both.fragmentShader;
+    Object.assign(shader.uniforms,uniforms);shader.vertexShader=both.vertexShader;
+    shader.fragmentShader=visitorFlank?.()?both.fragmentShader.replace('#include <aomap_fragment>',flankLight+'#include <aomap_fragment>'):both.fragmentShader;
   };
-  material.customProgramCacheKey=function(){return key.call(this)+TERM_KEY+[curves.patch,curves.scar,curves.channels].map(String).join('/');};
+  material.customProgramCacheKey=function(){return key.call(this)+TERM_KEY+[curves.patch,curves.scar,curves.channels].map(String).join('/')+(visitorFlank?.()?'/visitor-flank-v1':'');};
   return {carried:()=>carried};
 }
 
