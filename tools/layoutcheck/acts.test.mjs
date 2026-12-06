@@ -13,6 +13,7 @@ import {judgeFromDisk} from './disk.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {ACTS, capsOf, chainVerdict, censusWithClaims, claimsIn, stateOf, unstatedOf, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
 import {glassHalfUnread, lines} from './acts-unread.mjs';
+import {KIT_CHIP, noPressKind, noPressSays} from './acts.mjs';
 import * as actsPages from './fixtures/acts.mjs';
 import {actsBoundPages, actsFixtures, actsGlassPages, dim, fold, hover, light} from './fixtures/acts.mjs';
 import {decode} from './ink.mjs';
@@ -190,6 +191,69 @@ test('the chain by what the page states: at wide the chip whose aria-controls is
   assert.match(chainVerdict([rest, one, st('open', [m, n(1), n(2)], ['panel-rhythm', 'panel-rhythm'])], 'wide', config).unclear[0], /two chips name the same place by their aria-controls "panel-rhythm" after press 2/);
   // no chip came at all: failed, below medium as above it
   assert.match(chainVerdict([st('rest', [a]), st('open', [b])], 'sheets', config).faults[0], /"Working copy sheet" left the view, but no chip stands for it/);
+});
+test('a chip nobody can press: which of the three was read, no press made, the kit\'s line; below medium failed only where one chip came (ruling 50)', () => {
+  // the kit's sentence stands once in the config, in one row of motion.interactions, and the reason names that row
+  assert.equal(configText.split(KIT_CHIP).length - 1, 1); const row = config.motion.interactions.find(x => x.moves.includes(KIT_CHIP)), kit = 'The kit: "Pressing the chip opens it again." (config/showcase.json, motion.interactions n ' + row.n + ', "' + row.name + '"; ACTS.md, ruling 50).';
+  // which of the three: no control; the browser's own word first; aria-disabled "true"; a census word with neither behind it is said as that
+  assert.equal(noPressKind(null), 'no-control'); assert.equal(noPressKind({off: {i: 3, browser: true, aria: null}}), 'browser-disabled'); assert.equal(noPressKind({off: {i: 3, browser: true, aria: 'true'}}), 'browser-disabled');
+  assert.equal(noPressKind({off: {i: 3, browser: false, aria: 'true'}}), 'aria-disabled'); assert.equal(noPressKind({off: {i: 3, browser: false, aria: 'false'}}), 'disabled'); assert.equal(noPressKind({off: null}), 'disabled');
+  const button = (browser, aria) => ({element: 'button', name: 'Rhythm +', browser, aria}), n = (kind, control, more = {}) => ({chip: 'panel-rhythm', element: 'div.chip', panel: 'panel-rhythm', afterPress: 2, came: 1, kind, control, ...more});
+  // wide and medium: failed for each of the three, whatever came; the words say which, that no press was made, and carry the kit's line
+  for (const band of ['wide', 'medium']) {
+    const none = noPressSays(n('no-control', null), band, config), off = noPressSays(n('browser-disabled', button(true, null)), band, config), aria = noPressSays(n('aria-disabled', button(false, 'true'), {came: 2}), band, config);
+    assert.deepEqual([none.result, off.result, aria.result], ['failed', 'failed', 'failed']);
+    assert.equal(none.words, 'The oldest panel "panel-rhythm" folded into a chip after press 2, and the chip that names its place (div.chip, aria-controls "panel-rhythm") holds no control at rest (the census lists none in it or on it): there is nothing in it to press. No press was made. ' + kit);
+    assert.equal(off.words, 'The oldest panel "panel-rhythm" folded into a chip after press 2, and the chip that names its place (div.chip, aria-controls "panel-rhythm") holds a control (button) that the browser itself reports disabled at rest (:disabled): the browser gives it no press. No press was made. ' + kit);
+    assert.equal(aria.words, 'The oldest panel "panel-rhythm" folded into a chip after press 2, and the chip that names its place (div.chip, aria-controls "panel-rhythm") holds a control (button) that states aria-disabled "true" at rest: the page itself says it is not to be pressed. No press was made. ' + kit);
+    for (const x of [none, off, aria]) assert.ok(!x.words.includes('did not open it again'), 'no press was made, and the reason does not say one was');
+  }
+  assert.match(noPressSays(n('browser-disabled', button(true, 'true')), 'wide', config).words, /reports disabled at rest \(:disabled\) and that states aria-disabled "true": the browser gives it no press/);
+  // below medium, exactly one chip came with the press: failed, with the ground in one sentence, both halves
+  const sheet = (kind, control, more = {}) => ({chip: 'Findings +', element: 'div.chip', panel: 'Findings sheet', afterPress: 1, came: 1, kind, control, ...more});
+  const ground = 'Either that chip stands for "Findings sheet", and then it cannot be pressed to open it again; or it does not, and then the panel that left folded into no chip (the same row: "The oldest panel moves back and shrinks to a chip."): the kit\'s line fails both ways. ' + kit;
+  const one = noPressSays(sheet('browser-disabled', button(true, null)), 'sheets', config); assert.equal(one.result, 'failed');
+  assert.equal(one.words, 'After press 1 the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip, words "Findings +"). It holds a control (button) that the browser itself reports disabled at rest (:disabled): the browser gives it no press. No press was made. ' + ground);
+  const said = noPressSays(sheet('aria-disabled', button(false, 'true')), 'sheets', config); assert.equal(said.result, 'failed'); assert.ok(said.words.includes('It holds a control (button) that states aria-disabled "true" at rest: the page itself says it is not to be pressed. No press was made. ' + ground));
+  const bare = noPressSays(sheet('no-control', null, {chip: null}), 'sheets', config); assert.equal(bare.result, 'failed');
+  assert.equal(bare.words, 'After press 1 the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip). It holds no control at rest (the census lists none in it or on it): there is nothing in it to press. No press was made. ' + ground);
+  // twin: two chips came with the one press, or the count is not known: the ground does not reach, unproven for each of the three, never failed
+  for (const came of [2, 3, null]) for (const x of [sheet('browser-disabled', button(true, null), {came}), sheet('aria-disabled', button(false, 'true'), {came}), sheet('no-control', null, {chip: null, came})]) {
+    const two = noPressSays(x, 'sheets', config); assert.equal(two.result, 'unproven'); assert.match(two.words, /No press was made\. Below medium a chip stands for a panel only by the press \(ACTS\.md, ruling 49\): with more than one chip come, the judge cannot say that the one it cannot press is the one that stands for "Findings sheet", so the clause is neither passed nor failed \(ACTS\.md, ruling 50\)\.$/); }
+  assert.match(noPressSays(sheet('browser-disabled', button(true, null), {came: 2}), 'sheets', config).words, /^After press 1 the panel "Findings sheet" left the view and 2 chips came with that press\. The one the judge would press \(div\.chip, words "Findings \+"\) holds a control \(button\) that the browser itself reports disabled at rest/);
+  // the chain below medium: how many chips came is kept beside the chip to be pressed; a chip of no words that holds no control at all goes on to the visit
+  const S = (role, name) => ({role, name}), st = (kind, panels, chips = []) => ({kind, panels, chips: chips.map(c => typeof c === 'string' ? {name: c} : c)}), a = S('main', 'Findings sheet'), b = S('main', 'Notes 1 sheet');
+  const named = chainVerdict([st('rest', [a]), st('open', [b], ['Findings +'])], 'sheets', config); assert.equal(named.came, 1); assert.deepEqual(named.pending, {panel: 'Findings sheet', chip: 'Findings +'});
+  assert.equal(chainVerdict([st('rest', [a]), st('open', [b], ['Findings +', 'Other +'])], 'sheets', config).came, 2);
+  const none = chainVerdict([st('rest', [a]), st('open', [b], [{name: null, element: 'div.chip', control: 'none'}])], 'sheets', config);
+  assert.deepEqual(none.faults, []); assert.deepEqual(none.unclear, []); assert.deepEqual(none.pending, {panel: 'Findings sheet', chip: null, element: 'div.chip'}); assert.equal(none.came, 1);
+  // twin: a control that only lacks a name can be pressed by a visitor: unproven, in ruling 49's words, which gain that it was found
+  const old = 'a further panel "Notes 1 sheet" opened and "Findings sheet" left the view; a chip came (div.chip) that holds no control with a name, so it cannot be pressed to show which panel it stands for (ACTS.md, ruling 49)';
+  const nameless = chainVerdict([st('rest', [a]), st('open', [b], [{name: null, element: 'div.chip', control: 'unnamed', controlElement: 'button'}])], 'sheets', config);
+  assert.deepEqual(nameless.faults, []); assert.equal(nameless.pending, null); assert.equal(nameless.unclear[0], old + '; a control without a name was found in it (button): a visitor can press it, and this judge, which tells a chip below medium by the name of its control, does not (ACTS.md, ruling 50)');
+  // a step kept before this ruling says nothing of the chip's control: ruling 49's words, as they were
+  assert.equal(chainVerdict([st('rest', [a]), st('open', [b], [{name: null, element: 'div.chip'}])], 'sheets', config).unclear[0], old);
+  // what a chip holds that is not to be pressed is the reading's own claim, read with the census, and the chip's control carries it
+  const el = (i, role, extra = {}) => ({i, role, desc: i === 1 ? 'button' : 'div.chip', visible: [0, 0, 10, 10], rect: [0, 0, 10, 10], transforms: [], ancestors: [], ...extra});
+  const c = {elements: [el(0, 'chip'), el(1, null, {tag: 'button', ancestors: [0], target: {name: 'Findings +', disabled: true, reached: true}})], runs: []};
+  const held = stateOf(c, 'sheets', [{i: 0, role: 'chip', id: null, label: null, controls: 'sheet-body', holds: [{i: 1, browser: false, aria: 'true'}]}]).chips[0].control;
+  assert.deepEqual(held.off, {i: 1, browser: false, aria: 'true'}); assert.equal(held.desc, 'button'); assert.equal(noPressKind(held), 'aria-disabled');
+  assert.equal(stateOf(c, 'sheets', [{i: 0, role: 'chip', id: null, label: null, controls: 'sheet-body'}]).chips[0].control.off, null);
+  assert.ok(String(claimsIn).includes("x.matches(':disabled') || x.hasAttribute('aria-disabled')"), 'both words are read, each as it stands');
+});
+test('below medium a chip that stands after the press with the very words of one that stood before it: unproven, not failed (ruling 51)', () => {
+  const S = (role, name) => ({role, name}), st = (kind, panels, chips = []) => ({kind, panels, chips: chips.map(c => typeof c === 'string' ? {name: c} : c)}), a = S('main', 'Findings sheet'), b = S('main', 'Notes 1 sheet');
+  const same = chainVerdict([st('rest', [a], ['Findings +']), st('open', [b], ['Findings +'])], 'sheets', config);
+  assert.deepEqual(same.faults, []); assert.equal(same.pending, null);
+  assert.equal(same.unclear[0], 'a further panel "Notes 1 sheet" opened and "Findings sheet" left the view; no chip with words of its own came, and a chip stands there after the press with the very words "Findings +" that a chip carried before it: the judge cannot tell a chip that came from one that stayed, so it has not seen that no chip stands for "Findings sheet" (ACTS.md, ruling 51)');
+  // twins: no chip stands after the press at all, or only one of no words that stood before it: failed, as before
+  assert.match(chainVerdict([st('rest', [a], ['Findings +']), st('open', [b])], 'sheets', config).faults[0], /"Findings sheet" left the view, but no chip stands for it$/);
+  assert.match(chainVerdict([st('rest', [a]), st('open', [b])], 'sheets', config).faults[0], /"Findings sheet" left the view, but no chip stands for it$/);
+  // a chip with words of its own came beside the one that stood: the fold goes on to the press, as before
+  assert.deepEqual(chainVerdict([st('rest', [a], ['Other +']), st('open', [b], ['Other +', 'Findings +'])], 'sheets', config).pending, {panel: 'Findings sheet', chip: 'Findings +'});
+  // built below medium only: at wide and medium a chip that names another place before the press and after it is no chip for the panel, failed as before
+  const m = S('main', 'panel-findings'), r = S('supporting', 'panel-rhythm'), n = k => S('supporting', 'panel-notes-' + k);
+  assert.match(chainVerdict([st('rest', [m, r], ['panel-other']), st('open', [m, r, n(1)], ['panel-other']), st('open', [m, n(1), n(2)], ['panel-other'])], 'wide', config).faults[0], /"panel-rhythm" left the view, but no chip stands for it$/);
 });
 test('the caps: layout.panels at every width, and one panel in all between the medium and the wide breakpoint only', () => {
   assert.deepEqual(capsOf(config, 'wide').cap, {main: config.layout.panels.main, supporting: config.layout.panels.supporting});

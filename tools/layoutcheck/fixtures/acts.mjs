@@ -14,6 +14,13 @@ const unread = 'no panel is open, so there is no edge of glass to light, and the
 // The ink of a dimmed panel at a known opacity, as the reason prints it to one decimal place: the judge's own measure is read on
 // pages of opacity 0.5, 0.8 and 1, flat and turned, on every pass, and a pass stops at the self-test if one comes back otherwise.
 const ink = share => '(' + share.toFixed(1) + ' to one decimal place';
+// The kit's line as the reason of a chip nobody can press carries it (ACTS.md, ruling 50), up to the number of the config's row.
+const kitChip = 'The kit: "Pressing the chip opens it again." (config/showcase.json, motion.interactions n ';
+// Which of the three was read, and the one ground on which the three fail below medium, as the reason prints them.
+const noControl = 'holds no control at rest (the census lists none in it or on it): there is nothing in it to press';
+const byBrowser = 'that the browser itself reports disabled at rest (:disabled): the browser gives it no press';
+const byAria = 'that states aria-disabled "true" at rest: the page itself says it is not to be pressed';
+const ground = 'Either that chip stands for "Findings sheet", and then it cannot be pressed to open it again; or it does not, and then the panel that left folded into no chip (the same row: "The oldest panel moves back and shrinks to a chip."): the kit\'s line fails both ways. ' + kitChip;
 // The count of the points not on top and the first of them, as every reason they bear on prints them (ACTS.md, ruling 41).
 const notOnTop = (count, what) => 'points not on top: ' + count + ' (' + what + ' at ';
 
@@ -112,7 +119,32 @@ export const actsFixtures = [
   // Twin: chip-dead above, whose press lands and opens nothing, failed, and fold, whose press lands and opens it.
   fx('chip-covered', 'wide', {[fold]: U}, {[fold]: 'is not shown to land on it'}),
   fx('chip-covered', 'phone', {[fold]: U}, {[fold]: 'the page\'s own hit test names i.cover and not the chip'}),
-  fx('chip-dead', 'phone', {[fold]: F}, {[fold]: 'where the page\'s own hit test named it, and did not open it again'})
+  fx('chip-dead', 'phone', {[fold]: F}, {[fold]: 'where the page\'s own hit test named it, and did not open it again'}),
+  // A CHIP NOBODY CAN PRESS (ACTS.md, ruling 50): it holds no control, or one the browser itself reports disabled, or one that
+  // states aria-disabled "true". No press is made on any of the three and the clause fails by the page's own statement, read at
+  // rest, against the kit's sentence; the reason says which of the three was read and carries the kit's line.
+  // Twin of all three: fold above, the same page with a chip that can be pressed, satisfied.
+  fx('chip-no-control', 'wide', {[fold]: F}, {[fold]: noControl + '. No press was made. ' + kitChip}),
+  fx('chip-disabled', 'wide', {[fold]: F}, {[fold]: byBrowser + '. No press was made. ' + kitChip}),
+  fx('chip-aria-disabled', 'wide', {[fold]: F}, {[fold]: byAria + '. No press was made. ' + kitChip}),
+  // Below medium nothing the page states ties a chip to a panel, and the same three fail on one ground only: with the one
+  // press a panel left and exactly ONE chip came, and that chip cannot be pressed. Either it stands for the panel, and then
+  // it cannot be pressed to open it again, or it does not, and then the panel that left folded into no chip.
+  // Twin of all three: fold at phone above, satisfied; and chips-two-disabled below, where the ground does not reach.
+  fx('chip-no-control', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip). It ' + noControl + '. No press was made. ' + ground}),
+  fx('chip-disabled', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip, words "Findings +"). It holds a control (button) ' + byBrowser + '. No press was made. ' + ground}),
+  fx('chip-aria-disabled', 'phone', {[fold]: F}, {[fold]: 'the panel "Findings sheet" left the view and exactly one chip came with that press (div.chip, words "Findings +"). It holds a control (button) ' + byAria + '. No press was made. ' + ground}),
+  // Two chips came with the one press and the one the judge would press is disabled: the ground does not reach, and a chip
+  // stands for a panel below medium only by the press. Unproven, never failed. Twin: chip-disabled at phone, one chip, failed.
+  fx('chips-two-disabled', 'phone', {[fold]: U}, {[fold]: 'left the view and 2 chips came with that press. The one the judge would press (div.chip, words "Findings +") holds a control (button) ' + byBrowser + '. No press was made. Below medium a chip stands for a panel only by the press'}),
+  // A chip whose control only lacks a name: a visitor can press it and this judge, which tells a chip below medium by the name
+  // of its control, does not. Unproven, in ruling 49's words, which gain that a control without a name was found.
+  // Twin: chip-no-control at phone, where the chip holds no control at all, failed.
+  fx('chip-nameless', 'phone', {[fold]: U}, {[fold]: 'that holds no control with a name, so it cannot be pressed to show which panel it stands for (ACTS.md, ruling 49); a control without a name was found in it (button): a visitor can press it'}),
+  // BELOW MEDIUM, A CHIP WITH THE VERY WORDS OF ONE THAT STOOD BEFORE THE PRESS (ACTS.md, ruling 51): it may have stayed or may
+  // have come as that one left, and the judge cannot tell, so it has not seen that no chip stands for the panel: unproven.
+  // Twin: restated at phone above, where the panel leaves and no chip stands after the press at all, failed.
+  fx('chip-returns', 'phone', {[fold]: U}, {[fold]: 'a chip stands there after the press with the very words "Findings +" that a chip carried before it: the judge cannot tell a chip that came from one that stayed'})
 ];
 
 // THE PAGES THE READING REGISTERS (ACTS.md, ruling 47): the whole list above, every page of it, and no shorter one. They are

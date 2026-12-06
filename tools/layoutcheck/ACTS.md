@@ -244,6 +244,8 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       a wait that runs out voids the reading there, which reads unproven by his seam. Where the hit test names anything
       else, no press is made and the clause is unproven with the reason, never failed. A chip that holds no control, or a
       disabled one, cannot be pressed at all and fails as it did before this ruling.
+      CHANGED BELOW MEDIUM by ruling 50 (the lead, December 5, 2026, 5:55 PM MT): the sentence above holds at wide and
+      medium. Below medium such a chip fails only where exactly one chip came with the press, and is unproven otherwise.
     - THE CLAIMS ARE THE READING'S OWN. The judge owner's census copies an element's `id` only inside its description and
       copies neither `aria-label` nor `aria-controls` of a marked element. So this reading reads the three itself
       (`claimsIn` in `acts.mjs`), for every marked element, in the SAME call inside the page as the census they stand
@@ -257,29 +259,72 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     - Named limit: below medium a chip that comes with the very words of a chip that left with the same press is not seen
       to have come (by what the page states, the same chip still stands), and the fold then reads failed, "no chip stands
       for it". The product's chips carry the folded panel's own name, so two that follow each other differ.
+      OVERRULED by ruling 51 (the lead, December 5, 2026, 5:23 PM MT, ordered at 5:32 PM MT): the fold no longer reads
+      failed there. It reads unproven.
     - Pages: `retitled` (a press changes the first words and the statement holds: not applicable) and its twin
       `restated` (the statement changes, no chip comes: failed), at medium and phone; `unstated` (unproven) at wide and
       phone; `chip-unstated` (unproven) and `chip-misnamed` (failed) at wide; `chips-alike` and `chip-covered`
       (unproven) at wide and phone; `chip-dead` at phone (failed, the press shown to land). Every other page states its
       panels and its chips in the product's own form.
+50. A chip nobody can press (the lead, December 5, 2026, 5:32 PM MT; below medium, 5:55 PM MT). Three are read: a chip that
+    holds no control, a chip whose control the browser reports disabled (`:disabled`), and a chip whose control states
+    `aria-disabled="true"`. Disabled stays both, as the judge owner's census gives it (one word, `disabled`, for the two).
+    No press is made on any of the three. They are read at rest, in the look the act already waits for; nothing new is
+    waited for, and where rest was not reached the reading is void and unproven like any other.
+    - At wide and medium the clause FAILS for all three, as before: "the first two cannot be pressed, and the third is the
+      page's own statement against the kit's sentence, as a chip that names another place is" (the lead). The words
+      change, the result does not: the reason no longer ends "pressing the chip did not open it again", where no press was
+      made. It says which of the three was read, that no press was made, and carries the kit's line: `config/showcase.json`,
+      `motion.interactions` n 8, "Pressing the chip opens it again."
+    - Below medium nothing the page states ties a chip to a panel (ruling 49), and "failed" is said without a press on one
+      ground only: with one press a panel left and exactly ONE chip came, and that chip cannot be pressed. "Either it
+      stands for the panel (then 'Pressing the chip opens it again.' fails) or it does not (then the panel that left
+      shrank to no chip)" (the lead). There the clause FAILS for each of the three, and the reason carries the panel that
+      left by its name, that exactly one chip came with that press, which of the three was read, that no press was made,
+      the ground in one sentence with both halves, and the kit's line.
+    - Below medium, where two or more chips came with the one press, the ground does not reach and the clause is UNPROVEN
+      for all three, with the reason. This turns the "failed" a disabled chip read there before this ruling into
+      "unproven". "It is not a loosening: nothing that did not pass now passes, and the reason says what was read" (the lead).
+    - "Cannot be pressed" is a fact of the page, not the judge's own limit. A chip that holds no control at all (the judge
+      owner's census lists no control in it or on it: the same test at every width) is the first of the three. A chip that
+      holds a control which only lacks a name is not: a visitor can press it, and this judge, which tells a chip below
+      medium by the name of its control, does not. That one stays UNPROVEN in ruling 49's words, which gain that a control
+      without a name was found.
+    - Which of the two words a disabled control carries is the reading's own claim, read in the same call inside the page
+      as the census (`claimsIn`: for a chip, itself and every element in it that matches `:disabled` or carries an
+      `aria-disabled`, with both as they stand). Where the browser reports a control disabled and it states
+      `aria-disabled="true"` as well, the reason names the browser's word first and says the other.
+    - Pages: `chip-no-control`, `chip-disabled` and `chip-aria-disabled`, each at wide and at phone (failed, by the words);
+      `chips-two-disabled` at phone (two chips came, the first disabled: unproven); `chip-nameless` at phone (unproven,
+      with the gained words). Twins: `fold` at wide and phone (satisfied); `chip-disabled` at phone against
+      `chips-two-disabled`; `chip-no-control` at phone against `chip-nameless`.
+51. Below medium, a chip that stands after the press with the very words a chip carried before it (the lead, December 5,
+    2026, 5:23 PM MT; ordered 5:32 PM MT). Where a panel left with a press, no chip with words of its own came, and a chip
+    stands after the press whose words are, word for word, those of a chip that stood before it, the clause is UNPROVEN,
+    not failed: "a reading that cannot tell a chip that came from one that left has not seen the product fail" (the lead).
+    Below medium a chip is told from another by its words alone, so the chip that stands may have stayed or may have
+    come as the other left. Where no chip stands after the press with such words, "no chip stands for it" is read and
+    the clause fails as before. This rule is built below medium only, as ordered; at wide and medium a chip is told by the
+    place it names, and the like case there (a chip that names the place before the press and after it) is not built.
+    - Pages: `chip-returns` at phone (unproven). Twin: `restated` at phone (no chip stands after the press: failed).
 
 ## What a pass's self-test shows of the acts, and what it does not
 
-A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 61 pages
-(ruling 47). The judge owner's live fixture test judges the same 61 in a part of its own.
+A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 70 pages
+(ruling 47). The judge owner's live fixture test judges the same 70 in a part of its own.
 
 What it shows of the acts, on every pass: each of the four clauses satisfied and failed (the facing, the dimming, the
 pointer's light, the fold), and unproven or not applicable where a page is written so; the ink of a dimmed panel at the six
 known opacities (0.5, 0.8 and 1, on flat panels and on turned ones), each held to its own figure; a press that asks for a
 download, refused and counted; a press that moves the address, counted and the page loaded again; and the page that gives no
-readout, unproven in those words. A pass stops at the self-test if one page of the 61 is judged otherwise than written.
+readout, unproven in those words. A pass stops at the self-test if one page of the 70 is judged otherwise than written.
 
 What it does not show: the 16 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
 address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
 real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
 them. Nor does it show the page that never answers (ruling 40): that one too is judged by the acts' own suite alone.
 It costs time: the 45 pages the list held before ruling 41 took 348 to 361 s in the judge owner's live test on the builder's
-machine (December 5, 2026); the 61 it holds now have not been timed there; and a pass's self-test carries them every time.
+machine (December 5, 2026); the 70 it holds now have not been timed there; and a pass's self-test carries them every time.
 
 ## The heart's box, and a held frame
 

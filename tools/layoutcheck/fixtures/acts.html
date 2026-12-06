@@ -94,12 +94,20 @@
     'chip-unstated': {opener: true, chipSays: 'none'},  // the oldest folds into a chip that names no place (no aria-controls)
     'chip-misnamed': {opener: true, chipSays: 'other'}, // the oldest folds and the chip that comes names another place
     'chips-alike': {opener: true, alike: true},         // a chip stands at rest that states what the chip of the first fold will state: two chips of one view state the same thing
-    'chip-covered': {opener: true, cover: 'chip'}       // the oldest folds into a chip, and something else is on top at the chip's middle: a press there is not shown to land on it
+    'chip-covered': {opener: true, cover: 'chip'},      // the oldest folds into a chip, and something else is on top at the chip's middle: a press there is not shown to land on it
+    // A chip nobody can press (ACTS.md, ruling 50), three ways. Twin of all three: fold, the same page with a chip that can be pressed.
+    'chip-no-control': {opener: true, chipHolds: 'none'},        // the oldest folds into a chip that holds words and no control
+    'chip-disabled': {opener: true, chipHolds: 'disabled'},      // the chip's button is disabled: the browser itself gives it no press
+    'chip-aria-disabled': {opener: true, chipHolds: 'aria'},     // the chip's button states aria-disabled "true", and would open the panel if it were pressed
+    'chip-nameless': {opener: true, chipHolds: 'nameless'},      // the chip holds its words and a button with no name: a visitor can press it
+    'chips-two-disabled': {opener: true, chipHolds: 'disabled', twoCome: true}, // two chips come with the one press, and the first of them is disabled
+    // A chip stands at rest, and leaves with the very press that folds the first panel into a chip of the same words (ruling 51).
+    'chip-returns': {opener: true, alike: true, leaves: true}
   };
   if (!cases[q]) throw Error('unknown fixture case ' + q);
   const o = {turned: true, faceDeg: 0, back: true, turnMs: 320, backMs: 240, dwellMs: 120, dim: .8, light: 140, glass: true, follow: true, drag: true,
     supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, widthAlone: false, outline: 'heart', heldFrame: false, beside: false,
-    glassIn: 'nearest', crawl: false, through: false, restless: false, pause: true, hang: false, extra: false, cover: null, retitle: false, restate: false, states: 'own', chipSays: 'own', alike: false, ...cases[q], readout: named.startsWith('readout-')};
+    glassIn: 'nearest', crawl: false, through: false, restless: false, pause: true, hang: false, extra: false, cover: null, retitle: false, restate: false, states: 'own', chipSays: 'own', alike: false, chipHolds: 'button', leaves: false, twoCome: false, ...cases[q], readout: named.startsWith('readout-')};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
   // The band as config/showcase.json gives it (layout.breakpoints: wide 1440 with wideMinHeight 940, medium 1024). The case
   // fold-width-alone lays itself out by the width alone, as a page would that never heard of the height.
@@ -159,9 +167,18 @@
     // place it folds, word for word the place's id; below medium every chip names the one body of the sheet, which tells no
     // panel from another (src/app/PhoneRoom.tsx line 67), and its words are the panel's with a plus, never the sheet's label.
     const names = band === 'sheets' ? {'aria-controls': 'sheet-body'} : o.chipSays === 'none' ? {} : {'aria-controls': o.chipSays === 'other' ? 'panel-other' : 'panel-' + slug(p.title)};
-    const c = {panel: p, e: el('div', {'data-layout-role': 'chip', class: 'chip', ...names}, '<button>' + p.title + ' +</button>')};
-    c.e.querySelector('button').addEventListener('click', () => { if (!o.chip) return; chips.splice(chips.indexOf(c), 1); c.e.remove(); add(p); });
-    chips.push(c); };
+    // o.chipHolds: what stands inside the chip. A button (the page as the kit says), words and no control, a button the browser
+    // holds disabled, a button that states aria-disabled "true" and is a button in all else (pressed, it opens the panel), or
+    // the words beside a button that has no name (no words, no aria-label, no title) and opens the panel like any other.
+    const inside = o.chipHolds === 'none' ? '<span>' + p.title + ' +</span>' : o.chipHolds === 'nameless' ? '<span>' + p.title + ' +</span><button></button>'
+      : '<button' + (o.chipHolds === 'disabled' ? ' disabled' : o.chipHolds === 'aria' ? ' aria-disabled="true"' : '') + '>' + p.title + ' +</button>';
+    const c = {panel: p, e: el('div', {'data-layout-role': 'chip', class: 'chip', ...names}, inside)};
+    c.e.querySelector('button')?.addEventListener('click', () => { if (!o.chip) return; chips.splice(chips.indexOf(c), 1); c.e.remove(); add(p); });
+    // o.leaves: the chip that stood at rest (o.alike, below) goes with this press, as the chip of the same words comes.
+    if (o.leaves) for (const old of chips.filter(x => x.panel === null)) { chips.splice(chips.indexOf(old), 1); old.e.remove(); }
+    chips.push(c);
+    // o.twoCome: a second chip comes with the same press, after the first in the page, with words of its own; it opens nothing.
+    if (o.twoCome && !chips.some(x => x.panel === null)) chips.push({panel: null, e: el('div', {'data-layout-role': 'chip', class: 'chip', 'aria-controls': band === 'sheets' ? 'sheet-body' : 'panel-other'}, '<button>Other +</button>')}); };
   // A panel opens. Past the caps (wide: two supporting beside the main one; otherwise one panel in all) the oldest that counts folds.
   const add = p => {
     const counted = () => band === 'wide' ? open.filter(x => x.role === 'supporting') : open, cap = band === 'wide' ? 2 : 1;
