@@ -66,6 +66,38 @@ export function judgeTurn(q: {acrossPx: number, slopPx: number, eyeRadPerPx: num
   return {judged: true, within: offPx <= allowancePx, countedPx: counted, wantDeg, gotDeg, offPx};
 }
 
+export type GestureRead = {verdict: 'PASS' | 'FAIL', grab: OwnGrab, countedPx: number | null, wantDeg: number | null, gotDeg: number | null, offPx: number | null, why?: string};
+
+/**
+ * A gesture judged whole. `grabBefore`, `grabAfter`: the readout's `grab` before the hand came down and with the hand at
+ * its end. `eyeTurnPerPx`: the scene's own function (src/core/heart-drag.ts), handed in and asked with the radius stated.
+ * Where the grab is the gesture's own, the turn is judged with its radius. Where no hand took hold and the travel across
+ * is under the slop, the rule has no turn and no grab (src/core/spot-press.ts), and there is no radius to count px with:
+ * the heart must stand exactly where it stood. Anything else fails, and says why.
+ */
+export function judgeGesture(q: {acrossPx: number, slopPx: number, eyeTurnPerPx: (radiusPx: number) => number, grabBefore: unknown, grabAfter: unknown, azimuthBeforeDeg: number | null, azimuthAfterDeg: number | null}): GestureRead {
+  const grab = ownGrab(q.grabBefore, q.grabAfter), none = {countedPx: null, wantDeg: null, gotDeg: null, offPx: null};
+  if (grab.own) {
+    const read = judgeTurn({acrossPx: q.acrossPx, slopPx: q.slopPx, eyeRadPerPx: q.eyeTurnPerPx(grab.radiusPx), azimuthBeforeDeg: q.azimuthBeforeDeg, azimuthAfterDeg: q.azimuthAfterDeg});
+    if (!read.judged) return {verdict: 'FAIL', grab, ...none, why: read.why};
+    return {verdict: read.within ? 'PASS' : 'FAIL', grab, countedPx: read.countedPx, wantDeg: read.wantDeg, gotDeg: read.gotDeg, offPx: read.offPx,
+      ...(read.within ? {} : {why: 'the turn stands ' + read.offPx + ' px of the hand from the rule\'s with the radius stated; the allowance is ' + allowancePx})};
+  }
+  const counted = Number.isFinite(q.acrossPx) && Number.isFinite(q.slopPx) ? countedPx(q.acrossPx, q.slopPx) : null;
+  if (counted !== 0 || countOf(q.grabAfter) !== countOf(q.grabBefore)) return {verdict: 'FAIL', grab, ...none, countedPx: counted, why: grab.why};
+  const number = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  if (!number(q.azimuthBeforeDeg) || !number(q.azimuthAfterDeg)) return {verdict: 'FAIL', grab, ...none, countedPx: 0, why: 'the page states no azimuth: ' + JSON.stringify([q.azimuthBeforeDeg ?? null, q.azimuthAfterDeg ?? null])};
+  const gotDeg = short(q.azimuthAfterDeg - q.azimuthBeforeDeg);
+  return gotDeg === 0 ? {verdict: 'PASS', grab, countedPx: 0, wantDeg: 0, gotDeg: 0, offPx: null}
+    : {verdict: 'FAIL', grab, countedPx: 0, wantDeg: 0, gotDeg, offPx: null, why: 'the heart turned ' + gotDeg + ' degrees under the slop, with no grab stated'};
+}
+
+/** A flick, judged by the count alone (it coasts): whether the page states one grab more after it. */
+export function judgeCount(grabBefore: unknown, grabAfter: unknown): {verdict: 'PASS' | 'FAIL', grab: OwnGrab, why?: string} {
+  const grab = ownGrab(grabBefore, grabAfter);
+  return grab.own ? {verdict: 'PASS', grab} : {verdict: 'FAIL', grab, why: grab.why};
+}
+
 /** The longest travel across from `fromX` inside a box whose sides are at `box[0]` and `box[1]`: to the farther side, `insetPx` inside it; signed. Null where the hand does not begin inside the box. */
 export function longestAcross(fromX: number, box: readonly [number, number]): number | null {
   const [left, right] = box;

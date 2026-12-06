@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {eyeTurnPerPx} from '../../core/heart-drag';
 import {PRESS_SLOP_PX, PRESS_SLOP_TOUCH_PX} from '../../core/spot-press';
-import {allowancePx, countedPx, grabSources, insetPx, judgeTurn, lagMs, longestAcross, ownGrab} from './turn-reading';
+import {allowancePx, countedPx, grabSources, insetPx, judgeCount, judgeGesture, judgeTurn, lagMs, longestAcross, ownGrab} from './turn-reading';
 
 const deg = (rad: number) => rad * 180 / Math.PI;
 /** The azimuth the scene's own rule leaves after a drag from a spot: the travel past the slop, by the eye's radians a pixel. */
@@ -115,5 +115,43 @@ describe('the lag: from the hand\'s last move to the first picture that holds it
   it('is none where no picture after the move holds the turn', () => {
     expect(lagMs([{ms: 110, azimuthDeg: deg(70 * perPx)}, {ms: 120, azimuthDeg: null}], 100, end, perPx)).toBe(null);
     expect(lagMs([], 100, end, perPx)).toBe(null);
+  });
+});
+
+describe('a gesture, judged whole: the grab that is its own, and the turn with that grab\'s radius', () => {
+  const grab = {radiusPx: 125.6, by: 'tissue', count: 1};
+  it('passes a finger\'s and a mouse\'s drag whose turn is the rule\'s with the radius the page states', () => {
+    const finger = judgeGesture({acrossPx: 60, slopPx: PRESS_SLOP_TOUCH_PX, eyeTurnPerPx, grabBefore: null, grabAfter: grab, azimuthBeforeDeg: 0, azimuthAfterDeg: after(0, 60, PRESS_SLOP_TOUCH_PX, 125.6)});
+    expect(finger).toMatchObject({verdict: 'PASS', grab: {own: true, radiusPx: 125.6, by: 'tissue', count: 1}, countedPx: 50});
+    expect(judgeGesture({acrossPx: -30, slopPx: PRESS_SLOP_PX, eyeTurnPerPx, grabBefore: grab, grabAfter: {...grab, radiusPx: 200, count: 2}, azimuthBeforeDeg: 12, azimuthAfterDeg: after(12, -30, PRESS_SLOP_PX, 200)})).toMatchObject({verdict: 'PASS', countedPx: -24});
+  });
+  it('fails a turn that is not the rule\'s with that radius, and says by how many px of the hand', () => {
+    const read = judgeGesture({acrossPx: 60, slopPx: PRESS_SLOP_TOUCH_PX, eyeTurnPerPx, grabBefore: null, grabAfter: grab, azimuthBeforeDeg: 0, azimuthAfterDeg: after(0, 60, 0, 125.6)});
+    expect(read.verdict).toBe('FAIL');
+    expect(read.offPx).toBeCloseTo(PRESS_SLOP_TOUCH_PX, 6);
+  });
+  it('fails a travel past the slop where the page states no grab of this gesture: the radius is not taken from an earlier one', () => {
+    expect(judgeGesture({acrossPx: 60, slopPx: PRESS_SLOP_TOUCH_PX, eyeTurnPerPx, grabBefore: grab, grabAfter: grab, azimuthBeforeDeg: 0, azimuthAfterDeg: after(0, 60, PRESS_SLOP_TOUCH_PX, 125.6)})).toMatchObject({verdict: 'FAIL', grab: {own: false}, why: expect.stringContaining('1 before and 1 after')});
+    expect(judgeGesture({acrossPx: 60, slopPx: PRESS_SLOP_TOUCH_PX, eyeTurnPerPx, grabBefore: null, grabAfter: null, azimuthBeforeDeg: 0, azimuthAfterDeg: 0})).toMatchObject({verdict: 'FAIL', why: expect.stringContaining('no grab')});
+  });
+  it('passes a travel under the slop where no hand took hold and the heart stands exactly where it stood', () => {
+    expect(judgeGesture({acrossPx: 9, slopPx: PRESS_SLOP_TOUCH_PX, eyeTurnPerPx, grabBefore: null, grabAfter: null, azimuthBeforeDeg: 33.25, azimuthAfterDeg: 33.25})).toMatchObject({verdict: 'PASS', grab: {own: false}, countedPx: 0, gotDeg: 0});
+    expect(judgeGesture({acrossPx: 0, slopPx: PRESS_SLOP_PX, eyeTurnPerPx, grabBefore: grab, grabAfter: grab, azimuthBeforeDeg: -8, azimuthAfterDeg: -8})).toMatchObject({verdict: 'PASS', countedPx: 0});
+  });
+  it('fails a heart that turned under the slop with no grab stated, by however little', () => {
+    expect(judgeGesture({acrossPx: 9, slopPx: PRESS_SLOP_TOUCH_PX, eyeTurnPerPx, grabBefore: null, grabAfter: null, azimuthBeforeDeg: 33.25, azimuthAfterDeg: 33.2501})).toMatchObject({verdict: 'FAIL', why: expect.stringContaining('turned')});
+    expect(judgeGesture({acrossPx: 9, slopPx: PRESS_SLOP_TOUCH_PX, eyeTurnPerPx, grabBefore: null, grabAfter: null, azimuthBeforeDeg: null, azimuthAfterDeg: 0})).toMatchObject({verdict: 'FAIL', why: expect.stringContaining('azimuth')});
+  });
+  it('judges a hand that took hold at the slop itself with its own radius: no turn is wanted', () => {
+    expect(judgeGesture({acrossPx: PRESS_SLOP_PX, slopPx: PRESS_SLOP_PX, eyeTurnPerPx, grabBefore: null, grabAfter: grab, azimuthBeforeDeg: 5, azimuthAfterDeg: 5})).toMatchObject({verdict: 'PASS', grab: {own: true}, countedPx: 0, wantDeg: 0});
+    expect(judgeGesture({acrossPx: PRESS_SLOP_PX, slopPx: PRESS_SLOP_PX, eyeTurnPerPx, grabBefore: null, grabAfter: grab, azimuthBeforeDeg: 5, azimuthAfterDeg: 5 + deg(PRESS_SLOP_PX * eyeTurnPerPx(125.6))})).toMatchObject({verdict: 'FAIL'});
+  });
+});
+
+describe('a flick, judged by the count alone', () => {
+  it('passes where the page states one grab more, and fails where it does not', () => {
+    expect(judgeCount(null, {radiusPx: 244.5, by: 'envelope', count: 1})).toEqual({verdict: 'PASS', grab: {own: true, radiusPx: 244.5, by: 'envelope', count: 1}});
+    expect(judgeCount({radiusPx: 244.5, by: 'envelope', count: 1}, {radiusPx: 244.5, by: 'envelope', count: 1})).toMatchObject({verdict: 'FAIL', grab: {own: false}, why: expect.stringContaining('1 before and 1 after')});
+    expect(judgeCount({radiusPx: 244.5, by: 'envelope', count: 1}, {radiusPx: 244.5, by: 'envelope', count: 3})).toMatchObject({verdict: 'FAIL'});
   });
 });
