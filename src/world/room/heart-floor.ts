@@ -1,6 +1,6 @@
 import * as T from 'three';
 import cfg from '../../../config/showcase.json';
-import {blackGlass,blackGlassRig} from './black-glass';
+import {blackGlass,blackGlassRig,blackGlassVertex} from './black-glass';
 import type {RingFootprint} from './black-glass-fit';
 
 // Local millimetres. This is a fixed room plane, not a follower snapped to
@@ -93,7 +93,7 @@ void main(){
 /** Call once after setting the production fixture's time and active camera
  * for EACH shutter sample, before the ordinary scene draw. No UI, clock,
  * animation loop, readback or additional scene/context. The default is off. */
-export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=>boolean=()=>false,ringFit:()=>RingFootprint|null=()=>null){
+export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=>boolean=()=>false,ringFit:()=>RingFootprint|null=()=>null,reflectionEnd:()=>number=()=>2){
   const shell=organ.getObjectByName('Fused epicardium and outflow walls') as T.Mesh<T.BufferGeometry>|undefined;
   if(!shell?.isMesh)throw Error('Floor requires the existing ordinary atlas organ');
   if(!shell.geometry.boundingBox)shell.geometry.computeBoundingBox();
@@ -138,7 +138,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=
   const mirror=new T.PerspectiveCamera(),vp=new T.Matrix4(),inv=new T.Matrix4(),texel=new T.Vector2();
   const material=new T.ShaderMaterial({name:'Rough planar heart response',vertexShader:vert,fragmentShader:frag,
     uniforms:{reflectionVP:{value:vp},inverseVP:{value:inv},heartMap:{value:target.texture},heartDepth:{value:target.depthTexture},
-      texel:{value:texel},tipXZ:{value:new T.Vector2()},floorY:{value:0},unit:{value:1},poolRing:{value:new T.Vector4()},poolReference:{value:new T.Vector3()}},
+      texel:{value:texel},tipXZ:{value:new T.Vector2()},floorY:{value:0},unit:{value:1},poolRing:{value:new T.Vector4()},poolReference:{value:new T.Vector3()},glassClip:{value:new T.Vector2(0,2)}},
     transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation,
     depthTest:true,depthWrite:false,toneMapped:false});
   const geom=new T.PlaneGeometry(EXTENT,EXTENT);geom.rotateX(-Math.PI/2);
@@ -155,7 +155,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=
     // fallback has already made both looks the same size, since their colour
     // filters differ. Reallocate lazily at the next actual mirror sample.
     target.dispose();target.texture.minFilter=target.texture.magFilter=on?T.LinearFilter:T.NearestFilter;
-    material.fragmentShader=on?blackGlass:frag;material.needsUpdate=true;
+    material.vertexShader=on?blackGlassVertex:vert;material.fragmentShader=on?blackGlass:frag;material.needsUpdate=true;
     if(on)rig??=blackGlassRig(scene);
     rig?.show(on);
   }
@@ -194,6 +194,10 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=
     const M=material.uniforms;M.floorY.value=floorY;M.unit.value=scale;
     if(glass){
       const fit=ringFit(),k=1/Math.tan(camera.fov*Math.PI/360);
+      // Use the actually visible group, including an in-flight closing peel,
+      // not a screen id or a borrowed tissue material/geometry.
+      const open=organ.children.some(o=>o.visible&&o.name==='Structure / atlas section');
+      rig!.section(open);M.glassClip.value.set(Number(open),reflectionEnd());
       if(fit)M.poolRing.value.fromArray(fit);else M.poolRing.value.set(0,0,0,0);
       // The reference camera never follows the orbit or visitor zoom. Its projection
       // defines one fixed conic on the world plane until the stage itself is fitted again.

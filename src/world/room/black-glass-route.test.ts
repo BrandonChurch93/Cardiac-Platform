@@ -30,16 +30,16 @@ function fixture(){
   return {draw,draws,f,active,scene,camera,normalEnv,shell,geometry,r,foreign,target:()=>target,interrupt:()=>{die=true;},
     dispose(){f.dispose();normalEnv.dispose();shell.material.dispose();geometry.dispose();foreign.material.dispose();foreign.geometry.dispose();}};
 }
-describe('the FI-4 room at actual submission',()=>{
-  it('Leaving FI-4 restores the ordinary floor and light before the destination is drawn; a case thumbnail and a site chapter draw neither the floor nor its amber light; returning to FI-4 restores B.',()=>{
+describe('the application floor room at actual submission',()=>{
+  it('Application floor screens keep B; case thumbnails and site chapters draw neither its floor nor its light.',()=>{
     const t=fixture();try{
       t.draw('FI-4');expect(t.active()).toEqual({visible:true,amber:true,ordinaryEnv:false});
       expect(t.draws[0]).toMatchObject({native:true,amber:true,synthetic:true,other:false,width:569,height:640,tex:T.LinearFilter,material:t.shell.material});
       t.draw('FI-4','','case-preview');expect(t.draws).toHaveLength(1);expect(t.active()).toEqual({visible:false,amber:false,ordinaryEnv:true});
       t.draw('FI-4');expect(t.draws.at(-1)).toEqual(t.draws[0]);
       for(const screen of ['FI-7','IN-2','FI-9']){
-        t.draw(screen);expect(t.active()).toEqual({visible:true,amber:false,ordinaryEnv:true});
-        expect(t.draws.at(-1)).toMatchObject({native:false,amber:false,synthetic:false,other:false,width:341,height:384,tex:T.NearestFilter});
+        const n=t.draws.length;t.draw(screen);expect(t.draws).toHaveLength(n+1);expect(t.active()).toEqual({visible:true,amber:true,ordinaryEnv:false});
+        expect(t.draws.at(-1)).toEqual({native:true,amber:true,synthetic:true,other:false,width:569,height:640,tex:T.LinearFilter,material:t.shell.material});
         expect(t.shell.geometry).toBe(t.geometry);
       }
       t.draw('FI-4');const before=t.draws.length;
@@ -47,12 +47,12 @@ describe('the FI-4 room at actual submission',()=>{
       t.draw('FI-4');expect(t.draws.at(-1)).toEqual(t.draws[0]);
     }finally{t.dispose();}
   });
-  it('enters from the ordinary room and keeps a lowered mirror size through thumbnails, leave and return',()=>{
+  it('enters B directly on IN-2 and keeps a lowered mirror size across application floors and a thumbnail',()=>{
     const t=fixture();try{
-      t.draw('IN-2');expect(t.draws[0].native).toBe(false);expect(t.scene.getObjectByName('FI-4 amber softboxes')).toBeUndefined();
+      t.draw('IN-2');expect(t.draws[0]).toEqual({native:true,amber:true,synthetic:true,other:false,width:569,height:640,tex:T.LinearFilter,material:t.shell.material});expect(t.active()).toEqual({visible:true,amber:true,ordinaryEnv:false});
       t.f.setResolution(192);
       for(const [s,f] of [['FI-4','visitor'],['FI-4','case-preview'],['FI-7','visitor'],['FI-4','visitor']])t.draw(s,'',f);
-      expect(t.draws.slice(1).map(d=>[d.height,d.native,d.tex])).toEqual([[192,true,T.LinearFilter],[192,false,T.NearestFilter],[192,true,T.LinearFilter]]);
+      expect(t.draws.slice(1).map(d=>[d.height,d.native,d.tex])).toEqual([[192,true,T.LinearFilter],[192,true,T.LinearFilter],[192,true,T.LinearFilter]]);
     }finally{t.dispose();}
   });
   it('does not light a rejected sample or leave the renderer and other scene objects changed after a failed mirror',()=>{
