@@ -4,9 +4,10 @@
 // pair the centre clause already keeps. Where a body is drawn there, it is read as on any other view." And, 7:13 PM: "for both
 // clauses of panelZones, on the two conditions together".
 // The readings are written here by hand, as disk.mjs writes them.
+// Runs under `npm test` (Vitest) and under `node --test`.
+const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {test} from 'node:test';
 import * as J from './judge.mjs';
 import {noStageHeart} from './basis.mjs';
 

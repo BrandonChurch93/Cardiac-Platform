@@ -4,9 +4,10 @@
 // of reading it." d and e are the still pictures with every marked element hidden (visit.mjs, hideMarked); b and c are the two with
 // the marked elements shown, in which a panel over the heart cuts the drawn body short.
 // The two readings are written here by hand, as disk.mjs writes them: still.outline from b and c, still.whole from d and e.
+// Runs under `npm test` (Vitest) and under `node --test`.
+const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {test} from 'node:test';
 import * as J from './judge.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
