@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import cfg from '../../config/showcase.json';
 import {samples} from './sampling';
+import {visitorEdgeFragment} from './visitor-edge';
 type Fixture={update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void;
   beforeSample?:(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,format:string)=>void};
 type Factory=(t:typeof THREE,scene:THREE.Scene,c:typeof cfg,options:{heavy:boolean})=>Fixture;
@@ -57,8 +58,8 @@ export class SceneCore {
     this.target=new THREE.WebGLRenderTarget(1,1,rt);this.sum=new THREE.WebGLRenderTarget(1,1,{...rt,depthBuffer:false});
     this.accumulate=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:copy,uniforms:{frameMap:{value:this.target.texture},weight:{value:1}},transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,depthTest:false,depthWrite:false,toneMapped:false});
     this.present=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output,uniforms:{frameMap:{value:this.sum.texture},texel:{value:new THREE.Vector2(1,1)}},depthTest:false,depthWrite:false,toneMapped:true});
-    if(coverage)this.presentCover=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output.replace('gl_FragColor=vec4(c+.035*b,1.);','gl_FragColor=vec4(c+.035*b,clamp(texture2D(frameMap,vUv).a,0.,1.));'),
-      uniforms:this.present.uniforms,depthTest:false,depthWrite:false,toneMapped:true});
+    if(coverage)this.presentCover=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:visitorEdgeFragment,
+      uniforms:{...this.present.uniforms,edgeEnabled:{value:0}},depthTest:false,depthWrite:false,toneMapped:true});
     this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.accumulate);this.quad.frustumCulled=false;this.stage.add(this.quad);
   }
   /** The picture's px, and the camera's proportion. Without `proportion` the camera takes the px' own, w over h, as the film and
@@ -67,6 +68,14 @@ export class SceneCore {
   size(w:number,h:number,name='custom',proportion?:number){
     this.w=Math.max(1,Math.floor(w));this.h=Math.max(1,Math.floor(h));this.format=name;this.proportion=proportion;
     this.renderer.setSize(this.w,this.h,false);this.target.setSize(this.w,this.h);this.sum.setSize(this.w,this.h);
+    if(this.presentCover){
+      // fit() already pays for device density and lowers it on a slow machine.
+      // Never undo that step (or add work to thumbnails or the recorder).
+      const cssWidth=this.renderer.domElement.getBoundingClientRect().width;
+      const cap=cfg.perf.tiers.find(t=>t.id===this.visitorTier)?.pixelRatioMax??1;
+      const full=Math.round(cssWidth*Math.min(window.devicePixelRatio||1,cap));
+      this.presentCover.uniforms.edgeEnabled.value=name==='visitor'&&full>0&&this.w>=full-1?1:0;
+    }
     this.camera.aspect=proportion??this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
     this.present.uniforms.texel.value.set(1/this.w,1/this.h);
   }
