@@ -37,6 +37,7 @@ import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, ty
 import {noTurn, turnAt} from './turn';
 import type {Size} from './solver';
 import {inTheWay} from './surfaces';
+import {inTheLayoutsWay} from './surfaces';
 import {clipOf, ownShare} from './target';
 import {passWheel} from './wheel';
 import {firstWord, wordAttribute, wordFor, type Word} from './word';
@@ -530,12 +531,15 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
 
     // Which labels are asked for: those the screen shows at load, the selected, and the one the pointer has rested on.
     const surfaces = panels();
+    // A modal dialog is no wall for the layout and for the spots offered: the page behind it does not change while it
+    // is open. It is a wall for the pointer still, which rests on no spot under it (./surfaces, MODAL).
+    const walls = surfaces.filter(s => inTheLayoutsWay(s.role));
     // The layout's band, by its own question; with no browser to ask, the wide one (as in src/app/useBand.ts).
     const wider = medium ? medium.matches : true;
     const sources = rows(), sourced = sourceLines(drawn, sources, viewport, undefined, wider);
     // A spot is offered only where its label could stand: not where a label shown at load or a row's line holds the dot's place.
     const all = Object.fromEntries(labels.map(l => [l.id, sizeOf(l)]));
-    reachable = spotsFor(labels, drawn.anchors, surfaces, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel}))});
+    reachable = spotsFor(labels, drawn.anchors, walls, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel}))});
     hover = hoverAt(hover, pointer && !onPanel(pointer.at, surfaces) ? pointer : null, reachable, touchRadius, now);
     /** A selected label lets go, in the unpin time. */
     const release = (ids: readonly string[]) => {
@@ -544,7 +548,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     };
     let asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
 
-    const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected], wasAway), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: surfaces, rows: sources,
+    const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected], wasAway), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: walls, rows: sources,
       // Every spot of the frame, asked for or not: words and lines keep a finger's reach from each. And whether a finger is the pointer here.
       spots: spotsAtRest(reachable, labels, drawn.anchors), touch: touchSize(wider, !!coarse?.matches), mediumOrWider: wider});
     let scene = sceneOf(asked), nextKey = layoutKey(scene);
@@ -640,7 +644,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   const onMove = (e: PointerEvent) => {
     pointer = {at: [e.clientX, e.clientY], touch: e.pointerType === 'touch'};
     // On a page whose wave is held nothing is drawn unless asked: a pointer that comes to a spot, or leaves one, needs a picture.
-    if (hover.id !== null || reachable.some(s => Math.hypot(s.screen[0] - e.clientX, s.screen[1] - e.clientY) <= touchRadius)) soon();
+    // A spot under a modal dialog is still offered, and the pointer over the dialog rests on none: nothing is asked for it.
+    if (hover.id !== null || (reachable.some(s => Math.hypot(s.screen[0] - e.clientX, s.screen[1] - e.clientY) <= touchRadius) && !onPanel(pointer.at, panels().filter(s => !inTheLayoutsWay(s.role))))) soon();
   };
   /** Whether a pointer went down on the heart: on its own element, or on a spot of this layer, where the scene takes the press for the heart's. */
   const onHeart = (target: EventTarget | null) => !!target && (!!document.getElementById?.(heartId)?.contains(target as Node) || root.contains(target as Node));
