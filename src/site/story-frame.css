@@ -68,6 +68,12 @@ html:has(.pb-story) {
   }
 }
 
+@media (min-width: 651px) and (max-height: 650px) {
+  /* Let the score finish while its title stays readable. The section, not
+     the viewport, releases this column as the visitor enters Planning. */
+  .pb-story #s-5 { padding-bottom: 0; }
+  .pb-story #s-5 > :first-child { position: sticky; top: 84px; }
+}
 /* The seventh chapter is the case record, not another specimen close-up.
    The resting heart occupies the upper corner; the figures own the width. */
 .pb-story #s-7 > :first-child { width: 100%; max-width: none; }
