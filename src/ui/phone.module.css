@@ -39,7 +39,7 @@
 .headTop{display:flex;align-items:center;gap:8px}
 .index{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);padding:0;color:var(--muted)}
 .index svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
-.who{display:flex;flex-direction:column;align-items:flex-end;min-width:0;margin-inline-start:auto;padding-top:2px}
+.who{display:flex;flex-direction:column;align-items:flex-end;min-width:0;margin-inline-start:auto;padding-top:var(--demo-chip-block-inset)}
 /* The name's line is a whole number of pixels where round() is known (the plain value stands
    where it is not). It is the one line in the head that was not, so with it the head ends on a
    whole pixel and the stage starts on one. --name-line is that line unrounded, for the stage. */
