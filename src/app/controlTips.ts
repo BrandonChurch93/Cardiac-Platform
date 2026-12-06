@@ -4,9 +4,13 @@ import css from './controlTips.module.css';
 
 const row=config.motion.interactions.find(r=>r.n===34)!;
 const ease='cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')';
-const icons=':is(header[data-phone-head],header[data-room],[data-beat-line]) :is(button,a)[aria-label]';
+const guideExit='aside[aria-label="Guided case"] button[aria-label="Exit guided case"]';
+const caseArrows='main[data-screen="IN-2"] button:is([aria-label="Previous cases"],[aria-label="Next cases"])';
+const icons=[':is(header[data-phone-head],header[data-room],[data-beat-line]) :is(button,a)[aria-label]',caseArrows,guideExit].join(',');
 export function iconName(el:Element|null){
-  return el&&!el.textContent?.trim()?el.getAttribute('aria-label')?.trim()||null:null;
+  if(!el)return null;
+  const words=el.textContent?.trim();
+  return !words||(words==='×'&&el.matches(guideExit))?el.getAttribute('aria-label')?.trim()||null:null;
 }
 type Box={left:number;right:number;top:number;bottom:number};
 export function tipPosition(anchor:Box,width:number,height:number,viewWidth:number,viewHeight:number){
