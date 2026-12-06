@@ -46,7 +46,9 @@ html:has(.pb-story) {
   justify-items: start;
   gap: 10px;
 }
-.pb-story .pb-preview > small { display: block; line-height: 1.45; }
+.pb-story .pb-preview-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.pb-story .pb-preview-actions small { line-height: 1.45; color: var(--muted); font-size: max(13px, var(--text-min)); }
+.pb-story .pb-preview-actions button { margin: 0; }
 .pb-story .pb-preview > section { width: 100%; margin: 0; }
 .pb-story .pb-preview > section h2 { margin: 8px 0 12px; letter-spacing: -.035em; }
 
@@ -210,4 +212,33 @@ html:has(.pb-story) {
 @media (max-width: 650px) {
   .pb-story[data-active-section] > .pb-frame[data-plan-arrival] { align-items: flex-start; padding: var(--specimen-top) 0 0; }
   .pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] { width: calc(39% * var(--plan-scale, 1)); height: calc(17svh * var(--plan-scale, 1)); }
+}
+
+/* Keep the action outside the scrolling record on a short desktop. */
+@media (min-width: 651px) and (max-height: 680px) {
+  .pb-story #s-6 { padding-block: 8px; }
+  .pb-story #s-6 > :first-child {
+    position: sticky; top: max(86px, 16svh); align-self: flex-start;
+  }
+  .pb-story #s-6 .pb-preview > section { max-height: clamp(150px, 36svh, 215px); overflow-y: auto; scrollbar-width: thin; }
+}
+/* The live plan and the heart are two separate phone surfaces. Give the
+   renderer a real slot above the copy rather than covering its lower half. */
+@media (max-width: 650px) {
+  .pb-story { --preview-end: max(calc(var(--specimen-top) + 128px), 46svh); }
+  .pb-story[data-active-section="S-6"] > .pb-frame {
+    height: var(--preview-end); margin-bottom: calc(-1 * var(--preview-end)); z-index: 3;
+  }
+  .pb-story[data-active-section="S-6"] > .pb-frame > figure[class] { height: calc(100% - var(--specimen-top)); }
+  .pb-story[data-active-section="S-6"] > .pb-notice { z-index: 4; }
+  .pb-story #s-6 { padding-top: var(--preview-end); }
+}
+@media (max-width: 650px) and (min-height: 560px) {
+  /* Keep the same chapter height before and after the docking threshold. */
+  .pb-story #s-6 { padding-bottom: 49px; }
+  .pb-story #s-6 > :first-child { height: calc(100svh - var(--preview-end) - 49px); overflow-y: auto; }
+  .pb-story #s-6[data-current] > :first-child {
+    position: fixed; inset: var(--preview-end) 0 49px; width: auto; height: auto; max-width: none;
+    padding: 16px 18px; overflow-y: auto; background: #171613;
+  }
 }

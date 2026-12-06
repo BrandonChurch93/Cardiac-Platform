@@ -96,7 +96,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
         <p>{s.code==='S-7'?word('demo-data-site'):fill(s.line,s.values)}</p>
         {s.code==='S-7'&&<CaseFigures section={s}/>}
         {s.code==='S-8'&&<RecordedPlanSheet/>}
-        {s.code==='S-6'&&<div className={css.embedded+' pb-preview'}><small>{word('live-application')}</small><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/><button className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div>}
+        {s.code==='S-6'&&<div className={css.embedded+' pb-preview'}><div className="pb-preview-actions"><small>{word('live-application')}</small><button type="button" className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/></div>}
         <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>
         {i===7&&<p className={css.footline}>{config.brand.footLine}</p>}
       </div>
