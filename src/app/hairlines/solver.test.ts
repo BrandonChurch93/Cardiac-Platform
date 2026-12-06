@@ -1108,3 +1108,85 @@ describe('words beside the heart go round a wall only on the half their dot rest
     expect(audit(asDrawn(input(rest)), follow(put(rest, over), {a: drawn}))).toEqual(['words over main for a dot that rests in the heart\'s lower half: a']);
   });
 });
+
+// Ruling of the lead, 4:32 PM MT, 6 December 2026, after the read of 59 windows under the visitor's beat found the words
+// of one label ending under a pixel left of their own dot's resting x at five of them: "The solver asks the rule of the
+// width as painted, not the rounded one." A label's box is its words measured and rounded up to whole pixels; the words
+// are painted from the box's left edge and are narrower than it by a part of a pixel. Under-its-own-dot is a rule about
+// what the eye sees, so it is asked of the painted width where the caller gives one (`Size.painted`). Every other rule
+// keeps the box. No limit is widened: the rule only closes places it used to leave open.
+describe('words below or above the heart are under or over their own dot as painted, not as rounded up', () => {
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline, {width: W, height: H} = base.viewport;
+  const sp = resolveSpacing(base), size = labelSize('0.29 m/s', H, b - t), {width: w, height: h} = size, across = (l + r) / 2, up = (t + b) / 2;
+  // The words as painted end most of a pixel short of the box's right edge.
+  const painted = w - 0.97;
+  const put = (dot: Pt, rail: Rail, box: Box): Solution => ({shown: [{id: 'a', rail, box, line: [dot, attachPoint(rail, box, sp.pad)]}], hidden: [], kept: 0});
+  const below = (x: number): Box => [x, b + sp.gap, x + w, b + sp.gap + h], above = (x: number): Box => [x, t - sp.gap - h, x + w, t - sp.gap];
+
+  describe('the audit', () => {
+    const one = (dot: Pt, words = size): SolveInput => ({...base, anchors: [{id: 'a', screen: dot, facing: true}], sizes: {a: words}, obstacles: []});
+    const low: Pt = [across + 60, up + 60], high: Pt = [across - 60, up - 60];
+
+    it('names words whose box reaches their dot and whose painted words end short of it', () => {
+      // The box's right edge is a quarter of a pixel right of the dot; the painted words end 0.72 px left of it.
+      const short = low[0] - w + 0.25;
+      expect(audit(one(low), put(low, 'below', below(short)))).toEqual([]);
+      expect(audit(one(low, {...size, painted}), put(low, 'below', below(short)))).toEqual(['words below the heart not under their own dot: a']);
+      expect(audit(one(high, {...size, painted}), put(high, 'above', above(high[0] - w + 0.25)))).toEqual(['words above the heart not over their own dot: a']);
+      // Painted words that reach the dot pass, and so does the left edge, where painted and box are one.
+      expect(audit(one(low, {...size, painted}), put(low, 'below', below(low[0] - painted)))).toEqual([]);
+      expect(audit(one(low, {...size, painted}), put(low, 'below', below(low[0])))).toEqual([]);
+      expect(audit(one(low, {...size, painted}), put(low, 'below', below(low[0] + 0.25)))).toEqual(['words below the heart not under their own dot: a']);
+    });
+
+    it('asks it of the dot at rest when the answer has been through follow', () => {
+      const short = put(low, 'below', below(low[0] - w + 0.25)), drawn: Pt = [low[0] - 6, low[1] - 6];
+      const asDrawn: SolveInput = {...one(drawn, {...size, painted})};
+      // The drawn dot is well within the painted words; the dot at rest is not.
+      expect(audit(asDrawn, follow(short, {a: drawn}))).toEqual(['words below the heart not under their own dot: a']);
+    });
+
+    it('takes a painted width that is no width, or wider than the box, as not given', () => {
+      const short = put(low, 'below', below(low[0] - w + 0.25));
+      for (const none of [NaN, 0, -1, Infinity, w + 3]) expect(audit(one(low, {...size, painted: none}), short), String(none)).toEqual([]);
+    });
+  });
+
+  describe('the solver', () => {
+    // One slot of the row below the heart whose box reaches the dot by a quarter of a pixel, and a surface that closes
+    // every slot right of it: the row's slots stand `pitch` apart from the screen's left edge.
+    const k = Math.ceil((across + 40 - w) / sp.pitch), slot = k * sp.pitch, dot: Pt = [slot + w - 0.25, up + 60];
+    const wall = {role: 'card', box: [slot + w + sp.clearance + 0.1, b + 1, W, H] as Box};
+    const one = (words = size): SolveInput => ({...base, rails: ['below'], anchors: [{id: 'a', screen: dot, facing: true}], sizes: {a: words}, obstacles: [wall]});
+
+    it('has that one slot, and takes it for words that fill their box', () => {
+      const answer = solve(one());
+      expect(boxes(answer)).toEqual([['a', 'below', ...below(slot)]]);
+      expect(audit(one(), answer)).toEqual([]);
+      // Words painted a fifth of a pixel short of the box still reach the dot.
+      expect(boxes(solve(one({...size, painted: w - 0.2})))).toEqual([['a', 'below', ...below(slot)]]);
+    });
+
+    it('gives no place whose painted words end short of the dot: the label is hidden, not stood beside its dot', () => {
+      const input = one({...size, painted}), answer = solve(input);
+      expect(answer.shown).toEqual([]);
+      expect(answer.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+      expect(audit(input, answer)).toEqual([]);
+    });
+
+    it('does not keep such a place from the frame before', () => {
+      const before = solve(one());
+      expect(ids(before)).toEqual(['a']);
+      expect(solve(one({...size, painted}), before).shown).toEqual([]);
+    });
+
+    it('still stands the words under their dot where a slot lets the painted words reach it', () => {
+      // No surface: the slots right of that one are open, and each of them is under the dot as painted.
+      const input = {...one({...size, painted}), obstacles: []}, answer = solve(input);
+      expect(ids(answer)).toEqual(['a']);
+      const [p] = answer.shown;
+      expect(p.box[0] <= dot[0] && dot[0] <= p.box[0] + painted).toBe(true);
+      expect(audit(input, answer)).toEqual([]);
+    });
+  });
+});

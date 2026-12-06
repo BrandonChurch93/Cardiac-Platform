@@ -174,13 +174,16 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     written = height;
     root.style.setProperty('--hairline-font', px(height / ratio) + 'px');
   };
-  /** A label's words as they measure at a capital height: at the one in use unless another is asked. The font in use is put back before it answers. */
+  /**
+   * A label's words as they measure at a capital height: at the one in use unless another is asked. The font in use is put back before it answers.
+   * The box is rounded up to whole pixels; `painted` is the width as measured, which the words end at (solver.ts, `overItsDot`).
+   */
   const sizeOf = (label: Label, height = cap): Size => {
     const name = height + '\n' + label.id + '\n' + label.text, known = sizes.get(name);
     if (known) return known;
     write(height);
     measure.textContent = label.text;
-    const box = measure.getBoundingClientRect(), size = {width: Math.ceil(box.width), height: Math.ceil(box.height)};
+    const box = measure.getBoundingClientRect(), size: Size = {width: Math.ceil(box.width), height: Math.ceil(box.height), painted: box.width};
     measure.textContent = '';
     write(cap);
     sizes.set(name, size);
