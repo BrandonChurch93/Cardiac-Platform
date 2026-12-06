@@ -677,6 +677,22 @@
       background-repeat:no-repeat;background-origin:border-box
     }
     &:hover:not(.demo){--wash-hold:0s;--room-wash-paint:var(--control-wash);background-image:var(--wash-image);background-color:transparent}
+    /* A pressed underline is resampled with the link at .97. Keep solid,
+       undithered wash right up to that line, including behind its ends. */
+    &:is(header nav a[aria-current]):hover:active:not(:focus-visible){
+      position:relative;isolation:isolate;background-image:none;transition-behavior:normal;
+      &::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+        background:var(--control-wash);border-radius:var(--room-control-radius) var(--room-control-radius) 0 0}
+    }
+    /* The phone head is solid --bg. Cut the free corners out of its wash
+       with that same ground; leave the stock fill under its inset shadow. */
+    &:is([data-phone-head] nav a[aria-current]):hover:active:not(:focus-visible){
+      background-color:var(--control-wash);
+      --cut:transparent calc(var(--r) - .5px),var(--bg) calc(var(--r) + .5px);
+      background-image:radial-gradient(circle at right bottom,var(--cut)),radial-gradient(circle at left bottom,var(--cut));
+      background-size:var(--r) var(--r);background-position:left top,right top;
+      &::before{content:none}
+    }
   }
   &:active:not(:focus-visible){
     --push-time:var(--beat-down);--push-curve:var(--beat-down-curve);
