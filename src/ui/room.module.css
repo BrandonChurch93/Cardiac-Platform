@@ -1,5 +1,6 @@
 @font-face{font-family:"Cardiac Platform UI";src:url("/fonts/CardiacPlatformUI-Variable.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:block}
 .product{--bg:#141311;--ink:#f3f0e9;--muted:#bcb8ae;--faint:#a29d91;--line:rgba(225,213,193,.22);--accent:#e7bc77;--glow:rgba(220,172,99,.13);--glass:rgba(35,33,30,.82);width:100%;min-height:100svh;background:radial-gradient(ellipse at 48% 58%,#24221e 0%,#181715 36%,#121210 77%);color:var(--ink);font-weight:500;font-size:max(16px,var(--text-min));line-height:1.45;font-family:"Cardiac Platform UI",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;letter-spacing:-.015em;color-scheme:dark;isolation:isolate;overflow:clip}
+.product{--demo-chip-block-inset:7px}
 .product[data-view=flow]{--accent:#c0d0d5;--glow:rgba(187,207,212,.12)}
 .product[data-view=structure]{--accent:#e2ded1;--glow:rgba(222,221,210,.12)}
 :global(body):has(.product),:global(html):has(.product){margin:0;background:#141311}
@@ -36,7 +37,7 @@
 .limitsLink+.demo{flex-shrink:0}
 .context .fold{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;margin-inline-start:auto;padding-inline:8px;color:var(--ink)}.context .limitsLink~.fold,.context .fold~.fold{margin-inline-start:0}
 .demo{display:inline-flex;align-items:center;justify-content:center;gap:7px;position:relative;isolation:isolate;padding:0 12px;color:var(--ink)!important;font-size:max(14px,var(--text-min))!important;font-weight:580!important}
-.demo::before{content:"";border:1px solid #827d71;border-radius:20px;position:absolute;inset:7px 0;z-index:-1;background:#211f1b}
+.demo::before{content:"";border:1px solid #827d71;border-radius:20px;position:absolute;inset:var(--demo-chip-block-inset) 0;z-index:-1;background:#211f1b}
 .demo:hover::before{border-color:var(--accent)}.demo i,.light,.bottomline i{display:inline-block;width:6px;height:6px;background:var(--accent);border-radius:50%}
 .workmain{position:relative;min-height:calc(100svh - 193px);padding-top:clamp(8px,2vh,32px);padding-bottom:20px;max-width:2300px;margin:auto}
 .screenHead,.boardHead{display:flex;justify-content:space-between;gap:1.5rem;align-items:flex-end}
