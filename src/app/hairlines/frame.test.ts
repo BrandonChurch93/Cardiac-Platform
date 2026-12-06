@@ -109,7 +109,7 @@ describe.each(sizeNames)('laying out a frame at %s', (name: SizeName) => {
   it('counts a panel row\'s line toward the maximum and keeps labels clear of it', () => {
     const scene = sceneFor(name), [l, t, r, b] = scene.drawn.envelope, max = config.layout.hairlines.max;
     const many = Array.from({length: max}, (_, i) => 'm' + i);
-    const anchors = [...scene.drawn.anchors.filter(a => a.id === 'channel-1'), ...many.map((id, i) => ({id, screen: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], rest: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], travel: 0, facing: true}))];
+    const anchors = [...scene.drawn.anchors.filter(a => a.id === 'channel-1'), ...many.map((id, i) => ({id, screen: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], rest: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], travel: 0, facing: true, visibleThroughBeat: true}))];
     const crowded: Scene = {...scene, drawn: {...scene.drawn, anchors}, labels: many.map(id => label(id, '0.65 m/s')), sizes: Object.fromEntries(many.map(id => [id, labelSize('0.65 m/s', scene.viewport.height, b - t)]))};
     const layout = layOut(crowded);
     expect(audit(layout.input, layout.solution)).toEqual([]);
