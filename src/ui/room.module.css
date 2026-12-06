@@ -263,6 +263,30 @@
   .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing :is(a[href],button,input:not([type=hidden]),select,textarea,summary){
     min-height:calc(var(--touch) / .85)
   }
+  /* The larger projected hit areas must not bury an action which stood in
+     sight on the flat panel. Recover space between readings, not in targets. */
+  .workmain:is([data-screen="TW-1"],[data-screen="TW-3"],[data-screen="FI-1"],[data-screen="PL-1"],[data-screen="PL-2"],[data-screen="HO-1"],[data-screen="HO-3"])>.wings>.rightWing{
+    &>.panelHead{margin-bottom:5px}
+    &>.panelFoot{margin-top:5px}
+    &>.panelFoot>.workflow{padding-top:4px}
+    &>.panelFoot>details{margin-top:2px}
+    &>.pane :is(h2,h3){margin-block:5px}
+    &>.pane :is(p,label,details,button){margin-block:4px}
+    &>.pane dl{margin-block:4px}
+    &>.pane dl>div{padding-block:3px}
+  }
+}
+  /* At the intermediate width the scan link follows tall stacked readings.
+     Pair neighbouring facts in source order without shrinking the numbers. */
+@media(min-width:1440px) and (max-width:1500px) and (min-height:840px){
+    .workmain[data-screen="TW-1"]>.wings>.rightWing[data-panel-place]:not(:has([data-pane-limits])){padding-inline:14px}
+    .workmain[data-screen="TW-1"]>.wings>.rightWing:not(:has([data-pane-limits]))>.pane{
+      &>button:has(+a){width:54%;margin-inline-end:3%;vertical-align:middle}
+      &>button+a{width:43%;vertical-align:middle}
+    }
+    .workmain[data-screen="FI-1"]>.wings>.rightWing:not(:has([data-pane-limits]))>.pane dl:has(>[data-pump]){
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px
+    }
 }
 @media(max-width:1023px){.workmain[data-wave] .layerWing{grid-column:1/-1;align-self:start;order:3}.workmain[data-wave] .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;margin-top:10px}.workmain[data-wave] .layers h2{font-size:max(16px,var(--text-min));margin:0 7px 0 0}.workmain[data-wave] .layers .instrument{display:none}.workmain[data-wave] .layers button{display:inline-flex;gap:5px;flex:0 1 auto;width:auto;min-height:var(--touch);padding:0 3px;border-top:0;font-size:max(14px,var(--text-min))}.workmain[data-wave] .layerIcon{width:24px;height:22px}.workmain[data-wave] .layers button i{width:5px;height:5px}.workmain[data-wave] .wings>.stage{order:1}.workmain[data-wave] .rightWing{order:2}}
 @media(max-width:650px){.viewBar{margin-top:0}.workmain[data-wave] .layerWing{width:100%}.workmain[data-wave] .layers{margin:0}.findings{padding:16px;border-radius:7px}.findings dl>div{padding:7px 0}.findings dt,.findings dd{font-size:max(15px,var(--text-min))}.waveTransport{grid-template-columns:1fr auto;gap:6px 15px;margin-top:15px}.rate{font-size:22px}.rate small{display:inline-block;margin-left:6px}.signal{grid-column:1/-1;grid-row:2}.transportTools{grid-column:2;grid-row:1}}
