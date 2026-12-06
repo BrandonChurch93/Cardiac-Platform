@@ -41,19 +41,40 @@ load anything here and is unchanged.
   level held (`?tier=balanced`). It takes the arrival as ended when the heart carries the product's own mark
   (`data-heart-ready="true"`), the fonts are in, and three photographs of the whole window 600 ms apart are the
   same byte for byte; each row says which of these it had. The figure is the pixels of the whole window that
-  pass r>90, r-b>30, r-g>10, with their mean colour. The figure `prove.mjs` prints for the heart is NOT such a
-  count: it is the first photograph in which the heart reaches 2% of its canvas, at whatever instant that is,
-  and says only that a heart is drawn.
+  pass r>90, r-b>30, r-g>10, with their mean colour. The colour share `prove.mjs` prints for the heart is NOT
+  such a count: it is one photograph of the heart's canvas at whatever instant the mark was reached.
 - `prove.mjs --window WIDTHxHEIGHT` gives the one browser that window (1440x900 unless named). Every row
   opened by address carries the window the page itself read, and the first line printed counts the rows
   by that window. Nothing else in the pass changes with it.
-- The heart of each row in `prove.mjs`: the pass waits, up to 30000 ms from the moment the row has settled, for
-  a canvas with a box inside `#priorbeat-heart`, and takes the tissue reading at that canvas, not at the
-  largest canvas in view; it goes on reading until tissue is on 2% of that canvas or the limit is reached.
-  Each row says in words which it was ("heart read", "no heart host", "limit reached" with what was missing)
-  and carries the milliseconds waited to the canvas and to tissue on 2% of it; the second includes the time
-  the photographs themselves took. Before this the pass read the largest canvas in view for 8 seconds (1.5
-  on the system screens, 20 on the site), so a figure from this rule is never laid beside an earlier one.
+- The heart of each row in `prove.mjs`. THE MARK is two things together, at the same reading:
+  1. `data-surface-detail="full"` on `#priorbeat-heart`, the product's own word that the picture carries the
+     surface's full detail (src/core/README.md);
+  2. a drawn picture. EXACTLY WHAT THAT TESTS: at least one `priorbeat:drawn` event has been heard, at or after
+     the row's navigation, by a capturing listener on the document that the pass puts there before any script
+     of the page; the event's target is `#priorbeat-heart`, its `detail.version` is 1 and its
+     `detail.pictureMs` is a finite number. The scene sends that event in the call that drew a picture,
+     straight after the draw (src/core/scene-readout.ts). So it tests that the scene's own draw call ran and
+     reported; it does NOT test what the picture shows, nor that the picture has an envelope (the count of
+     events with one is printed beside it). An event that fails any of the three is counted apart and is not
+     a drawn picture. "At or after the row's navigation": the document's start for a row opened by address;
+     the press of the site's link for the entry, which keeps its document (its ms are that document's).
+  The pass waits for both up to 30000 ms from the moment the row has settled. Each row says "heart read" or
+  "no heart"; a "no heart" says "no heart host" (no such host in the page at the limit) or "limit reached"
+  with the half or halves missing. The two halves are printed separately: how many rows read "full", how
+  many heard a drawn picture, and for each row the ms from navigation to each (to "full": the first look,
+  every 100 ms and at each drawn picture, at which the host read it).
+  THE COLOUR SHARE IS A READING ONLY. When the mark is reached, or at the limit, one photograph is taken of
+  the largest canvas with a box inside the host and the share of its pixels passing r>90, r-b>30, r-g>10 is
+  printed, with the rows under 0.02 and the rows with no such canvas. It decides nothing: light that is not
+  tissue passes that rule. Until the commit before this one the mark was that share reaching 0.02, and
+  before that the largest canvas in view; no figure from one rule is laid beside a figure from another.
+  TWO THINGS THE ENTRY'S LINE DOES NOT DO (known, not mended): its "with an envelope" figure and its
+  "full first at" ms are the document's from its start, not from the press; only the drawn pictures and
+  the reading of "full" at that moment are the entry's own. Rows opened by address have neither fault.
+  The heart lines are readings: the tool sets no exit code from them (it never set one from any row).
+- `prove.mjs --withhold-heart` is the proof that the mark can say no: every canvas of every page is refused
+  a WebGL context (`getContext` answers null for a webgl kind), so the scene cannot draw. The run says at
+  the head of its heart lines that the heart was withheld; it is a proof of the mark, not a pass.
 - The layers of each row in `prove.mjs`. THE MARK READ IS THE ROWS' OWN TEXT: a row of the product's Layers panel
   (`section[aria-label="Layer switches"]`) whose `small` says "Loading". It is NOT `data-heart-ready` with the
   last words of `data-heart-waits`: on a moving page, which is every page of this pass, a layer on its way does

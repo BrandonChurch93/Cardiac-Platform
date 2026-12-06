@@ -1,4 +1,4 @@
-// node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first] [--window WIDTHxHEIGHT] [--only ADDRESS[,ADDRESS]]
+// node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first] [--window WIDTHxHEIGHT] [--only ADDRESS[,ADDRESS]] [--withhold-heart]
 // One browser over the preview build, served by serve-copy.mjs as the private preview address serves it.
 // It opens the site, enters the application, opens every address of config/showcase.json by its address,
 // follows a link from each, goes Back and Forward, reloads one address reached by a link in each section,
@@ -14,6 +14,7 @@ import {serveCopy} from './serve-copy.mjs';
 import {servedPath} from './served.mjs';
 
 const out=resolve(process.argv[2]),reportDir=resolve(process.argv[3]),first=process.argv.includes('--first');
+const withholdHeart=process.argv.includes('--withhold-heart');
 const onlyArg=process.argv.indexOf('--only'),only=onlyArg>0?process.argv[onlyArg+1].split(','):null;
 const windowArg=process.argv.indexOf('--window'),windowAsked=windowArg>0?process.argv[windowArg+1]:'1440x900';
 assert.match(windowAsked??'',/^\d+x\d+$/,'--window takes WIDTHxHEIGHT');
@@ -48,6 +49,23 @@ await page.addInitScript(()=>{
     this.addEventListener('message',()=>rec.messages++);this.addEventListener('error',()=>rec.errors++);}
     terminate(){if(this.__rec&&!this.__rec.messages)this.__rec.ended=true;return super.terminate();}};
 });
+// --withhold-heart: every canvas is refused a WebGL context, so the scene cannot draw. For proving the heart's mark red.
+if(withholdHeart)await page.addInitScript(()=>{
+  for(const C of [window.HTMLCanvasElement,window.OffscreenCanvas])if(C){const get=C.prototype.getContext;
+    C.prototype.getContext=function(kind,...rest){return /webgl/i.test(String(kind))?null:get.call(this,kind,...rest);};}
+});
+await page.addInitScript(()=>{
+  const H=window.__heart={drawn:[],withEnvelope:0,notCounted:0,fullMs:null,words:[]};
+  const look=()=>{const word=document.getElementById('priorbeat-heart')?.getAttribute('data-surface-detail');
+    if(word&&!H.words.includes(word))H.words.push(word);if(word==='full'&&H.fullMs===null)H.fullMs=Math.round(performance.now());};
+  document.addEventListener('priorbeat:drawn',e=>{
+    const d=e.detail;
+    if(e.target?.id==='priorbeat-heart'&&d?.version===1&&Number.isFinite(d.pictureMs)){if(H.drawn.length<20000)H.drawn.push(performance.now());if(d.envelope)H.withEnvelope++;}
+    else H.notCounted++;
+    look();queueMicrotask(look);
+  },true);
+  setInterval(look,100);
+});
 await page.addInitScript(()=>{
   const L=window.__layers={began:null,said:[],ended:null,waits:null,wave:null};
   setInterval(()=>{
@@ -79,31 +97,44 @@ const see=()=>page.evaluate(()=>({href:location.href,path:window.__pbHost?.path(
   links:[...document.querySelectorAll('a[href]')].map(a=>{const u=window.__pbHost.virtual(a.href);return u.origin===location.origin?u.pathname:null;}).filter(Boolean)}));
 const known=new Set([...rows.keys(),cfg.routes.probe,'/credits/']),astray=seen=>[...new Set(seen.links.filter(l=>!known.has(l)&&!/\.[a-z0-9]+$/i.test(l)))];
 const lean=({links,pictures,...rest})=>({...rest,pictures:pictures.length,picturesLoaded:pictures.filter(p=>p[0]).length,pictureKinds:[...new Set(pictures.map(p=>p[1]))],linksAstray:astray({links})});
-// The heart of a row. The pass waits, up to HEART_LIMIT ms from the moment the row has settled, for a canvas with a box
-// inside #priorbeat-heart (the product's own host of the heart), and takes its tissue reading there, not at the largest
-// canvas in view. It goes on reading until tissue is on 2% of that canvas or the limit is reached. Every row says, in
-// words, which it was: "heart read", "no heart host" (no such host in the page at the limit), or "limit reached" (with
-// what was missing), and carries the milliseconds waited: canvasMs to the canvas, tissueMs to tissue on 2% of it.
-const HEART_LIMIT=30000;
+// The heart of a row. THE MARK is the product's own word and the scene's own report together:
+//   1. data-surface-detail="full" on #priorbeat-heart (the product's host of the heart) at the moment of the reading, and
+//   2. a drawn picture: at least one priorbeat:drawn event whose target is #priorbeat-heart, heard by a capturing listener
+//      on the document that is put there before any script of the page, whose detail.version is 1 and whose
+//      detail.pictureMs is a finite number, at or after the row's navigation (the document's start for a row opened by
+//      address; the press of the link for the entry, which keeps its document).
+// The scene sends that event in the call that drew a picture, straight after the draw (src/core/scene-readout.ts), so
+// 2 tests that the scene's draw call ran and reported it; it does not test what the picture shows. The pass waits for
+// both up to HEART_LIMIT ms from the moment the row has settled. Every row says in words "heart read" or "no heart",
+// and a "no heart" says which: "no heart host" (no such host in the page at the limit) or "limit reached" with the half
+// or halves that were missing. The two halves are carried and printed separately, each with its ms from navigation
+// (to "full": the first look, every 100 ms and at each drawn picture, at which the host read "full").
+// THE COLOUR SHARE IS A READING ONLY: one photograph of the largest canvas with a box inside the host, taken when the
+// mark is reached (or at the limit), and the share of its pixels that pass r>90, r-b>30, r-g>10. It decides nothing:
+// light that is not tissue passes that rule too.
+const HEART_LIMIT=30000,HEART_MARK='data-surface-detail="full" on #priorbeat-heart together with a drawn picture (a priorbeat:drawn event from it)';
 async function heart(){
-  const start=Date.now();let canvasMs=null,last=null;
+  const start=Date.now();
   for(;;){
-    const box=await page.evaluate(()=>{
-      const host=document.getElementById('priorbeat-heart');if(!host)return {host:false};
-      const boxes=[...host.querySelectorAll('canvas')].map(c=>c.getBoundingClientRect()).filter(b=>b.width>50&&b.height>50&&b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth);
-      if(!boxes.length)return {host:true};const b=boxes.sort((a,b)=>b.width*b.height-a.width*a.height)[0],x=Math.max(0,b.left),y=Math.max(0,b.top);
-      return {host:true,x,y,width:Math.min(innerWidth,b.right)-x,height:Math.min(innerHeight,b.bottom)-y};});
-    if(box.width){
-      canvasMs??=Date.now()-start;
-      const {data,info}=await sharp(await page.screenshot({clip:{x:box.x,y:box.y,width:box.width,height:box.height}})).raw().toBuffer({resolveWithObject:true});let red=0;
-      for(let i=0;i<data.length;i+=info.channels){const r=data[i],g=data[i+1],b=data[i+2];if(r>90&&r-b>30&&r-g>10)red++;}
-      last={canvas:[info.width,info.height],tissuePixels:red,share:Number((red/(info.width*info.height)).toFixed(4))};
-      if(last.share>=0.02)return {said:'heart read',canvasMs,tissueMs:Date.now()-start,...last};
+    const r=await page.evaluate(()=>{
+      const H=window.__heart,since=window.__heartSince??0,host=document.getElementById('priorbeat-heart'),after=H.drawn.filter(ms=>ms>=since);
+      const boxes=host?[...host.querySelectorAll('canvas')].map(c=>c.getBoundingClientRect()).filter(b=>b.width>50&&b.height>50&&b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth):[];
+      const b=boxes.sort((a,b)=>b.width*b.height-a.width*a.height)[0],x=b?Math.max(0,b.left):0,y=b?Math.max(0,b.top):0;
+      return {host:!!host,detail:host?.getAttribute('data-surface-detail')??null,fullMs:H.fullMs,words:H.words,since:Math.round(since),drawn:after.length,drawnMs:after.length?Math.round(after[0]):null,
+        withEnvelope:H.withEnvelope,notCounted:H.notCounted,box:b?{x,y,width:Math.min(innerWidth,b.right)-x,height:Math.min(innerHeight,b.bottom)-y}:null};});
+    const full=r.detail==='full',drew=r.drawn>0,waitedMs=Date.now()-start;
+    if(full&&drew||waitedMs>HEART_LIMIT){
+      let colour=null;
+      if(r.box){
+        const {data,info}=await sharp(await page.screenshot({clip:r.box})).raw().toBuffer({resolveWithObject:true});let red=0;
+        for(let i=0;i<data.length;i+=info.channels){const R=data[i],G=data[i+1],B=data[i+2];if(R>90&&R-B>30&&R-G>10)red++;}
+        colour={canvas:[info.width,info.height],tissuePixels:red,share:Number((red/(info.width*info.height)).toFixed(4))};
+      }
+      const halves={surfaceDetail:r.detail,surfaceDetailWordsSeen:r.words,full,fullMs:full?r.fullMs:null,drawnPicture:drew,drawnPictures:r.drawn,drawnMs:r.drawnMs,
+        drawnWithEnvelope:r.withEnvelope,eventsNotCounted:r.notCounted,sinceMs:r.since,waitedMs,colour};
+      if(full&&drew)return {said:'heart read',...halves};
+      return {said:'no heart',what:!r.host?'no heart host':'limit reached: '+[full?null:'data-surface-detail did not read "full" (it read '+(r.detail===null?'nothing':'"'+r.detail+'"')+')',drew?null:'no drawn picture was heard'].filter(Boolean).join(' and '),...halves};
     }
-    const waitedMs=Date.now()-start;
-    if(waitedMs>HEART_LIMIT)return !box.host?{said:'no heart host',waitedMs}
-      :last?{said:'limit reached',what:'the canvas inside the heart host was there; tissue was under 2% of it',canvasMs,waitedMs,...last}
-      :{said:'limit reached',what:'no canvas with a box inside the heart host',waitedMs};
     await page.waitForTimeout(250);
   }
 }
@@ -134,7 +165,7 @@ async function layers(){
   }
 }
 const settle=async want=>{try{await page.waitForFunction(t=>document.title===t&&!!document.querySelector('h1'),want,{timeout:10000});return true;}catch{return false;}};
-const report={made:new Date().toISOString(),output:out,mount,first,pages:[],reloads:[],workers:{},heart:{},environment:{},windowAsked,heartLimitMs:HEART_LIMIT,layerLimitMs:LAYER_LIMIT,layerMark:LAYER_MARK};
+const report={made:new Date().toISOString(),output:out,mount,first,pages:[],reloads:[],workers:{},heart:{},environment:{},windowAsked,heartLimitMs:HEART_LIMIT,heartMark:HEART_MARK,heartWithheld:withholdHeart,layerLimitMs:LAYER_LIMIT,layerMark:LAYER_MARK};
 
 // 1. The site.
 where='site';await page.goto(real(cfg.routes.site),{waitUntil:'load'});
@@ -146,7 +177,7 @@ report.site={...lean(await see()),settled:siteOk};await page.waitForTimeout(1500
 await page.screenshot({path:join(reportDir,'site.png')});
 // 2. Into the application by the site's own link.
 where='site link to the application';
-const entered=await page.evaluate(()=>{const a=[...document.querySelectorAll('a[href]')].find(a=>window.__pbHost.virtual(a.href).pathname==='/app/cases/');if(!a)return null;const href=a.href;a.click();return href;});
+const entered=await page.evaluate(()=>{const a=[...document.querySelectorAll('a[href]')].find(a=>window.__pbHost.virtual(a.href).pathname==='/app/cases/');if(!a)return null;const href=a.href;window.__heartSince=performance.now();a.click();return href;});
 const enteredOk=entered&&await settle(title(rows.get(cfg.routes.app+'cases/')));
 await page.waitForFunction(()=>[...document.querySelectorAll('img[data-case-atlas-image]')].some(i=>i.complete&&i.naturalWidth>0),null,{timeout:8000}).catch(()=>{});
 report.entry={link:short(entered),...lean(await see()),settled:!!enteredOk,heart:await heart()};
@@ -265,11 +296,19 @@ console.log('further links taken and left by Back: '+more.length+'; not as they 
 console.log('site: '+JSON.stringify(report.site));console.log('entry: '+JSON.stringify(report.entry));
 console.log('application addresses reached by a link: '+report.reachedByLink.length+(first?'':' of '+app.length+'; not reached by a link: '+report.notReachedByLink.length));
 console.log('reloads at an address reached by a link: '+report.reloads.length+'; not as they should be: '+report.reloads.filter(r=>!r.settled||!r.sameAddress||r.notFound||r.linksAstray.length).length+' ('+report.reloads.map(r=>r.section+' '+r.path).join(', ')+')');
-const hearts=report.pages.map(p=>({url:p.url,...p.heart})),read=hearts.filter(h=>h.said==='heart read'),ms=(list,k)=>{const v=list.map(h=>h[k]).sort((a,b)=>a-b);return v.length?v[0]+' / '+v[v.length>>1]+' / '+v[v.length-1]:'none';};
-console.log('heart of each row, read at the canvas inside #priorbeat-heart, limit '+HEART_LIMIT+' ms: rows '+hearts.length+'; heart read: '+read.length+'; no heart host: '+hearts.filter(h=>h.said==='no heart host').length+'; limit reached: '+hearts.filter(h=>h.said==='limit reached').length);
-for(const h of hearts.filter(h=>h.said!=='heart read'))console.log('  '+h.url+' | '+h.said+(h.what?' | '+h.what:'')+' | waited '+h.waitedMs+' ms'+(h.canvas?' | canvas '+h.canvas.join('x')+', tissue '+h.tissuePixels+' px, share '+h.share:''));
-console.log('ms waited by the rows whose heart was read, least / middle / most: to the canvas '+ms(read,'canvasMs')+'; to tissue on 2% of it '+ms(read,'tissueMs'));
-console.log('ms waited, each row (to the canvas, to tissue on 2%): '+hearts.map(h=>h.url+' '+(h.said==='heart read'?h.canvasMs+', '+h.tissueMs:h.said+' at '+h.waitedMs)).join('; '));
+const hearts=report.pages.map(p=>({url:p.url,...p.heart})),read=hearts.filter(h=>h.said==='heart read'),ms=(list,k)=>{const v=list.map(h=>h[k]).filter(n=>n!==null&&n!==undefined).sort((a,b)=>a-b);return v.length?v[0]+' / '+v[v.length>>1]+' / '+v[v.length-1]:'none';};
+const noHeart=hearts.filter(h=>h.said==='no heart'),heartWords=h=>h.said+(h.what?' ('+h.what+')':'')+' | surface detail '+(h.surfaceDetail===null?'not there':'"'+h.surfaceDetail+'"')+(h.fullMs!==null?' first at '+h.fullMs+' ms':'')+', words seen: '+(h.surfaceDetailWordsSeen.join(', ')||'none')
+  +' | drawn pictures heard '+h.drawnPictures+(h.drawnMs!==null?', first at '+h.drawnMs+' ms':'')+', with an envelope '+h.drawnWithEnvelope+' | waited '+h.waitedMs+' ms | colour, a reading only: '+(h.colour?'canvas '+h.colour.canvas.join('x')+', share '+h.colour.share:'no canvas with a box inside the host');
+if(withholdHeart)console.log('THE HEART WAS WITHHELD in this run (--withhold-heart: every canvas refused a WebGL context). It is a proof of the mark, not a pass.');
+console.log('heart of each row, mark: '+HEART_MARK+', limit '+HEART_LIMIT+' ms: rows '+hearts.length+'; heart read: '+read.length+'; no heart: '+noHeart.length+' (no heart host: '+noHeart.filter(h=>h.what==='no heart host').length+'; limit reached: '+noHeart.filter(h=>h.what!=='no heart host').length+')');
+console.log('the two halves of the mark, each alone: data-surface-detail read "full" on '+hearts.filter(h=>h.full).length+' of '+hearts.length+' rows; a drawn picture was heard on '+hearts.filter(h=>h.drawnPicture).length+' of '+hearts.length+' rows');
+for(const h of noHeart)console.log('  '+h.url+' | '+heartWords(h));
+console.log('ms from navigation, rows whose heart was read, least / middle / most: to "full" '+ms(read,'fullMs')+'; to the first drawn picture '+ms(read,'drawnMs'));
+const shares=hearts.filter(h=>h.colour).map(h=>({share:h.colour.share}));
+console.log('colour share of the heart\'s canvas when the mark was reached or the limit came, A READING ONLY (r>90, r-b>30, r-g>10; it decides nothing): rows with a canvas '+shares.length+' of '+hearts.length+'; least / middle / most '+ms(shares,'share')
+  +'; under 0.02: '+(hearts.filter(h=>h.colour&&h.colour.share<0.02).map(h=>h.url+' '+h.colour.share).join(', ')||'none')+'; no canvas with a box inside the host: '+(hearts.filter(h=>!h.colour).map(h=>h.url).join(', ')||'none'));
+console.log('each row (ms to "full", ms to the first drawn picture, colour share): '+hearts.map(h=>h.url+' '+(h.said==='heart read'?h.fullMs+', '+h.drawnMs+', '+(h.colour?h.colour.share:'no canvas'):'no heart at '+h.waitedMs)).join('; '));
+console.log('heart on the site: '+heartWords(report.heart.site)+'; in the application on entering by the site\'s link (drawn pictures counted from the press, at '+report.entry.heart.sinceMs+' ms): '+heartWords(report.entry.heart));
 const lays=report.pages.map(p=>({url:p.url,...p.layers})),laysRead=lays.filter(l=>l.said==='layers read');
 console.log('layers of each row, limit '+LAYER_LIMIT+' ms from navigation, mark read: '+LAYER_MARK+': rows '+lays.length+'; layers read: '+laysRead.length+'; no layer rows: '+lays.filter(l=>l.said==='no layer rows').length+'; limit reached: '+lays.filter(l=>l.said==='limit reached').length);
 console.log('ms from navigation until no row said "Loading", rows whose layers were read, least / middle / most: '+ms(laysRead,'loadingMs'));
@@ -277,7 +316,6 @@ for(const l of lays.filter(l=>l.said!=='no layer rows'))console.log('  '+l.url+'
   +' | at the end: '+(Object.entries(l.rowsAtTheEnd).map(([k,v])=>k+' '+v).join(', ')||'none')+' | heart host: '+(l.host?'data-heart-ready '+l.host.ready+', data-heart-waits last seen '+(l.host.waitsLastSeen??'none')+', data-tissue-reason '+l.host.tissueReason+', data-tissue-layers '+l.host.tissueLayers+', wave first named there at '+l.host.waveInTissueLayersMs+' ms':'none'));
 console.log('rows with no layer rows (mark: '+LAYER_MARK+'): '+lays.filter(l=>l.said==='no layer rows').map(l=>l.url).join(', '));
 console.log('site chapter 4 (no Wave row on the site; marks: the chapter\'s data-current and wave in the host\'s data-tissue-layers): '+JSON.stringify(report.siteChapter4));
-console.log('heart on the site: '+JSON.stringify(report.heart.site)+'; in the application on entering: '+JSON.stringify(report.entry.heart));
 console.log('workers: '+JSON.stringify(report.workers));
 console.log('local study: '+JSON.stringify(report.study));
 console.log('credits: '+JSON.stringify(report.credits));
