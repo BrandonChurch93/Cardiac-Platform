@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {parse,type AtRule,type Rule} from 'postcss';
 import {expect,it} from 'vitest';
 import config from '../../config/showcase.json';
+import {waveMinHeight} from './panelLayout';
 import {tellWing,wingDepthVar,wingMost,wingMostVar,wingTurnDeg,wingWidth,wingWidthVar,type Wing} from './wingFit';
 
 // The lead's terms for the wings of a wave screen (script 3, 5 December 2026): a wing's far edge
@@ -11,6 +12,7 @@ import {tellWing,wingDepthVar,wingMost,wingMostVar,wingTurnDeg,wingWidth,wingWid
 const [least,most]=config.layout.panel.farEdgeRatio;
 const wide=`(min-width:${config.layout.breakpoints.wide}px)and(min-height:${config.layout.breakpoints.wideMinHeight}px)`;
 const text=readFileSync('src/ui/room.module.css','utf8'),sheet=parse(text);
+const waveRoom=`(min-width:${config.layout.breakpoints.wide}px)and(min-height:${waveMinHeight}px)`;
 const flat=(s:string)=>s.replace(/\s+/g,'');
 const pick=(selector:string,media:string|null)=>{
   const found:Record<string,string>[]=[];
@@ -163,8 +165,8 @@ it('tells a wing its greatest height with its width, and takes both away togethe
 
 it('bounds both slab ports by their row and both signed text slopes by the kit limit at their measured hinges',async()=>{
   const {pose,windows}=await import('./roomLens.contract');
-  expect(all('[data-slab-room][data-wave] [data-slab]',wide,'height')).toEqual(['61svh']);
-  expect(all('[data-slab-room][data-wave] [data-slab]',wide,'max-height')).toEqual(['min(calc(100% - 2svh),var(--slab-high,100%))']);
+  expect(all('[data-slab-room][data-wave] [data-slab]',waveRoom,'height')).toEqual(['61svh']);
+  expect(all('[data-slab-room][data-wave] [data-slab]',waveRoom,'max-height')).toEqual(['min(calc(100% - 2svh),var(--slab-high,100%))']);
   expect(all('.wings',null,'align-items')).toEqual(['center']);
   expect(config.layout.text.maxSlantDeg).toBe(6);
   for(const w of windows)for(const side of ['left','right'] as const){

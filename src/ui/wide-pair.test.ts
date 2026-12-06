@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {parse,type AtRule} from 'postcss';
 import {expect,it} from 'vitest';
 import config from '../../config/showcase.json';
-import {bandOf,bandQueries} from '../app/panelLayout';
+import {bandOf,bandQueries,waveMinHeight} from '../app/panelLayout';
 
 // Lead, 6 December 2026, 7:43 AM MT: "The number is 840, as you measured it." A window at least 1440 wide and at least
 // 840 high is wide; a window 1440 wide and under 840 high is medium.
@@ -44,8 +44,11 @@ const arcFloor=940,arc=`(min-width:${wide}px)and(min-height:${arcFloor}px)`;
 // session.module.css stay; the Cases board's own rule (1024 wide and 940 high) stays; the Cases arc as above; the rule
 // for a window at least 1920 wide and 1080 high is the full-size room, above the line.
 const board='(min-width:1024px)and(min-height:940px)';
+// Lead, 6 December 2026, 3:17 PM MT: FI-4's standing room, and no other screen's, opens from 1440 wide and 700 high.
+// Every other screen keeps the wide line at 1440 by 840. Under 700 high or under 1440 wide, FI-4 is the medium room as before.
+const waveRoom=`(min-width:${wide}px)and(min-height:${waveMinHeight}px)`;
 const others:Record<string,string[]>={
-  'src/ui/room.module.css':['(min-width:1440px)and(min-height:1080px)','(min-width:1920px)and(min-height:1080px)'],
+  'src/ui/room.module.css':['(min-width:1440px)and(min-height:1080px)','(min-width:1920px)and(min-height:1080px)',waveRoom],
   'src/app/CaseRail.module.css':[board,arc],
   'src/app/CaseHome.module.css':[],
   'src/ui/session.module.css':['(min-width:1440px)and(min-height:1080px)'],

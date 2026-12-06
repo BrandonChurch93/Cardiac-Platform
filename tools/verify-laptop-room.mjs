@@ -5,17 +5,20 @@
 // only with that pair shown."
 //
 // The wide room opens at config/showcase.json's layout.breakpoints.wide across and wideMinHeight high. This smoke reads
-// both numbers from the config and writes neither, so it follows the floor wherever it is set.
+// both numbers from the config, and FI-4's exceptional floor from panelLayout.ts; it writes none.
+// Lead, 6 December 2026, 3:17 PM MT: FI-4's standing room, and no other screen's, opens from 1440 wide and 700 high.
+// Every other screen keeps the wide line at 1440 by 840. Under 700 high or under 1440 wide, FI-4 is the medium room as before.
 //
-// HELD, on the five case screens FI-1, FI-4, PL-4, TW-1, HO-1 and on the case list, at five window sizes:
+// HELD, on the five case screens FI-1, FI-4, PL-4, TW-1, HO-1 and on the case list, at the original five window sizes
+// plus the FI-4 floor and its one-pixel neighbours below it in each dimension:
 //   wide x floor                     the wide room
-//   wide x (floor-1)                 the medium room
+//   wide x (floor-1)                 the medium room except FI-4
 //   (wide-1) x floor                 the medium room
 //   (wide-1) x (floor-1)             the medium room
 //   1512 x 860                       whichever of the two the floor puts it in
-// In the wide room, on a case screen: the page's own band query says wide; two panels are open, one on each side of the
+// The general band query still uses the general floor on all six. In a standing room two panels are open, one on each side of the
 // stage, in three columns; the left one is turned (the rail's 3D transform), except on FI-1, where the case home's story
-// stands flat by its own rule (src/app/CaseHome.module.css).
+// stands flat by its own rule (src/app/CaseHome.module.css). FI-4 has both marked slabs turned.
 // In the medium room, on a case screen: the band query does not say wide; one panel is open, in two columns beside the
 // stage; nothing is turned.
 // On the case list the board is the one open panel in both rooms and carries no mark of the room, so only the band
@@ -37,9 +40,14 @@ mkdirSync(out,{recursive:true});
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
 const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)};
 const {wide,wideMinHeight:floor,medium}=cfg.layout.breakpoints;
-if(![wide,floor,medium].every(Number.isFinite))throw Error('The config does not give the room its numbers');
+// Stock Node 20 cannot import TypeScript. Read the one signed declaration;
+// missing or ambiguous is an error, never a fallback number.
+const waves=[...readFileSync('src/app/panelLayout.ts','utf8').matchAll(/^export const waveMinHeight=(\d+);$/gm)];
+if(waves.length!==1)throw Error('Expected exactly one waveMinHeight declaration in panelLayout.ts');
+const waveFloor=Number(waves[0][1]);
+if(![wide,floor,waveFloor,medium].every(Number.isFinite))throw Error('The config does not give the room its numbers');
 const isWide=(w,h)=>w>=wide&&h>=floor;
-const sizes=[...new Set([[wide,floor],[wide,floor-1],[wide-1,floor],[wide-1,floor-1],[1512,860]].map(s=>s.join('x')))];
+const sizes=[...new Set([[wide,floor],[wide,floor-1],[wide-1,floor],[wide-1,floor-1],[1512,860],[wide,waveFloor],[wide,waveFloor-1],[wide-1,waveFloor]].map(s=>s.join('x')))];
 const screens=['FI-1','FI-4','PL-4','TW-1','HO-1','IN-2'];
 const query='(min-width:'+wide+'px) and (min-height:'+floor+'px)';
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
@@ -57,13 +65,14 @@ const measure=query=>{
   const panels=[...document.querySelectorAll('main [id^="panel-"]')].filter(shown).map(e=>({id:e.id,box:box(e),transform:getComputedStyle(e).transform,turned:!flat(getComputedStyle(e).transform)}));
   const columns=e=>e?getComputedStyle(e).gridTemplateColumns.split(' ').filter(Boolean).length:null;
   const stage=wings&&[...wings.children].find(e=>/_stage_/.test(String(e.className)));
-  return {window:[innerWidth,innerHeight],screen:main?.dataset.screen??null,says:matchMedia(query).matches,panels,columns:columns(wings),
+  return {window:[innerWidth,innerHeight],screen:main?.dataset.screen??null,says:matchMedia(query).matches,slabs:[...main.querySelectorAll('[data-slab]')].map(e=>[e.dataset.slab,!flat(getComputedStyle(e).transform)]),standing:main.hasAttribute('data-slab-room'),panels,columns:columns(wings),
     stage:stage&&shown(stage)?box(stage):null,doc:[document.documentElement.scrollWidth,document.documentElement.clientWidth],scroll:[scrollX,scrollY]};
 };
 try{
   for(const size of sizes){
-    const [width,height]=size.split('x').map(Number),want=isWide(width,height);
+    const [width,height]=size.split('x').map(Number),generalWide=isWide(width,height);
     for(const code of screens){
+      const want=generalWide||(code==='FI-4'&&demo.data==='wren'&&width>=wide&&height>=waveFloor);
       const context=await browser.newContext({viewport:{width,height},screen:{width,height},deviceScaleFactor:1}),page=await context.newPage(),errors=[];
       page.on('pageerror',e=>errors.push(String(e.message).slice(0,160)));
       const row={size,code,room:want?'wide':'medium',failures:[]},fail=words=>{row.failures.push(words);receipt.failures++};
@@ -79,8 +88,9 @@ try{
         const list=code==='IN-2',turned=m.panels.filter(p=>p.turned),middle=p=>(p.box[0]+p.box[2])/2;
         const left=m.stage?m.panels.filter(p=>middle(p)<m.stage[0]):[],right=m.stage?m.panels.filter(p=>middle(p)>m.stage[2]):[];
         if(m.window[0]!==width||m.window[1]!==height)fail('the window is '+m.window.join('x')+', not '+size);
-        if(m.says!==want)fail('the page\'s band query says '+(m.says?'wide':'not wide')+' where the '+row.room+' room is due');
+        if(m.says!==generalWide)fail('the page\'s general band query says '+(m.says?'wide':'not wide')+' where '+(generalWide?'wide':'not wide')+' is due');
         if(!m.panels.length)fail('no open panel in the room');
+        if(code==='FI-4'&&(m.standing!==want||JSON.stringify(m.slabs)!==JSON.stringify(want?[['left',true],['right',true]]:[])))fail('FI-4 standing markup or the two turned slabs disagree with its floor');
         if(list){if(m.panels.length!==1)fail('the case list has '+m.panels.length+' open panels, not the board alone')}
         else if(!m.stage)fail('no stage in the room');
         else if(want){

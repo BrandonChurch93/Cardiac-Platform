@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import {parse,type AtRule} from 'postcss';
 import {expect,it} from 'vitest';
 import config from '../../config/showcase.json';
-import {bandOf,bandQueries} from '../app/panelLayout';
+import {bandOf,bandQueries,waveMinHeight} from '../app/panelLayout';
 import {mediaHolds} from './media-condition';
 
 // Limit "smallerScreens", a wide window that is short. The lead's order of 10:20 PM MT,
@@ -68,6 +68,7 @@ const twoColumns='(min-width:1800px)';
 // shows the travelling rail in the wide room. It has a floor of its own above the wide line; src/ui/wide-pair.test.ts
 // says why and holds that floor to the Cases board's own figure.
 const arc='(min-width:1440px)and(min-height:940px)';
+const waveRoom=`(min-width:${wide}px)and(min-height:${waveMinHeight}px)`;
 
 it('styles a short wide window as the widest medium window of its height',()=>{
   expect(conditions.length).toBeGreaterThan(10);
@@ -79,7 +80,21 @@ it('styles a short wide window as the widest medium window of its height',()=>{
     for(const w of [wide,1600,1672,1799,1800,1920,2560])
       for(const h of [600,800,bound-1])
         if(holds(condition,w,h)!==holds(condition,wide-1,h)&&!differs.includes(condition))differs.push(condition);
-  expect(differs).toEqual([twoColumns]);
+  // Exact set, independent of file traversal order. The extra room must be FI-4 alone.
+  expect(new Set(differs)).toEqual(new Set([twoColumns,waveRoom]));
+  expect(conditions.filter(c=>c===waveRoom)).toEqual([waveRoom]);
+  const found:string[]=[];
+  for(const file of files('src'))parse(readFileSync(file,'utf8')).walkAtRules('media',at=>{
+    if(at.params.replace(/\s+/g,'')!==waveRoom)return;
+    found.push(file);
+    at.walkRules(rule=>{for(const selector of rule.selectors)
+      expect(selector,selector).toMatch(/\[data-(?:slab-room|compact-wave|room-air|slab-identity|wave-rail)\]/)});
+  });
+  expect(found).toEqual([join('src','ui','room.module.css')]);
+  expect([wide,waveMinHeight]).toEqual([1440,700]);
+  expect(holds(waveRoom,wide,waveMinHeight)).toBe(true);
+  expect(holds(waveRoom,wide,waveMinHeight-1)).toBe(false);
+  expect(holds(waveRoom,wide-1,waveMinHeight)).toBe(false);
 });
 
 it('keeps the wide styles from the configured height up',()=>{

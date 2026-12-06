@@ -792,7 +792,7 @@
   transition:background-color var(--control-fade) linear,border-color var(--control-fade) linear!important
 }
 /* Mirrored glass, stage one: only the standing Wave room. */
-@media(min-width:1440px) and (min-height:840px){
+@media(min-width:1440px) and (min-height:700px){
   .surface:has(>[data-room-air]),.workmain[data-slab-room]{isolation:isolate}
   .workmain[data-slab-room] [data-slab]{--slab-sign:1;--slab-pivot:0%;--slab-near:100%;--slab-away:0%}
   .workmain[data-slab-room] [data-slab="right"]{--slab-sign:-1;--slab-pivot:100%;--slab-near:0%;--slab-away:100%}
@@ -910,10 +910,36 @@
   .topline>[data-slab-identity]{container:slab-identity / inline-size;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,.8vw,16px);
     margin-inline-start:calc(clamp(14px,1.7vw,34px) - clamp(10px,1.1vw,22px))}
   .topline [data-slab-identity]>.context{margin-left:0;flex:none}
-  @container slab-identity (max-width:31.5em){[data-slab-status]{display:none}}
+  @container slab-identity (max-width:31.5em){[data-slab-identity]>[data-slab-status]{display:none}}
   .workmain[data-slab-room] :is([data-slab],.findings){scrollbar-color:#b68d68 #272226;scrollbar-width:thin}
   .surface:has(>[data-room-air])>.topline{gap:clamp(10px,1.1vw,22px);background:linear-gradient(105deg,#131216ed,#221c1edb 55%,#16151beb)}
   .surface:has(>[data-room-air])>.topline::after{content:"";position:absolute;bottom:0;left:2%;right:2%;height:1px;background:linear-gradient(90deg,transparent,#8e807388 23%,#d7c1aa40 70%,transparent);pointer-events:none}
+
+  /* The short room is the same composition, not the medium square. Keep
+     its stage, slot, drawing surface and floor ring on the standing camera.
+     The data attribute is mounted ONLY below the original global wide floor. */
+  .surface:has(>[data-compact-wave])>.topline{min-height:54px}
+  .surface:has(>[data-compact-wave])>.topline nav a{min-width:var(--touch);justify-content:center}
+  .surface:has(>[data-compact-wave])>.topline .context{min-height:var(--touch)}
+  .workmain[data-compact-wave]>.wings{position:static;perspective:none}
+  /* At 700 the outer trim would rise two px into the fixed head. Spend
+     space from below, not from either slab, its targets or the stage. */
+  .workmain[data-compact-wave][data-wave]>.wings>[data-slab]{margin-bottom:min(15svh,calc(45svh - 226px))}
+  .workmain[data-compact-wave]>.wings>[data-slab="left"]{grid-column:1;grid-row:1}
+  .workmain[data-compact-wave]>.wings>[data-slab="right"]{grid-column:3;grid-row:1}
+  .workmain[data-compact-wave]>.wings>.stage{
+    position:absolute;inset:round(5.35svh,1px) auto auto round(calc((100% - min(49vw,1080px))/2),1px);
+    width:calc(100% - 2*round(calc((100% - min(49vw,1080px))/2),1px));height:round(79.6svh,1px);
+    min-height:0;margin:0;overflow:clip;pointer-events:none
+  }
+  .workmain[data-compact-wave] .stage figcaption{inset:auto 0 0}
+  .workmain[data-compact-wave] .stageSlot{flex:none;height:round(93.2%,1px)}
+  .workmain[data-compact-wave] .stageSlot::before{content:none}
+  .workmain[data-compact-wave] .stageSlot>.heart:has(>canvas){top:round(-14svh,1px);bottom:auto;height:round(98svh,1px);pointer-events:auto}
+  .workmain[data-compact-wave] .stageSlot>svg.dialMarks{display:block;position:absolute;inset:auto 19% 4%;width:62%;height:8%;overflow:visible;pointer-events:none;z-index:-1;fill:none;stroke:#e6d9c3;stroke-width:1.15px}
+  .workmain[data-compact-wave] .findings dl{display:grid;grid-template-columns:minmax(0,1fr) max-content}
+  .workmain[data-compact-wave] .findings dl>div{grid-column:1/-1;grid-template-columns:subgrid;column-gap:clamp(10px,1.2vw,24px)}
+  .workmain[data-compact-wave] .findings dl>div[data-highlight=true] dt{padding-inline-start:8px}
 }
 @media(forced-colors:active){
   .workmain[data-slab-room] :is([data-slab],.findings){scrollbar-color:auto}

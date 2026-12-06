@@ -13,7 +13,7 @@ import {CaseCard,CaseRail} from './CaseRail';
 import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
 import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
-import {arrange,chipRoom,fixed,focusOpened,marker,placeId,raise,settle,type Marker,type Open} from './panelLayout';
+import {arrange,chipRoom,fixed,focusOpened,marker,placeId,raise,settle,waveMinHeight,type Marker,type Open} from './panelLayout';
 import {sentence} from '../ui/glass-text';
 import {useBand} from './useBand';
 import {useSheetFit} from './useSheetFit';
@@ -123,6 +123,10 @@ const shortQuery=()=>typeof window!=='undefined'&&typeof window.matchMedia==='fu
 const watchShort=(notify:()=>void)=>{const m=shortQuery();m?.addEventListener('change',notify);return()=>m?.removeEventListener('change',notify)};
 const readShort=()=>{const m=shortQuery();return !!m&&!m.matches};
 const useShortWindow=():boolean=>useSyncExternalStore(watchShort,readShort,()=>false);
+const waveQuery=()=>typeof window!=='undefined'&&typeof window.matchMedia==='function'?window.matchMedia('(min-width:'+config.layout.breakpoints.wide+'px) and (min-height:'+waveMinHeight+'px)'):null;
+const watchWave=(notify:()=>void)=>{const q=waveQuery();q?.addEventListener('change',notify);return()=>q?.removeEventListener('change',notify)};
+const readWave=()=>!!waveQuery()?.matches,noWave=()=>false,idle=()=>()=>{};
+const useStandingWaveSize=(eligible:boolean)=>useSyncExternalStore(eligible?watchWave:idle,eligible?readWave:noWave,noWave);
 export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previousStage}:Props) {
   const available=p?screens.filter(x=>p.screens.includes(x.code)):screens.filter(x=>!x.case);
   const stage=(g:string)=>config.groups.find(x=>x.code===g)?.lights;
@@ -143,7 +147,8 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const [stack,setStack]=useState<Open[]>(isList?[{id:board.id,kind:'main'}]:[{id:left.id,kind:'supporting'},{id:right.id,kind:'main'}]);
   // Chips this screen always shows: Demo data, and the working-copy summary on the demo case.
   const tools=p?.slug===demo.slug&&!dockedTools;
-  const band=useBand(),short=useShortWindow(),[wings,setWings]=useState<HTMLDivElement|null>(null);
+  const normalBand=useBand(),waveSize=useStandingWaveSize(wave),compactWave=waveSize&&normalBand==='medium';
+  const band=compactWave?'wide':normalBand,short=useShortWindow(),[wings,setWings]=useState<HTMLDivElement|null>(null);
   useSheetFit(wings,band==='sheet');
   const standingWave=wave&&band==='wide';
   useRoomLens(wings,standingWave);
@@ -233,7 +238,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       {index}
       {(footInRow||folds.length>0)&&<div className={css.folds}>{footInRow&&<div className={css.footRow}>{footItems}</div>}{folds}</div>}
     </header>
-    <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true" data-slab-room={standingWave||undefined}>
+    <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true" data-slab-room={standingWave||undefined} data-compact-wave={compactWave||undefined}>
       {isList?<><div className={css.directoryStage}><Stage mark useSlot={slot} code={s.code} state={s.heartState}/></div>
         {boardShown&&<div className={css.caseBoard} id={placeId(board.id)} data-panel-place="true" data-pointer-glass="true" {...boardShown} data-room-glass="board">{panelHead}<Cases key={s.code} find={s.code==='IN-3'} play={play}/></div>}</>:
       <div className={css.wings} ref={setWings} data-case-home={caseHome||undefined}>
