@@ -18,6 +18,12 @@
 //    Every rule is then held for the dot anywhere in that reach, so one answer
 //    serves every phase of the beat and depends on the pose alone. `follow`
 //    moves each line's dot end to where the dot is drawn on a frame.
+//    Two things that ride the heart do not move against each other by the sum
+//    of their travels: they are carried together. Where the caller also says
+//    where each dot is drawn at every frame of the beat (`places`), a rule
+//    between two such things is held with both where each frame puts them, and
+//    at rest; the sum of travels stays the rule wherever a path is not given.
+//    NAMED LIMIT: held at the frames given and at rest, not between two frames.
 // 2. Fixed slots plus hysteresis, for a heart that is turning. The previous
 //    answer is an input. A label keeps its slot while that slot is still allowed
 //    and is no more than `stickiness` worse than the best free one. `replay`
@@ -33,6 +39,13 @@ export type Anchor = {
   facing: boolean,
   /** How far, in CSS pixels, the beat can carry the dot from `screen` at this pose. Every rule about the line is then held for the dot anywhere in that circle, so the answer needs no history to stay legal through a beat. */
   travel?: number,
+  /**
+   * Where the dot is drawn at each frame of one beat at this pose, in CSS pixels: the same frames in the same order for
+   * every anchor and every reserved line, so that one index is one moment for all of them. With it, a rule between this
+   * dot (or its line) and another thing that has its own frames is held at each frame and at rest, not by the sum of both
+   * travels. Used only when it is whole: at least one frame, every entry a point.
+   */
+  places?: readonly Pt[] | null,
 };
 export type Obstacle = {role: string, box: Box};
 /** A spot a visitor can press, by the id of its label: where it rests, and how far the beat can carry it from there. */
@@ -77,6 +90,8 @@ export type SolveInput = {
   reserved?: readonly Seg[],
   /** How far the beat can carry each reserved line's dot end, in the order of `reserved`. Missing entries are 0. */
   reservedTravel?: readonly number[],
+  /** Where each reserved line's dot end is drawn at each frame of one beat, in the order of `reserved`: `Anchor.places` for that dot. Missing entries have no path. */
+  reservedPlaces?: readonly (readonly Pt[] | null | undefined)[],
   limits: {max: number, widthPx: number},
   /** Where labels may stand. Side rails only unless told otherwise. */
   rails?: readonly Rail[],
@@ -144,13 +159,37 @@ export function attachPoint(rail: Rail, box: Box, pad: number): Pt {
   }
 }
 
-type Candidate = {rail: Rail, box: Box, line: Seg, cost: number, kept: boolean, travel: number};
+type Candidate = {rail: Rail, box: Box, line: Seg, cost: number, kept: boolean, travel: number, frames: Frames | null};
 
 /** A line whose dot end moves by at most `travel` stays within `travel` of where it was drawn, its label end being fixed. */
 const reach = (a: Pick<Anchor, 'travel'>) => a.travel !== undefined && a.travel > 0 && Number.isFinite(a.travel) ? a.travel : 0;
 
-/** Two dots the beat could bring closer than `separation`: they would read as one dot. */
-export const dotsShare = (a: Pick<Anchor, 'screen' | 'travel'>, b: Pick<Anchor, 'screen' | 'travel'>, separation: number) => distance(a.screen, b.screen) < separation + reach(a) + reach(b);
+/** The moments at which a dot's place is known: at rest, then each frame of the beat. Null when no whole path was given. */
+type Frames = readonly Pt[];
+const framesOf = (a: Pick<Anchor, 'screen' | 'places'>): Frames | null => {
+  const {places} = a;
+  return Array.isArray(places) && places.length > 0 && places.every((p: unknown) => Array.isArray(p) && p.length === 2 && isPoint(p as unknown as Pt)) ? [a.screen, ...places as readonly Pt[]] : null;
+};
+/** Two paths that tell of the same moments: both known, with the same number of frames. */
+const together = (a: Frames | null, b: Frames | null): a is Frames => !!a && !!b && a.length === b.length;
+/** The frames of each reserved line's dot end. Worked once for an input: every slot of every label asks. */
+const reservedFramesOf = new WeakMap<SolveInput, (Frames | null)[]>();
+function reservedFrames(input: SolveInput): (Frames | null)[] {
+  let known = reservedFramesOf.get(input);
+  if (!known) reservedFramesOf.set(input, known = (input.reserved ?? []).map((r, k) => framesOf({screen: r[0], places: input.reservedPlaces?.[k]})));
+  return known;
+}
+
+/**
+ * Two dots the beat could bring closer than `separation`: they would read as one dot. Where both paths are known the
+ * question is asked of each frame and of rest, with both dots where that moment puts them. Where either is not, the
+ * dots are taken to move straight at each other by the whole of both travels.
+ */
+export function dotsShare(a: Pick<Anchor, 'screen' | 'travel' | 'places'>, b: Pick<Anchor, 'screen' | 'travel' | 'places'>, separation: number): boolean {
+  const fa = framesOf(a), fb = framesOf(b);
+  if (together(fa, fb)) return fa.some((at, k) => distance(at, fb![k]) < separation);
+  return distance(a.screen, b.screen) < separation + reach(a) + reach(b);
+}
 /** A dot the beat could carry under something that may not be crossed. */
 export const dotCovered = (a: Pick<Anchor, 'screen' | 'travel'>, obstacles: readonly Obstacle[]) => obstacles.some(o => pointInBox(a.screen, inflate(o.box, reach(a))));
 
@@ -181,7 +220,7 @@ function clearOfSpots(id: string, c: {box: Box, line: Seg, travel: number}, inpu
 }
 
 /** Rules one label must meet by itself. `slack` 1 is a fresh slot; 0 is a slot being kept, which only has to stay clear. */
-function allowedAlone(id: string, c: {box: Box, line: Seg, travel: number}, input: SolveInput, sp: Spacing, slack: 0 | 1): boolean {
+function allowedAlone(id: string, c: {box: Box, line: Seg, travel: number, frames: Frames | null}, input: SolveInput, sp: Spacing, slack: 0 | 1): boolean {
   const screen: Box = [0, 0, input.viewport.width, input.viewport.height];
   if (!clearOfSpots(id, c, input)) return false;
   if (!boxInside(c.box, inflate(screen, -sp.clearance * slack))) return false;
@@ -191,22 +230,30 @@ function allowedAlone(id: string, c: {box: Box, line: Seg, travel: number}, inpu
     const grown = inflate(o.box, sp.clearance * slack);
     if (boxesOverlap(c.box, grown) || segmentHitsBox(c.line, inflate(grown, c.travel))) return false;
   }
-  const reserved = input.reserved ?? [];
+  const reserved = input.reserved ?? [], paths = reservedFrames(input), apart = slack ? sp.lineClearance : input.limits.widthPx + 1e-6;
   for (let k = 0; k < reserved.length; k++) {
-    const r = reserved[k], far = reach({travel: input.reservedTravel?.[k]});
-    if (segmentDistance(c.line, r) < (slack ? sp.lineClearance : input.limits.widthPx + 1e-6) + c.travel + far) return false;
-    if (segmentHitsBox(r, inflate(c.box, sp.lineClearance * slack + far))) return false;
+    const r = reserved[k], far = reach({travel: input.reservedTravel?.[k]}), path = paths[k];
+    // Line against line. Both ride the heart: with both paths known, each frame is asked with both lines as it draws them.
+    if (together(c.frames, path)) { if (c.frames.some((at, i) => segmentDistance([at, c.line[1]], [path![i], r[1]]) < apart)) return false; }
+    else if (segmentDistance(c.line, r) < apart + c.travel + far) return false;
+    // The other line against these words, which stand still: wherever its path puts it, or anywhere within its travel.
+    if (path ? path.some(at => segmentHitsBox([at, r[1]], inflate(c.box, sp.lineClearance * slack))) : segmentHitsBox(r, inflate(c.box, sp.lineClearance * slack + far))) return false;
   }
   return true;
 }
+
+/** A label's line against another label's words, which stand still: wherever its path puts it, or anywhere within its travel. */
+const lineHitsWords = (a: Candidate, words: Box, clear: number) => a.frames ? a.frames.some(at => segmentHitsBox([at, a.line[1]], inflate(words, clear))) : segmentHitsBox(a.line, inflate(words, clear + a.travel));
 
 /** Rules two labels must meet together. Two kept slots only have to stay clear; a pair with a fresh slot keeps full clearance. */
 function allowedTogether(a: Candidate, b: Candidate, input: SolveInput, sp: Spacing): boolean {
   const slack = a.kept && b.kept ? 0 : 1;
   if (boxesOverlap(inflate(a.box, sp.clearance * slack), b.box)) return false;
-  if (segmentDistance(a.line, b.line) < (slack ? sp.lineClearance : input.limits.widthPx + 1e-6) + a.travel + b.travel) return false;
-  if (segmentHitsBox(a.line, inflate(b.box, sp.lineClearance * slack + a.travel))) return false;
-  if (segmentHitsBox(b.line, inflate(a.box, sp.lineClearance * slack + b.travel))) return false;
+  const apart = slack ? sp.lineClearance : input.limits.widthPx + 1e-6;
+  // Both lines ride the heart: with both paths known, each frame is asked with both lines as it draws them.
+  if (together(a.frames, b.frames)) { if (a.frames.some((at, i) => segmentDistance([at, a.line[1]], [b.frames![i], b.line[1]]) < apart)) return false; }
+  else if (segmentDistance(a.line, b.line) < apart + a.travel + b.travel) return false;
+  if (lineHitsWords(a, b.box, sp.lineClearance * slack) || lineHitsWords(b, a.box, sp.lineClearance * slack)) return false;
   return true;
 }
 
@@ -216,10 +263,10 @@ const lastResort = (rail: Rail, input: Pick<SolveInput, 'touch'>) => !!input.tou
 /** Every allowed slot of a label on the given rails, cheapest first. */
 function freeSlots(anchor: Anchor, size: Size, input: SolveInput, sp: Spacing, rails: readonly Rail[]): Candidate[] {
   const {outline} = input.heart, {width: W, height: H} = input.viewport, {width: w, height: h} = size;
-  const found: Candidate[] = [], travel = reach(anchor);
+  const found: Candidate[] = [], travel = reach(anchor), frames = framesOf(anchor);
   const add = (rail: Rail, box: Box) => {
     const line: Seg = [anchor.screen, attachPoint(rail, box, sp.pad)];
-    if (allowedAlone(anchor.id, {box, line, travel}, input, sp, 1)) found.push({rail, box, line, cost: slotCost(rail, anchor.screen, line[1], sp.slope), kept: false, travel});
+    if (allowedAlone(anchor.id, {box, line, travel, frames}, input, sp, 1)) found.push({rail, box, line, cost: slotCost(rail, anchor.screen, line[1], sp.slope), kept: false, travel, frames});
   };
   for (const rail of RAIL_ORDER) {
     if (!rails.includes(rail)) continue;
@@ -253,7 +300,7 @@ function search(lists: Candidate[][], input: SolveInput, sp: Spacing): Candidate
   for (let i = n - 1; i >= 0; i--) floor[i] = floor[i + 1] + (lists[i].length ? lists[i][0].cost : Infinity);
   // Whether two slots may stand together is asked many times over; each pair is worked out once. 0 unknown, 1 yes, 2 no.
   const width = Math.max(1, ...lists.map(l => l.length)), known = new Uint8Array(n * width * n * width);
-  const together = (i: number, a: number, j: number, b: number) => {
+  const mayStand = (i: number, a: number, j: number, b: number) => {
     const key = ((i * width + a) * n + j) * width + b;
     return (known[key] ||= allowedTogether(lists[i][a], lists[j][b], input, sp) ? 1 : 2) === 1;
   };
@@ -264,7 +311,7 @@ function search(lists: Candidate[][], input: SolveInput, sp: Spacing): Candidate
     for (let c = 0; c < lists[i].length; c++) {
       if (cost + lists[i][c].cost + floor[i + 1] >= bestCost) return;
       if (++nodes > NODE_LIMIT) return;
-      if (chosen.every((d, j) => together(j, d, i, c))) { chosen.push(c); visit(i + 1, cost + lists[i][c].cost); chosen.pop(); }
+      if (chosen.every((d, j) => mayStand(j, d, i, c))) { chosen.push(c); visit(i + 1, cost + lists[i][c].cost); chosen.pop(); }
     }
   };
   visit(0, 0);
@@ -291,7 +338,7 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
     else if (!size || !(size.width > 0) || !(size.height > 0)) hide('no-size');
     else if (!isPoint(anchor.screen) || !pointInBox(anchor.screen, screen)) hide('off-screen');
     else if (dotCovered(anchor, input.obstacles)) hide('covered');
-    else if (eligible.some(e => dotsShare(e.anchor, anchor, sp.dotSeparation)) || reserved.some((r, k) => dotsShare({screen: r[0], travel: input.reservedTravel?.[k]}, anchor, sp.dotSeparation))) hide('shared-dot');
+    else if (eligible.some(e => dotsShare(e.anchor, anchor, sp.dotSeparation)) || reserved.some((r, k) => dotsShare({screen: r[0], travel: input.reservedTravel?.[k], places: input.reservedPlaces?.[k]}, anchor, sp.dotSeparation))) hide('shared-dot');
     else if (eligible.length >= room) hide('over-limit');
     else eligible.push({anchor, size});
   }
@@ -304,9 +351,9 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
   const keptSlot = ({anchor, size}: {anchor: Anchor, size: Size}): Candidate | null => {
     const before = previous?.shown.find(p => p.id === anchor.id);
     if (!before || !rails.includes(before.rail) || Math.abs(before.box[2] - before.box[0] - size.width) >= 0.5 || Math.abs(before.box[3] - before.box[1] - size.height) >= 0.5) return null;
-    const line: Seg = [anchor.screen, attachPoint(before.rail, before.box, sp.pad)];
-    if (!allowedAlone(anchor.id, {box: before.box, line, travel: reach(anchor)}, input, sp, 0)) return null;
-    return {rail: before.rail, box: before.box, line, cost: slotCost(before.rail, anchor.screen, line[1], sp.slope), kept: true, travel: reach(anchor)};
+    const line: Seg = [anchor.screen, attachPoint(before.rail, before.box, sp.pad)], frames = framesOf(anchor);
+    if (!allowedAlone(anchor.id, {box: before.box, line, travel: reach(anchor), frames}, input, sp, 0)) return null;
+    return {rail: before.rail, box: before.box, line, cost: slotCost(before.rail, anchor.screen, line[1], sp.slope), kept: true, travel: reach(anchor), frames};
   };
   const keptSlots = eligible.map(keptSlot);
 
@@ -423,7 +470,7 @@ export function audit(input: SolveInput, solution: Solution): string[] {
     }
     // Words below the heart at a touch size while a slot on another rail is free beside the other labels as they stand.
     if (input.touch && p.rail === 'below') {
-      const others = shown.filter(q => q !== p).map((q): Candidate => ({rail: q.rail, box: q.box, line: q.line, cost: 0, kept: false, travel: reach(input.anchors.find(a => a.id === q.id) ?? {})}));
+      const others = shown.filter(q => q !== p).map((q): Candidate => { const own = input.anchors.find(a => a.id === q.id); return {rail: q.rail, box: q.box, line: q.line, cost: 0, kept: false, travel: reach(own ?? {}), frames: own ? framesOf(own) : null}; });
       const size = {width: p.box[2] - p.box[0], height: p.box[3] - p.box[1]};
       if (freeSlots(anchor, size, input, sp, (input.rails ?? DEFAULT_RAILS).filter(rail => rail !== 'below')).some(c => others.every(d => allowedTogether(c, d, input, sp)))) out.push('words below the heart at a touch size while another rail is free: ' + p.id);
     }

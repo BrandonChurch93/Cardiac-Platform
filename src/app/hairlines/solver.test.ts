@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
-import {boxesOverlap, distance, pointBoxDistance, pointSegmentDistance, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
+import {boxesOverlap, distance, inflate, pointBoxDistance, pointSegmentDistance, segmentDistance, segmentHitsBox, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
 import {beat, fixture, inputFor, labelSize, limits, seeded, sizeNames, type SizeName} from './fixtures';
 import {attachPoint, audit, follow, replay, resolveSpacing, solve, type Anchor, type Placement, type Rail, type Solution, type SolveInput} from './solver';
 
@@ -357,6 +357,139 @@ describe.each(sizeNames)('a layout that needs no history at %s', (name: SizeName
 //      each other than that, a line keeps as far from the other spot as its own dot is (PROVISIONAL).
 // (iii) At a touch size no words stand below the heart while a slot on another rail is free.
 // The least distance is no number of the solver's: the caller gives it from the key that holds the least touch size.
+describe('two things that ride the heart together', () => {
+  // Where the scene says where each dot is drawn at each frame of the beat (`places`, the same frames in the same order
+  // for every dot), the rules between two such things are held with both where that frame puts them, and at rest. The
+  // sum of both travels is for a thing whose path is not known.
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline;
+  const sp = resolveSpacing(base), size = base.sizes[base.anchors[0].id];
+  const frames = 24, far = 40;
+  /** The whole wall's swing: every dot on it is carried by the same step at the same frame. */
+  const swing = (k: number): Pt => [far * Math.cos(k / frames * 2 * Math.PI), far * Math.sin(k / frames * 2 * Math.PI)];
+  const path = (rest: Pt, own: (k: number) => Pt = () => [0, 0]): Pt[] => Array.from({length: frames}, (_, k): Pt => [rest[0] + swing(k)[0] + own(k)[0], rest[1] + swing(k)[1] + own(k)[1]]);
+  const reachOf = (rest: Pt, places: readonly Pt[]) => Math.max(...places.map(p => distance(p, rest)));
+  const dot = (id: string, rest: Pt, own?: (k: number) => Pt): Anchor => { const places = path(rest, own); return {id, screen: rest, facing: true, travel: reachOf(rest, places), places}; };
+  const two = (first: Anchor, second: Anchor, more: Partial<SolveInput> = {}): SolveInput => ({...base, anchors: [first, second], sizes: {[first.id]: size, [second.id]: size}, reserved: [], reservedTravel: [], ...more});
+  const mid: Pt = [(l + r) / 2, (t + b) / 2];
+  /** The input as it would be with every dot where frame `k` puts it, and the answer with its lines' dot ends there. */
+  const at = (input: SolveInput, answer: Solution, k: number): [SolveInput, Solution] => {
+    const moved = {...input, anchors: input.anchors.map(a => ({...a, screen: a.places![k], travel: 0, places: undefined})),
+      reserved: (input.reserved ?? []).map((line, i): Seg => [input.reservedPlaces?.[i]?.[k] ?? line[0], line[1]]), reservedTravel: [], reservedPlaces: undefined};
+    return [moved, follow(answer, Object.fromEntries(moved.anchors.map(a => [a.id, a.screen])))];
+  };
+
+  it('shows both of two dots that never come nearer than the least distance, though each travels far', () => {
+    const apart = 3 * sp.dotSeparation, input = two(dot('a', mid), dot('b', [mid[0] + apart, mid[1]]));
+    // By rest and both travels they would share: the rule for dots whose paths are not known.
+    expect(apart).toBeLessThan(sp.dotSeparation + 2 * far);
+    expect(solve({...input, anchors: input.anchors.map(a => ({...a, places: undefined}))}).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    const answer = solve(input);
+    expect(ids(answer)).toEqual(['a', 'b']);
+    expect(answer.hidden).toEqual([]);
+    expect(audit(input, answer)).toEqual([]);
+    for (let k = 0; k < frames; k++) {
+      const [moved, drawn] = at(input, answer, k);
+      expect(audit(moved, drawn)).toEqual([]);
+      expect(segmentDistance(drawn.shown[0].line, drawn.shown[1].line)).toBeGreaterThanOrEqual(sp.lineClearance);
+    }
+  });
+
+  it('hides the later of two dots that one frame of the beat brings nearer than the least distance', () => {
+    const apart = 3 * sp.dotSeparation;
+    // At one frame alone the second dot closes on the first to half the least distance.
+    const closing = (k: number): Pt => k === 7 ? [-(apart - sp.dotSeparation / 2), 0] : [0, 0];
+    const answer = solve(two(dot('a', mid), dot('b', [mid[0] + apart, mid[1]], closing)));
+    expect(ids(answer)).toEqual(['a']);
+    expect(answer.hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+  });
+
+  it('keeps the sum of both travels where either path is missing, has no frame, or the two have not the same frames', () => {
+    const apart = 3 * sp.dotSeparation, a = dot('a', mid), other = dot('b', [mid[0] + apart, mid[1]]);
+    for (const places of [undefined, [], other.places!.slice(1)]) expect(solve(two(a, {...other, places})).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    expect(solve(two({...a, places: undefined}, other)).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+  });
+
+  describe('beside a line someone else draws to the same wall', () => {
+    // A panel row's line: its dot rides the wall with the label's dot, its far end stands on the panel's edge.
+    const wall = base.obstacles.find(o => o.role === 'main')!.box, end: Pt = [wall[0], (wall[1] + wall[3]) / 2];
+    const sourceRest: Pt = [r - 260, end[1] + 60], along = distance(sourceRest, end), u: Pt = [(end[0] - sourceRest[0]) / along, (end[1] - sourceRest[1]) / along];
+    // The label's dot: farther from the other dot than two dots that travel so far must be, and 30 px above the line.
+    const labelRest: Pt = [sourceRest[0] + 120 * u[0] + 30 * u[1], sourceRest[1] + 120 * u[1] - 30 * u[0]];
+    const withLine = (own?: (k: number) => Pt): SolveInput => {
+      const places = path(sourceRest, own), a = dot('a', labelRest);
+      return {...base, anchors: [a], sizes: {a: size}, reserved: [[sourceRest, end]], reservedTravel: [reachOf(sourceRest, places)], reservedPlaces: [places]};
+    };
+
+    it('has no room by rest and both travels, the rule where the paths are not known', () => {
+      const input = withLine();
+      expect(distance(labelRest, sourceRest)).toBeGreaterThan(sp.dotSeparation + 2 * far);
+      expect(pointSegmentDistance(labelRest, input.reserved![0])).toBeLessThan(sp.lineClearance + 2 * far);
+      expect(solve({...input, reservedPlaces: undefined}).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+      expect(solve({...input, anchors: input.anchors.map(a => ({...a, places: undefined}))}).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    });
+
+    it('stands where its line keeps clear of that line at every frame, both drawn where the frame puts them', () => {
+      const input = withLine(), answer = solve(input);
+      expect(ids(answer)).toEqual(['a']);
+      expect(audit(input, answer)).toEqual([]);
+      for (let k = 0; k < frames; k++) {
+        const [moved, drawn] = at(input, answer, k);
+        expect(audit(moved, drawn)).toEqual([]);
+        expect(segmentDistance(drawn.shown[0].line, moved.reserved![0])).toBeGreaterThanOrEqual(sp.lineClearance);
+        expect(segmentHitsBox(moved.reserved![0], inflate(drawn.shown[0].box, sp.lineClearance))).toBe(false);
+      }
+    });
+
+    it('takes no slot whose line that line would come nearer than the clearance at any one frame', () => {
+      // At one frame alone the other line's dot swings up past the label's dot, so the line sweeps over where it stood.
+      const sweep = (k: number): Pt => k === 5 ? [0, -12 * sp.dotSeparation] : [0, 0];
+      const input = withLine(sweep), answer = solve(input), still = solve(withLine());
+      for (let k = 0; k < frames; k++) {
+        const [moved, drawn] = at(input, answer, k);
+        expect(audit(moved, drawn)).toEqual([]);
+        for (const p of drawn.shown) expect(segmentDistance(p.line, moved.reserved![0])).toBeGreaterThanOrEqual(sp.lineClearance);
+      }
+      // The slot it takes beside a line that does not sweep is not allowed here.
+      const [moved] = at(input, still, 5);
+      expect(segmentDistance([moved.anchors[0].screen, still.shown[0].line[1]], moved.reserved![0])).toBeLessThan(sp.lineClearance);
+      expect(boxes(answer)).not.toEqual(boxes(still));
+    });
+  });
+
+  it('breaks no rule at any frame over 120 seeded sets that swell, twist and shift as one, and shows more than the sum of travels does', () => {
+    const random = seeded(5200);
+    let shown = 0, bySum = 0;
+    for (let set = 0; set < 120; set++) {
+      const rest = scatter(base, random, 2 + Math.floor(random() * 5), 1);
+      const swell = 0.02 + 0.04 * random(), twist = 0.03 * random(), shift = 20 * random();
+      // One motion for the whole wall: about the heart's centre, and each dot a little way of its own besides.
+      const carried = (p: Pt, k: number, own: number): Pt => {
+        const phase = k / frames * 2 * Math.PI, s = 1 - swell * Math.sin(phase) ** 2, turn = twist * Math.sin(phase), x = (p[0] - mid[0]) * s, y = (p[1] - mid[1]) * s;
+        return [mid[0] + x * Math.cos(turn) - y * Math.sin(turn) + shift * Math.sin(phase) + own * Math.cos(3 * phase), mid[1] + x * Math.sin(turn) + y * Math.cos(turn) + own * Math.sin(3 * phase)];
+      };
+      const moving = (p: Pt): Pt[] => { const own = 2 * random(); return Array.from({length: frames}, (_, k) => carried(p, k, own)); };
+      const anchors = rest.anchors.map((a): Anchor => { const places = moving(a.screen); return {...a, travel: reachOf(a.screen, places), places}; });
+      const wall = base.obstacles.find(o => o.role === 'main')!.box, sourceRest: Pt = [l + (0.3 + 0.5 * random()) * (r - l), t + (0.2 + 0.6 * random()) * (b - t)], sourcePlaces = moving(sourceRest);
+      const input: SolveInput = {...rest, anchors, reserved: [[sourceRest, [wall[0], t + random() * (b - t)]]], reservedTravel: [reachOf(sourceRest, sourcePlaces)], reservedPlaces: [sourcePlaces]};
+      const answer = solve(input);
+      expect(audit(input, answer)).toEqual([]);
+      shown += answer.shown.length;
+      bySum += solve({...input, anchors: anchors.map(a => ({...a, places: undefined})), reservedPlaces: undefined}).shown.length;
+      for (let k = 0; k < frames; k++) {
+        const [moved, drawn] = at(input, answer, k);
+        expect(boxes(drawn)).toEqual(boxes(answer));
+        expect(labelEnds(drawn)).toEqual(labelEnds(answer));
+        expect(audit(moved, drawn)).toEqual([]);
+        // The dots that stand: no two nearer than the least distance, and none nearer than that to the other line's dot.
+        const dots = [...drawn.shown.map(p => p.line[0]), moved.reserved![0][0]];
+        for (let i = 0; i < dots.length; i++) for (let j = 0; j < i; j++) expect(distance(dots[i], dots[j])).toBeGreaterThanOrEqual(resolveSpacing(input).dotSeparation);
+      }
+    }
+    expect(shown).toBeGreaterThan(bySum);
+    expect(bySum).toBeGreaterThan(0);
+  });
+});
+
 describe('spots and the words and lines around them', () => {
   const least = config.layout.minTouchPx / 2;
   const f = fixture('wide'), base = inputFor(f), [l, t, r, b] = base.heart.outline;
