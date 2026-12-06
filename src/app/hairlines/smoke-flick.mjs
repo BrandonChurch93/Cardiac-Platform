@@ -10,11 +10,10 @@
 // (no file in config/ is touched) and made-up anchors sent to the page as the drawn-frame event, so that a spot exists.
 // The scene's numbers are imported by name through the repo's build tool.
 // The radians a pixel of travel turns the heart are the scene's own function, dragTurnPerPx (src/core/heart-drag.ts): 1 over a
-// radius in CSS px that the scene finds once, at the grab. The page does not state which radius served (src/core/README.md,
-// "The hand's drag": "The page says nothing of which was used"). What this script can read is the stand-in, half the width of
-// the heart's outline as drawn, from the scene's readout (heart.outline) before the hand comes down: the rule's least radius
-// ("The radius is never less than the stand-in"). A forecast is worked with that one and says so. The turn is NOT JUDGED, and
-// the script ends as a named fault for it, never as a pass.
+// radius in CSS px that the scene finds once, at the grab, and the page states: the readout's `grab` gives `radiusPx`, `by`
+// and `count` (src/core/README.md, "WHAT THE PAGE SAYS OF IT"). A flick coasts, so it is JUDGED BY THE COUNT ALONE (the lead,
+// 5 December 2026; src/app/hairlines/turn-reading.ts, judgeCount): `grab` is read before and after each flick, and the page
+// must state one grab more. The rule's forecast is worked with the radius stated for that grab; it is printed and judges nothing.
 //
 // Run from the repo root, with nothing else running on the machine:
 //   node src/app/hairlines/smoke-flick.mjs <new folder outside the repo>
@@ -43,10 +42,11 @@ const reader = await createServer({logLevel: 'error', configFile: false, appType
 const {PRESS_SLOP_TOUCH_PX: slopFinger, CLICK_AFTER_TURN_MS: afterTurnMs} = await reader.ssrLoadModule('/src/core/spot-press.ts');
 const {coastWay, TURN} = await reader.ssrLoadModule('/src/core/heart-turn.ts');
 const {dragTurnPerPx} = await reader.ssrLoadModule('/src/core/heart-drag.ts');
+const turn = await reader.ssrLoadModule('/src/app/hairlines/turn-reading.ts');
 await reader.close();
 if (![slopFinger, afterTurnMs].every(Number.isFinite) || typeof coastWay !== 'function' || !Number.isFinite(TURN?.coastMaxMs)) throw Error('the scene does not export the names this smoke reads');
 if (typeof dragTurnPerPx !== 'function') throw Error('src/core/heart-drag.ts does not export dragTurnPerPx by name');
-const NOT_STATED = 'the page does not state the radius that served at the grab (src/core/README.md: "The page says nothing of which was used"): the turn is printed and NOT JUDGED';
+if (typeof turn.judgeCount !== 'function') throw Error('src/app/hairlines/turn-reading.ts does not export judgeCount by name');
 
 const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
@@ -66,7 +66,7 @@ const runs = Number(process.env.HAIRLINE_FLICK_RUNS ?? 20), sizeName = process.e
   asked = (process.env.HAIRLINE_FLICK_DOWN_TO_UP_MS ?? '60,17').split(',').map(v => v.trim() === 'timers' ? null : Number(v));
 if (!asked.every(v => v === null || v > 0)) throw Error('HAIRLINE_FLICK_DOWN_TO_UP_MS takes times in ms, or the word timers');
 const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), size: sizeName, travelPx: travel, gapMs: gap, downToUpMsAsked: asked,
-  fromTheScene: {slopFinger, afterTurnMs, coastMaxMs: TURN.coastMaxMs, halfLifeMs: TURN.halfLifeMs, radiansPerPx: 'dragTurnPerPx(radius) of src/core/heart-drag.ts: 1 over the radius found at the grab', radiusThatServedAtTheGrab: 'NOT STATED BY THE PAGE'}, theTurn: 'NOT JUDGED', namedFault: NOT_STATED, runs: [], errors: []};
+  fromTheScene: {slopFinger, afterTurnMs, coastMaxMs: TURN.coastMaxMs, halfLifeMs: TURN.halfLifeMs, radiansPerPx: 'dragTurnPerPx(radius) of src/core/heart-drag.ts: 1 over the radius found at the grab', radiusThatServedAtTheGrab: 'the readout\'s grab.radiusPx, read after each flick'}, theTurn: 'JUDGED BY THE COUNT ALONE (src/app/hairlines/turn-reading.ts, judgeCount)', runs: [], errors: [], failed: []};
 const round = (n, to = 100) => Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms));
 const spot = 'speed-channel-entrance';
 /** Where the scene's own rule puts the heart after this flick, in whole turns: the travel past the slop, and the coast from the speed it gives. */
@@ -118,9 +118,9 @@ try {
   const touch = (type, px, py, stamp) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}], ...(stamp === undefined ? {} : {timestamp: stamp})});
   { const a = await shot(); await wait(400); report.changedWithNoHand = differ(a, await shot()); }
 
-  const standIn = () => page.evaluate(() => { const o = document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.heart?.outline; return Array.isArray(o) && o[2] - o[0] > 0 ? (o[2] - o[0]) / 2 : null; });
+  const grabNow = () => page.evaluate(() => document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.grab ?? null);
   for (const stamped of asked) for (let n = 1; n <= runs; n++) {
-    const radius = await standIn(), before = await shot(), mark = await page.evaluate(() => ({pics: window.__pics.length, hand: window.__hand.length}));
+    const grab0 = await grabNow(), before = await shot(), mark = await page.evaluate(() => ({pics: window.__pics.length, hand: window.__hand.length}));
     // Sent without waiting for the page to answer each one, as a quick hand is.
     // When a down-to-up time is asked for, each event is sent with its own time written on it (seconds since 1970), so the
     // time between the down and the lift is the asked one and not what the timers of this script happened to give.
@@ -129,7 +129,8 @@ try {
     const sent = [touch('touchStart', x, y, stamp(0))]; await wait(pause); sent.push(touch('touchMove', x + travel, y, stamp(0.5))); await wait(pause); sent.push(touch('touchEnd', 0, 0, stamp(1)));
     await Promise.all(sent);
     await wait(TURN.coastMaxMs + 600);
-    const pressed = await run(20), settled = await shot(); await wait(300); const later = await shot();
+    const pressed = await run(20), settled = await shot(), counted = turn.judgeCount(grab0, await grabNow()), radius = counted.grab.own ? counted.grab.radiusPx : null; await wait(300); const later = await shot();
+    if (counted.verdict !== 'PASS') report.failed.push((stamped ?? 'timers') + ' ms, run ' + n + ': the count ' + counted.verdict + ': ' + (counted.why ?? ''));
     const seen = await page.evaluate(m => {
       const hand = window.__hand.slice(m.hand), down = hand.find(h => h.type === 'pointerdown'), up = hand.find(h => h.type === 'pointerup'), moves = hand.filter(h => h.type === 'pointermove');
       const still = window.__pics[m.pics - 1]?.cells ?? null, pics = window.__pics.slice(m.pics);
@@ -151,12 +152,11 @@ try {
         coastMs: coast.length ? r1(coast.at(-1).ms - up.t) : null, coastMsFromHanded: coast.length ? r1(coast.at(-1).ms - up.at) : null};
     }, mark);
     const cells = seen.cellsChangedInEachPictureAfterTheDown.filter(c => c !== null), turns = forecast(seen.downToUpMs, radius);
-    report.runs.push({downToUpMsAsked: stamped ?? 'timers', run: n, heartPixelsChangedAtRest: differ(before, settled), heartPixelsChangedAfterRest: differ(settled, later), movesHeard: seen.movesHeard, picturesAfterRelease: seen.picturesAfterRelease,
+    report.runs.push({downToUpMsAsked: stamped ?? 'timers', run: n, theCount: counted.verdict, ...(counted.why ? {why: counted.why} : {}), grab: counted.grab, heartPixelsChangedAtRest: differ(before, settled), heartPixelsChangedAfterRest: differ(settled, later), movesHeard: seen.movesHeard, picturesAfterRelease: seen.picturesAfterRelease,
       lastPictureMsAfterRelease: seen.lastPictureMsAfterRelease, picturesFromDownToRelease: seen.picturesFromDownToRelease, mostCellsChangedInAnyPictureWhileItTurned: cells.length ? Math.max(...cells) : null,
       cellsChangedInTheLastPicture: cells.length ? cells.at(-1) : null, cellsOfTheSmallCopyThatHoldTheHeart: seen.cellsOfTheSmallCopyThatHoldTheHeart, cellsChangedInEachPicture: seen.cellsChangedInEachPictureAfterTheDown,
       downToMoveMs: seen.downToMoveMs === null ? null : round(seen.downToMoveMs), downToUpMs: seen.downToUpMs === null ? null : round(seen.downToUpMs),
-      standInRadiusPxFromTheOutlineBeforeTheHand: radius === null ? 'NO OUTLINE TO READ' : round(radius, 10),
-      withTheStandInAsTheRadiusWholeTurns: turns === null ? null : round(turns, 1000), withTheStandInAsTheRadiusDegreesFromWhereItBegan: turns === null ? null : round(Math.abs(turns - Math.round(turns)) * 360, 10),
+      withTheRadiusStatedWholeTurnsNotJudged: turns === null ? null : round(turns, 1000), withTheRadiusStatedDegreesFromWhereItBeganNotJudged: turns === null ? null : round(Math.abs(turns - Math.round(turns)) * 360, 10),
       // The coast's length on the page's clock: the last coasting picture's pictureMs less the release's time, against config's limit.
       coastMsOnThePageClock: seen.coastMs, coastMaxMsFromConfig: TURN.coastMaxMs, coastOverTheLimitMs: seen.coastMs === null ? null : round(Math.max(0, seen.coastMs - TURN.coastMaxMs), 10),
       coastMsFromTheMomentThePageWasHandedTheRelease: seen.coastMsFromHanded, releaseHandedAfterItsStampMs: seen.releaseHandedAfterItsStampMs, coastPictures: seen.coastPictureMsAfterRelease.length,
@@ -174,6 +174,7 @@ console.log('==', sizeName, JSON.stringify({viewport: report.viewport, gapMs: ga
 for (const r of report.runs) { const {cellsChangedInEachPicture, hand, coastPictureMsAfterRelease, coastCellsChanged, ...line} = r; console.log('   run', JSON.stringify(line)); console.log('      hand', hand, '| cells changed in each picture', JSON.stringify(cellsChangedInEachPicture));
   console.log('      coast: each picture\'s pictureMs less the release\'s time', JSON.stringify(coastPictureMsAfterRelease), '| cells changed in each', JSON.stringify(coastCellsChanged)); }
 console.log('errors', JSON.stringify(report.errors));
+console.log('failed', JSON.stringify(report.failed));
+console.log('THE COUNT of each flick (one grab more stated by the page):', report.runs.filter(r => r.theCount === 'PASS').length, 'PASS,', report.runs.filter(r => r.theCount === 'FAIL').length, 'FAIL, of', report.runs.length);
 console.log('FIXTURE flick smoke written to', out);
-console.log('NAMED FAULT:', NOT_STATED);
-process.exitCode = 1;
+if (report.errors.length || report.failed.length) process.exitCode = 1;
