@@ -151,6 +151,13 @@ export function holdAsked(tuple, asked) {
   if (!Array.isArray(asked) || asked.some(r => !readings.includes(r))) refuse('the readings asked on ' + tuple.id + ' are not all of the registered list');
 }
 
+// What a reading's visit is handed on a screen of the product: the judge's own {origin, path, code, viewport, id, dir}, and the
+// jobs figure of the pass (lead, 5 December 2026, 9:44 PM MT: "the jobs figure is not in it. Hand it in"), which a reading
+// whose result depends on how many views were open at once prints in its reason. On the judge's own pages cli.mjs hands 1.
+export function viewHanded({origin, tuple, dir, jobs}) {
+  if (!Number.isInteger(jobs) || jobs < 1) refuse('the jobs figure handed to a reading is a whole number, 1 or more: ' + JSON.stringify(jobs ?? null));
+  return {origin, path: tuple.path, code: tuple.screen, viewport: tuple, id: tuple.id, dir, jobs};
+}
 // The visits of one tuple: the judge's three, as before, then each reading's own. A reading's visit that throws is a visit with a fault.
 export async function visitAll(browser, at, list = readings) {
   const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);

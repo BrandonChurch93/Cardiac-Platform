@@ -15,10 +15,10 @@ import {root} from './bind.mjs';
 import {judgeFromDisk} from './disk.mjs';
 import {fixtureTuple} from './inventory.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
-import {opened} from './reading-kit.mjs';
+import {FREE_FIRST_LOAD_SAYS, opened} from './reading-kit.mjs';
 import {fixtureParts, judgeReadings, readingsFor, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
-import {readingVoid, treeLine, treeLists, unlisted} from './tree.mjs';
+import {freeFirstLoadOf, readingPart, readingVoid, treeLine, treeLists, unlisted} from './tree.mjs';
 import {own} from './one-browser.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
@@ -192,6 +192,59 @@ test('the watch round a reading\'s work: what a press changes is the press\'s ow
     const out = await judgeReadings({dir, record, tuple, config, configText, basis: quoteFinder(root), census: {elements: []}, still: null, judged: []}, [said('probe', 'accentColor/red-confined-to-heart'), said('other', 'light/other-panels-dim')]);
     assert.deepEqual(out.map(o => o.result), ['unproven', 'satisfied']);
     assert.match(out[0].reason, /^the page changed outside the acts of the reading probe: 1 counted change\(s\) after the act press the button .*\. No reading is taken again yet, so the clause is unproven\. The voided reading said satisfied: as it should be$/);
+  } finally { await close(); await fx.close(); }
+});
+
+// A FREE FIRST LOAD (lead, 5 December 2026, 9:44 PM MT; reading-kit.mjs, firstAddress; tree.mjs, readingVoid; free.test.mjs), in
+// the browser, on this test's own page `readout-version-2-level-free-steps`, which is not in the table of index.mjs. The page
+// takes a step when window.__fxStep is called: the canvas's width given another value, a hidden span put in, quality.log one
+// entry longer, canvas.pixelRatio 0.75. The call is made outside every act, so to the watch it is the page's own change.
+test('a reading\'s free first load: no level in its address, the step and the counted changes not void there, and both void on the held second load', {skip, timeout: 240000}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-free-')), {browser, close} = await own(t.signal, launch), fx = await serve(fixtureDir); let n = 0;
+  try {
+    const P = 'readout-version-2-level-free-steps', path = '/page.html?case=' + P, loadOf = 'the load of ' + path;
+    const at = (p = path) => ({origin: fx.origin, path: p, code: 'FX-1', viewport: {width: 1280, height: 800}, id: 'fixture-' + P + '-' + (++n), dir, readyMs: 20000, jobs: 1});
+    const step = async page => { await page.evaluate(() => window.__fxStep()); await page.waitForTimeout(300); }, steps = x => x.load.tree.work.steps;
+    const clean = x => { assert.deepEqual(x.faults, []); return x; };
+    const STEP = where => new RegExp('^the scene\'s frame-rate fallback took a step during the reading \\(the visit of the reading probe, ' + where.replace(/[?.]/g, '\\$&') + '\\): quality\\.log grew from 0 to 1 entries, canvas\\.pixelRatio went from 1 to 0\\.75$');
+    const STRAY = (after, before) => new RegExp('^the page changed outside the acts of the reading probe: 2 counted change\\(s\\) after ' + after.replace(/[?.]/g, '\\$&') + ' and before ' + before.replace(/[?.]/g, '\\$&') + ', the first canvas width changed \\(');
+
+    // Declared: the step falls on the free first load, and the held second load stands.
+    let left; const free = clean(await opened(browser, at(), 'probe', async (page, save, {load}) => { await step(page); left = (await load(path)).left; await page.waitForTimeout(300); }, {freeFirstLoad: true}));
+    assert.equal(free.load.address, fx.origin + path, 'the address as it was opened, with no level named');
+    assert.deepEqual(free.load.level, {word: 'tier', value: 'balanced', inTheAddress: false, freeFirstLoad: true, says: FREE_FIRST_LOAD_SAYS});
+    assert.deepEqual(steps(free).map(s => s.kind), ['stray', 'load']); assert.equal(steps(free)[1].address, fx.origin + path + '&tier=balanced', 'the second load names the level');
+    const looks = f => [f.atStart.named, f.atStart.held, f.atStart.logLength, f.atEnd.logLength, f.atStart.pixelRatio, f.atEnd.pixelRatio];
+    assert.deepEqual(looks(free.load.tree.fallback), [false, false, 0, 1, 1, 0.75]); assert.deepEqual(looks(steps(free)[1].fallback), [true, true, 0, 0, 1, 1]);
+    assert.equal(steps(free)[0].changes, 2); assert.deepEqual(steps(free)[0].canvas.map(c => c.kind), ['canvas width changed']);
+    assert.deepEqual(left, {changes: 2, words: 0, replaced: false}, 'the counts are handed to the reading');
+    assert.equal(readingVoid(free), null, JSON.stringify(readingVoid(free)));
+    const held = freeFirstLoadOf(free); assert.equal(held.changes, 2); assert.match(held.step, STEP('the first load')); assert.equal(held.first.kind, 'canvas width changed');
+    const line = readingPart('probe', free);
+    assert.ok(line.includes('; no counted change outside them but on the free first load; the first load: level not named, quality.held false; quality.log 0 to 1, canvas.pixelRatio 1 to 0.75; ' + loadOf + ': level named, quality.held true; quality.log 0 to 0, canvas.pixelRatio 1 to 1; the free first load (' + FREE_FIRST_LOAD_SAYS + '): 2 counted change(s) outside every act, the first canvas width changed ('), line);
+    assert.ok(line.endsWith(', and a change between the level\'s two looks, none of them void by the reading\'s declaration'), line);
+    assert.equal(readoutRefusal({readings: {probe: free}}, 'fixture/free'), null, 'an address that names no level is not refused for quality.held false');
+
+    // Declared, and the step falls on the held second load: void in both places, as before.
+    const late = clean(await opened(browser, at(), 'probe', async (page, save, {load}) => { await load(path); await step(page); }, {freeFirstLoad: true}));
+    const v = readingVoid(late); assert.equal(v.voids.length, 2, JSON.stringify(v));
+    assert.match(v.voids[0].sentence, STEP(loadOf)); assert.match(v.voids[1].sentence, STRAY(loadOf, 'the end of the reading'));
+    assert.deepEqual(freeFirstLoadOf(late), {changes: 0, first: null, step: null});
+
+    // Not declared: the same step on the first load, at an address that names the level, is void in both places, as before.
+    const plain = clean(await opened(browser, at(), 'probe', async page => { await step(page); }));
+    assert.equal(plain.load.address, fx.origin + path + '&tier=balanced'); assert.deepEqual(plain.load.level, {word: 'tier', value: 'balanced', inTheAddress: true});
+    const w = readingVoid(plain); assert.equal(w.voids.length, 2, JSON.stringify(w));
+    assert.match(w.voids[0].sentence, STEP('the first load')); assert.match(w.voids[1].sentence, STRAY('the quiet before the reading', 'the end of the reading'));
+    assert.equal(freeFirstLoadOf(plain), null);
+
+    // The declaration is refused, in words, with a path that names a level and with the still address. No page is opened.
+    await assert.rejects(opened(browser, at(path + '&tier=balanced'), 'probe', async () => {}, {freeFirstLoad: true}), /a free first load names no level, and this path names one: \/page\.html\?case=readout-version-2-level-free-steps&tier=balanced/);
+    await assert.rejects(opened(browser, at(), 'probe', async () => {}, {freeFirstLoad: true, still: 0}), /a free first load is a live one: the still address is not opened with it/);
+    // Through the list of visits, the refusal is that reading's fault on the view, in the same words.
+    const refused = {name: 'probe', clauses: [], fixtures: [], judge: () => [], visit: (b, where) => opened(b, {...where, id: where.id + '-refused'}, 'probe', async () => {}, {freeFirstLoad: true, still: 0})};
+    const record = await visitAll(browser, {...at('/page.html?case=ok'), dir: mkdtempSync(join(tmpdir(), 'layout-free-'))}, [refused]);
+    assert.deepEqual(record.readings.probe.faults, ['the visit threw: a free first load is a live one: the still address is not opened with it']);
   } finally { await close(); await fx.close(); }
 });
 

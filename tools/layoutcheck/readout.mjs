@@ -52,6 +52,9 @@ export const LEVEL = Object.freeze({word: 'tier', value: 'balanced'});
 export const levelSays = 'the plain and reduced visits open the screen\'s address with its level named, ' + LEVEL.word + '=' + LEVEL.value
   + '; the held visit names none; a visit that names it is refused unless the readout says quality.held true';
 // The address with the level named. An address that already holds the word, with any value, is left as it is.
+// A FREE FIRST LOAD (lead, 5 December 2026, 9:44 PM MT; reading-kit.mjs, firstAddress). The first load of a reading that declares
+// one names no level, and its record says so in these words, which the audit prints beside the address as it was opened.
+export const FREE_FIRST_LOAD_SAYS = 'no level was named in this address, by the reading\'s declaration of a free first load';
 export const levelPath = path => new RegExp('[?&]' + LEVEL.word + '=').test(path) ? path : path + (path.includes('?') ? '&' : '?') + LEVEL.word + '=' + LEVEL.value;
 
 // The takers. Each runs inside the page (visit.mjs sends its text there), so each stands alone: no name from this file.

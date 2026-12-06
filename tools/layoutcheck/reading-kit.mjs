@@ -21,29 +21,51 @@
 // longer true at the second, voids the reading's own clauses; a label layer with no word leaves them unproven, unstated.
 //   load(path, {code}) a second load of a page of the same origin: closes what went before, opens the address in the same page
 //                      and waits as the first load did. code: the screen's code where it is another screen's. Gives back
-//                      {rest, quiet}.
-// THE LEVEL (lead, 5 December 2026, 8:11 AM MT; readout.mjs, THE LEVEL). The kit names the level in every live address it opens:
-// the first, unless the reading asks for the still one, and each second load whose path holds no studyFrame. A reading adds
+//                      {rest, quiet, left}. left: what the watch counted outside every act on the document just left,
+//                      {changes, words, replaced}: counted changes, changes of the label layer's word, and whether the
+//                      document was replaced. The same figures are in the record's rows (tree.mjs, workWatch).
+// THE LEVEL (lead, 5 December 2026, 8:11 AM MT, amended 9:44 PM MT; readout.mjs, THE LEVEL). "The kit names the level in every
+// live address it opens, except the first load of a reading that declares a free first load." The first, unless the reading
+// asks for the still one or declares a free first load, and each second load whose path holds no studyFrame. A reading adds
 // no word itself. Each document read on holds its two looks at the level (tree.mjs, workWatch): a step of the frame-rate
 // fallback between them voids the reading, and a named address whose readout does not say quality.held true refuses the view.
 // Any counted change outside those windows voids the reading's own clauses, as does a wait that runs out after an act or a
 // load, and the document replaced outside them. Three limits, named in the README: a change the page makes by itself inside
 // an act's window is taken as the act's; an effect of a press that lands after the quiet that follows it reads as not the
 // press's own, and voids; a press not made through act voids.
+// A FREE FIRST LOAD (lead, 5 December 2026, 9:44 PM MT). A reading that must see the page take its own steps declares it:
+// opened(browser, at, name, work, {freeFirstLoad: true}). The first address is then the path as given, with no level named,
+// and the record says so in words (load.level.freeFirstLoad true, load.level.says), beside the address as it was opened. On
+// that first load, and on no other, nothing the watch counts voids, and a step between the level's two looks does not void:
+// each is still counted, kept in the record and printed as not void by the reading's declaration (tree.mjs, readingVoid,
+// freeFirstLoadOf, readingPart). Every load after it names the level as before, and there everything voids as before. Still
+// void on a free first load: a wait before the reading that ran out, the rest reader's look when the load is left, a change
+// of the label layer's word outside an act, and the document replaced outside an act or a load. The declaration is the word
+// true; it is refused with the still address and with a path that names a level already.
+// at.jobs: the jobs figure of the pass (cli.mjs), 1 on the judge's own pages. The kit does not read it; a reading may print it.
 import {createHash} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {afterReading, atRest, beforeReading, levelAsk, REST_MS, stillPath, watchTree} from './visit.mjs';
 import {restAsk} from './rest.mjs';
-import {LEVEL, levelPath} from './readout.mjs';
+import {FREE_FIRST_LOAD_SAYS, LEVEL, levelPath} from './readout.mjs';
 import {treeSeen, workWatch} from './tree.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 export const READING_NAME = /^[a-z][a-z0-9]*$/;
-export async function opened(browser, {origin, path, code, viewport, id, dir, readyMs = 150000}, reading, work, {still = null, reducedMotion = false} = {}) {
+export {FREE_FIRST_LOAD_SAYS};
+// The first address a reading's visit opens, and what its record says of the level there.
+export function firstAddress(path, {still = null, freeFirstLoad = false} = {}) {
+  if (freeFirstLoad !== true && freeFirstLoad !== false) throw Error('freeFirstLoad is true or false: ' + JSON.stringify(freeFirstLoad));
+  if (!freeFirstLoad) { const address = still === null ? levelPath(path) : stillPath(path, still); return {address, level: {...LEVEL, inTheAddress: still === null}}; }
+  if (still !== null) throw Error('a free first load is a live one: the still address is not opened with it');
+  if (new RegExp('[?&]' + LEVEL.word + '=').test(path)) throw Error('a free first load names no level, and this path names one: ' + path);
+  return {address: path, level: {...LEVEL, inTheAddress: false, freeFirstLoad: true, says: FREE_FIRST_LOAD_SAYS}};
+}
+export async function opened(browser, {origin, path, code, viewport, id, dir, readyMs = 150000}, reading, work, {still = null, reducedMotion = false, freeFirstLoad = false} = {}) {
   if (!READING_NAME.test(reading)) throw Error('a reading\'s name is lower-case letters and digits, a letter first: ' + reading);
-  const started = new Date().toISOString(), name = id.replaceAll('/', '-') + '.' + reading, files = [], faults = [], address = still === null ? levelPath(path) : stillPath(path, still);
-  const load = {address: origin + address, askedPath: address, level: {...LEVEL, inTheAddress: still === null}, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const started = new Date().toISOString(), name = id.replaceAll('/', '-') + '.' + reading, files = [], faults = [], {address, level} = firstAddress(path, {still, freeFirstLoad});
+  const load = {address: origin + address, askedPath: address, level, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
   const save = (suffix, bytes) => {
     if (typeof suffix !== 'string' || !/^\.[a-z0-9][a-z0-9.-]*$/.test(suffix)) throw Error('a saved file\'s suffix starts with a dot and holds lower-case letters, digits, dots and hyphens: ' + suffix);
     const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
@@ -84,10 +106,10 @@ export async function opened(browser, {origin, path, code, viewport, id, dir, re
     const act = (name, press) => watch.act(name, () => press(page));
     const second = async (to, {code: screen = code} = {}) => {
       if (typeof to !== 'string' || !to.startsWith('/')) throw Error('a second load takes a path of the same origin, beginning with /: ' + to);
-      const what = 'the load of ' + to; await watch.leave(); await watch.close(what);
+      const what = 'the load of ' + to; await watch.leave(); const left = (await watch.close(what)).outside;
       const asks = to.includes('studyFrame=') ? to : levelPath(to); // a live address names the level; a still one does not
       const next = await arrive(asks, screen); watch.reopen(next.tree, what, {address: origin + asks, http: next.http, restSettled: next.rest.settled});
-      return {rest: next.rest, quiet: next.tree.quiet};
+      return {rest: next.rest, quiet: next.tree.quiet, left};
     };
     await work(page, save, {rest, quiet, act, load: second});
     await watch.leave(); await watch.close('the end of the reading');
