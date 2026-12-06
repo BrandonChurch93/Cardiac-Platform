@@ -57,6 +57,36 @@ export function createSectionSkin(T:typeof Three,atRest:()=>boolean=()=>false){
   };
 }
 
+// Mean slope (RG) and mean squared slope length (B), both in physical
+// units. Filter moments, not variances: variance includes the spread of
+// means between texels. The unused fourth channel makes a filterable RGBA16F.
+function cutSlopeMoments(T:typeof Three,rgba:Uint8Array,n:number){
+  const linear=Float32Array.from({length:256},(_,i)=>{const c=i/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});
+  const height=(x:number,y:number)=>linear[rgba[4*((x+n)%n+n*((y+n)%n))]];
+  const k=.88*1.65*n/19; // The normal gain and the map's 19 mm repeat.
+  let size=n,values=new Float32Array(n*n*3);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=3*(y*n+x),v=height(x,y),a=k*(v-height(x-1,y)),b=k*(height(x+1,y)-v);
+    const c=k*(v-height(x,y-1)),d=k*(height(x,y+1)-v);
+    values[i]=(a+b)*.5;values[i+1]=(c+d)*.5;values[i+2]=(a*a+b*b+c*c+d*d)*.5;
+  }
+  const levels:{data:Uint16Array;width:number;height:number}[]=[];
+  for(;;){
+    const data=new Uint16Array(size*size*4);
+    for(let i=0;i<size*size;i++)for(let j=0;j<3;j++)data[4*i+j]=T.DataUtils.toHalfFloat(values[3*i+j]);
+    levels.push({data,width:size,height:size});if(size===1)break;
+    const half=size/2,next=new Float32Array(half*half*3);
+    for(let y=0;y<half;y++)for(let x=0;x<half;x++)for(let j=0;j<3;j++){
+      const i=3*(2*y*size+2*x)+j;
+      next[3*(y*half+x)+j]=.25*(values[i]+values[i+3]+values[i+3*size]+values[i+3*size+3]);
+    }
+    size=half;values=next;
+  }
+  const t=new T.DataTexture(levels[0].data,n,n,T.RGBAFormat,T.HalfFloatType);
+  t.name='Cut slope moments';t.mipmaps=levels;t.generateMipmaps=false;t.wrapS=t.wrapT=T.RepeatWrapping;
+  t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.needsUpdate=true;return t;
+}
+
 // A repeatable cut-muscle finish in millimetres. This is presentation grain,
 // never a claim about measured fibre orientation.
 export function createCutMuscleFinish(T:typeof Three){
@@ -80,10 +110,13 @@ export function createCutMuscleFinish(T:typeof Three){
   const map=new T.DataTexture(bytes,n,n);map.colorSpace=T.SRGBColorSpace;
   map.wrapS=map.wrapT=T.RepeatWrapping;map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.needsUpdate=true;
   const material=new T.MeshPhysicalMaterial({map,side:T.DoubleSide,flatShading:true,roughness:.43,specularIntensity:.69,clearcoat:.32,clearcoatRoughness:.29});
+  const moments=cutSlopeMoments(T,bytes,n);
+  material.addEventListener('dispose',()=>moments.dispose());
   material.onBeforeCompile=shader=>{
+    shader.uniforms.cutSlopeMoments={value:moments};
     shader.vertexShader='attribute vec2 rimMm;varying vec2 vCutRim;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvCutRim=rimMm;');
-    shader.fragmentShader='varying vec2 vCutRim;\n'+shader.fragmentShader
+    shader.fragmentShader='varying vec2 vCutRim;uniform sampler2D cutSlopeMoments;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
 float grain=diffuseColor.r;
 // Keep the pigment and the cut rim at their native resolution. Only
@@ -106,7 +139,14 @@ vec2 reliefSlope=1.65*grainSlope+vec2(dFdx(rimRelief),dFdy(rimRelief));
 vec3 grad=sign(det)*(reliefSlope.x*rx+reliefSlope.y*ry)/max(abs(det),.00001);
 normal=normalize(normal-.88*grad);`)
       .replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>\nclearcoatNormal=normalize(mix(clearcoatNormal,normal,.76));')
-      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nfloat wet=smoothstep(.22,.48,grain);material.clearcoat=mix(.14,.72,wet);material.clearcoatRoughness=mix(.38,.16+.025*distant,wet);')
+      .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+float wet=smoothstep(.22,.48,grain);material.clearcoat=mix(.14,.72,wet);material.clearcoatRoughness=mix(.38,.16+.025*distant,wet);
+vec3 slopes=texture2D(cutSlopeMoments,vMapUv).rgb;
+float variance=distant*clamp(slopes.z-dot(slopes.xy,slopes.xy),0.,.16);
+if(variance>0.){
+  material.roughness=sqrt(min(1.,material.roughness*material.roughness+variance));
+  material.clearcoatRoughness=sqrt(min(1.,material.clearcoatRoughness*material.clearcoatRoughness+.76*.76*variance));
+}`)
       .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*.19;');
   };
   return {map,material};
