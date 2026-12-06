@@ -1,6 +1,6 @@
 import React from 'react';
 import {config,sections,sectionPath,screenPath,byCode,demo,word,type Section} from '../app/routes';
-import {display,fill,metricAt,record as readRecord} from '../copy/record';
+import {fill,record as readRecord} from '../copy/record';
 import {RecordPane} from '../app/Workspace';
 import {CaseContext} from '../app/SessionPanels';
 import {approvedPlan} from '../app/caseSession';
@@ -9,17 +9,24 @@ import css from '../ui/room.module.css';
 import storyFrame from './story-frame.css?inline';
 import {arrange,fixed,marker} from '../app/panelLayout';
 import {useBand} from '../app/useBand';
+import {reducedMotion,watchReducedMotion} from '../core/reduced-motion';
 
 type Props={active:Section,slot:(el:HTMLElement|null)=>void,open:(invoker:HTMLButtonElement)=>void,play:()=>void,nativeOpening?:boolean};
 const labels=['Introduction','Acquisition','Structure','Rhythm','Flow','Planning','Case record','Handoff'];
 const links=['IN-2','TW-1','FI-9','FI-4','FI-7','PL-2','HO-2','IN-2'];
-const caseFigures=[['slices','Scan slices'],['points','Test points'],['found','Loops found'],['lines','Treatment lines'],['after','Loops after treatment']] as const;
 function CaseFigures({section}:{section:Section}){
-  const values=section.values!;
-  return <dl className="pb-case-figures" aria-label="Recorded case figures">{caseFigures.map(([key,label])=><div key={key}>
-    <dt>{label}</dt><dd>{display(metricAt(values[key]!))}{key==='lines'&&<small> / {display(metricAt(values.length!))}</small>}</dd>
-  </div>)}</dl>;
+  // The pinned sentence is also the source of the labels, punctuation and
+  // units. Split only at its clause boundaries; don't maintain another copy.
+  return <dl className="pb-case-figures" aria-label="Recorded case figures">{section.line.replace(/\.$/,'').split(';').map(clause=>{
+    const [token,...words]=clause.trim().split(/\s+/);
+    return <div key={token}><dt>{fill(words.join(' '),section.values)}</dt><dd>{fill(token,section.values)}</dd></div>;
+  })}</dl>;
 }
+type Slot=[left:number,top:number,width:number,height:number];
+function interpolateSlot(from:Slot,to:Slot,t:number):Slot{
+  return from.map((v,i)=>v+(to[i]-v)*t) as Slot;
+}
+function smoothProgress(n:number){const t=Math.max(0,Math.min(1,n));return t*t*(3-2*t)}
 function RecordedPlanSheet(){
   // A read-only excerpt of HO-2, not the visitor's mutable working copy.
   const sheet=readRecord('HO-2',demo);
@@ -49,40 +56,59 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
   const story=React.useRef<HTMLElement>(null);
   React.useLayoutEffect(()=>{
-    const root=story.current;if(!root||(index!==6&&index!==7))return;
-    const frame=root.querySelector<HTMLElement>('.pb-frame')!,figure=frame.querySelector('figure')!;
-    const title=root.querySelector('#title-S-7')!,figures=root.querySelector('.pb-case-figures')!;
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const root=story.current;if(!root||index<5)return;
+    const frame=root.querySelector<HTMLElement>('.pb-frame')!,casePage=root.querySelector<HTMLElement>('#s-7')!;
+    const caseCopy=casePage.firstElementChild as HTMLElement,planPage=root.querySelector('#s-8')!;
+    const previewCopy=root.querySelector<HTMLElement>('#s-6 > div')!;
     const place=()=>{
-      const bounds=figures.getBoundingClientRect(),h=innerHeight,phone=innerWidth<=650;
+      const h=innerHeight,w=root.clientWidth,phone=innerWidth<=650;
       const guard=phone?162:Math.max(85,h*.10);
-      // When the case specimen has cleared the upper crop, reuse its one live
-      // canvas below the record. Use document geometry on BOTH sides of the
-      // chapter switch: the incoming pose must not reset at the 48% line.
-      const smallHeight=phone?h*.21:Math.max(300,h*.40);
-      const distance=guard+16+.13*smallHeight-bounds.top;
-      const arriving=!reduced.matches&&distance>=0;
+      const smallHeight=phone?h*.21:Math.max(300,h*.86);
+      const caseY=casePage.getBoundingClientRect().top,planY=planPage.getBoundingClientRect().top;
+      const pad=phone?0:w*(w<=1023?.05:.09),planW=phone?w*.39:(w-pad)*.56;
+      const plan:Slot=[w-pad-planW,phone?guard:h*.11,planW,phone?h*.17:h*.80];
+      const preview:Slot=phone?[16,guard,w-32,Math.max(guard+128,h*.46)-guard]:plan;
+      const wideW=Math.min(w*.64,h*1.10),caseW=phone?w*.54:wideW;
+      const exhibit:Slot=[(w-caseW)/2,phone?guard:Math.max(h*.072,guard-h*.04),caseW,smallHeight];
+      const distance=h*.48-planY,parked=reducedMotion(),arriving=!parked&&distance>=0;
+      const launchW=plan[2]*.63,launchH=plan[3]*.63;
+      const launch:Slot=[w-pad-launchW,plan[1]+(phone?4:h*.12),launchW,launchH];
+      // This pose is independent of both chapter and scroll. Only content
+      // moves past it. Keep the phone's badge and the plan card clear.
+      const park:Slot=phone?plan:[w*.626,h*.25,w*.335,Math.min(h*.50,w*.49)];
+      let slot:Slot;
       frame.toggleAttribute('data-plan-arrival',arriving);
+      root.toggleAttribute('data-case-parked',parked);
       if(arriving){
-        const top=frame.getBoundingClientRect().top+figure.offsetTop;
-        const p=Math.min(1,distance/(h*.63)),ease=1-(1-p)*(1-p);
-        const foot=root.querySelector('[data-current] > .pb-chapter-foot')!.getBoundingClientRect().top;
-        const scale=.56+.44*ease;
+        const ease=smoothProgress(distance/(h*.48));
+        const scale=.63+.37*ease;
         frame.style.setProperty('--plan-scale',String(scale));
-        const launch=foot-.18*figure.offsetHeight;
-        const y=Math.max(top,(1-ease)*launch+ease*top,bounds.bottom+16);
-        frame.style.setProperty('--plan-dy',(y-top)+'px');
-      }else if(index===6){
-        const top=frame.getBoundingClientRect().top+figure.offsetTop;
-        const y=Math.min(title.getBoundingClientRect().top,bounds.top-figure.offsetHeight-16);
-        frame.style.setProperty('--case-specimen-travel',(y-top)+'px');
+        slot=interpolateSlot(launch,plan,ease);
+        frame.style.setProperty('--plan-dy',(slot[1]-plan[1])+'px');
+      }else{
+        slot=parked?park:caseY>=0?interpolateSlot(preview,exhibit,smoothProgress(1-caseY/h)):
+          interpolateSlot(exhibit,launch,smoothProgress(-caseY/(planY-caseY-h*.48)));
+        for(const [n,k] of ['x','y','w','h'].entries())frame.style.setProperty('--case-'+k,slot[n]+'px');
+      }
+      frame.toggleAttribute('data-case-slot',!arriving);
+      // While the incoming wide page is revealed, its heading stays above
+      // the specimen rather than sweeping down through the live tissue.
+      casePage.style.setProperty('--case-incoming',!parked&&!phone?-Math.max(0,caseY)+'px':'0px');
+      casePage.style.setProperty('--case-outgoing',!parked&&!phone?Math.max(0,-caseY)+'px':'0px');
+      for(const copy of [previewCopy,caseCopy]){
+        const leaves=copy===caseCopy||index!==5;
+        if(phone&&leaves)copy.style.clipPath='inset('+Math.max(0,slot[1]+slot[3]+4-copy.getBoundingClientRect().top)+'px 0 0)';
+        else copy.style.removeProperty('clip-path');
       }
     };
-    place();const size=new ResizeObserver(place);for(const node of [frame,figure,title,figures])size.observe(node);
+    place();const unwatch=watchReducedMotion(place),size=new ResizeObserver(place);
+    for(const node of [root,casePage,planPage])size.observe(node);
     window.addEventListener('scroll',place,{passive:true});
-    reduced.addEventListener('change',place);
-    return ()=>{size.disconnect();window.removeEventListener('scroll',place);reduced.removeEventListener('change',place);
-      frame.removeAttribute('data-plan-arrival');for(const v of ['--case-specimen-travel','--plan-dy','--plan-scale'])frame.style.removeProperty(v);};
+    return ()=>{size.disconnect();unwatch();window.removeEventListener('scroll',place);
+      for(const attr of ['data-plan-arrival','data-case-slot'])frame.removeAttribute(attr);
+      root.removeAttribute('data-case-parked');for(const prop of ['--case-incoming','--case-outgoing'])casePage.style.removeProperty(prop);
+      for(const prop of ['--case-x','--case-y','--case-w','--case-h','--plan-dy','--plan-scale'])frame.style.removeProperty(prop);
+      for(const copy of [previewCopy,caseCopy])copy.style.removeProperty('clip-path');};
   },[index]);
   return <main ref={story} className={css.story+' pb-story'} data-active-section={active.code}>
     {/* The native opening needs its final frame before the interactive entry loads. */}
@@ -93,8 +119,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
     <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} data-current={i===index?'':undefined} className={css.chapter} aria-labelledby={'title-'+s.code}>
       <div className={css.chapterCopy}><div className={css.eyebrow}><i className={css.light}/> {String(i+1).padStart(2,'0')} <b>/</b> {labels[i]}</div>
         {i===0?<h1 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
-        <p>{s.code==='S-7'?word('demo-data-site'):fill(s.line,s.values)}</p>
-        {s.code==='S-7'&&<CaseFigures section={s}/>}
+        {s.code==='S-7'?<><CaseFigures section={s}/><p>{word('demo-data-site')}</p></>:<p>{fill(s.line,s.values)}</p>}
         {s.code==='S-8'&&<RecordedPlanSheet/>}
         {s.code==='S-6'&&<div className={css.embedded+' pb-preview'}><div className="pb-preview-actions"><small>{word('live-application')}</small><button type="button" className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/></div>}
         <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>

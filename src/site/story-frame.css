@@ -76,10 +76,11 @@ html:has(.pb-story) {
   .pb-story #s-5 { padding-bottom: 0; }
   .pb-story #s-5 > :first-child { position: sticky; top: 84px; }
 }
-/* The seventh chapter is the case record, not another specimen close-up.
-   The resting heart occupies the upper corner; the figures own the width. */
-.pb-story #s-7 > :first-child { width: 100%; max-width: none; }
-.pb-story #s-7 h2 { max-width: 14ch; font-size: clamp(48px, 4.8vw, 88px); }
+/* The case folio: labels are ordinary document text, not a second scene.
+   The five attachment points will come from the renderer, never this grid. */
+.pb-story #s-7 { padding: 0; overflow: clip; }
+.pb-story #s-7 > :first-child { position: relative; width: 100%; max-width: none; height: 100svh; pointer-events: none; }
+.pb-story #s-7 > :first-child > a { pointer-events: auto; }
 .pb-story[data-active-section="S-7"] > .pb-frame {
   align-items: flex-start;
   padding: max(85px, 10svh) 11% 0 0;
@@ -87,50 +88,49 @@ html:has(.pb-story) {
 }
 .pb-story[data-active-section="S-7"] > .pb-frame > figure[class] {
   align-self: flex-start;
-  width: 37%;
-  height: 40svh;
-  transform: translateY(var(--case-specimen-travel, 0px));
+  width: min(64vw,110svh);
+  height: 86svh;
 }
-.pb-story .pb-case-figures {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin: clamp(36px, 6svh, 72px) 0 0;
-  border-block: 1px solid var(--line);
+.pb-story[data-active-section="S-7"] [data-first-heart-slot]::after { content: none; }
+.pb-story .pb-case-figures { margin: 0; }
+.pb-case-figures > div { display: flex; flex-direction: column-reverse; align-items: flex-start; }
+.pb-case-figures dt { color: var(--muted); font-size: max(clamp(17px,2.1vw,39px),var(--text-min)); line-height: 1.16; }
+.pb-case-figures dd { margin: 0; color: var(--ink); font-size: clamp(52px,min(8.2vw,12.5svh),146px); font-weight: 510;
+  line-height: .96; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+@media (min-width: 651px) {
+  .pb-story #s-7 > :first-child { translate: 0 var(--case-incoming,0px); }
+  .pb-story #s-7 > div:first-child > :is(:first-child,h2,p,a) { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; }
+  .pb-story #s-7 > div:first-child > :first-child { top: max(82px,8svh); white-space: nowrap; }
+  .pb-story #s-7 h2 { width: 92%; max-width: none; top: max(106px,10.8svh); margin: 0;
+    font-size: clamp(42px,min(6.7vw,8.7svh),104px); letter-spacing: -.055em; line-height: 1; }
+  .pb-story #s-7 > div:first-child > p { top: 82.6svh; width: 90%; max-width: none; margin: 0;
+    font-size: max(clamp(16px,1.6vw,30px),var(--text-min)); line-height: 1.2; }
+  .pb-story #s-7 > div:first-child > a { top: 86.6svh; margin: 0; font-size: max(14px,var(--text-min)); }
+  /* As the page edge releases the disclosure, let it leave below the
+     tissue. Its two right labels clear before the handoff slot goes there. */
+  .pb-story #s-7 > div:first-child > :is(p,a) { translate: 0 var(--case-outgoing,0px); }
+  .pb-story .pb-case-figures > div:nth-child(n+4) { translate: 0 calc(-.6 * var(--case-outgoing,0px)); }
+  .pb-case-figures > div { position: absolute; left: 12.8%; }
+  .pb-case-figures > div:nth-child(1) { top: 24.8%; }
+  .pb-case-figures > div:nth-child(2) { top: 44.5%; }
+  .pb-case-figures > div:nth-child(3) { top: 64%; }
+  .pb-case-figures > div:nth-child(4) { left: 75%; top: 29.1%; }
+  .pb-case-figures > div:nth-child(5) { left: 75%; top: 61%; }
+  .pb-story[data-case-parked] #s-7 > :first-child { width: 65%; }
+  .pb-story[data-case-parked] #s-7 h2 { font-size: clamp(40px,min(5.2vw,7.5svh),86px); }
+  .pb-story[data-case-parked] .pb-case-figures > div:nth-child(n+4) { left: 61%; }
 }
-.pb-case-figures > div {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: clamp(15px, 1.8vw, 34px) 12px;
-}
-.pb-case-figures > div + div { border-left: 1px solid var(--line); padding-left: clamp(16px, 2.3vw, 44px); }
-.pb-case-figures > div:first-child { padding-left: 0; }
-.pb-case-figures dt { font-size: max(clamp(14px, 1.15vw, 22px), var(--text-min)); color: var(--muted); }
-.pb-case-figures dd {
-  margin: 0;
-  font-size: clamp(52px, 6.6vw, 134px);
-  font-weight: 440;
-  line-height: 1;
-  letter-spacing: -.065em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.pb-story .pb-case-figures small { font-size: max(clamp(13px, 1vw, 19px), var(--text-min)); letter-spacing: 0; }
-.pb-case-figures > :last-child dd { color: var(--accent); }
 @media (max-width: 650px) {
-  .pb-story #s-7 { padding: max(154px, 19svh) 18px 70px; }
-  .pb-story #s-7 > :first-child { padding: 0; background: transparent; }
-  .pb-story #s-7 h2 { max-width: 8ch; font-size: clamp(40px, 10vw, 56px); }
-  .pb-story #s-7 > div > p { max-width: 24ch; }
-  .pb-story[data-active-section="S-7"] > .pb-frame { padding: 145px 0 0; }
-  .pb-story[data-active-section="S-7"] > .pb-frame > figure[class] { width: 42%; height: 21svh; }
-  .pb-story .pb-case-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; border-bottom: 0; }
-  .pb-case-figures > div, .pb-case-figures > div + div { gap: 3px; padding: 10px 0 9px; border-bottom: 1px solid var(--line); border-left: 0; }
-  .pb-case-figures > div:nth-child(even) { padding-left: 15px; border-left: 1px solid var(--line); }
-  .pb-case-figures > div:last-child { grid-column: 1 / -1; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 14px; }
-  .pb-case-figures dd { font-size: clamp(44px, 12vw, 62px); }
+  .pb-story #s-7 { padding: calc(var(--specimen-top) + 21svh + 9px) 18px 55px; }
+  .pb-story #s-7 > :first-child { height: auto; padding: 0; background: transparent; }
+  .pb-story #s-7 h2 { max-width: none; margin: 6px 0 12px; font-size: clamp(32px,8.6vw,48px); }
+  .pb-story #s-7 > div > p { margin-top: 12px; max-width: none; font-size: max(15px,var(--text-min)); }
+  .pb-story #s-7 > div > a { margin-top: 2px; }
+  .pb-story[data-active-section="S-7"] > .pb-frame { padding: 145px 0 0; z-index: 3; }
+  .pb-story[data-active-section="S-7"] > .pb-frame > figure[class] { width: 54%; height: 21svh; }
+  .pb-story .pb-case-figures { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 18px; }
+  .pb-case-figures dt { font-size: max(15px,var(--text-min)); }
+  .pb-case-figures dd { font-size: clamp(39px,11.5vw,60px); }
 }
 
 /* A real record on a light sheet, paired with the live resting specimen. */
@@ -206,7 +206,7 @@ html:has(.pb-story) {
 /* Use one plan frame from the first incoming pixel. Change the actual slot
    size so the renderer, its backing pixels and hit tests agree as it grows. */
 .pb-story[data-active-section] > .pb-frame[data-plan-arrival] {
-  align-items: center; padding: 11vh 9% 9vh 0; clip-path: inset(0);
+  align-items: center; padding: 11vh 9% 9vh 0; clip-path: inset(var(--specimen-top,max(85px,10svh)) 0 0);
 }
 .pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] {
   width: calc(56% * var(--plan-scale, 1)); height: calc(100% * var(--plan-scale, 1));
@@ -218,6 +218,10 @@ html:has(.pb-story) {
 @media (max-width: 650px) {
   .pb-story[data-active-section] > .pb-frame[data-plan-arrival] { align-items: flex-start; padding: var(--specimen-top) 0 0; }
   .pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] { width: calc(39% * var(--plan-scale, 1)); height: calc(17svh * var(--plan-scale, 1)); }
+}
+.pb-story[data-active-section] > .pb-frame[data-case-slot] > figure[class] {
+  position: absolute; left: var(--case-x); top: var(--case-y); width: var(--case-w); height: var(--case-h);
+  min-height: 0; transform: none;
 }
 
 /* Keep the action outside the scrolling record on a short desktop. */
