@@ -5,6 +5,7 @@ export const visitorEdgeFragment=`
 uniform sampler2D frameMap;
 uniform vec2 texel;
 uniform float edgeEnabled;
+uniform float contourEnabled;
 uniform vec2 sourcePx;
 varying vec2 vUv;
 vec4 areaSample(){
@@ -23,6 +24,40 @@ vec4 areaSample(){
   }
   return a;
 }
+// Area of the output rectangle on the covered side of a straight line. The
+// projection of a uniform rectangle is a trapezoid (triangle for a square at 45 degrees).
+float lineArea(float d,vec2 span){
+  float h=max(span.x,span.y),k=min(span.x,span.y),t=abs(d);
+  if(t>=h+k)return step(0.,d);
+  if(t<=h-k)return .5+.5*d/h;
+  float tail=(h+k-t)*(h+k-t)/(8.*h*k);
+  return d<0.?tail:1.-tail;
+}
+// Fit only an opaque/clear silhouette, in source-cell coordinates. The nearest
+// inside and outside constraints bracket the unknown boundary; its midpoint is
+// an estimate, not invented geometry. Concave or translucent patches opt out.
+bool contour(vec2 grid,vec2 footprint,inout vec3 c,inout float a){
+  vec2 at=vUv*grid-.5,base=floor(at+.5),sub=at-base,normal=vec2(0.);
+  float bits[25];float nearest=100.;vec3 tissue=vec3(0.);
+  for(int j=0;j<5;j++)for(int i=0;i<5;i++){
+    vec2 p=vec2(float(i-2),float(j-2));vec4 s=texture2D(frameMap,(base+p+.5)/grid);
+    if(s.a>.001 && s.a<.999)return false;
+    float bit=step(.5,s.a);bits[j*5+i]=bit;normal+=p*bit;
+    float sq=dot(p-sub,p-sub);
+    if(bit>.5 && sq<nearest){nearest=sq;tissue=s.rgb;}
+  }
+  float len=length(normal);if(len<.1)return false;normal/=len;
+  float inside=100.,outside=-100.;
+  for(int j=0;j<5;j++)for(int i=0;i<5;i++){
+    float proj=dot(vec2(float(i-2),float(j-2)),normal);
+    if(bits[j*5+i]>.5)inside=min(inside,proj);else outside=max(outside,proj);
+  }
+  if(outside>=inside || outside< -90. || inside>90.)return false;
+  float d=dot(sub,normal)-.5*(inside+outside);
+  float share=lineArea(d,.5*abs(normal)*footprint);
+  if(a<.00001)c=tissue;else if(a<.99999)c/=a;
+  a=share;return true;
+}
 void main(){
   bool finer=sourcePx.x>0.;
   vec4 center=finer?areaSample():texture2D(frameMap,vUv);
@@ -33,8 +68,11 @@ void main(){
   // An existing partially covered pixel already has a resolved sample. Do not
   // treat reflection shadows, partial opacity or temporal coverage as binary.
   float low=min(min(nw.a,se.a),min(ne.a,sw.a)),high=max(max(nw.a,se.a),max(ne.a,sw.a));
-  if(finer && a>.00001 && a<.99999 && low<.001 && high>.999){c/=a;resolved=true;}
-  if(!finer && edgeEnabled>.5 && (a<.001 || a>.999) && (low<a-.5 || high>a+.5)){
+  if(contourEnabled>.5 && low<.001 && high>.999){
+    vec2 grid=finer?sourcePx:1./texel;resolved=contour(grid,grid*texel,c,a);
+  }
+  if(!resolved && finer && a>.00001 && a<.99999 && low<.001 && high>.999){c/=a;resolved=true;}
+  if(!resolved && !finer && edgeEnabled>.5 && (a<.001 || a>.999) && (low<a-.5 || high>a+.5)){
     vec2 x=vec2(texel.x,0.),y=vec2(0.,texel.y);
     vec4 l=texture2D(frameMap,vUv-x),r=texture2D(frameMap,vUv+x);
     vec4 b=texture2D(frameMap,vUv-y),t=texture2D(frameMap,vUv+y);
