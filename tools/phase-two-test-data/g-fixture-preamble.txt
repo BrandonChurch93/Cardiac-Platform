@@ -1,0 +1,14 @@
+// The judge's own pages and what each must be judged as. cli.mjs runs every
+// one of these in the same browser before it looks at the product; the tests
+// run them too. A clause not named for a fixture is not asserted there.
+import {fileURLToPath} from 'node:url';
+
+export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
+const S = 'satisfied', F = 'failed', U = 'unproven';
+const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
+  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings';
+// A fourth argument: words that the reason of a named clause must hold, so what the judge prints is itself held to a fixture.
+const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
+const zero = {[cap]: 'elements let off as following time: 0'}; // a screen with none says zero
+export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter(([clause, words]) => !observations.some(o => o.clause === clause && o.reason.includes(words)))
+  .map(([clause, words]) => ({clause, want: 'reason holding: ' + words, got: observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));

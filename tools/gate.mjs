@@ -4,14 +4,21 @@ import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 
 const argv = process.argv.slice(2);
+assert.equal(argv.filter(x=>x==='--phase'||x.startsWith('--phase=')).length,1,'Specify exactly one phase');
 const phase = argv.find(x => x.startsWith('--phase='))?.split('=')[1] ?? (argv.includes('--phase') ? argv[argv.indexOf('--phase') + 1] : undefined);
-if (phase === '1') {
+if (phase === '2') {
+  assert(argv.length===1&&argv[0]==='--phase=2'||argv.length===2&&argv[0]==='--phase'&&argv[1]==='2','Use --phase 2 or --phase=2 only');
+  const {checkPhaseTwo}=await import('./phase-two-check.mjs');
+  const outcome=checkPhaseTwo();
+  assert.equal(typeof outcome,'boolean','Phase 2 must finish synchronously');
+  process.exitCode=outcome===true ? 0 : 1;
+} else if (phase === '1') {
   const {checkPhaseOne}=await import('./phase-one-check.mjs');
   const outcome=checkPhaseOne();
   assert.equal(typeof outcome,'boolean','Phase 1 must finish synchronously');
   process.exitCode=outcome===true ? 0 : 1;
 } else {
-assert.equal(phase, '0', 'Only Phase 0 and Phase 1 gates are implemented. No later phase can pass here.');
+assert.equal(phase, '0', 'Only Phase 0, Phase 1 and Phase 2 gates are implemented. No later phase can pass here.');
 const run = (file, args) => execFileSync(file, args, {stdio:'inherit'});
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
 const path = 'out/kept/phase-0/';
