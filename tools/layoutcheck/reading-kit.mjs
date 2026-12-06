@@ -21,9 +21,9 @@
 // longer true at the second, voids the reading's own clauses; a label layer with no word leaves them unproven, unstated.
 //   load(path, {code}) a second load of a page of the same origin: closes what went before, opens the address in the same page
 //                      and waits as the first load did. code: the screen's code where it is another screen's. Gives back
-//                      {rest, quiet, left}. left: what the watch counted outside every act on the document just left,
-//                      {changes, words, replaced}: counted changes, changes of the label layer's word, and whether the
-//                      document was replaced. The same figures are in the record's rows (tree.mjs, workWatch).
+//                      {rest, quiet, left}. left: {changes, words, replaced}: counted changes, changes of the label layer's word, and whether the document was replaced,
+//                      SINCE THE LAST CLOSING OF THE BOOKS on the document just left: since the quiet that brought it (the quiet before the reading, or a load's), or since the last act's quiet (lead, 5 December 2026, 10:25 PM MT).
+//                      Where the reading made an act on that document, left is NOT its whole count: that is the sum of the document's rows in the record (tree.mjs, workWatch; free.test.mjs holds both).
 // THE LEVEL (lead, 5 December 2026, 8:11 AM MT, amended 9:44 PM MT; readout.mjs, THE LEVEL). "The kit names the level in every
 // live address it opens, except the first load of a reading that declares a free first load." The first, unless the reading
 // asks for the still one or declares a free first load, and each second load whose path holds no studyFrame. A reading adds
