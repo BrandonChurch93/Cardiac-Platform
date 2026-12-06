@@ -259,7 +259,7 @@ import config from '../../config/showcase.json';
  *   facing; whether it is hidden is `visible`, above.
  *   visibleThroughBeat is true only if the site is facing now and at every
  *   frame of the beat, for this picture's camera. It says nothing of tissue
- *   in front.
+ *   in front. placesThroughBeat lists the corresponding page CSS positions in beat-time order.
  * A part that does not exist is null, or false, or empty. Nothing is invented
  * for a scene that is broken. */
 
@@ -534,18 +534,19 @@ export function anchorFacts(source:ReadoutSources,cases:unknown=config.cases,box
 /** Cheap: it reads no vertex. With sites, a few points of each are moved through one beat. */
 export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):DrawnDetail{
   return {version:DRAWN_VERSION,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
-    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel,visibleThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat})),atHome:source.atHome?.()===true};
+    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel,visibleThroughBeat,placesThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat,placesThroughBeat})),atHome:source.atHome?.()===true};
 }
 
 /** The sites as version 2 says them. `visible` is null unless the read asks for it; then it is true for a site that faces the eye
  * with no drawn tissue of the heart nearer on the eye's line to it, at the time of the frame last drawn. */
 function anchorsV2(source:ReadoutSources,box:CssBox|null,visible:boolean):ReadoutAnchorV2[]{
   const anchors=anchorFacts(source,undefined,box);
-  if(!visible||!anchors.length)return anchors.map(anchor=>({...anchor,visible:null}));
+  const withSeen=({placesThroughBeat,...anchor}:ReadoutAnchor,visible:boolean|null):ReadoutAnchorV2=>({...anchor,visible,placesThroughBeat});
+  if(!visible||!anchors.length)return anchors.map(anchor=>withSeen(anchor,null));
   const heart=source.heart(),camera=source.core.camera,timeMs=frameFacts(source).timeMs;
-  if(!heart||!camera||timeMs===null)return anchors.map(anchor=>({...anchor,visible:null}));
+  if(!heart||!camera||timeMs===null)return anchors.map(anchor=>withSeen(anchor,null));
   const seen=sitesSeen(anchors,{organ:heart.organ,deform:heart.pointAtTime,camera,seconds:timeMs/1000},drawnHeartMeshes(heart.organ));
-  return anchors.map((anchor,i)=>({...anchor,visible:seen[i]}));
+  return anchors.map((anchor,i)=>withSeen(anchor,seen[i]));
 }
 /** The scene's last grab as a plain object of the readout's own; null for none, and for a pair that is no pair. */
 function grabFact(source:ReadoutSources):ReadoutGrab|null{
