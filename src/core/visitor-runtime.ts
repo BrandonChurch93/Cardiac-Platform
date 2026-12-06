@@ -14,6 +14,7 @@ import {withStructureView} from './structure-view';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,measureHeart,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutRing,type ReadoutSources} from './scene-readout';
+import {sitesForFigureRoute} from './s7-figure-sites';
 import {PICTURE_REQUEST,REQUESTED_PICTURE_MS} from './drawn-time';
 import {pointerKind,pressReport} from './spot-report';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
@@ -342,7 +343,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const sources:ReadoutSources={canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut,held:levelHeld}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null,
-      asked:()=>asked,renderedState:RENDERED_STATE,settled,atRest:()=>!turn.moving()&&!zoom.moving(),drawn:()=>picturesDrawn,
+      asked:()=>asked,sites:()=>sitesForFigureRoute(asked,config.cases),renderedState:RENDERED_STATE,settled,atRest:()=>!turn.moving()&&!zoom.moving(),drawn:()=>picturesDrawn,
       // The drawn event's `atHome` (scene-readout.ts, `DrawnDetail`): the visitor's turn and size are the resting view's. Not in the readout.
       atHome:()=>atFront(core.azimuth)&&zoom.value()===zoom.farthest,
       tissue:()=>({layers:layersDrawn,reason:layerReason()}),light:()=>light?{...light.read(),ring:ringNow()}:null,grab:()=>lastGrab};
