@@ -50,7 +50,7 @@ function Specimen({name}:{name:Layer}){
 }
 
 const provenWave=new WeakSet<HTMLElement>();
-function useLayers(){
+export function useLayers(){
   const [snapshot,setSnapshot]=useState({available:'',off:''});
   useEffect(()=>{
     const host=document.getElementById(heartHostId);if(!host)return;

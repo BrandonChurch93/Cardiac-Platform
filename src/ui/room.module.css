@@ -647,17 +647,52 @@
    canvas/handles or the five phone layer marks. Times and the spring are the
    same row 5 / row 6 values that the beat axis takes from the kit. */
 .product:has(main[data-screen]){
+  --room-control-radius:4px;
   --control-wash:color-mix(in srgb,var(--ink) calc(100% * var(--beat-light)),transparent);
   --control-dim:brightness(calc(1 - var(--beat-light)));
 }
+/* Fade the paint itself. As a background it is below authored borders,
+   inset shadows (phone) and pseudo-element underlines (desktop). */
+@property --room-wash-paint{syntax:"<color>";inherits:false;initial-value:transparent}
 .product:has(main[data-screen]) :is(.topline[data-room],[data-phone-head],.navList,.panelFoot,.rightWing,.guide,.dialog,.transportTools,[data-beat-line],.layers,[data-sheet-body]:not([data-room-list] *))
   :is(button,a[href],summary):not(:disabled,[aria-disabled=true],.mark,.caseCard,[data-case-atlas-link],[data-hairline-spot]){
   --light-time:var(--beat-light-out);--push-time:var(--beat-release);--push-curve:var(--beat-release-curve);
-  transition:background-color var(--light-time) linear,color var(--light-time) linear,border-color var(--light-time) linear,
+  --wash-hold:var(--light-time);
+  transition:background-image 0s var(--wash-hold) allow-discrete,--room-wash-paint var(--light-time) linear,background-color var(--light-time) linear,color var(--light-time) linear,border-color var(--light-time) linear,
     filter var(--push-time) var(--push-curve),transform var(--push-time) var(--push-curve);
   @media (hover:hover){
     &:hover{--light-time:var(--beat-light-in)}
-    &:hover:not(.demo){background-color:var(--control-wash)}
+    &:not(.demo){
+      /* Three straight strips and four quarter circles, without overlaps
+         that would double the translucent ink. No control geometry changes. */
+      --r:var(--room-control-radius);--twice:calc(2 * var(--r));
+      --flat:linear-gradient(var(--room-wash-paint) 0 0);
+      --edge:var(--room-wash-paint) calc(var(--r) - .5px),transparent calc(var(--r) + .5px);
+      --wash-image:var(--flat),var(--flat),var(--flat),
+        radial-gradient(circle at right bottom,var(--edge)),radial-gradient(circle at left bottom,var(--edge)),
+        radial-gradient(circle at right top,var(--edge)),radial-gradient(circle at left top,var(--edge));
+      background-size:calc(100% - var(--twice)) 100%,var(--r) calc(100% - var(--twice)),var(--r) calc(100% - var(--twice)),
+        var(--r) var(--r),var(--r) var(--r),var(--r) var(--r),var(--r) var(--r);
+      background-position:center,left center,right center,left top,right top,left bottom,right bottom;
+      background-repeat:no-repeat;background-origin:border-box
+    }
+    &:hover:not(.demo){--wash-hold:0s;--room-wash-paint:var(--control-wash);background-image:var(--wash-image);background-color:transparent}
+    /* A pressed underline is resampled with the link at .97. Keep solid,
+       undithered wash right up to that line, including behind its ends. */
+    &:is(header nav a[aria-current]):hover:active:not(:focus-visible){
+      position:relative;isolation:isolate;background-image:none;transition-behavior:normal;
+      &::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+        background:var(--control-wash);border-radius:var(--room-control-radius) var(--room-control-radius) 0 0}
+    }
+    /* The phone head is solid --bg. Cut the free corners out of its wash
+       with that same ground; leave the stock fill under its inset shadow. */
+    &:is([data-phone-head] nav a[aria-current]):hover:active:not(:focus-visible){
+      background-color:var(--control-wash);
+      --cut:transparent calc(var(--r) - .5px),var(--bg) calc(var(--r) + .5px);
+      background-image:radial-gradient(circle at right bottom,var(--cut)),radial-gradient(circle at left bottom,var(--cut));
+      background-size:var(--r) var(--r);background-position:left top,right top;
+      &::before{content:none}
+    }
   }
   &:active:not(:focus-visible){
     --push-time:var(--beat-down);--push-curve:var(--beat-down-curve);
@@ -666,10 +701,10 @@
   /* The reduced-motion reset above removes all transitions. Restore paint
      alone here; neither keyboard focus nor its existing outline is animated. */
   @media (prefers-reduced-motion:reduce){
-    &, &:active{transform:none!important;transition:background-color var(--control-fade) linear,color var(--control-fade) linear,filter var(--control-fade) linear!important}
+    &, &:active{--light-time:var(--control-fade);transform:none!important;transition:background-image 0s var(--wash-hold) allow-discrete,--room-wash-paint var(--control-fade) linear,background-color var(--control-fade) linear,color var(--control-fade) linear,filter var(--control-fade) linear!important}
   }
   :global(html[data-reduced-motion]) &, :global(html[data-reduced-motion]) &:active{
-    transform:none!important;transition:background-color var(--control-fade) linear,color var(--control-fade) linear,filter var(--control-fade) linear!important
+    --light-time:var(--control-fade);transform:none!important;transition:background-image 0s var(--wash-hold) allow-discrete,--room-wash-paint var(--control-fade) linear,background-color var(--control-fade) linear,color var(--control-fade) linear,filter var(--control-fade) linear!important
   }
 }
 /* The switch's whole row now takes the push; do not shrink its lamp twice. */
