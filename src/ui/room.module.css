@@ -867,21 +867,45 @@
   }
   .workmain[data-slab-room] [data-slab] :is(.instrument,small,footer,footer a,footer span){font-size:max(calc(var(--text-min) + .28vh),14px)}
   .workmain[data-slab-room][data-wave] .layers h2+div>*>span:not(:empty):not([aria-hidden]){font-size:max(calc(var(--text-min) + .28vh),clamp(20px,1.58vw,32px))}
-  .workmain[data-slab-room]>.waveTransport{grid-template-columns:minmax(94px,auto) minmax(0,1fr) auto;column-gap:clamp(18px,2.1vw,40px)}
-  .waveTransport>[data-wave-rail]{display:grid;grid-template-columns:auto auto auto auto;gap:0 4px;align-items:center;justify-items:end;color:var(--muted)}
-  [data-wave-rail]>.workflow{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;column-gap:clamp(14px,1vw,20px);flex-wrap:nowrap;border:0;margin:0;padding:0}
+  /* The primary instrument and a quieter, flat action row. The second row
+     starts under the trace; the rate can use both rows without sizing them. */
+  .workmain[data-slab-room][data-wave]>.waveTransport{
+    --primary-h:clamp(64px,6.12svh,70px);--plot-h:5.1vw;
+    grid-template-columns:minmax(0,1.9fr) 72vw minmax(0,.8fr);grid-template-rows:var(--primary-h) var(--touch);
+    gap:0 clamp(16px,1.55vw,30px);position:relative;padding-block:0;border-top-color:transparent
+  }
+  [data-slab-room] .waveTransport>.rate{
+    grid-area:1 / 1 / 3 / 2;align-self:start;justify-self:end;width:max-content;min-width:100%;
+    font-size:3.85vw;line-height:.90;font-weight:470;letter-spacing:-.052em
+  }
+  [data-slab-room] .rate small{font-size:max(var(--text-min),14px);line-height:1.04;margin-top:2px}
+  [data-slab-room] .waveTransport>.signal{grid-area:1 / 2;height:100%;isolation:isolate}
+  /* Both existing SVGs share one vertical display gain. Only the passive
+     plot extends out of the transport, with its bottom ten px above the rail.
+     Its existing time-positioned stem therefore reaches from the dot to the
+     top of the trace without introducing a second playhead or clock. */
+  [data-slab-room] .signal>.plot{position:absolute;inset:auto 0 35px;height:var(--plot-h);pointer-events:none}
+  [data-slab-room] .signalTitle>span:first-child{position:absolute;top:calc(var(--primary-h) - 48px);left:5.25%;line-height:1.02;z-index:2;pointer-events:none}
+  [data-slab-room] .signal>.scrub{position:absolute;inset:calc(100% - 47px) 0 auto;height:var(--touch);margin:0}
+  [data-slab-room] .signal>.edges,[data-slab-room] .signal .readout{position:absolute;left:0;right:0;bottom:2px;line-height:1.04}
+  .waveTransport>[data-wave-rail]{grid-area:2 / 2 / 3 / -1;align-self:stretch;display:flex;align-items:center;gap:clamp(12px,1.15vw,22px);color:var(--muted)}
+  [data-wave-rail]>.workflow{display:flex;flex:0 0 auto;align-items:center;column-gap:clamp(12px,1vw,20px);flex-wrap:nowrap;border:0;margin:0;padding:0}
   [data-wave-rail] :is(.workflow a,h1,summary,summary span){font-size:max(var(--text-min),14px);line-height:1.2;white-space:nowrap}
   [data-wave-rail] :is(.workflow a,summary){display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding:0}
   [data-wave-rail] .workflow h1{color:var(--ink);margin:0;font-weight:550;letter-spacing:-.02em}
   [data-wave-rail] .workflow a{color:var(--muted);text-decoration:none}
-  [data-wave-rail] .workflow a:last-child{color:var(--accent)}
   [data-wave-rail] .workflow a:hover{text-decoration:underline;text-underline-offset:.2em}
-  [data-wave-rail]>details{margin:0 clamp(10px,.9vw,21px) 0 0;padding:0;border:0;min-width:0}
+  [data-wave-rail]>details{margin:0 0 0 auto;padding:0;border:0;min-width:0}
   [data-wave-rail]>details[open]{width:min(35vw,64ch);max-height:34svh;overflow:auto}
   [data-wave-rail]>details summary{list-style:none;cursor:pointer}
   [data-wave-rail]>details summary::before{content:'›';font-size:max(var(--text-min),17px);color:var(--accent)}
   [data-wave-rail]>details[open] summary::before{transform:rotate(90deg)}
-  [data-wave-rail]>button:first-of-type{grid-column:2;grid-row:2}
+  .waveTransport>[data-wave-rail]>button{border:0;background:transparent;padding-inline:0;color:var(--muted);min-width:var(--touch)}
+  .waveTransport>[data-wave-rail]>label{position:absolute;right:0;top:1px;height:var(--primary-h);display:grid;align-items:center}
+  .waveTransport>[data-wave-rail]>label select{
+    appearance:none;text-align:right;font-size:max(14px,var(--text-min));color:var(--ink);background:transparent;
+    border:0;border-radius:0;padding:0 2px;min-width:60px
+  }
   .surface:has(>[data-room-air]) [data-slab-status]{color:var(--muted);font-size:max(var(--text-min),14px);white-space:nowrap}
   .topline>[data-slab-identity]{container:slab-identity / inline-size;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,.8vw,16px);
     margin-inline-start:calc(clamp(14px,1.7vw,34px) - clamp(10px,1.1vw,22px))}
