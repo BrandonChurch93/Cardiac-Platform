@@ -3,6 +3,7 @@ import {parse,type AtRule,type Rule} from 'postcss';
 import {expect,it} from 'vitest';
 import config from '../../config/showcase.json';
 import {wingMost,wingTurnDeg} from '../app/wingFit';
+import {waveMinHeight} from '../app/panelLayout';
 
 // The laptop room. Lead, 6 December 2026, 7:43 AM MT: "The number is 840, as you measured it." A window at least 1440 wide and
 // at least 840 high is wide. These two tests hold the smallest wide window, 1440x840, to the two limits a turned panel answers to: the slant of its text
@@ -12,6 +13,7 @@ import {wingMost,wingTurnDeg} from '../app/wingFit';
 // step at 7:52 AM MT, 6 December 2026, one browser, a fresh arrival at each screen.
 const touch=config.layout.minTouchPx,wide=`(min-width:${config.layout.breakpoints.wide}px)and(min-height:${config.layout.breakpoints.wideMinHeight}px)`;
 const sheet=parse(readFileSync('src/ui/room.module.css','utf8'));
+const waveRoom=`(min-width:${config.layout.breakpoints.wide}px)and(min-height:${waveMinHeight}px)`;
 const flat=(text:string)=>text.replace(/\s+/g,'');
 const pick=(selector:string,media:string|null)=>{
   const found:Record<string,string>[]=[];
@@ -44,11 +46,11 @@ it('holds both FI-4 slabs at the smallest wide window under the kit limit as the
   // FI-4 built on 6 December 2026: 1:35 PM MT, 1440x840, one Chromium.
   // Read row DOMRect, computed tracks, panel offsetWidth/Height and inline lens;
   // CDP border quads gave outer top/bottom and far/near ratios (1:31 PM MT).
-  const fix='[data-slab-room][data-wave]',wing='.workmain'+fix+'>.wings',grid=flat(first(wing,wide,'grid-template-columns')!);
+  const fix='[data-slab-room][data-wave]',wing='.workmain'+fix+'>.wings',grid=flat(first(wing,waveRoom,'grid-template-columns')!);
   const clamp=(v:string)=>{const m=/^clamp\(([\d.]+)px,([\d.]+)vw,([\d.]+)px\)$/.exec(flat(v));expect(m,v).not.toBeNull();return Math.max(+m![1],Math.min(+m![3],+m![2]*w.width/100))};
-  const svh=(prop:string)=>{const v=first(fix+' [data-slab]',wide,prop)!,m=/^([\d.]+)svh$/.exec(v);expect(m,v).not.toBeNull();return +m![1]*w.height/100};
+  const svh=(prop:string)=>{const v=first(fix+' [data-slab]',waveRoom,prop)!,m=/^([\d.]+)svh$/.exec(v);expect(m,v).not.toBeNull();return +m![1]*w.height/100};
   const tracks=/^minmax\(0,min\(([\d.]+)vw,([\d.]+)px\)\)minmax\(0,1fr\)minmax\(0,([\d.]+)vw\)$/.exec(grid);
-  const end=/^(-[\d.]+)vw$/.exec(first(wing,wide,'margin-inline-end')!);expect(tracks).not.toBeNull();expect(end).not.toBeNull();
+  const end=/^(-[\d.]+)vw$/.exec(first(wing,waveRoom,'margin-inline-end')!);expect(tracks).not.toBeNull();expect(end).not.toBeNull();
   const vw=(value:string)=>w.width*Number(value)/100,left=Math.min(vw(tracks![1]),Number(tracks![2])),right=vw(tracks![3]);
   const middle=w.width-2*clamp(first('.workmain',null,'padding-inline')!)-vw(end![1])-2*clamp(first('.wings',null,'column-gap')!)-left-right;
   expect(Math.abs(middle-575.281)).toBeLessThan(1/16);

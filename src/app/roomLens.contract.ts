@@ -3,10 +3,12 @@
 import {readFileSync} from 'node:fs';
 import {parse,type Rule} from 'postcss';
 import {levelHorizon,slabLens} from './roomLens';
+import config from '../../config/showcase.json';
+import {waveMinHeight} from './panelLayout';
 
 const sheet=parse(readFileSync('src/ui/room.module.css','utf8'));
 const selector='.workmain[data-slab-room] [data-slab]';
-const media='(min-width:1440px) and (min-height:840px)';
+const media=`(min-width:${config.layout.breakpoints.wide}px) and (min-height:${waveMinHeight}px)`;
 const compact=(s:string)=>s.replace(/\s/g,'');
 function declaration(s:string,p:string){
   const found:string[]=[];
@@ -23,7 +25,8 @@ export const windows=[
   {width:1920,height:1080,canvas:[490,-93,940,1058],laid:450,top:101.109375,bottom:759.90625,horizon:436,d:937.246},
   {width:1512,height:860,canvas:[386,-74,740,843],laid:355,top:70.46875,bottom:595.0625,horizon:347.5,d:775.317},
   {width:1440,height:900,canvas:[367,-78,706,882],laid:338,top:73.640625,bottom:622.640625,horizon:363,d:809.819},
-  {width:1440,height:840,canvas:[367,-73,706,823],laid:338,top:68.890625,bottom:581.28125,horizon:338.5,d:754.545}
+  {width:1440,height:840,canvas:[367,-73,706,823],laid:338,top:68.890625,bottom:581.28125,horizon:338.5,d:754.545},
+  {width:1440,height:700,canvas:[367,-61,706,686],laid:338,top:60,bottom:487,horizon:282,d:621.303}
 ];
 export function pose(w:typeof windows[number],side:'left'|'right',state='' as string){
   const s=selector+state,hand=side==='right'?selector.replace('[data-slab]','[data-slab="right"]'):selector;
