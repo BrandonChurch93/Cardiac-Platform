@@ -157,8 +157,9 @@ it('goes by the scene\'s visibleThroughBeat and not by the facing of the moment:
 });
 
 // The lead, 10:49 AM MT, 5 December 2026: "`pending` everywhere, the study frame too… One rule, no second case."
-it('says pending from the moment it asks for a picture: when a pointer comes to a spot, leaves it, goes out of the page, or Escape is pressed, on a page whose clock runs and on a page held for study alike', () => {
-  for (const frozen of [false, true]) {
+// Restated by the lead, 5:43:51 AM MT, 6 December 2026, for a page held for study only: there the layer does not wait (index.test.tsx holds it).
+it('says pending from the moment it asks for a picture: when a pointer comes to a spot, leaves it, goes out of the page, or Escape is pressed, on a page whose clock runs', () => {
+  for (const frozen of [false]) {
     oneWaits();
     const p = mount('FI-4', fi4.heartState);
     let now = 0;

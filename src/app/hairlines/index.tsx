@@ -81,6 +81,12 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let resting = false;
   /** A scroll has asked for a picture and none has come since: the word is pending meanwhile. */
   let askedAtScroll = false;
+  /**
+   * The last picture, where it said the page is held for study; null on a page that draws. Under a study frame the scene
+   * draws no picture for an asking, so what the visitor does there is laid out at once from this one (ruling of the lead,
+   * 5:43:51 AM MT, 6 December 2026). It is forgotten at the first picture that is not held and at a change of screen.
+   */
+  let study: {target: EventTarget | null, detail: unknown} | null = null;
   /** The turn of the heart by a hand (turn.ts): while it is on the labels are away. And the pointers that are down on the heart. */
   let turn = noTurn;
   const hands = new Set<number>();
@@ -228,6 +234,9 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     const word: Word = soon || (askedAtScroll && sceneThere()) ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: (rowsOwed && rowsOn) || selected.size > 0 || labels.some(l => l.show === 'load' && layerOn(l.anchor, off)),
       phases: pieces.map(p => p.life.phase), answering: answering(), resting});
     if (root.getAttribute(wordAttribute) !== word) root.setAttribute(wordAttribute, word);
+    // On a page held for study the picture that is waited for will not come: the layer lays out again at once from the
+    // picture it holds, and that layout says the word. On every page that draws, the word waits for the picture as before.
+    if (soon && study) onDrawn(study as unknown as Event);
   };
   /** A scene that cannot start says so on the heart's element, in no event: the word is said again when that element's role changes. */
   const failure = typeof MutationObserver === 'function' && document.documentElement ? new MutationObserver(records => { if (records.some(r => (r.target as Element).id === heartId)) say(); }) : null;
@@ -407,6 +416,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     askedAtScroll = false;
     // A turn by hand (turn.ts): from its first moved picture to the picture in which the heart has settled the labels are away.
     const picture = readPicture((event as CustomEvent).detail);
+    study = picture?.frame.frozen ? {target: event.target, detail: (event as CustomEvent).detail} : null;
     if (picture) {
       turn = turnAt(turn, {rests: picture.steady ? picture.anchors : null, envelope: !!picture.envelope, hand: hands.size > 0, frozen: picture.frame.frozen});
       const at = turn.away ? pageTime(picture) : null;
@@ -532,7 +542,9 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   /**
    * The next picture is asked for because of something the visitor did, and until it comes the labels do not stand: the
    * word is pending from the asking (ruling of the lead, 5 December 2026: everywhere, a page held for study too; one
-   * rule). Where there is no scene, no picture can come and nothing is said.
+   * rule). Where there is no scene, no picture can come and nothing is said. Restated for a page held for study only
+   * (ruling of the lead, 5:43:51 AM MT, 6 December 2026): there `say(true)` lays out at once from the picture held, so
+   * the word does not wait; the asking still goes to the scene, which draws nothing for it.
    */
   const soon = () => { if (!sceneThere()) return; say(true); ask(); };
   const onMove = (e: PointerEvent) => {
@@ -557,7 +569,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    * where the row was. So a scroll asks for one picture, where a row names a site and the band draws rows' lines; however
    * many scrolls come, one asking until that picture has come (ruling of the lead, 5 December 2026). The word is
    * pending from the asking until that picture, whose layout then says it: a reader that waits for `held` is never
-   * handed a line that is off its row. On a page held for study the scene draws none for the asking.
+   * handed a line that is off its row. On a page held for study the scene draws none for the asking: the line is put on
+   * its row at the scroll itself, from the picture held (`study`).
    */
   const onScroll = () => {
     if (askedAtScroll || !sceneThere() || (medium && !medium.matches)) return;
@@ -600,6 +613,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
         pieces = pieces.map(p => p.kind === 'label' && !staying.has(p.id) ? {...p, by} : p);
         for (const l of next) if (!staying.has(l.id) && !pieces.some(p => p.id === l.id)) pieces.push({id: l.id, kind: 'label', label: l, life: unborn, shown: null, by});
         selected.clear();
+        // The picture held is the screen's that was: nothing of the new screen is laid out from it.
+        study = null;
       }
       pieces = pieces.map(p => { const l = next.find(x => x.id === p.id); return l ? {...p, label: l} : p; });
       code = nextCode; state = nextState; labels = next; first = false; key = '';
