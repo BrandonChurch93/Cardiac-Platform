@@ -507,6 +507,9 @@
   .workmain[data-room]>.caseBoard[data-panel-place]>.boardPane{flex:1 1 0;display:flex;flex-direction:column}
   .workmain[data-room]>.caseBoard>.boardPane>*{flex:none}
   .workmain[data-room]>.caseBoard>.boardPane>.caseList{flex:1 1 0;min-height:0;grid-auto-rows:max-content;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin}
+  /* The count of Find a case: the last item of the search line, in the line's own flow, as tall
+     as a field is at least, in the size and the tone the sheet's count has. */
+  .workmain[data-room]>.caseBoard>.boardPane>.filters>span[data-case-count]{flex:none;display:flex;align-items:center;min-height:var(--touch);font-size:var(--text-min);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
   /* A folded panel's chip hangs under the top line's right end. The open panel
      starts under it; the stage is not moved. */
   .surface:has(>.topline>.folds)>.workmain[data-room]>.wings{padding-top:var(--touch)}

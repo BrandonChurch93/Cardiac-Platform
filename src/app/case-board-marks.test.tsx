@@ -74,13 +74,23 @@ describe.each(['wide','medium'] as const)('from the medium breakpoint up (%s)',s
     expect(inside.endsWith(pane)).toBe(true);
     expect(pane.match(/^<section\b[^>]*>/)![0]).not.toContain('data-layout-role');
     // Everything of the board is in the panel, and nothing of it stands after the place.
-    expect(pane).toMatch(/^<section\b[^>]*><div class="[^"]*_boardHead_[^"]*">/);
-    expect(count(pane,/<h2\b/g)).toBe(1);
     if(code==='IN-3'){
-      expect(pane).toMatch(/<div class="[^"]*_filters_[^"]*"><label>Search cases<input/);
+      // No second heading (the lead's ruling of 7:10 PM MT, 5 December 2026): the place's title is the one heading. No
+      // head row, no h2; the panel opens with the search line, and the count is the last thing on that line, in words.
+      expect(pane).not.toMatch(/_boardHead_|<h2\b|Case directory/);
+      expect(pane).toMatch(/^<section\b[^>]*><div class="[^"]*_filters_[^"]*"><label>Search cases<input/);
+      const line=whole(pane,pane.indexOf('<div'));
+      expect(count(line,/<label>/g)).toBe(4);
+      expect(line.endsWith('</label><span role="status" data-case-count="true">'+config.cases.list.length+' cases</span></div>')).toBe(true);
+      expect(count(h,/data-case-count="true"/g)).toBe(1);
       expect(count(pane,/<div class="[^"]*_caseList_[^"]*">/g)).toBe(1);
       expect(count(pane,/<a\b[^>]*class="[^"]*_caseCard_/g)).toBe(config.cases.list.length);
     }else{
+      // IN-2 keeps its head row: the day, the group with its count, and Play the case.
+      expect(pane).toMatch(/^<section\b[^>]*><div class="[^"]*_boardHead_[^"]*"><div><div class="[^"]*_eyebrow_[^"]*">Case directory/);
+      expect(count(pane,/<h2\b/g)).toBe(1);
+      expect(pane).toMatch(/<h2>Upcoming <sup>\d\d<\/sup><\/h2>/);
+      expect(count(h,/data-case-count="true"/g)).toBe(0);
       expect(count(pane,/<div class="[^"]*_tabrow_[^"]*">/g)).toBe(1);
       expect(count(pane,/<div\b[^>]*role="region"[^>]*aria-label="Case gallery"/g)).toBe(1);
       expect(count(pane,/<div class="[^"]*_railControls_[^"]*">/g)).toBe(1);
@@ -169,11 +179,16 @@ it('pins the panel\'s one rule and the rows\' and the list\'s declarations from 
   expect(bodies('.workmain[data-room]>.caseBoard>.boardPane>*')).toEqual(['flex:none']);
   expect(bodies('.workmain[data-room]>.caseBoard>.boardPane>.caseList')).toEqual(['flex:1 1 0;min-height:0;grid-auto-rows:max-content;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin']);
   expect(bodies('.workmain[data-room]>.caseBoard>.caseList')).toEqual([]);
+  // The count on IN-3's search line from the medium breakpoint up (the lead's ruling of 7:10 PM MT, 5 December 2026):
+  // in the line's own flow, its last item, as tall as a field is at least, in the sheet's count's size and tone.
+  expect(bodies('.workmain[data-room]>.caseBoard>.boardPane>.filters>span[data-case-count]')).toEqual(['flex:none;display:flex;align-items:center;min-height:var(--touch);font-size:var(--text-min);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap']);
+  const phone=readFileSync('src/ui/phone.module.css','utf8');
+  expect(phone).toContain('.sheetPanel>[data-case-board] [data-case-count]{font-size:var(--text-min);font-weight:var(--weight-glass);font-variant-numeric:tabular-nums;color:var(--muted)}');
 });
-it('reaches the board\'s panel on the two lists and nothing else: the class is named in three rules and drawn once',()=>{
+it('reaches the board\'s panel on the two lists and nothing else: the class is named in four rules and drawn once',()=>{
   // In the sheets: every rule that names the class hangs it under the board's place in the room.
   const named=rules.filter(r=>/\.boardPane(?![\w-])/.test(r.selector)).map(r=>r.selector);
-  expect(named).toEqual(['.workmain[data-room]>.caseBoard[data-panel-place]>.boardPane','.workmain[data-room]>.caseBoard>.boardPane>*','.workmain[data-room]>.caseBoard>.boardPane>.caseList']);
+  expect(named).toEqual(['.workmain[data-room]>.caseBoard[data-panel-place]>.boardPane','.workmain[data-room]>.caseBoard>.boardPane>*','.workmain[data-room]>.caseBoard>.boardPane>.caseList','.workmain[data-room]>.caseBoard>.boardPane>.filters>span[data-case-count]']);
   for(const dir of ['src/ui','src/app','src/site'])for(const f of readdirSync(dir).filter(f=>f.endsWith('.css')&&f!=='room.module.css'))
     expect(readFileSync(dir+'/'+f,'utf8'),dir+'/'+f).not.toMatch(/boardPane/);
   // In the product: one element is drawn with it, the section the case lists' own component returns where it is not the sheet's.
