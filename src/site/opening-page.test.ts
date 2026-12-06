@@ -52,3 +52,10 @@ it('uses one tracking value and the unscaled typeface at both opening sizes',()=
     expect(type['letter-spacing']).toBeUndefined();
   }
 });
+it('outlines the keyboard-reachable opening nav action without adding a second gold invitation',()=>{
+  const nav=opening+' > .pb-navbar',action=nav+' > a:last-child';
+  expect(declarations(action)).toMatchObject({border:'1px solid currentColor','border-radius':'999px',
+    background:'transparent','white-space':'nowrap','min-height':'44px'});
+  expect(declarations(nav+' nav a')['font-size']).toBe('clamp(14px,1.32vw,29px)');
+  expect(declarations(action+':focus-visible')).toMatchObject({outline:'2px solid var(--accent)','outline-offset':'-3px'});
+});
