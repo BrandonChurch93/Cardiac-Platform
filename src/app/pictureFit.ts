@@ -21,14 +21,16 @@ function tall(e:Element,inside=false){
 // --picture-side, the side that picture may take; it is told again when the window or the
 // figure changes size and when the window's parts change (a control joining the figure).
 // The window is whatever element is given the returned ref, from the commit that mounts it.
-export function usePictureFit(on:boolean){
-  const stop=useRef<(()=>void)|undefined>(undefined);
+// Its height is its own as it stands, unless `windowOf` says otherwise (the sheet below the medium
+// breakpoint: its body as high as it is with the sheet raised, PhoneSheet.tsx).
+export function usePictureFit(on:boolean,windowOf?:(box:HTMLElement)=>number){
+  const stop=useRef<(()=>void)|undefined>(undefined),room=useRef(windowOf);room.current=windowOf;
   return useCallback((box:HTMLElement|null)=>{
     stop.current?.();stop.current=undefined;
     if(!on||!box||typeof ResizeObserver==='undefined'||typeof MutationObserver==='undefined')return;
     const figures=()=>[...box.querySelectorAll<HTMLElement>('figure>canvas')].map(picture=>[picture.parentElement!,picture] as const);
     const fit=()=>{for(const [figure,picture] of figures()){
-      const side=pictureSide(tall(box,true),tall(figure),tall(picture))+'px';
+      const side=pictureSide(room.current?room.current(box):tall(box,true),tall(figure),tall(picture))+'px';
       if(figure.style.getPropertyValue('--picture-side')!==side)figure.style.setProperty('--picture-side',side);}};
     const sizes=new ResizeObserver(fit);
     const watch=()=>{sizes.disconnect();sizes.observe(box);for(const [figure] of figures())sizes.observe(figure);fit()};

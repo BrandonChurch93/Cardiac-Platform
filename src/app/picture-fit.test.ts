@@ -40,7 +40,26 @@ it('measures, in the room only, the window each canvas figure scrolls in and tel
   expect(hook).toMatch(/style\.setProperty\('--picture-side',side\)/);
   expect(hook).toMatch(/new ResizeObserver\(/);expect(hook).toMatch(/new MutationObserver\(/);
   // The working panel is the window; `headed` is true only where the room's panel head stands
-  // over it, so the sheets below the medium breakpoint are not measured.
+  // over it, so the panel measures nothing below the medium breakpoint: there the sheet does (below).
   expect(panel).toMatch(/const pane=usePictureFit\(headed\)/);
   expect(panel).toMatch(/<section ref=\{pane\} className=\{room\.pane\+' '\+css\.panel\}/);
+});
+
+// The lead's ruling of 6:59 PM MT, 5 December 2026: below the medium breakpoint the window is the
+// sheet's body with the sheet raised to its highest stop, the tallest a visitor can give the
+// figure. The picture's side comes from that at rest too, so it does not change as the sheet moves.
+it('below the medium breakpoint the sheet tells each canvas figure the side that fits its body with the sheet raised',()=>{
+  const hook=readFileSync('src/app/pictureFit.ts','utf8'),sheet=readFileSync('src/app/PhoneSheet.tsx','utf8');
+  // The hook takes the height of the window from whoever knows better than the box as it stands.
+  expect(hook).toMatch(/export function usePictureFit\(on:boolean,windowOf\?:\(box:HTMLElement\)=>number\)/);
+  expect(hook).toMatch(/pictureSide\(room\.current\?room\.current\(box\):tall\(box,true\),tall\(figure\),tall\(picture\)\)/);
+  // The sheet gives it its body, and the raised body's room as the window: a sum of the raised top
+  // (sheetBox, from the config's shares), what stands above the body, the body's foot and the safe line.
+  expect(sheet).toMatch(/usePictureFit\(true,raisedBody\)/);
+  // The body's foot is taken where it stands with nothing under the sheet (the lead, 8:34 PM MT, 5 December 2026:
+  // the guide's bar takes room from the sheet's window and never from what the sheet holds).
+  expect(sheet).toMatch(/raisedRoom\(held\?here\.top:box\(el\)\.raisedTop,b\.top-here\.top,plainFoot\(b\.bottom,here\.bottom,screen\),screen-safeInset\(el\)\)/);
+  expect(sheet).toMatch(/screen=el\.ownerDocument\.documentElement\.clientHeight/);
+  // Nothing in that sum reads where the sheet stands now but the parts that move with it and cancel.
+  expect(/const raisedBody=[^;]*;[^;]*;/.exec(sheet)?.[0]??'at').not.toMatch(/sheetAt|sheetOffsetVar|\bat\b/);
 });

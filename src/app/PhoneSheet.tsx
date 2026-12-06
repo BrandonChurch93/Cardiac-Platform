@@ -1,8 +1,9 @@
-import React,{useEffect,useId,useLayoutEffect,useRef} from 'react';
+import React,{useCallback,useEffect,useId,useLayoutEffect,useRef} from 'react';
 import css from '../ui/phone.module.css';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {sheetMotion,reducedMotion} from './phoneMotion';
-import {dragged,guideAimed,guideLeft,keyed,offsetAt,openRow,other,pressed,released,restHolds,sheetBox,standing,stripToggled,type Line,type SheetAt} from './sheetPosition';
+import {dragged,guideAimed,guideLeft,keyed,offsetAt,openRow,other,plainFoot,pressed,raisedRoom,released,restHolds,sheetBox,standing,stripToggled,type Line,type SheetAt} from './sheetPosition';
+import {usePictureFit} from './pictureFit';
 import type {Marker} from './panelLayout';
 // The guide says where it is about to aim: an event on the target, sent before the guide scrolls
 // to it and reads its box (entry.tsx aim; the word is guideAim.ts's). The sheet answers before the event returns.
@@ -63,18 +64,29 @@ type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNo
   // stands above that box, right under the handle, so nothing scrolls under the title.
   lead?:React.ReactNode};
 export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=false,keys=phoneKeys(),mark,strip,lead}:Props){
-  const sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),head=useRef<HTMLElement>(null),bodyId=useId();
+  const sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement|null>(null),head=useRef<HTMLElement>(null),bodyId=useId();
   // The last row, and whether opening it is what raised the sheet.
   const row=useRef<HTMLDivElement>(null),lifted=useRef(false);
   // Whether the guide is what raised the sheet, and the rise it is still drawing.
   const guided=useRef(false),rising=useRef<Animation|null>(null);
   const hand=useRef<{id:number,y:number,offset:number,now:number,lastY:number,lastNow:number,speed:number,moved:number}|null>(null),byHand=useRef(false);
-  const safeInset=()=>{const safe=parseFloat(getComputedStyle(sheet.current!).getPropertyValue(sheetSafeVar));return Number.isFinite(safe)?safe:0};
-  const box=()=>{
+  const safeInset=(el:Element=sheet.current!)=>{const safe=parseFloat(getComputedStyle(el).getPropertyValue(sheetSafeVar));return Number.isFinite(safe)?safe:0};
+  const box=(el:Element=sheet.current!)=>{
     // The shares are of the window's height, as in the style sheet, also where a guide bar or strip shortens the room.
-    const el=sheet.current!,safe=parseFloat(getComputedStyle(el).getPropertyValue(sheetSafeVar));
+    const safe=parseFloat(getComputedStyle(el).getPropertyValue(sheetSafeVar));
     return sheetBox(el.ownerDocument.documentElement.clientHeight,keys.heartTopShare,keys.sheetRestTopShare,Number.isFinite(safe)?safe:0);
   };
+  // A figure in the body is never taller than the body with the sheet raised to its highest stop (the lead,
+  // 6:59 PM MT, 5 December 2026): each canvas figure is told the side its picture may take (pictureFit.ts) from
+  // that room, read from the boxes as they stand and the sheet's own sum, the same wherever the sheet is, so the
+  // picture does not change size as the sheet moves. A held sheet has one stop: its top is where it stands.
+  // The body is given its sheet as its parent: it is mounted before the sheet's own ref is set.
+  // The guide's bar takes room from the sheet's window and never from what the sheet holds (the lead, 8:34 PM MT,
+  // 5 December 2026): the body's foot is taken where it stands with nothing under the sheet (plainFoot), so the
+  // figure is the same size under the guide as plain, and where it is then taller than the window the body scrolls it.
+  const raisedBody=(inner:HTMLElement)=>{const el=inner.parentElement!,here=el.getBoundingClientRect(),b=inner.getBoundingClientRect(),screen=el.ownerDocument.documentElement.clientHeight;
+    return raisedRoom(held?here.top:box(el).raisedTop,b.top-here.top,plainFoot(b.bottom,here.bottom,screen),screen-safeInset(el))};
+  const fit=usePictureFit(true,raisedBody),bodyRef=useCallback((el:HTMLDivElement|null)=>{body.current=el;fit(el)},[fit]);
   // Where the body stands for its lit row with the sheet at `to`: how far it is scrolled. 0 where there is no lit
   // row or the body shows it whole from the top; null where the body at `to` is lower than the row. All of it is
   // read from the boxes as they stand: the sheet's top at `to` is a sum (sheetBox), the handle and the heading above
@@ -307,7 +319,7 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     {!held&&<button type="button" className={css.handle} aria-label={name+' sheet'} aria-expanded={at==='raised'} aria-controls={bodyId}
       onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onClick={click} onKeyDown={key}><i aria-hidden="true"/></button>}
     <header ref={head} className={css.sheetHead}>{heading}</header>
-    <div ref={body} id={bodyId} className={css.sheetBody} data-sheet-body="true" onFocus={focus} onScroll={e=>{last.current=e.currentTarget.scrollTop}}>
+    <div ref={bodyRef} id={bodyId} className={css.sheetBody} data-sheet-body="true" onFocus={focus} onScroll={e=>{last.current=e.currentTarget.scrollTop}}>
       {lead&&<div className={css.sheetLead}>{lead}</div>}
       <div id={panelId} className={css.sheetPanel}>{children}</div>
       <footer className={css.sheetFoot}>{foot}</footer>
