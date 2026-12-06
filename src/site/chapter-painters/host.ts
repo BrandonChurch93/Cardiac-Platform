@@ -98,7 +98,10 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
       release=()=>{fixture.beforeSample=original.before;set?.hide();};
       fixture.beforeSample=(r,c,format)=>{
         if(format==='visitor'){
-          if(!starting){starting=true;void loadOpening().then(m=>{if(!dead)make=m.create;},()=>{});}
+          const doc=host.ownerDocument;
+          if(!starting&&(!doc?.getElementById('pb-first-line')||doc.documentElement.hasAttribute('data-opening-light'))){
+            starting=true;void loadOpening().then(m=>{if(!dead)make=m.create;},()=>{});
+          }
           try{if(!set&&make)set=make(T,atlas.organ);set?.sample(r,c);}
           catch{set?.dispose();set=undefined;make=undefined;}
         }else set?.hide();
