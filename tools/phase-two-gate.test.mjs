@@ -2943,4 +2943,18 @@ describe('a tail of clause names after the reviewed declarations',()=>{
     expect(fixtureNames(withTail(text,[['class','another-clause']]))).toEqual(names);
     expect(fixtureNames(table([['class','another-clause']],["  fx('x', 'wide', {[class]: S})"]))).toEqual(['x-wide']);
   });
+  // The two holds together (the lead's order of 10:20 PM MT, 5 December 2026; the gate's author's description). A tail is other bytes
+  // in tools/layoutcheck/fixtures/index.mjs, so another blob id in that file's row of git's listing, so another pin for the judge. The
+  // row is made here from the frozen text and never from git; the row beside it is a stand-in. The record line names the pin of the
+  // listing without the tail. A judge of the moved pin that exits 1 is then held for both reasons in the one line.
+  it('a tail moves the judge\'s pin; a judge of the moved pin that exits 1 is held for both in one line: it can never verify, and a changed judge needs a fresh recorded pass',()=>{
+    const listing=source=>'100644 blob '+'a'.repeat(40)+'\ttools/layoutcheck/cli.mjs\n100644 blob '+createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex')+'\ttools/layoutcheck/fixtures/index.mjs\n';
+    const recorded=judgePin(listing(text)),moved=judgePin(listing(withTail(text,three))),line={...standInLayout[0],judgePin:recorded};
+    expect(moved).not.toBe(recorded);
+    expect(readPass(standInPass(),{line,judge:{...standInJudge(),pin:recorded}}).verified).toBe(true);
+    const both=readPass(layoutPass({status:1}),{line,judge:{...standInJudge(),pin:moved}});
+    expect(both.verified).toBe(false);
+    expect(both.text).toContain('the judge exited 1; that exit is read for its numbers and can never verify');
+    expect(both.text).toContain('the judge\'s own files at HEAD (tools/layoutcheck without its test files: SHA-256 '+moved+') are not those of the recorded pass ('+recorded+'); a changed judge needs a fresh recorded pass');
+  });
 });
