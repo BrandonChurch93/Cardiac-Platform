@@ -107,8 +107,7 @@ vec3 waveAt(vec2 chart,ivec2 own){
   float rise=smoothstep(0.,waveEnvelope.x,age);
   float cooling=smoothstep(waveEnvelope.x,${glsl(WAVE_LOOK.shoulderEndMs)},age);
   float core=1.-smoothstep(waveEnvelope.x,waveEnvelope.y,age);
-  vec3 heat=mix(vec3(1.,${glsl(WAVE_LOOK.headGreen)},${glsl(WAVE_LOOK.headBlue)}),vec3(1.),cooling);
-  return heat*rise*(waveEnvelope.z*core+waveEnvelope.w*(1.-cooling));
+  return vec3(rise*(waveEnvelope.z*core+waveEnvelope.w*(1.-cooling)));
 }
 `;
 const body=(patch:string,scar:string,channels:string)=>`
@@ -146,18 +145,23 @@ const body=(patch:string,scar:string,channels:string)=>`
             // Only optical scatter may cross a validity boundary; a hot core
             // still requires positive energy from the original arrival field.
             vec3 registered=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
-            float source=registered.r;
+            float source=max(max(registered.r,registered.g),registered.b);
             float core=optics.r*smoothstep(0.,.07,source);
             float scatter=optics.g;
+            // Scalar exposure and saturation only: no independently authored hue.
+            // A black token stays black, including the brightest part of the core.
+            float peak=max(max(tissueAccent.r,tissueAccent.g),tissueAccent.b);
+            vec3 tint=tissueAccent/max(peak,.00001);
+            vec3 warm=peak*pow(tint,vec3(2.4)),hot=peak*pow(tint,vec3(.77));
             float show=tPatch*(1.-fat)*(1.-.79*max(max(vessel.r,vessel.g),max(hC.r,hC.g)));
             float fibre=clamp(.28+.40*tStrand+.27*tVeil+.34*mid,0.,1.);
             float relief=smoothstep(.12,.76,.35*micro.r+.37*tStrand+.20*tVeil+.16*mid);
             vec3 localPigment=clamp(muscle*vec3(7.,19.,15.),vec3(.1),vec3(1.3));
-            muscle+=tPatch*vec3(1.66,.47,.035)*scatter*(.09+.91*relief)*(.24+.76*localPigment);
+            muscle+=tPatch*2.08*warm*scatter*(.09+.91*relief)*(.24+.76*localPigment);
             float collar=core*(1.-core);
-            totalEmissiveRadiance+=show*((vec3(5.1,2.05,.020)*core+vec3(7.,6.0,1.25)*core*core*core
-                                      +vec3(1.7,.62,.004)*collar)*(.67+.33*fibre)
-                                      +vec3(3.20,.85,.009)*scatter*(.12+.88*relief));
+            totalEmissiveRadiance+=show*((6.4*warm*core+8.8*hot*core*core*core
+                                      +2.13*warm*collar)*(.67+.33*fibre)
+                                      +4.0*warm*scatter*(.12+.88*relief));
           }
         }
       }

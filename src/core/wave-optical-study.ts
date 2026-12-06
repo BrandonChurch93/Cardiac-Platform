@@ -24,6 +24,12 @@ export function opticalStudy(T:typeof Three,raw:Uint8Array,w:number,h:number,tic
   }
   const map=new T.DataTexture(pixels,W,H,T.RGFormat,T.UnsignedByteType);
   map.magFilter=map.minFilter=T.LinearFilter;map.needsUpdate=true;
+  const points=collectEmitters(raw,w,h,tick);
+  return opticalFrames(map,pixels,W,H,transmit,points);
+}
+
+/** Place the optical samples. The arrival field is their only clock. */
+export function collectEmitters(raw:Uint8Array,w:number,h:number,tick:number){
   const points:{x:number;y:number;t:number;radius:number;gain:number;scatter:number;nearReturn:number;turn:number}[]=[];
   const index=(x:number,y:number)=>x>=0&&x<w&&y>=0&&y<h?4*(x+y*w):-4;
   const put=(x:number,y:number,radius:number,gain:number,nearReturn=0,turn=0)=>{
@@ -81,6 +87,10 @@ export function opticalStudy(T:typeof Three,raw:Uint8Array,w:number,h:number,tic
     curve(f=>[root+(begin-root)*f,y+.26*Math.sin(Math.PI*2*f)],begin-root,.20,.63);
     rounded([[begin,y],[begin-2,y],[begin-2,s.returnY],[far+2,s.returnY],[far+2,y],[far,y]],.16,.52,k===0);
   });
+  return points;
+}
+
+function opticalFrames(map:Three.DataTexture,pixels:Uint8Array,W:number,H:number,transmit:Float32Array,points:ReturnType<typeof collectEmitters>){
   const lut=Float32Array.from({length:2049},(_,i)=>Math.exp(-i*8/2048));
   const gauss=(q:number)=>q>=8?0:lut[q*256|0];
   const bloom=new Float32Array(W*H),tmp=new Float32Array(W*H);
