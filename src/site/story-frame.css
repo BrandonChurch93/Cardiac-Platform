@@ -111,3 +111,40 @@
   .pb-case-figures > div:last-child { grid-column: 1 / -1; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 14px; }
   .pb-case-figures dd { font-size: clamp(44px, 12vw, 62px); }
 }
+
+/* A real record on a light sheet, paired with the live resting specimen. */
+.pb-story #s-8 h2 { margin-block: clamp(10px, 1.5svh, 18px); }
+.pb-story .pb-plan-sheet {
+  margin-top: clamp(16px, 2.2svh, 28px);
+  padding: clamp(14px, 1.4vw, 26px) clamp(17px, 1.7vw, 32px) 6px;
+  color: #29271f;
+  background: linear-gradient(120deg, #ece8dc, #d9d4c7);
+  border: 1px solid #edeae0;
+  border-radius: 4px;
+  box-shadow: 0 12px 35px rgb(0 0 0 / 16%);
+}
+.pb-sheet-folio, .pb-plan-sheet dl, .pb-plan-sheet .pb-sheet-signature {
+  font-size: max(clamp(13px, .9vw, 17px), var(--text-min));
+}
+.pb-sheet-folio { display: flex; justify-content: space-between; gap: 12px; color: #514c3f; }
+.pb-story .pb-plan-sheet h3 { margin: .24em 0 0; font-size: clamp(26px, 2.4vw, 44px); font-weight: 520; letter-spacing: -.055em; line-height: 1.04; }
+.pb-plan-sheet .pb-sheet-identity { margin-top: 4px; font-size: max(clamp(14px, 1vw, 19px), var(--text-min)); }
+.pb-story .pb-plan-sheet dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0 0; border-top: 1px solid #a49e8d; }
+.pb-plan-sheet dl > div { padding: 5px 0 6px; }
+.pb-plan-sheet dt { color: #5b5548; }
+.pb-plan-sheet dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pb-plan-sheet dl > div:last-child { grid-column: 1 / -1; display: flex; gap: 1em; border-block: 1px solid #bdb7a8; }
+.pb-story .pb-sheet-signature { margin-top: 8px; color: #514c3f; }
+.pb-story .pb-plan-sheet a { display: inline-flex; align-items: center; gap: 8px; color: #3e382a; text-decoration: underline; text-underline-offset: 3px; }
+.pb-story .pb-plan-sheet a:focus-visible { outline-color: #5d492a; }
+.pb-story #s-8 .pb-plan-sheet + a { margin-top: clamp(14px, 2svh, 24px); }
+@media (max-width: 650px) {
+  .pb-story #s-8 { padding: 153px 18px 70px; }
+  .pb-story #s-8 > :first-child { padding: 0; background: transparent; }
+  .pb-story #s-8 h2 { max-width: 8ch; }
+  .pb-story #s-8 > div > p:first-of-type { max-width: 19ch; }
+  .pb-story[data-active-section="S-8"] > .pb-frame { align-items: flex-start; padding: 150px 0 0; }
+  .pb-story[data-active-section="S-8"] > .pb-frame > figure[class] { width: 39%; height: 17svh; align-self: flex-start; }
+  .pb-story .pb-plan-sheet { padding: 12px 15px 2px; }
+  .pb-story #s-8 > div > p:last-child { margin-top: 12px; }
+}

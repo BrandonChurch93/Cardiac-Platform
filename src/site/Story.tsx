@@ -1,6 +1,6 @@
 import React from 'react';
 import {config,sections,sectionPath,screenPath,byCode,demo,word,type Section} from '../app/routes';
-import {display,fill,metricAt} from '../copy/record';
+import {display,fill,metricAt,record as readRecord} from '../copy/record';
 import {RecordPane} from '../app/Workspace';
 import {CaseContext} from '../app/SessionPanels';
 import {approvedPlan} from '../app/caseSession';
@@ -19,6 +19,18 @@ function CaseFigures({section}:{section:Section}){
   return <dl className="pb-case-figures" aria-label="Recorded case figures">{caseFigures.map(([key,label])=><div key={key}>
     <dt>{label}</dt><dd>{display(metricAt(values[key]!))}{key==='lines'&&<small> / {display(metricAt(values.length!))}</small>}</dd>
   </div>)}</dl>;
+}
+function RecordedPlanSheet(){
+  // A read-only excerpt of HO-2, not the visitor's mutable working copy.
+  const sheet=readRecord('HO-2',demo);
+  return <article className="pb-plan-sheet" aria-labelledby="pb-sheet-heading">
+    <div className="pb-sheet-folio"><span>Recorded demo plan</span><span>{demo.id} / {approvedPlan}</span></div>
+    <h3 id="pb-sheet-heading">{sheet.title}</h3>
+    <p className="pb-sheet-identity">{demo.patient} · {demo.procedure}</p>
+    <dl>{sheet.rows.map(r=><div key={r.key}><dt>{r.key}</dt><dd>{r.value}</dd></div>)}</dl>
+    {sheet.note&&<p className="pb-sheet-signature">{sheet.note}</p>}
+    <a href={screenPath('HO-2',demo)}>View plan workspace <span aria-hidden="true">→</span></a>
+  </article>;
 }
 export function OpeningNotice(){
   return <details data-native-demo="" suppressHydrationWarning className={css.nativeDemo} onKeyDown={e=>{
@@ -46,6 +58,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
         {i===0?<h1 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
         <p>{s.code==='S-7'?word('demo-data-site'):fill(s.line,s.values)}</p>
         {s.code==='S-7'&&<CaseFigures section={s}/>}
+        {s.code==='S-8'&&<RecordedPlanSheet/>}
         {s.code==='S-6'&&<div className={css.embedded+' pb-preview'}><small>{word('live-application')}</small><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/><button className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div>}
         <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>
         {i===7&&<p className={css.footline}>{config.brand.footLine}</p>}
