@@ -9,7 +9,7 @@ import {drawnFor, fixture} from './fixtures';
 import {drawnEvent} from './frame';
 import {start} from './index';
 import type {LabelSpec} from './labels';
-import {arrivalMs} from './motion';
+import {arrivalMs, departureMs, stepMs, timings} from './motion';
 import {pressRow} from './press';
 import {standIn, type StandIn} from './stand-in-page';
 import {wordAttribute} from './word';
@@ -343,4 +343,89 @@ describe('when a pane scrolls on a page whose wave is held', () => {
     // And the word does not change.
     expect(word(p)).toBe('held');
   });
+});
+
+// Order of the lead, 6 December 2026: the labels' arrival at the screen, their step, and their layers of the heart.
+const noEnvelope = (p: StandIn, now: number) => { const raw = drawnFor(f, 0, false); p.send(drawnEvent, {...raw, envelope: null, pictureMs: now, frame: {...raw.frame, timeMs: now}}); };
+const partsOf = (p: StandIn, part: string) => p.parts().filter(x => x.part === part).map(x => x.id);
+const leftToRight = () => ['speed-healthy', 'speed-channel', 'wall-thinnest'].sort((a, b) => f.readout.anchors.find(x => x.id === a)!.screen[0] - f.readout.anchors.find(x => x.id === b)!.screen[0]);
+
+it('draws the labels out at the screen\'s first picture with an envelope, though pictures with none came before it; an envelope that returns after a gap fades them in', () => {
+  const p = mount('FI-4', fi4.heartState);
+  noEnvelope(p, 0); noEnvelope(p, tick);
+  expect(p.parts()).toEqual([]);
+  rested(p, 2 * tick); rested(p, 3 * tick);
+  // Drawn out: a dot first, and no line and no figure yet.
+  expect(partsOf(p, 'dot').length).toBeGreaterThan(0);
+  expect(partsOf(p, 'line')).toEqual([]);
+  expect(partsOf(p, 'label')).toEqual([]);
+  for (let now = 4 * tick; now <= 2 * tick + arrivalMs('draw') + 2 * tick; now += tick) rested(p, now);
+  expect(labelsIn(p).map(([, state]) => state)).toEqual(['held', 'held', 'held']);
+  expect(word(p)).toBe('held');
+  // A gap, and the envelope again: every part is there in the next picture but one, fading.
+  const gap = 2000;
+  noEnvelope(p, gap);
+  expect(p.parts()).toEqual([]);
+  rested(p, gap + tick); rested(p, gap + 2 * tick);
+  expect(partsOf(p, 'line').length).toBe(3);
+  expect(partsOf(p, 'label').length).toBe(3);
+  for (let now = gap + 3 * tick; now <= gap + tick + timings.fade + 2 * tick; now += tick) rested(p, now);
+  expect(word(p)).toBe('held');
+});
+
+it('leads the eye across the heart: the labels are drawn out a step apart from left to right, and the last stands when all three stood before', () => {
+  const p = mount('FI-4', fi4.heartState), order = leftToRight(), lines: string[] = [], held: string[] = [], heldAt: number[] = [];
+  for (let now = 0; now <= arrivalMs('draw') + 2 * tick; now += tick / 4) {
+    rested(p, now);
+    for (const id of partsOf(p, 'line')) if (!lines.includes(id)) lines.push(id);
+    for (const [id, state] of labelsIn(p)) if (state === 'held' && !held.includes(id!)) { held.push(id!); heldAt.push(now); }
+    // In the first picture the two to the left have their dots already and the rightmost has nothing yet.
+    if (now === 0) expect(partsOf(p, 'dot').sort()).toEqual(order.slice(0, 2).sort());
+  }
+  expect(lines).toEqual(order);
+  expect(held).toEqual(order);
+  // A step apart, to the quarter of a sixtieth these pictures are apart; the last at a label's own arrival time and no later.
+  heldAt.forEach((at, k) => { const due = arrivalMs('draw') - (2 - k) * stepMs; expect(at).toBeGreaterThanOrEqual(due); expect(at).toBeLessThan(due + tick / 4); });
+});
+
+it('takes a label out when its layer of the heart is switched off, as a label leaves, and brings it back when the layer is on again', () => {
+  const p = mount('FI-4', fi4.heartState), stood = arrivalMs('draw') + 2 * tick;
+  for (let now = 0; now <= stood; now += tick) rested(p, now);
+  expect(word(p)).toBe('held');
+  p.heart.setAttribute('data-layers-off', 'Wave');
+  let now = stood + tick;
+  rested(p, now);
+  expect(labelsIn(p).sort()).toEqual([['speed-channel', 'held'], ['speed-healthy', 'returning'], ['wall-thinnest', 'held']]);
+  expect(word(p)).toBe('pending');
+  for (const until = now + departureMs('draw') + 2 * tick; now <= until; now += tick) rested(p, now);
+  expect(labelsIn(p).sort()).toEqual([['speed-channel', 'held'], ['wall-thinnest', 'held']]);
+  expect(p.parts().filter(x => x.id === 'speed-healthy')).toEqual([]);
+  expect(word(p)).toBe('held');
+  // On again: its dot first, then the whole label.
+  p.heart.setAttribute('data-layers-off', '');
+  rested(p, now); now += tick; rested(p, now);
+  expect(p.parts().filter(x => x.id === 'speed-healthy').map(x => [x.part, x.state])).toEqual([['dot', 'drawing']]);
+  expect(word(p)).toBe('pending');
+  for (const until = now + arrivalMs('draw') + 2 * tick; now <= until; now += tick) rested(p, now);
+  expect(labelsIn(p).sort()).toEqual([['speed-channel', 'held'], ['speed-healthy', 'held'], ['wall-thinnest', 'held']]);
+  // With every layer off the heart carries no label, and the layer says that nothing is owed.
+  p.heart.setAttribute('data-layers-off', 'Wave Scar Channels');
+  for (const until = now + departureMs('draw') + 3 * tick; now <= until; now += tick) rested(p, now);
+  expect(p.parts()).toEqual([]);
+  expect(word(p)).toBe('none');
+});
+
+it('moves no label for a layer: those that stay are where they stood, and the one that returns is where it was', () => {
+  const p = mount('FI-4', fi4.heartState), stood = arrivalMs('draw') + 2 * tick;
+  const places = () => p.words.querySelectorAll('[data-hairline-part]').filter(el => el.getAttribute('data-hairline-part') === 'label').map(el => [el.getAttribute('data-hairline-id'), el.style.left, el.style.top]).sort();
+  let now = 0;
+  for (; now <= stood; now += tick) rested(p, now);
+  const before = places();
+  expect(before.length).toBe(3);
+  p.heart.setAttribute('data-layers-off', 'Wave');
+  for (const until = now + departureMs('draw') + 2 * tick; now <= until; now += tick) rested(p, now);
+  expect(places()).toEqual(before.filter(([id]) => id !== 'speed-healthy'));
+  p.heart.setAttribute('data-layers-off', '');
+  for (const until = now + arrivalMs('draw') + 2 * tick; now <= until; now += tick) rested(p, now);
+  expect(places()).toEqual(before);
 });

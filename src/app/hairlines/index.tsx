@@ -30,9 +30,9 @@ import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
 import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
-import {countAt, labelsFor, type Label} from './labels';
+import {countAt, labelsFor, layerOn, layersOff, layersOffAttribute, type Label} from './labels';
 import {advance, type Piece} from './lives';
-import {timings, unborn, type Look, type Manner} from './motion';
+import {stepMs, timings, unborn, type Look, type Manner} from './motion';
 import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
 import type {Size} from './solver';
 import {inTheWay} from './surfaces';
@@ -68,6 +68,12 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
   let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
+  /** Whether a picture with an envelope has come to this layer at all: the first one is the screen's arrival, and its labels are drawn out (frame.ts, calmFor). */
+  let seenEnvelope = false;
+  /** The layers of the heart that were off in the last picture laid out, as the scene states them on the heart's element. */
+  let off: string[] = [];
+  /** For the layer's word: a row in the page names a site whose layer is on. A row's line whose layer is off is not owed. */
+  let rowsOn = true;
   /** For the layer's word: whether the last picture was laid out, and whether a row's line is owed. */
   let laidOut = false, rowsOwed = false;
   /** For the layer's word: in the last picture a pointer rested on a spot, its time not yet run out, and that rest will bring its label. */
@@ -215,13 +221,16 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    * has asked for a picture keeps the word pending until that picture has come, whoever has the word said meanwhile.
    */
   const say = (soon = false) => {
-    const word: Word = soon || (askedAtScroll && sceneThere()) ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: rowsOwed || selected.size > 0 || labels.some(l => l.show === 'load'),
+    const word: Word = soon || (askedAtScroll && sceneThere()) ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: (rowsOwed && rowsOn) || selected.size > 0 || labels.some(l => l.show === 'load' && layerOn(l.anchor, off)),
       phases: pieces.map(p => p.life.phase), answering: answering(), resting});
     if (root.getAttribute(wordAttribute) !== word) root.setAttribute(wordAttribute, word);
   };
   /** A scene that cannot start says so on the heart's element, in no event: the word is said again when that element's role changes. */
   const failure = typeof MutationObserver === 'function' && document.documentElement ? new MutationObserver(records => { if (records.some(r => (r.target as Element).id === heartId)) say(); }) : null;
   failure?.observe(document.documentElement, {attributes: true, attributeFilter: ['role'], subtree: true});
+  /** A layer of the heart is switched: the scene says so on the heart's element. One picture is asked for, in which the labels of that layer begin to leave or to return; a held wave draws none by itself. */
+  const switching = typeof MutationObserver === 'function' && document.documentElement ? new MutationObserver(records => { if (records.some(r => (r.target as Element).id === heartId)) ask(); }) : null;
+  switching?.observe(document.documentElement, {attributes: true, attributeFilter: [layersOffAttribute], subtree: true});
 
   const mark = (el: Element, item: Piece, part: 'line' | 'dot' | 'label') => {
     el.setAttribute('data-hairline-id', item.id);
@@ -419,12 +428,21 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     const gone = away(layout.solution, [...selected]);
     if (gone.length) pieces = pieces.map(p => gone.includes(p.id) && p.by !== 'unpin' ? {...p, by: 'unpin' as Manner} : p);
     // When the envelope arrives after frames that had none, the labels come in as a fade.
-    const calm: Manner = calmFor(frozen, !!reduced?.matches, afterNoEnvelope);
-    afterNoEnvelope = false;
+    // The screen's first picture with an envelope is its arrival: there they are drawn out.
+    const calm: Manner = calmFor(frozen, !!reduced?.matches, afterNoEnvelope, !seenEnvelope);
+    afterNoEnvelope = false; seenEnvelope = true;
+    // The layers of the heart that are off, as the scene states them. A label, or a row's line, whose layer is off is
+    // not shown: it leaves as a label leaves, and returns as one arrives when its layer is on again. The layout is made
+    // for all of them as before, so no label takes another's place and none moves for a layer.
+    const offNow = layersOff(document.getElementById?.(heartId)?.getAttribute(layersOffAttribute));
+    const lines = linesOn(layout, drawn, asked);
+    const turned = (anchor: string | undefined) => !!anchor && layerOn(anchor, off) !== layerOn(anchor, offNow);
+    const switched = [...lines.filter(l => turned(l.anchor)).map(l => l.id), ...pieces.filter(p => turned(p.shown?.anchor)).map(p => p.id)];
+    off = offNow; rowsOn = sources.some(s => layerOn(s.anchor, off));
     // The presses being answered, as this picture finds them. One whose dot stands whole hands a label that opens now a dot already drawn, however late this picture comes after the lift.
     for (const [id, answer] of answers) answers.set(id, seenAt(answer, now));
     const stands = [...answers].filter(([id, answer]) => standsWhole(answer, now, selected.has(id))).map(([id]) => id);
-    const next = advance(pieces, linesOn(layout, drawn, asked), asked, drawn, now, {calm, closedByKey, pressed: [...selected], stands});
+    const next = advance(pieces, lines.filter(l => layerOn(l.anchor, off)), asked, drawn, now, {calm, closedByKey, pressed: [...selected], stands, stepMs, switched});
     pieces = next.pieces;
     for (const id of next.left) clear(id);
     answered.clear();
@@ -545,7 +563,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       ask();
     },
     stop() {
-      failure?.disconnect();
+      failure?.disconnect(); switching?.disconnect();
       document.removeEventListener(drawnEvent, onDrawn, true);
       document.removeEventListener(PRESS, onPress, true);
       document.removeEventListener(PRESS_END, onPressEnd, true);

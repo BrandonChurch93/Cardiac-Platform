@@ -721,3 +721,16 @@ describe('a site the scene says is not seen', () => {
     }
   });
 });
+
+describe('the first frame of the screen that has an envelope (ruling of the lead, 6 December 2026)', () => {
+  it('draws the labels out, though frames with no envelope came before it; an envelope that returns after a gap keeps the fade', () => {
+    expect(calmFor(false, false, true, true)).toBe('draw');
+    expect(calmFor(false, false, false, true)).toBe('draw');
+    // Told nothing of a first frame, or told it is not the first: the fade, as before.
+    expect(calmFor(false, false, true)).toBe('reduced');
+    expect(calmFor(false, false, true, false)).toBe('reduced');
+    // Less motion and a frame held for study are as they were, first frame or not.
+    expect(calmFor(false, true, true, true)).toBe('reduced');
+    expect(calmFor(true, false, true, true)).toBe('instant');
+  });
+});
