@@ -6,8 +6,8 @@ import {createCutMuscleFinish,createSectionSkin} from './atlas-section-skin';
 import {askForPicture,DRAWN,drawnPictureMs} from './drawn-time';
 import {cubicBezier} from './heart-turn';
 import {reducedMotion} from './reduced-motion';
-import {initial,measuringRim,publish,setting,station,STRUCTURE_SET,type Mode,type Settings} from './structure-measure';
-import {sectionCount,subdivisions,whole,type CaseSurface} from './case-surface';
+import {initial,measuringRim,publish,setting,STRUCTURE_SET,type Mode,type Settings} from './structure-measure';
+import {handStation,sectionCount,subdivisions,whole,type CaseSurface} from './case-surface';
 
 type T3=typeof Three;
 type Atlas={organ:Three.Group;cavities:Three.Group;pointAtTime(p:Three.Vector3,s:number,out?:Three.Vector3):Three.Vector3};
@@ -94,7 +94,7 @@ function make(T:T3,atlas:Atlas){
   // look for that mesh, not a second nearly-identical shell. Never mutate
   // or dispose its borrowed geometry, original material, or visibility bit.
   function show(yes:boolean){if(yes===shown)return;shell!.material=yes?outer.material:nativeMaterial;group.visible=shown=yes;}
-  return {show,apply(mode:Mode,controls:Settings,time:number,ink:number,at=station(controls.depth)){
+  return {show,apply(mode:Mode,controls:Settings,time:number,ink:number,at=handStation(controls.depth)){
     // Odd subdivision preserves every original station centre. Both clipped
     // skins and the true cut face get the same plane, even between stations.
     const count=sectionCount*subdivisions;
@@ -166,7 +166,7 @@ export function withStructureView<F extends Fixture>(T:T3,host:HTMLElement,atlas
       if(start!==null&&(held||paused||reducedMotion()||picture===null||picture-start>=arrivalMs))start=null;
       const ink=start===null?1:arrive(Math.max(0,(picture!-start)/arrivalMs));
       if(mode==='slice'&&plane&&!plane.moving()&&plane.depth()!==controls.depth)plane.peel(controls.depth,false);
-      const at=built&&presentation&&(mode==='slice'||retreat)?plane!.picture(presentation.ms(),held||reducedMotion(),presentation.hand()):station(controls.depth);
+      const at=built&&presentation&&(mode==='slice'||retreat)?plane!.picture(presentation.ms(),held||reducedMotion(),presentation.hand()):handStation(controls.depth);
       const mm=built&&at<whole?built.apply(mode??'slice',controls,time,ink,at):null;built?.show(at<whole);
       if(start!==null)askForPicture(host);
       if(mode){host.dataset.structure=built?mode:'preparing';publish(host,{...controls,mode,ready:!!built,mm});}
