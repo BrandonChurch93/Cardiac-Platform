@@ -79,20 +79,21 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       flesh=mix(flesh,vec3(.31,.145,.076),sept*.28);
       flesh=mix(flesh,vec3(.068,.015,.022),hR.w*.73);
       diffuseColor.rgb=flesh*(1.-.61*hR.z)*(1.-.24*hR.w);
-      float wet=smoothstep(.23,.72,.51*mid+.21*fleck+.14*veil+.08*fat+.12*hC.a);
-      // The clear interstitial film remains smooth over under-surface fibres.
-      // Relief is driven by actual lipid septa, attached fascial fans and broad film pooling.
+      // Stretched rest-space channels run with the local fibre turn. Film collects in
+      // their troughs and along the loaded vessel shoulders; flats break up the reflection.
+      float runnel=grain(fcoord*vec3(.43,1.85,.94)+vec3(3.2,9.1,1.7));
+      float wet=smoothstep(.37,.68,.39*runnel+.24*mid+.15*broad+.10*fleck+.15*veil+.10*yarn+.12*hC.a);
       float relief=.009*yarn+.078*veil+.046*mid+.012*fleck+.0025*fine-.08*sept+.042*vessel.a;
       `);
     s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor=.28+.23*(1.-wet)+.025*fat;`);
+      roughnessFactor=mix(.63,.24,wet)+.015*fat;`);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       normal=microNormal(-vViewPosition,normal,relief);`);
     s.fragmentShader=s.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.079*veil+.064*mid+.018*fleck+.0025*fine-.019*sept);`);
+      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.072*veil+.052*mid+.022*runnel+.018*yarn+.003*fine-.019*sept);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-      material.clearcoat=(.22+.72*wet)*(1.-.48*hR.z);material.clearcoatRoughness=.072+.21*(1.-wet);
-      material.specularColor*=(.73+.33*wet)*(1.-.48*hR.z);`);
+      material.clearcoat=mix(.07,.96,wet)*(1.-.48*hR.z);material.clearcoatRoughness=mix(.34,.064,wet);
+      material.specularColor*=mix(.53,1.06,wet)*(1.-.48*hR.z);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
       reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.25,.095,.044)*edge*(.44+fat);`);
