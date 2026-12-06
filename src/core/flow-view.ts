@@ -1,10 +1,10 @@
 import type {Material,Mesh,Object3D,PerspectiveCamera,WebGLRenderer} from 'three';
 import config from '../../config/showcase.json';
-import type {Asked} from './scene-readout';
 import {reducedMotion} from './reduced-motion';
 
 const offered=new Set(config.cases.list.filter(c=>c.screens.includes('FI-7')).map(c=>c.slug));
-export function flowCase(a:Asked):string|undefined {
+export type FlowRoute={caseId?:string;screen?:string;heartState?:string;section?:string};
+export function flowCase(a:FlowRoute):string|undefined {
   return !a.section&&a.screen==='FI-7'&&a.heartState==='flow'&&a.caseId&&offered.has(a.caseId)?a.caseId:undefined;
 }
 
@@ -18,7 +18,7 @@ const pigment=`
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.49,.72,.81)*(.88+.12*mid),crest*shown*accent);
 `;
 type Fixture={beforeSample(r:WebGLRenderer,c:PerspectiveCamera,f:string):void;dispose():void};
-export function withFlowView<F extends Fixture>(organ:Object3D,fixture:F,route:()=>Asked,held:()=>boolean):F {
+export function withFlowView<F extends Fixture>(organ:Object3D,fixture:F,route:()=>FlowRoute,held:()=>boolean):F {
   const reveal={value:0},live={value:0},materials=new Set<Material>();
   organ.traverse(o=>{const m=o as Mesh;if(m.isMesh&&m.userData.layer==='muscle')
     for(const material of Array.isArray(m.material)?m.material:[m.material])materials.add(material);});

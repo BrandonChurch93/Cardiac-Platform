@@ -1,8 +1,7 @@
 import {afterEach,expect,it,vi} from 'vitest';
 import {Group,Mesh,MeshBasicMaterial} from 'three';
-import {flowCase,withFlowView} from './flow-view';
-import type {Asked} from './scene-readout';
-const route=(caseId='c-0417'):Asked=>({caseId,screen:'FI-7',heartState:'flow',section:undefined});
+import {flowCase,withFlowView,type FlowRoute} from './flow-view';
+const route=(caseId='c-0417'):FlowRoute=>({caseId,screen:'FI-7',heartState:'flow',section:undefined});
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
 it('offers only the app Flow view on a case with that finding',()=>{
   expect(flowCase(route())).toBe('c-0417');expect(flowCase(route('c-0419'))).toBe('c-0419');
