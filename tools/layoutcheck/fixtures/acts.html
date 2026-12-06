@@ -80,6 +80,9 @@
     // other word until the page is loaded again, as the product's held page did after a key in the pass of December 6, 2026. The
     // kit's wait for rest after that key runs out, so the reading's own visit is void. Twin: no-panel, the same page, never void.
     'no-panel-pending': {panels: false, pending: true},
+    // AN UNSTATED VISIT ON THE SAME PAGE (ACTS.md, ruling 61): at the reset key the label layer says "soon", a word that is none
+    // of none, pending, held, so the rest reader calls the look after that key unstated at once and waits for nothing. Not void.
+    'no-panel-foreign': {panels: false, foreign: true},
     'beside': {beside: true},                     // something as bright as tissue lies in the canvas beside the heart, as on the product; the page lights only with the pointer on the heart
     'no-readout': {},                             // addressed as case=no-readout: the scene gives no readout, so the heart's box is not known
     'outline-three': {outline: 'three'},          // its heart.outline is not four finite numbers
@@ -121,7 +124,7 @@
   if (!cases[q]) throw Error('unknown fixture case ' + q);
   const o = {turned: true, faceDeg: 0, back: true, turnMs: 320, backMs: 240, dwellMs: 120, dim: .8, light: 140, glass: true, follow: true, drag: true,
     supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, widthAlone: false, outline: 'heart', heldFrame: false, beside: false,
-    glassIn: 'nearest', crawl: false, through: false, restless: false, pause: true, hang: false, extra: false, cover: null, retitle: false, restate: false, states: 'own', chipSays: 'own', alike: false, chipHolds: 'button', leaves: false, twoCome: false, heldBackMs: 0, heldFaceMs: 0, heldEnds: true, pending: false, ...cases[q], readout: named.startsWith('readout-')};
+    glassIn: 'nearest', crawl: false, through: false, restless: false, pause: true, hang: false, extra: false, cover: null, retitle: false, restate: false, states: 'own', chipSays: 'own', alike: false, chipHolds: 'button', leaves: false, twoCome: false, heldBackMs: 0, heldFaceMs: 0, heldEnds: true, pending: false, foreign: false, ...cases[q], readout: named.startsWith('readout-')};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
   // The band as config/showcase.json gives it (layout.breakpoints: wide 1440 with wideMinHeight 940, medium 1024). The case
   // fold-width-alone lays itself out by the width alone, as a page would that never heard of the height.
@@ -133,6 +136,8 @@
   // The case no-panel-pending: from the reset key on the same element, main, says "pending" (set by main.dataset, the attribute
   // data-hairlines of the line above), and nothing on this page takes the word back. No second element carries the word.
   if (o.pending) addEventListener('keydown', ev => { if (ev.code === 'KeyR' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) main.dataset.hairlines = 'pending'; });
+  // The case no-panel-foreign: the same, with a word the rest reader does not know. The same element, and no second one.
+  if (o.foreign) addEventListener('keydown', ev => { if (ev.code === 'KeyR' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) main.dataset.hairlines = 'soon'; });
   const header = el('header', {'data-layout-role': 'chrome', class: 'top'}, '<span data-layout-role="notice" class="notice">Demo data</span>');
   main.append(header);
   const host = el('div', {id: 'priorbeat-heart'}), canvas = el('canvas'); host.append(canvas); main.append(host);

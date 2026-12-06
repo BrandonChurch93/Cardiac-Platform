@@ -593,11 +593,19 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       four clauses unproven, three of them with the words "The voided reading said not-applicable". Its twin, `no-panel`
       at wide, whose visit is not void: the same three not applicable. On the old seam the first page read not
       applicable three times.
+    - The unstated arm (the lead, December 6, 2026, 6:46 AM MT: "a reading that did not state its ground has not shown
+      'not applicable' either"): `no-panel-foreign` at wide (`fixtures/acts-void.mjs`), the same page whose label layer
+      says "soon" from the reset key on, a word that is none of the three, so the look after that key is unstated at once
+      and the visit is unstated and not void: the four clauses unproven, three of them with the words "The reading said
+      not-applicable" after the kit's sentence for an unstated look. Its twin is the same `no-panel` at wide. On the old
+      seam this page too read not applicable three times.
+    - Known, and left (the lead, 6:46 AM MT): on `no-panel-pending` the words asked of the fold clause's reason end at
+      "The voided reading said not-applicable: " and hold nothing of what the reading said after the colon.
 
 ## What a pass's self-test shows of the acts, and what it does not
 
-A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 77 pages
-(ruling 47). The judge owner's live fixture test judges the same 77 in a part of its own.
+A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 78 pages
+(ruling 47). The judge owner's live fixture test judges the same 78 in a part of its own.
 
 It judges the pages of the reading `sharp` too, after these and in a part of their own (ruling 59); what those show and
 do not show stands in rulings 53 to 60.
@@ -606,14 +614,14 @@ What it shows of the acts, on every pass: each of the four clauses satisfied and
 pointer's light, the fold), and unproven or not applicable where a page is written so; the ink of a dimmed panel at the six
 known opacities (0.5, 0.8 and 1, on flat panels and on turned ones), each held to its own figure; a press that asks for a
 download, refused and counted; a press that moves the address, counted and the page loaded again; and the page that gives no
-readout, unproven in those words. A pass stops at the self-test if one page of the 77 is judged otherwise than written.
+readout, unproven in those words. A pass stops at the self-test if one page of the 78 is judged otherwise than written.
 
 What it does not show: the 16 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
 address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
 real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
 them. Nor does it show the page that never answers (ruling 40): that one too is judged by the acts' own suite alone.
 It costs time: the 45 pages the list held before ruling 41 took 348 to 361 s in the judge owner's live test on the builder's
-machine (December 5, 2026); the 77 it holds now have not been timed there; and a pass's self-test carries them every time.
+machine (December 5, 2026); the 78 it holds now have not been timed there; and a pass's self-test carries them every time.
 
 ## The heart's box, and a held frame
 
