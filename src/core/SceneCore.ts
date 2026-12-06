@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import cfg from '../../config/showcase.json';
 import {samples} from './sampling';
+import {visitorEdgeFragment} from './visitor-edge';
 type Fixture={update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void;
   beforeSample?:(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,format:string)=>void};
 type Factory=(t:typeof THREE,scene:THREE.Scene,c:typeof cfg,options:{heavy:boolean})=>Fixture;
 type Level=keyof typeof cfg.capture.tiers;
+// Width/height of the full-density visitor's scene target, not a canvas DPR.
+// 1.20x is 1.44x the shading area: the recorder and reduced-density visitor remain 1:1.
+const visitorGrid=1.2;
 const v=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const copy=`uniform sampler2D frameMap;uniform float weight;varying vec2 vUv;void main(){gl_FragColor=texture2D(frameMap,vUv)*weight;}`;
 const output=`uniform sampler2D frameMap;uniform vec2 texel;varying vec2 vUv;
@@ -40,6 +44,8 @@ export class SceneCore {
    * page behind shows through without any blend mode. May be set false for one draw to get the opaque picture back. */
   coverage:boolean;
   private presentCover:THREE.ShaderMaterial|null=null;
+  private finerVisitor=false;
+  private contourVisitor=false;
   lastFrame=0; lastWithin=0; tier:Level='draft'; visitorTier='balanced';format='custom';diagnostic='none'; azimuth=0;
   constructor(canvas:HTMLCanvasElement,factory:Factory,heavy=false,coverage=false){
     this.coverage=coverage;
@@ -57,8 +63,8 @@ export class SceneCore {
     this.target=new THREE.WebGLRenderTarget(1,1,rt);this.sum=new THREE.WebGLRenderTarget(1,1,{...rt,depthBuffer:false});
     this.accumulate=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:copy,uniforms:{frameMap:{value:this.target.texture},weight:{value:1}},transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,depthTest:false,depthWrite:false,toneMapped:false});
     this.present=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output,uniforms:{frameMap:{value:this.sum.texture},texel:{value:new THREE.Vector2(1,1)}},depthTest:false,depthWrite:false,toneMapped:true});
-    if(coverage)this.presentCover=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output.replace('gl_FragColor=vec4(c+.035*b,1.);','gl_FragColor=vec4(c+.035*b,clamp(texture2D(frameMap,vUv).a,0.,1.));'),
-      uniforms:this.present.uniforms,depthTest:false,depthWrite:false,toneMapped:true});
+    if(coverage)this.presentCover=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:visitorEdgeFragment,
+      uniforms:{...this.present.uniforms,frameMap:{value:this.sum.texture},edgeEnabled:{value:0},contourEnabled:{value:0},sourcePx:{value:new THREE.Vector2()}},depthTest:false,depthWrite:false,toneMapped:true});
     this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.accumulate);this.quad.frustumCulled=false;this.stage.add(this.quad);
   }
   /** The picture's px, and the camera's proportion. Without `proportion` the camera takes the px' own, w over h, as the film and
@@ -66,7 +72,23 @@ export class SceneCore {
    * step of the fallback) gives the box's proportion, so that the view is the same view whatever the px. `draw` keeps it. */
   size(w:number,h:number,name='custom',proportion?:number){
     this.w=Math.max(1,Math.floor(w));this.h=Math.max(1,Math.floor(h));this.format=name;this.proportion=proportion;
-    this.renderer.setSize(this.w,this.h,false);this.target.setSize(this.w,this.h);this.sum.setSize(this.w,this.h);
+    this.renderer.setSize(this.w,this.h,false);this.sum.setSize(this.w,this.h);
+    if(this.presentCover){
+      // fit() already pays for device density and lowers it on a slow machine.
+      // Never undo that step (or add work to thumbnails or the recorder).
+      const cssWidth=this.renderer.domElement.getBoundingClientRect().width;
+      const cap=cfg.perf.tiers.find(t=>t.id===this.visitorTier)?.pixelRatioMax??1;
+      const full=Math.round(cssWidth*Math.min(window.devicePixelRatio||1,cap));
+      this.contourVisitor=this.coverage&&name==='visitor'&&this.sampleCount()===1;
+      this.presentCover.uniforms.contourEnabled.value=Number(this.contourVisitor);
+      this.presentCover.uniforms.edgeEnabled.value=name==='visitor'&&full>0&&this.w>=full-1?1:0;
+      this.finerVisitor=this.presentCover.uniforms.edgeEnabled.value===1&&this.sampleCount()===1&&
+        Math.max(this.w,this.h)*visitorGrid<=this.renderer.capabilities.maxTextureSize;
+      this.presentCover.uniforms.frameMap.value=this.sum.texture;
+      this.presentCover.uniforms.sourcePx.value.set(0,0);
+    }
+    const sw=this.finerVisitor?Math.round(this.w*visitorGrid):this.w,sh=this.finerVisitor?Math.round(this.h*visitorGrid):this.h;
+    this.target.setSize(sw,sh);
     this.camera.aspect=proportion??this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
     this.present.uniforms.texel.value.set(1/this.w,1/this.h);
   }
@@ -93,7 +115,16 @@ export class SceneCore {
     const records=samples(frame,this.sampleCount(),cfg.film.fps,cfg.capture.shutterDeg);
     const r=this.renderer,cover=this.coverage===true&&!!this.presentCover,backdrop=cover?this.scene.background:null;
     if(cover){this.scene.background=null;r.setClearColor(0x000000,0);}
-    r.info.reset();r.setRenderTarget(this.sum);r.clear(true,false,false);
+    const direct=cover&&(this.finerVisitor||this.contourVisitor)&&records.length===1;
+    // One visitor pose carries no temporal weights to accumulate: present its
+    // source directly. Multiple samples and non-visitor draws keep their sum.
+    if(cover&&(this.finerVisitor||this.contourVisitor)){
+      const u=this.presentCover!.uniforms;
+      u.contourEnabled.value=Number(this.contourVisitor&&direct);
+      u.frameMap.value=direct?this.target.texture:this.sum.texture;
+      u.sourcePx.value.set(direct&&this.finerVisitor?this.target.width:0,direct&&this.finerVisitor?this.target.height:0);
+    }
+    r.info.reset();if(!direct){r.setRenderTarget(this.sum);r.clear(true,false,false);}
     this.quad.material=this.accumulate;this.accumulate.uniforms.weight.value=1/records.length;
     const tangent=Math.tan(this.camera.fov*Math.PI/360);
     const z=this.fieldWidthMm===null?290*Math.tan(35*Math.PI/360)/tangent:this.fieldWidthMm/(2*this.camera.aspect*tangent);
@@ -109,7 +140,7 @@ export class SceneCore {
       // It must restore its renderer state before the ordinary scene draw.
       this.fixture.beforeSample?.(r,this.camera,this.format);
       r.setRenderTarget(this.target);r.clear();r.render(this.scene,this.camera);
-      r.setRenderTarget(this.sum);r.render(this.stage,this.screenCam);
+      if(!direct){r.setRenderTarget(this.sum);r.render(this.stage,this.screenCam);}
     }
     this.camera.clearViewOffset();this.quad.material=cover?this.presentCover!:this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
     if(cover){this.scene.background=backdrop;r.setClearColor(0x000000,1);}

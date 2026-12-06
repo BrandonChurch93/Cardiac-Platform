@@ -8,7 +8,8 @@ import {fixed,type Marker} from './panelLayout';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {PhoneHead,type HeadLink} from './PhoneHead';
 import {PhoneSheet} from './PhoneSheet';
-import {LayerMarks,type LayerMark} from './LayerMarks';
+import {LayerMarks,sceneMarks,type LayerMark} from './LayerMarks';
+import {useLayers} from './LayerPanel';
 import {BeatLine,BeatFacts} from './BeatLine';
 import {type Beat} from './beat';
 import {heartAimVar,heartFillVar,heartMeasure,heartMiddleVar} from './heartFit';
@@ -49,6 +50,10 @@ export type PhoneRoomProps={
   slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,
   keys?:PhoneKeys,
 };
+function SceneLayerMarks({layers}:{layers:LayerMark[]}){
+  const scene=useLayers();
+  return <LayerMarks layers={sceneMarks(layers,scene)}/>;
+}
 export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,beat,sheetMark,strip,list=false,play,slot,open,keys=phoneKeys()}:PhoneRoomProps){
   const [moved,setAt]=useState<SheetAt>('rest'),at:SheetAt=list?'raised':moved;
   const raised=at==='raised'&&!list;
@@ -75,7 +80,7 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
       <div className={css.low} inert={raised}>
         {/* The band's painted rows in one box, which carries the band's one mark; the line inside carries none. */}
         <div className={css.band} data-band-rows="true" {...fixed('chrome')}>
-          {layers.length>0&&<LayerMarks layers={layers}/>}
+          {layers.length>0&&<SceneLayerMarks layers={layers}/>}
           <BeatLine beat={beat} trace={trace} inBand/>
         </div>
       </div>

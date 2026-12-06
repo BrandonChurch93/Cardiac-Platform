@@ -1,4 +1,5 @@
 import config from '../../config/showcase.json';
+import {bandQueries} from '../app/panelLayout';
 import {SceneCore} from './SceneCore';
 import type {makeAtlasWith} from '../world/heart/atlas-scene';
 import {createHeartFloor} from '../world/room/heart-floor';
@@ -7,6 +8,9 @@ import {cardsFailed,cardsOwed as cardsAreOwed,whenCardClaims} from './case-atlas
 import {isFloorRoute, visitorFloorPass} from './visitorFloor';
 import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-detail';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
+import {withChapterPainters} from '../site/chapter-painters/host';
+import {withFlowView} from './flow-view';
+import {withStructureView} from './structure-view';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,measureHeart,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutRing,type ReadoutSources} from './scene-readout';
@@ -29,6 +33,7 @@ import {pointerRingScene} from './pointer-ring-scene';
 import {pointerLightScene} from './pointer-light-scene';
 import './pointer-light.css';
 import {tissueLayers} from './tissue-layers';
+import {layerReceipt} from './layer-receipt';
 import {REASON_CLASS,type LayerReason} from './tissue-reasons';
 import {CARDS_FAULT_IMAGE,WAITS_CARDS,WAITS_PICTURE,waitsFor} from './ready-waits';
 import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-levels';
@@ -106,11 +111,13 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   // The layers in the tissue (src/core/tissue-layers.ts): their term is put in the muscle's program here, at the heart's making and
   // before its first picture. Nothing of theirs is loaded until the heart carries a case and has been drawn once.
   let tissue:ReturnType<typeof tissueLayers>|undefined;
+  let chapterHeld=()=>false;
   const core=new SceneCore(canvas,(t,scene,cfg,options)=>{
     const atlas=makeAtlasHeart(t,scene,cfg,options);
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
-    return {...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}};
+    const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
+    return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked),config.heart.beat.restBpm,()=>chapterHeld());
   },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];
   const dispose=()=>{for(const release of cleanup.splice(0).reverse())release();};
@@ -159,6 +166,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // on one step (lead, 6:07 PM MT, 4 December 2026): after time off screen, a hidden tab or a long frame the next picture is where
     // the beat has got to, in step with the page's own beat line, with no new event. Nothing is drawn while off screen, as before.
     const controls=beatControls(BEAT_LENGTH_MS);let followed=false;
+    chapterHeld=()=>fixed!==null||!controls.playing();
     // THE LAYERS IN THE TISSUE (kit/02-SUBJECT.md lines 32 and 33; lead, 12:58 AM and 1:22 AM MT, 5 December 2026). What is asked is
     // read from three places: the state the screen asks (`data-heart-state`), the switches that are off (`controls`), and the
     // channel picked in the list (`channel` in the scene event's detail, or `data-channel`). How strongly each layer shows at a
@@ -170,15 +178,17 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // `data-tissue-layers` on the heart's element: the layers whose strength is above 0 in the last picture drawn, lower case, in
     // the kit's order, one space between, empty when none. It is written when that picture is drawn, not when it is asked.
     const levels=makeLevels();let layersSettled=true,channel='',layersDrawn='';
+    const receipt=layerReceipt(host.dataset);cleanup.push(receipt.clear);
     // `pictured`: the heart's first picture has been drawn. On a moving page that is when the element says `data-heart-ready`.
     let pictured=false;
+    const wantsWave=()=>(asked.screen==='FI-4'||asked.section==='S-4')&&asked.heartState==='wave'&&!controls.state().layersOff.includes('Wave');
     // WHY NO LAYER IS DRAWN, as one code of the closed list in tissue-layers.ts; null when the last picture carried one. Read from
     // what is asked, what the glue can do and what the last picture was given: never from a mark on the page.
     const layerReason=():LayerReason|null=>{
       if(!tissue)return 'no-heart';
-      if(!shownNames(layersWanted({state:asked.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
+      if(!wantsWave()&&!shownNames(layersWanted({state:asked.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
       if(!asked.caseId)return 'no-case';
-      return tissue.cannot()??(layersDrawn?null:'not-drawn-yet');
+      return tissue.cannot()??(wantsWave()?tissue.waveReason?.():null)??(layersDrawn?null:'not-drawn-yet');
     };
     // THE READY MARK ON A HELD PAGE (lead, 2:29 AM MT, 5 December 2026: "data-heart-ready is set only when every layer the state
     // asks for is drawn. Moving pages unchanged."). The term is carried from the making, so the first picture goes before the
@@ -231,6 +241,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     let marked=false,sortIfDue:(meshes?:EnvelopeInput['meshes'])=>void=()=>{};
     const sayReady=()=>{
       const reason=layerReason(),kind=reason===null?null:REASON_CLASS[reason],fault=kind==='fault'&&reason!==null?reason:undefined;
+      receipt.reason(reason);
       if(fault!==saidFault){saidFault=fault;if(fault)host.dataset.tissueFault=fault;else delete host.dataset.tissueFault;}
       let layer:LayerReason|null=null;
       if(fixed!==null)layer=kind==='waiting'||kind==='fault'?reason:layersSettled?null:'not-drawn-yet';
@@ -259,7 +270,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // Nothing can be drawn yet, or the heart carries another case: no layer is asked, so the next one comes in from nothing.
       if(!tissue?.ready()){if(levels.ask(NO_LAYERS,now,'at once'))layersSettled=false;sayReady();return;}
       const how:How=fixed!==null?'at once':reducedMotion()?'reduced':'moving';
-      if(levels.ask({state:asked.heartState??'',off:controls.state().layersOff,channel},now,how))layersSettled=false;
+      if(levels.ask({state:asked.heartState??'',screen:asked.screen,section:asked.section,off:controls.state().layersOff,channel},now,how))layersSettled=false;
       sayReady();
     };
     // The engine's wall, the map and the worker that asks the registration: loaded when the heart carries a case and its first
@@ -402,6 +413,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const glow=document.createElement('div');glow.setAttribute('data-pointer-glow','');glow.setAttribute('aria-hidden','true');
       document.body.append(glow);cleanup.push(()=>glow.remove());
       let litPanel:HTMLElement|null=null;
+      // CaseHome.module.css paints the story, not the two layout wings, at
+      // this size only. The existing room-glass mark names the painted child.
+      const wideHome=typeof matchMedia==='function'?matchMedia(bandQueries(config.layout.breakpoints).wide):null;
       cleanup.push(()=>{litPanel?.removeAttribute('data-pointer-lit');if(host.dataset.pointerLit!==undefined)delete host.dataset.pointerLit;});
       return {
         panels():LivePanel<HTMLElement>[]{
@@ -412,8 +426,15 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
             if(!GLASS_ROLES.includes(role))continue;
             // The mark may sit on a panel's content, inside the element that draws its glass. Where the page names that element
             // (`data-pointer-glass`, on the panel or around it), its box is the glass; otherwise the marked element's own box is.
-            const r=(element.closest<HTMLElement>('[data-pointer-glass]')??element).getBoundingClientRect();
-            found.push({element,id:element.id||null,role,opened:Number(element.dataset.layoutOpened)||0,box:[r.left,r.top,r.right,r.bottom]});
+            let owner=element;
+            if(wideHome?.matches&&(element.id==='panel-views'||element.id==='panel-record')&&element.closest('main[data-room] > [data-case-home]')){
+              if(element.id==='panel-record')continue; // free-standing type, not glass
+              const story=element.querySelector<HTMLElement>('[data-room-glass="left"]');
+              if(!story)continue;
+              owner=story;
+            }
+            const r=(owner===element?element.closest<HTMLElement>('[data-pointer-glass]')??element:owner).getBoundingClientRect();
+            found.push({element:owner,id:element.id||null,role,opened:Number(element.dataset.layoutOpened)||0,box:[r.left,r.top,r.right,r.bottom]});
           }
           return found;
         },
@@ -520,7 +541,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(light&&heart)lamp.show(lampLevel,lampPoint,heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera);
       if(light&&heart)ringScene.show(ringShown,{view:ringView,rest:ringHit,normal:ringHit?ringSurface:null},heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera,ringBox?ringBox[3]:0);
       // The layers as they stand at this picture's own time. The mark is written after the picture that carries them.
-      const layersShown=tissue?.show(levels.at(pictureMs),asked.screen)??'';layersSettled=!levels.moving(pictureMs);
+      // The exact simulation time used by the following draw, not the presentation/RAF clock.
+      const beatMs=config.cases.wren.patient.beatLength.value;
+      const wave=wantsWave()?{ms:(frame()+within())*1000/config.film.fps%beatMs,changed:()=>{layersSettled=false;sayReady();}}:undefined;
+      const layersShown=tissue?.show(levels.at(pictureMs),asked.screen,wave,asked.section)??'';layersSettled=!levels.moving(pictureMs);
       core.draw(frame(),within());picturesDrawn++;lampDirty=false;lampDrawn=clock();
       // The ring as this picture carries it: the mark and the readout say it; the gap to this picture's end is taken.
       const laid=light?ringScene.drawn(core.camera):null;
@@ -534,6 +558,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         ringPictureAt=lampDrawn;ringSince=ringRunning?{at:lampDrawn,run:true}:null;
       }
       layersDrawn=layersShown;if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;
+      receipt.picture(layersShown);
       // The heart turned or was zoomed under a pointer that stood still: the point under it is looked for again at the next callback.
       if(light&&(core.azimuth!==lampAzimuth||widthAsked!==lampWidth)){lampAzimuth=core.azimuth;lampWidth=widthAsked;light.sceneMoved();}
       drawn();sayReady();sortIfDue(shown?.meshes);
@@ -572,7 +597,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // `data-rendered-state` stays "study" (lead, 12:58 AM MT, 5 December 2026): what the tissue shows is said by `data-tissue-layers`.
     const beat=(event?:Event)=>{
-      asked=askedOf(host,(event as CustomEvent<unknown>|undefined)?.detail);
+      const previous=asked;asked=askedOf(host,(event as CustomEvent<unknown>|undefined)?.detail);
+      if(previous.screen!==asked.screen||previous.caseId!==asked.caseId||previous.section!==asked.section)
+        light?.screenChanged(element=>element.isConnected);
+      receipt.begin(asked.caseId,asked.screen,asked.heartState);
       core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState=RENDERED_STATE;placed();refreshFloor();
       // The channel picked in the list: "1", "2", "3", or "" for none; from the event's detail, or the element's own mark.
       const picked=((event as CustomEvent<unknown>|undefined)?.detail as {channel?:unknown}|null|undefined)?.channel;
@@ -660,9 +688,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const detail=(event as CustomEvent<unknown>).detail as {view?:unknown;atOnce?:unknown}|null;
       if(detail?.view==='reset'){reset(detail.atOnce===true,event.timeStamp);return;}
       // Layer switches are stated on the element: `data-layers-off` lists the layers asked off, in the kit's order, separated by
-      // spaces; empty when all are on. The Scar and Channels switches change the drawing (`askLayers`); the scene has no wave yet
-      // and no switch for fat or vessels.
-      const layersOff=()=>{host.dataset.layersOff=controls.state().layersOff.join(' ');askLayers();};
+      // spaces; empty when all are on. A wave switch owes a picture even when the clock is paused.
+      const layersOff=()=>{
+        if(asked.screen==='FI-4'&&asked.heartState==='wave'&&(event as CustomEvent).detail?.layer==='Wave')layersSettled=false;
+        host.dataset.layersOff=controls.state().layersOff.join(' ');askLayers();
+      };
       // Under ?studyFrame=N the held frame wins: the controls change nothing, not the clock, not a pixel. One thing is taken of an event
       // there, its layer switch ({layer,enabled}) and nothing else of it (lead, 12:48 AM MT, 5 December 2026: what reads a held frame
       // must be able to ask a layer off). A held frame that is sent no switch is as it was: the element carries no data-layers-off.

@@ -55,9 +55,22 @@ const point = (v: unknown): v is Pt => Array.isArray(v) && v.length === 2 && isP
  * with no envelope nothing is drawn (ruling of the lead). No other box is taken in its place and none is remembered.
  */
 export function readDrawn(detail: unknown): Drawn | null {
+  const picture = readPicture(detail);
+  return picture?.envelope ? {...picture, envelope: picture.envelope} : null;
+}
+
+/** A picture as its event states it, with or without an envelope: its times, its sites, and its envelope or null. */
+export type Picture = Omit<Drawn, 'envelope'> & {envelope: Box | null};
+
+/**
+ * The payload of a drawn-frame event without its envelope: the picture's times and its sites, checked as `readDrawn`
+ * checks them. Null when it is not one. For the one thing a picture with no envelope is read for: a label that is
+ * already leaving for a turn by hand is drawn at its last known place for what is left of its leaving time, and its dot
+ * follows the tissue meanwhile (ruling of the lead, 3:52 AM MT, 6 December 2026). Nothing is laid out from it.
+ */
+export function readPicture(detail: unknown): Picture | null {
   const d = detail as {frame?: {index?: unknown, frozen?: unknown, timeMs?: unknown}, pictureMs?: unknown, envelope?: unknown, anchors?: unknown};
-  if (!d || typeof d !== 'object' || !Array.isArray(d.anchors) || !box(d.envelope)) return null;
-  const envelope = d.envelope;
+  if (!d || typeof d !== 'object' || !Array.isArray(d.anchors)) return null;
   const anchors: DrawnAnchor[] = [];
   let steady = true;
   for (const raw of d.anchors as {id?: unknown, screen?: unknown, rest?: unknown, travel?: unknown, facing?: unknown, visibleThroughBeat?: unknown}[]) {
@@ -69,7 +82,7 @@ export function readDrawn(detail: unknown): Drawn | null {
   return {
     frame: {index: number(d.frame?.index) ? d.frame.index : 0, frozen: d.frame?.frozen === true, timeMs: number(d.frame?.timeMs) ? d.frame.timeMs : null},
     pictureMs: number(d.pictureMs) ? d.pictureMs : null,
-    envelope, anchors, steady,
+    envelope: box(d.envelope) ? d.envelope : null, anchors, steady,
   };
 }
 
@@ -91,7 +104,7 @@ export function onWindow(shift: Pt, at: Pt, viewport: Size): {shift: Pt, width: 
  * not hold, slow or hurry a label. A frame held for study has no motion and needs no time. Any other frame without a
  * picture time gives none and is not drawn: the wave's time is never taken in its place.
  */
-export function pageTime(drawn: Drawn): number | null {
+export function pageTime(drawn: Picture): number | null {
   return drawn.pictureMs ?? (drawn.frame.frozen ? 0 : null);
 }
 
@@ -99,9 +112,12 @@ export function pageTime(drawn: Drawn): number | null {
  * The manner of whatever begins to move on this frame. A frame held for study has no motion. A visitor who asked for
  * less motion gets fades. And on the first frame that carries an envelope after frames that carried none, the labels
  * come in as a fade of `motion.reduced.fadeMs` and are not drawn out one part after another (ruling of the lead).
+ * `first`: this is the first frame with an envelope the layer has had at all, the screen's arrival. There the labels are
+ * drawn out, whatever frames came before it; an envelope that returns after a gap has the fade (ruling of the lead,
+ * 6 December 2026).
  */
-export function calmFor(frozen: boolean, reducedMotion: boolean, afterNoEnvelope: boolean): 'instant' | 'reduced' | 'draw' {
-  return frozen ? 'instant' : reducedMotion || afterNoEnvelope ? 'reduced' : 'draw';
+export function calmFor(frozen: boolean, reducedMotion: boolean, afterNoEnvelope: boolean, first = false): 'instant' | 'reduced' | 'draw' {
+  return frozen ? 'instant' : reducedMotion || (afterNoEnvelope && !first) ? 'reduced' : 'draw';
 }
 
 /**

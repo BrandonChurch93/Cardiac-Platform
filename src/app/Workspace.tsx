@@ -2,6 +2,7 @@ import React,{useContext,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
+import {initial,reading,STRUCTURE_SET,STRUCTURE_STATE,type Reading,type Settings} from '../core/structure-measure';
 import {approvedPlan} from './caseSession';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport,layerNames,LayerIcon,schematic} from './Wave';
@@ -18,14 +19,54 @@ import {useBand} from './useBand';
 import {useSheetFit} from './useSheetFit';
 import {useWingFit} from './wingFit';
 import followUp from './FollowUpChecks.module.css';
+import {CaseReadings,CaseStory,StudyEntrances} from './CaseHome';
+import {useArrive} from './arrive';
 
 type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
-export function RecordPane({screen,patient,layout}:{screen:Screen,patient?:Case,layout?:Marker}) {
+function StructureTools({screen,caseId,glass=false}:{screen:string;caseId:string;glass?:boolean}){
+  const [values,set]=useState<Reading|null>(null),measure=screen==='FI-10';
+  const pointerStart=useRef<EventTarget|null>(null);
+  useEffect(()=>{
+    const sync=()=>{const host=document.getElementById('priorbeat-heart'),r=host&&reading(host);
+      if(r&&r.mode===(measure?'measure':'slice'))set(r);};
+    const down=(e:PointerEvent)=>{pointerStart.current=e.target;};
+    document.addEventListener('pointerdown',down,true);document.addEventListener(STRUCTURE_STATE,sync);sync();
+    return ()=>{document.removeEventListener('pointerdown',down,true);document.removeEventListener(STRUCTURE_STATE,sync);};
+  },[caseId,measure]);
+  function slider(key:keyof Settings,label:string){
+    return <label style={{display:'grid',gridTemplateColumns:'minmax(75px,auto) 1fr',alignItems:'center',gap:12,minHeight:'var(--touch)',fontSize:'var(--text-min)'}}>
+      <span>{label}</span><input aria-label={label} type="range" min="0" max="100" step="1" value={values?.[key]??initial[key]}
+        disabled={!values?.ready} style={{width:'100%',minWidth:0,height:'var(--touch)',accentColor:'var(--accent)'}}
+        onMouseDownCapture={e=>{
+          // A sheet raised on touch-up may put a slider under that same tap's
+          // compatibility mousedown. It did not begin an edit on this slider.
+          if(typeof PointerEvent!=='undefined'&&e.detail>0&&pointerStart.current!==e.currentTarget)e.preventDefault();
+        }}
+        onChange={e=>{const value=Number(e.currentTarget.value);set(v=>v?{...v,[key]:value}:v);
+          document.getElementById('priorbeat-heart')?.dispatchEvent(new CustomEvent(STRUCTURE_SET,{detail:{screen,caseId,key,value}}));}}/>
+    </label>;
+  }
+  const Glass=glass?'div':'section';
+  const title=<div className={css.instrument} style={glass?{letterSpacing:'.01em'}:undefined}>{measure?'Atlas measurement':'Atlas section'}</div>;
+  const amount=measure&&<h2 style={glass?{margin:0}:undefined}><span data-atlas-measure="true">{values?.mm!=null?values.mm.toFixed(1)+' mm':values?.ready?'No open rim':'Preparing section'}</span></h2>;
+  return <Glass aria-label={measure?'Atlas caliper':'Atlas section'} role={glass?'region':undefined} data-atlas-tool-glass={glass||undefined} data-room-glass={glass?'left':undefined}
+    className={glass?css.pane:undefined} style={glass?{padding:'14px 16px',fontWeight:'var(--weight-glass)'}:{paddingBottom:14,marginBottom:15,borderBottom:'1px solid var(--line)'}}>
+    {glass?<div className={css.panelHead} style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8,flexWrap:'wrap',marginBottom:7}}>{title}{amount}</div>:<>{title}{amount}</>}
+    {slider('depth','Peel depth')}
+    {measure&&<>{slider('a','Endpoint A')}{slider('b','Endpoint B')}
+      <p>Chamber-rim point gap tracks the beat. Pause holds it. Not saved to the case.</p></>}
+  </Glass>;
+}
+export function RecordPane({screen,patient,layout,toolsElsewhere=false}:{screen:Screen,patient?:Case,layout?:Marker,toolsElsewhere?:boolean}) {
   const {book}=useContext(CaseContext);
   const {title,rows,note}=record(screen.code,patient);
   const [detail,setDetail]=useState(false),[tab,setTab]=useState(0);
   const options=['Empty','Loading','Interrupted'];
+  if(screen.code==='FI-1'&&patient?.slug===demo.slug)return <section className={css.pane} aria-label={title} {...layout}><CaseReadings rows={rows} patient={patient}>
+    {book.current&&<ReviewLog s={book.current}/>}<a className={css.textLink} href={screenPath('TW-1',demo)}>Review this case’s scan series →</a>
+  </CaseReadings></section>;
   return <section className={css.pane} aria-label={title} {...layout}>
+    {!toolsElsewhere&&patient?.screens.includes(screen.code)&&(screen.code==='FI-9'||screen.code==='FI-10')&&<StructureTools screen={screen.code} caseId={patient.slug}/>}
     <div className={css.instrument}><span className={css.light}/><span>Record / {patient?.patient??screen.name}</span></div>
     <h2>{title}</h2>
     {screen.code==='SY-1'&&note&&<p>{note}</p>}
@@ -46,7 +87,6 @@ export function RecordPane({screen,patient,layout}:{screen:Screen,patient?:Case,
     </section>}
     {screen.code!=='SY-1'&&note&&<p>{note}</p>}
     {screen.code==='PL-7'&&patient?.data==='calloway'&&patient.slug===screen.case&&<RingSchematic count={recordedRingCount()}/>}
-    {screen.code==='FI-1'&&patient?.slug===demo.slug&&<>{book.current&&<ReviewLog s={book.current}/>}<a className={css.textLink} href={screenPath('TW-1',demo)}>Review this case’s scan series →</a></>}
     {screen.code==='PL-2'&&patient?.data==='wren'&&<><button className={css.textLink} aria-expanded={detail} onClick={()=>setDetail(!detail)}>{detail?'Hide line detail':'Inspect the lines'} <span>{detail?'−':'+'}</span></button>{detail&&<dl>{config.cases.wren.plans.v2.lineList.map(l=><div key={l.name}><dt>{l.name}</dt><dd>{l.length.value} {l.length.unit} · {l.place}</dd></div>)}</dl>}</>}
   </section>;
 }
@@ -105,6 +145,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // The bottom line's beat: one per case, for whichever line the size mounts (the
   // phone room's below medium). Made here because a hook may not follow the branch below.
   const beat=useBeat(p);
+  useArrive(s.code+(p?.slug??''));
   // Below the medium breakpoint the room is PhoneRoom's: its own head, the heart, the
   // layer marks, the one-row bottom line and the sheet. On the two case lists the list is the sheet's content.
   // The sheet is the surface there, so the one "sheet" mark goes to the sheet's own element and the pane
@@ -155,6 +196,11 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const footItems=<>{links}{limits}{tools&&<SessionTools screen={s} inPanel={!footInRow}/>}</>;
   const panelFoot=footInRow?undefined:<div className={css.panelFoot}>{footItems}</div>;
   const onLeft=!rightShown,leftHead=onLeft?panelHead:undefined,leftFoot=onLeft?panelFoot:undefined;
+  const caseHome=s.code==='FI-1'&&p?.slug===demo.slug&&band==='wide';
+  const viewList=<div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>;
+  const leftCaliper=s.code==='FI-10'&&band==='wide'&&!!leftShown&&!!rightShown&&p?.screens.includes(s.code);
+  const viewsPane=leftShown&&<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown} data-room-glass={caseHome?undefined:'left'}>{leftHead}{caseHome?<CaseStory patient={p!}>{viewList}</CaseStory>:s.code==='HO-2'&&p?.slug===demo.slug&&rightShown?<details data-sheet-nav="true"><summary>Handoff views</summary>{viewList}</details>:<><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>{viewList}</>}
+    {leftFoot}</aside>;
   return <>
     <header className={css.topline} data-room="true" {...fixed('chrome')}><Mark/>{stages}
       {views}
@@ -164,13 +210,13 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
     </header>
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true">
       {isList?<><div className={css.directoryStage}><Stage mark useSlot={slot} code={s.code} state={s.heartState}/></div>
-        {boardShown&&<div className={css.caseBoard} id={placeId(board.id)} data-panel-place="true" data-pointer-glass="true" {...boardShown}>{panelHead}<Cases key={s.code} find={s.code==='IN-3'} play={play}/></div>}</>:
-      <div className={css.wings} ref={setWings}>
-        {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...(onLeft?leftShown:{})}>{leftHead}<Layers layout={onLeft?undefined:leftShown}/>{leftFoot}</div>:<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown}>{leftHead}<div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
-          <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>
-        {leftFoot}</aside>)}
+        {boardShown&&<div className={css.caseBoard} id={placeId(board.id)} data-panel-place="true" data-pointer-glass="true" {...boardShown} data-room-glass="board">{panelHead}<Cases key={s.code} find={s.code==='IN-3'} play={play}/></div>}</>:
+      <div className={css.wings} ref={setWings} data-case-home={caseHome||undefined}>
+        {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...(onLeft?leftShown:{})}>{leftHead}<Layers layout={onLeft?undefined:leftShown}/>{leftFoot}</div>:leftCaliper?
+          <div style={{display:'grid',gap:12}}>{viewsPane}<StructureTools screen={s.code} caseId={p!.slug} glass/></div>:viewsPane)}
         <Stage mark useSlot={slot} code={s.code} state={s.heartState}/>
-        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true" {...rightShown}>{panelHead}{wave?<Findings patient={p!}/>:working?<SessionPanel screen={s} headed/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p}/>}{panelFoot}</div>}
+        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true" {...rightShown} data-room-glass={wave||caseHome||(working&&s.code==='HO-2')?undefined:'right'}>{panelHead}{wave?<Findings patient={p!}/>:working?<SessionPanel screen={s} headed/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} toolsElsewhere={leftCaliper}/>}{panelFoot}</div>}
+        {caseHome&&<StudyEntrances patient={p!}/>}
       </div>}
       {wave?<WaveTransport/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
     </main>

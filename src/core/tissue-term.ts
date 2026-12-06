@@ -1,6 +1,7 @@
 import {BYTE,FIELDS,FIELD_MAX_MM,FIELD_MIN_MM,toByte,type TissueMap} from './tissue-fields';
 import {cellOf,HALF_CELL,type ChartFrame} from './tissue-chart';
 import {patchCurve,patchFade,type PatchCurve} from './tissue-place';
+import {KEY_ENVELOPE,WAVE_LOOK} from './wave-look';
 
 /** The term the tissue's shader works for the layers in the tissue: the scar, and the channels through it.
  *
@@ -49,7 +50,7 @@ export const ANCHORS={
 export const PLACE_ATTRIBUTE='tissuePlace';
 /** Added to the tissue's program key, with the names of the three curves after it, so a program with the term is never taken
  * for one without, nor one curve's program for another's. */
-export const TERM_KEY='+layers-v1';
+export const TERM_KEY='+layers-wave-v2';
 /** The patch's fade as the program works it, for each curve config may name (tissue-place.ts, `PATCH_CURVES`: the same
  * arithmetic in TypeScript). `hPlace` is the distance inside in mm, `tissueEdge.z` the fade's width. */
 export const PATCH_PROGRAM:Record<PatchCurve,string>={
@@ -83,6 +84,32 @@ const glsl=(n:number)=>Number.isInteger(n)?n+'.':String(n);
 const head=`
 uniform float tissueOn;uniform sampler2D tissueMap;uniform vec2 tissueSize;uniform vec4 tissueChartU;uniform vec4 tissueChartV;
 uniform vec4 tissueScar;uniform vec3 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
+uniform float restingWeave;
+uniform sampler2D waveArrival;uniform vec2 waveClock;uniform vec4 waveEnvelope;
+// Recover integer bytes before reconstructing ticks. No hardware filtering across dead cells.
+vec4 waveCell(ivec2 cell){
+  if(any(lessThan(cell,ivec2(0)))||any(greaterThanEqual(cell,ivec2(tissueSize))))return vec4(0.);
+  return floor(texelFetch(waveArrival,cell,0)*255.+.5);
+}
+float waveTicks(vec4 cell){return dot(cell.rgb,vec3(1.,256.,65536.));}
+vec3 waveAt(vec2 chart,ivec2 own){
+  vec4 c=waveCell(own);
+  if(c.a==0.)return vec3(0.);
+  // Interpolate arrival over the local, connected, same-kind neighbourhood only.
+  // At a missing neighbour, extend the own-cell time to its boundary; never give the missing cell light.
+  vec2 delta=chart-vec2(own),f=abs(delta);ivec2 side=ivec2(sign(delta));
+  vec4 x=waveCell(own+ivec2(side.x,0)),y=waveCell(own+ivec2(0,side.y));
+  vec4 xy=waveCell(own+side);float a=waveTicks(c);
+  float tx=x.a==c.a?waveTicks(x):a,ty=y.a==c.a?waveTicks(y):a;
+  float txy=(xy.a==c.a&&(x.a==c.a||y.a==c.a))?waveTicks(xy):.5*(tx+ty);
+  float age=waveClock.x-mix(mix(a,tx,f.x),mix(ty,txy,f.x),f.y)*waveClock.y;
+  if(age<=0.||age>=${glsl(WAVE_LOOK.shoulderEndMs)})return vec3(0.);
+  float rise=smoothstep(0.,waveEnvelope.x,age);
+  float cooling=smoothstep(waveEnvelope.x,${glsl(WAVE_LOOK.shoulderEndMs)},age);
+  float core=1.-smoothstep(waveEnvelope.x,waveEnvelope.y,age);
+  vec3 heat=mix(vec3(1.,${glsl(WAVE_LOOK.headGreen)},${glsl(WAVE_LOOK.headBlue)}),vec3(1.),cooling);
+  return heat*rise*(waveEnvelope.z*core+waveEnvelope.w*(1.-cooling));
+}
 `;
 const body=(patch:string,scar:string,channels:string)=>`
       // The layers in the tissue (src/core/tissue-term.ts). Skipped whole when no layer is shown.
@@ -93,9 +120,28 @@ const body=(patch:string,scar:string,channels:string)=>`
           vec4 tOf=step(${glsl(toByte(0)/BYTE)},texelFetch(tissueMap,tCell,0));
           vec4 tDepth=texture2D(tissueMap,(tPlace+${glsl(HALF_CELL)})/tissueSize)*${glsl(FIELD_MAX_MM-FIELD_MIN_MM)}+(${glsl(FIELD_MIN_MM)});
           float tPatch=${patch};
-          muscle=mix(muscle,tissueScar.rgb,tOf.r*${scar}*tPatch*tissueScar.a);
+          // Stain the existing muscle and its strands, rather than filling the cell with flat cream.
+          float tStrand=clamp(.65*fabric.r+.29*fascia.r+.16*micro.r,0.,1.);
+          float tVeil=clamp(.65*fabric.g+.41*fascia.g+.15*micro.g,0.,1.);
+          vec3 tPale=muscle+tissueScar.rgb*(.22+.30*mid+.85*tStrand+.32*tVeil);
+          // On the two Wave views the quiet scar is identified by its fibrous
+          // pigment, not by an even pale field. Use the same strands as the
+          // surrounding myocardium, in rest space; do not move its contour.
+          if(restingWeave>0.){
+            float tFibre=smoothstep(.12,.81,.62*tStrand+.38*tVeil);
+            tPale=muscle+tissueScar.rgb*(.045+.09*mid+.43*tFibre)*vec3(.81,.93,1.);
+          }
+          muscle=mix(muscle,tPale,tOf.r*${scar}*tPatch*tissueScar.a);
           vec3 tLit=tOf.gba*${channels}*tissueChannels*tPatch;
-          totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
+          if(restingWeave>0.){
+            // Most of a resting channel's colour follows the wall's lighting;
+            // leave a small, fibre-broken amber trace when it turns from the key.
+            float tFixed=tLit.x+tLit.y+tLit.z;
+            float tThread=.63*tStrand+.37*tVeil;
+            muscle+=tissueAccent*tFixed*(.24+.60*tThread);
+            totalEmissiveRadiance+=tissueAccent*tFixed*(.08+.19*tThread)*(1.-fat);
+          }else totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
+          if(waveClock.y>0.)totalEmissiveRadiance+=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
         }
       }
       `;
@@ -131,10 +177,14 @@ export type TermUniforms={
   tissueAccent:{value:[number,number,number]};
   /** The light of each channel now: look.layers.channels.glow times the channel's level. */
   tissueChannels:{value:[number,number,number]};
+  waveArrival:{value:unknown};waveClock:{value:[number,number]};
+  waveEnvelope:{value:readonly [number,number,number,number]};
+  restingWeave:{value:number};
 };
 export function termUniforms():TermUniforms{
   return {tissueOn:{value:0},tissueMap:{value:null},tissueSize:{value:[1,1]},tissueChartU:{value:[0,0,0,0]},tissueChartV:{value:[0,0,0,0]},
-    tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]}};
+    tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]},
+    waveArrival:{value:null},waveClock:{value:[0,0]},waveEnvelope:{value:KEY_ENVELOPE},restingWeave:{value:0}};
 }
 /** The chart's frame as the program takes it: axis and what to add, so that dot((rest,1),it) is the place on the chart. */
 export function chartUniform(frame:ChartFrame):{u:[number,number,number,number];v:[number,number,number,number]}{
@@ -153,17 +203,35 @@ export function linearColor(hex:string):[number,number,number]{
 }
 
 type Material={onBeforeCompile:(shader:{uniforms:Record<string,unknown>;vertexShader:string;fragmentShader:string},renderer:never)=>void;customProgramCacheKey:()=>string};
+// The exposed lean wall on the right flank turns past the study key. In the
+// visitor's site and application, return some incident light on the tissue side of the
+// terminator. The window is in atlas rest mm, not the camera or the chart.
+// The native muscle and collagen bound the return even under the scar stain.
+const flankLight=`
+      #if NUM_DIR_LIGHTS > 0
+        vec3 flankOffset=(hRest-vec3(28.,-27.,38.))/vec3(22.,44.,23.);
+        float flankReturn=1.-smoothstep(.38,1.,length(flankOffset));
+        float flankCore=max(max(hC.r,hC.g),max(vessel.r,vessel.g));
+        flankReturn*=(1.-smoothstep(.012,.13,fat))*(1.-smoothstep(.025,.20,flankCore));
+        flankReturn*=1.-smoothstep(.015,.10,max(hR.w,max(hR.x,hR.y)));
+        float flankKey=dot(nonPerturbedNormal,directionalLights[0].direction);
+        float flankWrap=max(0.,(flankKey+.74)/1.74)-max(0.,flankKey);
+        vec3 flankPigment=min(material.diffuseColor,mix(native*mix(.74,1.24,mid),vec3(.52,.285,.207),collagen));
+        reflectedLight.directDiffuse+=directionalLights[0].color*RECIPROCAL_PI*max(flankPigment,vec3(0.))*(.74*flankWrap*flankReturn);
+      #endif
+`;
 /** Put the term in a tissue material's program, the patch's fade and each layer's edge by the curves named (config look.layers).
  * Call it before the material is first drawn. The material's own making of its program runs first, untouched; if the lines the
  * term hangs on are not there, or a curve's name is not known, the program is left as the heart made it and `carried()` says so. */
-export function carryTerm(material:Material,uniforms:TermUniforms,curves:TermCurves):{carried():boolean|null}{
+export function carryTerm(material:Material,uniforms:TermUniforms,curves:TermCurves,visitorFlank?:()=>boolean):{carried():boolean|null}{
   const made=material.onBeforeCompile,key=material.customProgramCacheKey;let carried:boolean|null=null;
   material.onBeforeCompile=function(shader,renderer){
     made.call(this,shader,renderer);
     const both=withTerm(shader.vertexShader,shader.fragmentShader,curves);carried=both!==null;if(!both)return;
-    Object.assign(shader.uniforms,uniforms);shader.vertexShader=both.vertexShader;shader.fragmentShader=both.fragmentShader;
+    Object.assign(shader.uniforms,uniforms);shader.vertexShader=both.vertexShader;
+    shader.fragmentShader=visitorFlank?.()?both.fragmentShader.replace('#include <aomap_fragment>',flankLight+'#include <aomap_fragment>'):both.fragmentShader;
   };
-  material.customProgramCacheKey=function(){return key.call(this)+TERM_KEY+[curves.patch,curves.scar,curves.channels].map(String).join('/');};
+  material.customProgramCacheKey=function(){return key.call(this)+TERM_KEY+[curves.patch,curves.scar,curves.channels].map(String).join('/')+(visitorFlank?.()?'/visitor-flank-v1':'');};
   return {carried:()=>carried};
 }
 

@@ -5,7 +5,7 @@ import {layOut, layoutKey, linesOn, pageTime, readDrawn, type Drawn, type DrawnL
 import {boxesOverlap, segmentsMeet, type Pt, type Seg} from './geometry';
 import type {Label} from './labels';
 import {advance, type Piece, type Wish} from './lives';
-import {gone, timings, type Look, type Manner} from './motion';
+import {arrivalMs, gone, stepMs, timings, whole, type Look, type Manner} from './motion';
 
 const label = (id: string, text: string): Label => ({id, anchor: id, show: 'load', text, number: text, unit: '', amount: null, decimals: 0});
 const frameMs = 1000 / 60;
@@ -386,5 +386,89 @@ describe('a label opened by a press whose dot already stands', () => {
     // No other label is hurried.
     for (const p of stood.pieces) if (p.id !== id) expect(p.life.since).toBe(1000);
     expect(f.labels.length).toBeGreaterThan(1);
+  });
+});
+
+describe('labels that begin to be drawn out on one frame (order of the lead, 6 December 2026)', () => {
+  const scenes = Array.from({length: 60}, (_, i) => sceneAt('wide', i));
+  const led = play(scenes, () => ({calm: 'draw', stepMs})), together = play(scenes);
+  const byDot = (pieces: Piece[]) => [...pieces].sort((a, b) => a.shown!.line[0][0] - b.shown!.line[0][0]);
+
+  it('follow one another by the step, in the order of their dots from left to right', () => {
+    const first = byDot(led[0].pieces);
+    expect(first.length).toBeGreaterThan(1);
+    expect(first.every(p => p.life.phase === 'drawing' && p.life.manner === 'draw')).toBe(true);
+    // Frame 0 is at time 0: the rightmost begins on it, and each one to its left is a step further along than the one after it.
+    expect(first.map(p => p.life.since)).toEqual(first.map((_, k) => (k - (first.length - 1)) * stepMs));
+    expect(first.at(-1)!.life.since).toBe(0);
+    // The dot is the first thing painted in each, and each to the left is ahead of the one after it until both stand.
+    const order = first.map(p => p.id);
+    led.forEach((shot, i) => {
+      const looks = order.map(id => shot.looks[shot.pieces.findIndex(p => p.id === id)]);
+      looks.forEach((look, k) => {
+        const ms = i * frameMs + (order.length - 1 - k) * stepMs;
+        if (ms <= 0) expect(gone(look)).toBe(true);
+        else if (ms < timings.dot) { expect(look.dot).toBeGreaterThan(0); expect(look.line).toBe(0); expect(look.number).toBe(0); }
+        if (k > 0) { expect(looks[k - 1].dot).toBeGreaterThanOrEqual(look.dot); expect(looks[k - 1].line).toBeGreaterThanOrEqual(look.line); expect(looks[k - 1].count).toBeGreaterThanOrEqual(look.count); }
+      });
+    });
+    // The lead is real: on the first frame the leftmost dot is further along than the rightmost.
+    expect(led[0].looks[led[0].pieces.findIndex(p => p.id === order[0])].dot).toBeGreaterThan(led[0].looks[led[0].pieces.findIndex(p => p.id === order.at(-1))].dot);
+  });
+
+  it('the last of them stands when it would have stood alone, and each one before it a step earlier: none stands later for the step', () => {
+    const order = byDot(led[0].pieces).map(p => p.id);
+    const heldAt = (shots: Shot[], id: string) => shots.findIndex(s => s.pieces.find(p => p.id === id)!.life.phase === 'held');
+    order.forEach((id, k) => {
+      const ahead = (order.length - 1 - k) * stepMs, at = heldAt(led, id);
+      expect(at * frameMs).toBeGreaterThanOrEqual(arrivalMs('draw') - ahead);
+      expect((at - 1) * frameMs).toBeLessThan(arrivalMs('draw') - ahead);
+      expect(at).toBeLessThanOrEqual(heldAt(together, id));
+    });
+    expect(heldAt(led, order.at(-1)!)).toBe(heldAt(together, order.at(-1)!));
+  });
+
+  it('begin together where no step is given, and where they fade', () => {
+    expect(together[0].pieces.map(p => p.life.since)).toEqual(together[0].pieces.map(() => 0));
+    const faded = play(scenes, () => ({calm: 'reduced', stepMs}));
+    expect(faded[0].pieces.map(p => [p.life.since, p.life.manner])).toEqual(faded[0].pieces.map(() => [0, 'reduced']));
+  });
+
+  it('stand where they would have stood: the step moves no label, no line and no dot', () => {
+    const last = led.length - 1;
+    expect(led[last].pieces.every(p => p.life.phase === 'held')).toBe(true);
+    expect(led[last].pieces.map(p => [p.id, p.shown])).toEqual(together[last].pieces.map(p => [p.id, p.shown]));
+    expect(led[last].looks).toEqual(together[last].looks);
+    // In every frame on the way the geometry is the same too: only the look differs.
+    led.forEach((shot, i) => expect(shot.pieces.map(p => [p.id, p.shown])).toEqual(together[i].pieces.map(p => [p.id, p.shown])));
+  });
+
+  it('one that begins alone begins at once', () => {
+    const scene = {...scenes[0], labels: scenes[0].labels.slice(0, 1)};
+    const [shot] = play([scene], () => ({calm: 'draw', stepMs}));
+    expect(shot.pieces.map(p => p.life.since)).toEqual([0]);
+  });
+});
+
+describe('a panel row\'s line whose layer of the heart is switched (order of the lead, 6 December 2026)', () => {
+  const drawn = sceneAt('wide', 0).drawn, at = drawn.anchors[0];
+  const line: DrawnLine = {id: 'row', kind: 'source', anchor: at.id, line: [at.screen, [at.screen[0] + 200, at.screen[1]]], box: null, rail: null};
+  const standing: Piece = {id: 'row', kind: 'source', label: null, life: {phase: 'held', since: 0, manner: 'source', from: whole, keepDot: false}, shown: line, by: null};
+
+  it('leaves as a label leaves, and not as a panel that closes', () => {
+    const off = advance([standing], [], [], drawn, 1000, {calm: 'draw', switched: ['row']});
+    expect(off.pieces[0].life).toMatchObject({phase: 'returning', manner: 'draw'});
+    const closed = advance([standing], [], [], drawn, 1000, {calm: 'draw'});
+    expect(closed.pieces[0].life).toMatchObject({phase: 'returning', manner: 'source'});
+  });
+  it('returns as a label arrives, and not after a panel\'s opening time', () => {
+    const on = advance([], [line], [], drawn, 1000, {calm: 'draw', switched: ['row']});
+    expect(on.pieces[0].life).toMatchObject({phase: 'drawing', manner: 'draw'});
+    const opened = advance([], [line], [], drawn, 1000, {calm: 'draw'});
+    expect(opened.pieces[0].life).toMatchObject({phase: 'drawing', manner: 'source'});
+  });
+  it('fades where the visitor asked for less motion', () => {
+    const off = advance([standing], [], [], drawn, 1000, {calm: 'reduced', switched: ['row']});
+    expect(off.pieces[0].life).toMatchObject({phase: 'returning', manner: 'reduced'});
   });
 });

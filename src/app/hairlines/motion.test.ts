@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
-import {absent, arrivalMs, arriving, bezier, departing, departureMs, gone, lookAt, step, timings, unborn, whole, type Life, type Look, type Manner} from './motion';
+import {absent, arrivalMs, arriving, bezier, departing, departureMs, gone, lookAt, step, stepMs, timings, unborn, whole, type Life, type Look, type Manner} from './motion';
 
 const row = (n: number) => config.motion.interactions.find(i => i.n === n)!;
 const manners: Manner[] = ['draw', 'swap', 'source', 'reduced', 'instant'];
@@ -251,5 +251,14 @@ describe('a label opened by a press, whose dot the press has already put there w
   });
   it('fades in as it always does for a visitor who asked for less motion: the answer\'s own dot stands meanwhile', () => {
     expect(step(unborn, 1000, {wanted: true, manner: 'reduced', mayEnter: true, dotStands: true})).toMatchObject({phase: 'drawing', since: 1000, manner: 'reduced'});
+  });
+});
+
+describe('the step by which labels follow one another', () => {
+  it('is row 1\'s rowStagger, read from config and no number of this module', () => {
+    expect(stepMs).toBe(row(1).ms.rowStagger);
+    expect(stepMs).toBeGreaterThan(0);
+    // Small beside a label's own arrival: the eye is led, the labels are not made to wait.
+    expect(stepMs).toBeLessThan(timings.dot);
   });
 });

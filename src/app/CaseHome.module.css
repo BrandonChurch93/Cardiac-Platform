@@ -1,0 +1,71 @@
+/* The case record surrounds one live model. None of the readings below is
+   pinned to the tissue: values come from the case, not a sampled location. */
+.summary .readings { margin: 0 0 12px; }
+.summary .readings > div { align-items: baseline; }
+.summary .readings dd { font-variant-numeric: tabular-nums; }
+.compactStory { border-block: 1px solid var(--line); margin-block: 10px; }
+.compactStory > summary { cursor: pointer; min-height: var(--touch); align-content: center; }
+.compactStory > p { margin: 0 0 8px; }
+.history .pump, .history .story { min-width: 0; }
+.directory > summary { cursor: pointer; color: var(--accent); min-height: var(--touch); display: flex; align-items: center; gap: .55em; }
+.directory > summary::before { content: '+'; }
+.directory[open] > summary::before { content: '−'; }
+.directory[open] > div { max-height: 28vh; overflow-y: auto; overscroll-behavior: contain; }
+.directory > summary:focus-visible, .entrances > a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.entrances { display: flex; align-items: end; justify-content: center; }
+.entrances > a {
+  display: grid; justify-items: center; align-content: end; gap: 2px;
+  min-width: var(--touch); min-height: var(--touch); color: var(--ink);
+  text-decoration: none; border-radius: 6px; touch-action: manipulation;
+}
+.entrances svg { width: 76px; height: 60px; color: var(--muted); transition: transform var(--snap) var(--ease), color var(--snap) var(--ease); }
+.entrances a:first-child svg { color: var(--accent); }
+.entrances a:is(:hover,:focus-visible) { color: var(--accent); }
+.entrances a:is(:hover,:focus-visible) svg { color: var(--accent); transform: translateY(-4px); }
+.entrances a:active svg { transform: translateY(-1px) scale(.96); }
+
+@media (min-width: 1440px) and (min-height: 940px) {
+  main[data-room] > [data-case-home] > [id="panel-views"] {
+    background: none; border: 0; padding: 0; box-shadow: none; transform: none;
+    overflow: visible; align-self: center;
+  }
+  .history { display: grid; gap: clamp(24px,4vh,58px); padding: 6px; }
+  .history .pump { display: grid; justify-items: start; justify-self: end; gap: 5px; transform: translateX(35%); }
+  .pump > span, .summary .readings dt { color: var(--muted); font-size: max(16px,var(--text-min)); }
+  .pump > strong { color: var(--ink); font-size: clamp(42px,4vw,82px); line-height: .96; letter-spacing: -.055em; }
+  .history .story {
+    padding: clamp(18px,1.4vw,30px); border: 1px solid color-mix(in srgb,var(--ink) 32%,transparent); border-radius: 10px;
+    background: linear-gradient(116deg,var(--glow),transparent 58%),linear-gradient(165deg,color-mix(in srgb,var(--ink) 7%,var(--bg)),var(--bg));
+    box-shadow: inset 1px 1px 0 color-mix(in srgb,var(--ink) 18%,transparent),0 12px 32px rgb(0 0 0 / .17);
+    transform: perspective(1050px) rotateY(5deg); transform-origin: left center;
+    transition: transform var(--snap) var(--ease);
+  }
+  .story:is(:hover,:has(:focus-visible:not(h1,h2))) { transform: none; }
+  .story > h2 { font-size: clamp(23px,1.65vw,35px); letter-spacing: -.038em; margin: 0 0 14px; }
+  .story > p { margin: 0; padding: 9px 0; line-height: 1.35; color: var(--ink); font-size: max(16px,var(--text-min)); border-top: 1px solid var(--line); }
+  .story > p > span { color: var(--accent); }
+  .story .directory { border-top: 1px solid var(--line); margin-top: 2px; }
+  main[data-room] > [data-case-home] > [id="panel-record"][data-panel-place] {
+    border: 0; box-shadow: none; background: none;
+    padding: 12px 2px 12px 22px; align-self: center; max-height: 100%;
+  }
+  [data-case-home] .summary > h2 { font-size: max(17px,var(--text-min)); color: var(--muted); margin: 12px 0 8px; }
+  [data-case-home] .summary .readings > div { display: grid; grid-template-columns: 1fr; justify-items: start; gap: 1px; border: none; padding: 7px 0; }
+  [data-case-home] .summary .readings dd { font-size: clamp(27px,2.1vw,44px); letter-spacing: -.045em; line-height: 1; text-align: left; }
+  [data-case-home] .summary .readings > [data-pump] { display: none; }
+  [data-case-home] .compactStory { display: none; }
+  main[data-room] > [data-case-home] > nav.entrances {
+    position: relative; z-index: 2; grid-area: 1 / 2; align-self: end; justify-self: center;
+    padding-bottom: 8px; gap: clamp(24px,3vw,75px);
+  }
+  .entrances > a { min-width: 106px; font-size: max(16px,var(--text-min)); }
+  .entrances svg { width: clamp(72px,5.6vw,112px); height: clamp(57px,4.4vw,88px); }
+}
+@media (max-width: 650px) {
+  .summary .readings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; }
+  .summary .readings > div { display: grid; grid-template-columns: 1fr; justify-items: start; align-content: start; gap: 3px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .summary .readings dd { font-size: max(20px,var(--text-min)); text-align: start; line-height: 1.1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .history .story,.entrances a svg,.entrances a:is(:hover,:focus-visible,:active) svg { transition: none; transform: none; }
+}

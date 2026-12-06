@@ -186,7 +186,7 @@ export function pointWeightOf(raster,indices,values,{size=1,part=0,scale=1}={}){
  * `parts`: the number is cut in this many equal parts, and the rise is judged inside each.
  */
 export const SHOW={parts:5,fat:{from:.12,to:.95},crownR:{from:.075,to:.78,most:.88},crownG:{from:.07,to:.77,most:.86},crownB:.24,regionWMix:.73,regionZ:.61,regionW:.24,
-  programSha256:'58ad807b7abbd40f3e245435bc05f4fc0bb43af06caf8f27e9a6809ffd470bc3'};
+  programSha256:'2b49f02b9731ff95437087b879ad15e1b30ea63e8fc6c5dc1af3cba7765efbfa'};
 /**
  * The terms above as the program's text holds them: the numbers read from their own lines, how many lines the
  * stretch has from the septa's line to the colour's last line, and its pin. `text` is src/world/heart/tissue.ts.

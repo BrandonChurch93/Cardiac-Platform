@@ -28,6 +28,10 @@ export type Wish = {
   pressed?: readonly string[],
   /** The labels whose dot a press has already put there whole: one that arrives on this frame begins with the dot's time spent. */
   stands?: readonly string[],
+  /** The step by which pieces that begin to be drawn out on one frame follow one another, in the order of their dots from left to right: the last begins on that frame, each before it a step further along. None when absent. */
+  stepMs?: number,
+  /** The pieces whose layer of the heart was switched on this frame. A row's line among them leaves and returns as a label does: no panel opens or closes. */
+  switched?: readonly string[],
 };
 
 const sameSlot = (a: DrawnLine, b: DrawnLine) => !!a.box && !!b.box && a.rail === b.rail && a.box.every((v, i) => Math.abs(v - b.box![i]) < 0.01);
@@ -36,10 +40,11 @@ const sameSlot = (a: DrawnLine, b: DrawnLine) => !!a.box && !!b.box && a.rail ==
  * The pieces after this frame, in the order they were first seen, each with its look. A piece that has finished leaving
  * is in `left` and no longer in `pieces`.
  */
-export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[], labels: readonly Label[], drawn: Drawn, now: number, wish: Wish): {pieces: Piece[], looks: Look[], left: string[]} {
-  const all = [...pieces];
+export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[], labels: readonly Label[], drawn: Pick<Drawn, 'anchors'>, now: number, wish: Wish): {pieces: Piece[], looks: Look[], left: string[]} {
+  const asLabel = (id: string, kind: Piece['kind']): Manner | null => kind === 'source' && wish.switched?.includes(id) ? 'draw' : null;
+  const all = pieces.map(p => asLabel(p.id, p.kind) ? {...p, by: 'draw' as Manner} : p);
   for (const target of targets) {
-    if (!all.some(p => p.id === target.id)) all.push({id: target.id, kind: target.kind, label: labels.find(l => l.id === target.id) ?? null, life: unborn, shown: null, by: null});
+    if (!all.some(p => p.id === target.id)) all.push({id: target.id, kind: target.kind, label: labels.find(l => l.id === target.id) ?? null, life: unborn, shown: null, by: asLabel(target.id, target.kind)});
   }
   // What each piece is asked to do on this frame, before any of them moves.
   const plans = all.map(piece => {
@@ -64,10 +69,21 @@ export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[],
   // label that is leaving its old place is never met there by one that is arriving.
   const leaving = (phase: Life['phase']) => phase === 'drawing' || phase === 'held';
   const mayEnter = !plans.some(p => p.piece.life.phase === 'returning' || (leaving(p.piece.life.phase) && !p.same && p.manner !== 'instant'));
+  const lives = plans.map(({piece, target, same, manner}) =>
+    step(piece.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same, dotFirst: !!wish.pressed?.includes(piece.id), dotStands: !!wish.stands?.includes(piece.id)}));
+  // Those that begin to be drawn out on this very frame follow one another by the step, the leftmost dot first. The
+  // last of them begins on this frame and stands when it would have stood alone; each one before it is a step further
+  // along, with that much of its dot's time already spent, and stands a step earlier (ruling of the lead, 6 December
+  // 2026: no label stands later for the step). Where they fade they come together.
+  if (wish.stepMs) {
+    const begun = plans.map((plan, i) => ({i, x: plan.shown?.line[0][0] ?? 0}))
+      .filter(({i}) => plans[i].piece.life.phase === 'out' && lives[i].phase === 'drawing' && !lives[i].waits && lives[i].manner === 'draw' && lives[i].since === now && !!plans[i].shown)
+      .sort((a, b) => a.x - b.x);
+    begun.forEach(({i}, k) => { const ahead = begun.length - 1 - k; if (ahead) lives[i] = {...lives[i], since: now - ahead * wish.stepMs!}; });
+  }
   const out: Piece[] = [], looks: Look[] = [], left: string[] = [];
-  for (const {piece, target, shown, same, manner} of plans) {
-    const life = step(piece.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same, dotFirst: !!wish.pressed?.includes(piece.id), dotStands: !!wish.stands?.includes(piece.id)});
-    const look = lookAt(life, now);
+  for (const [i, {piece, target, shown}] of plans.entries()) {
+    const life = lives[i], look = lookAt(life, now);
     if (!target && life.phase === 'out' && gone(look)) { left.push(piece.id); continue; }
     out.push({...piece, label: labels.find(l => l.id === piece.id) ?? piece.label, life, shown, by: life.phase === 'held' ? null : piece.by});
     looks.push(look);

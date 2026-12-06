@@ -29,11 +29,12 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
-import {countAt, labelsFor, type Label} from './labels';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, readPicture, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Picture, type Scene, type SourceRow} from './frame';
+import {countAt, labelsFor, layerOn, layersOff, layersOffAttribute, type Label} from './labels';
 import {advance, type Piece} from './lives';
-import {timings, unborn, type Look, type Manner} from './motion';
+import {stepMs, timings, unborn, type Look, type Manner} from './motion';
 import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
+import {noTurn, turnAt} from './turn';
 import type {Size} from './solver';
 import {inTheWay} from './surfaces';
 import {clipOf, ownShare} from './target';
@@ -43,6 +44,8 @@ import {firstWord, wordAttribute, wordFor, type Word} from './word';
 const SVG = 'http://www.w3.org/2000/svg';
 const viewKeys: readonly string[] = (config.motion.interactions.find(i => i.n === 23)!.values as {keys: string[]}).keys;
 const touchRadius = config.layout.minTouchPx / 2;
+/** What brings a panel in where the browser moves it: its place, its turn, its size and its fade. Colour and the like bring nothing in. */
+const arrives = ['transform', 'translate', 'rotate', 'scale', 'opacity'];
 const px = (n: number) => String(Math.round(n * 100) / 100);
 
 /** What a piece has in the page: its line, its dot, its text. Each is there only while it paints. */
@@ -68,12 +71,34 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
   let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
+  /** Whether a picture with an envelope has come to this layer at all: the first one is the screen's arrival, and its labels are drawn out (frame.ts, calmFor). */
+  let seenEnvelope = false;
+  /** The layers of the heart that were off in the last picture laid out, as the scene states them on the heart's element. */
+  let off: string[] = [];
+  /** For the layer's word: a row in the page names a site whose layer is on. A row's line whose layer is off is not owed. */
+  let rowsOn = true;
   /** For the layer's word: whether the last picture was laid out, and whether a row's line is owed. */
   let laidOut = false, rowsOwed = false;
   /** For the layer's word: in the last picture a pointer rested on a spot, its time not yet run out, and that rest will bring its label. */
   let resting = false;
   /** A scroll has asked for a picture and none has come since: the word is pending meanwhile. */
   let askedAtScroll = false;
+  /**
+   * Whether a picture has been laid out for this screen in this visit, and the wait for panels that are still coming in:
+   * the first layout of a screen waits for them (`comingIn`), and one wait asks for one picture.
+   */
+  let stoodHere = false, waiting: object | null = null;
+  /**
+   * The last picture, where it said the page is held for study; null on a page that draws. Under a study frame the scene
+   * draws no picture for an asking, so what the visitor does there is laid out at once from this one (ruling of the lead,
+   * 5:43:51 AM MT, 6 December 2026). It is forgotten at the first picture that is not held and at a change of screen.
+   */
+  let study: {target: EventTarget | null, detail: unknown} | null = null;
+  /** The turn of the heart by a hand (turn.ts): while it is on the labels are away. And the pointers that are down on the heart. */
+  let turn = noTurn;
+  const hands = new Set<number>();
+  /** The labels that have stood in this visit to the screen: their numbers do not count up again. */
+  const counted = new Set<string>();
   let ring: HTMLElement | null = null;
   /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
   let wasAway: string[] = [];
@@ -175,6 +200,32 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     return out;
   };
   /**
+   * The moves that are bringing in what the layer measures, as the browser itself lists them: on each wall in the
+   * labels' way, on each row that names a site, and on their parents up to the main area. One counts while it runs, its
+   * wait before it starts too, where it ends by itself and moves, turns, sizes or fades its element: a fade alone is
+   * still coming in, and a label does not stand before the panel its line runs to can be seen (ruling of the lead,
+   * 7:17:53 AM MT, 6 December 2026). One that never ends, one that is stopped and one of colour alone bring nothing in.
+   * They are read and no more: none is held, ended or changed here, and nothing is written on a panel. A page that
+   * cannot list them has none.
+   */
+  const comingIn = (): Animation[] => {
+    if (typeof document.querySelectorAll !== 'function') return [];
+    const walls = [...document.querySelectorAll('[data-layout-role]')].filter(el => inTheWay(el.getAttribute('data-layout-role')) && el.getAttribute('aria-hidden') !== 'true' && !root.contains(el));
+    const named = [...document.querySelectorAll('[data-hairline-source]')].filter(el => el.closest('[data-layout-role]')?.getAttribute('aria-hidden') !== 'true');
+    const read = new Set<Element>(), out: Animation[] = [];
+    for (const from of [...walls, ...named]) {
+      for (let el: Element | null = from; el && el !== document.body && el !== document.documentElement && !read.has(el); el = el.localName === 'main' ? null : el.parentElement) {
+        read.add(el);
+        for (const move of (el as Element & {getAnimations?: () => Animation[]}).getAnimations?.() ?? []) {
+          const made = move.effect as (AnimationEffect & {getKeyframes?: () => object[]}) | null, end = made?.getComputedTiming().endTime;
+          if (move.playState !== 'running' || typeof end !== 'number' || !Number.isFinite(end)) continue;
+          if (made!.getKeyframes?.().some(frame => arrives.some(name => name in frame))) out.push(move);
+        }
+      }
+    }
+    return out;
+  };
+  /**
    * Two points on the row's middle line, near its two ends. A turned panel's rows slant on screen, so the middle of the
    * row's box is not the row's height at the panel's edge. The page itself is asked which pixels the row touches: every
    * element at the point, so that a neighbour painted over the row's edge does not hide the edge.
@@ -215,13 +266,19 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    * has asked for a picture keeps the word pending until that picture has come, whoever has the word said meanwhile.
    */
   const say = (soon = false) => {
-    const word: Word = soon || (askedAtScroll && sceneThere()) ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: rowsOwed || selected.size > 0 || labels.some(l => l.show === 'load'),
+    const word: Word = soon || (askedAtScroll && sceneThere()) ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: (rowsOwed && rowsOn) || selected.size > 0 || labels.some(l => l.show === 'load' && layerOn(l.anchor, off)),
       phases: pieces.map(p => p.life.phase), answering: answering(), resting});
     if (root.getAttribute(wordAttribute) !== word) root.setAttribute(wordAttribute, word);
+    // On a page held for study the picture that is waited for will not come: the layer lays out again at once from the
+    // picture it holds, and that layout says the word. On every page that draws, the word waits for the picture as before.
+    if (soon && study) onDrawn(study as unknown as Event);
   };
   /** A scene that cannot start says so on the heart's element, in no event: the word is said again when that element's role changes. */
   const failure = typeof MutationObserver === 'function' && document.documentElement ? new MutationObserver(records => { if (records.some(r => (r.target as Element).id === heartId)) say(); }) : null;
   failure?.observe(document.documentElement, {attributes: true, attributeFilter: ['role'], subtree: true});
+  /** A layer of the heart is switched: the scene says so on the heart's element. One picture is asked for, in which the labels of that layer begin to leave or to return; a held wave draws none by itself. */
+  const switching = typeof MutationObserver === 'function' && document.documentElement ? new MutationObserver(records => { if (records.some(r => (r.target as Element).id === heartId)) ask(); }) : null;
+  switching?.observe(document.documentElement, {attributes: true, attributeFilter: [layersOffAttribute], subtree: true});
 
   const mark = (el: Element, item: Piece, part: 'line' | 'dot' | 'label') => {
     el.setAttribute('data-hairline-id', item.id);
@@ -268,7 +325,11 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       }
       const at = px(g.box[0]) + ',' + px(g.box[1]);
       if (at !== parts.at) { parts.text.style.left = px(g.box[0]) + 'px'; parts.text.style.top = px(g.box[1]) + 'px'; parts.at = at; }
-      const figure = countAt(item.label, look.count);
+      // Kit row 16: the number counts up as the label comes. Once for a label in a visit to a screen, in the arrival in
+      // which it first comes to stand; a label that has stood returns with its whole figure from the first picture of
+      // its words, the unit coming as before (ruling of the lead, 5:29:21 AM MT, 6 December 2026, way (i)).
+      const figure = counted.has(item.id) ? item.label.number : countAt(item.label, look.count);
+      if (phase === 'held') counted.add(item.id);
       if (parts.number!.textContent !== figure) parts.number!.textContent = figure;
       parts.number!.style.opacity = px(look.number); parts.unit!.style.opacity = px(look.unit);
       parts.text.setAttribute('data-hairline-state', phase);
@@ -357,10 +418,53 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   }
   const warn = () => { if (!warned) { warned = true; console.warn('Hairline labels: the drawn frame carries no pictureMs, so nothing is drawn.'); } };
 
+  /**
+   * A picture of a turn by hand: nothing arrives and nothing stands. Every piece that is in the page leaves, a row's line
+   * as a label does, and is drawn at its last place for what is left of its leaving time, its dot following the tissue;
+   * so on a picture with no envelope too (ruling of the lead, 3:52 AM MT, 6 December 2026). Nothing is laid out: the
+   * labels are owed until the heart has settled, and the word says so.
+   */
+  function letGo(picture: Picture, now: number, heart: EventTarget) {
+    const calm: Manner = reduced?.matches ? 'reduced' : 'draw';
+    for (const [id, answer] of answers) answers.set(id, seenAt(answer, now));
+    const next = advance(pieces, [], labels, picture, now, {calm, switched: pieces.filter(p => p.kind === 'source').map(p => p.id)});
+    pieces = next.pieces;
+    for (const id of next.left) clear(id);
+    // A press that is being answered keeps its dot's own time: it springs back and leaves as it would.
+    answered.clear();
+    for (const [id, answer] of answers) {
+      const i = pieces.findIndex(p => p.id === id && p.kind === 'label');
+      const look = answerLook(answer, now, i < 0 ? unanswered : {opens: selected.has(id) && !!pieces[i].shown, own: next.looks[i].dot});
+      if (look) { answered.set(id, look); drawnAt.set(id, now); } else { answers.delete(id); drawnAt.delete(id); }
+    }
+    pieces.forEach((piece, i) => paint(piece, next.looks[i]));
+    answerDots(id => { const label = labels.find(l => l.id === id), anchor = label && picture.anchors.find(a => a.id === label.anchor); return anchor && seen(anchor) ? anchor.screen : null; });
+    // No spot is offered and the next picture that is laid out is laid out afresh, as after a picture with no envelope.
+    key = ''; reachable = [];
+    reach();
+    laidOut = false; rowsOwed = rowsInPage(); resting = false;
+    say();
+    // The next picture is asked for while the turn is going (the hand is down or the view moved): a held wave draws none
+    // by itself. Once the hand is up and the view is unmoved it is asked for only while something of the layer's own is
+    // still leaving: a piece for what is left of its leaving time, a press's dot until it is forgotten. After that the
+    // layer asks nothing and waits: the picture that carries the envelope is the scene's to send, and the labels
+    // arrive in it (ruling of the lead, 5:29:21 AM MT, 6 December 2026: the bound).
+    const leaving = pieces.length > 0 || [...answers.values()].some(answer => !still(answer, now));
+    if (turn.going || leaving) askForPicture(heart);
+  }
+
   function onDrawn(event: Event) {
     if ((event.target as Element | null)?.id !== heartId) return;
     const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
     askedAtScroll = false;
+    // A turn by hand (turn.ts): from its first moved picture to the picture in which the heart has settled the labels are away.
+    const picture = readPicture((event as CustomEvent).detail);
+    study = picture?.frame.frozen ? {target: event.target, detail: (event as CustomEvent).detail} : null;
+    if (picture) {
+      turn = turnAt(turn, {rests: picture.steady ? picture.anchors : null, envelope: !!picture.envelope, hand: hands.size > 0, frozen: picture.frame.frozen});
+      const at = turn.away ? pageTime(picture) : null;
+      if (at !== null) { letGo(picture, at, event.target as EventTarget); return; }
+    }
     // A frame with no envelope: no part is in the page, and none is drawn from an envelope of an earlier frame.
     const drawn = readDrawn((event as CustomEvent).detail);
     if (!drawn) { afterNoEnvelope = true; blank(); return; }
@@ -369,6 +473,23 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     // the layer keeps no clock of its own. A frame held for study needs none; any other frame without one is not drawn.
     const now = pageTime(drawn);
     if (now === null) { warn(); blank(); return; }
+
+    // The first layout of a screen waits for the panels that are still coming in: no label is laid out against a wall
+    // that is not yet where it will stand, nothing of an earlier screen is left standing, and the word is pending. When
+    // they have come one picture is asked for, once; that picture is laid out and its labels arrive in it. A panel that
+    // moves after that is measured where each picture finds it, as before.
+    if (!stoodHere) {
+      const coming = comingIn();
+      if (coming.length) {
+        blank();
+        if (!waiting) {
+          const mine = waiting = {}, over = () => {};
+          void Promise.all(coming.map(move => move.finished.then(over, over))).then(() => { if (waiting === mine) { waiting = null; soon(); } });
+        }
+        return;
+      }
+      stoodHere = true; waiting = null;
+    }
 
     const wantCap = capHeight(viewport.height, drawn.envelope[3] - drawn.envelope[1]);
     if (wantCap !== cap) {
@@ -419,12 +540,21 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     const gone = away(layout.solution, [...selected]);
     if (gone.length) pieces = pieces.map(p => gone.includes(p.id) && p.by !== 'unpin' ? {...p, by: 'unpin' as Manner} : p);
     // When the envelope arrives after frames that had none, the labels come in as a fade.
-    const calm: Manner = calmFor(frozen, !!reduced?.matches, afterNoEnvelope);
-    afterNoEnvelope = false;
+    // The screen's first picture with an envelope is its arrival: there they are drawn out.
+    const calm: Manner = calmFor(frozen, !!reduced?.matches, afterNoEnvelope, !seenEnvelope);
+    afterNoEnvelope = false; seenEnvelope = true;
+    // The layers of the heart that are off, as the scene states them. A label, or a row's line, whose layer is off is
+    // not shown: it leaves as a label leaves, and returns as one arrives when its layer is on again. The layout is made
+    // for all of them as before, so no label takes another's place and none moves for a layer.
+    const offNow = layersOff(document.getElementById?.(heartId)?.getAttribute(layersOffAttribute));
+    const lines = linesOn(layout, drawn, asked);
+    const turned = (anchor: string | undefined) => !!anchor && layerOn(anchor, off) !== layerOn(anchor, offNow);
+    const switched = [...lines.filter(l => turned(l.anchor)).map(l => l.id), ...pieces.filter(p => turned(p.shown?.anchor)).map(p => p.id)];
+    off = offNow; rowsOn = sources.some(s => layerOn(s.anchor, off));
     // The presses being answered, as this picture finds them. One whose dot stands whole hands a label that opens now a dot already drawn, however late this picture comes after the lift.
     for (const [id, answer] of answers) answers.set(id, seenAt(answer, now));
     const stands = [...answers].filter(([id, answer]) => standsWhole(answer, now, selected.has(id))).map(([id]) => id);
-    const next = advance(pieces, linesOn(layout, drawn, asked), asked, drawn, now, {calm, closedByKey, pressed: [...selected], stands});
+    const next = advance(pieces, lines.filter(l => layerOn(l.anchor, off)), asked, drawn, now, {calm, closedByKey, pressed: [...selected], stands, stepMs, switched});
     pieces = next.pieces;
     for (const id of next.left) clear(id);
     answered.clear();
@@ -472,7 +602,9 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   /**
    * The next picture is asked for because of something the visitor did, and until it comes the labels do not stand: the
    * word is pending from the asking (ruling of the lead, 5 December 2026: everywhere, a page held for study too; one
-   * rule). Where there is no scene, no picture can come and nothing is said.
+   * rule). Where there is no scene, no picture can come and nothing is said. Restated for a page held for study only
+   * (ruling of the lead, 5:43:51 AM MT, 6 December 2026): there `say(true)` lays out at once from the picture held, so
+   * the word does not wait; the asking still goes to the scene, which draws nothing for it.
    */
   const soon = () => { if (!sceneThere()) return; say(true); ask(); };
   const onMove = (e: PointerEvent) => {
@@ -480,10 +612,14 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     // On a page whose wave is held nothing is drawn unless asked: a pointer that comes to a spot, or leaves one, needs a picture.
     if (hover.id !== null || reachable.some(s => Math.hypot(s.screen[0] - e.clientX, s.screen[1] - e.clientY) <= touchRadius)) soon();
   };
-  const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; onMove(e); };
+  /** Whether a pointer went down on the heart: on its own element, or on a spot of this layer, where the scene takes the press for the heart's. */
+  const onHeart = (target: EventTarget | null) => !!target && (!!document.getElementById?.(heartId)?.contains(target as Node) || root.contains(target as Node));
+  const lift = (e: PointerEvent) => { hands.delete(e.pointerId ?? 0); };
+  const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; if (onHeart(e.target)) hands.add(e.pointerId ?? 0); onMove(e); };
   // A finger lifted rests on nothing.
-  const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') pointer = null; };
+  const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') pointer = null; lift(e); };
   const onLeave = () => { pointer = null; if (hover.id !== null) soon(); };
+  const onCancel = (e: PointerEvent) => { onLeave(); lift(e); };
   // The pointer left the page altogether: nothing is rested on any more.
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
   const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; soon(); } };
@@ -493,7 +629,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    * where the row was. So a scroll asks for one picture, where a row names a site and the band draws rows' lines; however
    * many scrolls come, one asking until that picture has come (ruling of the lead, 5 December 2026). The word is
    * pending from the asking until that picture, whose layout then says it: a reader that waits for `held` is never
-   * handed a line that is off its row. On a page held for study the scene draws none for the asking.
+   * handed a line that is off its row. On a page held for study the scene draws none for the asking: the line is put on
+   * its row at the scroll itself, from the picture held (`study`).
    */
   const onScroll = () => {
     if (askedAtScroll || !sceneThere() || (medium && !medium.matches)) return;
@@ -510,7 +647,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   window.addEventListener('pointermove', onMove, {passive: true});
   window.addEventListener('pointerdown', onDown, {passive: true});
   window.addEventListener('pointerup', onUp, {passive: true});
-  window.addEventListener('pointercancel', onLeave, {passive: true});
+  window.addEventListener('pointercancel', onCancel, {passive: true});
   window.addEventListener('pointerout', onOut, {passive: true});
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', fit);
@@ -530,12 +667,18 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       const next = labelsFor(nextCode, nextState), changed = !first && (nextCode !== code || nextState !== state);
       // No picture has been laid out for this screen yet.
       if (changed || first) { laidOut = false; rowsOwed = rowsInPage(); }
+      // Nor has the new screen stood: its first layout waits for its panels, and a wait for the old screen's asks nothing.
+      if (changed || first) { stoodHere = false; waiting = null; }
       if (changed) {
         const by: Manner = lastInputWasKey ? 'instant' : 'swap';
         const staying = new Set(next.filter(l => labels.some(o => o.id === l.id && o.text === l.text)).map(l => l.id));
         pieces = pieces.map(p => p.kind === 'label' && !staying.has(p.id) ? {...p, by} : p);
         for (const l of next) if (!staying.has(l.id) && !pieces.some(p => p.id === l.id)) pieces.push({id: l.id, kind: 'label', label: l, life: unborn, shown: null, by});
         selected.clear();
+        // The picture held is the screen's that was: nothing of the new screen is laid out from it.
+        study = null;
+        // Another visit to a screen: no label has stood in it yet.
+        counted.clear();
       }
       pieces = pieces.map(p => { const l = next.find(x => x.id === p.id); return l ? {...p, label: l} : p; });
       code = nextCode; state = nextState; labels = next; first = false; key = '';
@@ -545,14 +688,15 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       ask();
     },
     stop() {
-      failure?.disconnect();
+      failure?.disconnect(); switching?.disconnect();
+      waiting = null;
       document.removeEventListener(drawnEvent, onDrawn, true);
       document.removeEventListener(PRESS, onPress, true);
       document.removeEventListener(PRESS_END, onPressEnd, true);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onLeave);
+      window.removeEventListener('pointercancel', onCancel);
       window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', fit);

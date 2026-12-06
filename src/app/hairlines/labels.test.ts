@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
-import {countAt, defaultLabels, labelsFor, wordsOf} from './labels';
+import {LAYERS} from '../../core/beat-controls';
+import {anchorLayers, countAt, defaultLabels, labelsFor, layerOn, layersOff, wordsOf} from './labels';
 
 describe('the hairline label selector', () => {
   it('gives the key screen its three labels from config, in order of importance', () => {
@@ -63,5 +64,32 @@ describe('the hairline label selector', () => {
     expect(countAt(artery, 1)).toBe('11');
     expect(countAt({amount: null, decimals: 0, number: 'no clot'}, 0.2)).toBe('no clot');
     for (let i = 0; i <= 20; i++) expect(countAt(speed, i / 20)).toHaveLength(speed.number.length);
+  });
+});
+
+describe('the layer of the heart a label goes with (ruling of the lead, 6 December 2026)', () => {
+  it('reads the layers asked off as the scene writes them on the heart\'s element', () => {
+    expect(layersOff(null)).toEqual([]);
+    expect(layersOff(undefined)).toEqual([]);
+    expect(layersOff('')).toEqual([]);
+    expect(layersOff('Wave')).toEqual(['Wave']);
+    expect(layersOff('Wave Scar  Channels')).toEqual(['Wave', 'Scar', 'Channels']);
+  });
+  it('puts the healthy speed with Wave, the channel\'s speed and the Channel 1 row\'s site with Channels, the wall with Scar', () => {
+    expect(layerOn('speed-healthy', [])).toBe(true);
+    expect(layerOn('speed-healthy', ['Wave'])).toBe(false);
+    expect(layerOn('speed-healthy', ['Scar', 'Channels'])).toBe(true);
+    expect(layerOn('speed-channel', ['Channels'])).toBe(false);
+    expect(layerOn('speed-channel-entrance', ['Channels'])).toBe(false);
+    expect(layerOn('speed-channel', ['Wave', 'Scar'])).toBe(true);
+    expect(layerOn('wall-thinnest', ['Scar'])).toBe(false);
+    expect(layerOn('wall-thinnest', ['Wave', 'Channels'])).toBe(true);
+    // Every label FI-4 shows has a layer, and with every layer off none of them is on.
+    expect(defaultLabels['FI-4'].filter(l => layerOn(l.anchor, ['Wave', 'Scar', 'Channels']))).toEqual([]);
+    // The names are the scene's own.
+    for (const name of Object.values(anchorLayers)) expect(LAYERS).toContain(name);
+  });
+  it('leaves a label with no layer where it is, whatever is off', () => {
+    expect(layerOn('artery-nearest', ['Wave', 'Scar', 'Channels', 'Vessels', 'Fat'])).toBe(true);
   });
 });

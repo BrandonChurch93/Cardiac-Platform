@@ -7,22 +7,24 @@ import type {readFields} from './read-fields';
 type T3=typeof Three;
 interface Config {seed:number;heart:{lengthMm:number;beat:BeatConfig}}
 export const atlasLight={
-  key:{position:[-74,111,87],color:0xfff8f2,intensity:2.4},
-  fill:{position:[82,-10,86],color:0xe9edf6,intensity:.38},
-  rim:{position:[55,57,-79],color:0xfff3e7,intensity:1.75}
+  key:{position:[-111,86,52],color:0xffeee0,intensity:3.72},
+  fill:{position:[42,15,105],color:0xe9edf6,intensity:.105},
+  rim:{position:[60,30,-115],color:0xffead8,intensity:.93}
 } as const;
 function studio(T:T3){
   const W=192,H=96,a=new Uint16Array(W*H*4);
   const lamps=[
-    {dir:[-.56,.61,.56],w:.54,h:.40,power:4.7},
-    {dir:[.65,-.03,.76],w:.32,h:.54,power:1.25},
-    {dir:[.56,.36,-.75],w:.14,h:.59,power:6.4}
+    // Broad overhead diffusion for the wet front. The facing side of the
+    // studio stays dark except for a slim return and a high rear strip.
+    {dir:[-.72,.52,.46],w:.32,h:.21,power:9.2},
+    {dir:[.76,.10,.62],w:.10,h:.34,power:.55},
+    {dir:[.57,.35,-.75],w:.075,h:.40,power:5.3}
   ].map(l=>{const d=new T.Vector3(...l.dir).normalize(),u=new T.Vector3().crossVectors(new T.Vector3(0,1,0),d).normalize();return {...l,d,u,v:new T.Vector3().crossVectors(d,u)};});
   const v=new T.Vector3();
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const lat=((y+.5)/H-.5)*Math.PI,lon=((x+.5)/W-.5)*2*Math.PI;
     v.set(Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon));
-    let b=.043+.034*Math.max(0,v.y);
+    let b=.012+.015*Math.max(0,v.y);
     for(const l of lamps){const f=v.dot(l.d);if(f<=0)continue;
       const e=Math.pow(Math.abs(v.dot(l.u)/(f*l.w)),4)+Math.pow(Math.abs(v.dot(l.v)/(f*l.h)),4);
       b+=l.power*Math.exp(-e*1.35);
@@ -54,7 +56,7 @@ export function makeAtlasWith(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{h
   for(const [name,v] of Object.entries(atlasLight)){
     const l=new T.DirectionalLight(v.color,v.intensity);l.name=name;l.position.fromArray(v.position);rig.add(l);
   }
-  rig.add(new T.HemisphereLight(0xfff6ef,0x57474b,.30));scene.add(root);
+  rig.add(new T.HemisphereLight(0xfff4ea,0x494044,.13));scene.add(root);
   let aspect=16/9,time=0,bpm=cfg.heart.beat.restBpm,pumping=cfg.heart.beat.referencePumpingStrength;
   let disposed=false;
   const resize=(r:number)=>{aspect=Number.isFinite(r)&&r>0?r:16/9;organ.scale.setScalar(cfg.heart.lengthMm/120*Math.min(1,aspect/.79));};

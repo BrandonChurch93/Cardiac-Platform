@@ -1,0 +1,251 @@
+/* Only the visitor story owns this glass; application chrome stays unchanged. */
+html:has(.pb-story) {
+  color-scheme: dark;
+  scrollbar-color: #796e5b #181714;
+}
+.pb-story [data-section]:not([data-current]) > .pb-chapter-foot { display: none; }
+.pb-story [data-current] > .pb-chapter-foot {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
+  background: #171613;
+}
+.pb-story > .pb-navbar {
+  position: fixed;
+  inset: 0 0 auto;
+  background: linear-gradient(115deg, rgb(27 26 23 / 92%), rgb(24 23 21 / 80%));
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 24%);
+}
+
+.pb-story .pb-frame figure > figcaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+}
+
+/* Crop the slot's empty margins, not the model. Its camera and gesture
+   boundaries still belong to the shared renderer. */
+.pb-story[data-active-section="S-1"] > .pb-frame {
+  overflow: clip;
+  padding: 0;
+}
+.pb-story[data-active-section="S-1"] > .pb-frame > figure {
+  align-self: center;
+  width: 61%;
+  height: 123svh;
+}
+
+.pb-story .pb-preview {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.pb-story .pb-preview-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.pb-story .pb-preview-actions small { line-height: 1.45; color: var(--muted); font-size: max(13px, var(--text-min)); }
+.pb-story .pb-preview-actions button { margin: 0; }
+.pb-story .pb-preview > section { width: 100%; margin: 0; }
+.pb-story .pb-preview > section h2 { margin: 8px 0 12px; letter-spacing: -.035em; }
+
+@media (max-width: 650px) {
+  .pb-story[data-active-section] > .pb-notice { top: 106px; }
+  .pb-story[data-active-section="S-1"] > .pb-frame {
+    height: 56svh;
+    margin-bottom: -56svh;
+    padding: 101px 0 0;
+  }
+  .pb-story[data-active-section="S-1"] > .pb-frame > figure {
+    width: 100%;
+    height: 61svh;
+    align-self: center;
+  }
+  .pb-story section[data-section="S-1"] { padding-top: 57svh; }
+  .pb-story:not([data-active-section="S-1"]) > .pb-frame > figure {
+    height: calc(100% - 102px);
+  }
+}
+
+@media (min-width: 651px) and (max-height: 650px) {
+  /* Let the score finish while its title stays readable. The section, not
+     the viewport, releases this column as the visitor enters Planning. */
+  .pb-story #s-5 { padding-bottom: 0; }
+  .pb-story #s-5 > :first-child { position: sticky; top: 84px; }
+}
+/* The seventh chapter is the case record, not another specimen close-up.
+   The resting heart occupies the upper corner; the figures own the width. */
+.pb-story #s-7 > :first-child { width: 100%; max-width: none; }
+.pb-story #s-7 h2 { max-width: 14ch; font-size: clamp(48px, 4.8vw, 88px); }
+.pb-story[data-active-section="S-7"] > .pb-frame {
+  align-items: flex-start;
+  padding: max(85px, 10svh) 11% 0 0;
+  clip-path: inset(var(--specimen-top, max(85px, 10svh)) 0 -100svh);
+}
+.pb-story[data-active-section="S-7"] > .pb-frame > figure[class] {
+  align-self: flex-start;
+  width: 37%;
+  height: 40svh;
+  transform: translateY(var(--case-specimen-travel, 0px));
+}
+.pb-story .pb-case-figures {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: clamp(36px, 6svh, 72px) 0 0;
+  border-block: 1px solid var(--line);
+}
+.pb-case-figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(15px, 1.8vw, 34px) 12px;
+}
+.pb-case-figures > div + div { border-left: 1px solid var(--line); padding-left: clamp(16px, 2.3vw, 44px); }
+.pb-case-figures > div:first-child { padding-left: 0; }
+.pb-case-figures dt { font-size: max(clamp(14px, 1.15vw, 22px), var(--text-min)); color: var(--muted); }
+.pb-case-figures dd {
+  margin: 0;
+  font-size: clamp(52px, 6.6vw, 134px);
+  font-weight: 440;
+  line-height: 1;
+  letter-spacing: -.065em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pb-story .pb-case-figures small { font-size: max(clamp(13px, 1vw, 19px), var(--text-min)); letter-spacing: 0; }
+.pb-case-figures > :last-child dd { color: var(--accent); }
+@media (max-width: 650px) {
+  .pb-story #s-7 { padding: max(154px, 19svh) 18px 70px; }
+  .pb-story #s-7 > :first-child { padding: 0; background: transparent; }
+  .pb-story #s-7 h2 { max-width: 8ch; font-size: clamp(40px, 10vw, 56px); }
+  .pb-story #s-7 > div > p { max-width: 24ch; }
+  .pb-story[data-active-section="S-7"] > .pb-frame { padding: 145px 0 0; }
+  .pb-story[data-active-section="S-7"] > .pb-frame > figure[class] { width: 42%; height: 21svh; }
+  .pb-story .pb-case-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; border-bottom: 0; }
+  .pb-case-figures > div, .pb-case-figures > div + div { gap: 3px; padding: 10px 0 9px; border-bottom: 1px solid var(--line); border-left: 0; }
+  .pb-case-figures > div:nth-child(even) { padding-left: 15px; border-left: 1px solid var(--line); }
+  .pb-case-figures > div:last-child { grid-column: 1 / -1; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 14px; }
+  .pb-case-figures dd { font-size: clamp(44px, 12vw, 62px); }
+}
+
+/* A real record on a light sheet, paired with the live resting specimen. */
+.pb-story #s-8 h2 { margin-block: clamp(10px, 1.5svh, 18px); }
+.pb-story .pb-plan-sheet {
+  margin-top: clamp(16px, 2.2svh, 28px);
+  padding: clamp(14px, 1.4vw, 26px) clamp(17px, 1.7vw, 32px) 6px;
+  color: #29271f;
+  background: linear-gradient(120deg, #ece8dc, #d9d4c7);
+  border: 1px solid #edeae0;
+  border-radius: 4px;
+  box-shadow: 0 12px 35px rgb(0 0 0 / 16%);
+}
+.pb-sheet-folio, .pb-plan-sheet dl, .pb-plan-sheet .pb-sheet-signature {
+  font-size: max(clamp(13px, .9vw, 17px), var(--text-min));
+}
+.pb-sheet-folio { display: flex; justify-content: space-between; gap: 12px; color: #514c3f; }
+.pb-story .pb-plan-sheet h3 { margin: .24em 0 0; font-size: clamp(26px, 2.4vw, 44px); font-weight: 520; letter-spacing: -.055em; line-height: 1.04; }
+.pb-plan-sheet .pb-sheet-identity { margin-top: 4px; font-size: max(clamp(14px, 1vw, 19px), var(--text-min)); }
+.pb-story .pb-plan-sheet dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0 0; border-top: 1px solid #a49e8d; }
+.pb-plan-sheet dl > div { padding: 5px 0 6px; }
+.pb-plan-sheet dt { color: #5b5548; }
+.pb-plan-sheet dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pb-plan-sheet dl > div:last-child { grid-column: 1 / -1; display: flex; gap: 1em; border-block: 1px solid #bdb7a8; }
+.pb-story .pb-sheet-signature { margin-top: 8px; color: #514c3f; }
+.pb-story .pb-plan-sheet a { display: inline-flex; align-items: center; gap: 8px; color: #3e382a; text-decoration: underline; text-underline-offset: 3px; }
+.pb-story .pb-plan-sheet a:focus-visible { outline-color: #5d492a; }
+.pb-story #s-8 .pb-plan-sheet + a { margin-top: clamp(14px, 2svh, 24px); }
+@media (max-width: 650px) {
+  .pb-story #s-8 { padding: 153px 18px 70px; }
+  .pb-story #s-8 > :first-child { padding: 0; background: transparent; }
+  .pb-story #s-8 h2 { max-width: 8ch; }
+  .pb-story #s-8 > div > p:first-of-type { max-width: 19ch; }
+  .pb-story[data-active-section="S-8"] > .pb-frame { align-items: flex-start; padding: 150px 0 0; }
+  .pb-story[data-active-section="S-8"] > .pb-frame > figure[class] { width: 39%; height: 17svh; align-self: flex-start; }
+  .pb-story .pb-plan-sheet { padding: 12px 15px 2px; }
+  .pb-story #s-8 > div > p:last-child { margin-top: 12px; }
+}
+
+/* The sticky specimen starts below both rows of chrome and its demo badge,
+   not at the top of a canvas hidden behind the navbar. Dense record chapters
+   keep their own layouts. Short viewports keep a scrollable document. */
+@media (max-width: 650px) {
+  .pb-story { --specimen-top: 162px; }
+  .pb-story:is([data-active-section="S-7"],[data-active-section="S-8"]) > .pb-frame { padding-top: var(--specimen-top); background: transparent; }
+  .pb-story:not([data-active-section="S-1"],[data-active-section="S-7"],[data-active-section="S-8"]) > .pb-frame > figure[class] {
+    height: calc(100% - var(--specimen-top));
+  }
+}
+@media (max-width: 650px) and (min-height: 680px) {
+  .pb-story[data-active-section="S-2"] { --specimen-share: 66svh; }
+  .pb-story:is([data-active-section="S-2"],[data-active-section="S-3"],[data-active-section="S-4"],[data-active-section="S-5"]) {
+    --specimen-end: min(var(--specimen-share, 64svh), calc(100svh - 224px));
+  }
+  .pb-story:is([data-active-section="S-2"],[data-active-section="S-3"],[data-active-section="S-4"],[data-active-section="S-5"]) > .pb-frame {
+    height: var(--specimen-end);
+    margin-bottom: calc(-1 * var(--specimen-end));
+    z-index: 3;
+  }
+  .pb-story > .pb-notice { z-index: 4; }
+  .pb-story :is(#s-2,#s-3,#s-4,#s-5)[data-current] > :first-child {
+    position: fixed;
+    inset: var(--specimen-end) 0 49px;
+    width: auto;
+    max-width: none;
+    padding: 18px;
+    overflow-y: auto;
+    background: #171613;
+    z-index: 2;
+  }
+}
+
+/* Use one plan frame from the first incoming pixel. Change the actual slot
+   size so the renderer, its backing pixels and hit tests agree as it grows. */
+.pb-story[data-active-section] > .pb-frame[data-plan-arrival] {
+  align-items: center; padding: 11vh 9% 9vh 0; clip-path: inset(0);
+}
+.pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] {
+  width: calc(56% * var(--plan-scale, 1)); height: calc(100% * var(--plan-scale, 1));
+  min-height: 0; align-self: flex-start; transform: translateY(var(--plan-dy));
+}
+@media (min-width: 651px) and (max-width: 1023px) {
+  .pb-story[data-active-section] > .pb-frame[data-plan-arrival] { padding-right: 5%; }
+}
+@media (max-width: 650px) {
+  .pb-story[data-active-section] > .pb-frame[data-plan-arrival] { align-items: flex-start; padding: var(--specimen-top) 0 0; }
+  .pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] { width: calc(39% * var(--plan-scale, 1)); height: calc(17svh * var(--plan-scale, 1)); }
+}
+
+/* Keep the action outside the scrolling record on a short desktop. */
+@media (min-width: 651px) and (max-height: 680px) {
+  .pb-story #s-6 { padding-block: 8px; }
+  .pb-story #s-6 > :first-child {
+    position: sticky; top: max(86px, 16svh); align-self: flex-start;
+  }
+  .pb-story #s-6 > :first-child > a { margin-top: 8px; }
+  .pb-story #s-6 .pb-preview > section { max-height: clamp(150px, 36svh, 215px); overflow-y: auto; scrollbar-width: thin; }
+}
+/* The live plan and the heart are two separate phone surfaces. Give the
+   renderer a real slot above the copy rather than covering its lower half. */
+@media (max-width: 650px) {
+  .pb-story { --preview-end: max(calc(var(--specimen-top) + 128px), 46svh); }
+  .pb-story[data-active-section="S-6"] > .pb-frame {
+    height: var(--preview-end); margin-bottom: calc(-1 * var(--preview-end)); z-index: 3;
+  }
+  .pb-story[data-active-section="S-6"] > .pb-frame > figure[class] { height: calc(100% - var(--specimen-top)); }
+  .pb-story[data-active-section="S-6"] > .pb-notice { z-index: 4; }
+  .pb-story #s-6 { padding-top: var(--preview-end); }
+}
+@media (max-width: 650px) and (min-height: 560px) {
+  /* Keep the same chapter height before and after the docking threshold. */
+  .pb-story #s-6 { padding-bottom: 49px; }
+  .pb-story #s-6 > :first-child { height: calc(100svh - var(--preview-end) - 49px); overflow-y: auto; }
+  .pb-story #s-6[data-current] > :first-child {
+    position: fixed; inset: var(--preview-end) 0 49px; width: auto; height: auto; max-width: none;
+    padding: 16px 18px; overflow-y: auto; background: #171613;
+  }
+}
