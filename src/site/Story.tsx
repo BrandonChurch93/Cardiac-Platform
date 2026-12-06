@@ -49,15 +49,40 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
   const story=React.useRef<HTMLElement>(null);
   React.useLayoutEffect(()=>{
-    const root=story.current;if(index!==6||!root)return;
+    const root=story.current;if(!root||(index!==6&&index!==7))return;
     const frame=root.querySelector<HTMLElement>('.pb-frame')!,figure=frame.querySelector('figure')!;
     const title=root.querySelector('#title-S-7')!,figures=root.querySelector('.pb-case-figures')!;
-    const place=()=>{const top=frame.getBoundingClientRect().top+figure.offsetTop;
-      const y=Math.min(title.getBoundingClientRect().top,figures.getBoundingClientRect().top-figure.offsetHeight-16);
-      frame.style.setProperty('--case-specimen-travel',(y-top)+'px');};
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const place=()=>{
+      const bounds=figures.getBoundingClientRect(),h=innerHeight,phone=innerWidth<=650;
+      const guard=phone?162:Math.max(85,h*.10);
+      // When the case specimen has cleared the upper crop, reuse its one live
+      // canvas below the record. Use document geometry on BOTH sides of the
+      // chapter switch: the incoming pose must not reset at the 48% line.
+      const smallHeight=phone?h*.21:Math.max(300,h*.40);
+      const distance=guard+16+.13*smallHeight-bounds.top;
+      const arriving=!reduced.matches&&distance>=0;
+      frame.toggleAttribute('data-plan-arrival',arriving);
+      if(arriving){
+        const top=frame.getBoundingClientRect().top+figure.offsetTop;
+        const p=Math.min(1,distance/(h*.63)),ease=1-(1-p)*(1-p);
+        const foot=root.querySelector('[data-current] > .pb-chapter-foot')!.getBoundingClientRect().top;
+        const scale=.56+.44*ease;
+        frame.style.setProperty('--plan-scale',String(scale));
+        const launch=foot-.18*figure.offsetHeight;
+        const y=Math.max(top,(1-ease)*launch+ease*top,bounds.bottom+16);
+        frame.style.setProperty('--plan-dy',(y-top)+'px');
+      }else if(index===6){
+        const top=frame.getBoundingClientRect().top+figure.offsetTop;
+        const y=Math.min(title.getBoundingClientRect().top,bounds.top-figure.offsetHeight-16);
+        frame.style.setProperty('--case-specimen-travel',(y-top)+'px');
+      }
+    };
     place();const size=new ResizeObserver(place);for(const node of [frame,figure,title,figures])size.observe(node);
     window.addEventListener('scroll',place,{passive:true});
-    return ()=>{size.disconnect();window.removeEventListener('scroll',place);frame.style.removeProperty('--case-specimen-travel');};
+    reduced.addEventListener('change',place);
+    return ()=>{size.disconnect();window.removeEventListener('scroll',place);reduced.removeEventListener('change',place);
+      frame.removeAttribute('data-plan-arrival');for(const v of ['--case-specimen-travel','--plan-dy','--plan-scale'])frame.style.removeProperty(v);};
   },[index]);
   return <main ref={story} className={css.story+' pb-story'} data-active-section={active.code}>
     {/* The native opening needs its final frame before the interactive entry loads. */}

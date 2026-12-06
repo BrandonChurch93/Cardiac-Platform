@@ -194,3 +194,20 @@ html:has(.pb-story) {
     z-index: 2;
   }
 }
+
+/* Use one plan frame from the first incoming pixel. Change the actual slot
+   size so the renderer, its backing pixels and hit tests agree as it grows. */
+.pb-story[data-active-section] > .pb-frame[data-plan-arrival] {
+  align-items: center; padding: 11vh 9% 9vh 0; clip-path: inset(0);
+}
+.pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] {
+  width: calc(56% * var(--plan-scale, 1)); height: calc(100% * var(--plan-scale, 1));
+  min-height: 0; align-self: flex-start; transform: translateY(var(--plan-dy));
+}
+@media (min-width: 651px) and (max-width: 1023px) {
+  .pb-story[data-active-section] > .pb-frame[data-plan-arrival] { padding-right: 5%; }
+}
+@media (max-width: 650px) {
+  .pb-story[data-active-section] > .pb-frame[data-plan-arrival] { align-items: flex-start; padding: var(--specimen-top) 0 0; }
+  .pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] { width: calc(39% * var(--plan-scale, 1)); height: calc(17svh * var(--plan-scale, 1)); }
+}
