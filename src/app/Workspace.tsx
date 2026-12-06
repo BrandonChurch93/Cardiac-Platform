@@ -143,6 +143,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const band=useBand(),short=useShortWindow(),[wings,setWings]=useState<HTMLDivElement|null>(null);
   useSheetFit(wings,band==='sheet');
   useWingFit(wings,wave);
+  useWingFit(wings,band==='wide'&&!wave&&!isList&&!(working&&s.code==='HO-2'));
   const {panels,chips,closed}=arrange(stack,band,config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
   useEffect(()=>{if(closed.length)setStack(open=>settle(open,closed))},[closed.map(c=>c.id).join()]);
   // The chip a visitor pressed is gone once its panel is open; focus follows the panel.
