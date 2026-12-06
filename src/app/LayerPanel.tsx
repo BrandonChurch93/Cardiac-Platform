@@ -54,7 +54,7 @@ function useLayers(){
   const [snapshot,setSnapshot]=useState({available:'',off:''});
   useEffect(()=>{
     const host=document.getElementById(heartHostId);if(!host)return;
-    let readyScope:string|null=null;
+    let readyScope:string|null=null,checkingShader=false,connected=true;
     const read=()=>{
       const d=host.dataset,state=d.heartState??'',off=d.layersOff??'',shown=(d.tissueLayers??'').split(' ');
       // A held frame lowers heartReady while it owes the next picture. Replacing
@@ -65,6 +65,16 @@ function useLayers(){
       const ready=readyScope===scope;
       const waveRoute=d.screen==='FI-4'&&state==='wave';
       if(ready&&waveRoute&&shown.includes('wave'))provenWave.add(host);
+      // The phone may have switched Wave off before this panel ever mounted.
+      // With no visible wave to observe, ask the installed tissue shader for its
+      // actual uniform slots. The older tissue implementation has neither.
+      if(ready&&waveRoute&&off.split(' ').includes('Wave')&&!provenWave.has(host)&&!checkingShader){
+        checkingShader=true;
+        void import('../core/tissue-term').then(({termUniforms})=>{
+          const slots=termUniforms();
+          if('waveArrival' in slots&&'waveClock' in slots){provenWave.add(host);if(connected)read()}
+        }).catch(()=>{/* No verified capability: leave the row informational. */});
+      }
       const rules=config.heart.layers;
       const available=ready?[
         waveRoute&&provenWave.has(host)?'Wave':'',
@@ -75,7 +85,7 @@ function useLayers(){
     };
     const observer=new MutationObserver(read);
     observer.observe(host,{attributes:true,attributeFilter:['data-case','data-heart-ready','data-tissue-fault','data-screen','data-heart-state','data-tissue-layers','data-layers-off']});
-    read();return ()=>observer.disconnect();
+    read();return ()=>{connected=false;observer.disconnect()};
   },[]);
   return snapshot;
 }
