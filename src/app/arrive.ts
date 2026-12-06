@@ -211,6 +211,25 @@ let letIn:(()=>void)|null=null;
 const dropCopy=()=>{copyNow?.remove();copyNow=null;if(styles)adopt(styles.sheet,false);letIn?.();letIn=null};
 const still=()=>byKey||!!document.querySelector('[data-guided]')||typeof Element.prototype.animate!=='function';
 
+// Where a box inside a panel was scrolled, down or sideways, the copy stands scrolled the same. A copy cannot carry
+// a scroll, so each scrolled box is marked with how far, and set there once the copy is in the page. Without the
+// sideways half a strip of cards that had been moved stood unmoved in the copy, no box stood where the old one
+// did, and the copy was dropped: the panel was gone at once instead of leaving.
+export const scrollMark='data-l-scroll';
+type Scrolled={readonly scrollLeft:number,readonly scrollTop:number};
+type Scrolls={scrollLeft:number,scrollTop:number,getAttribute(name:string):string|null,removeAttribute(name:string):void};
+export function noteScroll(live:ArrayLike<Scrolled>,copy:ArrayLike<{setAttribute(name:string,value:string):void}>):void{
+  if(live.length!==copy.length)return;
+  for(let k=0;k<live.length;k++){const {scrollLeft,scrollTop}=live[k];if(scrollLeft||scrollTop)copy[k].setAttribute(scrollMark,scrollLeft+' '+scrollTop)}
+}
+export function standScrolled(parts:Iterable<Scrolls>):void{
+  for(const e of parts){
+    const [left,top]=(e.getAttribute(scrollMark)??'').split(' ').map(Number);
+    if(left)e.scrollLeft=left;if(top)e.scrollTop=top;
+    e.removeAttribute(scrollMark);
+  }
+}
+
 // The old main area as it stands, copied for the leaving. Its panels keep the turn they had under the pointer.
 function copyOf(main:HTMLElement):Pick<Left,'copy'|'at'|'stood'>{
   const none={copy:null,at:null,stood:[]},live=panelsOf(main),known=stylesOf();
@@ -238,9 +257,7 @@ function copyOf(main:HTMLElement):Pick<Left,'copy'|'at'|'stood'>{
   Object.assign(copy.style,{position:'fixed',left:at.left+'px',top:at.top+'px',width:at.width+'px',height:at.height+'px',minHeight:'0',maxWidth:'none',margin:'0',flex:'none',visibility:'hidden',pointerEvents:'none'});
   live.forEach((p,i)=>{
     const g=ghosts[i];g.style.visibility='visible';
-    // Where a box inside was scrolled, the copy stands scrolled the same.
-    const all=within(p),to=within(g);
-    if(all.length===to.length)all.forEach((e,k)=>{if(e.scrollTop>0)to[k].setAttribute('data-l-scroll',String(e.scrollTop))});
+    noteScroll(within(p),within(g));
   });
   return {copy,at,stood};
 }
@@ -250,7 +267,7 @@ function copyOf(main:HTMLElement):Pick<Left,'copy'|'at'|'stood'>{
 function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
   const copy=from.copy,known=styles;if(!copy||!known)return 0;
   surface.append(copy);copyNow=copy;adopt(known.sheet,true);
-  copy.querySelectorAll('[data-l-scroll]').forEach(e=>{e.scrollTop=Number(e.getAttribute('data-l-scroll'));e.removeAttribute('data-l-scroll')});
+  standScrolled(copy.querySelectorAll('['+scrollMark+']'));
   const ghosts=[...copy.querySelectorAll<HTMLElement>('[data-l-panel]')],mid=from.at!.left+from.at!.width/2;
   // Each part is held as it was drawn (under the pointer, or part way through a move), and the copy is shown only
   // if every box in it then stands where the old one stood, to the pixel.
