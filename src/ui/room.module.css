@@ -307,11 +307,13 @@
 @media(min-width:1440px) and (max-width:1500px) and (min-height:840px){
     .workmain[data-screen="TW-1"]>.wings>.rightWing[data-panel-place]:not(:has([data-pane-limits])){padding-inline:14px}
     .workmain[data-screen="TW-1"]>.wings>.rightWing:not(:has([data-pane-limits]))>.pane{
-      &>button:has(+a){width:54%;margin-inline-end:3%;vertical-align:middle}
-      &>button+a{width:43%;vertical-align:middle}
+      &>details>summary{padding-block:5px}
+      &>button:has(+a){width:max(7em,calc(100% - 9em));margin-inline-end:.4em;padding-inline:4px;vertical-align:middle}
+      &>button+a{width:max-content;max-width:100%;vertical-align:middle}
     }
     .workmain[data-screen="FI-1"]>.wings>.rightWing:not(:has([data-pane-limits]))>.pane dl:has(>[data-pump]){
-      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px
+      display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:6px;
+      &>div:last-child{grid-column:1/-1}
     }
 }
 @media(max-width:1023px){.workmain[data-wave] .layerWing{grid-column:1/-1;align-self:start;order:3}.workmain[data-wave] .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;margin-top:10px}.workmain[data-wave] .layers h2{font-size:max(16px,var(--text-min));margin:0 7px 0 0}.workmain[data-wave] .layers .instrument{display:none}.workmain[data-wave] .layers button{display:inline-flex;gap:5px;flex:0 1 auto;width:auto;min-height:var(--touch);padding:0 3px;border-top:0;font-size:max(14px,var(--text-min))}.workmain[data-wave] .layerIcon{width:24px;height:22px}.workmain[data-wave] .layers button i{width:5px;height:5px}.workmain[data-wave] .wings>.stage{order:1}.workmain[data-wave] .rightWing{order:2}}
