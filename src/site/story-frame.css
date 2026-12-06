@@ -220,6 +220,7 @@ html:has(.pb-story) {
   .pb-story #s-6 > :first-child {
     position: sticky; top: max(86px, 16svh); align-self: flex-start;
   }
+  .pb-story #s-6 > :first-child > a { margin-top: 8px; }
   .pb-story #s-6 .pb-preview > section { max-height: clamp(150px, 36svh, 215px); overflow-y: auto; scrollbar-width: thin; }
 }
 /* The live plan and the heart are two separate phone surfaces. Give the
