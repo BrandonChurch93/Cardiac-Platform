@@ -138,6 +138,14 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
         float wrap=max(0.,(nl+.38)/1.38)-max(0.,nl);
         reflectedLight.directDiffuse+=material.diffuseColor*directionalLights[0].color*RECIPROCAL_PI*myocardium*wrap*vec3(.43,.48,.48);
       #endif
+      // The thick upper oblique pad has a longer diffuse path than the thin descending groove.
+      // Millimetres at rest delimit the pad, not the camera. The outer wet reflection stays neutral.
+      float upperPad=smoothstep(-23.,-9.,p.y)*(1.-smoothstep(8.,20.,p.y))
+        *(1.-smoothstep(-21.,-2.,p.x))*smoothstep(8.,25.,p.z);
+      float padDepth=upperPad*fat*(1.-max(max(hC.r,hC.g),max(vessel.r,vessel.g)));
+      vec3 padTransmission=mix(vec3(1.),vec3(.86,.50,.045),padDepth);
+      reflectedLight.directDiffuse*=padTransmission;
+      reflectedLight.indirectDiffuse*=padTransmission;
       // The pale cut collagen scatters the room's incident diffuse light, not an emissive ring.
       reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31)+wallScatter*vec3(.12,.54,.48);
       reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91)+wallScatter*vec3(.20,.66,.54);`);
