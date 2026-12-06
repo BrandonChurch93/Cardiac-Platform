@@ -502,7 +502,14 @@
   .workmain[data-room] .leftWing[data-panel-place]>.navList{flex:0 1 auto;min-height:0;overflow:hidden auto;scrollbar-width:thin}
   .workmain[data-room]>.caseBoard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin-block:clamp(12px,2vh,32px) 0}
   .workmain[data-room]>.caseBoard>*{flex:none}
-  .workmain[data-room]>.caseBoard>.caseList{flex:1 1 0;min-height:0;grid-auto-rows:max-content;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin}
+  /* The board is a place and its rows stand in the panel inside it. The panel fills the place as
+     a column, so the list alone scrolls under the search line, as it did before the place. */
+  .workmain[data-room]>.caseBoard[data-panel-place]>.boardPane{flex:1 1 0;display:flex;flex-direction:column}
+  .workmain[data-room]>.caseBoard>.boardPane>*{flex:none}
+  .workmain[data-room]>.caseBoard>.boardPane>.caseList{flex:1 1 0;min-height:0;grid-auto-rows:max-content;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin}
+  /* The count of Find a case: the last item of the search line, in the line's own flow, as tall
+     as a field is at least, in the size and the tone the sheet's count has. */
+  .workmain[data-room]>.caseBoard>.boardPane>.filters>span[data-case-count]{flex:none;display:flex;align-items:center;min-height:var(--touch);font-size:var(--text-min);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
   /* A folded panel's chip hangs under the top line's right end. The open panel
      starts under it; the stage is not moved. */
   .surface:has(>.topline>.folds)>.workmain[data-room]>.wings{padding-top:var(--touch)}

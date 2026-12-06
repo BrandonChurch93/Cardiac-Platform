@@ -37,12 +37,13 @@ it.each(routes.map(([path])=>path))('lays %s out as the top line, the room and t
   expect(top).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*><i[^>]*><\/i>Demo data<\/button>/);
   expect(count(h,/aria-label="Findings views"/g)).toBe(r.patient&&r.screen.group==='FI'?1:0);
   expect(count(top,/aria-label="Findings views"/g)).toBe(r.patient&&r.screen.group==='FI'?1:0);
-  // One title, and it is the heading of a panel's place or of the case board.
+  // One title, and it is the heading of a panel's place, on the case lists as on the 36 screens
+  // (the lead's ruling of 6:22 PM MT, 5 December 2026: the case board is a panel in a place).
   expect(count(h,/<h1\b/g)).toBe(1);expect(count(top,/<h1\b/g)).toBe(0);
   const list=r.screen.code==='IN-2'||r.screen.code==='IN-3';
-  const place=main.match(list?/<section class="[^"]*_caseBoard_[^"]*">(.*)$/s:/<(?:div|aside)\b[^>]*data-panel-place="true"[^>]*>(.*)$/s)?.[1]??'';
+  const place=main.match(/<(?:div|aside)\b[^>]*data-panel-place="true"[^>]*>(.*)$/s)?.[1]??'';
   expect(place).toMatch(/^<div class="[^"]*_panelHead_[^"]*"><div class="[^"]*_eyebrow_[^"]*">.*?<\/div>\s*<h1\b/s);
-  expect(count(main,/data-panel-place="true"/g)).toBe(list?0:1);
+  expect(count(main,/data-panel-place="true"/g)).toBe(1);
   // The links stand in that place's foot and nowhere else; the case lists have none.
   const foot=place.match(/<div class="[^"]*_panelFoot_[^"]*">.*$/s)?.[0]??'';
   expect(count(h,/class="[^"]*_workflow_[^"]*"/g)).toBe(list?0:1);

@@ -52,14 +52,18 @@ export function RecordPane({screen,patient,layout}:{screen:Screen,patient?:Case,
 }
 // `sheet`: below the medium breakpoint the list stands in the sheet, whose heading
 // carries what the head row carries; the count then stands on the pressed tab or the
-// filters' first line.
-function Cases({find,play,head,sheet=false}:{find:boolean,play:()=>void,head?:React.ReactNode,sheet?:boolean}) {
+// filters' first line. From the medium breakpoint up the list is the board's panel: a bare
+// section in the place that draws the glass and carries the title and the mark. There IN-2
+// keeps its head row; IN-3 has none, the place's title being its one heading, and its count
+// is the last thing on the search line.
+function Cases({find,play,sheet=false}:{find:boolean,play:()=>void,sheet?:boolean}) {
   const [query,setQuery]=useState(''),[group,setGroup]=useState(find?'all':'upcoming'),[kind,setKind]=useState('all'),[status,setStatus]=useState('all');
   const list=patients.filter(p=>(group==='all'||group===p.group)&&(kind==='all'||kind===p.kind)&&(status==='all'||status===p.status)&&[p.patient,p.id,p.procedure,p.status].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
-  return <section className={css.caseBoard}>{head}
-    {!sheet&&<div className={css.boardHead}><div><div className={css.eyebrow}>Case directory / {config.cases.today}</div><h2>{find?'Find a case':group==='upcoming'?'Upcoming':'Finished'} <sup>{String(list.length).padStart(2,'0')}</sup></h2></div>
-    {!find&&<button className={css.primary} onClick={play}><span aria-hidden="true">▷</span> {word('play-the-case')}</button>}</div>}
-    {find?<div className={css.filters}>{sheet&&<span role="status" data-case-count="true">{list.length} {list.length===1?'case':'cases'}</span>}<label>Search cases<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, case or procedure"/></label>{[[group,setGroup,'Schedule',patients.map(p=>p.group)],[kind,setKind,'View',patients.map(p=>p.kind)],[status,setStatus,'Status',patients.map(p=>p.status)]].map(([value,setter,label,values])=><label key={String(label)}>{String(label)}<select value={String(value)} onChange={e=>(setter as (v:string)=>void)(e.target.value)}><option value="all">All</option>{[...new Set(values as string[])].map(v=><option key={v}>{v}</option>)}</select></label>)}</div>:<div className={css.tabrow}>{[...new Set(patients.map(p=>p.group))].map(g=><button key={g} aria-pressed={group===g} onClick={()=>setGroup(g)}>{g==='upcoming'?'Upcoming':'Finished'}{sheet&&group===g&&<> <sup data-case-count="true">{String(list.length).padStart(2,'0')}</sup></>}</button>)}<a href={screenPath('IN-3')}>Search cases <Arrow/></a></div>}
+  const count=<span role="status" data-case-count="true">{list.length} {list.length===1?'case':'cases'}</span>;
+  return <section className={sheet?css.caseBoard:css.boardPane}>
+    {!sheet&&!find&&<div className={css.boardHead}><div><div className={css.eyebrow}>Case directory / {config.cases.today}</div><h2>{group==='upcoming'?'Upcoming':'Finished'} <sup>{String(list.length).padStart(2,'0')}</sup></h2></div>
+    <button className={css.primary} onClick={play}><span aria-hidden="true">▷</span> {word('play-the-case')}</button></div>}
+    {find?<div className={css.filters}>{sheet&&count}<label>Search cases<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, case or procedure"/></label>{[[group,setGroup,'Schedule',patients.map(p=>p.group)],[kind,setKind,'View',patients.map(p=>p.kind)],[status,setStatus,'Status',patients.map(p=>p.status)]].map(([value,setter,label,values])=><label key={String(label)}>{String(label)}<select value={String(value)} onChange={e=>(setter as (v:string)=>void)(e.target.value)}><option value="all">All</option>{[...new Set(values as string[])].map(v=><option key={v}>{v}</option>)}</select></label>)}{!sheet&&count}</div>:<div className={css.tabrow}>{[...new Set(patients.map(p=>p.group))].map(g=><button key={g} aria-pressed={group===g} onClick={()=>setGroup(g)}>{g==='upcoming'?'Upcoming':'Finished'}{sheet&&group===g&&<> <sup data-case-count="true">{String(list.length).padStart(2,'0')}</sup></>}</button>)}<a href={screenPath('IN-3')}>Search cases <Arrow/></a></div>}
     {find?<div className={css.caseList}>{list.map((p,j)=><CaseCard key={p.slug} item={p} index={j}/>)}</div>:<CaseRail key={group} list={list}/>}
     {!list.length&&<p role="status">No cases match these filters. <button onClick={()=>{setGroup('all');setKind('all');setStatus('all');setQuery('')}}>Clear filters</button></p>}
   </section>;
@@ -79,19 +83,21 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // The panels this screen opens, oldest first; the screen's own panel is the newest.
   const working=hasWorkingPanel(s.code)&&(p?.slug===demo.slug||s.code==='IN-4');
   const left=wave?{id:'layers',name:'Layers'}:{id:'views',name:'Workspace views'},right=wave?{id:'findings',name:'Findings'}:working?{id:'working',name:'Working copy'}:{id:'record',name:'Record'};
-  const [stack,setStack]=useState<Open[]>([{id:left.id,kind:'supporting'},{id:right.id,kind:'main'}]);
+  // The two case lists open one panel, the case board, and it is the main panel.
+  const board={id:'cases'};
+  const [stack,setStack]=useState<Open[]>(isList?[{id:board.id,kind:'main'}]:[{id:left.id,kind:'supporting'},{id:right.id,kind:'main'}]);
   // Chips this screen always shows: Demo data, and the working-copy summary on the demo case.
   const tools=p?.slug===demo.slug&&!dockedTools;
   const band=useBand(),[wings,setWings]=useState<HTMLDivElement|null>(null);
   useSheetFit(wings,band==='sheet');
   useWingFit(wings,wave);
-  const {panels,chips,closed}=arrange(isList?[]:stack,band,config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
+  const {panels,chips,closed}=arrange(stack,band,config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
   useEffect(()=>{if(closed.length)setStack(open=>settle(open,closed))},[closed.map(c=>c.id).join()]);
   // The chip a visitor pressed is gone once its panel is open; focus follows the panel.
   const pressed=useRef<string|null>(null);
   useLayoutEffect(()=>{const id=pressed.current;if(id&&panels.some(x=>x.id===id)){pressed.current=null;focusOpened(document,id)}});
   const shown=(id:string)=>{const x=panels.find(x=>x.id===id);return x&&marker(x)};
-  const leftShown=shown(left.id),rightShown=shown(right.id);
+  const leftShown=shown(left.id),rightShown=shown(right.id),boardShown=shown(board.id);
   const navStage=[['Cases','IN'],['Twin','TW'],['Findings','FI'],['Plan','PL'],['Handoff','HO']];
   const chosen=p??demo;
   const head=s.name.includes(':')?s.name.split(': ')[1]:s.name;
@@ -157,7 +163,8 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       {(footInRow||folds.length>0)&&<div className={css.folds}>{footInRow&&<div className={css.footRow}>{footItems}</div>}{folds}</div>}
     </header>
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true">
-      {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play} head={panelHead}/></>:
+      {isList?<><div className={css.directoryStage}><Stage mark useSlot={slot} code={s.code} state={s.heartState}/></div>
+        {boardShown&&<div className={css.caseBoard} id={placeId(board.id)} data-panel-place="true" data-pointer-glass="true" {...boardShown}>{panelHead}<Cases key={s.code} find={s.code==='IN-3'} play={play}/></div>}</>:
       <div className={css.wings} ref={setWings}>
         {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...(onLeft?leftShown:{})}>{leftHead}<Layers layout={onLeft?undefined:leftShown}/>{leftFoot}</div>:<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown}>{leftHead}<div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>

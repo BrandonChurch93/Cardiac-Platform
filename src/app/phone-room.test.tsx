@@ -406,11 +406,12 @@ it('gives the list\'s head row to the sheet\'s heading: the day, Play the case a
   expect(rules).toMatch(/\.room \.listPlay\{grid-column:2;grid-row:1\/span 3;[^}]*min-height:var\(--touch\)/);
   // The count is out of the flow, at the right end of the filters' first line.
   expect(rules).toMatch(/span\[data-case-count\]\{position:absolute;top:0;right:0/);
-  // At the medium breakpoint and wider the list keeps its head row.
+  // At the medium breakpoint and wider IN-2 keeps its head row; IN-3 has none (the lead's ruling of 7:10 PM MT,
+  // 5 December 2026): its title is the place's, and its count stands on the search line as it does here.
   const workspace=readFileSync(new URL('./Workspace.tsx',import.meta.url),'utf8');
-  expect(workspace).toMatch(/function Cases\(\{find,play,head,sheet=false\}/);
+  expect(workspace).toMatch(/function Cases\(\{find,play,sheet=false\}/);
   expect(count(workspace,/<Cases [^>]*\bsheet\/>/g)).toBe(1);
-  expect(workspace).toMatch(/\{!sheet&&<div className=\{css\.boardHead\}>/);
+  expect(workspace).toMatch(/\{!sheet&&!find&&<div className=\{css\.boardHead\}>/);
 });
 it('rests the sheet one bottom safe inset higher and leaves the heart and the raised line alone',()=>{
   const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
