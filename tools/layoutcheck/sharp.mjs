@@ -4,7 +4,9 @@
 // canvas, its buffer against its box), and compares the text read then with the text of the same view held at its level.
 // Every ruling stands in ACTS.md, rulings 53 to 60; every figure below is provisional until the look sample and prints so.
 //
-// THE VISIT, in this order, and nothing else (ACTS.md, ruling 53). Nothing is pressed, moved or put into the page.
+// THE VISIT, in this order, and nothing else (ACTS.md, ruling 53). Nothing is pressed or moved by this reading. One listener
+// that only counts the scene's own drawn events is added on the held load; it changes nothing in the page and is taken away
+// after the second read.
 //   1. THE FREE VISIT, the first load: the scene's canvas is looked at every SHARP.everyMs from the first look that finds it with
 //      a buffer and a box. The looking ends at the lowest pixel ratio of the basis, or when a wait runs out (SHARP.firstStepMs to
 //      the first step; after a step seen, twice the basis's own figure). There, E ms after that first look, the text is read ONCE:
@@ -14,10 +16,13 @@
 //      there voids; what it counted is given back by the kit's second load and printed (ACTS.md, ruling 59).
 //   2. THE HELD VISIT, the kit's own second load in the same page, whose address names the level (reading-kit.mjs, load): its
 //      first look gives the view's top ratio. The text is read E ms after that look and once more SHARP.heldAgainMs later. Where
-//      the free visit showed no step against that top ratio, nothing is waited for and nothing read.
+//      the free visit showed no step against that top ratio, nothing is waited for and nothing read. The scene's own drawn events
+//      are counted from before the first read; the count is read after the first read and before the second (ruling 57).
 // THE JUDGING: a step is seen where the ratio the free visit's text was read at stands on a rung of the basis below the held
 // ratio. The free visit's one read is compared with the held visit's read at E; what differs between the held visit's own two
-// reads moves on the held page and is not compared (ACTS.md, ruling 57).
+// reads moves on the held page and is not compared (ACTS.md, ruling 57). An item that reads the same in both counts as still
+// only where the page drew at least one picture between them: where none was counted, or no count was kept, the clause is
+// unproven before any difference is read, never passed and never failed, and the count is printed in every reason.
 //
 // WHAT IS NOT READ, named in every reason that passes: the rungs passed on the way are seen as ratios and not as text; the
 // reflection rungs of the basis change nothing outside the canvas; text the scene itself paints inside its canvas; and the
@@ -30,7 +35,7 @@ import {sharpFixtures} from './fixtures/sharp.mjs';
 import {opened} from './reading-kit.mjs';
 import {LEVEL} from './readout.mjs';
 
-const NAME = 'sharp', CLAUSE = 'performance/retain-text-sharpness-under-load', HOST = 'priorbeat-heart';
+const NAME = 'sharp', CLAUSE = 'performance/retain-text-sharpness-under-load', HOST = 'priorbeat-heart', DRAWN = 'priorbeat:drawn';
 export const SHARP = {
   everyMs: ACTS.settle.everyMs, // ruling 58: the interval acts.mjs already uses for its waiting looks
   firstStepMs: 20000,           // ruling 58: the wait to the first step, from the first look that finds the canvas with a buffer and a box
@@ -152,6 +157,12 @@ export function extraIn() {
   }
   return {inked, styles, of};
 }
+// THE COUNT OF THE PICTURES ON THE HELD LOAD (ACTS.md, rulings 53 and 57). The scene says each picture it drew in one event on the
+// heart's element. countDrawnIn adds one listener on the document, in the capture phase, which does nothing but add one to a
+// number; the number and the listener stand in an object the page has no name for, held by a handle of the judge's.
+// takeAwayIn takes that same listener away and gives the number as it stood. Neither writes anything into the page.
+export function countDrawnIn(event) { const h = {n: 0, event}; h.heard = () => { h.n++; }; document.addEventListener(event, h.heard, {capture: true}); return h; }
+export function takeAwayIn(h) { document.removeEventListener(h.event, h.heard, {capture: true}); return h.n; }
 // ONE function for the page, made of the judge owner's census (census.mjs, untouched: nothing is awaited in it) and the strings
 // above: the page is asked once and answers both from the same moment (as acts.mjs, censusWithClaims; ACTS.md, ruling 49).
 export const readIn = new Function('opts', 'return {census: (' + census + ')(opts), extra: (' + extraIn + ')()};');
@@ -193,12 +204,24 @@ export async function heldVisit(io, F, E, wanted = () => true) {
   const t0 = cur.now, top = {buffer: cur.canvas.buffer, box: cur.canvas.box}, q = ratioOf(top);
   if (!wanted(top)) return {...out, firstCanvasMs: t0, top, looks, moved, end: 'not read'};
   const look = async () => { cur = await io.look(); looks++; if (!moved && (!cur.canvas || movedFrom({buffer: cur.canvas.buffer, box: top.box}, top) || !standsAt(cur.canvas, q))) moved = {ms: r1(cur.now - t0), buffer: cur.canvas?.buffer ?? null, box: cur.canvas?.box ?? null}; };
-  while (cur.now - t0 < E) { await io.sleep(Math.min(F.everyMs, E - (cur.now - t0))); await look(); }
-  const reads = [{suffix: 'held', atMs: r1(cur.now - t0)}]; await io.read('held'); await look();
-  const due = reads[0].atMs + F.heldAgainMs;
-  while (cur.now - t0 < due) { await io.sleep(Math.min(F.everyMs, due - (cur.now - t0))); await look(); }
-  reads.push({suffix: 'held-again', atMs: r1(cur.now - t0)}); await io.read('held-again'); await look();
-  return {...out, firstCanvasMs: t0, top, looks, moved, reads, end: 'read'};
+  // The count of the scene's drawn events (rulings 53 and 57): the one listener is added here, on the held load, before the
+  // waits and the reads; the count is read after the first read and before the second; the listener is taken away after the
+  // second read. A count that was not kept (no way to count was given, or the page did not answer) is null, never 0.
+  const C = io.drawn ?? null, whole = n => Number.isInteger(n) && n >= 0 ? n : null; let h = null;
+  if (C) try { h = await C.begin(); } catch { h = null; }
+  const counted = async () => { if (!h) return null; try { return whole(await C.count(h)); } catch { return null; } };
+  let afterFirstRead = null, beforeSecondRead = null, atTakingAway = null, ended = false; const reads = [];
+  try {
+    while (cur.now - t0 < E) { await io.sleep(Math.min(F.everyMs, E - (cur.now - t0))); await look(); }
+    reads.push({suffix: 'held', atMs: r1(cur.now - t0)}); await io.read('held'); afterFirstRead = await counted(); await look();
+    const due = reads[0].atMs + F.heldAgainMs;
+    while (cur.now - t0 < due) { await io.sleep(Math.min(F.everyMs, due - (cur.now - t0))); await look(); }
+    beforeSecondRead = await counted(); reads.push({suffix: 'held-again', atMs: r1(cur.now - t0)}); await io.read('held-again');
+    if (h) { ended = true; try { atTakingAway = whole(await C.end(h)); } catch { atTakingAway = null; } }
+  } finally { if (h && !ended) try { await C.end(h); } catch { /* the page did not answer: the visit's own fault says why */ } } // a visit that breaks off leaves no listener behind
+  await look();
+  const drawn = h ? {afterFirstRead, beforeSecondRead, between: afterFirstRead !== null && beforeSecondRead !== null ? beforeSecondRead - afterFirstRead : null, atTakingAway, takenAway: atTakingAway !== null} : null;
+  return {...out, firstCanvasMs: t0, top, looks, moved, reads, drawn, end: 'read'};
 }
 
 // THE VERDICT, from the record and the three reads (rulings 53 to 60). basis: 'config' (the limit's own sentence) where the
@@ -209,7 +232,7 @@ const LIMITS = 'Limits of this reading (' + cite(53, 55, 57) + '): the text is r
   + 'text the scene itself paints inside its canvas is not read by this reading; the held visit is a second load in the page of the first, so what a page keeps between loads is carried into it.';
 export function verdictOf(rec, reads, config, kitSpeaks = null) {
   const B = basisOf(config), F = SHARP, free = rec?.free, held = rec?.held, out = (result, reason, facts = {}, basis = null) => ({result, reason, facts: {reading: NAME, jobs: rec?.jobs ?? null, pagesOpen: rec?.pagesOpen ?? null, free, held, basis: B, ...facts}, basis});
-  if (!free) return out('unproven', 'the visit of the reading sharp saved no record');
+  if (!free) return out('unproven', 'the visit of the reading sharp saved no record. Pictures counted between the held visit\'s two reads: none, for no visit was recorded (' + cite(53, 57) + ').');
   const figures = 'Figures: looks ' + F.everyMs + ' ms apart; ' + F.firstStepMs + ' ms waited for the first step, counted from the first look that found the scene\'s canvas with a buffer and a box; ' + B.afterStepMs + ' ms waited after a step seen (twice the basis\'s figure, '
     + F.afterStepTimes + ' x confirmWindows ' + B.confirmWindows + ' x probeFrames ' + B.probeFrames + ' / minFps ' + B.minFps + ', worked from config/showcase.json); the held visit read again ' + F.heldAgainMs + ' ms after its first read; '
     + F.reading.boundMs + ' ms for both visits together: each ' + prov(58) + '.';
@@ -222,7 +245,13 @@ export function verdictOf(rec, reads, config, kitSpeaks = null) {
   const L = rec.left, watched = L ? 'On the free first load, from the kit\'s quiet before the reading to the leaving of that load (this reading makes no act, so that is the whole of its stay), the kit\'s watch counted ' + plural(L.changes ?? 0, 'change') + ' and ' + plural(L.words ?? 0, 'change') + ' of the label layer\'s word, and the document was ' + (L.replaced ? '' : 'not ') + 'replaced; '
       + 'by this reading\'s declaration of a free first load a counted change voids nothing there, and on the held load everything voids as ever (' + cite(59) + ').'
     : 'The free first load was not left for a second load, so what the kit\'s watch counted on it stands in the kit\'s record alone (' + cite(59) + ').';
-  const tail = ' ' + watched + ' ' + jobs + ' ' + moments + ' ' + figures;
+  // THE PICTURES COUNTED ON THE HELD LOAD, printed in every reason (rulings 53 and 57).
+  const D = held?.end === 'read' ? held.drawn ?? null : null, kept = !!D && Number.isInteger(D.between) && D.between >= 0;
+  const counter = 'the scene\'s own ' + DRAWN + ' events, counted by one listener added on the held load, which changes nothing in the page' + (D ? D.takenAway ? ' and was taken away after the second read' : '; its taking away after the second read did not answer' : '');
+  const pictures = held?.end !== 'read' ? 'Pictures counted between the held visit\'s two reads: none, for the held visit made no two reads (' + cite(53, 57) + ').'
+    : kept ? 'Pictures counted between the held visit\'s two reads: ' + D.between + ' (' + counter + '; ' + D.afterFirstRead + ' counted by the end of the first read and ' + D.beforeSecondRead + ' by the start of the second; ' + cite(53, 57) + ').'
+    : 'Pictures counted between the held visit\'s two reads: no count was kept (' + counter + '; ' + cite(53, 57) + ').';
+  const tail = ' ' + pictures + ' ' + watched + ' ' + jobs + ' ' + moments + ' ' + figures;
   const NOLOAD = 'The judge made no load: it waited for the page to lower its own pixel ratio (' + cite(53) + ').';
   if (free.end === 'no host') return out('unproven', 'the page holds no element with the id ' + HOST + ' at the free visit\'s first look, so the scene\'s canvas cannot be told from another (' + cite(54) + ').' + tail);
   if (free.end === 'no canvas') {
@@ -251,13 +280,18 @@ export function verdictOf(rec, reads, config, kitSpeaks = null) {
   if (held.moved) return out('unproven', 'the word was not taken: the held visit\'s address names the level and its ratio moved, to ' + (held.moved.buffer ? size(held.moved.buffer) + ' in ' + size(held.moved.box) : 'no canvas') + ' at ' + held.moved.ms + ' ms after its first look. ' + all + tail);
   const freeRead = reads?.free, heldRead = reads?.held, againRead = reads?.again;
   if (!freeRead || !heldRead || !againRead) return out('unproven', 'a read of the text was not saved (' + [['the free visit\'s', freeRead], ['the held visit\'s first', heldRead], ['the held visit\'s second', againRead]].filter(x => !x[1]).map(x => x[0]).join(', ') + '). ' + all + tail);
+  // STILL ONLY WHERE THE PAGE DREW (ruling 57): before any difference is read. An item that reads the same in the held visit's
+  // two reads may be one that changes only with a picture; where the page drew none between them, or no count was kept, nothing
+  // shows it still, so nothing is compared: unproven, never passed and never failed.
+  if (!kept) return out('unproven', 'no count was kept of the pictures the page drew between the held visit\'s two reads, so nothing shows that what reads the same in both stood still while the page drew. Nothing was compared: the clause is not passed and not failed (' + cite(57) + '). ' + NOLOAD + ' ' + all + tail);
+  if (D.between < 1) return out('unproven', 'no picture was counted between the held visit\'s two reads, so nothing shows that what reads the same in both stood still: an item that changes only with a picture reads the same twice where the page draws none. Nothing was compared: the clause is not passed and not failed (' + cite(57) + '). ' + NOLOAD + ' ' + all + tail);
   const a = itemsOf(heldRead), b = itemsOf(againRead), c = itemsOf(freeRead), cmp = compareReads({held: a.items, again: b.items, free: c.items});
   const seenRungs = below.filter(r => r >= place.rung), reached = r => free.seen.find(s => s.ms > 0 && (standsOn(s, r) || lowerThan(s, {buffer: [s.box[0] * r - F.rungPx, s.box[1] * r - F.rungPx], box: s.box}))) ?? free.seen.find(s => standsOn(s, r) || lowerThan(s, {buffer: [s.box[0] * r - F.rungPx, s.box[1] * r - F.rungPx], box: s.box}));
   const steps = seenRungs.length + ' of ' + plural(below.length, 'rung') + ' seen from outside; ' + plural(B.reflectionPx.length, 'reflection rung') + ' not seen from outside'
     + ' (ms after the first look: ' + seenRungs.map(r => 'ratio ' + r + ' by ' + (reached(r)?.ms ?? 'the first look, 0') + ' ms').join(', ') + (free.drops.length ? '; drops of the buffer seen at ' + free.drops.map(d => d.ms + ' ms').join(', ') : '; the first look already stood lower than the held ratio') + ')';
   const read = 'The text was read at ratio ' + ratioSays(free.readAt) + ', ' + free.E + ' ms after the first look' + (free.readAgain ? ', and once again because the ratio moved during the read: the later read is the one compared' : '') + '; a rung is reached where each side of the buffer is within ' + F.rungPx
     + ' px of its box times the rung (arithmetic on whole pixels, not an allowance; ' + prov(55) + '). ' + topSays[0].toUpperCase() + topSays.slice(1) + ' at every one of its ' + plural(held.looks, 'look') + ' and was read at ' + held.reads[0].atMs + ' ms and at ' + held.reads[1].atMs + ' ms after its first look.';
-  const counts = plural(cmp.compared, 'still text item') + ' compared (' + cmp.still + ' still of ' + cmp.items.held + ' on the held page; ' + cmp.items.free + ' in the free visit\'s read). Moving on the held page and not compared: ' + plural(cmp.movingProps.length, 'property', 'properties') + ' of ' + plural(cmp.movingItems, 'item')
+  const counts = plural(D.between, 'picture') + ' counted between the held visit\'s two reads, so what reads the same in both stood while the page drew. ' + plural(cmp.compared, 'still text item') + ' compared (' + cmp.still + ' still of ' + cmp.items.held + ' on the held page; ' + cmp.items.free + ' in the free visit\'s read). Moving on the held page and not compared: ' + plural(cmp.movingProps.length, 'property', 'properties') + ' of ' + plural(cmp.movingItems, 'item')
     + (cmp.movingProps.length ? ' (' + upTo(cmp.movingProps.map(m => m.property + ' of ' + m.item)) + ')' : '') + '; items come or gone between its two reads: ' + cmp.come.length + ' come, ' + cmp.gone.length + ' gone' + (cmp.come.length + cmp.gone.length ? ' (' + upTo([...cmp.gone, ...cmp.come]) + ')' : '')
     + '; items of the free read that stand where the held page moves: ' + cmp.freeMoving.length + (cmp.freeMoving.length ? ' (' + upTo(cmp.freeMoving) + ')' : '') + '. Not compared, by the census\'s own listing: ' + c.notCompared.clippedToNothing + ' clipped to nothing, ' + c.notCompared.outOfView + ' out of view, ' + c.notCompared.notRendered
     + ' not rendered (the free read; the held read: ' + a.notCompared.clippedToNothing + ', ' + a.notCompared.outOfView + ', ' + a.notCompared.notRendered + ').';
@@ -312,9 +346,12 @@ export async function visitWithin(browser, where, {boundMs, closeMs}, {open = op
     faults: [why, 'the visit did not end inside ' + closeMs + ' ms of ' + (state.page ? 'its page being closed' : 'the bound') + ' (' + BOUND_PROVISIONAL + '): the files listed are those the reading had kept']};
 }
 // What the two visits are given on a real page: the look, the wait between looks, and the read, kept as <tuple>.sharp.<suffix>.json.
-export const ioOf = (page, keep) => ({look: () => page.evaluate(LOOK), sleep: wait, read: async suffix => { keep('.' + suffix + '.json', await page.evaluate(readIn, {})); }});
+export const ioOf = (page, keep) => ({look: () => page.evaluate(LOOK), sleep: wait, read: async suffix => { keep('.' + suffix + '.json', await page.evaluate(readIn, {})); },
+  // The count of the scene's drawn events: begin adds the one listener and gives the judge's handle to it; count reads the number;
+  // end takes the listener away, gives the number as it stood, and lets the handle go.
+  drawn: {begin: () => page.evaluateHandle(countDrawnIn, DRAWN), count: h => h.evaluate(x => x.n), end: async h => { const n = await h.evaluate(takeAwayIn); await h.dispose(); return n; }}});
 const LOOK = '(' + lookIn + ')(' + JSON.stringify(HOST) + ', ' + JSON.stringify(LEVEL.word) + ')';
-// The work on the kit's page: nothing is done to the page, so no act of the kit's is asked; the one second load is the kit's.
+// The work on the kit's page: nothing is pressed or moved, so no act of the kit's is asked; the one second load is the kit's.
 async function work(page, save, where, config, {load}, state = {kept: []}, browser = null) {
   const keep = (suffix, what) => { const bytes = Buffer.from(JSON.stringify(what)), file = save(suffix, bytes); state.kept.push({name: file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')}); return file; };
   keep('.record.json', await recordOf({io: ioOf(page, keep), where, config, load, state, pagesOpen: browser?.contexts?.().reduce((n, c) => n + c.pages().length, 0) ?? null}));

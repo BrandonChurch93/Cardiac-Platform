@@ -39,6 +39,11 @@
   //   other-canvas  the same, and a canvas stands elsewhere on the page
   //   no-canvas-speaks  the host holds no canvas, and the readout gives a canvas.pixelRatio all the same
   //   no-box      the host's canvas has a buffer and no box (display none)
+  //   THE PICTURES ON THE HELD LOAD (ACTS.md, ruling 57). Every case above draws a picture each 40 ms at every address.
+  //   figure-undrawn  two steps; a figure of the panel shows the scene's time and is written inside each picture's drawing, and
+  //                   at an address that names the level the page draws one picture at its start and no other
+  //   still-undrawn   the page of steps, which at an address that names the level draws one picture at its start and no other
+  //   drawn-stands    the page of steps under a name of its own: pictures are drawn at every address and its figure stands
   const named = new URLSearchParams(location.search).get('case') || 'readout-steps', q = named.replace(/^readout-/, '');
   const levelNamed = new URLSearchParams(location.search).get('tier') === 'balanced';
   // The steps come 2,000 ms and 3,200 ms after the page's script began: after the judge's kit has waited for the page and begun
@@ -48,9 +53,10 @@
     steps: {}, 'one-rung': {steps: [[FIRST, .75]]}, clock: {clock: true}, blurs: {fault: 'blurs'}, rewords: {fault: 'rewords'}, adds: {fault: 'adds'}, shifts: {fault: 'shifts'}, fades: {fault: 'fades'},
     'word-changes': {fault: 'blurs', word: true},
     never: {steps: []}, 'off-rung': {steps: [[FIRST, .6]]}, 'not-taken': {always: true},
+    'figure-undrawn': {follows: true, heldDraws: false}, 'still-undrawn': {heldDraws: false}, 'drawn-stands': {},
     'no-canvas': {canvas: 'none', steps: []}, 'other-canvas': {canvas: 'elsewhere', steps: []}, 'no-canvas-speaks': {canvas: 'none', speaks: true, steps: []}, 'no-box': {canvas: 'no-box', steps: []}
   };
-  const o = {steps: two, clock: false, fault: null, word: false, always: false, canvas: 'host', speaks: false, ...cases[q], readout: named.startsWith('readout-')};
+  const o = {steps: two, clock: false, fault: null, word: false, always: false, canvas: 'host', speaks: false, follows: false, heldDraws: true, ...cases[q], readout: named.startsWith('readout-')};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
   const band = innerWidth >= 1440 && innerHeight >= 940 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
@@ -61,7 +67,7 @@
   if (o.canvas === 'host' || o.canvas === 'no-box') host.append(canvas);
   if (o.canvas === 'no-box') canvas.style.display = 'none';
   const panel = el('div', {'data-layout-role': band === 'sheets' ? 'sheet' : 'main', class: 'panel', id: 'findings', 'aria-label': 'Findings'},
-    '<p class="title">Findings</p><p class="line">Heart rate</p><p class="figure">72</p><p class="line">Rhythm</p><p class="word">Sinus</p>' + (o.clock ? '<p class="clock">0</p>' : ''));
+    '<p class="title">Findings</p><p class="line">Heart rate</p><p class="figure">72</p><p class="line">Rhythm</p><p class="word">Sinus</p>' + (o.clock ? '<p class="clock">0</p>' : '') + (o.follows ? '<p class="time">0</p>' : ''));
   main.append(panel);
   if (o.canvas === 'elsewhere') { const other = el('canvas', {width: '40', height: '20'}); other.style.cssText = 'width:40px;height:20px'; panel.append(other); }
   main.append(el('footer', {'data-layout-role': 'chrome', class: 'bottom'}, '<span>Trace</span>'));
@@ -88,7 +94,10 @@
     if (o.readout) host.priorbeatReadout = () => ({version: 1, frame: {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}, heart: {outline: [e.l, e.t, e.r, e.b]},
       ...(o.canvas === 'host' || o.canvas === 'no-box' || o.speaks ? {canvas: {pixelRatio: ratio}} : {}), quality: {tier: 'balanced', held: levelNamed, log: [...log]}}); }
   const send = (timeMs, frozen) => host.dispatchEvent(new CustomEvent('priorbeat:drawn', {bubbles: true, detail: {version: 1, frame: {index: Math.floor(timeMs * 30 / 1000), frozen, timeMs}}}));
-  { const draw = () => { const t = sceneMs(); paint(t); send(t, false); }; draw(); setInterval(draw, 40); }
+  // A figure that follows the pictures: written inside each picture's drawing, and at no other time. A page that names the level
+  // and whose case says heldDraws false draws its first picture and no other.
+  const time = o.follows ? panel.querySelector('.time').firstChild : null;
+  { const draw = () => { const t = sceneMs(); paint(t); if (time) time.data = String(Math.round(t)); send(t, false); }; draw(); if (!levelNamed || o.heldDraws) setInterval(draw, 40); }
   host.dataset.heartReady = 'true';
 </script>
 </body>

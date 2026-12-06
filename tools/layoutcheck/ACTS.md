@@ -431,7 +431,10 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       skipped: there is nothing to compare, and the cell is unproven under ruling 56.
     - LIMIT, in every reason that passes or fails: the text is read once, at the lowest ratio seen; the rungs passed on
       the way are seen as ratios and not as text. The reason prints the ratio the text was read at.
-    - Nothing is pressed, moved or put into the page by this reading.
+    - Nothing is pressed or moved by this reading. One listener that only counts the scene's own drawn events is added on
+      the held load; it changes nothing in the page and is taken away after the second read. (The lead's words of
+      December 6, 2026, 6:33 AM MT. They take the place of "Nothing is pressed, moved or put into the page by this
+      reading". What the listener is for: ruling 57, (vii).)
     - The address guard. A free visit whose address names the level is no free visit: the page holds its level and takes
       no step of its own. Nothing is waited for and nothing read, and the cell is unproven in those words. A held visit
       whose address does not name the level is no held visit: unproven. (The second is the builder's, of a piece with
@@ -503,6 +506,32 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     - The box is compared exactly as the census rounds it, to 0.001 px, with no allowance, and the reason says so.
     - LIMIT, in every reason that passes or fails: text the scene itself paints inside its canvas is not read by this
       reading.
+    - (vii) STILL ONLY WHERE THE PAGE DREW (the lead, December 6, 2026, 6:22 AM and 6:33 AM MT). An item counts as still
+      only when the page drew at least one picture between the two agreeing reads; otherwise it is unproven, never
+      passed and never failed. A figure that changes only with a picture reads the same twice where the page draws none.
+      The means: one listener that only counts the scene's own `priorbeat:drawn` events, added on the held load, kept
+      in a handle of the judge's with no name on the page; the count is read after the first held read and before the
+      second, and the listener is taken away after the second read (ruling 53). The rule: where no picture was counted
+      between the two held reads, or no count was kept, the clause is unproven in its own sentence, before any
+      difference is read. The count is printed in every reason.
+      The builder's, named to the lead and not ruled word for word: the listener stands on the document, in the capture
+      phase, and so hears the event the scene sends on its heart's element; it is added after the held visit's first
+      look and before its waits; one picture counted is enough; a count the page did not answer is "no count was kept"
+      and never 0; a held visit that breaks off takes its listener away as well; a record that holds no count (one kept
+      before this rule) reads unproven.
+      NAMED LIMITS. A view whose held page draws no picture between the two reads reads unproven on this clause at
+      every pass, whatever its text does. The count says that the page drew, not that any one item was written again by
+      a picture. Pictures drawn while a read itself is under way are not in the count, which is read after the first
+      read has answered and before the second is asked.
+      Pages, in a real browser (`fixtures/sharp-drawn.mjs`, cases of `fixtures/sharp.html`, which at an address that
+      names the level can be told to draw one picture at its start and no other): `figure-undrawn`, a figure written
+      inside each picture's drawing, on a held page that draws none between the reads: unproven; before this rule it
+      read failed. `still-undrawn`, nothing changes and the held page draws none: unproven; before this rule it read
+      satisfied. Their twin `drawn-stands`, pictures drawn at every address and the figure stands: satisfied, and the
+      reason says the pictures were counted. The failing twins with pictures drawn are `blurs`, `rewords`, `adds`,
+      `shifts` and `fades`, which stay failed. That the listener is gone after the second read is shown on a real page
+      by the sharp tests: the browser is asked which listeners stand on the document for the event, before the visit,
+      between its two reads and after.
 58. The figures, every one PROVISIONAL until the look sample and printed as such (the lead, December 5, 2026, 9:17 PM
     and 9:36 PM MT).
     - 100 ms between looks: the interval the reading acts already has (ruling 6), not a second number.
@@ -555,8 +584,8 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       The reading itself says failed; the cell reads unproven. Its twin `blurs` fails.
       LIMIT of the pages: none holds the void of the rest reader's look; that one is held by the judge owner's own
       pages and tests alone.
-    - AS IT STANDS: the free visit is live, and the reading sharp registers 18 pages (`fixtures/sharp.mjs`, each a case of
-      `fixtures/sharp.html`). They are judged in a real browser by the reading's own suite and, through the one line of
+    - AS IT STANDS: the free visit is live, and the reading sharp registers 21 pages (`fixtures/sharp.mjs`, each a case of
+      `fixtures/sharp.html`; three of them stand in `fixtures/sharp-drawn.mjs`, ruling 57, (vii)). They are judged in a real browser by the reading's own suite and, through the one line of
       `readings.mjs` that registers the reading, by every pass's self-test and by the judge owner's live fixture test
       in a part of their own. Should a view's free address name the level all the same, the reading says "the free
       visit was not free" and reads unproven; that word is held without a browser (the sharp tests).

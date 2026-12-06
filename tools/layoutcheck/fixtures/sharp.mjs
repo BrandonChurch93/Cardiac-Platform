@@ -2,6 +2,7 @@
 // the page does. `says`: words the reason must hold. The clause is bitten both ways: a page that must pass and its twins that
 // must fail or stay unproven. No path names a level: the reading's first load is a free one, and the kit names the level in
 // the second load itself (reading-kit.mjs).
+import {sharpDrawnFixtures} from './sharp-drawn.mjs';
 const S = 'satisfied', F = 'failed', U = 'unproven';
 export const sharp = 'retain-text-sharpness-under-load';
 const fx = (name, size, result, words) => ({name: 'sharp-' + name + '-' + size, size, path: '/sharp.html?case=readout-' + name, expect: {[sharp]: result}, ...(words ? {says: {[sharp]: words}} : {})});
@@ -27,5 +28,8 @@ export const sharpFixtures = [
   // speaks of a scene's canvas while the host holds none says that too.
   fx('no-canvas', 'wide', U, 'Not found: that element holds no canvas (the page holds no canvas at all)'), fx('no-canvas', 'phone', U, 'nothing was read'),
   fx('other-canvas', 'wide', U, '1 canvas elsewhere on the page, which is not the scene\'s'),
-  fx('no-canvas-speaks', 'wide', U, 'The kit\'s own record speaks of a scene here')
+  fx('no-canvas-speaks', 'wide', U, 'The kit\'s own record speaks of a scene here'),
+  // STILL ONLY WHERE THE PAGE DREW (ACTS.md, ruling 57): three pages in a file of their own (fixtures/sharp-drawn.mjs), entries of
+  // this list so that every pass and the live tests judge them.
+  ...sharpDrawnFixtures
 ];

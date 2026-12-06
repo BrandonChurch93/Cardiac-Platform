@@ -17,7 +17,7 @@ import {opened} from './reading-kit.mjs';
 import {serve} from './serve.mjs';
 import {readingVoid} from './tree.mjs';
 import {browserPath, launch} from './visit.mjs';
-import {SHARP, PROPS, basisOf, compareReads, freeVisit, heldVisit, ioOf, itemsOf, judge, pairWords, placeOf, reading, recordOf, rungsBelow, standsOn, verdictOf, visitWithin} from './sharp.mjs';
+import {SHARP, PROPS, basisOf, compareReads, countDrawnIn, freeVisit, heldVisit, ioOf, itemsOf, judge, pairWords, placeOf, reading, recordOf, rungsBelow, standsOn, takeAwayIn, verdictOf, visitWithin} from './sharp.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText), B = basisOf(config);
 const props = {fontSize: '20px', fontWeight: '500', fontFamily: 'system-ui', fontStyle: 'normal', letterSpacing: 'normal', lineHeight: '26px', textTransform: 'none', color: 'rgb(243, 240, 233)',
@@ -116,11 +116,17 @@ test('sharp, the figures: the wait after a step is twice the basis\'s figure, wo
 
 // THE TWO VISITS AGAINST A PLAYED PAGE (ACTS.md, rulings 53, 56 and 58). The page is played by a clock of the test's own.
 const box = [1000, 600];
-function played({at = () => 1, named = false, host = true, inHost = 1, onPage = inHost, canvas = true, readMs = 0}) {
-  let now = 500; const reads = [], io = {
+// The played page draws a picture every 40 ms unless told otherwise (pictures: the pictures drawn by t ms), and the count of them
+// is played as the reading asks for it: begun, read, taken away (counter false: the page gives no way to count; a counter that
+// is a function is asked at each count and may throw). calls keeps the order of the reads and of what was asked of the count.
+function played({at = () => 1, named = false, host = true, inHost = 1, onPage = inHost, canvas = true, readMs = 0, pictures = t => Math.floor(t / 40), counter = true, readThrows = null}) {
+  let now = 500; const reads = [], calls = [], io = {
     look: async () => ({now, origin: 1700000000000, address: '/x' + (named ? '?tier=balanced' : ''), named, host, inHost, onPage, canvas: canvas === true || (typeof canvas === 'function' && canvas(now - 500)) ? {buffer: box.map(v => Math.floor(v * at(now - 500))), box} : null}),
-    sleep: async ms => { now += ms; }, read: async suffix => { reads.push([suffix, now - 500]); now += readMs; }};
-  return {io, reads, now: () => now - 500};
+    sleep: async ms => { now += ms; }, read: async suffix => { calls.push('read ' + suffix); if (suffix === readThrows) throw Error('the page did not answer'); reads.push([suffix, now - 500]); now += readMs; }};
+  if (counter) io.drawn = {begin: async () => { calls.push('begin'); return {from: pictures(now - 500), on: true, n: 0}; },
+    count: async h => { calls.push('count'); if (typeof counter === 'function') counter(); if (h.on) h.n = pictures(now - 500) - h.from; return h.n; },
+    end: async h => { calls.push('end'); if (h.on) h.n = pictures(now - 500) - h.from; h.on = false; return h.n; }};
+  return {io, reads, calls, now: () => now - 500};
 }
 test('sharp, the free visit: every step inside the waits is seen, the looking ends at the lowest pixel ratio of the basis, and the text is read once, there', async () => {
   const p = played({at: t => t < 6000 ? 1 : t < 13000 ? 0.75 : 0.5}), v = await freeVisit(p.io, SHARP, B);
@@ -166,6 +172,38 @@ test('sharp, the held visit: where the free visit showed no step against its fir
   const q = played({}), w = await heldVisit(q.io, SHARP, 100);
   assert.equal(w.end, 'the level is not named'); assert.deepEqual(q.reads, []);
 });
+// THE PICTURES COUNTED ON THE HELD LOAD (ACTS.md, rulings 53 and 57).
+test('sharp, the held visit: the pictures are counted by one listener begun on the held load, read after the first read and before the second, and taken away after the second read', async () => {
+  const p = played({named: true}), v = await heldVisit(p.io, SHARP, 13000);
+  assert.deepEqual(p.calls, ['begin', 'read held', 'count', 'count', 'read held-again', 'end']);
+  assert.deepEqual(v.drawn, {afterFirstRead: 325, beforeSecondRead: 350, between: 25, atTakingAway: 350, takenAway: true});
+  const none = played({named: true, pictures: () => 1}), w = await heldVisit(none.io, SHARP, 13000); // one picture at the page's start and no other
+  assert.deepEqual(w.drawn, {afterFirstRead: 0, beforeSecondRead: 0, between: 0, atTakingAway: 0, takenAway: true}); assert.equal(none.calls.at(-1), 'end');
+});
+test('sharp, the held visit: a count that is not kept is null and never 0; a visit that reads nothing begins no count; a visit that breaks off takes its listener away', async () => {
+  const bare = played({named: true, counter: false}), v = await heldVisit(bare.io, SHARP, 13000);
+  assert.equal(v.drawn, null); assert.equal(v.end, 'read'); assert.deepEqual(bare.calls, ['read held', 'read held-again']);
+  const mute = played({named: true, counter: () => { throw Error('the page did not answer'); }}), w = await heldVisit(mute.io, SHARP, 13000);
+  assert.deepEqual({after: w.drawn.afterFirstRead, before: w.drawn.beforeSecondRead, between: w.drawn.between, takenAway: w.drawn.takenAway}, {after: null, before: null, between: null, takenAway: true}); assert.equal(mute.calls.at(-1), 'end');
+  const unread = played({named: true}), x = await heldVisit(unread.io, SHARP, 20000, () => false);
+  assert.equal(x.end, 'not read'); assert.deepEqual(unread.calls, []); assert.equal(x.drawn, undefined);
+  const free = played({}), y = await heldVisit(free.io, SHARP, 100); assert.equal(y.end, 'the level is not named'); assert.deepEqual(free.calls, []);
+  const broken = played({named: true, readThrows: 'held-again'}); await assert.rejects(heldVisit(broken.io, SHARP, 13000), /did not answer/);
+  assert.deepEqual(broken.calls, ['begin', 'read held', 'count', 'count', 'read held-again', 'end']);
+});
+// The two functions the page is given, against a stand-in for the document: an event target of the test's own, handed in under
+// the name document. The listener only counts; taken away, it counts no more, and one left in place goes on counting.
+test('sharp, the count: the one listener only counts the events of the name it is given, puts no name on the page, and counts nothing once it is taken away', () => {
+  const doc = new EventTarget(), within = fn => new Function('document', 'return (' + fn + ')')(doc), begin = within(countDrawnIn), end = within(takeAwayIn);
+  const send = (name, times = 1) => { for (let k = 0; k < times; k++) doc.dispatchEvent(new Event(name)); };
+  const before = Object.getOwnPropertyNames(globalThis).length, h = begin('priorbeat:drawn'), left = begin('priorbeat:drawn');
+  assert.deepEqual(Object.keys(h).sort(), ['event', 'heard', 'n']); assert.equal(h.n, 0);
+  send('priorbeat:drawn', 3); send('priorbeat:step', 5); assert.equal(h.n, 3);
+  assert.equal(end(h), 3); send('priorbeat:drawn', 4);
+  assert.equal(h.n, 3, 'taken away, the listener counts no more'); assert.equal(left.n, 7, 'a listener left in place goes on counting');
+  assert.equal(end(left), 7); assert.equal(Object.getOwnPropertyNames(globalThis).length, before, 'no name was put on the global object');
+  for (const fn of [countDrawnIn, takeAwayIn]) assert.ok(!/window|globalThis|dataset|setAttribute|append|innerHTML|textContent|style|dispatch/.test(String(fn)), 'the function writes into the page: ' + fn);
+});
 
 // THE VERDICT (ACTS.md, rulings 53 to 59).
 const censusOf = items => ({runs: items.map(x => ({order: x.order, text: x.text, rect: x.rect, parentDesc: x.in})), clippedToNothing: [], outOfView: []});
@@ -207,6 +245,47 @@ test('sharp, the verdict: a held visit whose ratio moves did not take the word: 
   const {v} = await passOf({heldPage: {named: true, at: t => t < 4000 ? 1 : 0.75}});
   assert.equal(v.result, 'unproven', v.reason); assert.ok(v.reason.includes('the word was not taken'), v.reason);
 });
+// STILL ONLY WHERE THE PAGE DREW (ACTS.md, ruling 57). Both ways: the same reads with no picture counted between the held
+// visit's two reads are unproven, whether the text is the same or differs; with pictures counted they pass and fail as before.
+test('sharp, the verdict: where no picture was counted between the held visit\'s two reads the clause is unproven before any difference is read, never passed and never failed; with a picture counted the same reads pass and fail', async () => {
+  const base = list('Heart rate', '72', 'Rhythm'), other = same(base); other[1].props.fontSize = '15px';
+  const still = {named: true, pictures: () => 1}, none = 'no picture was counted between the held visit\'s two reads', printed = 'Pictures counted between the held visit\'s two reads: ';
+  const a = await passOf({heldPage: still});
+  assert.equal(a.v.result, 'unproven', a.v.reason); assert.equal(a.v.basis, null);
+  for (const words of [none, 'Nothing was compared: the clause is not passed and not failed', printed + '0 (', 'taken away after the second read', 'ACTS.md, ruling 53 and ACTS.md, ruling 57']) assert.ok(a.v.reason.includes(words), words + ' | ' + a.v.reason);
+  const b = await passOf({heldPage: still, texts: {held: base, again: same(base), free: other}});
+  assert.equal(b.v.result, 'unproven', b.v.reason); assert.ok(b.v.reason.includes(none) && !b.v.reason.includes('15px') && !b.v.reason.includes('did not stand the same'), b.v.reason); assert.equal(b.v.facts.comparison, undefined);
+  const c = await passOf(), d = await passOf({texts: {held: base, again: same(base), free: other}});
+  assert.equal(c.v.result, 'satisfied', c.v.reason); assert.equal(d.v.result, 'failed', d.v.reason);
+  for (const v of [c.v, d.v]) for (const words of ['25 pictures counted between the held visit\'s two reads, so what reads the same in both stood while the page drew', printed + '25 (']) assert.ok(v.reason.includes(words), words + ' | ' + v.reason);
+  const one = await passOf({heldPage: {named: true, pictures: t => t < 13500 ? 0 : 1}}); // one picture between the two reads is enough, and is printed as one
+  assert.equal(one.v.result, 'satisfied', one.v.reason); assert.ok(one.v.reason.includes('1 picture counted between'), one.v.reason);
+});
+test('sharp, the verdict: where no count was kept the clause is unproven in its own sentence, whether the text is the same or differs', async () => {
+  const base = list('Heart rate', '72', 'Rhythm'), other = same(base); other[1].props.fontSize = '15px';
+  for (const heldPage of [{named: true, counter: false}, {named: true, counter: () => { throw Error('the page did not answer'); }}]) for (const texts of [{}, {held: base, again: same(base), free: other}]) {
+    const {v} = await passOf({heldPage, texts});
+    assert.equal(v.result, 'unproven', v.reason); assert.equal(v.basis, null);
+    for (const words of ['no count was kept of the pictures the page drew between the held visit\'s two reads', 'Nothing was compared: the clause is not passed and not failed', 'Pictures counted between the held visit\'s two reads: no count was kept']) assert.ok(v.reason.includes(words), words + ' | ' + v.reason);
+    assert.ok(!v.reason.includes('15px'), v.reason);
+  }
+  // a record of before this rule, which holds no count, is not passed and not failed either
+  const old = await passOf(); delete old.rec.held.drawn; assert.equal(verdictOf(old.rec, old.reads, config).result, 'unproven');
+  const odd = await passOf(); odd.rec.held.drawn.between = -1; assert.equal(verdictOf(odd.rec, odd.reads, config).result, 'unproven');
+});
+test('sharp, the verdict: the count of the pictures is printed in every reason, whatever the reading says', async () => {
+  const base = list('Heart rate', '72', 'Rhythm'), other = same(base); other[1].props.fontSize = '15px'; const printed = 'Pictures counted between the held visit\'s two reads: ';
+  const cases = {satisfied: await passOf(), failed: await passOf({texts: {held: base, again: same(base), free: other}}), 'no step': await passOf({page: {}}), 'on no rung': await passOf({page: {at: t => t < 3000 ? 1 : 0.6}}),
+    'the held ratio moved': await passOf({heldPage: {named: true, at: t => t < 4000 ? 1 : 0.75}}), 'no canvas': await passOf({page: {inHost: 0}}), 'no buffer or box': await passOf({page: {canvas: false}}), 'the level is named': await passOf({page: {named: true}}),
+    'higher than the held': await passOf({page: {at: t => t < 3000 ? 1 : 0.75}, heldPage: {named: true, at: () => 0.5}}), 'nothing compared': await passOf({texts: {held: list('1', '2'), again: list('3', '4'), free: list('5', '6')}}),
+    'no picture': await passOf({heldPage: {named: true, pictures: () => 1}}), 'no count kept': await passOf({heldPage: {named: true, counter: false}})};
+  for (const [name, c] of Object.entries(cases)) assert.ok(c.v.reason.includes(printed), name + ': ' + c.v.reason);
+  const unsaved = await passOf(); assert.ok(verdictOf(unsaved.rec, {...unsaved.reads, free: null}, config).reason.includes(printed));
+  const twice = await passOf(); twice.rec.free.movedTwice = true; assert.ok(verdictOf(twice.rec, twice.reads, config).reason.includes(printed));
+  assert.ok(verdictOf(null, null, config).reason.includes(printed)); // no record at all
+  for (const name of ['satisfied', 'failed', 'the held ratio moved', 'nothing compared']) assert.ok(cases[name].v.reason.includes(printed + '25 ('), name + ': ' + cases[name].v.reason);
+  for (const name of ['no step', 'no canvas', 'no buffer or box', 'the level is named']) assert.ok(cases[name].v.reason.includes(printed + 'none, for the held visit made no two reads'), name + ': ' + cases[name].v.reason);
+});
 // A READING TAKEN FROM THE PAGE NEVER SAYS NOT APPLICABLE (ACTS.md, ruling 60). No canvas in the scene's host: nothing was read,
 // and the reason says what was looked for and not found. The word not-applicable does not stand in the module at all.
 test('sharp, the verdict: no canvas of the scene is unproven, nothing read, and says what was looked for and not found; a canvas with no buffer or box is unproven; the reading never says not applicable', async () => {
@@ -246,7 +325,7 @@ test('sharp, the visit: the kit is asked for a free first load; the second load 
   await visitWithin({contexts: () => []}, where, {boundMs: 5000, closeMs: 100}, {open: async (browser, at, name, work, options) => { asked = {at, name, options}; return {id: at.id, load: {}, files: [], faults: []}; }});
   assert.deepEqual(asked.options, {freeFirstLoad: true}); assert.equal(asked.name, 'sharp'); assert.equal(asked.at.path, '/x?case=a');
   const free = played({at: t => t < 6000 ? 1 : t < 13000 ? 0.75 : 0.5}), held = played({named: true}), loads = []; let on = free;
-  const io = {look: () => on.io.look(), sleep: ms => on.io.sleep(ms), read: s => on.io.read(s)};
+  const io = {look: () => on.io.look(), sleep: ms => on.io.sleep(ms), read: s => on.io.read(s), drawn: {begin: () => on.io.drawn.begin(), count: h => on.io.drawn.count(h), end: h => on.io.drawn.end(h)}};
   const rec = await recordOf({io, where, config, pagesOpen: 2, load: async (path, o) => { loads.push([path, o]); on = held; return {rest: {}, quiet: {}, left: {changes: 4, words: 0, replaced: false}}; }});
   assert.deepEqual(loads, [['/x?case=a', {code: 'FX-1'}]]); assert.deepEqual(rec.left, {changes: 4, words: 0, replaced: false}); assert.equal(rec.jobs, 3); assert.equal(rec.pagesOpen, 2); assert.equal(rec.held.end, 'read');
   const base = list('Heart rate', '72', 'Rhythm'), v = verdictOf(rec, {held: readOf(base), again: readOf(same(base)), free: readOf(same(base))}, config);
@@ -324,6 +403,39 @@ test('sharp, in a real browser: the held visit of a real page is looked at and r
   assert.deepEqual(wrong, []);
 });
 
+// THE LISTENER IS IN FACT TAKEN AWAY (ACTS.md, ruling 53). The reading's own held visit is made on a real page that goes on
+// drawing. The browser itself is asked which listeners stand on the document for the scene's drawn event (its own protocol, not
+// the page): none before the visit, one more while the visit stands between its two reads, none after. And the visit's own
+// counter, kept by a second handle of the test's, stands at the number given at the taking away while a counter begun after
+// the visit counts on.
+test('sharp, in a real browser: the one listener of the held visit is on the document between the two reads and gone after the second, and its count stands still while the page draws on', {skip, timeout: 120000}, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-sharp-drawn-')), fx = await serve(fixtureDir), browser = await launch(), f = {name: 'sharp-drawn-taken-away-wide', size: 'wide', path: '/sharp.html?case=readout-steps'};
+  const seen = {};
+  try {
+    const tuple = fixtureTuple(f, config), at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
+    const record = await opened(browser, at, 'sharp', async (p, save) => {
+      const cdp = await p.context().newCDPSession(p);
+      const listeners = async () => { const {result} = await cdp.send('Runtime.evaluate', {expression: 'document'}), {listeners} = await cdp.send('DOMDebugger.getEventListeners', {objectId: result.objectId}); return listeners.filter(l => l.type === 'priorbeat:drawn').length; };
+      const io = ioOf(p, (suffix, what) => save(suffix, Buffer.from(JSON.stringify(what)))); let mine = null;
+      const watched = {...io, read: async s => { if (s === 'held-again') seen.between = await listeners(); return io.read(s); },
+        drawn: {...io.drawn, begin: async () => { const h = await io.drawn.begin(); mine = await h.evaluateHandle(x => x); return h; }}};
+      seen.before = await listeners();
+      seen.held = await heldVisit(watched, SHARP, 300);
+      seen.after = await listeners();
+      const fresh = await io.drawn.begin(); await new Promise(r => setTimeout(r, 400));
+      seen.mineLater = await mine.evaluate(x => x.n); seen.freshLater = await io.drawn.end(fresh); seen.atEnd = await listeners();
+      await mine.dispose(); await cdp.detach();
+    });
+    seen.faults = record.faults;
+  } finally { await browser.close(); await fx.close(); }
+  if (process.env.LAYOUTCHECK_ACTS_TIMES) console.log(f.name + ' | ' + JSON.stringify({...seen, held: seen.held && {end: seen.held.end, named: seen.held.named, reads: seen.held.reads, drawn: seen.held.drawn}}));
+  assert.deepEqual(seen.faults, []); assert.equal(seen.held.end, 'read'); assert.equal(seen.held.named, true);
+  assert.equal(seen.between, seen.before + 1, 'one listener more stands on the document between the two reads'); assert.equal(seen.after, seen.before, 'the listener is gone after the second read'); assert.equal(seen.atEnd, seen.before);
+  const D = seen.held.drawn;
+  assert.ok(D.takenAway && D.between >= 1 && D.atTakingAway >= D.beforeSecondRead && D.beforeSecondRead - D.afterFirstRead === D.between, JSON.stringify(D));
+  assert.equal(seen.mineLater, D.atTakingAway, 'the visit\'s counter stands at the number given at the taking away'); assert.ok(seen.freshLater >= 1, 'the page drew on after the visit: ' + seen.freshLater);
+});
+
 // THE JOIN (ACTS.md, ruling 59). The reading stands on the judge's list by one line of readings.mjs, and its pages reach a pass's
 // self-test and the judge owner's live fixture test through that list alone: a part of their own, which is the whole list.
 test('sharp, the join: the reading stands on the judge\'s list by one line of readings.mjs; its pages are a part of their own there, and the whole list; ACTS.md names the count as the list stands', async () => {
@@ -342,6 +454,16 @@ test('sharp, the join: the reading stands on the judge\'s list by one line of re
   assert.equal(new Set(sharpFixtures.map(f => f.name)).size, sharpFixtures.length);
   const md = readFileSync(join(root, 'tools/layoutcheck/ACTS.md'), 'utf8').replace(/\s+/g, ' ');
   assert.ok(md.includes('the reading sharp registers ' + sharpFixtures.length + ' pages'), 'ACTS.md names the pages the reading sharp registers, ' + sharpFixtures.length + ' as the list stands');
+});
+
+// RULING 53, THE LEAD'S WORDS OF DECEMBER 6, 2026, set exactly in ACTS.md and at the head of sharp.mjs; the words they replace stand in neither as the rule.
+test('sharp, the rulings: ruling 53 says in the lead\'s own words what the reading adds to the page, and ruling 57 holds the rule of the pictures', () => {
+  const flat = t => t.replace(/^\/\/ ?/gm, '').replace(/\s+/g, ' '), md = flat(readFileSync(join(root, 'tools/layoutcheck/ACTS.md'), 'utf8')), src = flat(readFileSync(join(root, 'tools/layoutcheck/sharp.mjs'), 'utf8'));
+  const words = 'Nothing is pressed or moved by this reading. One listener that only counts the scene\'s own drawn events is added on the held load; it changes nothing in the page and is taken away after the second read.';
+  assert.ok(md.includes('- ' + words), 'ACTS.md, ruling 53'); assert.ok(src.includes(words), 'sharp.mjs');
+  assert.ok(!md.includes('- Nothing is pressed, moved or put into the page by this reading.') && !src.includes('Nothing is pressed, moved or put into the page'), 'the old words still stand as the rule');
+  for (const rule of ['An item counts as still only when the page drew at least one picture between the two agreeing reads; otherwise it is unproven, never passed and never failed.', 'The count is printed in every reason.', 'kept in a handle of the judge\'s with no name on the page'])
+    assert.ok(md.includes(rule), 'ACTS.md does not hold: ' + rule);
 });
 
 // ACTS.md holds the rulings this reading cites, by number, under the same head as the reading acts's; no reason cites a mail's minute.

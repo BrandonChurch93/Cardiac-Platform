@@ -25,7 +25,9 @@ const box = [1000, 600];
 function played({at = () => 1, named = false, host = true, inHost = 1, onPage = inHost, canvas = true, readMs = 0}) {
   let now = 500; const reads = [], io = {
     look: async () => ({now, origin: 1700000000000, address: '/x' + (named ? '?tier=balanced' : ''), named, host, inHost, onPage, canvas: canvas === true || (typeof canvas === 'function' && canvas(now - 500)) ? {buffer: box.map(v => Math.floor(v * at(now - 500))), box} : null}),
-    sleep: async ms => { now += ms; }, read: async suffix => { reads.push([suffix, now - 500]); now += readMs; }};
+    sleep: async ms => { now += ms; }, read: async suffix => { reads.push([suffix, now - 500]); now += readMs; },
+    // the played page draws a picture every 40 ms, and the count of them is played as the held visit asks for it (ACTS.md, ruling 57)
+    drawn: {begin: async () => ({from: Math.floor((now - 500) / 40)}), count: async h => Math.floor((now - 500) / 40) - h.from, end: async h => Math.floor((now - 500) / 40) - h.from}};
   return {io, reads, now: () => now - 500};
 }
 const censusOf = items => ({runs: items.map(x => ({order: x.order, text: x.text, rect: x.rect, parentDesc: x.in})), clippedToNothing: [], outOfView: []});
@@ -44,7 +46,7 @@ async function passOf({page = STEPS, heldPage = {named: true}, texts = {}} = {})
 const where = {id: 'x/wide', code: 'FX-1', path: '/x', origin: 'http://h', viewport: {width: 10, height: 10}, jobs: 1};
 async function recordThrough(page, heldPage) {
   const free = played(page), held = heldPage ? played(heldPage) : null, loads = []; let on = free;
-  const io = {look: () => on.io.look(), sleep: ms => on.io.sleep(ms), read: s => on.io.read(s)};
+  const io = {look: () => on.io.look(), sleep: ms => on.io.sleep(ms), read: s => on.io.read(s), drawn: {begin: () => on.io.drawn.begin(), count: h => on.io.drawn.count(h), end: h => on.io.drawn.end(h)}};
   const rec = await recordOf({io, where, config, pagesOpen: 1, load: async (path, o) => { loads.push([path, o]); if (!held) throw Error('no second load is asked'); on = held; return {rest: {}, quiet: {}, left: {changes: 0, words: 0, replaced: false}}; }});
   return {rec, free, held, loads};
 }
