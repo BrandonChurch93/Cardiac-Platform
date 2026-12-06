@@ -84,6 +84,7 @@ const glsl=(n:number)=>Number.isInteger(n)?n+'.':String(n);
 const head=`
 uniform float tissueOn;uniform sampler2D tissueMap;uniform vec2 tissueSize;uniform vec4 tissueChartU;uniform vec4 tissueChartV;
 uniform vec4 tissueScar;uniform vec3 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
+uniform float restingWeave;
 uniform sampler2D waveArrival;uniform vec2 waveClock;
 // Recover integer bytes before reconstructing ticks. No hardware filtering across dead cells.
 vec4 waveCell(ivec2 cell){
@@ -123,9 +124,23 @@ const body=(patch:string,scar:string,channels:string)=>`
           float tStrand=clamp(.65*fabric.r+.29*fascia.r+.16*micro.r,0.,1.);
           float tVeil=clamp(.65*fabric.g+.41*fascia.g+.15*micro.g,0.,1.);
           vec3 tPale=muscle+tissueScar.rgb*(.22+.30*mid+.85*tStrand+.32*tVeil);
+          // On the two Wave views the quiet scar is identified by its fibrous
+          // pigment, not by an even pale field. Use the same strands as the
+          // surrounding myocardium, in rest space; do not move its contour.
+          if(restingWeave>0.){
+            float tFibre=smoothstep(.12,.81,.62*tStrand+.38*tVeil);
+            tPale=muscle+tissueScar.rgb*(.045+.09*mid+.43*tFibre)*vec3(.81,.93,1.);
+          }
           muscle=mix(muscle,tPale,tOf.r*${scar}*tPatch*tissueScar.a);
           vec3 tLit=tOf.gba*${channels}*tissueChannels*tPatch;
-          totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
+          if(restingWeave>0.){
+            // Most of a resting channel's colour follows the wall's lighting;
+            // leave a small, fibre-broken amber trace when it turns from the key.
+            float tFixed=tLit.x+tLit.y+tLit.z;
+            float tThread=.63*tStrand+.37*tVeil;
+            muscle+=tissueAccent*tFixed*(.24+.60*tThread);
+            totalEmissiveRadiance+=tissueAccent*tFixed*(.08+.19*tThread)*(1.-fat);
+          }else totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
           if(waveClock.y>0.)totalEmissiveRadiance+=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
         }
       }
@@ -163,11 +178,12 @@ export type TermUniforms={
   /** The light of each channel now: look.layers.channels.glow times the channel's level. */
   tissueChannels:{value:[number,number,number]};
   waveArrival:{value:unknown};waveClock:{value:[number,number]};
+  restingWeave:{value:number};
 };
 export function termUniforms():TermUniforms{
   return {tissueOn:{value:0},tissueMap:{value:null},tissueSize:{value:[1,1]},tissueChartU:{value:[0,0,0,0]},tissueChartV:{value:[0,0,0,0]},
     tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]},
-    waveArrival:{value:null},waveClock:{value:[0,0]}};
+    waveArrival:{value:null},waveClock:{value:[0,0]},restingWeave:{value:0}};
 }
 /** The chart's frame as the program takes it: axis and what to add, so that dot((rest,1),it) is the place on the chart. */
 export function chartUniform(frame:ChartFrame):{u:[number,number,number,number];v:[number,number,number,number]}{
