@@ -7,10 +7,13 @@
 (()=>{
   'use strict';
   const ROOT=new URL('__PREVIEW_HOST_ROOT__',location.href),rootPath=ROOT.pathname,FILE='index.html';
+  // Folder names the address does not serve, each with the name build.mjs moved it to; and the same table turned round.
+  const SERVED=JSON.parse('__PREVIEW_HOST_NAMES__'),OWN=Object.fromEntries(Object.entries(SERVED).map(([own,served])=>[served,own]));
+  const folders=(path,table)=>path.split('/').map((part,i,all)=>i<all.length-1&&Object.prototype.hasOwnProperty.call(table,part)?table[part]:part).join('/');
   // The product's own address for an address under the site's folder: "/app/cases/" for ".../app/cases/index.html".
   const pathOf=u=>{
     if(u.origin!==ROOT.origin||!u.pathname.startsWith(rootPath))return u.pathname;
-    const p='/'+u.pathname.slice(rootPath.length);
+    const p=folders('/'+u.pathname.slice(rootPath.length),OWN);
     return p.endsWith('/'+FILE)?p.slice(0,-FILE.length):p;
   };
   const hrefOf=u=>u.origin+pathOf(u)+u.search+u.hash;
@@ -19,7 +22,7 @@
   const real=value=>{
     const v=new URL(String(value),hrefOf(here()));
     if(v.origin!==ROOT.origin||v.pathname.startsWith(rootPath))return v.href;
-    return ROOT.href+v.pathname.slice(1)+(v.pathname.endsWith('/')?FILE:'')+v.search+v.hash;
+    return ROOT.href+folders(v.pathname,SERVED).slice(1)+(v.pathname.endsWith('/')?FILE:'')+v.search+v.hash;
   };
   const virtual=value=>{const u=new URL(String(value),location.href);return u.origin===ROOT.origin?new URL(hrefOf(u)):u;};
   Object.defineProperty(window,'__pbHost',{value:Object.freeze({root:ROOT.href,path:()=>pathOf(here()),href:()=>hrefOf(here()),virtual,real})});

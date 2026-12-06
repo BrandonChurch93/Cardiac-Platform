@@ -2,10 +2,12 @@
 // A small server that copies what the private preview address was measured to do (the lead's measures of
 // December 6, 2026): the site 9 folders down; the sandbox header and access-control-allow-origin on every
 // response; 404 for a folder address without a file name and for anything outside the mount; HTML never
-// stored and an inline script appended after each HTML document; other files stored for four hours.
+// stored and an inline script appended after each HTML document; other files stored for four hours; and 404,
+// application/json, for every path holding a folder named in served.mjs ("build"), whether or not the file is there.
 import {createServer} from 'node:http';
 import {existsSync,readFileSync,statSync} from 'node:fs';
 import {extname,join,normalize,resolve,sep} from 'node:path';
+import {refused} from './served.mjs';
 export const mount='/sites/proxy/stand-in-token/web/direct-files/computer/stand-in-id/work/stand-in-folder/';
 export const sandbox='sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-downloads';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
@@ -19,6 +21,8 @@ export function serveCopy(folder,port=0){
     const refuse=()=>{response.writeHead(404,{...head,'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});response.end('404');};
     let path;try{path=decodeURIComponent(new URL(request.url,'http://stand-in').pathname);}catch{return refuse();}
     if(!path.startsWith(mount)||path.endsWith('/'))return refuse();
+    if(refused(path.slice(mount.length))){const body=JSON.stringify({detail:'No static asset at '+path.slice(mount.length)+' (stand-in for the host\'s answer)'});
+      response.writeHead(404,{...head,'content-type':'application/json','cache-control':'no-store'});return response.end(body);}
     const file=normalize(join(root,path.slice(mount.length)));
     if(!file.startsWith(root+sep)||!existsSync(file)||!statSync(file).isFile())return refuse();
     const type=types[extname(file)]??'application/octet-stream',html=type.startsWith('text/html');

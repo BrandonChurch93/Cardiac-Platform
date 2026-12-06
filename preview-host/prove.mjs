@@ -10,6 +10,7 @@ import {join,resolve} from 'node:path';
 import {chromium} from 'playwright-core';
 import sharp from 'sharp';
 import {serveCopy} from './serve-copy.mjs';
+import {servedPath} from './served.mjs';
 
 const out=resolve(process.argv[2]),reportDir=resolve(process.argv[3]),first=process.argv.includes('--first');
 mkdirSync(reportDir,{recursive:true});
@@ -25,7 +26,7 @@ const app=[...rows].filter(([url])=>url!==cfg.routes.site&&url!==cfg.routes.app)
 const title=row=>row.title+' | '+cfg.brand.name;
 
 const {server,origin,mount}=await serveCopy(out);
-const rootUrl=origin+mount,real=url=>rootUrl+url.slice(1)+'index.html',short=u=>String(u).split(rootUrl).join('<root>/');
+const rootUrl=origin+mount,real=url=>rootUrl+servedPath(url).slice(1)+'index.html',short=u=>String(u).split(rootUrl).join('<root>/');
 const browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',headless:true,
   args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-first-run','--disable-background-networking']});
 const page=await (await browser.newContext({viewport:{width:1440,height:900}})).newPage();
@@ -107,6 +108,11 @@ for(const a of list){
   const response=await page.goto(real(a.url),{waitUntil:'load'}),ok=await settle(title(a)),seen=await see();
   const row={url:a.url,code:a.code,group:a.group,status:response?.status()??null,settled:ok,address:short(seen.href),path:seen.path,meta:seen.meta,h1:seen.h1,notFound:seen.notFound,
     fromSlash:seen.fromSlash,leaves:seen.leaves,linksAstray:astray(seen),pictures:seen.pictures.length,picturesLoaded:seen.pictures.filter(p=>p[0]).length,heart:await heart(a.group==='SY'?1500:8000)};
+  // An address in a folder the host does not serve under its own name: a reload on that screen, at its served address.
+  if(servedPath(a.url)!==a.url){
+    where=a.url+' (reload at its served address)';await tallyWorkers();const again=await page.reload({waitUntil:'load'}),reOk=await settle(title(a)),re=await see();
+    row.servedAs=short(seen.href);row.reloadThere={status:again?.status()??null,settled:reOk,sameAddress:re.href===seen.href,path:re.path,meta:re.meta,notFound:re.notFound};
+  }
   // A link of this page that the product takes itself and that leads to another address.
   where=a.url+' (link)';
   const pick=want=>page.evaluate(({known,want,app})=>{
@@ -174,6 +180,8 @@ const bad=report.pages.filter(p=>!p.settled||p.notFound||p.status!==200||p.path!
 const more=report.pages.flatMap(p=>p.more.map(m=>({from:p.url,...m})));
 const badMoves=report.pages.filter(p=>p.link&&!(p.link.settled&&p.link.addressIsTheLinks&&!p.link.notFound&&!p.link.linksAstray.length&&p.back.settled&&p.back.sameAddress&&p.forward.settled&&p.forward.sameAddress));
 console.log('addresses opened by address: '+report.pages.length+'; not as they should be: '+bad.length+(bad.length?' ('+bad.map(p=>p.url).join(', ')+')':''));
+const moved=report.pages.filter(p=>p.servedAs),badMoved=moved.filter(p=>bad.includes(p)||!p.servedAs.includes(servedPath(p.url).slice(1))||!(p.reloadThere.status===200&&p.reloadThere.settled&&p.reloadThere.sameAddress&&p.reloadThere.path===p.url&&p.reloadThere.meta===p.code&&!p.reloadThere.notFound));
+console.log('addresses in a folder the host does not serve under its own name: '+moved.length+'; opened by the served address, speaking their own, and reloaded there: '+moved.length+'; not as they should be: '+badMoved.length+(moved.length?' ('+moved.map(p=>p.url+' at '+p.servedAs).join(', ')+')':''));
 console.log('link, Back and Forward tried from: '+report.pages.filter(p=>p.link).length+'; no link found on: '+report.pages.filter(p=>!p.link).length+'; not as they should be: '+badMoves.length+(badMoves.length?' ('+badMoves.map(p=>p.url).join(', ')+')':''));
 console.log('further links taken and left by Back: '+more.length+'; not as they should be: '+more.filter(m=>!m.good||!m.back||m.astray.length).length);
 console.log('site: '+JSON.stringify(report.site));console.log('entry: '+JSON.stringify(report.entry));
