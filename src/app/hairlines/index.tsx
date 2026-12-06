@@ -29,11 +29,12 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, readPicture, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Picture, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, layerOn, layersOff, layersOffAttribute, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {stepMs, timings, unborn, type Look, type Manner} from './motion';
 import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
+import {noTurn, turnAt} from './turn';
 import type {Size} from './solver';
 import {inTheWay} from './surfaces';
 import {clipOf, ownShare} from './target';
@@ -80,6 +81,9 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let resting = false;
   /** A scroll has asked for a picture and none has come since: the word is pending meanwhile. */
   let askedAtScroll = false;
+  /** The turn of the heart by a hand (turn.ts): while it is on the labels are away. And the pointers that are down on the heart. */
+  let turn = noTurn;
+  const hands = new Set<number>();
   let ring: HTMLElement | null = null;
   /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
   let wasAway: string[] = [];
@@ -366,10 +370,48 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   }
   const warn = () => { if (!warned) { warned = true; console.warn('Hairline labels: the drawn frame carries no pictureMs, so nothing is drawn.'); } };
 
+  /**
+   * A picture of a turn by hand: nothing arrives and nothing stands. Every piece that is in the page leaves, a row's line
+   * as a label does, and is drawn at its last place for what is left of its leaving time, its dot following the tissue;
+   * so on a picture with no envelope too (ruling of the lead, 3:52 AM MT, 6 December 2026). Nothing is laid out: the
+   * labels are owed until the heart has settled, and the word says so.
+   */
+  function letGo(picture: Picture, now: number, heart: EventTarget) {
+    const calm: Manner = reduced?.matches ? 'reduced' : 'draw';
+    for (const [id, answer] of answers) answers.set(id, seenAt(answer, now));
+    const next = advance(pieces, [], labels, picture, now, {calm, switched: pieces.filter(p => p.kind === 'source').map(p => p.id)});
+    pieces = next.pieces;
+    for (const id of next.left) clear(id);
+    // A press that is being answered keeps its dot's own time: it springs back and leaves as it would.
+    answered.clear();
+    for (const [id, answer] of answers) {
+      const i = pieces.findIndex(p => p.id === id && p.kind === 'label');
+      const look = answerLook(answer, now, i < 0 ? unanswered : {opens: selected.has(id) && !!pieces[i].shown, own: next.looks[i].dot});
+      if (look) { answered.set(id, look); drawnAt.set(id, now); } else { answers.delete(id); drawnAt.delete(id); }
+    }
+    pieces.forEach((piece, i) => paint(piece, next.looks[i]));
+    answerDots(id => { const label = labels.find(l => l.id === id), anchor = label && picture.anchors.find(a => a.id === label.anchor); return anchor && seen(anchor) ? anchor.screen : null; });
+    // No spot is offered and the next picture that is laid out is laid out afresh, as after a picture with no envelope.
+    key = ''; reachable = [];
+    reach();
+    laidOut = false; rowsOwed = rowsInPage(); resting = false;
+    say();
+    // The next picture is asked for, for as long as the turn is on: a held wave draws none by itself, and the picture
+    // in which the heart has settled is the one the labels arrive in.
+    askForPicture(heart);
+  }
+
   function onDrawn(event: Event) {
     if ((event.target as Element | null)?.id !== heartId) return;
     const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
     askedAtScroll = false;
+    // A turn by hand (turn.ts): from its first moved picture to the picture in which the heart has settled the labels are away.
+    const picture = readPicture((event as CustomEvent).detail);
+    if (picture) {
+      turn = turnAt(turn, {rests: picture.steady ? picture.anchors : null, envelope: !!picture.envelope, hand: hands.size > 0, frozen: picture.frame.frozen});
+      const at = turn.away ? pageTime(picture) : null;
+      if (at !== null) { letGo(picture, at, event.target as EventTarget); return; }
+    }
     // A frame with no envelope: no part is in the page, and none is drawn from an envelope of an earlier frame.
     const drawn = readDrawn((event as CustomEvent).detail);
     if (!drawn) { afterNoEnvelope = true; blank(); return; }
@@ -498,10 +540,14 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     // On a page whose wave is held nothing is drawn unless asked: a pointer that comes to a spot, or leaves one, needs a picture.
     if (hover.id !== null || reachable.some(s => Math.hypot(s.screen[0] - e.clientX, s.screen[1] - e.clientY) <= touchRadius)) soon();
   };
-  const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; onMove(e); };
+  /** Whether a pointer went down on the heart: on its own element, or on a spot of this layer, where the scene takes the press for the heart's. */
+  const onHeart = (target: EventTarget | null) => !!target && (!!document.getElementById?.(heartId)?.contains(target as Node) || root.contains(target as Node));
+  const lift = (e: PointerEvent) => { hands.delete(e.pointerId ?? 0); };
+  const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; if (onHeart(e.target)) hands.add(e.pointerId ?? 0); onMove(e); };
   // A finger lifted rests on nothing.
-  const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') pointer = null; };
+  const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') pointer = null; lift(e); };
   const onLeave = () => { pointer = null; if (hover.id !== null) soon(); };
+  const onCancel = (e: PointerEvent) => { onLeave(); lift(e); };
   // The pointer left the page altogether: nothing is rested on any more.
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
   const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; soon(); } };
@@ -528,7 +574,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   window.addEventListener('pointermove', onMove, {passive: true});
   window.addEventListener('pointerdown', onDown, {passive: true});
   window.addEventListener('pointerup', onUp, {passive: true});
-  window.addEventListener('pointercancel', onLeave, {passive: true});
+  window.addEventListener('pointercancel', onCancel, {passive: true});
   window.addEventListener('pointerout', onOut, {passive: true});
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', fit);
@@ -570,7 +616,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onLeave);
+      window.removeEventListener('pointercancel', onCancel);
       window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', fit);
