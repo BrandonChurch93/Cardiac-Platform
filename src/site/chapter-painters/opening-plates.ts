@@ -1,10 +1,18 @@
 import type * as Three from 'three';
+import {readStaticBody} from '../../world/heart/static-body.mjs';
 import url from '../opening-plates.jpg';
-const decode=async()=>{const image=new Image();image.src=url;await image.decode();return image;};
+type Picture=HTMLImageElement|ImageBitmap;
+const decode=async()=>{
+  const bytes=await readStaticBody(url,26879);
+  // Use the same readable-body route as the heart. Unlike a URL-backed
+  // Image, this local bitmap cannot import cross-origin pixels into WebGL.
+  return createImageBitmap(new Blob([bytes],{type:'image/jpeg'}),{imageOrientation:'flipY',premultiplyAlpha:'none'});
+};
+const release=(image?:Picture)=>{if(image&&'close' in image)image.close();};
 
 // Six separated solids, in back-to-front order for the home eye. The cut
 // images, grazing edges and bevels share one submission; none is a DOM card.
-export function createPlates(T:typeof Three,scene:Three.Scene,load=decode){
+export function createPlates(T:typeof Three,scene:Three.Scene,load:()=>Promise<Picture>=decode){
   const group=new T.Group();group.name='S-1 six coronal glass plates';group.visible=false;
   const xyz:number[]=[],uv:number[]=[],pane:number[]=[],kind:number[]=[],ix:number[]=[];
   const outline:number[][]=[];
@@ -42,7 +50,8 @@ export function createPlates(T:typeof Three,scene:Three.Scene,load=decode){
         mix(mix(.71,panel>4.5?.96:.70,smoothstep(.005,.055,cut.r)),.80,lip));
     }`});
   const batch=new T.Mesh(g,mat);batch.name='Six atlas sections, beveled edges';group.add(batch);scene.add(group);group.rotation.set(.03,-.40,-.025);
-  let live=true,ready=false;void load().then(img=>{if(live){picture.image=img;picture.needsUpdate=true;ready=true;}},()=>{});
+  let live=true,ready=false,decoded:Picture|undefined;
+  void load().then(img=>{if(!live){release(img);return;}decoded=img;picture.image=img;picture.needsUpdate=true;ready=true;},()=>{});
   const tmp=new T.Vector3(),lo=g.boundingBox!.min,hi=g.boundingBox!.max;
   return {sample(unit:number,c:Three.PerspectiveCamera){
     group.visible=ready;if(!ready)return;const portrait=c.aspect<1.10;group.scale.setScalar(unit*(portrait?.62:1));group.position.set((portrait?-67:-75)*unit,-44*unit,7*unit);
@@ -53,5 +62,5 @@ export function createPlates(T:typeof Three,scene:Three.Scene,load=decode){
       if(left<-.94){const center=tmp.copy(group.position).project(c).x,shift=tmp.copy(group.position);shift.x+=unit;
         const dx=shift.project(c).x-center;if(dx>.00001)group.position.x+=(-.94-left)*unit/dx;}
     }
-  },hide(){group.visible=false;},dispose(){live=false;scene.remove(group);g.dispose();mat.dispose();picture.dispose();}};
+  },hide(){group.visible=false;},dispose(){live=false;scene.remove(group);g.dispose();mat.dispose();picture.dispose();release(decoded);decoded=undefined;}};
 }
