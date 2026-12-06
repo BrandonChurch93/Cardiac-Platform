@@ -254,3 +254,115 @@ describe('reduced motion: no flight, a plain change',()=>{
     expect(everyFrame(r)).toEqual([]);expect(page.made).toEqual([]);expect(page.watchers).toEqual([]);
   });
 });
+
+// The lead's order (6 December 2026, 7:34 AM MT). The live flight needs the clip of the heart's element and of its figure
+// lifted, and lifts it by held animations of overflow: measured in Chromium only. An engine that does not apply such an
+// animation would cut the flying heart at an edge. So once the held animations are made, what the browser holds for the
+// overflow of the two is read; where either is not visible the live flight ends, and that visitor gets the picture flight
+// the phone room has.
+describe('an engine that does not lift the clip: the picture flight in the live one\'s place',()=>{
+  // What a browser holds for an element's overflow: the sheet's value (the heart's element and its figure are clipped at
+  // rest), or visible while a held animation of overflow stands on the element, in an engine that applies one there.
+  type Clipped={held?:Held[],z?:string};
+  const reads:{of:unknown,made:number}[]=[];
+  let live:ReturnType<typeof room>|null=null;
+  const engine=(lifts:(e:Clipped)=>boolean,axes:('X'|'Y')[]=['X','Y'])=>vi.stubGlobal('getComputedStyle',(e:Clipped)=>{
+    const open=lifts(e)&&!!e.held?.some(a=>!a.cancelled&&a.frames.length>0&&a.frames.every(f=>f.overflow==='visible'));
+    const value=(axis:'X'|'Y')=>{reads.push({of:e,made:live?[live.canvas,live.heart,live.figure].filter(p=>p.held.length>0).length:-1});return open||!axes.includes(axis)?'visible':'hidden';};
+    return{zIndex:e.z??'auto',get overflowX(){return value('X');},get overflowY(){return value('Y');}};
+  });
+  beforeEach(()=>{reads.length=0;live=null;});
+  const fly=(o:Parameters<typeof room>[0]={})=>{const r=room(o);live=r;const stop=flight.flyCaseAtlas(from(),r.host);fits();return{r,stop};};
+  // The picture flight as the phone room has it, from the same card to the same place.
+  const pictureFlies=(r:ReturnType<typeof room>)=>{
+    expect(page.made).toHaveLength(1);expect(page.appended).toEqual(page.made);
+    const image=page.made[0],total=row.ms.lift+row.ms.flight+row.ms.settle,side=Math.min(REST.height,REST.width/.79);
+    expect(image.tag).toBe('img');expect(image.dataset.caseAtlasTransit).toBe('');
+    expect(image.style).toMatchObject({position:'fixed',left:CARD.x+'px',top:CARD.y+'px',width:CARD.width+'px',height:CARD.height+'px'});
+    expect(image.held).toHaveLength(1);expect(image.held[0].options.duration).toBe(total);
+    expect(image.held[0].frames[1]).toEqual({transform:'translate('+(REST.x+(REST.width-side)/2-CARD.x)+'px,'+(REST.y+(REST.height-side)/2-CARD.y)+'px) scale('+side/CARD.width+')',opacity:1,offset:(row.ms.lift+row.ms.flight)/total});
+    // The canvas waits unseen under the picture and comes in at the end, as in the phone room.
+    const stage=r.canvas.held[r.canvas.held.length-1];
+    expect(stage.frames.map(f=>f.opacity)).toEqual([0,0,1]);expect(stage.options.duration).toBe(total);
+    return{image,stage};
+  };
+  // Nothing of the live flight is left: its three held animations are ended, the mark is off, the size watcher is off.
+  const liveEnded=(r:ReturnType<typeof room>)=>{
+    expect(r.canvas.held[0].frames).toEqual(flight.heartFlight(CARD,REST)!.frames);
+    for(const a of [r.canvas.held[0],...r.heart.held,...r.figure.held])expect(a.cancelled).toBe(true);
+    expect(r.heart.hasAttribute(MARK)).toBe(false);expect(page.watchers[0].off).toBe(true);
+  };
+
+  it('flies the live heart as before where the engine holds the clip open',()=>{
+    engine(()=>true);const {r}=fly();
+    expect(page.made).toEqual([]);expect(r.canvas.held).toHaveLength(1);expect(r.canvas.held[0].cancelled).toBe(false);
+    expect(r.heart.held[0].cancelled).toBe(false);expect(r.figure.held[0].cancelled).toBe(false);
+    expect(r.heart.hasAttribute(MARK)).toBe(true);expect(r.canvas.held[0].onfinish).not.toBeNull();
+  });
+  it('reads the overflow of the heart\'s element and of its figure, and only once all the held animations are made',()=>{
+    engine(()=>true);const {r}=fly();
+    expect(new Set(reads.map(x=>x.of))).toEqual(new Set([r.heart,r.figure]));
+    for(const x of reads)expect(x.made).toBe(3);
+  });
+  for(const [what,lifts] of [['on the heart\'s element',(r:ReturnType<typeof room>)=>(e:unknown)=>e!==r.heart],['on its figure',(r:ReturnType<typeof room>)=>(e:unknown)=>e!==r.figure],['on either',()=>()=>false]] as const)
+    it('ends the live flight and flies the picture where the clip is not lifted '+what,()=>{
+      const r=room();live=r;engine(lifts(r));
+      flight.flyCaseAtlas(from(),r.host);fits();
+      liveEnded(r);pictureFlies(r);
+    });
+  for(const axis of ['X','Y'] as const)
+    it('does the same where one way only is still clipped: overflow-'+axis.toLowerCase(),()=>{
+      engine(()=>false,[axis]);const {r}=fly();
+      liveEnded(r);pictureFlies(r);
+    });
+  it('does the same where the browser has no size watcher and the flight begins at once',()=>{
+    vi.stubGlobal('ResizeObserver',undefined);engine(()=>false);
+    const r=room();live=r;const stop=flight.flyCaseAtlas(from(),r.host);
+    expect(r.heart.hasAttribute(MARK)).toBe(false);for(const a of [r.canvas.held[0],...r.heart.held,...r.figure.held])expect(a.cancelled).toBe(true);
+    const {image}=pictureFlies(r);stop!();expect(image.gone).toBe(true);
+  });
+  it('reads the heart\'s element alone where it stands in no figure',()=>{
+    engine(()=>true);const a=room();live=a;(a.host as unknown as {closest(s:string):unknown}).closest=()=>null;
+    flight.flyCaseAtlas(from(),a.host);fits();
+    expect(new Set(reads.map(x=>x.of))).toEqual(new Set([a.heart]));expect(page.made).toEqual([]);expect(a.canvas.held[0].cancelled).toBe(false);
+    engine(()=>false);const b=room();live=b;(b.host as unknown as {closest(s:string):unknown}).closest=()=>null;
+    flight.flyCaseAtlas(from(),b.host);fits();
+    expect(b.canvas.held[0].cancelled).toBe(true);expect(page.made).toHaveLength(1);
+  });
+  it('ends the picture flight by the clean-up the caller holds, once, however often it is called',()=>{
+    engine(()=>false);const {r,stop}=fly();const {image,stage}=pictureFlies(r);
+    stop!();
+    expect(image.gone).toBe(true);expect(image.held[0].cancelled).toBe(true);expect(stage.cancelled).toBe(true);
+    expect([...page.listeners.values()].every(s=>s.size===0)).toBe(true);expect(page.media.size).toBe(0);
+    stop!();stop!();expect(page.made).toHaveLength(1);
+  });
+  it('lets the picture flight end itself, and end at a press, as in the phone room',()=>{
+    engine(()=>false);const a=fly(),first=pictureFlies(a.r);
+    first.image.held[0].onfinish!();
+    expect(first.image.gone).toBe(true);expect([...page.listeners.values()].every(s=>s.size===0)).toBe(true);expect(page.media.size).toBe(0);
+    a.stop!();
+    page.made=[];page.appended=[];
+    const b=fly(),second=pictureFlies(b.r);
+    fire('pointerdown');expect(second.image.gone).toBe(true);expect(second.stage.cancelled).toBe(true);
+  });
+  it('takes a reading the browser does not give as no reason to end the flight',()=>{
+    // An element out of the document gives an empty reading. Only a value that says the clip stands ends the live flight.
+    vi.stubGlobal('getComputedStyle',(e:Clipped)=>({zIndex:e.z??'auto',overflowX:'',overflowY:''}));
+    const {r}=fly();
+    expect(page.made).toEqual([]);expect(r.canvas.held[0].cancelled).toBe(false);expect(r.heart.hasAttribute(MARK)).toBe(true);
+  });
+  it('reads no overflow in the phone room, and where no flight runs',()=>{
+    engine(()=>false);
+    const phone=room({phone:true,rest:{x:0,y:133,width:390,height:383}});live=phone;
+    flight.flyCaseAtlas(from({x:31,y:635,width:72,height:72}),phone.host);fits();
+    expect(reads).toEqual([]);expect(page.made).toHaveLength(1);
+    page.reduced=true;const still=room();live=still;
+    expect(flight.flyCaseAtlas(from(),still.host)).toBeUndefined();fits();
+    expect(reads).toEqual([]);expect(page.made).toHaveLength(1);
+  });
+  it('keeps to the browser\'s own word: no engine is named, and no timer is set',()=>{
+    expect(source).toMatch(/overflowX/);expect(source).toMatch(/overflowY/);
+    expect(source).not.toMatch(/userAgent|navigator\.|CSS\.supports|webkit|firefox|gecko/i);
+    expect(source).not.toMatch(/setTimeout|setInterval|requestAnimationFrame/);
+  });
+});
