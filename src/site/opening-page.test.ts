@@ -23,9 +23,15 @@ it('raises the S-1 desktop copy and gives its invitation a responsive touch targ
   const wide='(min-width:651px)', phone='(max-width:650px)';
   expect(declarations(chapter,wide)).toMatchObject({padding:'14.5svh 3.9vw 8svh','align-items':'flex-start'});
   expect(declarations(chapter+' h1')).toMatchObject({'line-height':'.97','text-wrap':'balance'});
-  expect(declarations(invitation,wide)).toMatchObject({width:'25.35vw',height:'8.9svh','min-height':'48px'});
+  expect(declarations(invitation)).toMatchObject({width:'max-content',height:'auto','max-width':'100%',
+    'white-space':'nowrap',padding:'.58em 1.4em','font-size':'clamp(21px,2.1vw,48px)','min-height':'48px'});
   expect(declarations(chapter,phone).padding).toBe('60svh 20px 70px');
   expect(declarations(invitation,phone)['min-height']).toBe('53px');
+});
+it('makes the opening column follow the longer headline phrase without changing its accessible text',async()=>{
+  const {firstDocument}=await import('./first-document');
+  expect(firstDocument()).toMatch(/<h1[^>]*><span>The heart, before<\/span> <span>the procedure\.<\/span><\/h1>/);
+  expect(declarations('.pb-story #s-1 > :first-child','(min-width:651px)').width).toBe('min-content');
 });
 it('reframes the existing opening figure on desktop and reserves matching flow space on phone',()=>{
   const frame=opening+' > .pb-frame', figure=frame+' > figure[class]';
