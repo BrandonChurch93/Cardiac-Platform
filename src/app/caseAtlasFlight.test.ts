@@ -366,3 +366,113 @@ describe('an engine that does not lift the clip: the picture flight in the live 
     expect(source).not.toMatch(/setTimeout|setInterval|requestAnimationFrame/);
   });
 });
+
+// The lead's order (6 December 2026, 8:29 AM MT), Way 1. Where the held animation has not opened the clip, the flight opens it
+// by the element's own style, reads again, and the live heart flies on; the picture flies only where the clip is still shut
+// after that. At every end of the flight the style is put back as it stood. Whether any engine other than Chromium needs this
+// is not known: none could be put on the builder's machine.
+describe('an engine that opens the clip by the element\'s own style and not by the held animation',()=>{
+  type Styled=ReturnType<typeof part>&{getAttribute(n:string):string|null,style:{props:Map<string,[string,string]>,wrote:string[],length:number,getPropertyValue(n:string):string,getPropertyPriority(n:string):string,setProperty(n:string,v:string,p?:string):void,removeProperty(n:string):void}};
+  // An element's own style: its two overflows, and whether it carries a style attribute at all (a write makes one).
+  const withStyle=(p:ReturnType<typeof part>,stood:Record<string,[string,string]>={})=>{
+    const props=new Map<string,[string,string]>(Object.entries(stood));if(props.size)p.setAttribute('style');
+    const style={props,wrote:[] as string[],get length(){return props.size;},getPropertyValue:(n:string)=>props.get(n)?.[0]??'',getPropertyPriority:(n:string)=>props.get(n)?.[1]??'',
+      setProperty:(n:string,v:string,pr='')=>{style.wrote.push(n+':'+v+(pr?' !'+pr:''));props.set(n,[v,pr]);p.setAttribute('style');},removeProperty:(n:string)=>{style.wrote.push('-'+n);props.delete(n);}};
+    // A browser writes the attribute late: until it is read, taking it off leaves an empty one behind (measured in Chromium,
+    // 8:39 AM MT). `late` is that state; reading the attribute settles it.
+    let late=false;const has=p.hasAttribute,off=p.removeAttribute,write=style.setProperty;
+    style.setProperty=(n:string,v:string,pr='')=>{if(!has('style'))late=true;write(n,v,pr);};
+    return Object.assign(p,{style,getAttribute:(n:string)=>{if(n!=='style'||!has('style'))return null;late=false;return[...props].map(([k,[v,pr]])=>k+': '+v+(pr?' !'+pr:'')+';').join(' ');},
+      removeAttribute:(n:string)=>{if(n==='style'&&late){props.clear();late=false;return;}off(n);}}) as Styled;
+  };
+  // What a browser holds: visible where the engine applies the held animation of overflow, or where the element's own style
+  // says visible and nothing stronger stands against it (`heeds`); else the sheet's hidden.
+  const engine=(o:{animation?:(e:unknown)=>boolean,heeds?:(e:unknown)=>boolean}={})=>vi.stubGlobal('getComputedStyle',(e:Partial<Styled>&{z?:string})=>{
+    const byAnimation=!!o.animation?.(e)&&!!e.held?.some(a=>!a.cancelled&&a.frames.length>0&&a.frames.every(f=>f.overflow==='visible'));
+    const value=(way:string)=>byAnimation||((o.heeds?.(e)??true)&&e.style?.getPropertyValue(way)==='visible')?'visible':'hidden';
+    return{zIndex:e.z??'auto',get overflowX(){return value('overflow-x');},get overflowY(){return value('overflow-y');}};
+  });
+  const styledRoom=(stood:{heart?:Record<string,[string,string]>,figure?:Record<string,[string,string]>}={})=>{
+    const r=room();return{...r,heart:withStyle(r.heart,stood.heart),figure:withStyle(r.figure,stood.figure)};
+  };
+  const fly=(r:ReturnType<typeof styledRoom>)=>{const stop=flight.flyCaseAtlas(from(),r.host);fits();return stop;};
+  const WAYS=['overflow-x','overflow-y'];
+  const open=(e:Styled)=>WAYS.every(w=>e.style.getPropertyValue(w)==='visible');
+  const bare=(e:Styled)=>e.style.props.size===0&&!e.hasAttribute('style');
+  const liveFlies=(r:ReturnType<typeof styledRoom>)=>{
+    expect(page.made).toEqual([]);expect(page.appended).toEqual([]);
+    expect(r.canvas.held).toHaveLength(1);expect(r.canvas.held[0].frames).toEqual(flight.heartFlight(CARD,REST)!.frames);
+    for(const a of [r.canvas.held[0],...r.heart.held,...r.figure.held])expect(a.cancelled).toBe(false);
+    expect(r.heart.hasAttribute(MARK)).toBe(true);expect(r.canvas.held[0].onfinish).not.toBeNull();
+  };
+
+  it('opens both by their own style and flies the live heart: no picture is made',()=>{
+    engine();const r=styledRoom();fly(r);
+    expect(open(r.heart)).toBe(true);expect(open(r.figure)).toBe(true);
+    liveFlies(r);
+  });
+  it('writes the two overflows and nothing else, with no priority of its own',()=>{
+    engine();const r=styledRoom();fly(r);
+    for(const e of [r.heart,r.figure])expect(e.style.wrote).toEqual(['overflow-x:visible','overflow-y:visible']);
+  });
+  it('opens by style only the one the animation left shut',()=>{
+    const a=styledRoom();engine({animation:e=>e===a.figure});fly(a);
+    expect(open(a.heart)).toBe(true);expect(a.figure.style.wrote).toEqual([]);expect(bare(a.figure)).toBe(true);liveFlies(a);
+    const b=styledRoom();engine({animation:e=>e===b.heart});fly(b);
+    expect(open(b.figure)).toBe(true);expect(b.heart.style.wrote).toEqual([]);expect(bare(b.heart)).toBe(true);liveFlies(b);
+  });
+  it('touches no style where the engine opens the clip by the held animation',()=>{
+    engine({animation:()=>true});const r=styledRoom();fly(r);
+    expect(r.heart.style.wrote).toEqual([]);expect(r.figure.style.wrote).toEqual([]);liveFlies(r);
+  });
+  // Every end of the flight: its own finish; a resize, a wheel, a press, a key, a step in the history; the visitor asking
+  // for less motion; the clean-up the caller holds (the view changing, the page going); the heart's box changing under it.
+  const ENDS:[string,(r:ReturnType<typeof styledRoom>,stop:(()=>void)|undefined)=>void][]=[
+    ['its own finish',r=>r.canvas.held[0].onfinish!()],
+    ...(['resize','wheel','pointerdown','keydown','popstate'] as const).map(t=>['a '+t,()=>fire(t)] as [string,()=>void]),
+    ['the visitor asking for less motion',()=>[...page.media].forEach(f=>(f as ()=>void)())],
+    ['the clean-up the caller holds',(_,stop)=>stop!()],
+    ['the heart\'s box changing under the flight',()=>fits()],
+  ];
+  for(const [what,end] of ENDS)
+    it('puts the style back at '+what+': no overflow left in it, and no style attribute where none stood',()=>{
+      engine();const r=styledRoom(),stop=fly(r);
+      expect(open(r.heart)&&open(r.figure)).toBe(true);
+      end(r,stop);
+      expect(bare(r.heart)).toBe(true);expect(bare(r.figure)).toBe(true);
+      for(const a of [r.canvas.held[0],...r.heart.held,...r.figure.held])expect(a.cancelled).toBe(true);
+      expect(r.heart.hasAttribute(MARK)).toBe(false);
+      expect([...page.listeners.values()].every(s=>s.size===0)).toBe(true);expect(page.media.size).toBe(0);
+      // Ending twice writes nothing more.
+      const wrote=[r.heart.style.wrote.length,r.figure.style.wrote.length];stop!();stop!();
+      expect([r.heart.style.wrote.length,r.figure.style.wrote.length]).toEqual(wrote);
+    });
+  it('puts back what stood in the style before, value and priority, and keeps the attribute that was there',()=>{
+    engine();const r=styledRoom({heart:{'overflow-x':['clip','important'],'cursor':['grab','']},figure:{'overflow-y':['scroll','']}}),stop=fly(r);
+    expect(open(r.heart)&&open(r.figure)).toBe(true);liveFlies(r);
+    stop!();
+    expect([...r.heart.style.props]).toEqual(expect.arrayContaining([['overflow-x',['clip','important']],['cursor',['grab','']]]));expect(r.heart.style.props.size).toBe(2);
+    expect([...r.figure.style.props]).toEqual([['overflow-y',['scroll','']]]);
+    expect(r.heart.hasAttribute('style')).toBe(true);expect(r.figure.hasAttribute('style')).toBe(true);
+  });
+  it('flies the picture where the style does not open the clip either, with the style put back first',()=>{
+    for(const stuck of ['heart','figure'] as const){
+      page.made=[];page.appended=[];
+      const r=styledRoom();engine({heeds:e=>e!==r[stuck]});fly(r);
+      expect(bare(r.heart)).toBe(true);expect(bare(r.figure)).toBe(true);
+      for(const a of [r.canvas.held[0],...r.heart.held,...r.figure.held])expect(a.cancelled).toBe(true);
+      expect(r.heart.hasAttribute(MARK)).toBe(false);
+      expect(page.made).toHaveLength(1);expect(page.made[0].tag).toBe('img');expect(page.appended).toEqual(page.made);
+    }
+  });
+  it('does the same where the browser has no size watcher and the flight begins at once',()=>{
+    vi.stubGlobal('ResizeObserver',undefined);engine();
+    const r=styledRoom(),stop=flight.flyCaseAtlas(from(),r.host);
+    expect(open(r.heart)&&open(r.figure)).toBe(true);liveFlies(r);
+    stop!();expect(bare(r.heart)).toBe(true);expect(bare(r.figure)).toBe(true);
+  });
+  it('does not force the clip open: the style it writes carries no priority, so a stronger rule of the page still stands',()=>{
+    expect(source).not.toMatch(/important/i);
+    expect(source).toMatch(/overflow-x/);expect(source).toMatch(/overflow-y/);
+  });
+});
