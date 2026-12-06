@@ -545,10 +545,18 @@ export function heartHeight({tuple, config, still}) {
 export const PANELS_READ = ['main', 'supporting', 'sheet', 'popover'];
 // The heart's shape as the pictures give it, witnessed by the readout: {k, shape} with the words that say how it was read, or
 // {unproven, more} with the reason it was not. clear and nothing: what the clause holds clear of the heart, in its own words.
-function heartShape({tuple, still, facts, clear, nothing}) {
-  const k = still?.cover ?? null;
+// NO STAGE HEART (lead, 5 December 2026, 7:08 PM and 7:13 PM MT): "where the kit says no stage heart AND the run measures no drawn body
+// in any canvas, it is not applicable, with both named in the words (the kit basis and what was measured) ... Where a body is drawn
+// there, it is read as on any other view." Both conditions together, for both clauses that read the heart's shape; the kit's
+// sentence is found in the kit at run time (basis). Neither alone does it: no picture is unproven on these views as on any other.
+const NO_BODY = 'no pixel changed inside any canvas when the canvases were hidden with every marked element hidden as well';
+function heartShape({tuple, still, facts, clear, nothing, basis = null}) {
+  const k = still?.cover ?? null, none = noStageHeart[tuple.screen];
   if (!k) return {unproven: 'no picture of the still page with its marked elements hidden' + (still?.error ? ': ' + still.error : '')};
-  if (!k.heart) return {unproven: 'no pixel changed inside any canvas when the canvases were hidden with every marked element hidden as well, so no heart\'s shape is in the pictures to hold ' + clear + ' clear of'};
+  if (!k.heart && none && basis) { const b = basis(none.file, none.sentence), kit = 'no stage heart on ' + tuple.screen + ' (' + b.file + ' line ' + b.line + ': "' + b.quote + '")';
+    return none.approved ? {notApplicable: kit + '; measured in this run: ' + NO_BODY + ', so there is no heart\'s shape to hold ' + clear + ' clear of', basis: b, kit}
+      : {unproven: 'would be not applicable (' + kit + '; measured in this run: ' + NO_BODY + '), but this rule is not approved yet', more: {proposedBasis: b}}; }
+  if (!k.heart) return {unproven: NO_BODY + ', so no heart\'s shape is in the pictures to hold ' + clear + ' clear of'};
   const said = still?.readout ?? null, q = said?.before ?? null, same = JSON.stringify(said?.before ?? null) === JSON.stringify(said?.after ?? null);
   if (!q) return {unproven: 'no scene readout on this page, so which drawn body is the heart is not shown and ' + nothing + ' is held to it; the largest drawn body with the marked elements hidden is at ' + k.heart.box.join(',') + ' (left, top, right, bottom)', more: {readout: null}};
   const cross = q.error ? null : againstReadout({drawn: k.drawn, box: q.heart?.outline ?? null, width: tuple.width, height: tuple.height, tolerance: READOUT_PX});
@@ -565,16 +573,21 @@ function heartShape({tuple, still, facts, clear, nothing}) {
 // A failure by a role fault says so, names the fault and says what the pictures show (lead, 5 December 2026, 7:08 PM MT: "the
 // sentence must say that it failed by the role fault, name the fault, and say the pictures show no overlap, so no reader takes it
 // for paint on the heart"). what: the things the clause holds clear of the heart, in its own words.
+// Where the clause would be not applicable (no stage heart), the cover of the marks stands first, as it does before every other
+// not-applicable of the panel kind (the angles below the medium breakpoint): a role fault fails, a surface outside every mark
+// leaves it unproven, and each says after its own words that there is no heart on this view.
 const underTheMarks = (got, held, what) => { if (got.result === 'failed' || !held) return got;
   const facts = {...held.facts, ...got.facts, pictures: {result: got.result, reason: got.reason}};
+  if (got.result === 'not-applicable') return {...held, facts, reason: (held.result === 'failed' ? 'failed by a role fault, not by paint on the heart: ' : '') + held.reason + '; there is no heart on this view to paint on: ' + got.reason};
   if (held.result === 'failed') return {...held, facts, reason: 'failed by a role fault, not by paint on the heart: ' + held.reason
     + (got.result === 'satisfied' ? '; the pictures show no ' + what + ' painting on the heart\'s shape' : '; whether a ' + what + ' paints on the heart\'s shape the pictures do not show: ' + got.reason)};
   return got.result === 'satisfied' ? {...held, facts} : got; };
-export function panelsOutside({tuple, still, held = null}) {
+export function panelsOutside({tuple, still, held = null, basis = null}) {
   const clause = 'panels-outside-heart-outline', facts = {address: still?.record?.load?.address ?? null, cover: still?.cover ?? null};
   const say = (result, reason, more = {}) => obs('panelZones', clause, result, reason, {...facts, ...more});
   const read = () => {
-    const h = heartShape({tuple, still, facts, clear: 'a panel', nothing: 'no panel'});
+    const h = heartShape({tuple, still, facts, clear: 'a panel', nothing: 'no panel', basis});
+    if (h.notApplicable) return obs('panelZones', clause, 'not-applicable', h.notApplicable, facts, h.basis);
     if (h.unproven) return say('unproven', h.unproven, h.more);
     const all = h.k.panels, over = all.filter(p => p.onHeartPixels > 0), unread = all.filter(p => !p.hidden), name = p => p.element + ' (' + p.role + ')';
     const how = '; ' + h.shape + '; a pixel is a panel\'s where the picture changed as much inside that panel\'s box when the marked elements were hidden; cards, chips, lines of text and hairlines are not read here';
@@ -620,7 +633,8 @@ export function occluders({tuple, still, held = null, basis = null}) {
   const clause = 'only-permitted-occluders', facts = {address: still?.record?.load?.address ?? null, cover: still?.cover ?? null};
   const say = (result, reason, more = {}) => obs('panelZones', clause, result, reason, {...facts, ...more});
   const read = () => {
-    const h = heartShape({tuple, still, facts, clear: 'a marked element or a line of text', nothing: 'nothing'});
+    const h = heartShape({tuple, still, facts, clear: 'a marked element or a line of text', nothing: 'nothing', basis});
+    if (h.notApplicable) return obs('panelZones', clause, 'not-applicable', h.notApplicable, facts, h.basis);
     if (h.unproven) return say('unproven', h.unproven, h.more);
     const panels = h.k.panels ?? [], others = h.k.marks ?? [], texts = h.k.texts ?? [], marks = [...panels, ...others], name = p => p.element + ' (' + p.role + ')', words = x => x.element + ' ' + JSON.stringify(x.words);
     const over = [...panels.filter(p => p.onHeartPixels > 0).map(p => ({kind: 'panel', ...p, named: name(p)})), ...others.filter(p => p.onHeartPixels > 0).map(p => ({kind: 'marked element', ...p, named: name(p)})),
@@ -789,7 +803,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
   // stage: the heart's height as a share of the window's, where the inventory asks it (heartHeight, above).
   if (asksHeartHeight(tuple)) out.push(heartHeight({tuple, config, still}));
   // panelZones: no panel paints on the heart's shape, read from the judge's own pictures (panelsOutside, above).
-  out.push(panelsOutside({tuple, still, held: gate('panelZones', 'panels-outside-heart-outline', ['panel', 'unknown'], m.brief)}));
+  out.push(panelsOutside({tuple, still, basis, held: gate('panelZones', 'panels-outside-heart-outline', ['panel', 'unknown'], m.brief)}));
   // panelZones: nothing of the kit's list (panel, chip, line of text) paints on the heart's shape (occluders, above).
   out.push(occluders({tuple, still, basis, held: gate('panelZones', 'only-permitted-occluders', ['panel', 'unknown'], m.brief)}));
   // depthLayers: flat top and bottom line, chips under the right end of the top line, no more than the maximum.
