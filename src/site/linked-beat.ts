@@ -77,12 +77,25 @@ export function linkFirstBeat(line:HTMLElement|null):OpeningLink{
     if(steps.state!=='done'&&steps.state!=='lighting'&&x!==null&&!(steps.state==='lead'&&x>=329.5&&!ready))wake();
   };
   function wake(){if(!dead&&!finished&&!raf)raf=requestAnimationFrame(frame);}
+  function settled(e:TransitionEvent){
+    // IO reports area bands, not the apex. A fractionally clipped row on a
+    // short display can keep the final area in the previous band. At the real
+    // end of the mask travel, request a fresh intersection with *all* ancestor
+    // clips intact. Neither the event nor the observer callback permits mount:
+    // edge() still tests the path point on two distinct frame samples.
+    if(observer&&e.target===mask&&e.propertyName==='transform'&&
+       (steps.state==='crest'||steps.state==='crest-seen')){
+      intersect=undefined;
+      observer.unobserve(stroke!);observer.observe(stroke!);
+    }
+    wake();
+  }
   function removeListeners(){
     document.removeEventListener('pb:opening-skipped',wake);document.removeEventListener('visibilitychange',wake);
-    reduce.removeEventListener?.('change',wake);line?.removeEventListener?.('transitionend',wake);
+    reduce.removeEventListener?.('change',wake);line?.removeEventListener?.('transitionend',settled);
   }
   document.addEventListener('pb:opening-skipped',wake);document.addEventListener('visibilitychange',wake);
-  reduce.addEventListener?.('change',wake);line.addEventListener?.('transitionend',wake);
+  reduce.addEventListener?.('change',wake);line.addEventListener?.('transitionend',settled);
   wake();
   return {
     ready(job){ready=true;steps.ready(job);wake();},
