@@ -11,7 +11,7 @@ export const READOUT_VERSIONS = [1, 2];
 // meaning, and adds"; by the scene builder's reading (STATED, his) no key went and none was renamed, and what changed
 // meaning is route.screen, route.section, route.heartState, route.renderedState and light. The judge takes none of those five:
 // they are not on the list below, so they never leave the page. The read throws a TypeError for an argument that is not an
-// object, or an object with any key but `visible`; the judge calls it with no argument (readout.test.mjs holds that).
+// object, or an object with any key but `visible`; the judge calls it with no argument (the readout tests hold that).
 //
 // THE KEYS THE JUDGE TAKES, one list. Nothing else of the readout reaches a record, so nothing else can be judged on.
 //   held    - the held visit copies these six whole, before the first still picture and after the last. The two copies are
@@ -29,7 +29,7 @@ export const READOUT_VERSIONS = [1, 2];
 //             2026, 6:06 AM MT: "READOUT_TAKES gets the entry "acts" naming exactly these keys: version, frame.frozen,
 //             frame.atRest, heart.outline"). That reading's file (acts.mjs, the action author's) is the one caller of the
 //             readout outside the judge's own files; it calls once, with no argument, and hands the answer whole to takeActs
-//             below. Any other caller, and any key outside this entry, fails readout.test.mjs.
+//             below. Any other caller, and any key outside this entry, fails the readout tests.
 export const READOUT_TAKES = Object.freeze({
   held: Object.freeze(['version', 'frame', 'heart', 'camera', 'floor', 'canvas']),
   beat: Object.freeze(['version', 'frame', 'heart.outline']),

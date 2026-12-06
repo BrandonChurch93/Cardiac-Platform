@@ -4,7 +4,7 @@
 import {actsVoidFixtures} from './acts-void.mjs';
 const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 export const hover = 'hover-panel-facing', dim = 'other-panels-dim', light = 'pointer-light-on-tissue-and-nearest-glass', fold = 'oldest-fold-on-overflow';
-// The address says whether the page gives the scene's readout (the judge owner's rule for every fixture page, live.test.mjs: "the
+// The address says whether the page gives the scene's readout (the judge owner's rule for every fixture page, the live tests: "the
 // pages named readout- have one, the others none"): every page here does, as case=readout-<name>, but no-readout, which gives none.
 const at = name => '/acts.html?case=' + (name === 'no-readout' ? '' : 'readout-') + name;
 const fx = (name, size, expect, says) => ({name: 'acts-' + name + '-' + size, size, path: at(name), expect, ...(says ? {says} : {})});
@@ -169,18 +169,18 @@ export const actsFixtures = [
 
 // THE PAGES THE READING REGISTERS (ACTS.md, ruling 47): the whole list above, every page of it, and no shorter one. They are
 // what the judge owner's live fixture test judges in a part of its own and what every pass's self-test judges, with the judge's
-// own pages. The pages of the glass half, below, are not registered: the reading's own suite (acts.test.mjs) judges them.
+// own pages. The pages of the glass half, below, are not registered: the reading's own suite (the acts tests) judges them.
 // The pages of the whole list a registered list leaves out, in sentences; none where the registered list holds every entry.
 export const leftOut = (whole, registered) => whole.filter(f => !registered.includes(f)).map(f => 'the page ' + f.name + ' of the reading\'s whole list is not registered: neither the judge owner\'s live fixture test nor a pass\'s self-test would judge it');
 
-// What is judged in a real browser by nobody, in sentences; none where all is held (acts.test.mjs holds this file, the cases of
+// What is judged in a real browser by nobody, in sentences; none where all is held (the acts tests hold this file, the cases of
 // fixtures/acts.html and the reading's pages on disk to it). cases: the names fixtures/acts.html knows. files: the reading's
 // pages on disk. lists: every list of pages this file exports, {name, pages}. live: the lists the real-browser tests of
-// acts.test.mjs walk, {test, pages}. registered: what the reading registers, which the judge owner's live test and every pass's
+// the acts tests walk, {test, pages}. registered: what the reading registers, which the judge owner's live test and every pass's
 // self-test judge.
 export function judgedNowhere({cases, files, lists, live, registered}) {
   const out = [], judged = [...new Set([...live.flatMap(l => l.pages), ...registered])], caseOf = f => (f.path.split('?case=')[1] ?? '').replace(/^readout-/, ''), fileOf = f => f.path.split('?')[0].slice(1);
-  for (const l of lists) for (const f of l.pages) if (!judged.includes(f)) out.push('the page ' + f.name + ' (list ' + l.name + ' of fixtures/acts.mjs) is judged in a real browser by no test of acts.test.mjs and is not registered');
+  for (const l of lists) for (const f of l.pages) if (!judged.includes(f)) out.push('the page ' + f.name + ' (list ' + l.name + ' of fixtures/acts.mjs) is judged in a real browser by none of the acts tests and is not registered');
   for (const f of registered) {
     if (!lists.some(l => l.pages.includes(f))) out.push('the registered page ' + f.name + ' is an entry of no list of fixtures/acts.mjs');
     if (!cases.includes(caseOf(f))) out.push('the case ' + caseOf(f) + ' of the registered page ' + f.name + ' is not one fixtures/acts.html knows'); }
@@ -192,7 +192,7 @@ export function judgedNowhere({cases, files, lists, live, registered}) {
 // THE GLASS HALF of light/pointer-light-on-tissue-and-nearest-glass, read at the live address (the same page with no
 // ?studyFrame) after the page's own "Pause wave" (ACTS.md, rulings 30 to 33): the pointer resting in an open panel lights that
 // panel's nearest edge. Until the seam's read of the scene's readout is in the tree the reading's own visit does not go to the
-// live address, so these pages are held by the reading's own browser test (acts.test.mjs), through the same walk (liveGlass),
+// live address, so these pages are held by the reading's own browser test (the acts tests), through the same walk (liveGlass),
 // the same figures (glassRows) and the same verdict (glassHalf) the reading is to use, and by no test of the judge owner's.
 // glass: what the half must read, or 'none' where no panel is open at rest. says: words its reason must hold. turns: whether a
 // panel must have turned under the pointer (true) or none may have (false).
@@ -225,7 +225,7 @@ export const actsGlassPages = [
 ];
 
 // THE PAGE'S BOUND (ACTS.md, ruling 40). One page that never answers again once the pointer has come into a panel, and its twin,
-// the page that is well (acts-faces-wide above). They are read by the reading's own test (acts.test.mjs), each under a bound a
+// the page that is well (acts-faces-wide above). They are read by the reading's own test (the acts tests), each under a bound a
 // test can wait for. The hanging page is NOT in the list the reading registers: under the bound a pass has (180,000 ms,
 // provisional) it would hold every self-test and the judge owner's live test for that long and prove no more. void: words its
 // void must hold.

@@ -1,7 +1,7 @@
 // The end of a pass: from the records the visits left in the output folder to the code the command exits with. It opens no
 // browser and visits nothing: it judges each view from the files on disk, settles the cells, holds the folder against the list,
 // writes the audit, prints the pass and says the code. cli.mjs hands it what the visits made and exits with what it returns.
-// It stands in a file of its own so that a test can call it on a folder of records with no browser (ending.test.mjs): a view
+// It stands in a file of its own so that a test can call it on a folder of records with no browser (the ending tests): a view
 // that is void or unstated in the records must end the pass INCOMPLETE with code 1, and that is shown by what this does.
 //   judge, subjectNow, fingerprint, print, write: the judging from disk, the subject as it is now, the dist's fingerprint, the
 //   printing and the writing of the audit. cli.mjs passes none of them, so a pass uses the judge's own; the test passes
@@ -88,7 +88,7 @@ export async function endOfPass({dir, chosen, records, config, configText, basis
     if (partial) print('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
     // The watch on the tree, as a record (tree.mjs): one line a view, then the views by name. Printed before the two last lines
     // (Audit and Written), which stay as they are. The gate reads three lines of a pass: the verdict line (the first printed
-    // here), the result line and the Audit line (ending.test.mjs holds each as printed).
+    // here), the result line and the Audit line (the ending tests hold each as printed).
     print('Level: ' + levelSays);
     print('Tree watch (' + quietSays + '), per view and visit: the ready mark\'s rises and falls in ms of the page\'s own clock, counted changes after the mark, what was seen and not counted, and how long the page stayed open after the reading.');
     for (const line of report.treeWatch.lines) print('  ' + line);

@@ -138,7 +138,7 @@
     // The watch keeps 400 rows and no more. 450 elements are put in before the mark, so the rows are full when the reading
     // begins; then the page changes as the one above does. The change is in the watch's count and not among its rows.
     'tree-rows-full-then-changes': () => { document.body.append(...Array.from({length: 450}, () => el('span', {hidden: ''}))); setInterval(() => document.body.append(el('span', {hidden: ''})), 450); },
-    // THE WATCH ROUND A READING'S WORK (tree.mjs, workWatch). These are pressed by a reading made in live.test.mjs through
+    // THE WATCH ROUND A READING'S WORK (tree.mjs, workWatch). These are pressed by a reading made in the live tests through
     // reading-kit.mjs's opened; the judge's own visits do not come here. The press is on the first panel's button, or on the
     // link in the top line. Nothing here paints: what is put in is hidden.
     // Nothing at once; an element 120 ms after the press and another 100 ms after that. Both are the press's own: the quiet after
@@ -327,7 +327,7 @@
     // The address written short, with a query and a mark after it: the path the browser resolves it to is the entry's own.
     'card-address-written-short': () => card('a', 'app/case/c-0417/findings/?from=board#top', 'Tobias Vellquern'),
     'card-not-a-link': () => card('div', null, 'Tobias Vellquern'),
-    // live.test.mjs's own page, not in the table of index.mjs: an element marked card that is not an `a` and carries an address.
+    // the live tests' own page, not in the table of index.mjs: an element marked card that is not an `a` and carries an address.
     // The census gives a card's path only where the card is an `a` with an address (census.mjs); here it must be null.
     'card-not-a-link-with-an-address': () => card('div', '/app/case/c-0417/findings/', 'Tobias Vellquern'),
     'card-names-two-cases': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span> <span>Lucia Fenquell</span>'),
@@ -449,7 +449,7 @@
     // 'readout-version-2-level-not-held' says false at every address, so the view must be refused; 'readout-version-2-level-steps'
     // says true and, at the live addresses, makes quality.log one entry longer every 150 ms from the moment this script ran, so a
     // reading has a step inside it and is void.
-    // 'readout-version-2-level-free-steps' (live.test.mjs's own page for a reading's free first load; not in the list of index.mjs,
+    // 'readout-version-2-level-free-steps' (the live tests' own page for a reading's free first load; not in the list of index.mjs,
     // as the act- pages are not) takes one step each time window.__fxStep is called, at any address: the canvas's width attribute
     // is given three quarters of its value, a hidden span is put into the body, quality.log is one entry longer and
     // canvas.pixelRatio says 0.75. The test calls it outside every act, so to the watch it is the page's own change.
