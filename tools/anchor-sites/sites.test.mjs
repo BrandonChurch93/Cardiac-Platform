@@ -16,7 +16,7 @@ import {Vector3} from 'three';
 import {SceneCore} from '../../src/core/SceneCore';
 import {makeAtlasHeart} from '../../src/world/heart';
 import cfg from '../../config/showcase.json';
-import {beatSignals,deformPoint} from '../../src/world/heart/beat';
+import {beatSignals,deformPoint} from '../../src/world/heart/visitor-beat';
 import * as M from './model.mjs';
 import {labels,metricAt,oldPlacedCells,placedCellsFile,placedCellsUrl,sitesFile,survey,toleranceFor} from './survey.mjs';
 

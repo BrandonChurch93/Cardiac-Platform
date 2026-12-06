@@ -1,11 +1,11 @@
 import config from '../../config/showcase.json';
 import {BEAT_LENGTH_MS} from '../core/beat-length';
-import {beatSignals,type BeatConfig} from '../world/heart/beat';
+import {beatSignals,type BeatConfig} from '../world/heart/visitor-beat';
 
 // The one trace of the bottom line, for the wave screen's transport and for the beat line of
 // every other screen. It is a schematic lead, not a medical trace and not a case result: the
 // shapes of its three waves are drawn, but their places on the axis are read from the heart's
-// own beat (world/heart/beat.ts), the one the scene draws the heart with, so the trace and the
+// own visitor beat, the one the scene draws the heart with, so the trace and the
 // heart keep one beat. Nothing here is typed in to match a picture.
 //   the small wave (P) begins where the upper chambers begin to squeeze;
 //   the sharp spike (QRS) begins where the lower chambers begin to squeeze;

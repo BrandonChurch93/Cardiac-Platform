@@ -1,5 +1,6 @@
 import type * as Three from 'three';
-import {beatGLSL,type BeatConfig} from './beat';
+import type {BeatConfig} from './beat';
+import {historicalBeat,type BeatProfile} from './beat-profile';
 type T3=typeof Three;
 
 /** Seeded, seamless scalar volume. It is sampled in rest space: no UV seams, camera
@@ -14,7 +15,8 @@ const bodyColor={
   muscle:[.193,.025,.040],atrium:[.141,.021,.045],vein:[.083,.028,.054],
   artery:[.176,.028,.036],outflow:[.33,.092,.075],cavity:[.13,.027,.039]
 } as const;
-export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{membrane:Three.Texture;vascular:Three.Texture},signal:Three.Vector2,c:BeatConfig,heavy:boolean){
+export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{membrane:Three.Texture;vascular:Three.Texture},signal:Three.Vector2,c:BeatConfig,heavy:boolean,profile:BeatProfile=historicalBeat){
+  const {beatGLSL}=profile;
   const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.48,metalness:0,
     clearcoat:.56,clearcoatRoughness:.22,ior:1.38,specularIntensity:.73});
   m.name='Epicardial study / '+layer;
@@ -212,5 +214,5 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31)+wallScatter*vec3(.12,.54,.48);
       reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91)+wallScatter*vec3(.20,.66,.54);`);
   };
-  m.customProgramCacheKey=()=> 'registered-tissue-v1-'+(heavy?'study':'live');return m;
+  m.customProgramCacheKey=()=> 'registered-tissue-v1-'+(heavy?'study':'live')+(profile===historicalBeat?'':'/'+profile.key);return m;
 }

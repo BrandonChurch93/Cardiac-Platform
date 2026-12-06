@@ -1,6 +1,7 @@
 /// <reference path="../world/heart/first-assets.d.ts"/>
 import body from 'virtual:first-heart/light';
 import {makeAtlasWith} from '../world/heart/atlas-scene';
+import {visitorBeat} from '../world/heart/visitor-profile';
 import {readProjection} from '../world/heart/read-projection';
 import {readAtlas} from '../world/heart/read-atlas';
 import {startLightPrep} from './light-prep';
@@ -24,7 +25,7 @@ function mountWith(host:HTMLElement,firstLight?:()=>void,raw?:Uint8Array){
     const fields=readFields(T,body[1],body[2]);
     let geometry;
     if(raw)try{geometry=readAtlas(T,raw);}catch{/* Unusable optional result; original body is intact. */}
-    const atlas=makeAtlasWith(T,scene,cfg,options,fields,geometry??readProjection(T,body[0]));
+    const atlas=makeAtlasWith(T,scene,cfg,{...options,profile:visitorBeat},fields,geometry??readProjection(T,body[0]));
     refine=loader=>atlas.refine(...loader(T));
     return atlas;
   },queue=>{

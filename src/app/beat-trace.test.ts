@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import config from '../../config/showcase.json';
 import {BEAT_LENGTH_MS} from '../core/beat-length';
-import {beatSignals,type BeatConfig} from '../world/heart/beat';
+import {beatSignals,type BeatConfig} from '../world/heart/visitor-beat';
 import {beatMarks,leadAt,leadTrace,marks,tickShare,tickStepMs,traceBox,tracePath} from './beat-trace';
 import {schematic} from './Wave';
 
