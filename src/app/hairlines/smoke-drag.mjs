@@ -28,18 +28,22 @@ const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).add
 const reader = await createServer({logLevel: 'error', configFile: false, appType: 'custom', server: {middlewareMode: true, hmr: false, ws: false, watch: null}, optimizeDeps: {noDiscovery: true}});
 const {PRESS_SLOP_PX: slopMouse, PRESS_SLOP_TOUCH_PX: slopFinger, CLICK_AFTER_TURN_MS: afterTurnMs} = await reader.ssrLoadModule('/src/core/spot-press.ts');
 const {coastWay, TURN} = await reader.ssrLoadModule('/src/core/heart-turn.ts');
-const {dragTurnPerPx} = await reader.ssrLoadModule('/src/core/heart-drag.ts');
+const {dragTurnPerPx, eyeTurnPerPx} = await reader.ssrLoadModule('/src/core/heart-drag.ts');
+const turn = await reader.ssrLoadModule('/src/app/hairlines/turn-reading.ts');
 await reader.close();
 if (![slopMouse, slopFinger, afterTurnMs].every(Number.isFinite)) throw Error('src/core/spot-press.ts does not export the thresholds by name');
 if (typeof coastWay !== 'function' || !Number.isFinite(TURN?.coastMaxMs)) throw Error('src/core/heart-turn.ts does not export coastWay and TURN by name');
-// The radians a pixel of travel turns the heart are the scene's own function, dragTurnPerPx (src/core/heart-drag.ts): 1 over a
-// radius in CSS px that the scene finds once, at the grab. The page does not state which radius served (src/core/README.md,
-// "The hand's drag": "The page says nothing of which was used"). What this script can read is the stand-in, half the width of
-// the heart's outline as drawn, from the scene's readout (heart.outline) before the hand comes down: the rule's least radius
-// ("The radius is never less than the stand-in"). A forecast is worked with that one and says so. The turn is NOT JUDGED, and
-// the script ends as a named fault for it, never as a pass.
-if (typeof dragTurnPerPx !== 'function') throw Error('src/core/heart-drag.ts does not export dragTurnPerPx by name');
-const NOT_STATED = 'the page does not state the radius that served at the grab (src/core/README.md: "The page says nothing of which was used"): the turn is printed and NOT JUDGED';
+// The radians a pixel of travel turns the heart are the scene's own function (src/core/heart-drag.ts): 1 over a radius in CSS px
+// that the scene finds once, at the grab, and the page states: the readout's `grab` gives `radiusPx`, `by` and `count`
+// (src/core/README.md, "WHAT THE PAGE SAYS OF IT"). THE TURN IS JUDGED (the lead, 5 December 2026) by
+// src/app/hairlines/turn-reading.ts. A drag: `grab` and the azimuth are read before the hand and with the hand held at its end,
+// and the turn is judged with that grab's radius, the scene's eyeTurnPerPx and the scene's slop, to 0.5 px of the hand. A throw
+// and a one-move flick coast, so they are judged by the count alone: the page must state one grab more. The rule's forecast for
+// a flick is worked with the radius stated; it is printed and judges nothing.
+if (typeof dragTurnPerPx !== 'function' || typeof eyeTurnPerPx !== 'function') throw Error('src/core/heart-drag.ts does not export dragTurnPerPx and eyeTurnPerPx by name');
+if (typeof turn.judgeGesture !== 'function' || typeof turn.judgeCount !== 'function') throw Error('src/app/hairlines/turn-reading.ts does not export the names this smoke reads');
+// How long at most the hand is held at its end for a picture to hold its turn. A wait of the instrument, not a number of the product.
+const holdMs = 5000;
 /** Where the scene's own rule would put the heart after a one-move flick if the radius were `radiusPx`: the travel past the slop, and the coast from the speed it gives. */
 const forecast = (travelPx, slopPx, downToUpMs, radiusPx) => { const perPx = radiusPx === null ? 0 : dragTurnPerPx(radiusPx); if (!(perPx > 0) || !(downToUpMs > 0)) return null; const turned = (travelPx - slopPx) * perPx, turns = (turned + coastWay(turned / downToUpMs, TURN.coastMaxMs)) / (2 * Math.PI);
   return {wholeTurns: Math.round(turns * 1000) / 1000, degreesFromWhereItBegan: Math.round(Math.abs(turns - Math.round(turns)) * 3600) / 10}; };
@@ -58,7 +62,7 @@ const built = {command: buildSteps().map(s => s.step).join(' && '), by: 'buildIn
 console.log('build |', built.command, '| by', built.by, '|', built.bundle, '| exit', built.exit);
 const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
-const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromTheScenesModule: {slopMouse, slopFinger, afterTurnMs}, sizes: {}, errors: []};
+const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromTheScenesModule: {slopMouse, slopFinger, afterTurnMs}, theTurn: 'JUDGED by src/app/hairlines/turn-reading.ts', allowancePx: turn.allowancePx, holdMs, sizes: {}, errors: [], failed: []};
 const round = n => Math.round(n * 100) / 100, wait = ms => new Promise(r => setTimeout(r, ms));
 const spot = 'speed-channel-2';
 // The heart's coast after a throw, from config's row 11.
@@ -80,10 +84,14 @@ try {
     const row = report.sizes[name] = {viewport: [width, height]};
     const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: true, isMobile: narrow});
     // A fixture run answers only its own made-up frames; the scene's own are counted and kept from the layer.
-    await context.addInitScript(() => { window.__real = 0; window.__realAt = []; window.__realAnchors = 0; window.__upAt = []; window.__scrolls = 0; window.__scrollMost = 0;
-      window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) { window.__real++; window.__realAt.push(performance.now()); window.__realAnchors = Math.max(window.__realAnchors, e.detail?.anchors?.length ?? 0); e.stopImmediatePropagation(); } }, true);
+    await context.addInitScript(() => { window.__real = 0; window.__realAt = []; window.__realAnchors = 0; window.__upAt = []; window.__scrolls = 0; window.__scrollMost = 0; window.__pictures = [];
+      // Whether the page has heard the hand's move to `end` since `from`, and whether a picture drawn at or after that hearing holds the azimuth stated now.
+      window.__heldState = ({from, end}) => { const move = window.__hand.slice(from).filter(h => h[0] === 'pointermove' && Math.abs(h[4] - end[0]) < 1 && Math.abs(h[5] - end[1]) < 1).at(-1);
+        const now = document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.camera?.azimuth ?? null;
+        return {theMoveToTheEndWasHeard: !!move, aPictureHoldsTheTurn: !!move && now !== null && window.__pictures.some(p => p.ms >= move[3] && p.azimuthDeg === now)}; };
+      window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) { window.__real++; window.__realAt.push(performance.now()); window.__pictures.push({ms: performance.now(), azimuthDeg: document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.camera?.azimuth ?? null}); window.__realAnchors = Math.max(window.__realAnchors, e.detail?.anchors?.length ?? 0); e.stopImmediatePropagation(); } }, true);
       window.addEventListener('pointerup', e => { window.__upAt.push(e.timeStamp); }, true);
-      window.__hand = []; for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push([type, Math.round(e.timeStamp * 10) / 10, Math.round(e.clientX)]); }, true);
+      window.__hand = []; for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push([type, Math.round(e.timeStamp * 10) / 10, Math.round(e.clientX), performance.now(), e.clientX, e.clientY]); }, true);
       window.addEventListener('scroll', () => { window.__scrolls++; window.__scrollMost = Math.max(window.__scrollMost, Math.abs(window.scrollY), Math.abs(window.scrollX)); }, true); });
     const page = await context.newPage(), cdp = await context.newCDPSession(page);
     page.on('pageerror', e => report.errors.push(name + ': ' + e.message));
@@ -143,11 +151,27 @@ try {
       await page.evaluate(() => window.scrollTo(0, 0)); await page.mouse.move(3, 3); await wait(Math.max(afterTurnMs, coastMs) + 200);
       return result;
     };
-    const mouseDrag = (dx, dy, steps) => async () => { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= steps; i++) await page.mouse.move(x + dx * i / steps, y + dy * i / steps);
-      const cursorDuring = await cursorNow(); await page.mouse.up(); return {cursorDuring}; };
+    // What the page states of the turn: the readout's azimuth and grab, and how many of the hand's events the page has heard.
+    const said = () => page.evaluate(() => { const r = document.getElementById('priorbeat-heart')?.priorbeatReadout?.(); return {azimuth: r?.camera?.azimuth ?? null, grab: r?.grab ?? null, hand: window.__hand.length}; });
+    // The hand is held at its end until the page has heard its move to the end (known by its place: that a move was sent does
+    // not say the page has heard it) and, where the travel across passes the slop, until a picture holds the turn: one the scene
+    // drew at or after that hearing, with the azimuth the readout states now. The turn is read there; then the hand is let go.
+    // The bound is holdMs; where it is reached the row says which of the two did not come, and the drag fails.
+    const hold = async (from, end, needsPicture) => {
+      await page.waitForFunction(q => window.__heldState(q)[q.needsPicture ? 'aPictureHoldsTheTurn' : 'theMoveToTheEndWasHeard'], {from, end, needsPicture}, {timeout: holdMs}).catch(() => null);
+      return {...await said(), ...await page.evaluate(q => window.__heldState(q), {from, end})}; };
+    /** A drag's turn, judged (turn-reading.ts). A move to the end that the page never heard fails the drag whatever else it reads; so does a travel past the slop whose turn no picture held while the hand was held. `held.noMove`: the hand did not move at all. */
+    const judgeDrag = (before, held, across, slopPx) => { const judged = turn.judgeGesture({acrossPx: across, slopPx, eyeTurnPerPx, grabBefore: before.grab, grabAfter: held.grab, azimuthBeforeDeg: before.azimuth, azimuthAfterDeg: held.azimuth});
+      const read = !held.noMove && !held.theMoveToTheEndWasHeard ? {...judged, verdict: 'FAIL', why: 'the page did not hear the hand\'s move to its end in ' + holdMs + ' ms' + (judged.why ? '; ' + judged.why : '')}
+        : judged.verdict === 'PASS' && judged.countedPx !== 0 && !held.aPictureHoldsTheTurn ? {...judged, verdict: 'FAIL', why: 'no picture held the turn in ' + holdMs + ' ms with the hand held at its end'} : judged, r4 = v => v === null ? null : Math.round(v * 10000) / 10000;
+      return {theTurn: read.verdict, ...(read.why ? {why: read.why} : {}), grabBefore: before.grab, grabWithTheHandHeld: held.grab, theMoveToTheEndWasHeard: held.noMove ? 'THE HAND DID NOT MOVE' : held.theMoveToTheEndWasHeard, aPictureHoldsTheTurn: held.aPictureHoldsTheTurn ?? null, acrossPx: across, slopPx, countedPx: read.countedPx, wantDeg: r4(read.wantDeg), gotDeg: r4(read.gotDeg), offPxOfTheHand: r4(read.offPx), allowancePx: turn.allowancePx}; };
+    const mouseDrag = (dx, dy, steps) => async () => { const before = await said(); await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= steps; i++) await page.mouse.move(x + dx * i / steps, y + dy * i / steps);
+      const held = dx || dy ? await hold(before.hand, [x + dx, y + dy], turn.countedPx(dx, slopMouse) !== 0) : {...await said(), noMove: true};
+      const cursorDuring = await cursorNow(); await page.mouse.up(); return {cursorDuring, turn: judgeDrag(before, held, dx, slopMouse)}; };
     const touch = (type, px, py) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}]});
-    const fingerDrag = (dx, dy, steps) => async () => { await touch('touchStart', x, y); await wait(30); for (let i = 1; i <= steps; i++) { await touch('touchMove', x + dx * i / steps, y + dy * i / steps); await wait(16); }
-      const cursorDuring = await cursorNow(); await touch('touchEnd'); await wait(60); return {cursorDuring}; };
+    const fingerDrag = (dx, dy, steps) => async () => { const before = await said(); await touch('touchStart', x, y); await wait(30); for (let i = 1; i <= steps; i++) { await touch('touchMove', x + dx * i / steps, y + dy * i / steps); await wait(16); }
+      const held = await hold(before.hand, [x + dx, y + dy], turn.countedPx(dx, slopFinger) !== 0);
+      const cursorDuring = await cursorNow(); await touch('touchEnd'); await wait(60); return {cursorDuring, turn: judgeDrag(before, held, dx, slopFinger)}; };
     const fingerTap = () => async () => { await touch('touchStart', x, y); await wait(40); await touch('touchEnd'); await wait(60); return {}; };
 
     row.mouse = {
@@ -169,7 +193,7 @@ try {
       if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
       await wait(afterTurnMs + 200); }
     // A plain click soon after a turn: is it the spot's, or is it lost?
-    { const turn = mouseDrag(80, 0, 10); row.mouse['click 200 ms after a turn'] = await act(async () => { await turn(); await wait(200); await page.mouse.click(x, y); return {}; }); }
+    { const drag = mouseDrag(80, 0, 10); row.mouse['click 200 ms after a turn'] = await act(async () => { const made = await drag(); await wait(200); await page.mouse.click(x, y); return {turn: made.turn}; }); }
     row.finger = {
       tap: await act(fingerTap()),
       ['moved ' + (slopFinger - 2) + ' px']: await act(fingerDrag(slopFinger - 2, 0, 1)),
@@ -177,7 +201,7 @@ try {
       'dragged 80 px across': await act(fingerDrag(80, 0, 10)),
       'dragged 80 px down': await act(fingerDrag(0, 80, 10)),
     };
-    { const turn = fingerDrag(80, 0, 10), tap = fingerTap(); row.finger['tap 200 ms after a turn'] = await act(async () => { await turn(); await wait(140); await tap(); return {}; }); }
+    { const drag = fingerDrag(80, 0, 10), tap = fingerTap(); row.finger['tap 200 ms after a turn'] = await act(async () => { const made = await drag(); await wait(140); await tap(); return {turn: made.turn}; }); }
     // A throw that begins on a spot: the hand is let go while it moves. Does the heart coast, for how long, does the page
     // scroll, and does the spot's own selected label stay selected? The wave is held, so every picture the scene draws
     // after the release is the coast's. FIXTURE: the made-up anchors do not turn with the heart.
@@ -185,7 +209,7 @@ try {
       const canScroll = await page.evaluate(() => ({pagePx: document.scrollingElement.scrollHeight - window.innerHeight, acrossPx: document.scrollingElement.scrollWidth - window.innerWidth}));
       const thrown = async kind => {
         await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); const selected = await run(60);
-        const before = await shot(), mark = await page.evaluate(() => ({ups: window.__upAt.length, scrolls: window.__scrolls, real: window.__realAt.length, hand: window.__hand.length}));
+        const before = await shot(), grab0 = (await said()).grab, mark = await page.evaluate(() => ({ups: window.__upAt.length, scrolls: window.__scrolls, real: window.__realAt.length, hand: window.__hand.length}));
         // The hand's events are sent 8 ms apart without waiting for the page to answer each one: a software-drawn heart takes
         // longer than that over a picture, and a hand the page had waited on would read as still before it let go.
         const sent = [], mouse = (type, px) => sent.push(cdp.send('Input.dispatchMouseEvent', {type, x: px, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse'}));
@@ -193,10 +217,10 @@ try {
         else { sent.push(touch('touchStart', x, y)); for (let i = 1; i <= 6; i++) { await wait(8); sent.push(touch('touchMove', x + 20 * i, y)); } await wait(8); sent.push(touch('touchEnd')); }
         await Promise.all(sent);
         await wait(coastMs + 500);
-        const held = await run(40), settled = await shot(); await wait(400); const later = await shot();
+        const held = await run(40), settled = await shot(), counted = turn.judgeCount(grab0, (await said()).grab); await wait(400); const later = await shot();
         const seen = await page.evaluate(m => { const up = window.__upAt[m.ups] ?? null, after = up === null ? [] : window.__realAt.slice(m.real).filter(t => t > up);
           return {motionReduced: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-reduced-motion'), hand: window.__hand.slice(m.hand).map(h => h[0].replace('pointer', '') + '@' + (up === null ? h[1] : Math.round((h[1] - up) * 10) / 10) + ':' + h[2]).join(' '), picturesAt: after.map(t => Math.round(t - up)).join(' '), release: up !== null, picturesAfterRelease: after.length, lastPictureMsAfterRelease: after.length ? Math.round(after.at(-1) - up) : 0, scrollEvents: window.__scrolls - m.scrolls, scrolledMostPx: window.__scrollMost, scrollYNow: Math.round(window.scrollY)}; }, mark);
-        const out = {selectedBefore: selected.pressed, labelBefore: selected.label, ...seen, heartPixelsChangedByTurnAndCoast: differ(before, settled), heartPixelsChangedAfterTheCoast: differ(settled, later), pressedAfter: held.pressed, labelAfter: held.label};
+        const out = {theCount: counted.verdict, ...(counted.why ? {why: counted.why} : {}), grab: counted.grab, selectedBefore: selected.pressed, labelBefore: selected.label, ...seen, heartPixelsChangedByTurnAndCoast: differ(before, settled), heartPixelsChangedAfterTheCoast: differ(settled, later), pressedAfter: held.pressed, labelAfter: held.label};
         if (held.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
         await page.mouse.move(3, 3); await wait(300);
         return out; };
@@ -208,9 +232,8 @@ try {
     // (seconds since 1970), so that the time from the down to the lift is the one named and a run can be made again. The
     // rule's forecast stands beside each: a heart that comes to rest near a whole turn shows few pixels changed at rest,
     // and that is not a lost turn (smoke-flick.mjs reads every picture of the coast).
-    { const standIn = () => page.evaluate(() => { const o = document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.heart?.outline; return Array.isArray(o) && o[2] - o[0] > 0 ? (o[2] - o[0]) / 2 : null; });
-      const flick = async (kind, downToUpMs) => {
-        const radius = await standIn(), before = await shot(), seen0 = await seenNow(), mark = await page.evaluate(() => ({ups: window.__upAt.length, real: window.__realAt.length, hand: window.__hand.length}));
+    { const flick = async (kind, downToUpMs) => {
+        const grab0 = (await said()).grab, before = await shot(), seen0 = await seenNow(), mark = await page.evaluate(() => ({ups: window.__upAt.length, real: window.__realAt.length, hand: window.__hand.length}));
         if (kind === 'mouse') await page.mouse.move(x, y);
         const t0 = Date.now() / 1000, stamp = part => t0 + downToUpMs * part / 1000;
         const sent = [], mouse = (type, px, part) => sent.push(cdp.send('Input.dispatchMouseEvent', {type, x: px, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse', timestamp: stamp(part)}));
@@ -219,12 +242,12 @@ try {
         else { finger('touchStart', x, 0); await wait(downToUpMs / 2); finger('touchMove', x + 120, 0.5); await wait(downToUpMs / 2); finger('touchEnd', 0, 1); }
         await Promise.all(sent);
         await wait(coastMs + 500);
-        const state = await run(40), settled = await shot(), seen1 = await seenNow();
+        const state = await run(40), settled = await shot(), seen1 = await seenNow(), counted = turn.judgeCount(grab0, (await said()).grab), radius = counted.grab.own ? counted.grab.radiusPx : null;
         const seen = await page.evaluate(m => { const up = window.__upAt[m.ups] ?? null, after = up === null ? [] : window.__realAt.slice(m.real).filter(t => t > up), hand = window.__hand.slice(m.hand), down = hand.find(h => h[0] === 'pointerdown');
           return {hand: hand.map(h => h[0].replace('pointer', '') + '@' + (up === null ? h[1] : Math.round((h[1] - up) * 10) / 10) + ':' + h[2]).join(' '), movesHeard: hand.filter(h => h[0] === 'pointermove' && (!down || h[1] >= down[1])).length,
             downToUpMsHeard: up !== null && down ? Math.round((up - down[1]) * 10) / 10 : null, picturesAfterRelease: after.length, lastPictureMsAfterRelease: after.length ? Math.round(after.at(-1) - up) : null}; }, mark);
-        const out = {downToUpMsAsked: downToUpMs, ...seen, heartPixelsChangedAtRest: differ(before, settled), theTurn: 'NOT JUDGED', radiusThatServedAtTheGrab: 'NOT STATED BY THE PAGE', standInRadiusPxFromTheOutlineBeforeTheHand: radius === null ? 'NO OUTLINE TO READ' : Math.round(radius * 10) / 10,
-          withTheStandInAsTheRadiusTheRuleWouldGive: forecast(120, kind === 'mouse' ? slopMouse : slopFinger, seen.downToUpMsHeard, radius), spotClicks: seen1.spotClicks - seen0.spotClicks, pressedAfter: state.pressed};
+        const out = {downToUpMsAsked: downToUpMs, ...seen, heartPixelsChangedAtRest: differ(before, settled), theCount: counted.verdict, ...(counted.why ? {why: counted.why} : {}), grab: counted.grab,
+          withTheRadiusStatedTheRuleGivesNotJudged: forecast(120, kind === 'mouse' ? slopMouse : slopFinger, seen.downToUpMsHeard, radius), spotClicks: seen1.spotClicks - seen0.spotClicks, pressedAfter: state.pressed};
         if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
         await page.mouse.move(3, 3); await wait(afterTurnMs + 300);
         return out; };
@@ -249,13 +272,17 @@ try {
         row.otherControlAfterFingerTurn = {control: other.name, tapBeganMsAfterTheTurnWasLetGo: round(soon.downs.at(-1) - soon.ups[0]), clicksTheControlHeard: soon.clicks.length,
           laterTapBeganMsAfter: round(later.downs.at(-1) - later.ups[0]), clicksTheControlHeardFromTheLaterTap: later.clicks.length - soon.clicks.length}; }
       else row.otherControlAfterFingerTurn = {control: null, reachable: false}; }
+    // Every judged row that did not pass, by name.
+    for (const kind of ['mouse', 'finger']) for (const [what, r] of Object.entries(row[kind] ?? {})) if (r.turn && r.turn.theTurn !== 'PASS') report.failed.push(name + ', ' + kind + ', ' + what + ': the turn ' + r.turn.theTurn + ': ' + (r.turn.why ?? ''));
+    for (const kind of ['mouse', 'finger']) { const r = row.throwFromASpot?.[kind]; if (r && r.theCount !== 'PASS') report.failed.push(name + ', ' + kind + ', throw from a spot: the count ' + r.theCount + ': ' + (r.why ?? '')); }
+    for (const [what, pair] of Object.entries(row.oneMoveFlickFromASpot ?? {})) for (const kind of ['mouse', 'finger']) if (pair[kind].theCount !== 'PASS') report.failed.push(name + ', ' + kind + ', one-move flick, ' + what + ': the count ' + pair[kind].theCount + ': ' + (pair[kind].why ?? ''));
     row.realFramesCounted = await page.evaluate(() => window.__real); row.realAnchorsMost = await page.evaluate(() => window.__realAnchors);
     await page.screenshot({path: join(out, name + '-FIXTURE-drag-end.png')});
     await context.close();
   }
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }
 finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
-report.built = built; report.namedFault = NOT_STATED;
+report.built = built;
 writeFileSync(join(out, 'FIXTURE-drag-report.json'), JSON.stringify(report, null, 1));
 for (const [name, row] of Object.entries(report.sizes)) {
   console.log('==', name, JSON.stringify({spot: row.spot, waveHeld: row.waveHeld, heartPixels: row.heartPixels, changedWithNoHand: row.changedWithNoHand}));
@@ -266,6 +293,10 @@ for (const [name, row] of Object.entries(report.sizes)) {
   for (const kind of ['mouse', 'finger']) for (const [what, r] of Object.entries(row[kind] ?? {})) console.log('  ', kind, '|', what, '|', JSON.stringify(r));
 }
 console.log('errors', JSON.stringify(report.errors));
+console.log('failed', JSON.stringify(report.failed));
+{ const turns = Object.values(report.sizes).flatMap(row => ['mouse', 'finger'].flatMap(kind => Object.values(row[kind] ?? {}).map(r => r.turn?.theTurn).filter(Boolean)));
+  const counts = Object.values(report.sizes).flatMap(row => ['mouse', 'finger'].flatMap(kind => [row.throwFromASpot?.[kind]?.theCount, ...Object.values(row.oneMoveFlickFromASpot ?? {}).map(pair => pair[kind]?.theCount)].filter(Boolean)));
+  const n = (list, v) => list.filter(x => x === v).length;
+  console.log('THE TURN, judged to', turn.allowancePx, 'px of the hand with the radius the page states:', n(turns, 'PASS'), 'PASS,', n(turns, 'FAIL'), 'FAIL, of', turns.length, '| THE COUNT of a throw and of a flick:', n(counts, 'PASS'), 'PASS,', n(counts, 'FAIL'), 'FAIL, of', counts.length); }
 console.log('FIXTURE drag smoke written to', out);
-console.log('NAMED FAULT:', NOT_STATED);
-process.exitCode = 1;
+if (report.errors.length || report.failed.length) process.exitCode = 1;
