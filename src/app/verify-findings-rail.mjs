@@ -87,6 +87,16 @@ try{
       const q=await box(s);check(Math.abs(q[1]-q[3])<.01&&Math.abs(q[5]-q[7])<.01,'flat reference is not level: '+s);}
     for(const t of texts){const qs=await textQuads(t.id);check(qs.length===t.turned.length,'text wraps differently when projected: '+t.name);
       t.px=Math.min(...t.turned.map((q,i)=>t.font*Math.min(length(q,0,6)/length(qs[i],0,6),length(q,2,4)/length(qs[i],2,4))));}
+    const foot=await page.locator('#panel-findings footer').evaluate(f=>{
+      const style=getComputedStyle(f),px=k=>parseFloat(style[k]),fr=f.getBoundingClientRect();
+      const x0=fr.left+px('borderLeftWidth')+px('paddingLeft'),x1=fr.right-px('borderRightWidth')-px('paddingRight');
+      const elements=[f.querySelector('span'),f.querySelector('a')],boxes=elements.map(e=>e.getBoundingClientRect());
+      const widths=elements.map(e=>{const c=e.cloneNode(true);c.style.cssText+=';position:absolute;visibility:hidden;width:max-content;max-width:none;flex:none;margin:0';
+        f.append(c);try{return c.getBoundingClientRect().width}finally{c.remove()}});
+      const gap=px('columnGap'),need=widths[0]+gap+widths[1],available=x1-x0;
+      return {widths,gap,need,available,fits:need<=available+.01,side:boxes[0].right+gap<=boxes[1].left+.01&&Math.min(boxes[0].bottom,boxes[1].bottom)>Math.max(boxes[0].top,boxes[1].top),
+        stacked:boxes[1].top>=boxes[0].bottom-.01,contained:boxes.every(b=>b.left>=x0-.01&&b.right<=x1+.01&&b.top>=fr.top-.01&&b.bottom<=fr.bottom+.01)};
+    });
     await flat.evaluate(e=>e.remove());await painted();
     check(texts.some(t=>t.slab&&t.px<t.font*.96),'projected type must differ from the actual flat control');
     const smallest=texts.reduce((a,b)=>a.px<b.px?a:b),minH=Math.min(...targets.map(t=>t.h)),minW=Math.min(...targets.map(t=>t.w));
@@ -96,11 +106,14 @@ try{
     check(d.railMin>=Math.max(d.transportMax,need)-.01,'rail below a transport label or floor');
     check(d.titleCount===1&&JSON.stringify(d.nav)===JSON.stringify([['A','Rhythm: channels'],['H1','Wave'],['A','Rhythm: wall']]),'previous, sole current h1, next');
     check(rayClear.every(v=>v>0),'filament is not wholly on heart side');
-    check(d.visibleLimits==='Model limits'&&length(sig,0,6)<vertical(limits)&&sig[2]<limits[0],'signature and link must stand side by side');
+    check(d.visibleLimits==='Model limits'&&length(sig,0,6)<vertical(limits),'signature and Model limits target must retain their hierarchy');
+    check(foot.contained,'footer children overflow the content box');
+    check(foot.fits?foot.side&&sig[2]<limits[0]:foot.stacked,'footer must stand side by side when it fits, otherwise stack without overlap');
+    if((w===1920&&h===1080)||(w===1440&&h===840))check(foot.side,'pinned side-by-side footer');
     const pitch=(rows[9][1]-rows[0][1])/9;
     const slabText=Math.min(...texts.filter(t=>t.slab).map(t=>t.px)),slabHeight=Math.min(...targets.filter(t=>t.slab).map(t=>t.h));
     console.log(JSON.stringify({at,...d,need,minText:smallest.px,minName:smallest.name,minH,minW,slabText,slabHeight,outer:[sides[0][1],sides[0][7]],targets:targets.length,texts:texts.length,
-      pitch,rayClear,gap:sides[1][0]-d.outline,envelopeGap:sides[1][0]-d.envelope,widthShare:(sides[1][2]-sides[1][0])/w,
+      pitch,rayClear,foot,gap:sides[1][0]-d.outline,envelopeGap:sides[1][0]-d.envelope,widthShare:(sides[1][2]-sides[1][0])/w,
       errors:issues.filter(s=>s.startsWith(at+':'))}));
   }
   // The original disclosure remains operable from the flat strip. In the
