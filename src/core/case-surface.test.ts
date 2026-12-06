@@ -13,10 +13,11 @@ const wave=route('FI-4','wave'),slice=route('FI-9','slice'),flow=route('FI-7','f
 const wanted=(v:number)=>Math.round((139-46*v/100)*65)/65,target=wanted(initial.depth);
 const row=config.motion.interactions.find(x=>x.n===23)!,ms=row.ms.surface!,std=cubicBezier(config.motion.tokens[row.tokens.change as 'E-std'].values);
 afterEach(()=>vi.unstubAllGlobals());
-it('allows exactly the two directions of the supported same-case Wave / Slice pair',()=>{
-  expect(surfacePair(wave,slice)).toBe(true);expect(surfacePair(slice,wave)).toBe(true);
-  for(const a of [flow,measure,route('FI-8','tube'),route('FI-9','study'),{...slice,section:'S-7'},route('FI-9','slice','c-0419')]){
-    expect(surfacePair(wave,a)).toBe(false);expect(surfacePair(a,wave)).toBe(false);
+it('allows exactly the two directions of the supported same-case Slice pairs',()=>{
+  for(const [a,b] of [[wave,slice],[flow,slice]]){expect(surfacePair(a,b)).toBe(true);expect(surfacePair(b,a)).toBe(true);}
+  expect(surfacePair(wave,flow)).toBe(false);expect(surfacePair(flow,wave)).toBe(false);
+  for(const a of [measure,route('FI-8','tube'),route('FI-9','study'),{...slice,section:'S-7'},route('FI-9','slice','c-0419')]){
+    for(const b of [wave,flow,slice]){expect(surfacePair(b,a)).toBe(false);expect(surfacePair(a,b)).toBe(false);}
   }
   expect(surfacePair({...wave,caseId:'c-0419'},{...slice,caseId:'c-0419'})).toBe(false);
 });
@@ -33,8 +34,8 @@ it.each([['key',false],[undefined,false],['bogus',false],['pointer',true]])('lan
   const p=caseSurface();p.route(wave,slice,cause,!!direct);expect(p.picture(0,false,false)).toBe(target);
   p.route(slice,wave,cause,!!direct);expect(p.picture(2,false,false)).toBe(whole);expect(p.moving()).toBe(false);
 });
-it('first load, Flow in both directions, another case and a site chapter never animate the plane',()=>{
-  for(const a of [{},flow,{...wave,section:'S-4'},route('FI-4','wave','c-0419')]){
+it('first load, another case and a site chapter never animate the plane',()=>{
+  for(const a of [{},{...wave,section:'S-4'},route('FI-4','wave','c-0419')]){
     const p=caseSurface();p.route(a,slice,'pointer',false);expect(p.picture(0,false,false)).toBe(target);
     p.route(slice,a,'pointer',false);expect(p.picture(1,false,false)).toBe(whole);
   }
@@ -114,13 +115,13 @@ it('uses one live shell, an actual advancing cut face and the same beat through 
   expect(r.draw(ms*4)).toBe(whole);expect(r.organ.getObjectByName('Structure / atlas section')).toBeUndefined();
   expect(r.beats.at(-1)).toBe(ms*4/1000);expect(r.beats.length).toBe(9);r.end();
 });
-it('stays direct on key/unguessed manual controls and restores the native program for FI-7 even mid-entry',()=>{
+it('keeps key and manual landings direct and carries the last visible cut through the Flow round trip',()=>{
   const r=rig();r.navigate(slice,'key');expect(r.draw(1)).toBeCloseTo(target,3);
   r.h.dispatchEvent(new CustomEvent(STRUCTURE_SET,{detail:{key:'depth',value:88,caseId:slice.caseId,screen:slice.screen}}));
   expect(r.draw(9)).toBeCloseTo(wanted(88),3);
-  r.navigate(wave,'pointer');r.draw(10);r.draw(100);r.navigate(flow,'pointer');expect(r.draw(101)).toBe(whole);
+  r.navigate(wave,'pointer');r.draw(10);const departing=r.draw(100);r.navigate(flow,'pointer');expect(r.draw(101)).toBe(departing);expect(r.draw(101+ms)).toBe(whole);
   expect(r.organ.getObjectByName('Structure / atlas section')).toBeUndefined();
-  r.navigate(slice,'pointer');expect(r.draw(102)).toBeCloseTo(target,3);expect(r.draw(103,'film')).toBe(whole);r.end();
+  r.navigate(slice,'pointer');expect(r.draw(102+ms)).toBe(whole);expect(r.draw(102+2*ms)).toBeCloseTo(target,3);expect(r.draw(103+2*ms,'film')).toBe(whole);r.end();
 });
 it('keeps the cut and both native caliper anchors on the same fine plane on a Slice–Measure round trip',()=>{
   const r=rig(),n=new T.Vector3(...sectionNormal),high=25*n.x+24*n.z;

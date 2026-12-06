@@ -120,7 +120,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const atlas=makeAtlasHeart(t,scene,cfg,options);
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
-    const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
+    const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld(),plane);
     return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked,{plane,ms:()=>planeClock(),hand:()=>handOnPlane()}),config.heart.beat.restBpm,()=>chapterHeld());
   },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];

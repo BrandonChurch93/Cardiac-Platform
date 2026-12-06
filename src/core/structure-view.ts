@@ -152,7 +152,7 @@ export function withStructureView<F extends Fixture>(T:T3,host:HTMLElement,atlas
     const a=route(),mode=structureMode(a),plane=presentation?.plane;
     const retreat=!mode&&plane?.closing()&&!!built;
     if(!mode&&!retreat){
-      if(f==='visitor'&&presentation)plane!.picture(presentation.ms(),true,false);
+      if(f==='visitor'&&presentation)plane!.picture(presentation.ms(),held||reducedMotion(),presentation.hand());
       start=null;previous=null;
       if(caseKey!==undefined){built?.dispose();built=null;caseKey=undefined;controls={...initial};delete host.dataset.structure;publish(host);}
     }else if(f!=='visitor'){built?.show(false);}
