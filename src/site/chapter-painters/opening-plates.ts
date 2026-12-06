@@ -4,7 +4,7 @@ const decode=async()=>{const image=new Image();image.src=url;await image.decode(
 
 // Six separated solids, in back-to-front order for the home eye. The cut
 // images, grazing edges and bevels share one submission; none is a DOM card.
-export function createPlates(T:typeof Three,scene:Three.Scene,load=decode){
+export function createPlates(T:typeof Three,scene:Three.Scene,load=decode,onReady=()=>{}){
   const group=new T.Group();group.name='S-1 six coronal glass plates';group.visible=false;
   const xyz:number[]=[],uv:number[]=[],pane:number[]=[],kind:number[]=[],ix:number[]=[];
   const outline:number[][]=[];
@@ -42,9 +42,9 @@ export function createPlates(T:typeof Three,scene:Three.Scene,load=decode){
         mix(mix(.71,panel>4.5?.96:.70,smoothstep(.005,.055,cut.r)),.80,lip));
     }`});
   const batch=new T.Mesh(g,mat);batch.name='Six atlas sections, beveled edges';group.add(batch);scene.add(group);group.rotation.set(.03,-.40,-.025);
-  let live=true,ready=false;void load().then(img=>{if(live){picture.image=img;picture.needsUpdate=true;ready=true;}},()=>{});
+  let live=true,ready=false;void load().then(img=>{if(live){picture.image=img;picture.needsUpdate=true;ready=true;onReady();}},e=>{if(live)console.error('S-1 opening plates unavailable:',e);});
   const tmp=new T.Vector3(),lo=g.boundingBox!.min,hi=g.boundingBox!.max;
-  return {sample(unit:number,c:Three.PerspectiveCamera){
+  return {get visible(){return group.visible;},sample(unit:number,c:Three.PerspectiveCamera){
     group.visible=ready;if(!ready)return;const portrait=c.aspect<1.10;group.scale.setScalar(unit*(portrait?.62:1));group.position.set((portrait?-67:-75)*unit,-44*unit,7*unit);
     if(portrait){
       c.updateWorldMatrix(true,false);group.updateMatrixWorld(true);let left=1;

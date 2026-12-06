@@ -9,7 +9,7 @@ async function load(){
 
 // An invented branching cast, set in room coordinates. Its vertices never
 // receive the organ's beating displacement. No emissive term or new lights.
-export function createArtery(T:typeof Three,scene:Three.Scene,read=load){
+export function createArtery(T:typeof Three,scene:Three.Scene,read=load,onReady=()=>{}){
   const stand=new T.Group();stand.name='S-1 branching cast';stand.visible=false;scene.add(stand);
   stand.userData.loadState='loading';
   const surface=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.31,metalness:0,
@@ -30,11 +30,11 @@ export function createArtery(T:typeof Three,scene:Three.Scene,read=load){
       col.lerpColors(fine,wall,bulk).lerp(pale,(.075+.49*cuff)*bulk).toArray(colors,i*3);
     }
     g.setAttribute('color',new T.BufferAttribute(colors,3));
-    const mesh=new T.Mesh(g,surface);mesh.name='Seeded opening cast';stand.add(mesh);stand.userData.loadState='ready';
+    const mesh=new T.Mesh(g,surface);mesh.name='Seeded opening cast';stand.add(mesh);stand.userData.loadState='ready';onReady();
   }).catch((e:unknown)=>{
     if(!live)return;stand.userData.loadState='error';console.error('S-1 branching cast unavailable:',e);
   });
-  return {sample(unit:number,c:Three.PerspectiveCamera){
+  return {get visible(){return stand.visible;},sample(unit:number,c:Three.PerspectiveCamera){
     if(!geometry)return;const phone=c.aspect<1.10;
     stand.visible=true;stand.scale.setScalar(unit*(phone?.305:.562));
     stand.position.set((phone?50:65.48)*unit,(phone?-37.3:-26.34)*unit,10*unit);

@@ -86,8 +86,13 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
 // One installation at fixture creation. Inactive routes keep the actual
 // original update and beforeSample function identities, not per-draw wrappers.
 type Opening=typeof import('./opening-set');
+type OpeningPicture={owed:boolean;settled:boolean};
+const openings=new WeakMap<HTMLElement,OpeningPicture>();
+export function openingPicture(host:HTMLElement):Readonly<OpeningPicture>|undefined{return openings.get(host);}
 export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atlas:Atlas,fixture:F,bpm:number,held:()=>boolean,files:Loaders=catalog,loadOpening:()=>Promise<Opening>=()=>import('./opening-set')){
   const original={update:fixture.update,before:fixture.beforeSample,dispose:fixture.dispose};
+  const picture={owed:false,settled:false};
+  const ready=()=>{if(!dead&&key==='opening')picture.owed=true;};
   let starting=false,make:Opening['create']|undefined,set:ReturnType<Opening['create']>|undefined;
   let release:(()=>void)|undefined,key='',dead=false;
   const select=(event?:Event)=>{
@@ -95,15 +100,16 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
     const section=detail?.section??host.dataset.section??'',caseId=detail?.case??host.dataset.case??'';
     if(section==='S-1'&&host.closest?.('main[data-active-section]')?.hasAttribute?.('data-opening-set')){
       if(dead||key==='opening')return;release?.();key='opening';
-      release=()=>{fixture.beforeSample=original.before;set?.hide();};
+      picture.owed=false;picture.settled=false;openings.set(host,picture);
+      release=()=>{openings.delete(host);fixture.beforeSample=original.before;set?.hide();};
       fixture.beforeSample=(r,c,format)=>{
         if(format==='visitor'){
-          const doc=host.ownerDocument;
+          picture.owed=false;const doc=host.ownerDocument;
           if(!starting&&(!doc?.getElementById('pb-first-line')||doc.documentElement.hasAttribute('data-opening-light'))){
-            starting=true;void loadOpening().then(m=>{if(!dead)make=m.create;},()=>{});
+            starting=true;void loadOpening().then(m=>{if(!dead){make=m.create;ready();}},e=>{if(!dead)console.error('S-1 opening set unavailable:',e);});
           }
-          try{if(!set&&make)set=make(T,atlas.organ);set?.sample(r,c);}
-          catch{set?.dispose();set=undefined;make=undefined;}
+          try{if(!set&&make)set=make(T,atlas.organ,ready);picture.settled=set?.sample(r,c)===true;}
+          catch(e){set?.dispose();set=undefined;make=undefined;picture.settled=false;console.error('S-1 opening set unavailable:',e);}
         }else set?.hide();
         original.before(r,c,format);
       };return;

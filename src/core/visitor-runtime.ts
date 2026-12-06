@@ -8,7 +8,7 @@ import {cardsFailed,cardsOwed as cardsAreOwed,whenCardClaims} from './case-atlas
 import {isFloorRoute, visitorFloorPass} from './visitorFloor';
 import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-detail';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
-import {withChapterPainters} from '../site/chapter-painters/host';
+import {openingPicture,withChapterPainters} from '../site/chapter-painters/host';
 import {withFlowView} from './flow-view';
 import {withStructureView} from './structure-view';
 import {caseSurface,surfacePair} from './case-surface';
@@ -202,6 +202,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // mark comes; a FAULT holds it for good ("On a held page a fault never says ready, and the host carries the code. A capture
     // stops on a fault; it does not take a bare heart."). When a later screen or a switch asks for a picture not yet drawn, the
     // mark is taken off in the same call that receives the ask, until that picture is drawn.
+    // Lead, 6 December 2026, 4:41 PM MT: on the site's first screen under a study frame the mark also waits, under the word picture, until a picture has carried the opening assets; an asset that failed holds it for good and the console names it; a moving page is unchanged.
     // KNOWN LIMIT (lead, 3:06 AM MT): on a moving page the mark does not wait for the layers; an instrument that waits for the
     // mark on a moving page reads a heart whose layers may not be drawn yet (measured on software GL: 2.6 to 3.9 s after the mark).
     // THE READY MARK AND THE CARDS (lead, 2:57 AM MT, 5 December 2026: "On a screen that shows the case cards, the page does not
@@ -249,7 +250,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(fault!==saidFault){saidFault=fault;if(fault)host.dataset.tissueFault=fault;else delete host.dataset.tissueFault;}
       let layer:LayerReason|null=null;
       if(fixed!==null)layer=kind==='waiting'||kind==='fault'?reason:layersSettled?null:'not-drawn-yet';
-      const waits=waitsFor(pictured?null:WAITS_PICTURE,cardsOwed?WAITS_CARDS:null,layer);
+      const openingPending=fixed!==null&&openingPicture(host)?.settled===false;
+      const waits=waitsFor(pictured&&!openingPending?null:WAITS_PICTURE,cardsOwed?WAITS_CARDS:null,layer);
       if(waits===said)return;said=waits;
       if(waits){marked=false;delete host.dataset.heartReady;host.dataset.heartWaits=waits;}
       else{marked=true;delete host.dataset.heartWaits;host.dataset.heartReady='true';sortIfDue();}
@@ -642,6 +644,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       //      more for one event to carry it (`owed`, below);
       //   6. the detail's one picture: the surface's full detail arrived after the first picture, once for each new page
       //      (`step.dirty()`, src/core/first-detail-step.ts);
+      //      Lead, 6 December 2026, 4:35 PM MT: an opening asset of the site's first screen (the plates, the tree) that arrives after the picture last drawn owes one picture, once for each arrival, on a held study frame too; the held time is not changed and no general request is honoured there.
       //   7. a layer in the tissue coming, going or being chosen: a picture each time one is due until the layers are where they are
       //      going, and one when the map and the places first arrive (`layering`; lead, 1:22 AM MT, 5 December 2026). Under a study
       //      frame the layers are taken at once: one picture.
@@ -659,7 +662,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // One more picture a layer asked for is drawn here, on a held page too, when one is due after the picture before. A page that
       // is drawing anyway (the wave running, the heart coasting) draws no more for it: the request is answered by the next picture.
       const asked=wanted&&now-(pictureMs??-Infinity)>=REQUESTED_PICTURE_MS-1;
-      const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:travelling?now-lastTurn>=PICTURE_MS-1:step.dirty()||asked||(lampDirty&&clock()-lampDrawn>=PICTURE_MS-1));
+      const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:travelling?now-lastTurn>=PICTURE_MS-1:step.dirty()||openingPicture(host)?.owed||asked||(lampDirty&&clock()-lampDrawn>=PICTURE_MS-1));
       if(drawing){
         if(turning)core.azimuth=turn.at(now)??core.azimuth;
         if(zooming){zoom.at(now);applyZoom();}
