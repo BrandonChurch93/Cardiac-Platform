@@ -86,19 +86,27 @@ export function createCutMuscleFinish(T:typeof Three){
     shader.fragmentShader='varying vec2 vCutRim;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
 float grain=diffuseColor.r;
+// Keep the pigment and the cut rim at their native resolution. Only
+// the fine slope that steers a reflection needs a wider sample at distance.
+vec2 texel=vMapUv*vec2(textureSize(map,0));
+float footprint=max(length(dFdx(texel)),length(dFdy(texel)));
+float distant=smoothstep(.35,1.50,footprint);
+float coarseGrain=texture2D(map,vMapUv,.85).r;
 float r=min(vCutRim.x,vCutRim.y),w=clamp(fwidth(r),.03,.6);
 float edge=1.-smoothstep(.10,.43+w,r),band=1.-smoothstep(.50,1.9+w,r);
-float relief=grain*1.65+.24*smoothstep(0.,1.4,r);
+float rimRelief=.24*smoothstep(0.,1.4,r);
 diffuseColor.rgb*=mix(vec3(1.),vec3(.67,.59,.63),band);
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.16,.115),.53*edge);`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(.64-.67*grain-.08*edge,.27,.54);')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),rx=cross(sy,normal),ry=cross(normal,sx);
 float det=dot(sx,rx);
-vec3 grad=sign(det)*(dFdx(relief)*rx+dFdy(relief)*ry)/max(abs(det),.00001);
+vec2 grainSlope=mix(vec2(dFdx(grain),dFdy(grain)),vec2(dFdx(coarseGrain),dFdy(coarseGrain)),.36*distant);
+vec2 reliefSlope=1.65*grainSlope+vec2(dFdx(rimRelief),dFdy(rimRelief));
+vec3 grad=sign(det)*(reliefSlope.x*rx+reliefSlope.y*ry)/max(abs(det),.00001);
 normal=normalize(normal-.88*grad);`)
       .replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>\nclearcoatNormal=normalize(mix(clearcoatNormal,normal,.76));')
-      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nfloat wet=smoothstep(.22,.48,grain);material.clearcoat=mix(.14,.72,wet);material.clearcoatRoughness=mix(.38,.16,wet);')
+      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nfloat wet=smoothstep(.22,.48,grain);material.clearcoat=mix(.14,.72,wet);material.clearcoatRoughness=mix(.38,.16+.025*distant,wet);')
       .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*.19;');
   };
   return {map,material};
