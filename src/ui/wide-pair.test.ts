@@ -27,7 +27,7 @@ const figures=(params:string)=>{
 };
 const holdsPair=(params:string)=>params.replace(/and\(max-width:\d+px\)/,'').includes(pair);
 
-// The Cases arc stands apart from the wide line. Lead, 6 December 2026, 4:19 AM MT: "The arc shows at 1440 wide and
+// Before the short cards fitted, the Cases arc stood apart from the wide line. Lead, 6 December 2026, 4:19 AM MT: "The arc shows at 1440 wide and
 // more AND 940 high and more; 940 is the board's own figure (CaseRail line 59), so the two cannot drift apart." and
 // "Under the floor Cases shows the travelling rail in the wide room."
 // What the arc needs: all eight cards and the whole "Case gallery" row with its two round buttons inside the panel,
@@ -37,15 +37,15 @@ const holdsPair=(params:string)=>params.replace(/and\(max-width:\d+px\)/,'').inc
 // wide, 913 at 1512, 910 at 1680 and 934 at 1920). From 940 high the board's own rule sizes the panel to what it
 // holds, and the arc fits at each of those widths. The exception falls away when the cards fit a short room: the
 // arc's rule then takes the wide pair, and its name is struck from the list below.
-const arcFloor=940,arc=`(min-width:${wide}px)and(min-height:${arcFloor}px)`;
+const arc=pair;
 // Rules that name a least height and are NOT the wide line. Each stands by the lead's word of 6 December 2026:
 // "room.module.css:380 and session.module.css:36 (1440 and 1080) stay"; the Cases board's own rule (1024 wide and
-// 940 high) stays; the Cases arc as above; the rule for a window at least 1920 wide and 1080 high is the full-size
+// 940 high) stays; the rule for a window at least 1920 wide and 1080 high is the full-size
 // room, above the line.
 const board='(min-width:1024px)and(min-height:940px)';
 const others:Record<string,string[]>={
   'src/ui/room.module.css':['(min-width:1440px)and(min-height:1080px)','(min-width:1920px)and(min-height:1080px)'],
-  'src/app/CaseRail.module.css':[board,arc],
+  'src/app/CaseRail.module.css':[board],
   'src/app/CaseHome.module.css':[],
   'src/ui/session.module.css':['(min-width:1440px)and(min-height:1080px)'],
 };
@@ -72,12 +72,10 @@ it('holds every wide rule\'s literal pair in the sheets to the config',()=>{
   }
 });
 
-it('gives the Cases arc the wide width and its own floor, never one under the wide line',()=>{
+it('gives the Cases arc the wide width and the wide height',()=>{
   // The arc's width is the wide line's: no window that is not wide shows the arc.
   expect(tall('src/app/CaseRail.module.css').filter(r=>r===arc)).toHaveLength(1);
-  expect(arcFloor).toBeGreaterThanOrEqual(wideMinHeight);
-  // Its floor is the height from which the board's own rule sizes the panel to what it holds, so the two cannot part.
-  expect(arc.slice(arc.indexOf('and(min-height'))).toBe(board.slice(board.indexOf('and(min-height')));
+  expect(figures(arc)).toEqual({widths:[wide],heights:[wideMinHeight]});
   // The arc is switched on in that rule and in no other.
   const sheet=parse(readFileSync('src/app/CaseRail.module.css','utf8')),on:string[]=[];
   sheet.walkDecls('--arc-overview',d=>{if(d.value.trim()!=='1')return;let at=d.parent;while(at&&at.type!=='atrule')at=at.parent as typeof at;on.push(at?flat((at as AtRule).params):'no media rule')});

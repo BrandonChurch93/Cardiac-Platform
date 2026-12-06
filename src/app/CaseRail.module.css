@@ -65,7 +65,7 @@
 }
 /* At smaller desktop widths the cards travel on their original interactive
    rail. At a generous reading size, the whole arc is the default view. */
-@media (min-width: 1440px) and (min-height: 940px) {
+@media (min-width: 1440px) and (min-height: 800px) {
   main[data-screen="IN-2"][data-room] > [data-panel-place]:has(.rail) { width: 72%; }
   .rail.rail { --arc-overview: 1; --arc-gap: 6px; padding: 12px 3px 30px; scrollbar-width: none; }
   .rail:not([data-reading]) {
@@ -114,6 +114,18 @@
   .rail[data-reading] > [data-reading-focus] {
     border-color: var(--accent);
     box-shadow: inset 0 1px 0 var(--accent), 0 0 18px var(--glow);
+  }
+  /* The short arc gives up image height and air, not words or controls. */
+  @media (height < 940px) {
+    .rail.rail, .rail.rail[data-reading] { padding-block: 10px 17px; }
+    .rail:not([data-reading]) > .card { --arc-offset: calc(var(--arc-y) * .45); }
+    .rail.rail > .card, .rail.rail[data-reading] > .card { min-height: 245px; padding-block: 8px; }
+    .rail .specimen { width: min(100%,84px); height: 75px; margin-bottom: 4px; }
+    .rail .specimen img { margin-top: -6px; }
+    .rail .identity { margin-block: 4px 2px; }
+    .rail .stage { margin-block: 4px 6px; }
+    .rail .foot { min-height: 27px; padding-top: 4px; }
+    .rail .meta, .rail .stage, .rail .foot { font-size: max(14px,calc(var(--text-min) + 1px)); }
   }
 }
 @media (max-width: 650px) {
