@@ -5,10 +5,10 @@ import {layerCaption} from './layerCaption';
 // A caller that supplies state owns it: the tap asks, the heart answers. A
 // name-and-icon-only mark keeps its original local, initially-on contract.
 export type LayerMark={name:string,icon:React.ReactNode,state?:'on'|'off'|'not-switchable',caption?:string|null};
-export function sceneMarks(layers:LayerMark[],{available,off,drawn}:{available:string,off:string,drawn?:string|null}):LayerMark[]{
+export function sceneMarks(layers:LayerMark[],{available,off,drawn,loading,failed,unconfirmed}:{available:string,off:string,drawn?:string|null,loading?:string,failed?:string,unconfirmed?:string}):LayerMark[]{
   const live=new Set(available.split(' ')),disabled=new Set(off.split(' '));
   return layers.map(layer=>({...layer,state:!live.has(layer.name)?'not-switchable':disabled.has(layer.name)?'off':'on',
-    caption:drawn===undefined?undefined:layerCaption(layer.name,drawn)}));
+    caption:drawn===undefined?undefined:layerCaption(layer.name,drawn,loading,failed,unconfirmed)}));
 }
 export function LayerMarks({layers}:{layers:LayerMark[]}){
   const [on,setOn]=useState(()=>layers.map(()=>true));
