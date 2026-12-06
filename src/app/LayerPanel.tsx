@@ -54,9 +54,15 @@ function useLayers(){
   const [snapshot,setSnapshot]=useState({available:'',off:''});
   useEffect(()=>{
     const host=document.getElementById(heartHostId);if(!host)return;
+    let readyScope:string|null=null;
     const read=()=>{
       const d=host.dataset,state=d.heartState??'',off=d.layersOff??'',shown=(d.tissueLayers??'').split(' ');
-      const ready=d.heartReady==='true'&&!d.tissueFault;
+      // A held frame lowers heartReady while it owes the next picture. Replacing
+      // a known switch during that interval would steal focus before keyup.
+      const scope=[d.case,d.screen,state].join('/');
+      if(d.tissueFault)readyScope=null;
+      else if(d.heartReady==='true')readyScope=scope;
+      const ready=readyScope===scope;
       const waveRoute=d.screen==='FI-4'&&state==='wave';
       if(ready&&waveRoute&&shown.includes('wave'))provenWave.add(host);
       const rules=config.heart.layers;
@@ -68,7 +74,7 @@ function useLayers(){
       setSnapshot(s=>s.available===available&&s.off===off?s:{available,off});
     };
     const observer=new MutationObserver(read);
-    observer.observe(host,{attributes:true,attributeFilter:['data-heart-ready','data-tissue-fault','data-screen','data-heart-state','data-tissue-layers','data-layers-off']});
+    observer.observe(host,{attributes:true,attributeFilter:['data-case','data-heart-ready','data-tissue-fault','data-screen','data-heart-state','data-tissue-layers','data-layers-off']});
     read();return ()=>observer.disconnect();
   },[]);
   return snapshot;
