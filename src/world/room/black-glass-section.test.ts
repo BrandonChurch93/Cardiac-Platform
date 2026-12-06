@@ -5,8 +5,23 @@ import {directoryReflectionEnd} from './black-glass-fit';
 import {createHeartFloor} from './heart-floor';
 import {withStructureView} from '../../core/structure-view';
 import {outside} from '../../app/sliceMesh';
+import {caseSurface,whole,handStation,surfaceMs} from '../../core/case-surface';
 
 describe('section and phone limits on the B room',()=>{
+  it('uses the single drawn plane through a mid-close hold, reversal, and direct or reduced endpoint',()=>{
+    const p=caseSurface(),wave={screen:'FI-4',heartState:'wave',caseId:'c-0417',section:''},slice={...wave,screen:'FI-9',heartState:'slice'};
+    p.route({},slice,undefined,true);const cut=p.picture(0,true,false),normal=(station:number)=>(station-cut)/(whole-cut);
+    expect(cut).toBe(handStation(p.depth()));expect(p.wholeFraction()).toBe(0);
+    p.route(slice,wave,'pointer',false);
+    const picture=(ms:number,hand=false)=>{const station=p.picture(ms,false,hand);expect(p.wholeFraction()).toBeCloseTo(normal(station),10);return p.wholeFraction();};
+    expect(picture(0)).toBe(0);const mid=picture(150);expect(mid).toBeGreaterThan(0);expect(mid).toBeLessThan(1);
+    expect(picture(220,true)).toBe(mid);expect(picture(1800,true)).toBe(mid);expect(picture(1900)).toBe(mid);
+    const later=picture(2000);expect(later).toBeGreaterThan(mid);
+    p.route(wave,slice,'pointer',false);expect(picture(2000)).toBe(later);expect(picture(2200)).toBeLessThan(later);
+    expect(p.picture(2000+surfaceMs,false,false)).toBe(cut);expect(p.wholeFraction()).toBe(0);
+    p.route(slice,wave,'pointer',false);p.picture(2800,false,false);expect(p.picture(2801,true,false)).toBe(whole);expect(p.wholeFraction()).toBe(1);
+    p.route(wave,slice,'key',true);expect(p.picture(2802,false,false)).toBe(cut);expect(p.wholeFraction()).toBe(0);
+  });
   it('lets the real Structure group control the right rake submitted by the real floor sampler',()=>{
     const scene=new T.Scene(),organ=new T.Group(),cavities=new T.Group(),skin=new T.MeshPhysicalMaterial();
     const geometry=new T.BoxGeometry(50,72,48),shell=new T.Mesh(geometry,skin);geometry.clearGroups();shell.name=outside;

@@ -93,7 +93,7 @@ void main(){
 /** Call once after setting the production fixture's time and active camera
  * for EACH shutter sample, before the ordinary scene draw. No UI, clock,
  * animation loop, readback or additional scene/context. The default is off. */
-export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=>boolean=()=>false,ringFit:()=>RingFootprint|null=()=>null,reflectionEnd:()=>number=()=>2){
+export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=>boolean=()=>false,ringFit:()=>RingFootprint|null=()=>null,reflectionEnd:()=>number=()=>2,travellingWhole:()=>number|null=()=>null){
   const shell=organ.getObjectByName('Fused epicardium and outflow walls') as T.Mesh<T.BufferGeometry>|undefined;
   if(!shell?.isMesh)throw Error('Floor requires the existing ordinary atlas organ');
   if(!shell.geometry.boundingBox)shell.geometry.computeBoundingBox();
@@ -197,7 +197,8 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=
       // Use the actually visible group, including an in-flight closing peel,
       // not a screen id or a borrowed tissue material/geometry.
       const open=organ.children.some(o=>o.visible&&o.name==='Structure / atlas section');
-      rig!.section(open);M.glassClip.value.set(Number(open),reflectionEnd());
+      const whole=open?(travellingWhole()??0):1;
+      rig!.section(open,whole);M.glassClip.value.set(1-whole,reflectionEnd());
       if(fit)M.poolRing.value.fromArray(fit);else M.poolRing.value.set(0,0,0,0);
       // The reference camera never follows the orbit or visitor zoom. Its projection
       // defines one fixed conic on the world plane until the stage itself is fitted again.

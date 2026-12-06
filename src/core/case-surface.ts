@@ -25,9 +25,12 @@ export function surfacePair(a:Route,b:Route){
 // theoretical point the renderer never drew while the browser was busy.
 export function caseSurface(){
   let shown=whole,from=whole,to=whole,start:number|null=null,travels=false,depth=initial.depth;
+  // Whole-shell exposure at the last presented station. Share the plane's
+  // single eased step, including its restart from a held or reversed picture.
+  let exposure=1,fromExposure=1;
   const aim=(next:number,travel:boolean)=>{
     if(travel&&travels&&next===to)return;
-    from=shown;to=next;start=null;travels=travel&&from!==to;
+    fromExposure=exposure;from=shown;to=next;start=null;travels=travel&&from!==to;
   };
   return {
     route(a:Route,b:Route,cause:unknown,atOnce:boolean){
@@ -48,16 +51,20 @@ export function caseSurface(){
     },
     depth:()=>depth,
     moving:()=>travels,
+    wholeFraction:()=>exposure,
     closing:()=>travels&&to===whole,
     picture(ms:number,atOnce:boolean,hand:boolean){
-      if(!travels||atOnce){travels=false;start=null;return shown=to;}
+      const endExposure=Number(to===whole);
+      if(!travels||atOnce){exposure=endExposure;travels=false;start=null;return shown=to;}
       // Turning or pinching under the hand holds the drawn cut. On release
       // the remaining distance is traversed from that exact cut, not caught up.
-      if(hand){from=shown;start=null;return shown;}
+      if(hand){fromExposure=exposure;from=shown;start=null;return shown;}
       start??=ms;
       const part=(ms-start)/surfaceMs;
-      if(part>=1){travels=false;start=null;return shown=to;}
-      return shown=from+(to-from)*ease(Math.max(0,part));
+      if(part>=1){exposure=endExposure;travels=false;start=null;return shown=to;}
+      const eased=ease(Math.max(0,part));
+      exposure=fromExposure+(endExposure-fromExposure)*eased;
+      return shown=from+(to-from)*eased;
     },
   };
 }
