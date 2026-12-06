@@ -30,6 +30,13 @@ export const noStageHeart = {
   'IN-2': {approved: true, file: 'kit/02A-SCREENS.md', sentence: 'eight cases as glass cards in an arc, each with its own small heart'},
   'IN-3': {approved: true, file: 'kit/02A-SCREENS.md', sentence: 'Search line, three filters, a dense list of every case in `cases.list`'}
 };
+// THE TWO THINGS THE KIT LETS COVER THE HEART, and the view where the kit puts each (kit/02-SUBJECT.md: "The cutting plane and the
+// before-and-after divider are the only exceptions"). Nothing in the page tells the judge either, so on these views the clause
+// panelZones/only-permitted-occluders is unproven (lead, 5 December 2026, 7:13 PM MT; judge.mjs, occluders).
+export const heartExceptions = {
+  'FI-9': {thing: 'the cutting plane', file: 'kit/02A-SCREENS.md', sentence: 'Glass cutting plane, layers lifting away, chamber sizes'},
+  'PL-4': {thing: 'the before-and-after divider', file: 'kit/02A-SCREENS.md', sentence: '`PL-4`: the divider drags.'}
+};
 // angles-below-medium: approved by the lead's ruling 2 of 5 December 2026, 1:16 AM MT: "APPROVED as you state it (every text node and
 // painted surface inside a marked element, every panel measures flat, then not applicable)". A panel that does not measure flat below
 // the medium breakpoint fails the three clauses; a surface or text outside every marked element leaves them unproven (judge.mjs).

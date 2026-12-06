@@ -11,11 +11,12 @@
 //   visit     optional: async (browser, at) => a visit's record (reading-kit.mjs, opened). It runs after the judge's three.
 //   judge     ({tuple, config, configText, basis, census, still, saved, visit, read}) => observations, each
 //             {limit, clause, result, reason, facts, basis?}. census and still are what the judge itself read back from disk
-//             (still.census, still.ink, still.outline, still.readout, still.scrolled, as disk.mjs builds them).
+//             (still.census, still.ink, still.outline, still.cover, still.readout, still.scrolled, as disk.mjs builds them).
 //             saved(which, suffix) gives the bytes of a file the judge's own visits wrote for this tuple, checked against its
 //             digest, or null when there is none: which is 'plain', 'still' or 'reduced', and suffix is the whole of the name
 //             after the tuple's (plain '.census.json', '.png', '.probe.json'; still '.still.census.json', '.still.a1.png',
 //             '.still.a2.png', '.still.a3.png', '.still.b.png' (text hidden), '.still.c.png' (text and canvases hidden),
+//             '.still.e.png' (text, canvases and marked elements hidden), '.still.d.png' (text and marked elements hidden),
 //             '.still.readout.json'). decode in ink.mjs turns a picture's bytes into pixels.
 //             visit is this reading's own record and read(suffix) gives its saved bytes, checked the same way.
 //             'satisfied' and 'not-applicable' speak for the WHOLE clause (inventory.mjs); a part of a clause can only fail it
@@ -52,6 +53,8 @@
 //
 // THE LIST. To register a reading, add one line here and nothing else in this file.
 export const readings = (await Promise.all([
+  import('./acts.mjs'),
+  import('./sharp.mjs'),
 ])).map(m => m.reading);
 
 import {createHash} from 'node:crypto';
@@ -60,6 +63,7 @@ import {join} from 'node:path';
 import {fixtures} from './fixtures/index.mjs';
 import {READING_NAME} from './reading-kit.mjs';
 import {reducedVisit, stillVisit, visit} from './visit.mjs';
+import {readingUnstated, readingVoid, unstatedWhere} from './tree.mjs';
 
 const RESULTS = ['satisfied', 'failed', 'unproven', 'not-applicable'], PART_RESULTS = ['satisfied', 'failed', 'unproven'], PART_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/, BANDS = ['wide', 'medium', 'sheets'], sha = b => createHash('sha256').update(b).digest('hex');
 const refuse = why => { throw Error('reading refused: ' + why); };
@@ -122,6 +126,20 @@ export function checkReadings(list, known, own = fixtures) {
 
 // Every fixture page of a pass: the judge's own, then each reading's.
 export const allFixtures = (list = readings) => [...fixtures, ...list.flatMap(r => r.fixtures)];
+// THE PARTS OF THE LIVE FIXTURE TEST (lead, 5 December 2026, 9:36 AM MT: "SPLIT it; the limit is not raised ... The seam is one
+// the table already has ... The parts take their pages from the table, never from a list typed a second time"). The file of the live tests
+// judges every fixture page in a real browser, one test for each part, each under the one limit the single test had. The seams
+// are the table's own: its `size` key (the judge's pages at the wide size, and at every other size: a filter and its
+// complement, so a page of the judge's is in one of the two whatever its size is), and the seam allFixtures has had from the
+// start, between the judge's pages and each registered reading's (a part for each reading, which is that reading's own list).
+// Pages a reading registers so arrive here through the list of readings and nowhere else. The parts tests hold, without a
+// browser, that the parts together are exactly allFixtures(): none missing, none twice, each the table's own row.
+// A pass's self-test (cli.mjs) is not split: it walks allFixtures() in one browser and has no such limit.
+const atWide = f => f.size === 'wide';
+export const fixtureParts = (list = readings) => [
+  {name: 'the judge\'s own pages at the wide size', pages: fixtures.filter(atWide)},
+  {name: 'the judge\'s own pages at every other size', pages: fixtures.filter(f => !atWide(f))},
+  ...list.map(r => ({name: 'the pages of the registered reading ' + r.name, pages: r.fixtures}))];
 // WHICH READINGS A FIXTURE PAGE NAMES (lead, 5 December 2026, 2:29 AM MT). In the self-test a reading is asked (its visit made
 // and its judge called) only on the fixture pages that name it: its own pages, and any page whose `expect` or `says` names a
 // clause it owns or holds a part of. Every other fixture page goes by without it, and the clauses it owns have no observation
@@ -135,6 +153,13 @@ export function holdAsked(tuple, asked) {
   if (!Array.isArray(asked) || asked.some(r => !readings.includes(r))) refuse('the readings asked on ' + tuple.id + ' are not all of the registered list');
 }
 
+// What a reading's visit is handed on a screen of the product: the judge's own {origin, path, code, viewport, id, dir}, and the
+// jobs figure of the pass (lead, 5 December 2026, 9:44 PM MT: "the jobs figure is not in it. Hand it in"), which a reading
+// whose result depends on how many views were open at once prints in its reason. On the judge's own pages cli.mjs hands 1.
+export function viewHanded({origin, tuple, dir, jobs}) {
+  if (!Number.isInteger(jobs) || jobs < 1) refuse('the jobs figure handed to a reading is a whole number, 1 or more: ' + JSON.stringify(jobs ?? null));
+  return {origin, path: tuple.path, code: tuple.screen, viewport: tuple, id: tuple.id, dir, jobs};
+}
 // The visits of one tuple: the judge's three, as before, then each reading's own. A reading's visit that throws is a visit with a fault.
 export async function visitAll(browser, at, list = readings) {
   const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
@@ -168,20 +193,32 @@ export async function judgeReadings({dir, record, tuple, config, configText, bas
     // The seam's own unproven speaks only where the reading is the one to speak: a clause judge.mjs (or an earlier reading) spoke for on this tuple is left to it.
     const unproven = why => [...r.clauses.filter(c => !spoken.has(c)).map(c => ({limit: c.split('/')[0], clause: c.split('/')[1], result: 'unproven', reason: why, facts: {reading: r.name}})),
       ...(r.parts ?? []).map(x => ({limit: x.clause.split('/')[0], clause: x.clause.split('/')[1], part: x.part, result: 'unproven', reason: why, facts: {reading: r.name}}))];
-    let got;
+    let got, asked = false;
     if (!census) got = unproven('no census was saved, so the reading ' + r.name + ' was not made');
     else if (r.visit && !own) got = unproven('the visit of the reading ' + r.name + ' was not made');
     else if (own?.faults.length) got = unproven('the visit of the reading ' + r.name + ' had a fault: ' + own.faults.join('; '));
-    else try { got = await r.judge({tuple, config, configText, basis, census, still, saved, visit: own, read, judged: JSON.parse(theirWord), ...(fixtureTokens ? {fixtureTokens: Object.freeze({...fixtureTokens})} : {})}); }
+    else try { asked = true; got = await r.judge({tuple, config, configText, basis, census, still, saved, visit: own, read, judged: JSON.parse(theirWord), ...(fixtureTokens ? {fixtureTokens: Object.freeze({...fixtureTokens})} : {})}); }
       catch (e) { if (/^(file changed after it was written|reading refused): /.test(e?.message ?? '')) throw e; got = unproven('the reading ' + r.name + ' threw: ' + String(e?.message ?? e).split('\n')[0].slice(0, 200)); }
     if (!Array.isArray(got)) refuse(r.name + ': its judge did not return a list of observations');
+    // THE WATCH ROUND ITS WORK (tree.mjs, readingVoid). Where this reading's own visit is void (a wait that ran out before the
+    // reading or after one of its acts, a counted change outside every act, the document replaced outside them), every clause
+    // and part it spoke for reads unproven with the sentence, and what it said is kept beside it. It touches no other reading
+    // and nothing judge.mjs said. A void visit proves nothing (lead, 6 December 2026, 5:29 AM, 5:36 AM and 6:22 AM MT; ACTS.md,
+    // ruling 61): what the reading said is unproven whatever it said, not applicable too, since a reading says that from what
+    // its visit showed. The judge's own keep for its own visits (tree.mjs, applyVoid and applyUnstated) is not changed here.
+    // UNSTATED (tree.mjs, readingUnstated; lead, 5 December 2026, 9:51 AM MT). Where the label layer had no word at a look before
+    // this reading read, its clauses and parts read unproven with that sentence: not void, and not a pass. A void speaks first.
+    const v = asked && own ? readingVoid(own) : null, u = asked && own ? readingUnstated(own) : null;
+    const held = o => (!v && !u) ? o
+      : v ? {...o, result: 'unproven', reason: v.sentence + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + o.result + ': ' + o.reason, facts: {...o.facts, voided: {by: v.voids.map(x => x.sentence), said: o.result}, ...(u ? {unstated: {by: u.unstated.map(x => x.sentence), said: o.result}} : {})}}
+      : {...o, result: 'unproven', reason: u.sentence + '. A reading begins only at rest, and rest is not known ' + unstatedWhere(u.unstated.map(x => x.sentence)) + ', so the clause is unproven. The reading said ' + o.result + ': ' + o.reason, facts: {...o.facts, unstated: {by: u.unstated.map(x => x.sentence), said: o.result}}};
     for (const o of got) {
       const id = o?.limit + '/' + o?.clause;
       if (o?.part !== undefined) {
         if (!myParts.has(id + ' part ' + o.part)) refuse(r.name + ' spoke for a part it does not hold: ' + id + ' part ' + JSON.stringify(o.part));
         if (!PART_RESULTS.includes(o.result)) refuse(r.name + ': a part is ' + PART_RESULTS.join(', ') + ', got ' + JSON.stringify(o.result) + ' (' + id + ' part ' + o.part + ')');
         if (typeof o.reason !== 'string' || !o.reason.trim()) refuse(r.name + ': an observation needs a reason in words (' + id + ' part ' + o.part + ')');
-        out.push({limit: o.limit, clause: o.clause, part: o.part, result: o.result, reason: o.reason, facts: {...(o.facts ?? {}), reading: r.name}});
+        out.push(held({limit: o.limit, clause: o.clause, part: o.part, result: o.result, reason: o.reason, facts: {...(o.facts ?? {}), reading: r.name}}));
         continue;
       }
       if (!mine.has(id)) refuse(r.name + ' spoke for a clause it does not own: ' + id);
@@ -189,7 +226,7 @@ export async function judgeReadings({dir, record, tuple, config, configText, bas
       if (!RESULTS.includes(o.result)) refuse(r.name + ': a result is one of ' + RESULTS.join(', ') + ', got ' + JSON.stringify(o.result));
       if (typeof o.reason !== 'string' || !o.reason.trim()) refuse(r.name + ': an observation needs a reason in words (' + id + ')');
       if (o.result === 'not-applicable' && !o.basis) refuse(r.name + ': not applicable needs a basis found by basis.mjs (' + id + ')');
-      out.push({limit: o.limit, clause: o.clause, result: o.result, reason: o.reason, facts: {...(o.facts ?? {}), reading: r.name}, ...(o.basis ? {basis: o.basis} : {})});
+      out.push(held({limit: o.limit, clause: o.clause, result: o.result, reason: o.reason, facts: {...(o.facts ?? {}), reading: r.name}, ...(o.basis ? {basis: o.basis} : {})}));
     }
     // Two observations of one clause from one reading would let one 'satisfied' settle what the other left open.
     const said = got.filter(o => o.part === undefined).map(o => o.limit + '/' + o.clause), partsSaid = got.filter(o => o.part !== undefined).map(o => o.limit + '/' + o.clause + ' part ' + o.part);

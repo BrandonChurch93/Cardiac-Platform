@@ -26,8 +26,10 @@ import {join} from 'node:path';
 import {chromium} from 'playwright-core';
 import {census, figureProbe} from './census.mjs';
 import {decode} from './ink.mjs';
-import {changedIn} from './outline.mjs';
-import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, inPage} from './readout.mjs';
+import {changedIn, seenTwice, stoodFrom, BEAT_MIN_PX, BEAT_STILL_MS} from './outline.mjs';
+import {hadTheWord, levelSeen, listenForTree, settle, treeSeen, QUIET_MS, QUIET_BOUND_MS, OWN_MARK} from './tree.mjs';
+import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, takeLevel, inPage, LEVEL, levelPath} from './readout.mjs';
+import {readRest, restAsk} from './rest.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 // A picture must not change the page. By default the picture-taker adds a style to the page to hide the text caret and
@@ -54,13 +56,14 @@ const readBeat = inPage(readBeatWith, takeBeat);
 // Pictures of the untouched page, each cut to the heart's host (#priorbeat-heart) inside the window, or closer (see clip below).
 // Picture a lies between two readings of the event list. Picture b1 is taken only after at least two more events have come
 // and the last of them carries a later frame.timeMs than any seen up to picture a, so a and b1 cannot be of one frame.
-// A heart can rest between beats, so one pair a moment apart may show no change on a heart that does beat. If b1's bytes
-// equal a's, a further picture is taken once the scene's time has gone on by BEAT_LATER_MS[0], and if that equals a too,
-// one more at BEAT_LATER_MS[1]; all inside the one bound. The byte test here only decides how many pictures are taken.
-// What changed, and where, is measured later from the saved files.
-export const BEAT_LATER_MS = [600, 1500];
-// The same count the judge asks for (judge.mjs BEAT_MIN_PX); here it only saves pictures, the judge decides from the pictures kept.
-const BEAT_EARLY_PX = 16;
+// A heart can rest between beats, so one pair a moment apart may show no change on a heart that does beat; and one change
+// alone can be something arriving on the page (lead, 5 December 2026, 3:37 AM MT: the change is to be seen twice). So further
+// pictures are taken once the scene's time has gone on by BEAT_LATER_MS[0] and by BEAT_LATER_MS[1], and, where a change was seen
+// once only, BEAT_STILL_MS after it (see `next` below); all inside the one bound. The count made here only decides how many
+// pictures are taken. What changed, and where, is measured later from the saved files.
+export const BEAT_LATER_MS = [600, 1500], BEAT_MAX_LATER = 6;
+// BEAT_MIN_PX and BEAT_STILL_MS are the judge's own figures (outline.mjs); here they only decide how many pictures are saved, the
+// judge decides from the pictures kept.
 // Every answer the readout gave while the beating check asked it, for the version guard (readout.mjs).
 const beatAnswers = probe => [probe.a, ...probe.later].flatMap(p => [p.before, p.after]).map(x => x.readout);
 async function beatProbe(page, save, suffix, boundMs) {
@@ -72,38 +75,108 @@ async function beatProbe(page, save, suffix, boundMs) {
     if (!(Array.isArray(o) && o.length === 4 && o.every(Number.isFinite) && o[2] > o[0] && o[3] > o[1])) o = null;
     try { if (o) { l = Math.max(l, Math.floor(o[0]) - 24); t = Math.max(t, Math.floor(o[1]) - 24); ri = Math.min(ri, Math.ceil(o[2]) + 24); b = Math.min(b, Math.ceil(o[3]) + 24); } } catch {}
     return ri - l >= 1 && b - t >= 1 ? {x: l, y: t, width: ri - l, height: b - t, ...(o ? {outline: o} : {})} : null; });
-  const box = clip?.outline ? [clip.outline[0] - clip.x, clip.outline[1] - clip.y, clip.outline[2] - clip.x, clip.outline[3] - clip.y] : null; let aPic = null;
+  const box = clip?.outline ? [clip.outline[0] - clip.x, clip.outline[1] - clip.y, clip.outline[2] - clip.x, clip.outline[3] - clip.y] : null;
   const shot = () => page.screenshot(clip ? {...SHOT, clip: {x: clip.x, y: clip.y, width: clip.width, height: clip.height}} : SHOT);
   const a = {before: await page.evaluate(readBeat)}, aBytes = await shot(); save(suffix + '.a.png', aBytes); a.after = await page.evaluate(readBeat);
-  const started = Date.now(), t0 = a.after.last ? a.after.last.timeMs : null, n0 = a.after.events, later = [], waits = [0, ...BEAT_LATER_MS];
-  let timedOut = false;
-  for (const [k, add] of waits.entries()) {
-    const left = boundMs - (Date.now() - started);
+  const started = Date.now(), t0 = a.after.last ? a.after.last.timeMs : null, n0 = a.after.events, later = [], pics = [], pairs = [];
+  let timedOut = false, stopped = null, blind = false;
+  // Which scene time the next picture waits for. First the three fixed ones. After them, while a change has not been seen twice,
+  // one more picture BEAT_STILL_MS after the last picture a change was seen up to, so that the judge can say "it changed once
+  // and then stood" from pictures and not leave it unproven. With no box from the readout the visit cannot see a change: it then
+  // takes one such picture after the last fixed one. At most BEAT_MAX_LATER later pictures in all.
+  const next = () => {
+    if (later.length <= BEAT_LATER_MS.length) return [0, ...BEAT_LATER_MS][later.length];
+    if (t0 === null) return null;
+    const from = box ? stoodFrom(pairs, pics.length, BEAT_MIN_PX) : later.length, t = from ? later[from - 1].after.last?.timeMs ?? null : t0, seen = later[later.length - 1].before.last?.timeMs ?? null;
+    if (t === null || seen === null || (!box && blind) || seen - t >= BEAT_STILL_MS) return null;
+    blind = !box; return t + BEAT_STILL_MS - t0;
+  };
+  while (later.length < BEAT_MAX_LATER) {
+    const add = next(), left = boundMs - (Date.now() - started);
+    if (add === null) { stopped = box ? 'the scene\'s time ran ' + BEAT_STILL_MS + ' ms past the last picture a change was seen up to (or past the first picture, where none was seen)' : 'no box from the readout: every fixed picture and one ' + BEAT_STILL_MS + ' ms of scene time after the last were taken'; break; }
     if (left <= 0) { timedOut = true; break; }
     try { await page.waitForFunction(([n, t, add]) => { const l = window.__layoutcheckDrawn || [], x = l[l.length - 1]; return l.length >= n + 2 && x.timeMs !== null && (t === null || x.timeMs >= t + add) && (t === null || x.timeMs > t); },
       [n0, t0, add], {timeout: left, polling: 50}); } catch { timedOut = true; break; }
-    const b = {before: await page.evaluate(readBeat)}, bytes = await shot(); save(suffix + '.b' + (k + 1) + '.png', bytes); b.after = await page.evaluate(readBeat);
-    later.push({...b, file: suffix + '.b' + (k + 1) + '.png', sameBytesAsFirst: bytes.equals(aBytes)});
-    // The later pictures are left out only when this one already shows a change inside the heart's box. The visit can say that
-    // only when the scene's readout gave the box; with no readout a change may lie beside the heart, so all three are taken.
-    if (box && changedIn({a: aPic ??= await decode(aBytes), b: await decode(bytes), box}).pixels >= BEAT_EARLY_PX) break;
+    const k = later.length, b = {before: await page.evaluate(readBeat)}, bytes = await shot(); save(suffix + '.b' + (k + 1) + '.png', bytes); b.after = await page.evaluate(readBeat);
+    later.push({...b, file: suffix + '.b' + (k + 1) + '.png', sameBytesAsFirst: bytes.equals(aBytes), askedSceneMs: t0 === null ? null : t0 + add});
+    // The later pictures are left out only when the pictures so far already show a change twice inside the heart's box. The visit
+    // can say that only when the scene's readout gave the box; with no readout a change may lie beside the heart, so all are taken.
+    if (box) {
+      if (!pics.length) pics.push(await decode(aBytes));
+      const pic = await decode(bytes); pics.forEach((q, i) => pairs.push({from: i, to: pics.length, pixels: changedIn({a: q, b: pic, box}).pixels})); pics.push(pic);
+      if (seenTwice(pairs, BEAT_MIN_PX)) { stopped = 'a change was seen twice'; break; }
+    }
   }
+  if (stopped === null && !timedOut) stopped = BEAT_MAX_LATER + ' later pictures were taken';
   const waitedMs = Date.now() - started;
   const end = await page.evaluate(() => { const l = window.__layoutcheckDrawn || []; let gap = null; for (let k = 1; k < l.length; k++) { const d = Math.round((l[k].at - l[k - 1].at) * 10) / 10; if (gap === null || d > gap.ms) gap = {ms: d, afterEvent: k, atMs: l[k - 1].at}; }
     return {events: l.length, times: [...new Set(l.map(e => e.timeMs))].length, frozenSeen: l.some(e => e.frozen === true), firstEventAtMs: l.length ? l[0].at : null, longestGap: gap, first: l.slice(0, 12), last: l.slice(-12)}; });
   const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const out = {boundMs, laterMs: BEAT_LATER_MS, clip, reducedMotion: reduced, a, later, waitedMs, timedOut, eventsSinceFirstPicture: end.events - n0, end};
+  const out = {boundMs, laterMs: BEAT_LATER_MS, stillMs: BEAT_STILL_MS, clip, reducedMotion: reduced, a, later, waitedMs, timedOut, stopped, eventsSinceFirstPicture: end.events - n0, end};
   save(suffix + '.json', Buffer.from(JSON.stringify(out)));
   return out;
 }
 export const browserPath = () => process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome';
 export const browserFlags = ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
   '--no-first-run', '--disable-background-networking'];
+// The watch on the tree (tree.mjs) is set before any script of the page runs, in every page the judge opens. It is told the
+// exact text of the judge's own style tags so that it does not count them.
+export const watchTree = page => page.addInitScript(listenForTree, {styles: ownStyles, mark: OWN_MARK});
+// BEFORE A READING (lead, 5 December 2026, 3:48, 4:09 and 4:17 AM MT). The judge does not say that nothing more is coming: that
+// is the product's own word, its ready mark. The judge's part is to take its reading on a still page. So it waits, bounded,
+// until the mark stands, nothing counted has changed for QUIET_MS and every img of the page is complete (tree.mjs, settle).
+// Where the wait ends with the mark taken down, it waits for the mark again under the bound the first wait for it had, and
+// then for the quiet again: a reading begins only while the mark stands.
+// THE ORDER (lead, 5 December 2026, 4:38 AM MT, and for rest 9:01, 9:16 and 9:51 AM MT): the mark, which the visit has waited for
+// before it comes here; then the rest reader (rest.mjs, readRest): its bounded wait until one look finds the three true: the
+// readout's two words (the page owes its picture nothing more; it is at rest) and the label layer's word held or none (at once
+// for the readout's two where there is no readout or the readout has no such word; the layer's word is asked all the same); then the quiet; then the look at the level; then, as the
+// LAST thing before the reading, the reader's one look in one call. A look that is not at rest goes back to the wait under
+// what is left of the same bound, and the quiet and the level are taken again; with the bound used up the reading is begun
+// and is void (tree.mjs, waitVoids). A mark that is down at the end of the wait or of the quiet sends the visit back to the
+// mark, and all of it is taken again under a bound begun again.
+// from: only after a press made through the kit (reading-kit.mjs, act): the moment the press's function returned, from which
+// the quiet is counted at the earliest (tree.mjs, settle).
+// THE LEVEL (lead, 5 December 2026, 8:11 AM MT; readout.mjs, THE LEVEL): when the quiet has been had, which is when the reading
+// begins, the page is looked at once for whether its address names the level, quality.held, canvas.pixelRatio and the length
+// of quality.log (tree.mjs, levelSeen); afterReading looks once more. The two looks go into the record as
+// load.tree.fallback {atStart, atEnd}: a step between them voids the reading (tree.mjs, stepOf), and a named address whose
+// readout does not say quality.held true at either refuses the view (readout.mjs, readoutRefusal).
+export const levelAsk = inPage(levelSeen, takeLevel, LEVEL.word, LEVEL.value);
+export async function beforeReading(page, readyMs, from = null) {
+  const until = Date.now() + readyMs; let quiet, atStart, again = 0;
+  const rest = await readRest(page, {quiet: async wait => {
+    quiet = wait.markStands ? await page.evaluate(settle, [QUIET_MS, QUIET_BOUND_MS, from]) : null;
+    if (quiet && quiet.markStands) { atStart = await page.evaluate(levelAsk); return true; }
+    await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached', timeout: Math.max(1, until - Date.now())});
+    again++; return false;
+  }});
+  // WHAT THE RECORD HOLDS. settled: the reader's wait, with the keys the wait on the readout's word had. atReading: the reader's
+  // look, where the readout has that word (a page read with the quiet alone has none here, as before). rest: the look
+  // itself, taken last before the reading, and the same look taken first after it (afterReading). The reading began when the
+  // quiet ended; the look at the level and the reader's look fall inside it, and neither changes the page.
+  return {settled: rest.wait, quiet: {...quiet, waitedForTheMarkAgain: again}, atReading: hadTheWord(rest.look) ? rest.look : null, rest: {atStart: rest.look, atEnd: null, boundMs: rest.wait.boundMs, backToTheWait: rest.backToTheWait},
+    reading: {beganAtMs: quiet.endedAtMs, endedAtMs: null}, openAfterReadingMs: null, fallback: {atStart, atEnd: null}, end: null};
+}
+// AFTER IT, as the last thing done on the page: when the reading ended, and everything the watch saw, with what it saw after
+// the reading began. A counted change after that moment voids the reading (tree.mjs, voidOf). The page is closed next, so a
+// change that lands later is not seen by the judge.
+export async function afterReading(page, tree) {
+  // First of all, the rest reader's look once more (lead, 9:16 AM MT: "the same look once more as the first thing after the
+  // reading"), unless the reading's kit has taken it already (tree.mjs, workWatch).
+  if (tree.rest && tree.rest.atEnd === null) tree.rest.atEnd = await page.evaluate(restAsk);
+  tree.reading.endedAtMs = await page.evaluate(() => Math.round(performance.now() * 10) / 10);
+  // The second look at the level, unless the reading's kit has taken it already (tree.mjs, workWatch).
+  if (tree.fallback && tree.fallback.atEnd === null) tree.fallback.atEnd = await page.evaluate(levelAsk);
+  tree.end = await page.evaluate(treeSeen, tree.reading.beganAtMs);
+  tree.openAfterReadingMs = tree.end.watching ? Math.round((tree.end.nowMs - tree.reading.endedAtMs) * 10) / 10 : null;
+}
 export const launch = () => chromium.launch({executablePath: browserPath(), headless: true, args: browserFlags});
 
 export async function visit(browser, {origin, path, code, viewport, id, dir, readyMs = 150000, beatMs = BEAT_BOUND_MS}) {
   const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [];
-  const load = {address: origin + path, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const asked = levelPath(path); // the screen's address with its level named (readout.mjs, THE LEVEL)
+  const load = {address: origin + asked, askedPath: asked, level: {...LEVEL, inTheAddress: true}, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
   const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
   const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1});
   let fonts = null;
@@ -119,13 +192,15 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
     });
     page.setDefaultTimeout(readyMs);
     await page.addInitScript(listenForDrawn);
-    const response = await page.goto(origin + path, {waitUntil: 'domcontentloaded'});
+    await watchTree(page);
+    const response = await page.goto(origin + asked, {waitUntil: 'domcontentloaded'});
     load.http = response ? response.status() : null;
     await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.waitForTimeout(400);
     const rest = await page.evaluate(atRest, REST_MS);
+    load.tree = await beforeReading(page, readyMs);
     const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
     const seen = await page.evaluate(census); seen.rest = rest;
     save('.census.json', Buffer.from(JSON.stringify(seen)));
@@ -153,6 +228,7 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
     // Last on this page: does the heart beat, untouched? Up to here the judge has read the page and, for the digit probe, put one
     // measuring span into each text style's parent and taken it out again. It has sent no pointer, key or scroll.
     Object.assign(load, readoutSaid(beatAnswers(await beatProbe(page, save, '.beat', beatMs))));
+    await afterReading(page, load.tree);
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
   return {id, code, path, viewport, started, ended: new Date().toISOString(), load, files, faults};
@@ -161,7 +237,8 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
 // reducedVisit: the plain address once more, in a page that asks for reduced motion. Only the beating check is made there.
 export async function reducedVisit(browser, {origin, path, code, viewport, id, dir, readyMs = 150000, beatMs = BEAT_BOUND_MS}) {
   const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [];
-  const load = {address: origin + path, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const asked = levelPath(path); // the screen's address with its level named (readout.mjs, THE LEVEL)
+  const load = {address: origin + asked, askedPath: asked, level: {...LEVEL, inTheAddress: true}, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
   const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
   const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1, reducedMotion: 'reduce'});
   try {
@@ -176,12 +253,15 @@ export async function reducedVisit(browser, {origin, path, code, viewport, id, d
     });
     page.setDefaultTimeout(readyMs);
     await page.addInitScript(listenForDrawn);
-    const response = await page.goto(origin + path, {waitUntil: 'domcontentloaded'});
+    await watchTree(page);
+    const response = await page.goto(origin + asked, {waitUntil: 'domcontentloaded'});
     load.http = response ? response.status() : null;
     await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
     const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
+    load.tree = await beforeReading(page, readyMs);
     Object.assign(load, readoutSaid(beatAnswers(await beatProbe(page, save, '.reduced.beat', beatMs))));
+    await afterReading(page, load.tree);
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
   return {id, code, path, viewport, started, ended: new Date().toISOString(), load, files, faults};
@@ -195,6 +275,15 @@ export async function reducedVisit(browser, {origin, path, code, viewport, id, d
 export const hideText = '*,*::before,*::after{-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;transition:none!important}';
 // A fourth picture is taken after every canvas is hidden as well: where it differs from the third, a canvas painted.
 export const hideCanvas = 'canvas{visibility:hidden!important}';
+// Two more pictures are taken with every marked element hidden but the stage and whatever holds the heart's own host (lead, 5 December
+// 2026, 5:34 PM MT, panelZones/panels-outside-heart-outline): first with the canvases hidden still, then with them shown. Where those
+// two differ the heart is drawn, whole, whatever stood over it; where a picture changed when the marks were hidden, a mark painted.
+// It hides by opacity alone. The tree watch calls a text node hidden by visibility and display (tree.mjs), and this touches neither,
+// so what counts as a change on the page is as it was; opacity moves no box. It is put in and taken out while hideText is in, whose
+// `transition:none` keeps the page's own fades from running on it.
+export const hideMarked = '[data-layout-role]:not([data-layout-role="stage"]):not(#priorbeat-heart):not(:has(#priorbeat-heart)),[data-hairline-part]:not(#priorbeat-heart):not(:has(#priorbeat-heart)){opacity:0!important}';
+// Every style tag the judge itself puts into a page, by its exact text: the tree watch does not see them (tree.mjs, listenForTree).
+export const ownStyles = [hideText, hideCanvas, hideMarked];
 export const stillPath = (path, frame = 0) => path + (path.includes('?') ? '&' : '?') + 'studyFrame=' + frame;
 // Lead's rulings (4 December 2026, about 4:45 PM MT, (b) and (c)): a surface or text cut by a clipping box is allowed only where
 // that box is its own panel's or sheet's scrolling box and the thing can be scrolled into view. "The judge proves it by scrolling
@@ -240,7 +329,7 @@ async function scrollVisit(page, save, seen, {textStyle}) {
 
 export async function stillVisit(browser, {origin, path, code, viewport, id, dir, frame = 0, readyMs = 150000}) {
   const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [], address = stillPath(path, frame);
-  const load = {address: origin + address, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const load = {address: origin + address, askedPath: address, level: {...LEVEL, inTheAddress: false}, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
   const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
   const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1});
   let scrolled = null;
@@ -255,6 +344,7 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
       load.outsideRequests.push(u.slice(0, 200)); return r.abort();
     });
     page.setDefaultTimeout(readyMs);
+    await watchTree(page);
     const response = await page.goto(origin + address, {waitUntil: 'domcontentloaded'});
     load.http = response ? response.status() : null;
     await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
@@ -262,6 +352,7 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.waitForTimeout(400);
     const rest = await page.evaluate(atRest, REST_MS);
+    load.tree = await beforeReading(page, readyMs);
     const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
     const seen = await page.evaluate(census, {chars: true}); seen.rest = rest;
     save('.still.census.json', Buffer.from(JSON.stringify(seen)));
@@ -280,9 +371,19 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     const canvasStyle = await page.addStyleTag({content: hideCanvas});
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     save('.still.c.png', await page.screenshot(SHOT));
-    // Last, both styles of the judge's own are taken away again. On a page that holds still this picture equals the first;
-    // where it does not, what was read there between the pictures proves nothing.
-    await textStyle.evaluate(n => n.remove()); await canvasStyle.evaluate(n => n.remove());
+    // The marked elements hidden as well (e), then the canvases shown again (d): see hideMarked.
+    const markedStyle = await page.addStyleTag({content: hideMarked});
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    save('.still.e.png', await page.screenshot(SHOT));
+    await canvasStyle.evaluate(n => n.remove());
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    save('.still.d.png', await page.screenshot(SHOT));
+    // Last, the styles of the judge's own are taken away again: the marks' first, while hideText still holds the page's fades, then
+    // hideText. On a page that holds still this picture equals the first; where it does not, what was read there between the pictures
+    // proves nothing.
+    await markedStyle.evaluate(n => n.remove());
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await textStyle.evaluate(n => n.remove());
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     save('.still.a3.png', await page.screenshot(SHOT));
     said.after = await readout();
@@ -290,7 +391,8 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     Object.assign(load, readoutSaid([said.before, said.after]));
     // Last of all on this page, and the first thing the judge does to it: each scrolling box is scrolled through and read at each stop.
     scrolled = await scrollVisit(page, save, seen, {textStyle: hideText});
+    await afterReading(page, load.tree);
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
-  return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText, hideCanvas, scrolled};
+  return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText, hideCanvas, hideMarked, scrolled};
 }

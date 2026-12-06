@@ -20,6 +20,12 @@
   .wide .right{transform:perspective(900px) rotateY(-12deg);transform-origin:right center}
   .sheets .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:40vh}
   .sheets .bottom{bottom:calc(40vh + 12px);height:44px} /* below 1024 px the bottom line stands 12 px above the sheet's resting top */
+  /* The room's own paint (lead, 5 December 2026, 3:14 PM MT): an element with no paint of its own round the heart's canvas, with a glow
+     in one layer and a ring on the floor in the other. The insets are whole px, so each layer's own box is a whole number at every size:
+     the glow 40 px down and 8 px in from each side; the ring 144 px in from each side, 20 px up, 42 px tall with its 1 px border. */
+  .room{position:absolute;inset:0}
+  .room::before{content:"";position:absolute;inset:40px 8px 0;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,rgba(238,216,169,.045),transparent 61%)}
+  .room::after{content:"";position:absolute;left:144px;right:144px;height:40px;bottom:20px;border:1px solid rgba(214,197,164,.24);border-radius:50%;box-shadow:0 10px 26px rgba(214,178,115,.035);pointer-events:none}
   @keyframes fx-in{from{opacity:0}to{opacity:1}}
   @keyframes fx-pulse{from{opacity:.2}to{opacity:1}}
   button,a.btn{min-width:56px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:inherit;background:#333;border:0;padding:0 14px;box-sizing:border-box}
@@ -33,18 +39,32 @@
   const band = innerWidth >= 1440 && innerHeight >= 840 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
   const main = el('main', {'data-screen': 'FX-1', class: band});
+  // THE LABEL LAYER'S WORD (rest.mjs; lead, 5 December 2026, 9:01 AM MT: "`data-hairlines` = `none` | `pending` | `held`"). Every page
+  // here says `none`, on its main, but seven. 'rest-layer-no-word' has no such attribute, ever: waited for the whole bound, then unstated.
+  // 'readout-version-2-layer-word-comes-late' has none until the readout has been asked three times: waited for, then judged. 'rest-layer-two-elements' says
+  // `none` on its main and on its top line: unstated, with the count. 'rest-layer-pending-for-ever' says `pending` and no more: void
+  // when the bound runs out. The three with a readout that begin at `pending` or `held` change their word by the asking of the readout (below, at the readout).
+  const layerSays = {'rest-layer-no-word': null, 'readout-version-2-layer-word-comes-late': null, 'rest-layer-pending-for-ever': 'pending', 'readout-version-2-layer-pending-then-held': 'pending', 'readout-version-2-layer-held-then-pending': 'held', 'readout-version-2-layer-held-pending-held': 'held'};
+  if (layerSays[q] !== null) main.setAttribute('data-hairlines', layerSays[q] ?? 'none');
   const words = 'Rate 72 a minute. Interval 418 ms. Cycle 369 ms. Count 1050.';
   const panel = (role, side, text = words) => el('section', {'data-layout-role': role, 'data-layout-opened': '1', class: 'panel ' + side, 'aria-label': role}, '<h2 style="font:inherit;margin:0 0 8px">Findings</h2><p style="margin:0 0 8px">' + text + '</p><button>Open</button>');
   main.append(el('header', {'data-layout-role': 'chrome', class: 'top'}, '<span>Fixture</span><a class="btn" href="#a">Cases</a><span data-layout-role="notice" class="notice">Demo data</span>'));
   main.append(el('div', {'data-layout-role': 'chip', class: 'chip'}, 'Layers'));
+  if (q === 'rest-layer-two-elements') main.querySelector('header').setAttribute('data-hairlines', 'none');
   const notice = main.querySelector('.notice');
   const host = el('div', {id: 'priorbeat-heart'}), canvas = el('canvas'); host.append(canvas); main.append(host);
+  // The stage with the room's paint in it: stage > .room (two painted layers) > canvas, the canvas a control as the product's is.
+  const room = () => { const r = el('div', {class: 'room'}); host.setAttribute('data-layout-role', 'stage'); canvas.setAttribute('tabindex', '0');
+    canvas.setAttribute('aria-label', 'Stand-in heart. Drag to turn the study.'); host.append(r); r.append(canvas); return r; };
   if (band === 'wide') { main.append(panel('main', 'left'), panel('supporting', 'right')); }
   else if (band === 'medium') main.append(panel('main', 'right'));
   else main.append(panel('main', 'left'));
   main.append(el('footer', {'data-layout-role': 'chrome', class: 'bottom'}, '<span>Trace</span>'));
   document.body.append(main);
   const first = main.querySelector('.panel'), p = first.querySelector('p');
+  // A card of the judge's own, low on the left and clear of the panels: a fill and a line of its own, the words given.
+  const card = (tag, href, html) => main.append(el(tag, {'data-layout-role': 'card', class: 'card', ...(href === null ? {} : {href}),
+    style: 'position:absolute;left:40px;bottom:96px;display:block;min-width:220px;min-height:48px;padding:12px 16px;box-sizing:border-box;border:1px solid #777;background:#1b1a17;color:inherit;font-weight:500;text-decoration:none'}, html));
   // n hairlines beside the heart: a 1 px line, a dot and a label each, in one layer that takes no pointer.
   const hairlines = n => {
     const layer = el('div', {'data-hairline-layer': '', style: 'position:absolute;inset:0;pointer-events:none'});
@@ -68,6 +88,7 @@
   const edgeBody = (overflow, html) => { first.style.cssText += ';display:flex;flex-direction:column;align-items:stretch;padding-bottom:0;border-bottom:0'; first.querySelector('button').style.alignSelf = 'flex-start';
     const s = el('div', {style: 'flex:1 1 auto;min-height:0;' + overflow}, html); first.append(s); return s; };
   const edgeRail = overflow => { const s = el('div', {style: 'display:flex;gap:12px;margin-right:-17px;' + overflow}, [1, 2, 3].map(k => '<div style="flex:0 0 269px;height:60px;box-sizing:border-box;border:1px solid #777">Card ' + k + '</div>').join('')); first.append(s); return s; };
+  const tallHost = () => { host.style.height = '78vh'; }; // the heart's height pages, below
   const faults = {
     'ok': () => {},
     'unmarked-panel': () => first.removeAttribute('data-layout-role'),
@@ -109,6 +130,62 @@
     'page-error': () => setTimeout(() => { throw new Error('fixture page error'); }, 0),
     'console-error': () => console.error('fixture console error'),
     'missing-file': () => { const i = new Image(); i.src = 'not-there.png'; main.append(i); },
+    // THE TREE WATCH (tree.mjs). Each of these does something to the document after the ready mark, which is set where this
+    // script ends; the timers below run after it. Nothing here paints: what is put in is hidden or empty.
+    // A page that keeps changing, with quiet stretches between: an element is put in every 450 ms. A reading that lasts longer
+    // than that has a change inside it.
+    'tree-changes-during': () => { setInterval(() => document.body.append(el('span', {hidden: ''})), 450); },
+    // The watch keeps 400 rows and no more. 450 elements are put in before the mark, so the rows are full when the reading
+    // begins; then the page changes as the one above does. The change is in the watch's count and not among its rows.
+    'tree-rows-full-then-changes': () => { document.body.append(...Array.from({length: 450}, () => el('span', {hidden: ''}))); setInterval(() => document.body.append(el('span', {hidden: ''})), 450); },
+    // THE WATCH ROUND A READING'S WORK (tree.mjs, workWatch). These are pressed by a reading made in the live tests through
+    // reading-kit.mjs's opened; the judge's own visits do not come here. The press is on the first panel's button, or on the
+    // link in the top line. Nothing here paints: what is put in is hidden.
+    // Nothing at once; an element 120 ms after the press and another 100 ms after that. Both are the press's own: the quiet after
+    // a press is counted from the press.
+    'act-opens': () => first.querySelector('button').addEventListener('click', () => { setTimeout(() => { document.body.append(el('span', {hidden: ''})); setTimeout(() => document.body.append(el('span', {hidden: ''})), 100); }, 120); }),
+    // An element 900 ms after the press: after the quiet that follows the press has ended.
+    'act-late': () => first.querySelector('button').addEventListener('click', () => { setTimeout(() => document.body.append(el('span', {hidden: ''})), 900); }),
+    // The press begins an animation with an end, by script, 700 ms long, and an element is put in when it ends: the quiet waits
+    // for the animation, so the element is the press's own.
+    'act-animates': () => first.querySelector('button').addEventListener('click', () => { p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act', duration: 700}).finished.then(() => document.body.append(el('span', {hidden: ''}))); }),
+    // THE END AND THE TELLING (tree.mjs, settle; lead, 5 December 2026, 1:37 PM MT). The same press and the same 700 ms animation,
+    // and this one object answers 'finished' from 550 ms on, 150 ms before its real end, by a property of its own. The element
+    // is put in when the page is told of the real end. Every look in those 150 ms sees nothing running: a wait that asks no
+    // more than that ends there, before the element. This widens the gap by the page's own hand; it stands in for the browser's
+    // own gap between an animation's end and the telling, which no one has measured on purpose.
+    'act-animates-told-late': () => first.querySelector('button').addEventListener('click', () => { const a = window.__fxToldLate = p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act-told-late', duration: 700}), from = performance.now();
+      Object.defineProperty(a, 'playState', {get: () => performance.now() - from >= 550 ? 'finished' : 'running'});
+      a.finished.then(() => document.body.append(el('span', {hidden: ''}))); }),
+    // The press begins one that runs 60 s: the quiet's bound runs out on it.
+    'act-animates-too-long': () => first.querySelector('button').addEventListener('click', () => { p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act-long', duration: 60000}); }),
+    // The link in the top line goes to this page with case=ok: the press puts another document in the page's place.
+    'act-link': () => { main.querySelector('a.btn').setAttribute('href', location.pathname + '?case=ok'); },
+    // A page that never stays still for the quiet count: an element every 120 ms.
+    'tree-never-still': () => { setInterval(() => document.body.append(el('span', {hidden: ''})), 120); },
+    // The ready mark is taken down for 40 ms every 500 ms, and the page says what it waits for while it is down.
+    'tree-mark-withdrawn': () => { setInterval(() => { host.dataset.heartWaits = 'things'; delete host.dataset.heartReady;
+      setTimeout(() => { delete host.dataset.heartWaits; host.dataset.heartReady = 'true'; }, 40); }, 500); },
+    // The mark is taken down 150 ms after it went up, before any quiet count can end, and stands again at 7 s, once: longer than
+    // the quiet wait's bound, so a visit that saw the first mark must wait for the mark a second time before it reads. Nothing
+    // changes after that.
+    'tree-mark-down-before-reading': () => { setTimeout(() => { host.dataset.heartWaits = 'things'; delete host.dataset.heartReady; }, 150);
+      setTimeout(() => { delete host.dataset.heartWaits; host.dataset.heartReady = 'true'; }, 7000); },
+    // A canvas, hidden and outside the heart's element, is given another width every 450 ms.
+    'tree-canvas-resized': () => { const c = el('canvas', {width: 2, height: 2, hidden: ''}); document.body.append(c); setInterval(() => { c.width = c.width === 2 ? 3 : 2; }, 450); },
+    // What is seen and not counted, every 120 ms: an attribute changed, the characters of a text node changed, and a text node
+    // put into and taken out of a span that is visibility hidden (as the product's label ruler does).
+    'tree-not-counted': () => { const ruler = el('span', {style: 'visibility:hidden;position:absolute;left:0;top:0'}), kept = el('span', {style: 'visibility:hidden;position:absolute;left:0;top:0'}), t = document.createTextNode('0');
+      kept.append(t); document.body.append(ruler, kept); let n = 0;
+      setInterval(() => { n++; main.dataset.tick = n; t.data = String(n); ruler.textContent = n % 2 ? '0.65 m/s' : ''; }, 120); },
+    // An img that is in the tree at the ready mark and not complete: the browser has put its load off (loading=lazy inside a box
+    // that is display none). 1.2 s after the mark the box is shown and the img loads: 40 by 1200 px, taller than any window
+    // here. A judge that waits for it reads the tall img; one that does not reads a page with nothing in the box.
+    // The page may grow (as page-longer lets it), and the box stands after main: shown, its img makes the page longer than the window.
+    'tree-img-late': () => { document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'visible'; document.body.style.height = 'auto';
+      const box = el('div', {style: 'display:none'}); box.append(el('img', {loading: 'lazy', src: 'tall.svg', alt: '', style: 'display:block'})); document.body.append(box); setTimeout(() => { box.style.display = ''; }, 1200); },
+    // The same img, never shown: it never loads. The wait is bounded, and the img is printed by its address.
+    'tree-img-never': () => { const box = el('div', {style: 'display:none'}); box.append(el('img', {loading: 'lazy', src: 'tall.svg', alt: ''})); main.append(box); },
     'outside-request': () => { const i = new Image(); i.src = 'http://203.0.113.1/x.png'; main.append(i); },
     // the five ways text can be on the page and not be readable
     'cover-all': () => main.append(el('div', {style: 'position:fixed;inset:0;background:#141311;pointer-events:none;z-index:9'})),
@@ -225,10 +302,50 @@
     'heart-small-in-tall-canvas': () => { host.style.height = '70vh'; },
     'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {},
     // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
-    'readout-agrees': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    'rest-layer-no-word': () => {}, 'rest-layer-two-elements': () => {}, 'rest-layer-pending-for-ever': () => {}, 'readout-version-2-layer-pending-then-held': () => {}, 'readout-version-2-layer-held-then-pending': () => {}, 'readout-version-2-layer-held-pending-held': () => {}, 'readout-version-2-layer-word-comes-late': () => {},
+    'readout-agrees': () => {}, 'readout-mark-down-under-the-census': () => {}, 'readout-mark-down-after-the-census': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-level-held': () => {}, 'readout-version-2-level-not-held': () => {}, 'readout-version-2-level-steps': () => {}, 'readout-version-2-level-free-steps': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-version-2-animation-after-the-rest-wait': () => {}, 'readout-version-2-animation-outlasts-the-quiet': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    // THE HEART'S HEIGHT (judge.mjs, heartHeight; stage/visible-heart-height-share). The heart's box is 78 hundredths of the window
+    // high on these pages, so a heart of the ruled height fits in it; the heart itself is drawn below (hearts). At the wide size
+    // (1920 x 1080) the config's share 0.6790648246546227 and tolerance 0.05 allow 679.4 to 787.4 px.
+    'readout-heart-height-inside': tallHost, 'readout-heart-height-short': tallHost, 'readout-heart-height-tall': tallHost, 'readout-heart-height-disagrees': tallHost, 'heart-height-no-readout': tallHost,
+    // THE PANELS AND THE HEART'S SHAPE (judge.mjs, panelsOutside; panelZones/panels-outside-heart-outline). The panels stand where they
+    // stand on every other page on the first; on the others one panel is moved once the heart is drawn (hearts, below).
+    'readout-panels-clear-of-heart': () => {}, 'readout-panel-over-heart': () => {}, 'readout-glass-panel-over-heart': () => {}, 'readout-panel-in-heart-box-corner': () => {},
+    'panel-over-heart-no-readout': () => {}, 'readout-panel-over-heart-box-disagrees': () => {}, 'readout-sheet-over-heart': () => {}, 'readout-panel-box-over-heart-paints-nothing-there': () => {},
+    // Panels that fade by a transition of their own, 2 s long. The judge's style hides them and shows them again with no fade (visit.mjs,
+    // hideMarked), so the last still picture equals the first and every word's ink is read as on any other page.
+    // NOTHING COVERS THE HEART (judge.mjs, occluders; set over the heart below, once the heart is drawn). Every marked element of any
+    // role and every line of text is read. A chip, a card, a line of chrome and the notice, each over the heart's middle. A hairline
+    // whose label lies on the heart, and one whose line and dot lie on it with the label clear. A panel that paints nothing over the
+    // heart and whose words lie on it. A control with no text, a panel's own, set outside that panel's box and over the heart: not read.
+    // The chip and the notice come before the heart's host in the page, so they are raised to stand in front of it.
+    'readout-chip-over-heart-shape': () => {}, 'readout-notice-over-heart': () => {}, 'readout-panel-words-over-heart': () => {},
+    // WHAT A CARD IS (lead, 5 December 2026, 5:05 PM MT; judge.mjs, cardOf). The names, slugs and screens are config cases.list's own:
+    // Tobias Vellquern is c-0417 and opens on FI-1 (case/{case}/findings/); Lucia Fenquell is c-0415. One card that is a card, a page for
+    // each of the four conditions made to fail, and one that names no case.
+    'card-is-a-card': () => card('a', '/app/case/c-0417/findings/', '<span>Thu 07:30</span> <b>Tobias Vellquern</b> <span>VT ablation</span>'),
+    // The address written short, with a query and a mark after it: the path the browser resolves it to is the entry's own.
+    'card-address-written-short': () => card('a', 'app/case/c-0417/findings/?from=board#top', 'Tobias Vellquern'),
+    'card-not-a-link': () => card('div', null, 'Tobias Vellquern'),
+    // the live tests' own page, not in the table of index.mjs: an element marked card that is not an `a` and carries an address.
+    // The census gives a card's path only where the card is an `a` with an address (census.mjs); here it must be null.
+    'card-not-a-link-with-an-address': () => card('div', '/app/case/c-0417/findings/', 'Tobias Vellquern'),
+    'card-names-two-cases': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span> <span>Lucia Fenquell</span>'),
+    'card-address-of-another-case': () => card('a', '/app/case/c-0415/findings/', 'Tobias Vellquern'),
+    'card-holds-a-button': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span> <button type="button" style="min-height:48px;min-width:48px;font:inherit">More</button>'),
+    'card-holds-a-heading': () => card('a', '/app/case/c-0417/findings/', '<h3 style="margin:0;font:inherit">Tobias Vellquern</h3>'),
+    // A heading that is not rendered is not a heading on the page: the census lists the rendered ones only.
+    'card-heading-not-rendered': () => card('a', '/app/case/c-0417/findings/', '<h3 style="display:none">Case</h3>Tobias Vellquern'),
+    'card-scrolls-inside': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span><span class="list" style="display:block;height:40px;overflow-y:auto"><span style="display:block;height:120px">VT ablation</span></span>'),
+    'card-names-no-case': () => card('a', '/app/case/c-0417/findings/', 'Wren 0417'),
+    'readout-card-over-heart': () => main.append(el('a', {'data-layout-role': 'card', class: 'card', href: '#c', style: 'position:absolute;left:0;top:0;padding:8px 12px;border:1px solid #777;background:#1b1a17;color:inherit;text-decoration:none'}, 'Wren 0417')),
+    'readout-chrome-over-heart': () => main.append(el('p', {'data-layout-role': 'chrome', class: 'over', style: 'position:absolute;left:0;top:0;margin:0;padding:4px 8px;background:#1b1a17'}, 'Study 12')),
+    'readout-hairline-label-over-heart': () => main.append(hairlines(1)), 'readout-hairline-line-and-dot-on-heart': () => main.append(hairlines(1)), 'readout-hairline-label-fill-over-heart': () => main.append(hairlines(1)),
+    'readout-bare-control-over-heart': () => first.append(el('button', {class: 'bare', 'aria-label': 'Reset the view', style: 'position:absolute;left:0;top:0;width:48px;height:48px;z-index:2'})),
+    'readout-panels-fade-by-transition': () => { for (const pn of main.querySelectorAll('.panel')) pn.style.transition = 'opacity 2s'; },
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
-    'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {},
+    'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}, 'readout-one-arrival': () => {},
     // Elements that follow time: in the bottom line, standing differently at the still address (?studyFrame) than at the plain one.
     // A bar marked "place" may stand elsewhere; it may not hold text and may not change size. A box marked "words" may hold other
     // words; its box may not change. The mark lets off only the element that carries it, and only while it keeps its condition.
@@ -246,6 +363,12 @@
     // The window may cut its box, and so may a clipping box above it; what is left is its visible box. An empty visible box fails.
     'stage-marked': () => host.setAttribute('data-layout-role', 'stage'),
     'stage-holds-words': () => { host.setAttribute('data-layout-role', 'stage'); host.append(el('p', {style: 'position:absolute;left:8px;top:8px;margin:0'}, 'Loose words')); },
+    // The room's own paint (lead, 5 December 2026, 3:14 PM MT): inside the stage an element with no mark and no paint of its own, whose
+    // two layers paint a glow and a ring, round the heart's canvas, which is a control (it is turned by dragging). It "holds no text
+    // node and no control other than a canvas whose nearest mark is the stage": the room's own paint, no panel, named in the audit.
+    // The same with words in it, and the same with a button in it (no words, so the button alone speaks): unmarked, as before.
+    'stage-room-paint': () => room(), 'stage-room-paint-holds-words': () => room().append(el('p', {style: 'position:absolute;left:8px;top:8px;margin:0'}, 'Loose words')),
+    'stage-room-paint-holds-button': () => room().append(el('button', {'aria-label': 'Reset the view', style: 'position:absolute;left:8px;top:8px'})),
     // A stage 1.2 windows wide, under everything else; the scene's host inside it, where it stands on every other page.
     'stage-cut-by-window': () => { const s = el('div', {'data-layout-role': 'stage', class: 'stage', style: 'position:absolute;left:-10%;width:120%;top:64px;height:calc(55vh - 72px)'});
       main.prepend(s); s.append(host); host.style.cssText = 'left:33.3333%;width:33.3333%;top:0;height:100%'; },
@@ -268,26 +391,138 @@
     'heart-too-high': () => { e.cy = canvas.height * .3; e.ry = canvas.height * .25; },
     'heart-off-middle': () => { e.cx = canvas.width * .2; e.rx = canvas.width * .15; },
     'no-heart': () => { e = null; },
-    'heart-small-in-tall-canvas': () => { e.cy = 150; e.ry = 100; }
+    'heart-small-in-tall-canvas': () => { e.cy = 150; e.ry = 100; },
+    // The heart's height, as a share of the window's: 0.6333 is inside the config's range (684 px at 1080), 0.6204 is under it
+    // (670 px), 0.737 is over it (796 px, its centre at 0.44 of the window so that it stands clear of the top line: still inside
+    // the centre's own range). 'readout-heart-height-disagrees' draws the short heart and its readout says the one inside the
+    // range (7 px more above and below, see `taller`): a claim the pictures do not bear out, so the height is not read.
+    // 'heart-height-no-readout' draws the heart inside the range and has no readout: brightness alone proves no split.
+    'readout-heart-height-inside': () => { e.ry = innerHeight * .6333 / 2; }, 'heart-height-no-readout': () => { e.ry = innerHeight * .6333 / 2; },
+    'readout-heart-height-short': () => { e.ry = innerHeight * .6204 / 2; }, 'readout-heart-height-disagrees': () => { e.ry = innerHeight * .6204 / 2; },
+    'readout-heart-height-tall': () => { e.cy = innerHeight * .44 - host.getBoundingClientRect().top; e.ry = innerHeight * .737 / 2; },
+    // The panels and the heart's shape. The right-hand panel (the supporting one at wide, the main one at medium), with few words in
+    // it, is moved so that its box as the page gives it (turned, at wide) begins 30 px inside the heart's right edge. 'over': its top
+    // 40 px above the heart's middle, so it lies over the heart's side; opaque, or the glass every panel here is made of. 'corner': its
+    // bottom 30 px under the heart's top, so it stands inside the heart's box, in the corner the ellipse leaves bare (at the wide size
+    // the ellipse is 77 px short of its middle there and the panel ends 106 px above it). The sheet page is for below medium: the sheet
+    // is 62 hundredths of the window high and rises over the heart's lower part.
+    'readout-panel-over-heart': () => overHeart('over', '#2b3a4a'), 'readout-glass-panel-over-heart': () => overHeart('over'), 'readout-panel-in-heart-box-corner': () => overHeart('corner', '#2b3a4a'),
+    'panel-over-heart-no-readout': () => overHeart('over', '#2b3a4a'), 'readout-panel-over-heart-box-disagrees': () => overHeart('over', '#2b3a4a'),
+    'readout-sheet-over-heart': () => { first.style.height = '62vh'; },
+    // The same box as 'over', and nothing painted in the part of it that lies on the heart: no border, a fill that begins 60 px in
+    // from the panel's left edge, the words 76 px in. The panel's box overlaps the heart's shape and its paint does not.
+    'readout-panel-box-over-heart-paints-nothing-there': () => { const pn = main.querySelector('.panel.right') ?? first; pn.style.border = '0'; pn.style.paddingLeft = '76px';
+      overHeart('over', 'linear-gradient(to right, transparent 0 60px, #2b3a4a 60px)'); }
   };
+  // Sets an element with its left top corner dx, dy from the heart's centre.
+  const onHeart = (x, dx = -20, dy = -10) => { const at = host.getBoundingClientRect(); x.style.position = 'absolute'; x.style.right = 'auto'; x.style.bottom = 'auto'; x.style.left = '0px'; x.style.top = '0px';
+    const r = x.getBoundingClientRect(); x.style.left = (at.left + e.cx + dx - r.left) + 'px'; x.style.top = (at.top + e.cy + dy - r.top) + 'px'; };
+  Object.assign(hearts, {
+    'readout-chip-over-heart-shape': () => { const c = main.querySelector('.chip'); c.style.zIndex = '2'; onHeart(c); }, 'readout-notice-over-heart': () => { notice.style.zIndex = '2'; notice.style.background = '#2b3a4a'; notice.style.padding = '4px 8px'; onHeart(notice); }, // a fill of its own, which the notice has on no other page
+    'readout-card-over-heart': () => onHeart(main.querySelector('.card')), 'readout-chrome-over-heart': () => onHeart(main.querySelector('p.over')),
+    'readout-hairline-label-over-heart': () => onHeart(main.querySelector('[data-hairline-part=label]')),
+    // The same label with a fill of its own: the label is a marked element and its box paints on the heart, beside its words.
+    'readout-hairline-label-fill-over-heart': () => { const l = main.querySelector('[data-hairline-part=label]'); l.style.background = '#2b3a4a'; l.style.padding = '6px 14px'; onHeart(l); },
+    'readout-hairline-line-and-dot-on-heart': () => onHeart(main.querySelector('[data-hairline-id] svg'), -60, 0),
+    'readout-bare-control-over-heart': () => onHeart(main.querySelector('button.bare'), -24, -24),
+    // The panel's box as on 'readout-panel-box-over-heart-paints-nothing-there'; its words begin 4 px in, in the part that is not
+    // filled, on the heart; its button, which has paint of its own, stands 70 px in.
+    'readout-panel-words-over-heart': () => { const pn = main.querySelector('.panel.right') ?? first; pn.style.border = '0'; pn.style.paddingLeft = '4px'; pn.querySelector('button').style.marginLeft = '70px';
+      overHeart('over', 'linear-gradient(to right, transparent 0 60px, #2b3a4a 60px)'); }
+  });
+  const overHeart = (where, fill = null) => { const pn = main.querySelector('.panel.right') ?? first, at = host.getBoundingClientRect();
+    pn.querySelector('p').textContent = 'Rate 72.'; if (fill) pn.style.background = fill;
+    pn.style.right = 'auto'; pn.style.left = '0px'; pn.style.top = '0px';
+    const r = pn.getBoundingClientRect();
+    pn.style.left = (at.left + e.cx + e.rx - 30 - r.left) + 'px';
+    pn.style.top = (where === 'over' ? at.top + e.cy - 40 - r.top : at.top + e.cy - e.ry + 30 - r.bottom) + 'px'; };
   if (hearts[q]) hearts[q]();
   if (e) { g.fillStyle = '#7a2c22'; g.beginPath(); g.ellipse(e.cx, e.cy, e.rx, e.ry, 0, 0, 7); g.fill(); }
   if (said) {
     // The reflection: dim, under the heart, 6 px clear of it unless the case joins them.
     const gap = q === 'readout-heart-joined-to-reflection' ? 0 : 6, top = e.cy + e.ry + gap;
     g.fillStyle = '#2a211c'; g.fillRect(e.cx - e.rx * .6, top, e.rx * 1.2, Math.max(0, Math.min(18, canvas.height - top)));
-    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0; let calls = 0;
+    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' || q === 'readout-panel-over-heart-box-disagrees' ? 10 : 0, taller = q === 'readout-heart-height-disagrees' ? innerHeight * (.6333 - .6204) / 2 : 0, bornAt = performance.now(); let calls = 0;
+    // THE LEVEL (readout.mjs). Every page here with a readout says quality.held true where its address names the level
+    // (tier=balanced) and false elsewhere, as the scene does (STATED, the scene builder's), with an empty quality.log and
+    // canvas.pixelRatio 1. Three pages, all of version 2: 'readout-version-2-level-held' is that and no more;
+    // 'readout-version-2-level-not-held' says false at every address, so the view must be refused; 'readout-version-2-level-steps'
+    // says true and, at the live addresses, makes quality.log one entry longer every 150 ms from the moment this script ran, so a
+    // reading has a step inside it and is void.
+    // 'readout-version-2-level-free-steps' (the live tests' own page for a reading's free first load; not in the list of index.mjs,
+    // as the act- pages are not) takes one step each time window.__fxStep is called, at any address: the canvas's width attribute
+    // is given three quarters of its value, a hidden span is put into the body, quality.log is one entry longer and
+    // canvas.pixelRatio says 0.75. The test calls it outside every act, so to the watch it is the page's own change.
+    let stepped = 0; if (q === 'readout-version-2-level-free-steps') window.__fxStep = () => { stepped++; canvas.setAttribute('width', String(Math.round(canvas.width * .75))); document.body.append(el('span', {hidden: ''})); return stepped; };
+    const levels = q.startsWith('readout-version-2-level-'), named = new URLSearchParams(location.search).get('tier') === 'balanced';
+    const logged = () => q === 'readout-version-2-level-steps' && !held ? Math.floor((performance.now() - bornAt) / 150) : stepped;
+    const quality = () => { const n = logged(); return {tier: 'balanced', samples: 0, fallbackStep: Math.min(n, 2), log: Array.from({length: n}, (_, k) => ({step: k + 1, kind: 'fixture'})), minFps: 30, stepBelowFps: 24, callbacksLeftOut: 0,
+      held: q === 'readout-version-2-level-not-held' ? false : named}; };
     const version = q === 'readout-version-3' ? 3 : q === 'readout-version-2' ? 2 : 1;
+    // The wait on frame.settled (rest.mjs, restWait, which asks for it with frame.atRest and the layer's word). 'readout-version-2-settles-late' says version 2 and frame.settled false, with
+    // tissue.reason "loading", until 2,500 ms after this script ran, and true with "not-asked" from then on: the judge must be
+    // seen to wait for it. 'readout-version-2-never-settles' says false for good, with "worker-failed": every clause of the view unproven.
+    const lateMs = q === 'readout-version-2-settles-late' ? 2500 : q === 'readout-version-2-never-settles' ? Infinity : 0, born = performance.now(), owes = () => performance.now() - born < lateMs;
     // What version 2 adds, as the scene's source lists it (src/core/scene-readout.ts at 56343de): keys inside frame and heart,
     // and whole parts beside them. Its read throws a TypeError for an argument that is not an object, or an object with a key
     // but `visible`; so does this page's, at versions 2 and 3.
-    const two = version >= 2, more = two ? {camera: {azimuth: 0, elevation: 0, focusDepth: 420, depthOfField: null}, floor: {screenBox: null}, canvas: {cssBox: [at.left, at.top, at.right, at.bottom]},
+    // 'readout-version-2-not-at-rest' says version 2, frame.settled true and frame.atRest false, always: the page is never at rest, the
+    // judge's wait for rest runs out and the view is void, naming frame.atRest (rest.mjs; lead, 5 December 2026, 9:51 AM MT. Until
+    // then frame.atRest decided nothing and the page was judged as the page of version 2 is).
+    const restless = q === 'readout-version-2-not-at-rest', layered = q.startsWith('readout-version-2-layer-');
+    // ANIMATIONS IN THE QUIET. These two say version 2 and frame.settled true, and at the first asking of the readout (the judge's wait on
+    // frame.settled, which comes after its older rest wait) begin an animation with an end on the paragraph, by script, once: 1,200 ms
+    // on the first, 60 s on the second. Begun by the asking and not by the clock, so it starts after the rest wait on any machine.
+    // An animation made this way changes nothing in the tree, so the watch on the tree does not see it.
+    const moves = q === 'readout-version-2-animation-after-the-rest-wait' ? {id: 'fx-late', duration: 1200} : q === 'readout-version-2-animation-outlasts-the-quiet' ? {id: 'fx-too-long', duration: 60000} : null;
+    const two = version >= 2 || lateMs > 0 || restless || !!moves || levels || layered, more = two ? {camera: {azimuth: 0, elevation: 0, focusDepth: 420, depthOfField: null}, floor: {screenBox: null}, canvas: {cssBox: [at.left, at.top, at.right, at.bottom]},
       scene: {pxPerMmAtHeart: 2.4, drawn: 2}, anchors: [], light: {active: false, screen: null, onTissue: false, nearestPanel: null, othersDim: 0}, tissue: {layers: [], reason: 'not-asked'},
       route: {screen: 'fixture', section: null, heartState: 'whole', renderedState: 'whole'}} : {};
     host.priorbeatReadout = (...given) => {
       if (two && given.length && (given[0] === null || typeof given[0] !== 'object' || Object.keys(given[0]).some(k => k !== 'visible'))) throw new TypeError('priorbeatReadout: the argument is not one of the list');
-      return {version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: true, atRest: true} : {})},
-        heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more}; };
+      if (moves && !moves.begun) { moves.begun = true; p.animate([{opacity: .2}, {opacity: 1}], moves); }
+      return {version: lateMs || restless || moves || levels || layered ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: !restless} : {})},
+        heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry - taller, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry + taller], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
+        ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {}),
+        canvas: {...(more.canvas ?? {}), pixelRatio: stepped ? 0.75 : 1}, quality: quality()}; };
+    // THE LABEL LAYER'S WORD, CHANGED BY THE ASKING (rest.mjs). The rest reader's look reads the word and then asks the readout, so
+    // these two pages tell the judge's askings apart on any machine. Both say version 2, frame.settled true and frame.atRest true.
+    // 'readout-version-2-layer-pending-then-held' says `pending` until the readout has been asked three times, and `held` from
+    // then on: the judge's wait must be seen to ask four times in each visit, and then judges the page.
+    // 'readout-version-2-layer-word-comes-late' has no element with the word until the readout has been asked three times, and
+    // says `held` from then on (lead, 10:30 AM MT: "an absent element waits under the same bound"): four askings, then judged.
+    // 'readout-version-2-layer-held-then-pending' says `held` until the third asking (the wait's one, the level's look, then the
+    // reader's look, which is the last thing before the reading) and `pending` from the next turn of the page on: the look
+    // after the reading finds it, and the reading is void. A changed attribute is not a counted change, so nothing else voids it.
+    // 'readout-version-2-layer-held-pending-held' says `held`, and at the third asking (the reader's look before the reading, which
+    // has read the word by then and asks the readout next) says `pending` and at once `held` again: both looks find `held`, the
+    // word changed twice after the reading began, and the reading is void by that alone (lead, 11:05 AM MT: "A change of
+    // data-hairlines after a reading began voids that reading"). By the asking and by no clock, so it falls the same on any machine.
+    if (layered) { const plain = host.priorbeatReadout, late = q.endsWith('pending-then-held') || q.endsWith('word-comes-late'), back = q.endsWith('held-pending-held'); let asked = 0;
+      host.priorbeatReadout = (...given) => { if (++asked === 3) { if (late) main.setAttribute('data-hairlines', 'held'); else if (back) { main.setAttribute('data-hairlines', 'pending'); main.setAttribute('data-hairlines', 'held'); }
+        else setTimeout(() => main.setAttribute('data-hairlines', 'pending'), 0); } return plain(...given); }; }
+    // One arrival, and no beat (lead, 5 December 2026, 3:37 AM MT: "a heart that stands with one arrival"). The judge asks the readout
+    // once in its wait for rest (this page's readout is version 1 and has no frame.settled, and the layer's word is none, so once), once for its first look
+    // at the level when the reading begins (lead, 5 December 2026, 8:11 AM MT; tree.mjs, levelSeen), once for the rest reader's look, the last
+    // thing before the reading (rest.mjs, restLook; lead, 9:16 AM MT), once to cut its pictures
+    // to the heart, once before its first picture and once after it. On the sixth asking, when the first picture has been taken, a square arrives inside the heart, once; nothing moves after it, and the scene's time runs on.
+    // Timed by the asking and not by the clock, so the arrival falls between the first picture and the next on any machine. The
+    // page's expected reason ("changed once (a to b1") fails the page if the judge ever asks more before its first picture. It
+    // cannot tell when the judge asks fewer: no picture falls between the asking after the first and the one before the second
+    // (shown in a browser on 7801a22; README, Tests).
+    // THE READY MARK TAKEN DOWN BY THE ASKING (lead, 5 December 2026, 4:28 PM MT: "the same page gets the same word whenever the
+    // census lands"). Both pages have a readout of version 1, so each visit asks it three times before its census: the wait's
+    // one, the level's look and the reader's look, which has read the mark by the time it asks. 'readout-mark-down-under-the-census'
+    // takes the mark down at the third asking and puts it up at the fourth, which comes after the census: the census is read inside
+    // the fall. 'readout-mark-down-after-the-census' takes it down at the fourth and puts it up at the fifth: the census is read
+    // before the fall. By the asking and by no clock, so each falls the same on any machine. One fall in each page's life.
+    if (q === 'readout-mark-down-under-the-census' || q === 'readout-mark-down-after-the-census') { const plain = host.priorbeatReadout, down = q.endsWith('under-the-census') ? 3 : 4; let asked = 0;
+      host.priorbeatReadout = (...given) => { asked++;
+        if (asked === down) { host.dataset.heartWaits = 'things'; delete host.dataset.heartReady; }
+        else if (asked === down + 1) { delete host.dataset.heartWaits; host.dataset.heartReady = 'true'; }
+        return plain(...given); }; }
+    if (q === 'readout-one-arrival' && !held) { const plain = host.priorbeatReadout; let asked = 0;
+      host.priorbeatReadout = (...given) => { if (++asked === 6) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - 15, e.cy - 15, 30, 30); } return plain(...given); }; }
   }
   // Under ?studyFrame the page is held, as it always was here: two events of one time, marked frozen, and nothing moves.
   // At the plain address the heart beats from load: a bar inside the heart moves with the scene's time (which runs four
@@ -301,7 +536,7 @@
     const base = e ? g.getImageData(0, 0, canvas.width, canvas.height) : null;
     const draw = () => {
       const t = stands ? 0 : sceneMs();
-      if (e && q !== 'beat-picture-stands' && !stands) {
+      if (e && q !== 'beat-picture-stands' && q !== 'readout-one-arrival' && !stands) {
         g.putImageData(base, 0, 0); g.fillStyle = '#b8493a';
         // Inside the heart the bar runs from left to right once in twelve seconds of scene time; in one case it runs outside the heart, in the canvas's top left corner.
         if (q === 'beat-outside-heart-only') g.fillRect(2 + (t / 12000 % 1) * 20, 2, 6, 24);
