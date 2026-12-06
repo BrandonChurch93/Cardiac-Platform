@@ -619,6 +619,14 @@
     background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 17%,transparent),var(--glow) 72%,transparent);
   }
   .workmain[data-room][data-wave] .findings dl>div[data-highlight=true] dt{padding-inline-start:8px}
+  /* The product switch can be on while the OS still permits motion. Keep
+     each hinge's ordinary rest/reading poses, but go directly between them. */
+  :global(html[data-reduced-motion]) .workmain[data-room] :is(.leftWing,.layerWing,.rightWing,[data-case-home] [data-room-glass="left"]){
+    transition:none!important;
+  }
+  :global(html[data-reduced-motion]) .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing){
+    scale:none!important;
+  }
 }
 /* The standing room's light falls onto the plane, not onto the labels.
    The indexed glass sits at the historic slot-ring coordinates. Its original
@@ -650,7 +658,7 @@
   }
 }
 @media(min-width:1440px) and (min-height:940px) and (prefers-reduced-motion:reduce){
-  .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing){transform:none;scale:none}
+  .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing){scale:none}
   .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before{
     opacity:.8;transition:opacity var(--wing-fade) var(--ease)!important
   }
