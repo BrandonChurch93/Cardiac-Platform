@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {decode, inkOf, sameLayout} from './ink.mjs';
 import {outlineOf, coverOf, changedIn} from './outline.mjs';
-import {judgeTuple, markFell, underAFall, panelsToHide} from './judge.mjs';
+import {judgeTuple, markFell, underAFall, panelsToHide, marksRead, textsToRead} from './judge.mjs';
 import {foldParts, holdAsked, holdTokens, judgeReadings} from './readings.mjs';
 import {mergeStops} from './scroll.mjs';
 import {applyUnstated, applyVoid, unstatedOf, voidOf} from './tree.mjs';
@@ -30,11 +30,14 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
     still = {record: record.still, census: sc && JSON.parse(sc), readout: said ? JSON.parse(said) : null, ink: null, layout: null, outline: null, cover: null, scrolled: null, error: null};
     try {
       const B = b && await decode(b);
-      if (still.census && a1 && a2 && a3 && B) still.ink = inkOf({a1: await decode(a1), a2: await decode(a2), a3: await decode(a3), b: B, census: still.census});
+      const A1 = a1 && await decode(a1), A3 = a3 && await decode(a3);
+      if (still.census && A1 && a2 && A3 && B) still.ink = inkOf({a1: A1, a2: await decode(a2), a3: A3, b: B, census: still.census});
       const C = c && await decode(c), canvases = still.census ? still.census.elements.filter(e => e.tag === 'canvas' && e.rect && e.rect[2] > 0 && e.rect[3] > 0).map(e => e.rect) : null;
       if (B && C && still.census) still.outline = outlineOf({b: B, c: C, canvases});
-      // The heart with every marked element hidden, and what each panel paints on it (outline.mjs, coverOf; visit.mjs, hideMarked).
-      if (B && C && d && e && still.census) still.cover = coverOf({b: B, c: C, d: await decode(d), e: await decode(e), canvases, panels: panelsToHide(still.census)});
+      // The heart with every marked element hidden, and what each panel, each chip and each line of text paints on it (outline.mjs,
+      // coverOf; visit.mjs, hideMarked).
+      if (B && C && d && e && still.census) still.cover = coverOf({b: B, c: C, d: await decode(d), e: await decode(e), a1: A1, a3: A3, canvases, panels: panelsToHide(still.census), marks: marksRead(still.census),
+        texts: textsToRead(still.census)});
       if (still.census && census) still.layout = sameLayout(census, still.census);
     } catch (e) { still.error = String(e.message ?? e).slice(0, 200); }
     // What the judge's own scrolling of each scrolling box showed: at each stop, the ink of each character inside the box,

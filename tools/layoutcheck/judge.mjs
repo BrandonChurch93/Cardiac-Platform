@@ -7,7 +7,7 @@
 // (i) every painted surface and every text node must lie inside a marked
 // element; (ii) each role must measure as that role; (iii) the open order is
 // checked in a visit where the judge opens the panels itself (slice 2).
-import {noStageHeart, notApplicableRules} from './basis.mjs';
+import {heartExceptions, noStageHeart, notApplicableRules} from './basis.mjs';
 import {againstReadout, seenTwice, stoodFrom, BEAT_MIN_PX, BEAT_STILL_MS} from './outline.mjs';
 import {textAfterScroll, elementAfterScroll} from './scroll.mjs';
 
@@ -537,35 +537,105 @@ export function heartHeight({tuple, config, still}) {
 // The cover of the marks stands as for every clause of the panel kind (held, below): a role fault of the panel kind fails where the
 // pictures show no overlap, and a surface outside every mark leaves it unproven. A marked stage does not hold this clause.
 export const PANELS_READ = ['main', 'supporting', 'sheet', 'popover'];
-export function panelsToHide(census) {
-  if (!census?.elements) return [];
-  const host = census.host?.i ?? null, own = host === null ? null : census.elements.find(e => e.i === host), inside = host === null || own ? null : census.elements.find(e => (e.ancestors ?? []).includes(host));
-  const above = own ? own.ancestors ?? [] : inside ? inside.ancestors.slice(inside.ancestors.indexOf(host) + 1) : [];
-  return census.elements.filter(e => PANELS_READ.includes(e.role) && e.visible).map(e => ({i: e.i, element: e.desc, role: e.role, box: e.visible, hidden: !(e.i === host || above.includes(e.i))}));
+// The heart's shape as the pictures give it, witnessed by the readout: {k, shape} with the words that say how it was read, or
+// {unproven, more} with the reason it was not. clear and nothing: what the clause holds clear of the heart, in its own words.
+function heartShape({tuple, still, facts, clear, nothing}) {
+  const k = still?.cover ?? null;
+  if (!k) return {unproven: 'no picture of the still page with its marked elements hidden' + (still?.error ? ': ' + still.error : '')};
+  if (!k.heart) return {unproven: 'no pixel changed inside any canvas when the canvases were hidden with every marked element hidden as well, so no heart\'s shape is in the pictures to hold ' + clear + ' clear of'};
+  const said = still?.readout ?? null, q = said?.before ?? null, same = JSON.stringify(said?.before ?? null) === JSON.stringify(said?.after ?? null);
+  if (!q) return {unproven: 'no scene readout on this page, so which drawn body is the heart is not shown and ' + nothing + ' is held to it; the largest drawn body with the marked elements hidden is at ' + k.heart.box.join(',') + ' (left, top, right, bottom)', more: {readout: null}};
+  const cross = q.error ? null : againstReadout({drawn: k.drawn, box: q.heart?.outline ?? null, width: tuple.width, height: tuple.height, tolerance: READOUT_PX});
+  Object.assign(facts, {readout: said, readoutSameBeforeAndAfterThePictures: same, readoutAgainstPixels: cross});
+  if (q.error) return {unproven: 'the scene readout threw: ' + q.error};
+  if (!same) return {unproven: 'the scene readout changed between the first and the last still picture, so the pictures and the readout are not of one frame'};
+  if (q.frame?.frozen !== true) return {unproven: 'the scene readout does not say the frame is frozen at the still address (frame.frozen is ' + JSON.stringify(q.frame?.frozen) + ')'};
+  if (!cross.agrees) return {unproven: 'the scene readout and the pictures disagree by more than ' + readoutSays + ', so which drawn body is the heart is not shown and ' + nothing + ' is held to it: ' + cross.why};
+  return {k, shape: 'the shape is read from the judge\'s pictures because the page states the heart\'s outline only as a box: a pixel is the heart\'s where the picture changed by ' + k.differ + ' levels of 255 or more when the canvases were hidden, every marked element but the stage hidden as well, and it is joined to the largest such body (' + k.heart.pixels + ' px, box ' + k.heart.box.join(',') +
+    '), which is the readout\'s heart box within ' + readoutSays};
 }
+// What stands, of the pictures' reading and the cover of the marks (held): a failure of the pictures first, then a role fault, then
+// what the pictures left unproven, then a surface outside every mark, then the pictures' satisfied.
+// A failure by a role fault says so, names the fault and says what the pictures show (lead, 5 December 2026, 7:08 PM MT: "the
+// sentence must say that it failed by the role fault, name the fault, and say the pictures show no overlap, so no reader takes it
+// for paint on the heart"). what: the things the clause holds clear of the heart, in its own words.
+const underTheMarks = (got, held, what) => { if (got.result === 'failed' || !held) return got;
+  const facts = {...held.facts, ...got.facts, pictures: {result: got.result, reason: got.reason}};
+  if (held.result === 'failed') return {...held, facts, reason: 'failed by a role fault, not by paint on the heart: ' + held.reason
+    + (got.result === 'satisfied' ? '; the pictures show no ' + what + ' painting on the heart\'s shape' : '; whether a ' + what + ' paints on the heart\'s shape the pictures do not show: ' + got.reason)};
+  return got.result === 'satisfied' ? {...held, facts} : got; };
 export function panelsOutside({tuple, still, held = null}) {
-  const clause = 'panels-outside-heart-outline', k = still?.cover ?? null, facts = {address: still?.record?.load?.address ?? null, cover: k};
+  const clause = 'panels-outside-heart-outline', facts = {address: still?.record?.load?.address ?? null, cover: still?.cover ?? null};
   const say = (result, reason, more = {}) => obs('panelZones', clause, result, reason, {...facts, ...more});
   const read = () => {
-    if (!k) return say('unproven', 'no picture of the still page with its marked elements hidden' + (still?.error ? ': ' + still.error : ''));
-    if (!k.heart) return say('unproven', 'no pixel changed inside any canvas when the canvases were hidden with every marked element hidden as well, so no heart\'s shape is in the pictures to hold a panel clear of');
-    const said = still?.readout ?? null, q = said?.before ?? null, same = JSON.stringify(said?.before ?? null) === JSON.stringify(said?.after ?? null);
-    if (!q) return say('unproven', 'no scene readout on this page, so which drawn body is the heart is not shown and no panel is held to it; the largest drawn body with the marked elements hidden is at ' + k.heart.box.join(',') + ' (left, top, right, bottom)', {readout: null});
-    const cross = q.error ? null : againstReadout({drawn: k.drawn, box: q.heart?.outline ?? null, width: tuple.width, height: tuple.height, tolerance: READOUT_PX});
-    Object.assign(facts, {readout: said, readoutSameBeforeAndAfterThePictures: same, readoutAgainstPixels: cross});
-    if (q.error) return say('unproven', 'the scene readout threw: ' + q.error);
-    if (!same) return say('unproven', 'the scene readout changed between the first and the last still picture, so the pictures and the readout are not of one frame');
-    if (q.frame?.frozen !== true) return say('unproven', 'the scene readout does not say the frame is frozen at the still address (frame.frozen is ' + JSON.stringify(q.frame?.frozen) + ')');
-    if (!cross.agrees) return say('unproven', 'the scene readout and the pictures disagree by more than ' + readoutSays + ', so which drawn body is the heart is not shown and no panel is held to it: ' + cross.why);
-    const all = k.panels, over = all.filter(p => p.onHeartPixels > 0), unread = all.filter(p => !p.hidden), name = p => p.element + ' (' + p.role + ')';
-    const how = '; the shape is read from the judge\'s pictures because the page states the heart\'s outline only as a box: a pixel is the heart\'s where the picture changed by ' + k.differ + ' levels of 255 or more when the canvases were hidden, every marked element but the stage hidden as well, and it is joined to the largest such body (' + k.heart.pixels + ' px, box ' + k.heart.box.join(',') +
-      '), which is the readout\'s heart box within ' + readoutSays + '; a pixel is a panel\'s where the picture changed as much inside that panel\'s box when the marked elements were hidden; cards, chips, lines of text and hairlines are not read here';
+    const h = heartShape({tuple, still, facts, clear: 'a panel', nothing: 'no panel'});
+    if (h.unproven) return say('unproven', h.unproven, h.more);
+    const all = h.k.panels, over = all.filter(p => p.onHeartPixels > 0), unread = all.filter(p => !p.hidden), name = p => p.element + ' (' + p.role + ')';
+    const how = '; ' + h.shape + '; a pixel is a panel\'s where the picture changed as much inside that panel\'s box when the marked elements were hidden; cards, chips, lines of text and hairlines are not read here';
     if (over.length) return say('failed', over.length + ' of the ' + all.length + ' panel(s) on this view paint' + (over.length === 1 ? 's' : '') + ' on the heart\'s shape: ' + over.map(p => name(p) + ' on ' + p.onHeartPixels + ' px, inside ' + p.onHeartBox.join(',')).join('; ') + ' (left, top, right, bottom)' + how, {panelsOnTheHeart: over});
     if (unread.length) return say('unproven', unread.length + ' of the ' + all.length + ' panel(s) on this view could not be hidden by the judge\'s style, because it holds the heart\'s own host or is that host, so its paint is not read: ' + name(unread[0]), {panelsNotRead: unread});
     return say('satisfied', (all.length ? 'none of the ' + all.length + ' panel(s) on this view paints a pixel on the heart\'s shape' : 'no element marked ' + PANELS_READ.slice(0, -1).join(', ') + ' or ' + PANELS_READ.at(-1) + ' is in view on this view, so none paints on the heart\'s shape') + how, {panelsOnTheHeart: []});
   };
-  const got = read();
-  return got.result === 'failed' || !held ? got : held.result === 'failed' || got.result === 'satisfied' ? {...held, facts: {...held.facts, ...got.facts, pictures: {result: got.result, reason: got.reason}}} : got;
+  return underTheMarks(read(), held, 'panel');
+}
+// NOTHING COVERS THE HEART (lead's order, 5 December 2026, 4:50 PM MT, ruled 5:34 PM, 7:08 PM and 7:13 PM MT; panelZones/only-permitted-occluders).
+// kit/02-SUBJECT.md: "Nothing covers the heart: no panel, chip or line of text overlaps the heart's outline. The cutting plane and the
+// before-and-after divider are the only exceptions." The lead, 7:13 PM: "any marked element's paint on the heart's shape fails clause
+// 3, whatever its role (panel, chip, card, chrome, popover, notice), and any line of text; except the two things the kit names, and
+// except a hairline's line and dot". And 5:34 PM: "Hairlines and their dots, controls with no text, the pointer's ring and anything
+// drawn inside the canvas are not read, and the sentence says so each time. A hairline's label is a line of text and is read. A line
+// of text that lies over the outline fails and is named with its element".
+// Read from the same pictures as the panels (panelsOutside, above; outline.mjs, coverOf). A marked element is where it paints inside
+// its own box, so what a marked element inside it paints there is counted as its own too, and each is named. The element marked stage
+// holds the heart, is not hidden by the judge's style and is not read. A line of text is where its ink is: inside the boxes of its
+// characters, as far as they are in view, where the first picture differs from the picture with the text hidden; every text node of
+// the census is asked, marked or not. One painted pixel on the shape fails; the kit gives no figure for how much may overlap and none
+// is made. A line over pixels of the heart that differ between the first and the last picture is not read there: unproven.
+// THE TWO THE KIT LETS COVER THE HEART. Nothing in the page tells the judge the cutting plane or the before-and-after divider, and
+// nothing is added to the product to tell them (lead, 5:34 PM). So on the views where the kit puts them (basis.mjs, heartExceptions)
+// the clause is unproven whatever the pictures read, and says what they read (lead, 7:13 PM: "if nothing in the page tells it, those
+// views read unproven for this clause and you name the views").
+export const NOT_OCCLUDERS = 'not read here: hairlines and their dots, controls with no text, the pointer\'s ring, anything drawn inside a canvas, and the element marked stage, which holds the heart';
+const marksToHide = (census, pick) => {
+  if (!census?.elements) return [];
+  const host = census.host?.i ?? null, own = host === null ? null : census.elements.find(e => e.i === host), inside = host === null || own ? null : census.elements.find(e => (e.ancestors ?? []).includes(host));
+  const above = own ? own.ancestors ?? [] : inside ? inside.ancestors.slice(inside.ancestors.indexOf(host) + 1) : [];
+  return census.elements.filter(e => e.role && pick(e.role) && e.visible).map(e => ({i: e.i, element: e.desc, role: e.role, box: e.visible, hidden: !(e.i === host || above.includes(e.i))}));
+};
+export const panelsToHide = census => marksToHide(census, r => PANELS_READ.includes(r));
+// Every other marked element in view, whatever its role, but the stage and the hairlines.
+export const marksRead = census => marksToHide(census, r => !PANELS_READ.includes(r) && r !== 'stage' && r !== 'hairline');
+export function textsToRead(census) {
+  return (census?.runs ?? []).map((run, n) => { const v = run.visible;
+    return {run: n, element: run.parentDesc, words: String(run.text ?? '').slice(0, 60), boxes: !v || !run.chars ? [] : run.chars.map(([, x, y, w, h]) => { const l = Math.max(x, v[0]), t = Math.max(y, v[1]);
+      return [l, t, Math.min(x + w, v[0] + v[2]) - l, Math.min(y + h, v[1] + v[3]) - t]; }).filter(b => b[2] > 0 && b[3] > 0)}; });
+}
+export function occluders({tuple, still, held = null, basis = null}) {
+  const clause = 'only-permitted-occluders', facts = {address: still?.record?.load?.address ?? null, cover: still?.cover ?? null};
+  const say = (result, reason, more = {}) => obs('panelZones', clause, result, reason, {...facts, ...more});
+  const read = () => {
+    const h = heartShape({tuple, still, facts, clear: 'a marked element or a line of text', nothing: 'nothing'});
+    if (h.unproven) return say('unproven', h.unproven, h.more);
+    const panels = h.k.panels ?? [], others = h.k.marks ?? [], texts = h.k.texts ?? [], marks = [...panels, ...others], name = p => p.element + ' (' + p.role + ')', words = x => x.element + ' ' + JSON.stringify(x.words);
+    const over = [...panels.filter(p => p.onHeartPixels > 0).map(p => ({kind: 'panel', ...p, named: name(p)})), ...others.filter(p => p.onHeartPixels > 0).map(p => ({kind: 'marked element', ...p, named: name(p)})),
+      ...texts.filter(x => x.onHeartPixels > 0).map(x => ({kind: 'line of text', ...x, named: words(x) + ' (line of text)'}))];
+    const counted = panels.length + ' panel(s), ' + others.length + ' other marked element(s) and ' + texts.length + ' line(s) of text on this view';
+    const how = '; every marked element is read, whatever its role, and every line of text (kit/02-SUBJECT.md: "Nothing covers the heart: no panel, chip or line of text overlaps the heart\'s outline"); ' + h.shape +
+      '; a pixel is a marked element\'s where the picture changed as much inside its box when the marked elements were hidden, and a line of text\'s where it changed as much inside one of its characters\' boxes when the text was hidden; ' + NOT_OCCLUDERS;
+    if (over.length) return say('failed', over.length + ' of the ' + counted + ' paint' + (over.length === 1 ? 's' : '') + ' on the heart\'s shape: ' + over.map(x => x.named + ' on ' + x.onHeartPixels + ' px, inside ' + x.onHeartBox.join(',')).join('; ') + ' (left, top, right, bottom)' + how,
+      {onTheHeart: over.map(({named, ...x}) => x)});
+    if (!h.k.texts) return say('unproven', 'no picture of the still page as shown, first and last, so no line of text is read against the heart\'s shape');
+    const unread = marks.filter(p => !p.hidden), moving = texts.filter(x => x.movingOnHeartPixels > 0);
+    if (unread.length) return say('unproven', unread.length + ' of the ' + panels.length + ' panel(s) and ' + others.length + ' other marked element(s) on this view could not be hidden by the judge\'s style, because it holds the heart\'s own host or is that host, so its paint is not read: ' + name(unread[0]), {notRead: unread});
+    if (moving.length) return say('unproven', moving.length + ' of the ' + texts.length + ' line(s) of text on this view lie' + (moving.length === 1 ? 's' : '') + ' over pixels of the heart\'s shape that differ between the first and the last still picture, so ' + (moving.length === 1 ? 'its' : 'their') + ' ink there is not read: '
+      + moving.map(x => words(x) + ' over ' + x.movingOnHeartPixels + ' such px').join('; '), {movingOnTheHeart: moving});
+    return say('satisfied', 'none of the ' + counted + ' paints a pixel on the heart\'s shape' + how, {onTheHeart: []});
+  };
+  const excepted = got => { const x = heartExceptions[tuple.screen]; if (!x) return got;
+    const b = basis(x.file, x.sentence);
+    return {...got, result: 'unproven', reason: 'the kit lets ' + x.thing + ' cover the heart and puts it on ' + tuple.screen + ' (' + b.file + ' line ' + b.line + ': "' + b.quote + '"), and nothing in the page tells the judge which element that is, so nothing read on the heart here is held against the clause; the pictures read '
+      + got.result + ': ' + got.reason, facts: {...got.facts, pictures: {result: got.result, reason: got.reason}, exception: {screen: tuple.screen, thing: x.thing, basis: b}}}; };
+  return underTheMarks(excepted(read()), held, 'marked element or line of text');
 }
 
 export function judgeTuple({tuple, config, configText, visit, census, probe, picture, basis, still = null, beat = null}) {
@@ -713,6 +783,8 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
   if (asksHeartHeight(tuple)) out.push(heartHeight({tuple, config, still}));
   // panelZones: no panel paints on the heart's shape, read from the judge's own pictures (panelsOutside, above).
   out.push(panelsOutside({tuple, still, held: gate('panelZones', 'panels-outside-heart-outline', ['panel', 'unknown'], m.brief)}));
+  // panelZones: nothing of the kit's list (panel, chip, line of text) paints on the heart's shape (occluders, above).
+  out.push(occluders({tuple, still, basis, held: gate('panelZones', 'only-permitted-occluders', ['panel', 'unknown'], m.brief)}));
   // depthLayers: flat top and bottom line, chips under the right end of the top line, no more than the maximum.
   {
     const chips = m.role('chip').length, chrome = m.role('chrome'), clause = 'flat-chrome-chip-position-and-maximum';

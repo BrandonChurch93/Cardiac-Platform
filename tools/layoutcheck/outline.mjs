@@ -57,9 +57,14 @@ export function outlineOf({b, c, canvases = null, differ = STAGE.differ, bodySum
 // height], cut to the picture) and the picture changed by `differ` or more when the marked elements were hidden, with the canvases
 // shown (b against d) or hidden (c against e). `onHeartPixels` counts the painted pixels that are the heart's; `onHeartBox` is their
 // box (left, top, right, bottom). A panel with `hidden: false` was not hidden by the style and is not read. No mask is kept.
-export function coverOf({b, c, d, e, canvases = null, panels = [], differ = STAGE.differ}) {
+// WHAT ELSE MAY NOT STAND OVER IT (panelZones/only-permitted-occluders; lead, 5 December 2026, 5:34 PM MT: the kit's own list, panel,
+// chip, line of text). marks: every other marked element that is read, read as the panels are. texts: each line of text with the boxes of its characters as far as they are in
+// view ({run, element, words, boxes}); with a1 and a3, the first and the last picture of the page as shown, a pixel inside one of
+// those boxes is the line's ink where a1 differs from b (the text hidden) by `differ` or more. Where a1 and a3 themselves differ
+// by as much, the pixel is counted as moving on the heart and not as ink. Without a1 and a3, or with no texts given, texts is null.
+export function coverOf({b, c, d, e, a1 = null, a3 = null, canvases = null, panels = [], marks = [], texts = null, differ = STAGE.differ}) {
   const W = d.width, H = d.height;
-  for (const p of [b, c, e]) if (p.width !== W || p.height !== H) throw Error('the four pictures are not one size');
+  for (const p of [b, c, e, a1, a3]) if (p && (p.width !== W || p.height !== H)) throw Error('the pictures are not one size');
   const far = (x, y, i) => { const p = i * 3; return Math.max(Math.abs(x.data[p] - y.data[p]), Math.abs(x.data[p + 1] - y.data[p + 1]), Math.abs(x.data[p + 2] - y.data[p + 2])) >= differ; };
   const label = new Int32Array(W * H), stack = new Int32Array(W * H), bodies = [];
   if (canvases) { for (const [x, y, w, h] of canvases) for (let py = Math.max(0, Math.floor(y)); py < Math.min(H, Math.ceil(y + h)); py++) label.fill(-2, py * W + Math.max(0, Math.floor(x)), py * W + Math.max(Math.max(0, Math.floor(x)), Math.min(W, Math.ceil(x + w)))); }
@@ -91,7 +96,20 @@ export function coverOf({b, c, d, e, canvases = null, panels = [], differ = STAG
       if (heart && label[i] === heart.id) { on++; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > bt) bt = py; } }
     return {...p, paintedPixels: painted, onHeartPixels: heart ? on : null, onHeartBox: on ? [l, t, r + 1, bt + 1] : null};
   };
-  return {differ, canvases, drawn: {bodies: bodies.length, largest: heart ? bare(heart) : null, next: bodies.slice(1, 4).map(bare)}, heart: heart ? bare(heart) : null, panels: panels.map(read)};
+  const seen = texts && a1 && a3 ? new Int32Array(W * H) : null;
+  const line = (x, n) => {
+    let ink = 0, on = 0, moving = 0, l = W, t = H, r = -1, bt = -1;
+    for (const [bx, by, bw, bh] of x.boxes) for (let py = Math.max(0, Math.floor(by)); py < Math.min(H, Math.ceil(by + bh)); py++) for (let px = Math.max(0, Math.floor(bx)); px < Math.min(W, Math.ceil(bx + bw)); px++) {
+      const i = py * W + px; if (seen[i] === n + 1) continue; seen[i] = n + 1;
+      const onHeart = heart && label[i] === heart.id;
+      if (far(a1, a3, i)) { if (onHeart) moving++; continue; }
+      if (!far(a1, b, i)) continue;
+      ink++;
+      if (onHeart) { on++; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > bt) bt = py; } }
+    return {run: x.run, element: x.element, words: x.words, inkPixels: ink, onHeartPixels: on, onHeartBox: on ? [l, t, r + 1, bt + 1] : null, movingOnHeartPixels: moving};
+  };
+  return {differ, canvases, drawn: {bodies: bodies.length, largest: heart ? bare(heart) : null, next: bodies.slice(1, 4).map(bare)}, heart: heart ? bare(heart) : null, panels: panels.map(read), marks: marks.map(read),
+    texts: seen ? texts.map(line) : null};
 }
 
 // The largest joined body of changed pixels against the box the scene's readout gives for the heart (CSS px, not clipped).

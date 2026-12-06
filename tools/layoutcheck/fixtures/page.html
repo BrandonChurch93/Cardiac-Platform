@@ -311,6 +311,16 @@
     'panel-over-heart-no-readout': () => {}, 'readout-panel-over-heart-box-disagrees': () => {}, 'readout-sheet-over-heart': () => {}, 'readout-panel-box-over-heart-paints-nothing-there': () => {},
     // Panels that fade by a transition of their own, 2 s long. The judge's style hides them and shows them again with no fade (visit.mjs,
     // hideMarked), so the last still picture equals the first and every word's ink is read as on any other page.
+    // NOTHING COVERS THE HEART (judge.mjs, occluders; set over the heart below, once the heart is drawn). Every marked element of any
+    // role and every line of text is read. A chip, a card, a line of chrome and the notice, each over the heart's middle. A hairline
+    // whose label lies on the heart, and one whose line and dot lie on it with the label clear. A panel that paints nothing over the
+    // heart and whose words lie on it. A control with no text, a panel's own, set outside that panel's box and over the heart: not read.
+    // The chip and the notice come before the heart's host in the page, so they are raised to stand in front of it.
+    'readout-chip-over-heart-shape': () => {}, 'readout-notice-over-heart': () => {}, 'readout-panel-words-over-heart': () => {},
+    'readout-card-over-heart': () => main.append(el('a', {'data-layout-role': 'card', class: 'card', href: '#c', style: 'position:absolute;left:0;top:0;padding:8px 12px;border:1px solid #777;background:#1b1a17;color:inherit;text-decoration:none'}, 'Wren 0417')),
+    'readout-chrome-over-heart': () => main.append(el('p', {'data-layout-role': 'chrome', class: 'over', style: 'position:absolute;left:0;top:0;margin:0;padding:4px 8px;background:#1b1a17'}, 'Study 12')),
+    'readout-hairline-label-over-heart': () => main.append(hairlines(1)), 'readout-hairline-line-and-dot-on-heart': () => main.append(hairlines(1)),
+    'readout-bare-control-over-heart': () => first.append(el('button', {class: 'bare', 'aria-label': 'Reset the view', style: 'position:absolute;left:0;top:0;width:48px;height:48px;z-index:2'})),
     'readout-panels-fade-by-transition': () => { for (const pn of main.querySelectorAll('.panel')) pn.style.transition = 'opacity 2s'; },
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
@@ -383,6 +393,20 @@
     'readout-panel-box-over-heart-paints-nothing-there': () => { const pn = main.querySelector('.panel.right') ?? first; pn.style.border = '0'; pn.style.paddingLeft = '76px';
       overHeart('over', 'linear-gradient(to right, transparent 0 60px, #2b3a4a 60px)'); }
   };
+  // Sets an element with its left top corner dx, dy from the heart's centre.
+  const onHeart = (x, dx = -20, dy = -10) => { const at = host.getBoundingClientRect(); x.style.position = 'absolute'; x.style.right = 'auto'; x.style.bottom = 'auto'; x.style.left = '0px'; x.style.top = '0px';
+    const r = x.getBoundingClientRect(); x.style.left = (at.left + e.cx + dx - r.left) + 'px'; x.style.top = (at.top + e.cy + dy - r.top) + 'px'; };
+  Object.assign(hearts, {
+    'readout-chip-over-heart-shape': () => { const c = main.querySelector('.chip'); c.style.zIndex = '2'; onHeart(c); }, 'readout-notice-over-heart': () => { notice.style.zIndex = '2'; notice.style.background = '#2b3a4a'; notice.style.padding = '4px 8px'; onHeart(notice); }, // a fill of its own, which the notice has on no other page
+    'readout-card-over-heart': () => onHeart(main.querySelector('.card')), 'readout-chrome-over-heart': () => onHeart(main.querySelector('p.over')),
+    'readout-hairline-label-over-heart': () => onHeart(main.querySelector('[data-hairline-part=label]')),
+    'readout-hairline-line-and-dot-on-heart': () => onHeart(main.querySelector('[data-hairline-id] svg'), -60, 0),
+    'readout-bare-control-over-heart': () => onHeart(main.querySelector('button.bare'), -24, -24),
+    // The panel's box as on 'readout-panel-box-over-heart-paints-nothing-there'; its words begin 4 px in, in the part that is not
+    // filled, on the heart; its button, which has paint of its own, stands 70 px in.
+    'readout-panel-words-over-heart': () => { const pn = main.querySelector('.panel.right') ?? first; pn.style.border = '0'; pn.style.paddingLeft = '4px'; pn.querySelector('button').style.marginLeft = '70px';
+      overHeart('over', 'linear-gradient(to right, transparent 0 60px, #2b3a4a 60px)'); }
+  });
   const overHeart = (where, fill = null) => { const pn = main.querySelector('.panel.right') ?? first, at = host.getBoundingClientRect();
     pn.querySelector('p').textContent = 'Rate 72.'; if (fill) pn.style.background = fill;
     pn.style.right = 'auto'; pn.style.left = '0px'; pn.style.top = '0px';

@@ -168,6 +168,17 @@ test('the cover of the marks stands where nothing is read over the heart: a role
   const clear = still(covered([read(4, 'sheet', LEFT, 9000, 0)]));
   const [fault] = said(clear, page([sheet]));
   assert.equal(fault.result, 'failed'); assert.ok(fault.reason.includes('sheet at or above the medium breakpoint'), fault.reason);
+  // the sentence says it failed by the role fault, names the fault, and says the pictures show no overlap (lead, 5 December 2026,
+  // 7:08 PM MT: "so no reader takes it for paint on the heart")
+  assert.ok(fault.reason.startsWith('failed by a role fault, not by paint on the heart: '), fault.reason);
+  assert.ok(fault.reason.endsWith('; the pictures show no panel painting on the heart\'s shape'), fault.reason);
+  assert.equal(fault.facts.pictures.result, 'satisfied');
+  // where the pictures show nothing either way, it says that instead
+  const [blind] = said(still(covered([read(4, 'sheet', LEFT, 9000, 0)]), null), page([sheet]));
+  assert.equal(blind.result, 'failed');
+  assert.ok(blind.reason.startsWith('failed by a role fault, not by paint on the heart: '), blind.reason);
+  assert.ok(blind.reason.includes('sheet at or above the medium breakpoint'), blind.reason);
+  assert.ok(blind.reason.includes('; whether a panel paints on the heart\'s shape the pictures do not show: no scene readout on this page'), blind.reason);
   // read over the heart, the pictures' sentence stands first
   const [over] = said(still(covered([read(4, 'sheet', OVER, 70000, 2310, [1100, 368, 1129, 470])])), page([sheet]));
   assert.equal(over.result, 'failed'); assert.ok(over.reason.startsWith('1 of the 1 panel(s) on this view paints on the heart\'s shape'), over.reason);
