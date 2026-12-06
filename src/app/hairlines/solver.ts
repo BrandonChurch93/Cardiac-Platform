@@ -294,8 +294,15 @@ const overItsDot = (rail: Rail, box: Box, dot: Pt) => rail === 'left' || rail ==
  * 6 December 2026): a line across the heart is never an answer. The side is the dot's resting x against the middle of
  * the heart's outline box, the box the rails stand off; a dot exactly on the middle is on both sides. No band about the
  * middle: the ruling gives no width for one.
+ *
+ * Words above or below the heart stand only in the half their dot rests in (ruling of the lead the same day, which
+ * narrows the one `overItsDot` holds): a line that runs up or down the heart is never an answer either. The half is the
+ * dot's resting y against the middle of the same box, decided as the side is; a dot exactly on the middle is in both.
  */
-const onItsSide = (rail: Rail, dot: Pt, outline: Box) => rail === 'left' ? dot[0] <= (outline[0] + outline[2]) / 2 : rail === 'right' ? dot[0] >= (outline[0] + outline[2]) / 2 : true;
+const onItsSide = (rail: Rail, dot: Pt, outline: Box) => {
+  const acrossMiddle = (outline[0] + outline[2]) / 2, upMiddle = (outline[1] + outline[3]) / 2;
+  return rail === 'left' ? dot[0] <= acrossMiddle : rail === 'right' ? dot[0] >= acrossMiddle : rail === 'above' ? dot[1] <= upMiddle : dot[1] >= upMiddle;
+};
 
 /** Below is the rail of last resort at a touch size. */
 const lastResort = (rail: Rail, input: Pick<SolveInput, 'touch'>) => !!input.touch && rail === 'below';

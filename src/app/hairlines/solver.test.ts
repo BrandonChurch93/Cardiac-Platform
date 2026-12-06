@@ -880,3 +880,67 @@ describe('a label with no place of its own is hidden alone', () => {
     expect(audit(crowded, answer)).toEqual([]);
   });
 });
+
+// Ruling of the lead, 6 December 2026, 2:14 PM MT, which narrows the ruling of 12:46 PM that day and does not withdraw
+// it: words above the heart stand only for a dot that rests in the upper half of the heart's outline box, words below
+// only for one that rests in the lower half; where that leaves a label no place it is hidden as no-room. A line that runs
+// up the heart is never the answer. The case it was ruled on, measured on the built page that day: FI-4 at 1440 by 1200,
+// 95.6 px beside the main wall for 110 px of words, and "0.29 m/s" stood above the heart, straight over its dot as the
+// 12:46 ruling asks, with a line of about 396 px up the heart from a dot that rests in its lower half.
+//
+// How the half is decided: by the dot's resting y against the middle of the heart's outline box, the mean of its upper
+// and lower edges, as the side is decided by its resting x. Above the middle, the rail above only; below it, the rail
+// below only. A dot exactly on the middle is in both halves and may stand above or below. There is no band about the
+// middle: the ruling gives no height for one, so a dot one pixel off the middle is in its half like any other.
+describe('words above or below the heart stand in the half their dot rests in', () => {
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline, {width: W, height: H} = base.viewport;
+  const sp = resolveSpacing(base), size = labelSize('0.29 m/s', H, b - t), x = (l + r) / 2, middle = (t + b) / 2;
+  // The room left and right of the heart filled the whole height: above and below are all there is.
+  const sides = [{role: 'card', box: [0, 0, l - 2, H] as Box}, {role: 'main', box: [r + 2, 0, W, H] as Box}];
+  const over = {role: 'chrome', box: [0, 0, W, t - 2] as Box}, under = {role: 'card', box: [0, b + 1, W, H] as Box};
+  const one = (dot: Pt, obstacles: SolveInput['obstacles']): SolveInput => ({...base, anchors: [{id: 'a', screen: dot, facing: true}], sizes: {a: size}, obstacles});
+  const rail = (answer: Solution) => boxes(answer).map(p => p.slice(0, 2));
+  const upper: Pt = [x, middle - 40], lower: Pt = [x, middle + 40];
+
+  it('is hidden as no-room where its own half has none, though the other is free straight over or under its dot', () => {
+    // The case: the dot in the lower half, the room under the heart filled, the room above it open.
+    const answer = solve(one(lower, [...sides, under]));
+    expect(answer.shown).toEqual([]);
+    expect(answer.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // And its mirror.
+    expect(solve(one(upper, [...sides, over])).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // With its own half open it stands there, over or under its dot, whatever the other half has.
+    for (const [dot, walls, half] of [[upper, sides, 'above'], [upper, [...sides, under], 'above'], [lower, sides, 'below'], [lower, [...sides, over], 'below']] as const) {
+      const input = one(dot, [...walls]), stands = solve(input);
+      expect(rail(stands)).toEqual([['a', half]]);
+      expect(stands.shown[0].box[0] <= dot[0] && dot[0] <= stands.shown[0].box[2]).toBe(true);
+      expect(audit(input, stands)).toEqual([]);
+    }
+  });
+
+  it('decides the half by the middle of the outline box: a dot on the middle may take either, a dot one pixel off it only its own', () => {
+    expect(rail(solve(one([x, middle], [...sides, under])))).toEqual([['a', 'above']]);
+    expect(rail(solve(one([x, middle], [...sides, over])))).toEqual([['a', 'below']]);
+    expect(solve(one([x, middle + 1], [...sides, under])).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    expect(solve(one([x, middle - 1], [...sides, over])).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    expect(rail(solve(one([x, middle + 1], [...sides, over])))).toEqual([['a', 'below']]);
+    expect(rail(solve(one([x, middle - 1], [...sides, under])))).toEqual([['a', 'above']]);
+  });
+
+  it('does not keep a place in the other half from the answer before', () => {
+    const box: Box = [x - size.width / 2, t - sp.gap - size.height, x + size.width / 2, t - sp.gap];
+    const before: Solution = {shown: [{id: 'a', rail: 'above', box, line: [lower, attachPoint('above', box, sp.pad)]}], hidden: [], kept: 0};
+    // Its own half free: it goes there.
+    const moved = solve(one(lower, sides), before);
+    expect(moved.kept).toBe(0);
+    expect(rail(moved)).toEqual([['a', 'below']]);
+    // Its own half filled: it is hidden, not left with its line up the heart.
+    const hidden = solve(one(lower, [...sides, under]), before);
+    expect(hidden.shown).toEqual([]);
+    expect(hidden.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // The same place is kept for a dot that rests in that half.
+    const kept = solve(one(upper, sides), {...before, shown: [{...before.shown[0], line: [upper, attachPoint('above', box, sp.pad)]}]});
+    expect(kept.kept).toBe(1);
+    expect(kept.shown[0].box).toEqual(box);
+  });
+});
