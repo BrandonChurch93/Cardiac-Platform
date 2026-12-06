@@ -44,6 +44,8 @@ import {firstWord, wordAttribute, wordFor, type Word} from './word';
 const SVG = 'http://www.w3.org/2000/svg';
 const viewKeys: readonly string[] = (config.motion.interactions.find(i => i.n === 23)!.values as {keys: string[]}).keys;
 const touchRadius = config.layout.minTouchPx / 2;
+/** What brings a panel in where the browser moves it: its place, its turn, its size and its fade. Colour and the like bring nothing in. */
+const arrives = ['transform', 'translate', 'rotate', 'scale', 'opacity'];
 const px = (n: number) => String(Math.round(n * 100) / 100);
 
 /** What a piece has in the page: its line, its dot, its text. Each is there only while it paints. */
@@ -81,6 +83,11 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let resting = false;
   /** A scroll has asked for a picture and none has come since: the word is pending meanwhile. */
   let askedAtScroll = false;
+  /**
+   * Whether a picture has been laid out for this screen in this visit, and the wait for panels that are still coming in:
+   * the first layout of a screen waits for them (`comingIn`), and one wait asks for one picture.
+   */
+  let stoodHere = false, waiting: object | null = null;
   /**
    * The last picture, where it said the page is held for study; null on a page that draws. Under a study frame the scene
    * draws no picture for an asking, so what the visitor does there is laid out at once from this one (ruling of the lead,
@@ -189,6 +196,32 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       // What a visitor can see of it: a surface that has scrolled inside a sheet is cut off by the sheet, and the part cut off is in nobody's way.
       const box = clippers(el).reduce<Box>((b, by) => { const c = boxOf(by); return [Math.max(b[0], c[0]), Math.max(b[1], c[1]), Math.min(b[2], c[2]), Math.min(b[3], c[3])]; }, boxOf(el));
       if (box[2] > box[0] && box[3] > box[1]) out.push({role: role!, box});
+    }
+    return out;
+  };
+  /**
+   * The moves that are bringing in what the layer measures, as the browser itself lists them: on each wall in the
+   * labels' way, on each row that names a site, and on their parents up to the main area. One counts while it runs, its
+   * wait before it starts too, where it ends by itself and moves, turns, sizes or fades its element: a fade alone is
+   * still coming in, and a label does not stand before the panel its line runs to can be seen (ruling of the lead,
+   * 7:17:53 AM MT, 6 December 2026). One that never ends, one that is stopped and one of colour alone bring nothing in.
+   * They are read and no more: none is held, ended or changed here, and nothing is written on a panel. A page that
+   * cannot list them has none.
+   */
+  const comingIn = (): Animation[] => {
+    if (typeof document.querySelectorAll !== 'function') return [];
+    const walls = [...document.querySelectorAll('[data-layout-role]')].filter(el => inTheWay(el.getAttribute('data-layout-role')) && el.getAttribute('aria-hidden') !== 'true' && !root.contains(el));
+    const named = [...document.querySelectorAll('[data-hairline-source]')].filter(el => el.closest('[data-layout-role]')?.getAttribute('aria-hidden') !== 'true');
+    const read = new Set<Element>(), out: Animation[] = [];
+    for (const from of [...walls, ...named]) {
+      for (let el: Element | null = from; el && el !== document.body && el !== document.documentElement && !read.has(el); el = el.localName === 'main' ? null : el.parentElement) {
+        read.add(el);
+        for (const move of (el as Element & {getAnimations?: () => Animation[]}).getAnimations?.() ?? []) {
+          const made = move.effect as (AnimationEffect & {getKeyframes?: () => object[]}) | null, end = made?.getComputedTiming().endTime;
+          if (move.playState !== 'running' || typeof end !== 'number' || !Number.isFinite(end)) continue;
+          if (made!.getKeyframes?.().some(frame => arrives.some(name => name in frame))) out.push(move);
+        }
+      }
     }
     return out;
   };
@@ -441,6 +474,23 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     const now = pageTime(drawn);
     if (now === null) { warn(); blank(); return; }
 
+    // The first layout of a screen waits for the panels that are still coming in: no label is laid out against a wall
+    // that is not yet where it will stand, nothing of an earlier screen is left standing, and the word is pending. When
+    // they have come one picture is asked for, once; that picture is laid out and its labels arrive in it. A panel that
+    // moves after that is measured where each picture finds it, as before.
+    if (!stoodHere) {
+      const coming = comingIn();
+      if (coming.length) {
+        blank();
+        if (!waiting) {
+          const mine = waiting = {}, over = () => {};
+          void Promise.all(coming.map(move => move.finished.then(over, over))).then(() => { if (waiting === mine) { waiting = null; soon(); } });
+        }
+        return;
+      }
+      stoodHere = true; waiting = null;
+    }
+
     const wantCap = capHeight(viewport.height, drawn.envelope[3] - drawn.envelope[1]);
     if (wantCap !== cap) {
       cap = wantCap; ratio ||= capShare();
@@ -617,6 +667,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       const next = labelsFor(nextCode, nextState), changed = !first && (nextCode !== code || nextState !== state);
       // No picture has been laid out for this screen yet.
       if (changed || first) { laidOut = false; rowsOwed = rowsInPage(); }
+      // Nor has the new screen stood: its first layout waits for its panels, and a wait for the old screen's asks nothing.
+      if (changed || first) { stoodHere = false; waiting = null; }
       if (changed) {
         const by: Manner = lastInputWasKey ? 'instant' : 'swap';
         const staying = new Set(next.filter(l => labels.some(o => o.id === l.id && o.text === l.text)).map(l => l.id));
@@ -637,6 +689,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     },
     stop() {
       failure?.disconnect(); switching?.disconnect();
+      waiting = null;
       document.removeEventListener(drawnEvent, onDrawn, true);
       document.removeEventListener(PRESS, onPress, true);
       document.removeEventListener(PRESS_END, onPressEnd, true);

@@ -237,8 +237,10 @@ it('writes the word and never takes it off: at each picture, at a picture withou
   // A pointer that comes to a spot or leaves one, and Escape: pending from the asking, where there is a scene to ask (layer.test.ts holds what it does).
   expect(source).toMatch(/const soon = \(\) => \{ if \(!sceneThere\(\)\) return; say\(true\); ask\(\); \};/);
   // And a scroll that asks for a picture: pending from that asking until the picture has come, whoever has the word said meanwhile.
-  expect(source.match(/\bsoon\(\);/g)).toHaveLength(4);
+  // And the panels of a screen that have come in: the first layout waited for them, and is pending from that asking until its picture has come (layer-arrive.test.ts holds what it does).
+  expect(source.match(/\bsoon\(\);/g)).toHaveLength(5);
   expect(source).toMatch(/askedAtScroll = true; soon\(\);/);
+  expect(source).toMatch(/if \(waiting === mine\) \{ waiting = null; soon\(\); \}/);
   expect(source).toMatch(/const word: Word = soon \|\| \(askedAtScroll && sceneThere\(\)\) \? 'pending' : wordFor\(/);
 });
 
