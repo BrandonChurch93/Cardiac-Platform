@@ -9,7 +9,9 @@ export function blackGlassRig(scene:T.Scene){
   const mount=new T.Group(),environment=studio(T,true),lights=new Set<T.Light>();
   let prior:typeof scene.environment=null;
   mount.name='FI-4 amber softboxes';mount.visible=false;scene.add(mount);
-  for(const [x,y,z,power,color] of [[-98,22,-86,5.5,0xff4606],[82,15,-97,8.5,0xff630c]]){
+  // Both sources rake from above and behind. No material, scar-state or
+  // camera-dependent exceptions: the same physical pair lights the mirror.
+  for(const [x,y,z,power,color] of [[-98,66,-86,5.5,0xff4606],[82,45,-97,2.975,0xff630c]]){
     const light=new T.DirectionalLight(color,power);light.position.set(x,y,z);
     light.name='Amber grazing light';mount.add(light,light.target);lights.add(light);
   }
@@ -24,6 +26,7 @@ export function blackGlassRig(scene:T.Scene){
 
 export const blackGlass=`
 uniform sampler2D heartMap;uniform vec2 texel,tipXZ;uniform float floorY,unit;
+uniform vec4 poolRing;uniform vec3 poolReference;
 varying vec3 worldP;varying vec4 mirrorClip;
 void main(){
   if(mirrorClip.w<=0.)discard;
@@ -39,16 +42,23 @@ void main(){
   r+=.13*(texture2D(heartMap,uv+vec2(d.x,0.))+texture2D(heartMap,uv-vec2(d.x,0.))
          +texture2D(heartMap,uv+vec2(0.,d.y))+texture2D(heartMap,uv-vec2(0.,d.y)));
   if(uv.y<0.||uv.y>1.)r=vec4(0.);
-  vec2 pool=(p-vec2(-13.,-24.))/vec2(38.,38.);
-  float diffuse=exp(-dot(pool,pool)*1.25);
-  vec2 hot=(p-vec2(-1.,-6.))/vec2(13.,16.);
-  float focus=exp(-dot(hot,hot)*1.8);
-  // Faint horizontal variation is in physical floor space; it follows the
-  // camera correctly and does not smear the reflected anatomy.
-  float brushed=.87+.13*sin(p.y*2.7+.3*sin(p.x*.17));
-  vec3 lacquer=vec3(.0007,.00065,.0007)+(vec3(.078,.016,.0015)*diffuse+vec3(.31,.081,.006)*focus)*brushed;
+  // A fixed physical footprint: world position evaluated in the FIT reference,
+  // not in this draw's moving view. With no painted ring, light the resting tip.
+  vec2 pool=(p-vec2(0.,3.))/vec2(34.,24.);
+  if(poolRing.z>0.){
+    float depth=poolReference.x-worldP.z;
+    vec2 ref=vec2(worldP.x*poolReference.y,-worldP.y*poolReference.z)/depth;
+    pool=(ref-poolRing.xy)/poolRing.zw;
+  }
+  float rr=dot(pool,pool),support=1.-smoothstep(.20,1.,rr);
+  float diffuse=exp(-rr*2.8)*support,focus=exp(-rr*14.)*support;
+  // No base colour or base alpha, nor any periodic shading: empty glass adds
+  // neither light nor a charcoal screen over the existing room.
+  vec3 lacquer=vec3(.075,.019,.002)*diffuse+vec3(.21,.068,.009)*focus;
   float angle=1.-clamp(normalize(cameraPosition-worldP).y,0.,1.);
   float silver=.64+.25*angle*angle;
-  vec3 col=lacquer*(1.-r.a*.55)+silver*r.rgb;
-  gl_FragColor=vec4(col*pow(boundary,1.8),boundary*(.49+.32*r.a));
+  float reflected=r.a*boundary;
+  if(diffuse<=0.&&reflected<=0.)discard;
+  vec3 col=lacquer*(1.-reflected*.55)+silver*r.rgb*pow(boundary,1.8);
+  gl_FragColor=vec4(col,1.-(1.-.52*diffuse)*(1.-.74*reflected));
 }`;

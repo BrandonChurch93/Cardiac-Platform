@@ -29,14 +29,12 @@ export function studio(T:T3,amberStrips=false){
       const e=Math.pow(Math.abs(v.dot(l.u)/(f*l.w)),4)+Math.pow(Math.abs(v.dot(l.v)/(f*l.h)),4);
       b+=l.power*Math.exp(-e*1.35);
     }
-    // The pair of tall amber softboxes is a study-only addition to the
-    // specular room. Keep every ordinary neutral source and its key intact.
+    // One tall rear-left amber strip, the rim source for B alone. Keep every
+    // ordinary neutral source and its key intact; no second broad right wash.
     let amber=0;
     if(amberStrips&&v.z<0){
-      for(const side of [-1,1]){
-        const face=.79*side*v.x-.613*v.z,u=.613*v.x+.79*side*v.z;
-        if(face>0)amber+=31*Math.exp(-Math.pow(u/(face*.064),4)-Math.pow((v.y-.04)/(face*.65),4));
-      }
+      const face=-.79*v.x-.613*v.z,u=.613*v.x-.79*v.z;
+      if(face>0)amber=7.75*Math.exp(-Math.pow(u/(face*.064),4)-Math.pow((v.y-.04)/(face*.65),4));
     }
     const i=4*(y*W+x);for(let c=0;c<3;c++)a[i+c]=T.DataUtils.toHalfFloat(b*(1-c*.012)+amber*amberColor[c]);a[i+3]=T.DataUtils.toHalfFloat(1);
   }
