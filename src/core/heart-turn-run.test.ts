@@ -370,6 +370,22 @@ describe('the readout\'s grab, in the running scene',()=>{
     expect(read!.by).toBe(by);expect(read!.count).toBe(count);expect(read!.radiusPx).toBeCloseTo(radiusPx,9);
     expect(read!.fromDeg).toBeCloseTo(fromDeg,9);expect(read!.straight).toBe(straight);
   };
+  // What `pointPx` is held against (lead, 9:08 PM MT, 5 December 2026: "worked by the scene's own camera and not by the turn
+  // rule's arithmetic").
+  /** The harness's own arithmetic, with none of the scene's and no matrix. The tangent of half the lens, and the eye's distance
+   * from the box's near wall when it stands face-on. */
+  const HALF=Math.tan(LENS_DEG*Math.PI/360),NEAR_MM=EYE_MM-HALF_DEPTH_MM,MIDDLE_Y=CANVAS.top+CANVAS.height/2;
+  /** The place on the box's near wall under a hand `px` right of the turn's line at `clientY`, the eye face-on; mm of the room. */
+  const wall=(px:number,clientY=300)=>[px/(CANVAS.height/2)*HALF*NEAR_MM,(MIDDLE_Y-clientY)/(CANVAS.height/2)*HALF*NEAR_MM,HALF_DEPTH_MM];
+  /** Where a point of the room is drawn with the eye `azimuth` round, level with the centre: px of the page. */
+  const drawnAt=(point:readonly number[],azimuth:number)=>{
+    const depth=EYE_MM-(point[0]*Math.sin(azimuth)+point[2]*Math.cos(azimuth)),across=point[0]*Math.cos(azimuth)-point[2]*Math.sin(azimuth),perMm=CANVAS.height/2/(depth*HALF);
+    return [LINE_X+across*perMm,MIDDLE_Y-point[1]*perMm];
+  };
+  const key=(s:{host:unknown})=>grab(s)!.pointPx;
+  const stands=(read:NonNullable<ReadoutV2['grab']>['pointPx']|undefined,want:readonly number[])=>{
+    expect(read).not.toBe(null);expect(read).toHaveLength(2);read!.forEach((v,i)=>expect(v,i?'y':'x').toBeCloseTo(want[i],6));
+  };
   it('is null until a hand takes hold; then it states the radius that served, its word and the count, from the taking of hold on',()=>{
     const s=setup();s.ticks(3);expect(grab(s)).toBe(null);
     // From the front, on the box: the tissue's own radius serves. Stated as the hand comes down, before it has moved.
@@ -426,9 +442,14 @@ describe('the readout\'s grab, in the running scene',()=>{
   it('the arrow keys, the reset key and the reset message write nothing to it',()=>{
     const s=setup();s.ticks(3);
     s.doc.canvas.onkeydown!({key:'ArrowRight',preventDefault(){}});s.key(TURN.resetKey);s.send({view:'reset'});s.ticks(3);expect(grab(s)).toBe(null);
-    s.canvas('down',400);s.tick();s.canvas('move',430);s.canvas('up',430);s.ticks(80);const before=grab(s);expect(before!.count).toBe(1);
+    s.canvas('down',400);s.tick();s.canvas('move',430);s.canvas('up',430);s.ticks(80);const before=grab(s),turned=s.turn();expect(before!.count).toBe(1);
     s.doc.canvas.onkeydown!({key:'ArrowRight',preventDefault(){}});s.key(TURN.resetKey);s.send({view:'reset'});s.ticks(Math.ceil(TURN.resetMs/(1000/60))+3);
-    expect(grab(s)).toEqual(before);
+    // Lead, 9:16 PM MT, 5 December 2026: "That line holds the five older keys equal to `before` as now, and holds `pointPx` to an
+    // independent projection of the same point under the eye as it then stands." Nothing was written to the grab; the eye has
+    // moved, and the live key with it.
+    const {pointPx:then,...older}=before!,{pointPx:now,...same}=grab(s)!;
+    expect(Object.keys(older)).toEqual(['radiusPx','by','count','fromDeg','straight']);expect(same).toEqual(older);
+    expect(s.turn()).not.toBeCloseTo(turned,3);stands(then,drawnAt(wall(0),turned));stands(now,drawnAt(wall(0),s.turn()));expect(now).not.toEqual(then);
   });
   // Lead, 8:54 AM MT, 5 December 2026: "What serves at the press: the present view's box; else the last box the scene held, if the
   // layers are the same; else one measure, as today."; "`envelope` where the present view's box served, `envelope-kept` where the last
@@ -468,20 +489,6 @@ describe('the readout\'s grab, in the running scene',()=>{
   // let-go and after a reset the key goes on stating where the last grab's point stands under the live camera"; "No freeze, no
   // null. One test for each: after the let-go, and after a reset, the key still follows the camera."
   describe('pointPx, the point the hand met, under the eye as the last picture left it',()=>{
-    /** The harness's own arithmetic, with none of the scene's and no matrix. The tangent of half the lens, and the eye's distance
-     * from the box's near wall when it stands face-on. */
-    const HALF=Math.tan(LENS_DEG*Math.PI/360),NEAR_MM=EYE_MM-HALF_DEPTH_MM,MIDDLE_Y=CANVAS.top+CANVAS.height/2;
-    /** The place on the box's near wall under a hand `px` right of the turn's line at `clientY`, the eye face-on; mm of the room. */
-    const wall=(px:number,clientY=300)=>[px/(CANVAS.height/2)*HALF*NEAR_MM,(MIDDLE_Y-clientY)/(CANVAS.height/2)*HALF*NEAR_MM,HALF_DEPTH_MM];
-    /** Where a point of the room is drawn with the eye `azimuth` round, level with the centre: px of the page. */
-    const drawnAt=(point:readonly number[],azimuth:number)=>{
-      const depth=EYE_MM-(point[0]*Math.sin(azimuth)+point[2]*Math.cos(azimuth)),across=point[0]*Math.cos(azimuth)-point[2]*Math.sin(azimuth),perMm=CANVAS.height/2/(depth*HALF);
-      return [LINE_X+across*perMm,MIDDLE_Y-point[1]*perMm];
-    };
-    const key=(s:{host:unknown})=>grab(s)!.pointPx;
-    const stands=(read:NonNullable<ReadoutV2['grab']>['pointPx']|undefined,want:readonly number[])=>{
-      expect(read).not.toBe(null);expect(read).toHaveLength(2);read!.forEach((v,i)=>expect(v,i?'y':'x').toBeCloseTo(want[i],6));
-    };
     /** Within the limit the rule keeps the met point under the hand, across: how near, in px. */
     const UNDER_HAND_PX=.001;
     for(const search of ['','?studyFrame=7'])
