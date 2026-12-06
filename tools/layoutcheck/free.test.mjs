@@ -167,6 +167,27 @@ test('the kit\'s books hand back what the watch counted outside the acts on the 
   assert.deepEqual((await w.close('the end of the reading')).outside, {changes: 0, words: 0, replaced: true});
 });
 
+test('with an act between, the figure handed is what was counted since that act\'s quiet; the document\'s whole count is the sum of its rows', async () => {
+  // Lead, 5 December 2026, 10:25 PM MT: `left` is what was counted since the last closing of the books on that document: since
+  // the quiet before the reading, or since the last act's quiet. The audit's figure (freeFirstLoadOf) adds all the first
+  // load's rows. So where the reading made an act on the document it then leaves, the two differ, and both are held here.
+  let n = 5;
+  const first = {quiet: quiet({layerChanges: 0}), settled: null, atReading: null, fallback: {atStart: at(), atEnd: null}};
+  const see = async () => ({watching: true, origin: 7, changes: n, nowMs: 1000, since: [canvas], layerWord: {changes: 0, since: []}});
+  const w = T.workWatch(first, see, async () => ({quiet: quiet({changes: n, layerChanges: 0}), settled: null, atReading: null, fallback: {atStart: at(), atEnd: null}}), async () => at());
+  n = 6;                                              // one change by itself before the press
+  const pressed = await w.act('press', async () => { n = 10; });   // four inside the act's window: the act's own
+  assert.equal(pressed.changes, 4);
+  n = 12;                                             // two by itself after the act's quiet
+  const handed = (await w.close('the load of /b')).outside;
+  assert.deepEqual(handed, {changes: 2, words: 0, replaced: false});
+  assert.deepEqual(w.work.steps.map(s => [s.kind, s.changes]), [['stray', 1], ['act', 4], ['stray', 2]]);
+  const rows = w.work.steps.filter(s => s.kind === 'stray').reduce((sum, s) => sum + s.changes, 0);
+  assert.equal(rows, 3);
+  assert.equal(T.freeFirstLoadOf(x(FREE, freeLooks(), w.work.steps)).changes, 3);
+  assert.notEqual(handed.changes, rows);
+});
+
 test('an address that names no level is not refused for what its readout says of the hold', () => {
   const judge = t => ({load: {tree: t}}), record = {...judge(tree(fb())), still: judge(tree(fb({named: false}, {named: false}))), reduced: judge(tree(fb())),
     readings: {sharp: x(FREE, freeLooks(STEP), [stray(), held()])}};
