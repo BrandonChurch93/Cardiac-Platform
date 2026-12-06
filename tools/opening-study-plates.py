@@ -1,5 +1,5 @@
 """Rebuild six synthetic coronal plates from the project's attributed atlas, not patient scans."""
-import json, struct
+import gzip, json, struct
 from pathlib import Path
 import cv2
 import numpy as np
@@ -38,3 +38,16 @@ for z in [-22,-15,-8,-1,6,13]:
     noise=rng.normal(0,7,(N,N))+cv2.resize(rng.normal(0,12,(14,14)),(N,N),interpolation=cv2.INTER_CUBIC)
     tiles.append(np.clip(plate+np.where(tissue,noise,noise*.12),0,255).astype('uint8'))
 cv2.imwrite(str(root/'src/site/opening-study-plates.jpg'),np.hstack(tiles),[cv2.IMWRITE_JPEG_QUALITY,85])
+
+# The anterior interventricular trunk and its seventeen registered branches.
+# Same triangles as the credited atlas, not a procedural tree. Quantization
+# to 1/256 mm keeps the small local specimen independent of full-detail load.
+coords=[];indices=[];offset=0
+for m in g['meshes']:
+    if not (m['name'].startswith('FJ') and 2631<=int(m['name'][2:6])<=2648):continue
+    p=m['primitives'][0];xyz=accessor(p['attributes']['POSITION'])
+    coords.append((xyz*256).round().astype('<i2'));indices.append((accessor(p['indices']).astype('uint32')+offset).astype('<u2'))
+    offset+=len(xyz)
+ind=np.concatenate(indices)
+data=struct.pack('<II',offset,len(ind))+np.concatenate(coords).tobytes()+ind.tobytes()
+(root/'src/site/opening-study-artery.bin').write_bytes(gzip.compress(data,compresslevel=9,mtime=0))
