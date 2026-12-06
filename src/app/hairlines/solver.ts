@@ -310,6 +310,28 @@ const onItsSide = (rail: Rail, dot: Pt, outline: Box) => {
   return rail === 'left' ? dot[0] <= acrossMiddle : rail === 'right' ? dot[0] >= acrossMiddle : rail === 'above' ? dot[1] <= upMiddle : dot[1] >= upMiddle;
 };
 
+/**
+ * Words left or right of the heart that have no room beside a wall may stand over its upper edge or under its lower
+ * edge: over it only for a dot that rests in the upper half of the heart's outline box, under it only for a dot that
+ * rests in the lower half (ruling of the lead, 3:00 PM MT, 6 December 2026: the same halves as for words above and
+ * below; "a hidden label is better than a line up the heart"). A dot exactly on the middle may go either way.
+ *
+ * The wall is the one the words have gone round: an obstacle that stands in their column, nearer to them across than
+ * `clearance`, and level with their dot at rest. A surface in the column that is not level with the dot asks nothing:
+ * the foot of the screen is under every place beside the heart. Returns the wall the words may not be past and which
+ * of its edges they are past, or null.
+ */
+const pastAWall = (rail: Rail, box: Box, dot: Pt, outline: Box, obstacles: readonly Obstacle[], clearance: number): {role: string, over: boolean} | null => {
+  if (rail !== 'left' && rail !== 'right') return null;
+  const upMiddle = (outline[1] + outline[3]) / 2, words = (box[1] + box[3]) / 2;
+  for (const o of obstacles) {
+    if (box[2] <= o.box[0] - clearance || box[0] >= o.box[2] + clearance || dot[1] < o.box[1] || dot[1] > o.box[3]) continue;
+    if (words < o.box[1] && dot[1] > upMiddle) return {role: o.role, over: true};
+    if (words > o.box[3] && dot[1] < upMiddle) return {role: o.role, over: false};
+  }
+  return null;
+};
+
 /** Below is the rail of last resort at a touch size. */
 const lastResort = (rail: Rail, input: Pick<SolveInput, 'touch'>) => !!input.touch && rail === 'below';
 
@@ -318,7 +340,7 @@ function freeSlots(anchor: Anchor, size: Size, input: SolveInput, sp: Spacing, r
   const {outline} = input.heart, {width: W, height: H} = input.viewport, {width: w, height: h} = size;
   const found: Candidate[] = [], travel = reach(anchor), path = pathOf(anchor);
   const add = (rail: Rail, box: Box) => {
-    if (!overItsDot(rail, box, anchor.screen) || !onItsSide(rail, anchor.screen, outline)) return;
+    if (!overItsDot(rail, box, anchor.screen) || !onItsSide(rail, anchor.screen, outline) || pastAWall(rail, box, anchor.screen, outline, input.obstacles, sp.clearance)) return;
     const line: Seg = [anchor.screen, attachPoint(rail, box, sp.pad)];
     if (allowedAlone(anchor.id, {box, line, travel, path}, input, sp, 1)) found.push({rail, box, line, cost: slotCost(rail, anchor.screen, line[1], sp.slope), kept: false, travel, path});
   };
@@ -404,7 +426,7 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
   // 2. Each label's slots: the one it holds now, if that is still allowed and not stale, then its nearest free ones.
   const keptSlot = ({anchor, size}: {anchor: Anchor, size: Size}): Candidate | null => {
     const before = previous?.shown.find(p => p.id === anchor.id);
-    if (!before || !rails.includes(before.rail) || !overItsDot(before.rail, before.box, anchor.screen) || !onItsSide(before.rail, anchor.screen, input.heart.outline) || Math.abs(before.box[2] - before.box[0] - size.width) >= 0.5 || Math.abs(before.box[3] - before.box[1] - size.height) >= 0.5) return null;
+    if (!before || !rails.includes(before.rail) || !overItsDot(before.rail, before.box, anchor.screen) || !onItsSide(before.rail, anchor.screen, input.heart.outline) || pastAWall(before.rail, before.box, anchor.screen, input.heart.outline, input.obstacles, sp.clearance) || Math.abs(before.box[2] - before.box[0] - size.width) >= 0.5 || Math.abs(before.box[3] - before.box[1] - size.height) >= 0.5) return null;
     const line: Seg = [anchor.screen, attachPoint(before.rail, before.box, sp.pad)], path = pathOf(anchor);
     if (!allowedAlone(anchor.id, {box: before.box, line, travel: reach(anchor), path}, input, sp, 0)) return null;
     return {rail: before.rail, box: before.box, line, cost: slotCost(before.rail, anchor.screen, line[1], sp.slope), kept: true, travel: reach(anchor), path};
@@ -512,6 +534,8 @@ export function audit(input: SolveInput, solution: Solution): string[] {
     const rested = p.rest ?? anchor.screen;
     if (!overItsDot(p.rail, p.box, rested)) out.push(p.rail === 'above' ? 'words above the heart not over their own dot: ' + p.id : 'words below the heart not under their own dot: ' + p.id);
     if (!onItsSide(p.rail, rested, input.heart.outline)) out.push(p.rail === 'left' ? 'words left of the heart for a dot that rests on its right: ' + p.id : p.rail === 'right' ? 'words right of the heart for a dot that rests on its left: ' + p.id : p.rail === 'above' ? 'words above the heart for a dot that rests in its lower half: ' + p.id : 'words below the heart for a dot that rests in its upper half: ' + p.id);
+    const past = pastAWall(p.rail, p.box, rested, input.heart.outline, input.obstacles, sp.clearance);
+    if (past) out.push(past.over ? 'words over ' + past.role + ' for a dot that rests in the heart\'s lower half: ' + p.id : 'words under ' + past.role + ' for a dot that rests in the heart\'s upper half: ' + p.id);
     for (const o of input.obstacles) {
       if (boxesOverlap(p.box, o.box)) out.push('label under ' + o.role + ': ' + p.id);
       if (segmentHitsBox(p.line, o.box)) out.push('line across ' + o.role + ': ' + p.id);
