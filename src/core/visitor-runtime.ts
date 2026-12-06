@@ -7,6 +7,7 @@ import {cardsFailed,cardsOwed as cardsAreOwed,whenCardClaims} from './case-atlas
 import {isFloorRoute, visitorFloorPass} from './visitorFloor';
 import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-detail';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
+import {withChapterPainters} from '../site/chapter-painters/host';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,measureHeart,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutRing,type ReadoutSources} from './scene-readout';
@@ -106,11 +107,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   // The layers in the tissue (src/core/tissue-layers.ts): their term is put in the muscle's program here, at the heart's making and
   // before its first picture. Nothing of theirs is loaded until the heart carries a case and has been drawn once.
   let tissue:ReturnType<typeof tissueLayers>|undefined;
+  let chapterHeld=()=>false;
   const core=new SceneCore(canvas,(t,scene,cfg,options)=>{
     const atlas=makeAtlasHeart(t,scene,cfg,options);
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
-    return {...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}};
+    return withChapterPainters(t,host,atlas,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},config.heart.beat.restBpm,()=>chapterHeld());
   },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];
   const dispose=()=>{for(const release of cleanup.splice(0).reverse())release();};
@@ -159,6 +161,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // on one step (lead, 6:07 PM MT, 4 December 2026): after time off screen, a hidden tab or a long frame the next picture is where
     // the beat has got to, in step with the page's own beat line, with no new event. Nothing is drawn while off screen, as before.
     const controls=beatControls(BEAT_LENGTH_MS);let followed=false;
+    chapterHeld=()=>fixed!==null||!controls.playing();
     // THE LAYERS IN THE TISSUE (kit/02-SUBJECT.md lines 32 and 33; lead, 12:58 AM and 1:22 AM MT, 5 December 2026). What is asked is
     // read from three places: the state the screen asks (`data-heart-state`), the switches that are off (`controls`), and the
     // channel picked in the list (`channel` in the scene event's detail, or `data-channel`). How strongly each layer shows at a
