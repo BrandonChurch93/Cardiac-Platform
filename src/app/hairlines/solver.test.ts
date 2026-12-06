@@ -409,13 +409,12 @@ describe('two things that ride the heart together', () => {
     expect(stepOf(hopping.places!)).toBeGreaterThan(1.5 * swingStep);
     expect(Math.min(...hopping.places!.map((p, k) => distance(p, path(mid)[k])))).toBeGreaterThan(enough);
     expect(solve(two(dot('a', mid), hopping)).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
-    // And never less than the caller says any site of the scene takes (`stepInHand`), though neither of the two takes it.
+    // And no more than that (ruling of the lead, 6 December 2026): what some other site of the scene steps is no rule for these two.
     const stand = two(dot('a', mid), dot('b', [mid[0] + enough, mid[1]]));
-    expect(solve({...stand, stepInHand: swingStep / 2}).hidden).toEqual([]);
-    expect(solve({...stand, stepInHand: 2 * swingStep}).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    expect(solve({...stand, stepInHand: 2 * swingStep} as SolveInput).hidden).toEqual([]);
     // It is asked of two paths only: with a path missing the sum of travels is the rule, and that is not added to.
     const wide = sp.dotSeparation + 2 * far + 1e-6, plain = (a: Anchor): Anchor => ({...a, places: undefined});
-    expect(solve({...two(plain(dot('a', mid)), plain(dot('b', [mid[0] + wide, mid[1]]))), stepInHand: 2 * swingStep}).hidden).toEqual([]);
+    expect(solve(two(plain(dot('a', mid)), plain(dot('b', [mid[0] + wide, mid[1]])))).hidden).toEqual([]);
     // A path of one frame has no step.
     const one = (a: Anchor): Anchor => ({...a, places: a.places!.slice(0, 1)});
     expect(solve(two(one(dot('a', mid)), one(dot('b', [mid[0] + near, mid[1]])))).hidden).toEqual([]);

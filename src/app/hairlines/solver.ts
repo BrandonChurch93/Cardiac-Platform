@@ -95,13 +95,6 @@ export type SolveInput = {
   reservedTravel?: readonly number[],
   /** Where each reserved line's dot end is drawn at each frame of one beat, in the order of `reserved`: `Anchor.places` for that dot. Missing entries have no path. */
   reservedPlaces?: readonly (readonly Pt[] | null | undefined)[],
-  /**
-   * The greatest step any site of the scene takes between two neighbouring frames of the beat, in CSS pixels, the sites
-   * that are not asked for among them. A rule between two paths keeps at least this in hand, and at least the greater of
-   * the two paths' own steps (ruling of the lead, 6 December 2026: a picture may fall between two frames). The solver
-   * holds no number for it. Without it the two paths' own steps are what is kept.
-   */
-  stepInHand?: number,
   limits: {max: number, widthPx: number},
   /** Where labels may stand. Side rails only unless told otherwise. */
   rails?: readonly Rail[],
@@ -182,7 +175,7 @@ type Path = {at: readonly Pt[], step: number};
 /** A path that is whole: at least one frame, every entry a point. */
 const whole = (places: unknown): places is readonly Pt[] => Array.isArray(places) && places.length > 0 && places.every((p: unknown) => Array.isArray(p) && p.length === 2 && isPoint(p as unknown as Pt));
 /** The greatest step a path takes from one frame to the next, the last frame to the first among them. 0 where the path is not whole. */
-export function greatestStep(places: readonly Pt[] | null | undefined): number {
+function greatestStep(places: readonly Pt[] | null | undefined): number {
   if (!whole(places)) return 0;
   let step = 0;
   for (let k = 0; k < places.length; k++) step = Math.max(step, distance(places[k], places[(k + 1) % places.length]));
@@ -193,10 +186,11 @@ function pathOf(a: Pick<Anchor, 'screen' | 'places'>): Path | null {
 }
 /** Two paths that tell of the same moments: both known, with the same number of frames. */
 const together = (a: Path | null, b: Path | null): a is Path => !!a && !!b && a.at.length === b.at.length;
-/** What the caller says any site steps between two frames, when it is a length. */
-const said = (step: number | undefined) => step !== undefined && step > 0 && Number.isFinite(step) ? step : 0;
-/** What a rule between two paths keeps in hand for a picture that falls between two frames: the greater of their steps, and never less than `atLeast`. */
-const inHand = (a: Path, b: Path, atLeast: number) => Math.max(a.step, b.step, atLeast);
+/**
+ * What a rule between two paths keeps in hand for a picture that falls between two frames: the greater of the steps the
+ * two take between neighbouring frames, and nothing of any other site (ruling of the lead, 6 December 2026).
+ */
+const inHand = (a: Path, b: Path) => Math.max(a.step, b.step);
 /** The path of each reserved line's dot end. Worked once for an input: every slot of every label asks. */
 const reservedPathsOf = new WeakMap<SolveInput, (Path | null)[]>();
 function reservedPaths(input: SolveInput): (Path | null)[] {
@@ -208,11 +202,11 @@ function reservedPaths(input: SolveInput): (Path | null)[] {
 /**
  * Two dots the beat could bring closer than `separation`: they would read as one dot. Where both paths are known the
  * question is asked of each frame and of rest, with both dots where that moment puts them and a step in hand
- * (`inHand`; `stepInHand` is `SolveInput.stepInHand`). Where either is not, the dots are taken to move straight at each other by the whole of both travels.
+ * (`inHand`). Where either is not, the dots are taken to move straight at each other by the whole of both travels.
  */
-export function dotsShare(a: Pick<Anchor, 'screen' | 'travel' | 'places'>, b: Pick<Anchor, 'screen' | 'travel' | 'places'>, separation: number, stepInHand?: number): boolean {
+export function dotsShare(a: Pick<Anchor, 'screen' | 'travel' | 'places'>, b: Pick<Anchor, 'screen' | 'travel' | 'places'>, separation: number): boolean {
   const pa = pathOf(a), pb = pathOf(b);
-  if (together(pa, pb)) return pa.at.some((at, k) => distance(at, pb!.at[k]) < separation + inHand(pa, pb!, said(stepInHand)));
+  if (together(pa, pb)) return pa.at.some((at, k) => distance(at, pb!.at[k]) < separation + inHand(pa, pb!));
   return distance(a.screen, b.screen) < separation + reach(a) + reach(b);
 }
 /** A dot the beat could carry under something that may not be crossed. */
@@ -259,22 +253,22 @@ function allowedAlone(id: string, c: {box: Box, line: Seg, travel: number, path:
   for (let k = 0; k < reserved.length; k++) {
     const r = reserved[k], far = reach({travel: input.reservedTravel?.[k]}), path = paths[k];
     // Line against line. Both ride the heart: with both paths known, each frame is asked with both lines as it draws them.
-    if (together(c.path, path)) { if (linesNear(c.path, c.line[1], path!, r[1], apart, said(input.stepInHand))) return false; }
+    if (together(c.path, path)) { if (linesNear(c.path, c.line[1], path!, r[1], apart)) return false; }
     else if (segmentDistance(c.line, r) < apart + c.travel + far) return false;
     // The other line against these words, which stand still.
-    if (lineHitsWords(r, path, far, c.box, sp.lineClearance * slack, said(input.stepInHand))) return false;
+    if (lineHitsWords(r, path, far, c.box, sp.lineClearance * slack)) return false;
   }
   return true;
 }
 
 /** Two lines whose dot ends ride the heart, each to its own fixed far end: nearer than `apart` and a step in hand at some frame or at rest. */
-const linesNear = (a: Path, aEnd: Pt, b: Path, bEnd: Pt, apart: number, atLeast: number) => a.at.some((at, i) => segmentDistance([at, aEnd], [b.at[i], bEnd]) < apart + inHand(a, b, atLeast));
+const linesNear = (a: Path, aEnd: Pt, b: Path, bEnd: Pt, apart: number) => a.at.some((at, i) => segmentDistance([at, aEnd], [b.at[i], bEnd]) < apart + inHand(a, b));
 /**
  * A line against words, which stand still: wherever the line's path puts it at a frame or at rest, with its own step in
- * hand and never less than `atLeast`; or, with no path, anywhere within its travel.
+ * hand; or, with no path, anywhere within its travel.
  */
-const lineHitsWords = (line: Seg, path: Path | null, travel: number, words: Box, clear: number, atLeast: number) =>
-  path ? path.at.some(at => segmentHitsBox([at, line[1]], inflate(words, clear + Math.max(path.step, atLeast)))) : segmentHitsBox(line, inflate(words, clear + travel));
+const lineHitsWords = (line: Seg, path: Path | null, travel: number, words: Box, clear: number) =>
+  path ? path.at.some(at => segmentHitsBox([at, line[1]], inflate(words, clear + path.step))) : segmentHitsBox(line, inflate(words, clear + travel));
 
 /** Rules two labels must meet together. Two kept slots only have to stay clear; a pair with a fresh slot keeps full clearance. */
 function allowedTogether(a: Candidate, b: Candidate, input: SolveInput, sp: Spacing): boolean {
@@ -282,10 +276,9 @@ function allowedTogether(a: Candidate, b: Candidate, input: SolveInput, sp: Spac
   if (boxesOverlap(inflate(a.box, sp.clearance * slack), b.box)) return false;
   const apart = slack ? sp.lineClearance : input.limits.widthPx + 1e-6;
   // Both lines ride the heart: with both paths known, each frame is asked with both lines as it draws them.
-  const atLeast = said(input.stepInHand);
-  if (together(a.path, b.path)) { if (linesNear(a.path, a.line[1], b.path!, b.line[1], apart, atLeast)) return false; }
+  if (together(a.path, b.path)) { if (linesNear(a.path, a.line[1], b.path!, b.line[1], apart)) return false; }
   else if (segmentDistance(a.line, b.line) < apart + a.travel + b.travel) return false;
-  if (lineHitsWords(a.line, a.path, a.travel, b.box, sp.lineClearance * slack, atLeast) || lineHitsWords(b.line, b.path, b.travel, a.box, sp.lineClearance * slack, atLeast)) return false;
+  if (lineHitsWords(a.line, a.path, a.travel, b.box, sp.lineClearance * slack) || lineHitsWords(b.line, b.path, b.travel, a.box, sp.lineClearance * slack)) return false;
   return true;
 }
 
@@ -370,7 +363,7 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
     else if (!size || !(size.width > 0) || !(size.height > 0)) hide('no-size');
     else if (!isPoint(anchor.screen) || !pointInBox(anchor.screen, screen)) hide('off-screen');
     else if (dotCovered(anchor, input.obstacles)) hide('covered');
-    else if (eligible.some(e => dotsShare(e.anchor, anchor, sp.dotSeparation, input.stepInHand)) || reserved.some((r, k) => dotsShare({screen: r[0], travel: input.reservedTravel?.[k], places: input.reservedPlaces?.[k]}, anchor, sp.dotSeparation, input.stepInHand))) hide('shared-dot');
+    else if (eligible.some(e => dotsShare(e.anchor, anchor, sp.dotSeparation)) || reserved.some((r, k) => dotsShare({screen: r[0], travel: input.reservedTravel?.[k], places: input.reservedPlaces?.[k]}, anchor, sp.dotSeparation))) hide('shared-dot');
     else if (eligible.length >= room) hide('over-limit');
     else eligible.push({anchor, size});
   }

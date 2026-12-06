@@ -15,7 +15,7 @@ import {bandQueries} from '../panelLayout';
 import {config} from '../routes';
 import {isBox, isPoint, pointInBox, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
 import type {Label} from './labels';
-import {dotCovered, dotsShare, follow, greatestStep, resolveSpacing, solve, type Rail, type Size, type Solution, type SolveInput, type SpotAt} from './solver';
+import {dotCovered, dotsShare, follow, resolveSpacing, solve, type Rail, type Size, type Solution, type SolveInput, type SpotAt} from './solver';
 
 /** The name of the scene's event, dispatched on the heart's element after each frame it draws. */
 export const drawnEvent = 'priorbeat:drawn';
@@ -272,13 +272,6 @@ export type Layout = {
 /** The two rails beside the heart, then a row above and below it where a rail has no room (ruling of the lead, provisional). */
 export const rails: readonly Rail[] = ['left', 'right', 'above', 'below'];
 
-/**
- * The greatest step any site of the scene takes between two neighbouring frames of the beat, the sites no label asks for
- * among them: what every rule between two paths keeps in hand (ruling of the lead, 6 December 2026). 0 where the scene
- * gave no path.
- */
-export const stepInHand = (anchors: readonly {places?: readonly Pt[] | null}[]): number => anchors.reduce((most, a) => Math.max(most, greatestStep(a.places)), 0);
-
 /** Everything about a frame that the layout depends on, as one string. Equal strings give equal layouts, so a layout is solved once per pose. */
 export function layoutKey(scene: Scene): string {
   const round = (n: number) => Math.round(n * 100) / 100;
@@ -289,7 +282,6 @@ export function layoutKey(scene: Scene): string {
     scene.labels.map(l => { const a = drawn.anchors.find(x => x.id === l.anchor); return [l.id, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), seen(a), path(a)] : null, scene.sizes[l.id]?.width, scene.sizes[l.id]?.height]; }),
     scene.panels.map(p => [p.role, ...p.box.map(round)]),
     scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), r.panel ? r.panel.map(round) : null, r.middle ? r.middle.flat().map(round) : null, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), seen(a), path(a)] : null]; }),
-    round(stepInHand(drawn.anchors)),
     scene.rails ?? rails,
     (scene.spots ?? []).map(s => [s.id, round(s.screen[0]), round(s.screen[1]), round(s.travel ?? 0)]), !!scene.touch,
     scene.mediumOrWider ?? scene.viewport.width >= config.layout.breakpoints.medium,
@@ -309,7 +301,7 @@ export function layOut(scene: Scene, previous: Solution | null = null): Layout {
     viewport, heart: {outline: drawn.envelope, centre: [(l + r) / 2, (t + b) / 2]}, anchors, sizes: scene.sizes,
     obstacles: scene.panels.filter(p => isBox(p.box)), reserved: sources.map(s => s.line), reservedTravel: sources.map(s => s.travel),
     // Where the scene says where the beat puts each dot, two things on the heart are judged frame by frame (solver.ts).
-    reservedPlaces: sources.map(s => s.places), stepInHand: stepInHand(drawn.anchors),
+    reservedPlaces: sources.map(s => s.places),
     limits: {max: config.layout.hairlines.max, widthPx: config.layout.hairlines.widthPx}, rails: scene.rails ?? rails,
     // The least distance from a spot to words and to a line is half the least touch size (ruling of the lead): the
     // reach of a finger whose middle is on the spot. One key holds that size; there is no second number.
@@ -363,9 +355,9 @@ export function spotsAtRest(spots: readonly Spot[], labels: readonly Label[], an
 type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean, visibleThroughBeat?: boolean | null, places?: readonly Pt[]};
 /**
  * What already holds places on the tissue: how close two dots may come, the dots of the panel rows' lines (each with its
- * path where the scene gave one), and the step two paths keep in hand (`stepInHand`), which is the layout's own.
+ * path where the scene gave one).
  */
-export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number, places?: readonly Pt[]}[], stepInHand?: number};
+export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number, places?: readonly Pt[]}[]};
 
 /** The smallest distance between two dots for these labels at their measured sizes: the solver's own. */
 export function separationOf(labels: readonly Label[], sizes: Readonly<Record<string, Size>>): number {
@@ -384,7 +376,7 @@ export function spotsFor(labels: readonly Label[], anchors: readonly SpotAnchor[
   const screen: Box = [0, 0, viewport.width, viewport.height], out: Spot[] = [];
   const obstacles = panels.filter(p => isBox(p.box));
   const resting = (a: SpotAnchor) => ({screen: a.rest ?? a.screen, travel: a.travel, places: a.rest ? a.places : undefined});
-  const share = (t: {screen: Pt, travel?: number, places?: readonly Pt[]}, a: SpotAnchor) => dotsShare(t, resting(a), held.separation, held.stepInHand);
+  const share = (t: {screen: Pt, travel?: number, places?: readonly Pt[]}, a: SpotAnchor) => dotsShare(t, resting(a), held.separation);
   const stands = (a: SpotAnchor | undefined): a is SpotAnchor => !!a && seen(a) && isPoint(a.screen) && isPoint(resting(a).screen) && pointInBox(resting(a).screen, screen) && !dotCovered(resting(a), obstacles);
   // The dots whose place is taken before any spot is asked for, in the solver's order: labels at load, then rows' lines.
   const taken: {screen: Pt, travel?: number, places?: readonly Pt[]}[] = [];

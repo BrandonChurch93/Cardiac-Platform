@@ -788,34 +788,36 @@ describe('where the scene says each site\'s places through the beat (ruling of t
     const rows: SourceRow[] = [{anchor: 'row', box: [900, 300, 1200, 330], panel: [880, 100, 1260, 700]}];
     const scene = sceneOf([a, b, row, other], [label('a', '0.65 m/s'), label('b', '0.29 m/s')], rows, [{role: 'main', box: [880, 100, 1260, 700]}]);
 
-    it('gives each label\'s dot its path, each row\'s line its dot\'s path, and the greatest step of any site', () => {
+    it('gives each label\'s dot its path and each row\'s line its dot\'s path, and nothing of a site that is not asked for', () => {
       const {input, sources} = layOut(scene);
       expect(input.anchors.map(x => x.places)).toEqual([a.placesThroughBeat, b.placesThroughBeat]);
       expect(sources.map(s => s.places)).toEqual([row.placesThroughBeat]);
       expect(input.reservedPlaces).toEqual([row.placesThroughBeat]);
-      expect(input.stepInHand).toBe(stepOf(other.placesThroughBeat));
-      expect(input.stepInHand).toBeGreaterThan(stepOf(a.placesThroughBeat));
+      // The step a rule keeps in hand is the two things' own (ruling of the lead, 6 December 2026): the leaping site tells the solver nothing.
+      expect(stepOf(other.placesThroughBeat)).toBeGreaterThan(stepOf(a.placesThroughBeat));
+      expect(input).not.toHaveProperty('stepInHand');
+      expect(layOut(sceneOf([a, b, row, site('other', other.rest)], scene.labels, rows, scene.panels)).solution).toEqual(layOut(scene).solution);
       // Rest and travel are given as before.
       expect(input.anchors.map(x => [x.screen, x.travel])).toEqual([[a.rest, a.travel], [b.rest, b.travel]]);
       expect(input.reservedTravel).toEqual([row.travel]);
     });
 
-    it('gives none where the scene gave none, and then no step', () => {
+    it('gives none where the scene gave none', () => {
       const {input, sources} = layOut(sceneOf([a, b, row, other].map(without), scene.labels, rows, scene.panels));
       expect(input.anchors.map(x => x.places)).toEqual([undefined, undefined]);
       expect(sources.map(s => s.places)).toEqual([undefined]);
       expect(input.reservedPlaces).toEqual([undefined]);
-      expect(input.stepInHand).toBe(0);
+      expect(input).not.toHaveProperty('stepInHand');
     });
 
-    it('solves again when a path changes, a row\'s or the step of a site not asked for among them, and not through the beat', () => {
+    it('solves again when a path changes, a row\'s among them, and not for a site that is not asked for, nor through the beat', () => {
       const key = layoutKey(scene), moved = (s: ReturnType<typeof site>, k: number, by: number) => ({...s, placesThroughBeat: s.placesThroughBeat.map((p, i): P => i === k ? [p[0] + by, p[1]] : p)});
       // One place of a path, a pixel aside at the frame that is not its farthest, so that nothing else of the site changes.
       const inward = (s: ReturnType<typeof site>) => { const changed = moved(s, 3, 1); expect(reachOf(s.rest, changed.placesThroughBeat)).toBe(s.travel); return changed; };
       expect(layoutKey(sceneOf([inward(a), b, row, other], scene.labels, rows, scene.panels))).not.toBe(key);
       expect(layoutKey(sceneOf([a, b, inward(row), other], scene.labels, rows, scene.panels))).not.toBe(key);
       const slower = site('other', other.rest, k => k % 2 ? [0, 39] : [0, 0]);
-      expect(layoutKey(sceneOf([a, b, row, slower], scene.labels, rows, scene.panels))).not.toBe(key);
+      expect(layoutKey(sceneOf([a, b, row, slower], scene.labels, rows, scene.panels))).toBe(key);
       // Through the beat only `screen` changes.
       for (let k = 1; k < frames; k++) expect(layoutKey(sceneOf([a, b, row, other].map(s => ({...s, screen: s.placesThroughBeat[k]})), scene.labels, rows, scene.panels))).toBe(key);
     });
@@ -863,9 +865,9 @@ describe('where the scene says each site\'s places through the beat (ruling of t
     it('offers a spot whose dot rides with the dot of a label at load and never comes nearer than the least distance and a step', () => {
       expect(offered([load, near].map(without))).toEqual([]);
       expect(offered([load, near])).toEqual(['near']);
-      // Not when one frame brings them together, and not when the step to keep in hand is more than their distance leaves.
+      // Not when one frame brings them together. What some other site steps is no rule for these two.
       expect(offered([load, site('near', near.rest, k => k === 9 ? [-3.5 * separation, 0] : [0, 0])])).toEqual([]);
-      expect(offered([load, near], {stepInHand: 3.5 * separation})).toEqual([]);
+      expect(offered([load, near], {stepInHand: 3.5 * separation})).toEqual(['near']);
     });
 
     it('offers none beside the dot of a panel row\'s line unless the two paths keep them apart', () => {
@@ -876,8 +878,8 @@ describe('where the scene says each site\'s places through the beat (ruling of t
 
     it('agrees with the solver: a spot that is offered has its label shown when it is asked for, and one that is not would have been hidden', () => {
       for (const anchors of [[load, near], [load, near].map(without), [load, site('near', near.rest, k => k === 9 ? [-3.5 * separation, 0] : [0, 0])]]) {
-        const scene = sceneOf(anchors, labels), stepInHand = layOut(scene).input.stepInHand;
-        const spot = ids(spotsFor(labels, scene.drawn.anchors, [], viewport, {separation: separationOf(labels, scene.sizes), stepInHand})).includes('near');
+        const scene = sceneOf(anchors, labels);
+        const spot = ids(spotsFor(labels, scene.drawn.anchors, [], viewport, {separation: separationOf(labels, scene.sizes)})).includes('near');
         expect(layOut(scene).solution.shown.some(p => p.id === 'near')).toBe(spot);
       }
     });
