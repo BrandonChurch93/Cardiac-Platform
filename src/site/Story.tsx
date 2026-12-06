@@ -53,7 +53,7 @@ function typePaths(boxes:TypeBox[],top:number,bottom:number,width:number){
     let at=-1,best=Infinity;corners.forEach((c,i)=>{const n=tree.cost[i]+length(c,p);if(n<best&&clear(c,p)){best=n;at=i;}});
     if(at<0)return null;
     const path=[p];while(at>=0){path.unshift(corners[at]);at=tree.prev[at];}return [s,...path];
-  };return {clear,join};
+  };return join;
 }
 // Cache type bounds, never tissue positions. Geometry changes withdraw the
 // old ink immediately; only the scene's next drawn picture can restore it.
@@ -62,7 +62,7 @@ function caseLettering(root:HTMLElement,chapter:HTMLElement){
   const ink=Array.from(root.querySelectorAll<SVGGElement>('.pb-case-leaders g')).map(g=>({
     g,path:g.querySelector('path')!,dot:g.querySelector('circle')!}));
   const nav=root.querySelector('.pb-navbar')!;
-  type Start={x:number;y:number;lane?:number};
+  type Start={x:number;y:number};
   let starts:(Start|null)[]=[],top=0,bottom=0,width=0,phone=false;
   let scene:TypeBox|null=null;
   let route:ReturnType<typeof typePaths>|undefined;
@@ -79,16 +79,16 @@ function caseLettering(root:HTMLElement,chapter:HTMLElement){
       if(b>y)boxes.push({left:r.left-3,right:r.right+3,top:y-3,bottom:b+3});};
     starts=groups.map((g,i)=>{
       const b=g.getBoundingClientRect(),whole=b.top>=typeTop&&b.bottom<=typeBottom&&b.left>=0&&b.right<=width;
-      g.toggleAttribute('data-withdrawn',!whole);if(!whole)return null;
+      g.toggleAttribute('data-withdrawn',!whole);if(!whole||phone)return null;
       const num=g.querySelector('dd')!,words=g.querySelector('dt')!,range=document.createRange();
       range.selectNodeContents(num);const n=range.getBoundingClientRect();
       range.selectNodeContents(words);const label=range.getBoundingClientRect();
       block(n);block(label);
-      const right=phone?i%2===1:parked||i<3;
+      const right=parked||i<3;
       const x=right?n.right+6:n.left-6,y=n.top+n.height*.63;
-      if(phone)return {x,y,lane:right?width-4-(i>>1)*4:4+(i>>1)*4};
       return {x,y};
     });
+    if(phone)return;
     const range=document.createRange();
     for(const el of chapter.querySelectorAll(':scope > div:first-child > :is(h2,p,a,div:first-child)')){
       range.selectNodeContents(el);for(const b of range.getClientRects())block(b);
@@ -110,7 +110,7 @@ function caseLettering(root:HTMLElement,chapter:HTMLElement){
   }
   const draw=(event:Event)=>{
     const host=event.target,d=(event as CustomEvent<CasePicture>).detail;
-    if(!(host instanceof HTMLElement)||host.id!=='priorbeat-heart')return;
+    if(phone||!(host instanceof HTMLElement)||host.id!=='priorbeat-heart')return;
     const home=root.dataset.activeSection==='S-7'&&host.dataset.section==='S-7'&&!host.dataset.screen&&d?.atHome===true;
     for(const [i,{g,path,dot}] of ink.entries()){
       const s=starts[i],a=home&&Array.isArray(d.anchors)?d.anchors.find(p=>p.id===caseSites[i]):null;
@@ -122,12 +122,7 @@ function caseLettering(root:HTMLElement,chapter:HTMLElement){
         g.removeAttribute('data-present');continue;
       }
       const [x,y]=p,start:Point=[s.x,s.y];
-      let points:Point[]|null|undefined;
-      if(s.lane!==undefined){
-        const gutter:Point[]=[start,[s.lane,s.y],[s.lane,y],p];
-        if(gutter.slice(1).every((v,j)=>route?.clear(gutter[j],v)))points=gutter;
-      }
-      points??=route?.join(start,p);
+      const points=route?.(start,p);
       if(!points){g.removeAttribute('data-present');continue;}
       path.setAttribute('d',points.map((v,i)=>(i?'L':'M')+v.join(' ')).join(' '));
       dot.setAttribute('cx',String(x));dot.setAttribute('cy',String(y));

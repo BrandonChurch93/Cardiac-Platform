@@ -84,8 +84,7 @@ html:has(.pb-story) {
 .pb-case-leaders circle { fill: #fffdf7; }
 .pb-case-figures > [data-withdrawn] { visibility: hidden; }
 @media (max-width: 650px) {
-  .pb-case-leaders path { stroke-width: .8; stroke-opacity: .53; }
-  .pb-case-leaders circle { r: 2px; }
+  .pb-case-leaders { display: none; }
 }
 .pb-story #s-7 { padding: 0; overflow: clip; }
 .pb-story #s-7 > :first-child { position: relative; width: 100%; max-width: none; height: 100svh; pointer-events: none; }

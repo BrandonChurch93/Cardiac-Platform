@@ -90,3 +90,22 @@ test('case figures arrive whole and leaders report the current drawn tissue only
     assert.equal(Object.keys(await page.evaluate(()=>{caseFrame(600);return leaders()})).length,5);
   });
 });
+
+test('the stacked phone keeps the five recorded figures without leader or dot ink',async t=>{
+  const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'error'});
+  t.after(()=>server.close());await server.listen();
+  const browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME??'/opt/pplx-chromium/chrome',
+    args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  t.after(()=>browser.close());const page=await browser.newPage({viewport:{width:390,height:844}});
+  await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/?tier=balanced');
+  await page.waitForSelector('#priorbeat-heart[data-surface-detail="full"]');await page.evaluate(()=>document.fonts.ready);
+  for(const mode of ['no-preference','reduce']){
+    await page.emulateMedia({reducedMotion:mode});
+    const n=await page.evaluate(async()=>{
+      scrollBy({top:document.querySelector('#s-7').getBoundingClientRect().top,behavior:'instant'});
+      for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);
+      document.querySelector('#priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:controls',{detail:{transport:'pause',positionMs:600}}));
+      return [[...document.querySelectorAll('.pb-case-figures > div')].filter(g=>getComputedStyle(g).visibility==='visible').length,
+        document.querySelectorAll('[data-case-site][data-present]').length];});
+    assert.deepEqual(n,[5,0]);}
+});
