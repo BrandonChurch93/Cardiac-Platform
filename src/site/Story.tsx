@@ -7,6 +7,7 @@ import {approvedPlan} from '../app/caseSession';
 import {Arrow,DemoChip,Mark,Stage} from '../ui/chrome';
 import css from '../ui/room.module.css';
 import storyFrame from './story-frame.css?inline';
+import {bindOpeningNav} from './opening-nav';
 import {arrange,fixed,marker} from '../app/panelLayout';
 import {useBand} from '../app/useBand';
 import {reducedMotion,watchReducedMotion} from '../core/reduced-motion';
@@ -16,6 +17,14 @@ type Props={active:Section,slot:(el:HTMLElement|null)=>void,open:(invoker:HTMLBu
 const labels=['Introduction','Acquisition','Structure','Rhythm','Flow','Planning','Case record','Handoff'];
 const links=['IN-2','TW-1','FI-9','FI-4','FI-7','PL-2','HO-2','IN-2'];
 const caseSites=['s7-slices','s7-points','s7-loops','s7-lines','s7-after'] as const;
+// Keep the signed-out and hydrated heading identical. Group at the space
+// nearest the middle; CSS sizes the column from the wider actual text run.
+function OpeningPhrases({title}:{title:string}){
+  const spaces=Array.from(title.matchAll(/ /g),m=>m.index!);
+  if(!spaces.length)return <span>{title}</span>;
+  const mid=title.length/2,at=spaces.reduce((a,b)=>Math.abs(a-mid)<=Math.abs(b-mid)?a:b);
+  return <><span>{title.slice(0,at)}</span>{' '}<span>{title.slice(at+1)}</span></>;
+}
 function CaseLeaders(){
   return <svg className="pb-case-leaders" aria-hidden="true" focusable="false">{caseSites.map(id=>
     <g key={id} data-case-site={id}><path/><circle r="3.2"/></g>)}</svg>;
@@ -172,6 +181,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
     current.selected==='sketch'?'Return to your wall sketch':'Open your plan workspace';
   const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
   const story=React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(()=>{if(story.current)return bindOpeningNav(story.current);},[]);
   React.useLayoutEffect(()=>{
     const root=story.current;if(!root||index<5)return;
     const frame=root.querySelector<HTMLElement>('.pb-frame')!,casePage=root.querySelector<HTMLElement>('#s-7')!;
@@ -237,7 +247,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
     <div className={css.stickyStage+' pb-frame'}><Stage nativeHero useSlot={slot} code={active.code} state={active.heartState} caption="A three-dimensional heart with branching vessels on its outer surface."/></div>
     <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} data-current={i===index?'':undefined} className={css.chapter} aria-labelledby={'title-'+s.code}>
       <div className={css.chapterCopy}><div className={css.eyebrow}><i className={css.light}/> {String(i+1).padStart(2,'0')} <b>/</b> {labels[i]}</div>
-        {i===0?<h1 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
+        {i===0?<h1 id={'title-'+s.code} tabIndex={-1}><OpeningPhrases title={s.headline}/></h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
         {s.code==='S-7'?<><CaseFigures section={s}/><p>{word('demo-data-site')}</p></>:<p>{fill(s.line,s.values)}</p>}
         {s.code==='S-8'&&<RecordedPlanSheet/>}
         {s.code==='S-6'&&<div className={css.embedded+' pb-preview'}><div className="pb-preview-actions"><small>{word('live-application')}</small><button type="button" className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/></div>}
