@@ -187,7 +187,7 @@ export function linearColor(hex:string):[number,number,number]{
 
 type Material={onBeforeCompile:(shader:{uniforms:Record<string,unknown>;vertexShader:string;fragmentShader:string},renderer:never)=>void;customProgramCacheKey:()=>string};
 // The exposed lean wall on the right flank turns past the study key. In the
-// story only, return some of that incident light on the tissue side of the
+// visitor's site and application, return some incident light on the tissue side of the
 // terminator. The window is in atlas rest mm, not the camera or the chart.
 // The native muscle and collagen bound the return even under the scar stain.
 const flankLight=`
@@ -206,15 +206,15 @@ const flankLight=`
 /** Put the term in a tissue material's program, the patch's fade and each layer's edge by the curves named (config look.layers).
  * Call it before the material is first drawn. The material's own making of its program runs first, untouched; if the lines the
  * term hangs on are not there, or a curve's name is not known, the program is left as the heart made it and `carried()` says so. */
-export function carryTerm(material:Material,uniforms:TermUniforms,curves:TermCurves,siteFlank?:()=>boolean):{carried():boolean|null}{
+export function carryTerm(material:Material,uniforms:TermUniforms,curves:TermCurves,visitorFlank?:()=>boolean):{carried():boolean|null}{
   const made=material.onBeforeCompile,key=material.customProgramCacheKey;let carried:boolean|null=null;
   material.onBeforeCompile=function(shader,renderer){
     made.call(this,shader,renderer);
     const both=withTerm(shader.vertexShader,shader.fragmentShader,curves);carried=both!==null;if(!both)return;
     Object.assign(shader.uniforms,uniforms);shader.vertexShader=both.vertexShader;
-    shader.fragmentShader=siteFlank?.()?both.fragmentShader.replace('#include <aomap_fragment>',flankLight+'#include <aomap_fragment>'):both.fragmentShader;
+    shader.fragmentShader=visitorFlank?.()?both.fragmentShader.replace('#include <aomap_fragment>',flankLight+'#include <aomap_fragment>'):both.fragmentShader;
   };
-  material.customProgramCacheKey=function(){return key.call(this)+TERM_KEY+[curves.patch,curves.scar,curves.channels].map(String).join('/')+(siteFlank?.()?'/site-flank-v1':'');};
+  material.customProgramCacheKey=function(){return key.call(this)+TERM_KEY+[curves.patch,curves.scar,curves.channels].map(String).join('/')+(visitorFlank?.()?'/visitor-flank-v1':'');};
   return {carried:()=>carried};
 }
 
