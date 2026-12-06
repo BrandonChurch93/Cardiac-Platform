@@ -513,6 +513,31 @@
 .panelFoot .workflow{flex-wrap:wrap;column-gap:8px;padding-top:10px}
 .panelFoot .limitsLink{display:inline-flex;align-items:center;justify-self:end;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
 .panelFoot>details{margin-top:8px}
+@media(min-width:1440px) and (min-height:840px){
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead{
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .55em;margin:0;line-height:1.05
+  }
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead>.eyebrow{flex-basis:100%}
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead h1{font-size:max(var(--text-min),1.6svh);line-height:1.15;letter-spacing:-.02em;margin:0}
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead small{margin:0}
+  .workmain[data-room] [data-case-home]>.rightWing>.pane{flex:none;overflow:visible}
+  .workmain[data-room] [data-case-home]>.rightWing .instrument{font-size:max(12px,var(--text-min));line-height:1.05}
+  .workmain[data-room] [data-case-home]>.rightWing [data-case-reading]:hover{background:none}
+  .workmain[data-room]>[data-case-utilities]{
+    position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:clamp(12px,1.5vw,36px);
+    min-height:var(--touch);border-top:1px solid var(--line);font-size:max(14px,var(--text-min));color:var(--muted)
+  }
+  [data-case-utilities]>.textLink{border:0!important;width:auto;color:var(--muted)!important;margin:0}
+  [data-case-utilities]>.workflow{flex:none;gap:clamp(12px,1.4vw,32px);padding:0}
+  [data-case-utilities]>.limitsLink{display:inline-flex;align-items:center;margin-inline-start:auto}
+  [data-case-utilities]>details{margin:0;border:0}
+  [data-case-utilities]>details>summary{display:list-item;align-content:center;min-height:var(--touch);padding:0;cursor:pointer}
+  [data-case-utilities]>details[open]{
+    position:absolute;bottom:0;right:0;z-index:2;width:min(52ch,48vw);border:1px solid var(--line);
+    border-radius:8px;background:var(--bg);padding:12px 18px
+  }
+  [data-case-utilities]>details[open]:first-child{left:0;right:auto}
+}
 /* At medium the foot's items stand first in the row under the top line (.folds), one
    touch high, on one line; the row ends at the right with the fold chips. */
 .footRow{display:flex;align-items:flex-start;gap:8px}

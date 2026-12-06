@@ -13,6 +13,7 @@ import {CaseContext} from './SessionPanels';
 // the top line. The title is the heading of the open main panel's place and the
 // previous and next links stand in its foot. Nothing stands in the main area but the
 // room and the bottom line's row.
+// Lead, 6 December 2026, 4:32 PM MT: on the demo case home (Wren, FI-1) the record stands bare as in its Round 6 draft and has no foot; its previous and next links, the scan link, Model limits and Working copy stand in one row of case actions immediately above the bottom line's row, and nowhere else. Every other screen as before.
 vi.mock('react',async original=>{
   const react=await original<typeof import('react')>();
   return {...react,useSyncExternalStore:<T,>(subscribe:(cb:()=>void)=>()=>void,read:()=>T,server?:()=>T)=>
@@ -59,10 +60,23 @@ it.each(routes.map(([path])=>path))('lays %s out as the top line, the room and t
     expect(count(transport,/class="[^"]*_workflow_[^"]*"/g)).toBe(1);
     expect(count(transport,/<summary>Working copy /g)).toBe(1);
     expect(slabs).not.toMatch(/_workflow_|<summary>Working copy |href="[^"]*\/findings\/rhythm\/(?:channels|wall)\/"/);
+  }else if(path==='/app/case/c-0417/findings/'){
+    const rail=main.match(/<section aria-label="Case actions" data-case-utilities="">(.*?)<\/section><div class="[^"]*_beatRow_/s)?.[1]??'';
+    expect(count(main,/data-case-utilities=""/g)).toBe(1);
+    expect(count(rail,/<(?:a|summary)\b/g)).toBe(5);
+    for(const word of ['Review this case’s scan series','Twin review','Rhythm: scar','Model limits','Working copy'])expect(text(rail)).toContain(word);
+    expect(count(rail,/class="[^"]*_workflow_[^"]*"/g)).toBe(1);
+    for(const action of [/<a\b[^>]*\bhref="\/app\/case\/c-0417\/twin\/scan\/"[^>]*>Review this case’s scan series →<\/a>/g,/<summary\b[^>]*>Working copy /g]){
+      expect(count(h,action)).toBe(1);expect(count(rail,action)).toBe(count(h,action));
+    }
+    expect(place.split('aria-label="Explore the case"')[0]).not.toMatch(/_panelFoot_|_workflow_|_limitsLink_|Review this case’s scan series|Working copy/);
   }else expect(count(foot,/class="[^"]*_workflow_[^"]*"/g)).toBe(list?0:1);
   if(wavePath){
     expect(count(h,/>Model limits<\/a>/g)).toBe(1);
     expect(place).toMatch(/^<section[^>]*aria-label="Wave findings"[^>]*>(?:(?!<\/section>).)*<footer><span>[^<]+<\/span><a href="[^"]+">Model limits<\/a><\/footer><\/section>/s);
+  }else if(path==='/app/case/c-0417/findings/'){
+    const rail=main.match(/<section aria-label="Case actions" data-case-utilities="">(.*?)<\/section><div class="[^"]*_beatRow_/s)?.[1]??'';
+    expect(count(h,/>Model limits<\/a>/g)).toBe(1);expect(count(h,/>Model limits<\/a>/g)).toBe(count(rail,/>Model limits<\/a>/g));
   }else expect(count(h,/class="[^"]*_limitsLink_[^"]*"/g)).toBe(count(foot,/class="[^"]*_limitsLink_[^"]*"/g));
   // The main area ends with the bottom line's row: the wave screen's trace and scrubber,
   // or the one-row beat line in its row.

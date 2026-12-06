@@ -20,12 +20,13 @@ export function CaseStory({patient,children}:{patient:Case,children:React.ReactN
     </div>
   </div>;
 }
-export function CaseReadings({rows,patient,children}:{rows:Row[],patient:Case,children:React.ReactNode}){
+export function CaseReadings({rows,patient,children,column=false}:{rows:Row[],patient:Case,children?:React.ReactNode,column?:boolean}){
+  const findings=[{key:'Recorded rhythm',value:display(w.patient.badRhythmBeatLength)},...rows];
   return <div className={style.summary}>
     <div className={room.instrument}><span className={room.light}/><span>Record / {patient.patient}</span></div>
     <h2>Key findings</h2>
-    <dl className={style.readings}>{[{key:'Recorded rhythm',value:display(w.patient.badRhythmBeatLength)},...rows].map(r=>
-      <div key={r.key} data-pump={r.key===w.patient.pumpingStrength.label||undefined}><dt>{r.key}</dt><dd>{r.value}</dd></div>)}</dl>
+    <dl className={style.readings} data-case-readings={column||undefined}>{findings.filter(r=>!column||r.key!==w.patient.pumpingStrength.label).map(r=>
+      <div key={r.key} data-pump={r.key===w.patient.pumpingStrength.label||undefined} data-case-reading={column?r.key.toLowerCase().replaceAll(' ','-'):undefined}><dt>{r.key}</dt><dd>{r.value}</dd></div>)}</dl>
     <details className={style.compactStory}><summary>Case story</summary><StoryNotes patient={patient}/></details>{children}
   </div>;
 }
@@ -44,6 +45,6 @@ function Emblem({view}:{view:typeof portals[number][0]}){
   </svg>;
 }
 export function StudyEntrances({patient}:{patient:Case}){
-  return <nav className={style.entrances} aria-label="Explore the case">{portals.filter(([,code])=>patient.screens.includes(code)).map(([label,code])=>
+  return <nav className={style.entrances} data-case-entrance-band="" aria-label="Explore the case">{portals.filter(([,code])=>patient.screens.includes(code)).map(([label,code])=>
     <a key={code} href={screenPath(code,patient)} data-finding-link={label}><Emblem view={label}/><span>{label}</span></a>)}</nav>;
 }
