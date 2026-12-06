@@ -15,7 +15,7 @@ function StoryNotes({patient}:{patient:Case}){
 export function CaseStory({patient,children}:{patient:Case,children:React.ReactNode}){
   return <div className={style.history}>
     <div className={style.pump}><span>{w.patient.pumpingStrength.label}</span><strong>{display(w.patient.pumpingStrength)}</strong></div>
-    <div className={style.story}><h2>Case story</h2><StoryNotes patient={patient}/>
+    <div className={style.story} data-room-glass="left"><h2>Case story</h2><StoryNotes patient={patient}/>
       <details className={style.directory}><summary>All findings views</summary>{children}</details>
     </div>
   </div>;

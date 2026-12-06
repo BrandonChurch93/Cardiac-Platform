@@ -562,24 +562,36 @@
     grid-template-columns:minmax(210px,1fr) minmax(0,1.98fr) minmax(290px,1.18fr)
   }
   .workmain[data-room][data-wave] .layers,
-  .workmain[data-room][data-wave] .rightWing[data-panel-place]{
+  .workmain[data-room][data-wave] .rightWing[data-panel-place],
+  .workmain[data-room]:not([data-wave]) [data-room-glass]{
     --cut:108deg;--outer:0%;--inner:100%;position:relative;isolation:isolate;
-    background:
-      radial-gradient(ellipse at var(--outer) 0%,#f3e8d21d,transparent 52%),
-      linear-gradient(var(--cut),#ede7d80c 0%,#d1cbbe05 19%,#24221d26 49%,#100f0e2b 82%,#dbc9a411);
+    --edge-light:radial-gradient(ellipse at var(--outer) 0%,#f3e8d21d,transparent 52%);
     border:1px solid #b2a89899;border-radius:clamp(12px,.85vw,18px);
     box-shadow:inset 0 1px 1px #fff3d97a,inset 0 -1px 2px #c9c3b676,
       inset 3px 0 5px -2px #ece4d696,inset -3px 0 5px -2px #d7cebe72,
       inset 0 0 0 4px #eee6d414,inset 0 0 21px #eee2ce0a,0 13px 22px -14px #000b;
   }
-  .workmain[data-room][data-wave] .rightWing[data-panel-place]{--cut:252deg;--outer:100%;--inner:0%}
-  .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before{
+  .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place]){
+    background:var(--edge-light),linear-gradient(var(--cut),#ede7d80c 0%,#d1cbbe05 19%,#24221d26 49%,#100f0e2b 82%,#dbc9a411);
+  }
+  /* The other glass keeps its own centre beneath the words. Add only the
+     grazing light, behind the content and inside the existing border box. */
+  .workmain[data-room]:not([data-wave]) [data-room-glass]::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:var(--edge-light);z-index:-1;
+  }
+  .workmain[data-room][data-wave] .rightWing[data-panel-place],
+  .workmain[data-room]:not([data-wave]) [data-room-glass="right"]{--cut:252deg;--outer:100%;--inner:0%}
+  .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before,
+  .workmain[data-room]:not([data-wave]) [data-room-glass]::before{
     content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   }
   @supports not (mask-composite:exclude){
-    .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before{display:none}
+    .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before,
+    .workmain[data-room]:not([data-wave]) [data-room-glass]::before{display:none}
   }
-  .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before{
+  .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before,
+  .workmain[data-room]:not([data-wave]) [data-room-glass]::before{
     padding:3px;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
     background:radial-gradient(ellipse 52% 34% at var(--outer) 0%,#fff9ec 0%,#e6decb8c 36%,transparent 100%),
       radial-gradient(ellipse 36% 24% at var(--inner) 100%,#e8ddc1bc,transparent),
