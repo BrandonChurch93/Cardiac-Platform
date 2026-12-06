@@ -34,6 +34,15 @@ it('reframes the existing opening figure on desktop and reserves matching flow s
   const mobile=declarations(frame,phone);
   expect(mobile.height).toBe('59svh');
   expect(mobile['margin-bottom']).toBe('-'+mobile.height);
-  expect(mobile.padding).toBe('113px 0 0');
-  expect(declarations(figure,phone)).toEqual({width:'100%',height:'100%','min-height':'0'});
+  expect(mobile.padding).toBe('clamp(74px, calc(31svh - 133px), 130px) 0 0');
+  expect(declarations(figure,phone)).toEqual({width:'100%',height:'62.5svh','min-height':'0'});
+});
+it('uses one tracking value and the unscaled typeface at both opening sizes',()=>{
+  const h='.pb-story #s-1 h1';
+  expect(declarations(h)['letter-spacing']).toBe('-.021em');
+  for(const size of ['(min-width:651px)','(max-width:650px)']){
+    const type=declarations(h,size);
+    expect(type.transform).toBeUndefined();
+    expect(type['letter-spacing']).toBeUndefined();
+  }
 });
