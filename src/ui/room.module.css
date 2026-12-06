@@ -643,6 +643,62 @@
   }
   .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place]):hover::before{opacity:1}
 }
+/* Shared application controls; not the public story, the case cards, the heart
+   canvas/handles or the five phone layer marks. Times and the spring are the
+   same row 5 / row 6 values that the beat axis takes from the kit. */
+.product:has(main[data-screen]){
+  --control-wash:color-mix(in srgb,var(--ink) calc(100% * var(--beat-light)),transparent);
+  --control-dim:brightness(calc(1 - var(--beat-light)));
+}
+.product:has(main[data-screen]) :is(.topline[data-room],[data-phone-head],.navList,.panelFoot,.rightWing,.guide,.dialog,.transportTools,[data-beat-line],.layers,[data-sheet-body]:not([data-room-list] *))
+  :is(button,a[href],summary):not(:disabled,[aria-disabled=true],.mark,.caseCard,[data-case-atlas-link],[data-hairline-spot]){
+  --light-time:var(--beat-light-out);--push-time:var(--beat-release);--push-curve:var(--beat-release-curve);
+  transition:background-color var(--light-time) linear,color var(--light-time) linear,border-color var(--light-time) linear,
+    filter var(--push-time) var(--push-curve),transform var(--push-time) var(--push-curve);
+  @media (hover:hover){
+    &:hover{--light-time:var(--beat-light-in)}
+    &:hover:not(.demo){background-color:var(--control-wash)}
+  }
+  &:active:not(:focus-visible){
+    --push-time:var(--beat-down);--push-curve:var(--beat-down-curve);
+    transform:scale(var(--beat-press));filter:var(--control-dim);
+  }
+  /* The reduced-motion reset above removes all transitions. Restore paint
+     alone here; neither keyboard focus nor its existing outline is animated. */
+  @media (prefers-reduced-motion:reduce){
+    &, &:active{transform:none!important;transition:background-color var(--control-fade) linear,color var(--control-fade) linear,filter var(--control-fade) linear!important}
+  }
+  :global(html[data-reduced-motion]) &, :global(html[data-reduced-motion]) &:active{
+    transform:none!important;transition:background-color var(--control-fade) linear,color var(--control-fade) linear,filter var(--control-fade) linear!important
+  }
+}
+/* The switch's whole row now takes the push; do not shrink its lamp twice. */
+.product .layers button[role=switch]:active>span:last-child{scale:none}
+/* On the chip the visible face is its inset pill, not its rectangular touch
+   area. Keep the wash on that face, along with its existing focus outline. */
+.product :is(.topline,[data-phone-head]) .demo::before{
+  transition:border-color var(--beat-light-out) linear,background-color var(--beat-light-out) linear;
+}
+@media(hover:hover){
+  .product :is(.topline,[data-phone-head]) .demo:hover::before{
+    background-color:color-mix(in srgb,#211f1b,var(--ink) calc(100% * var(--beat-light)));
+    transition-duration:var(--beat-light-in)
+  }
+}
+/* A finding is a reading, not a button. It can be inspected with the pointer
+   without scaling the number, changing the cursor or advertising an action. */
+.product .rightWing dl>div{transition:background-color var(--beat-light-out) linear}
+@media(hover:hover){
+  .product .rightWing dl>div:hover{background-color:var(--control-wash);transition-duration:var(--beat-light-in)}
+}
+@media(prefers-reduced-motion:reduce){
+  .product .rightWing dl>div,.product :is(.topline,[data-phone-head]) .demo::before{
+    transition:background-color var(--control-fade) linear,border-color var(--control-fade) linear!important
+  }
+}
+:global(html[data-reduced-motion]) .product .rightWing dl>div,:global(html[data-reduced-motion]) .product :is(.topline,[data-phone-head]) .demo::before{
+  transition:background-color var(--control-fade) linear,border-color var(--control-fade) linear!important
+}
 /* The reset control on the wave screen's transport, the last of its tools, right of the speed control: the tools' own button,
    its words on one line, and disabled it looks as the room's other controls do (.railControls above); it says so with
    aria-disabled and stays in the tab order, so the look hangs on that attribute. */
