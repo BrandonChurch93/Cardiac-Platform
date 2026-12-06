@@ -61,12 +61,12 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       native=mix(native,vec3(.205,.042,.049),hR.x*.64);
       native=mix(native,mix(vec3(.199,.033,.043),vec3(.348,.080,.083),broad),hR.y*.89);
       vec3 muscle=native*mix(.74,1.24,mid);
-      muscle+=vec3(.021,.010,.009)*(fleck-.50);
+      muscle+=vec3(.045,.013,.014)*(fleck-.50);
       vec3 lipid=mix(vec3(.48,.125,.014),vec3(1.0,.376,.052),smoothstep(.14,.81,.56*mid+.24*fleck+.20*hFat));
       vec3 flesh=mix(muscle,lipid,fat);
       flesh=mix(flesh,vec3(.210,.077,.061),.14*vessel.b);
-      flesh=mix(flesh,vec3(.212,.022,.031),vessel.r*.53);
-      flesh=mix(flesh,vec3(.106,.040,.060),vessel.g*.62);
+      flesh=mix(flesh,vec3(.255,.012,.018),vessel.r*.53);
+      flesh=mix(flesh,vec3(.084,.026,.045),vessel.g*.62);
       flesh=mix(flesh,mix(vec3(.158,.016,.027),vec3(.34,.051,.041),mid),smoothstep(.075,.78,hC.r)*.88);
       flesh=mix(flesh,vec3(.093,.025,.046),smoothstep(.07,.77,hC.g)*.86);
       flesh*=1.-.24*hC.b;
@@ -83,14 +83,16 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       // their troughs and along the loaded vessel shoulders; flats break up the reflection.
       float runnel=grain(fcoord*vec3(.43,1.85,.94)+vec3(3.2,9.1,1.7));
       float wet=smoothstep(.37,.68,.39*runnel+.24*mid+.15*broad+.10*fleck+.15*veil+.10*yarn+.12*hC.a);
-      float relief=.009*yarn+.078*veil+.046*mid+.012*fleck+.0025*fine-.08*sept+.042*vessel.a;
+      // Reuse the registered vessel relief and the sampled fibres; lipid softens the fine muscle grain.
+      float fibreLift=(1.-.72*fat)*(.035*runnel+.027*micro.r);
+      float relief=.046*yarn+.089*veil+.050*mid+.016*fleck+.003*fine-.08*sept+.072*vessel.a+fibreLift;
       `);
     s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       roughnessFactor=mix(.63,.24,wet)+.015*fat;`);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       normal=microNormal(-vViewPosition,normal,relief);`);
     s.fragmentShader=s.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.072*veil+.052*mid+.022*runnel+.018*yarn+.003*fine-.019*sept);`);
+      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.080*veil+.052*mid+.023*runnel+.040*yarn+.003*fine-.019*sept+.44*fibreLift);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
       material.clearcoat=mix(.07,.96,wet)*(1.-.48*hR.z);material.clearcoatRoughness=mix(.34,.064,wet);
       material.specularColor*=mix(.53,1.06,wet)*(1.-.48*hR.z);`);
