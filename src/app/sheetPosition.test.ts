@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {coast,dragged,guideAimed,guideLeft,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,standing,openRow,restHolds,stripRoom,stripToggled,wholeRows} from './sheetPosition';
+import {coast,dragged,guideAimed,guideLeft,heightAt,keyed,offsetAt,other,plainFoot,pressed,raisedRoom,released,sheetBox,standing,openRow,restHolds,stripRoom,stripToggled,wholeRows} from './sheetPosition';
 import {config} from './routes';
 import {phoneKeys} from './phoneKeys';
 
@@ -190,4 +190,42 @@ it('stands the body scrolled by the least that shows the lit row whole, taken up
   // A room the row does not fit in: no amount shows it whole, and the caller is told so.
   expect(standing(lit,lines,29,400)).toBeNull();
   expect(standing(lit,lines,30,400)).toBe(104);
+});
+it('reads the room a figure has in the body with the sheet raised, down to the safe line or the body\'s foot',()=>{
+  const k=phoneKeys();
+  for(const size of [config.layout.sizes.phone,config.layout.sizes.tablet])for(const inset of [0,34]){
+    const box=sheetBox(size.height,k.heartTopShare,k.sheetRestTopShare,inset),above=87.63,line=size.height-inset;
+    // Plain: the body's foot is the window's bottom, and the body is seen down to the safe line.
+    expect(raisedRoom(box.raisedTop,above,size.height,line)).toBeCloseTo(line-box.raisedTop-above,6);
+    // Where the body's foot stands above the safe line (a last row under it): the body is seen down to its own foot.
+    expect(raisedRoom(box.raisedTop,above,size.height-108,line)).toBeCloseTo(size.height-108-box.raisedTop-above,6);
+    // It is asked nothing of where the sheet stands now: the answer is the raised body's, at rest too.
+    expect(raisedRoom.length).toBe(4);
+  }
+  // As measured in the browser at 390x844 with an inset of 34 px: the raised sheet's top at 464.2, the handle and
+  // the heading 87.63 px above the body, the body seen from 551.83 to 810.
+  expect(raisedRoom(464.2,87.63,844,810)).toBeCloseTo(258.17,2);
+  // A sheet with no room under its heading has none; never less.
+  expect(raisedRoom(500,100,520,560)).toBe(0);
+});
+// The lead, 8:34 PM MT, 5 December 2026: THE GUIDE'S BAR TAKES ROOM FROM THE SHEET'S WINDOW AND NEVER FROM
+// WHAT THE SHEET HOLDS. The figure's room is summed from the body's foot where it stands with nothing under the sheet.
+it('reads the body\'s foot where it stands with nothing under the sheet, so a guide bar changes no figure\'s room',()=>{
+  const k=phoneKeys();
+  for(const size of [config.layout.sizes.phone,config.layout.sizes.tablet])for(const inset of [0,34]){
+    const screen=size.height,box=sheetBox(screen,k.heartTopShare,k.sheetRestTopShare,inset),above=87.63,line=screen-inset;
+    // Plain: the sheet stands on the window's foot, and the body's foot is as it is read; a row under the body stays under it.
+    expect(plainFoot(screen,screen,screen)).toBe(screen);
+    expect(plainFoot(screen-60,screen,screen)).toBe(screen-60);
+    // Under the guide: the bar, and the safe inset under it, lift the sheet's foot and the body's with it by as much.
+    for(const bar of [74,74+inset,200]){
+      expect(plainFoot(screen-bar,screen-bar,screen)).toBe(screen);
+      expect(plainFoot(screen-bar-60,screen-bar,screen)).toBe(screen-60);
+      expect(raisedRoom(box.raisedTop,above,plainFoot(screen-bar,screen-bar,screen),line)).toBeCloseTo(raisedRoom(box.raisedTop,above,screen,line),6);
+    }
+    // A sheet whose foot reads under the window's is not given less than was read.
+    expect(plainFoot(screen-60,screen+10,screen)).toBe(screen-60);
+  }
+  // As measured in the browser at 390x844 with an inset of 34 px under the guide: the sheet's and the body's foot at 736.
+  expect(raisedRoom(464.2,87.63,plainFoot(736,736,844),810)).toBeCloseTo(258.17,2);
 });

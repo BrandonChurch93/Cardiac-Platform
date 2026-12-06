@@ -17,6 +17,19 @@ export function sheetBox(screen:number,heartTopShare:number,restTopShare:number,
 }
 export const offsetAt=(at:SheetAt,box:SheetBox)=>at==='rest'?box.travel:0;
 export const heightAt=(offset:number,screen:number,box:SheetBox)=>screen-box.raisedTop-offset;
+// The room a figure has in the sheet's body with the sheet raised to its highest stop, the tallest window
+// a visitor can give it (the lead, 6:59 PM MT, 5 December 2026). `raisedTop` is the sheet's top there,
+// `above` what stands between the sheet's top and the body's (the handle and the heading, which keep
+// their height), `foot` the body's foot, which does not move with the sheet, and `safeLine` the window's
+// bottom safe line: the body is seen down to whichever is higher. Nothing here is where the sheet
+// stands now, so the answer is the same at rest, raised and under the finger.
+export const raisedRoom=(raisedTop:number,above:number,foot:number,safeLine:number)=>Math.max(0,Math.min(foot,safeLine)-raisedTop-above);
+// THE GUIDE'S BAR TAKES ROOM FROM THE SHEET'S WINDOW AND NEVER FROM WHAT THE SHEET HOLDS (the lead, 8:34 PM MT,
+// 5 December 2026). Whatever stands under the sheet (the guide's bar, and the safe inset under that) has lifted the
+// sheet's foot off the window's, and the body's foot with it by as much: this is the body's foot where it stands
+// with nothing under the sheet, the foot `raisedRoom` is given. A figure is so told the same room under the guide
+// as plain, and keeps its size; where it is then taller than the window under the bar, the body scrolls it.
+export const plainFoot=(bodyFoot:number,sheetFoot:number,windowFoot:number)=>bodyFoot+Math.max(0,windowFoot-sheetFoot);
 
 // A drag follows the hand one to one, and stops at either position.
 export const dragged=(startOffset:number,handMovedDown:number,box:SheetBox)=>

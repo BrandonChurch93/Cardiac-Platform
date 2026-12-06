@@ -124,7 +124,9 @@ const aimAt=(page,selector)=>page.evaluate(sel=>{
 },selector);
 const frames=(page,n=2)=>page.evaluate(n=>new Promise(done=>{const step=k=>k?requestAnimationFrame(()=>step(k-1)):done();step(n)}),n);
 const mark=(page,on)=>page.evaluate(on=>{if(on)document.body.setAttribute('data-guided','true');else document.body.removeAttribute('data-guided')},on);
-const tall='[data-sheet-body]>header+div',short='[data-sheet-body]>header h1';
+// Two targets inside the box that scrolls: its panel, and its first line (the place line). The sheet's
+// title stands above that box since the lead's 6:59 PM MT ruling of 5 December 2026 and is no target in it.
+const tall='[data-sheet-body]>div[id]',short='[data-sheet-body]>div:first-child>p';
 // "wide": the guided case played at the two sizes from the medium breakpoint up (layout.sizes wide and
 // medium), where there is no sheet. Only read and printed: where each chart point's pointer lands against
 // the box that scrolls the chart, and how far that box moved for the frame and for the point.
@@ -161,8 +163,8 @@ try{if(part==='wide')await wide();else for(const [size,{width,height}] of sizes)
     if(arrival.at!=='rest'||!near(arrival.top,tops.rest))fail(where,'the sheet does not arrive at rest: '+JSON.stringify(arrival));
     await mark(page,true);
     // 1. A target that fits whole in the resting body: nothing moves.
-    const small=say('aim at the heading (fits)',await aimAt(page,short));
-    if(small.height>small.before.room+0.5)fail(where,'the heading does not fit the resting body; the smoke has no small target here: '+JSON.stringify(small));
+    const small=say('aim at the place line (fits)',await aimAt(page,short));
+    if(small.height>small.before.room+0.5)fail(where,'the place line does not fit the resting body; the smoke has no small target here: '+JSON.stringify(small));
     if(small.after.at!=='rest'||!near(small.after.top,tops.rest))fail(where,'the sheet moved for a target that fits: '+JSON.stringify(small));
     // 2. A target that does not fit: the sheet is at its raised top before the guide reads.
     const big=say('aim at the panel (does not fit)',await aimAt(page,tall));
@@ -191,7 +193,7 @@ try{if(part==='wide')await wide();else for(const [size,{width,height}] of sizes)
     }
     await page.waitForTimeout(riseMs+100);
     // 4. It does not lower between targets of the same screen.
-    const next=say('aim at the heading again',await aimAt(page,short));
+    const next=say('aim at the place line again',await aimAt(page,short));
     if(next.after.at!=='raised'||!near(next.after.top,tops.raised))fail(where,'the sheet lowered between two targets of one screen: '+JSON.stringify(next));
     await page.screenshot({path:join(out,size+'-'+code+(reduced?'-reduced':'')+'-raised-by-guide.png')});
     // 5. The guide ends: the sheet the guide raised goes back to rest.

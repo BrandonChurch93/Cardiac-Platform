@@ -288,8 +288,12 @@ it('draws the sheet with a handle that is a named button and says whether it is 
   expect(rest).toMatch(/^<section[^>]*aria-label="Findings sheet" data-phone-sheet="true" data-sheet-at="rest"><button type="button"[^>]*aria-label="Findings sheet" aria-expanded="false"/);
   expect(rest).toContain('<div id="'+id+'"');
   expect(sheet('raised')).toMatch(/data-sheet-at="raised"><button[^>]*aria-expanded="true"/);
-  // Heading, then the panel, then the foot, all inside the part that scrolls.
-  expect(rest).toMatch(/data-sheet-body="true"><header[^>]*><h1>Wave<\/h1><\/header><div[^>]*><section>panel<\/section><\/div><footer[^>]*><p>foot<\/p><\/footer><\/div><\/section>$/);
+  // The heading stands right under the handle and above the part that scrolls (the lead, 6:59 PM MT, 5 December
+  // 2026): nothing scrolls under the title. The panel, then the foot, are inside the part that scrolls.
+  expect(rest).toMatch(/<\/button><header[^>]*><h1>Wave<\/h1><\/header><div[^>]*data-sheet-body="true"><div[^>]*><section>panel<\/section><\/div><footer[^>]*><p>foot<\/p><\/footer><\/div><\/section>$/);
+  // What the room hands the sheet to lead its body is the first thing that scrolls.
+  expect(render(<PhoneSheet name="Findings" at="rest" move={()=>{}} heading={<h1>Wave</h1>} lead={<p>place</p>} foot={<p>foot</p>}><section>panel</section></PhoneSheet>))
+    .toMatch(/<\/header><div[^>]*data-sheet-body="true"><div class="[^"]*_sheetLead_[^"]*"><p>place<\/p><\/div><div[^>]*><section>panel<\/section>/);
   // The sheet itself carries no panel marker: the one open panel inside it does.
   expect(rest).not.toContain('data-layout-role');
 });
@@ -383,7 +387,9 @@ it('puts each case list in a sheet that stays at the heart\'s line, with the bot
     for(const gone of ['_topline_','_context_','_screenHead_','_bottomline_','_directoryStage_'])expect(h,code+' '+gone).not.toContain(gone);
     // No handle: the sheet has nowhere to go. The bottom line is not shut off under it.
     // The sheet's element carries the one "sheet" mark, with no opening number: it holds no panel.
-    expect(sheet,code).toMatch(/^data-phone-sheet="true" data-sheet-at="raised" data-sheet-held="true" data-layout-role="sheet"><div id=/);
+    // Its first child is the heading, which stands above the box that scrolls (the lead, 6:59 PM MT, 5 December 2026).
+    expect(sheet,code).toMatch(/^data-phone-sheet="true" data-sheet-at="raised" data-sheet-held="true" data-layout-role="sheet"><header class="[^"]*_sheetHead_[^"]*">/);
+    expect(sheet,code).toMatch(/<\/header><div id=/);
     expect(h,code).not.toMatch(/<div class="[^"]*_low_[^"]*" inert/);
     expect(h,code).not.toContain('bpm');
     // The list is the sheet's content, the same component as at the other sizes.
@@ -457,6 +463,18 @@ it('stands the head below a top safe inset, once, and gives nothing up when none
   expect(rules).toMatch(/\.head:has\(\.whoCase:only-child\) \.headTop :is\(a,button\):focus-visible\{outline-offset:-2px\}/);
   // Nothing else in the room reads the top inset.
   expect(count(rules,/safe-area-inset-top/g)).toBe(1);
+});
+it('stands the title above the part of the sheet that scrolls on every screen, and the whole head row on a list',()=>{
+  for(const code of new Set([...addresses.values()].flatMap(r=>r.kind==='screen'&&(!r.screen.case||r.patient?.slug===demo.slug)?[r.screen.code]:[]))){
+    const h=screen(code),sheet=h.slice(h.indexOf('data-phone-sheet')),cut=sheet.indexOf('data-sheet-body'),above=sheet.slice(0,cut),body=sheet.slice(cut),list=code==='IN-2'||code==='IN-3';
+    // One title, in the sheet's heading, before the box that scrolls; none inside that box.
+    expect(count(above,/<h1 tabindex="-1">/g),code).toBe(1);expect(above,code).toMatch(/<header class="[^"]*_sheetHead_[^"]*"><div class="[^"]*_groupLine_/);
+    expect(count(body,/<h1\b/g),code).toBe(0);
+    // The place line: on a list it stays in the head row; elsewhere it is the first thing that scrolls.
+    expect(above.includes(config.cases.hospital),code).toBe(list);
+    if(list)expect(body,code).not.toContain('_sheetLead_');
+    else expect(body,code).toMatch(new RegExp('^data-sheet-body="true"><div class="[^"]*_sheetLead_[^"]*"><p class="[^"]*_place_[^"]*"><span>'+config.cases.hospital+'</span>'));
+  }
 });
 it('keeps the name, age and case number in the head and the group line and title in the sheet on the key screen',()=>{
   const h=screen('FI-4'),head=h.slice(h.indexOf('<header'),h.indexOf('</header>')),sheet=h.slice(h.indexOf('data-phone-sheet'));
