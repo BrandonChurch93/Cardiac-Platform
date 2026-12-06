@@ -1,0 +1,114 @@
+// The laptop room. By the lead's rulings of 6 December 2026 (5:59 AM and 6:10 AM MT, given here in this file's own
+// words): the new room is read by a check at a laptop size, and its sizes follow the floor: the floor and one px under
+// it, the wide width and one px under it, and 1512x860 on whichever side of the floor it falls. Lead, 7:43 AM MT:
+// "verify-laptop-room.mjs: show it failing on 46a86481 without the step, then passing with it; it goes in under tools/
+// only with that pair shown."
+//
+// The wide room opens at config/showcase.json's layout.breakpoints.wide across and wideMinHeight high. This smoke reads
+// both numbers from the config and writes neither, so it follows the floor wherever it is set.
+//
+// HELD, on the five case screens FI-1, FI-4, PL-4, TW-1, HO-1 and on the case list, at five window sizes:
+//   wide x floor                     the wide room
+//   wide x (floor-1)                 the medium room
+//   (wide-1) x floor                 the medium room
+//   (wide-1) x (floor-1)             the medium room
+//   1512 x 860                       whichever of the two the floor puts it in
+// In the wide room, on a case screen: the page's own band query says wide; two panels are open, one on each side of the
+// stage, in three columns; the left one is turned (the rail's 3D transform), except on FI-1, where the case home's story
+// stands flat by its own rule (src/app/CaseHome.module.css).
+// In the medium room, on a case screen: the band query does not say wide; one panel is open, in two columns beside the
+// stage; nothing is turned.
+// On the case list the board is the one open panel in both rooms and carries no mark of the room, so only the band
+// query and the lines below are held there.
+// In both, on all six: every open panel's box is whole inside the window on every side, no tolerance; the document is
+// no wider than the window and has not moved sideways; the page throws no error.
+//   npm run build && node tools/verify-laptop-room.mjs <new private directory>
+// LAPTOP_ROOM_KEPT=<folder> reads a build kept from another revision instead of dist (to show the smoke failing on a
+// build without the step); the receipt says which.
+import {serve,serveBuilt} from '../src/app/smoke-server.mjs';
+import {chromium} from 'playwright-core';
+import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {homedir} from 'node:os';
+const out=process.argv[2];
+if(!out)throw Error('Provide a new private evidence directory');
+if(existsSync(out))throw Error('The directory exists; give a new one');
+mkdirSync(out,{recursive:true});
+const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
+const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)};
+const {wide,wideMinHeight:floor,medium}=cfg.layout.breakpoints;
+if(![wide,floor,medium].every(Number.isFinite))throw Error('The config does not give the room its numbers');
+const isWide=(w,h)=>w>=wide&&h>=floor;
+const sizes=[...new Set([[wide,floor],[wide,floor-1],[wide-1,floor],[wide-1,floor-1],[1512,860]].map(s=>s.join('x')))];
+const screens=['FI-1','FI-4','PL-4','TW-1','HO-1','IN-2'];
+const query='(min-width:'+wide+'px) and (min-height:'+floor+'px)';
+const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
+const kept=process.env.LAPTOP_ROOM_KEPT;
+const site=kept?await serveBuilt(kept,true):await serve();
+if(kept)console.log('READ FROM: a kept build, '+kept);
+const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const receipt={served:kept?'KEPT '+kept:site.kind,wide,floor,sizes,screens,visits:[],failures:0};
+// In the page: the room as it stands.
+const measure=query=>{
+  const box=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]};
+  const flat=t=>!t||t==='none'||/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(t);
+  const main=document.querySelector('main[data-screen]'),wings=main?.querySelector('[class*=_wings_]');
+  const shown=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return c.display!=='none'&&c.visibility!=='hidden'&&r.width>0&&r.height>0};
+  const panels=[...document.querySelectorAll('main [id^="panel-"]')].filter(shown).map(e=>({id:e.id,box:box(e),transform:getComputedStyle(e).transform,turned:!flat(getComputedStyle(e).transform)}));
+  const columns=e=>e?getComputedStyle(e).gridTemplateColumns.split(' ').filter(Boolean).length:null;
+  const stage=wings&&[...wings.children].find(e=>/_stage_/.test(String(e.className)));
+  return {window:[innerWidth,innerHeight],screen:main?.dataset.screen??null,says:matchMedia(query).matches,panels,columns:columns(wings),
+    stage:stage&&shown(stage)?box(stage):null,doc:[document.documentElement.scrollWidth,document.documentElement.clientWidth],scroll:[scrollX,scrollY]};
+};
+try{
+  for(const size of sizes){
+    const [width,height]=size.split('x').map(Number),want=isWide(width,height);
+    for(const code of screens){
+      const context=await browser.newContext({viewport:{width,height},screen:{width,height},deviceScaleFactor:1}),page=await context.newPage(),errors=[];
+      page.on('pageerror',e=>errors.push(String(e.message).slice(0,160)));
+      const row={size,code,room:want?'wide':'medium',failures:[]},fail=words=>{row.failures.push(words);receipt.failures++};
+      try{
+        await page.goto(site.base+address(code),{waitUntil:'load',timeout:45000});
+        await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state:'attached',timeout:45000});
+        await page.evaluate(()=>document.fonts.ready);
+        // The room arrives in a movement; read it when two readings a half second apart agree.
+        let m=await page.evaluate(measure,query);
+        for(let i=0;i<12;i++){await page.waitForTimeout(500);const next=await page.evaluate(measure,query);const same=JSON.stringify(next)===JSON.stringify(m);m=next;if(same)break;if(i===11)fail('the room did not come to rest in 6 s')}
+        Object.assign(row,m);
+        await page.screenshot({path:join(out,size+'-'+code+'.png')});
+        const list=code==='IN-2',turned=m.panels.filter(p=>p.turned),middle=p=>(p.box[0]+p.box[2])/2;
+        const left=m.stage?m.panels.filter(p=>middle(p)<m.stage[0]):[],right=m.stage?m.panels.filter(p=>middle(p)>m.stage[2]):[];
+        if(m.window[0]!==width||m.window[1]!==height)fail('the window is '+m.window.join('x')+', not '+size);
+        if(m.says!==want)fail('the page\'s band query says '+(m.says?'wide':'not wide')+' where the '+row.room+' room is due');
+        if(!m.panels.length)fail('no open panel in the room');
+        if(list){if(m.panels.length!==1)fail('the case list has '+m.panels.length+' open panels, not the board alone')}
+        else if(!m.stage)fail('no stage in the room');
+        else if(want){
+          if(m.columns!==3)fail('the panels stand in '+m.columns+' column(s), not 3');
+          if(m.panels.length!==2||left.length!==1||right.length!==1)fail('the wide room does not have one panel on each side of the stage: '+left.length+' left, '+right.length+' right, '+m.panels.length+' open');
+          else if(code==='FI-1'){if(left[0].turned)fail('the case home\'s story is turned: '+left[0].transform)}
+          else if(!left[0].turned)fail('the left panel is not turned: its transform is '+left[0].transform);
+        }else{
+          if(m.columns!==2)fail('the panels stand in '+m.columns+' column(s), not 2');
+          if(m.panels.length!==1)fail('the medium room has '+m.panels.length+' open panels, not 1');
+          if(turned.length)fail('turned in the medium room: '+turned.map(p=>p.id).join(', '));
+        }
+        for(const p of m.panels){
+          const over={left:-p.box[0],top:-p.box[1],right:p.box[2]-width,bottom:p.box[3]-height};
+          for(const [side,v] of Object.entries(over))if(v>0)fail(p.id+' is not whole inside the window: '+v+' px past its '+side+' edge');
+        }
+        if(m.doc[0]>width)fail('the document is '+m.doc[0]+' px wide in a window of '+width);
+        if(m.scroll[0]!==0)fail('the document has moved sideways by '+m.scroll[0]+' px');
+        if(errors.length)fail('page errors: '+errors.join(' | '));
+      }catch(e){row.error=String(e).slice(0,300);fail('the visit did not finish: '+row.error)}
+      row.errors=errors;receipt.visits.push(row);
+      console.log(size,code,row.room,row.failures.length?'FAIL '+row.failures.join('; '):'held: '+(row.panels??[]).map(p=>p.id.replace('panel-','')+(p.turned?' turned':' flat')+' '+p.box.map(n=>Math.round(n*100)/100).join(',')).join(' | ')+'; columns '+row.columns+'; document '+row.doc?.join('/'));
+      await context.close();
+    }
+  }
+}finally{
+  writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,1));
+  await browser.close();await site.close();
+}
+console.log(receipt.failures?'FAILED: '+receipt.failures+' failure(s)':'PASSED: the wide room from '+wide+'x'+floor+' and the medium room one px under it either way, on '+screens.join(', ')+' at '+sizes.join(', ')+' ('+receipt.served+')');
+if(receipt.failures)process.exitCode=1;
