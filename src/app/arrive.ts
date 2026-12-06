@@ -196,6 +196,11 @@ function listen(){
 // THE HOLE: pointer-events is inherited, so a rule that gives it back to something inside a panel
 // (`pointer-events:auto`, or any value but none) opens that thing to a press while the panel is shut. No rule in
 // src/ui or src/app does so inside a panel today. Whoever writes one must shut that element here too.
+// THE OTHER HOLE, left open on purpose: the keyboard is not shut out. After a change by press the heading holds
+// the focus at once, inside a panel that is not yet seen, so one Tab before the old has gone (arriveMotion.leave)
+// reaches the next control in that panel and Enter would press it. By key nothing moves, so the gap is only a
+// pointer press followed by a key inside that time. Closing it means `inert`, and then the heading is heard
+// later by every reader and the focus may be taken from a visitor who has moved it; that was weighed and refused.
 type Shut={hasAttribute(name:string):boolean,style:{pointerEvents:string}};
 export function shut(panels:Shut[]):()=>void{
   const mine=panels.filter(p=>!p.hasAttribute('inert')&&p.style.pointerEvents!=='none').map(p=>({p,was:p.style.pointerEvents}));

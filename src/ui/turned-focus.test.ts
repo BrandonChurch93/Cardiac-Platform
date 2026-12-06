@@ -12,8 +12,16 @@ it('a heading takes the focus without showing it',()=>{
   expect(room).toContain('.product h1:focus,.product h2:focus{outline:none}');
 });
 it('no turned panel is flattened by a focus that is not shown',()=>{
-  expect(room).not.toContain(':focus-within');
-  expect(home).not.toContain(':focus-within');
+  // Only the turned panels are bound: any other rule in these files may name :focus-within.
+  // A selector list is cut at its own commas, not at those inside :is() or :has().
+  const cut=(list:string)=>{const out:string[]=[];let depth=0,from=0;
+    for(let i=0;i<list.length;i++){const c=list[i];if(c==='(')depth++;else if(c===')')depth--;else if(c===','&&!depth){out.push(list.slice(from,i));from=i+1}}
+    return [...out,list.slice(from)]};
+  const named=(css:string)=>[...css.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}]+)\{/g)].flatMap(m=>cut(m[1]))
+    .filter(sel=>/\.(leftWing|layerWing|rightWing|story)(?![\w-])/.test(sel)&&sel.includes(':focus-within')).map(sel=>sel.trim());
+  expect(named('.story:is(:hover,:focus-within){}.a:focus-within,.layerWing:hover{}.storyline:focus-within{}')).toEqual(['.story:is(:hover,:focus-within)']);
+  expect(named(room)).toEqual([]);
+  expect(named(home)).toEqual([]);
 });
 it('each turned panel is flat under the pointer and with a shown focus inside, a heading apart',()=>{
   expect(room).toContain('.leftWing:hover,.leftWing'+shown+'{transform:none}');
