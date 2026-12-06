@@ -2,7 +2,6 @@ import type * as Three from 'three';
 import {createHeartFloor} from '../../world/room/heart-floor';
 import {createPlates} from './opening-plates';
 import {createArtery} from './opening-artery';
-import {reducedMotion} from '../../core/reduced-motion';
 
 // A closed tube, in room coordinates. Its near and far arcs use the same
 // depth buffer as the organ: no screen-space masks, second beat or light.
@@ -70,10 +69,9 @@ export function create(T:typeof Three,organ:Three.Group,onReady=()=>{}){
       if(span>.94)glass.scale.x*=.94/span;
     }
     plates.sample(organ.scale.x,c);
-    const reduced=reducedMotion();
-    if(reduced){artery?.dispose();artery=null;}
-    else{artery??=createArtery(T,scene,undefined,onReady);artery.sample(organ.scale.x,c);}
-    floor.enabled=true;floor.sample(r,c);return plates.visible&&(reduced||artery?.visible===true);
+    // The cast and plates are fixed specimens, including for reduced motion.
+    artery??=createArtery(T,scene,undefined,onReady);artery.sample(organ.scale.x,c);
+    floor.enabled=true;floor.sample(r,c);return plates.visible&&artery.visible;
   },hide,dispose(){hide();plates.dispose();artery?.dispose();scene.remove(glass,receiver);floor.dispose();glass.geometry.dispose();glass.material.dispose();
     rigView.children.length=0;for(const k of Object.keys(g.attributes))g.deleteAttribute(k);g.setIndex(null);g.dispose();
   }};
