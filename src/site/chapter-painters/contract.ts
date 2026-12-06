@@ -1,4 +1,4 @@
-import type {Group} from 'three';
+import type {Group,Material} from 'three';
 
 // Indexed triangles in local millimetres. Snapshot buffers are the caller's:
 // no painter gets writable native arrays or a handle to the native material.
@@ -11,6 +11,11 @@ export type Studio = Readonly<{
   visible(id:string,on:boolean):void;
   // Same tissue/attributes; private ordered index. Set how many triangles draw.
   skin(id:string,ordered:Uint16Array|Uint32Array):(triangles:number)=>void;
+  // Borrow the live geometry. Only a privately cloned material gets the
+  // plane in local rest millimetres. Neither source material nor mesh changes.
+  cutSkin(id:string,normal:readonly [number,number,number],backWall?:boolean):(depth:number)=>void;
+  // Only for chapter-owned materials on geometry in atlas-local rest space.
+  followTissueBeat(material:Material):void;
 }>;
 export type Painter = Readonly<{
   fullDetail:boolean; poster:number; description:string;
