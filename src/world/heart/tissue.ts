@@ -58,8 +58,8 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       float sept=(.68*fabric.b+.32*micro.b)*smoothstep(.22,.78,hFat);
       float fat=smoothstep(.12,.95,hFat+.15*(mid-.5)+.07*(fleck-.5)-.11*sept);
       vec3 native=mix(vec3(.018,.002,.006),vec3(.143,.018,.019),smoothstep(.13,.86,broad));
-      native=mix(native,vec3(.163,.029,.041),hR.x*.64);
-      native=mix(native,mix(vec3(.193,.041,.045),vec3(.443,.142,.113),broad),hR.y*.89);
+      native=mix(native,vec3(.191,.037,.046),hR.x*.64);
+      native=mix(native,mix(vec3(.170,.025,.035),vec3(.398,.100,.095),broad),hR.y*.89);
       vec3 muscle=native*mix(.74,1.24,mid);
       muscle+=vec3(.045,.013,.014)*(fleck-.50);
       vec3 lipid=mix(vec3(.48,.125,.014),vec3(1.0,.376,.052),smoothstep(.14,.81,.56*mid+.24*fleck+.20*hFat));
@@ -91,11 +91,12 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       // The baked region and lumen weights distinguish atrial tissue, outer wall, and the bore.
       // One local volume read: long axial cords on the trunks, shorter oblique folds on the ears.
       float trunk=smoothstep(.22,.85,hR.y)*(1.-smoothstep(.10,.80,hR.w));
-      float ear=smoothstep(.24,.86,hR.x)*(1.-trunk),fold=0.,lip=0.,localRelief=0.;
+      float ear=smoothstep(.24,.86,hR.x)*(1.-trunk),fold=0.,lip=0.,localRelief=0.,wallScatter=0.;
       if(trunk+ear>.001){
         vec3 axial=vec3(q.x+.36*q.y+.72*(mid-.5),q.z-.19*q.y,q.y*.10)*vec3(.91,.97,.9);
         vec3 oblique=vec3(.43*q.x+.20*q.y,.83*q.y-.39*q.x+.26*q.z+1.25*(mid-.5),.27*q.z-.10*q.y);
         float strand=grain(mix(oblique,axial,trunk/max(.001,trunk+ear)));
+        wallScatter=trunk*(smoothstep(.28,.78,strand)-.28)*(.65+.35*veil);
         fold=ear*(1.-smoothstep(.16,.75,strand))*(.63+.37*hR.z);
         localRelief=trunk*.22*(strand-.5)+ear*.19*(smoothstep(.17,.84,strand)-.5)*(.45+.55*mid);
         lip=trunk*smoothstep(29.,41.,p.y)*smoothstep(.41,.84,dot(normalize(hRestN),normalize(vec3(-.40,1.,.42))));
@@ -116,8 +117,8 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
       reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.25,.095,.044)*edge*(.44+fat);
       // The pale cut collagen scatters the room's incident diffuse light, not an emissive ring.
-      reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31);
-      reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91);`);
+      reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31)+wallScatter*vec3(.12,.29,.26);
+      reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91)+wallScatter*vec3(.20,.42,.33);`);
   };
   m.customProgramCacheKey=()=> 'registered-tissue-v1-'+(heavy?'study':'live');return m;
 }
