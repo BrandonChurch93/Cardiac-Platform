@@ -144,6 +144,9 @@ export function census(opts) {
       pointerEvents: s.pointerEvents, ...(by.length ? {clippedBy: by} : {}), ...(part !== null ? {hairline: {part, kind: e.getAttribute('data-hairline-kind'), state: (e.closest('[data-hairline-state]') ?? e).getAttribute('data-hairline-state'),
         id: (e.closest('[data-hairline-id]') ?? e).getAttribute('data-hairline-id'), inLayer: !!e.closest('[data-hairline-layer]'), alsoLayoutRole: e.getAttribute('data-layout-role')}} : {}),
       position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: [],
+      // A card (judge.mjs, cardOf): its address as written, the path the browser resolves it to, and the headings inside it that are rendered.
+      ...(role === 'card' ? {card: {href: e.getAttribute('href'), path: (() => { try { return e.tagName.toLowerCase() === 'a' && e.hasAttribute('href') ? new URL(e.getAttribute('href'), location.href).pathname : null; } catch { return null; } })(),
+        headings: [...e.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]')].filter(rendered).map(desc)}} : {}),
       ...(followsTime !== null ? {followsTime, holdsText: (e.textContent ?? '').trim() !== ''} : {})};
     for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) row.ancestors.push(index.get(n));
     if (isTarget) {

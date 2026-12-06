@@ -14,7 +14,7 @@ import {serve} from './serve.mjs';
 import {launch} from './visit.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {fixtureRow} from './listing.mjs';
-import {allFixtures, checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
+import {allFixtures, checkReadings, readings, readingsFor, viewHanded, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
 import {unlisted} from './tree.mjs';
 import {endOfPass} from './ending.mjs';
@@ -62,7 +62,7 @@ async function main() {
     selfTest = [];
     for (const f of fixtures) { // the judge's own pages, then each registered reading's
       const tuple = fixtureTuple(f, config); // one of the config's sizes, or a window of the page's own; the band from the width and the height together
-      const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
+      const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000, jobs: 1}; // jobs: the judge's own pages are visited one at a time
       const asked = readingsFor(f), record = await visitAll(browser, at, asked); // a reading is asked on the fixture pages that name it, and no other
       // The version guard, on the judge's own pages first: the page that says a version the judge does not know must be refused,
       // and is then not judged; any other page that is refused is not as written.
@@ -86,7 +86,7 @@ async function main() {
     say('Judge self-test: ' + selfTest.length + ' fixture pages judged as written.');
     let done = 0;
     records = await pool(chosen, jobs, async t => {
-      const at = {origin: site.origin, path: t.path, code: t.screen, viewport: t, id: t.id, dir}, r = await visitAll(browser, at);
+      const at = viewHanded({origin: site.origin, tuple: t, dir, jobs}), r = await visitAll(browser, at); // the view, and the jobs figure of this pass
       // A readout version the judge does not know ends the pass here: exit 2, no verdict, no audit (readout.mjs).
       const refusal = readoutRefusal(r, t.id); if (refusal) throw Error(refusal);
       if (!v.json && (++done % 10 === 0 || done === chosen.length)) console.log('visited ' + done + ' of ' + chosen.length);

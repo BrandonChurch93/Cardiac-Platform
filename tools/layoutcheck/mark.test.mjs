@@ -14,6 +14,8 @@ import {readFileSync} from 'node:fs';
 import * as J from './judge.mjs';
 const {judgeTuple} = J, MARK_FELL = J.MARK_FELL ?? 'the judge has no sentence for a mark that fell', markFell = (...a) => J.markFell(...a), underAFall = (...a) => J.underAFall(...a);
 import {applyVoid, voidOf, hadTheWord} from './tree.mjs';
+import * as D from './disk.mjs';
+const lastWord = (...a) => D.lastWord(...a);
 import {REST_BOUND_MS, REST_EVERY_MS} from './rest.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
@@ -62,18 +64,53 @@ test('one page, one word: the census inside the fall and the census outside it r
   assert.ok(!runs(outside)[0].reason.includes(MARK_FELL));
 });
 
-test('never satisfied by it: with the mark found down and no void in the record, application-runs still reads unproven by its own sentence', () => {
+// The guard (lead, 5 December 2026, 5:24 PM MT, on reading 8233e5d, where the guard turned application-runs alone: "That would
+// let a clause pass on a page that said it was not ready when it was read ... in the guard's case every clause is read as a void
+// would read it, by the mark's sentence ...: nothing satisfied, nothing failed except by a load fault of another kind"). A void
+// leaves a cell that is not applicable as it is (tree.mjs, applyVoid), and so does the guard.
+test('never satisfied by it: with the mark found down and no void in the record, every clause reads unproven by the mark\'s sentence', () => {
   const got = judge(visitOf(tree(false)), page(false));
   assert.equal(voidOf({...visitOf(tree(false)), still: visitOf(tree(false)), reduced: visitOf(tree(false))}), null, 'this record shows no change: no void');
   assert.deepEqual(got.faults, []);
   assert.deepEqual(runs(got).map(o => o.result), ['unproven']);
   assert.ok(runs(got)[0].reason.startsWith(MARK_FELL + '. Read from the page as it was then, the clause said '), runs(got)[0].reason);
+  // the same census with the mark up has a clause that passes and one that fails; found down, neither word is kept
+  const up = judge(visitOf(tree(false)), page(true));
+  assert.ok(up.observations.some(o => o.result === 'satisfied') && up.observations.some(o => o.result === 'failed'), JSON.stringify(words(up)));
+  assert.deepEqual(words(got), words(up).map(([id]) => [id, 'unproven']));
+  assert.ok(got.observations.every((o, i) => o.reason === MARK_FELL + '. Read from the page as it was then, the clause said ' + up.observations[i].result + ': ' + up.observations[i].reason
+    && o.facts.markFell.said === up.observations[i].result), JSON.stringify(got.observations.map(o => o.reason)));
   // whatever the census of that moment made of the clause
   const said = (result, facts) => ({limit: 'smallerScreens', clause: 'application-runs', result, reason: 'r', ...(facts ? {facts} : {})}), other = {limit: 'count', clause: 'x', result: 'satisfied', reason: 'fine'};
   assert.deepEqual(underAFall([said('satisfied'), other]).map(o => [o.clause, o.result, o.reason, o.facts?.markFell]),
-    [['application-runs', 'unproven', MARK_FELL + '. Read from the page as it was then, the clause said satisfied: r', {said: 'satisfied'}], ['x', 'satisfied', 'fine', undefined]]);
+    [['application-runs', 'unproven', MARK_FELL + '. Read from the page as it was then, the clause said satisfied: r', {said: 'satisfied'}],
+      ['x', 'unproven', MARK_FELL + '. Read from the page as it was then, the clause said satisfied: fine', {said: 'satisfied'}]]);
   assert.equal(underAFall([said('failed', {cut: 1})])[0].result, 'unproven', 'a cut read on a page that was changing is not a fault established');
+  assert.equal(underAFall([{...other, result: 'failed'}])[0].result, 'unproven', 'nor is a failure of any other clause');
   assert.deepEqual(underAFall([said('failed', {byLoadFault: 'boom'})]), [said('failed', {byLoadFault: 'boom'})], 'a load fault of another kind stays failed');
+  const na = {...other, result: 'not-applicable'};
+  assert.deepEqual(underAFall([na]), [na], 'a cell that is not applicable stays so, as under a void');
+  // said once: a clause the guard has turned is not turned again
+  const once = underAFall([other]);
+  assert.deepEqual(underAFall(once), once);
+});
+
+test('the guard is the last word of the view: it reaches a clause that a registered reading added after the judge spoke', () => {
+  const visit = visitOf(tree(false)), plain = {...visit, still: visitOf(tree(false)), reduced: visitOf(tree(false))};
+  const theirs = {limit: 'light', clause: 'other-panels-dim', result: 'satisfied', reason: 'a reading said so', facts: {reading: 'acts'}};
+  const judged = judge(visit, page(false)), whole = {...judged, observations: [...judged.observations, theirs]};
+  const got = lastWord(whole, plain, page(false));
+  assert.equal(got.voided, undefined, 'this record shows no change: no void');
+  assert.deepEqual(got.observations.at(-1), {...theirs, result: 'unproven', reason: MARK_FELL + '. Read from the page as it was then, the clause said satisfied: a reading said so', facts: {reading: 'acts', markFell: {said: 'satisfied'}}});
+  assert.deepEqual(got.observations.slice(0, -1), judged.observations, 'and the judge\'s own clauses are not turned twice');
+  assert.equal(got.observations.filter(o => o.result === 'satisfied' || o.result === 'failed').length, 0);
+  // with the mark standing, and with no census, the reading's word is its own
+  assert.deepEqual(lastWord({...judged, observations: [theirs]}, plain, page(true)).observations, [theirs]);
+  assert.deepEqual(lastWord({...judged, observations: [theirs]}, plain, null).observations, [theirs]);
+  // under a void the void speaks first and the guard's sentence is kept inside it
+  const fell = {...visitOf(tree(true)), still: visitOf(tree(false)), reduced: visitOf(tree(false))}, both = lastWord({...judged, observations: [theirs]}, fell, page(false));
+  assert.ok(both.voided.sentence.startsWith(WITHDRAWN));
+  assert.ok(both.observations[0].result === 'unproven' && both.observations[0].reason.startsWith(WITHDRAWN) && both.observations[0].reason.includes(MARK_FELL), both.observations[0].reason);
 });
 
 test('a load fault stays a load fault: the mark never up, and a mark found down with no word that it stood', () => {

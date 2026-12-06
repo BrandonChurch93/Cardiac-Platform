@@ -62,6 +62,9 @@
   main.append(el('footer', {'data-layout-role': 'chrome', class: 'bottom'}, '<span>Trace</span>'));
   document.body.append(main);
   const first = main.querySelector('.panel'), p = first.querySelector('p');
+  // A card of the judge's own, low on the left and clear of the panels: a fill and a line of its own, the words given.
+  const card = (tag, href, html) => main.append(el(tag, {'data-layout-role': 'card', class: 'card', ...(href === null ? {} : {href}),
+    style: 'position:absolute;left:40px;bottom:96px;display:block;min-width:220px;min-height:48px;padding:12px 16px;box-sizing:border-box;border:1px solid #777;background:#1b1a17;color:inherit;font-weight:500;text-decoration:none'}, html));
   // n hairlines beside the heart: a 1 px line, a dot and a label each, in one layer that takes no pointer.
   const hairlines = n => {
     const layer = el('div', {'data-hairline-layer': '', style: 'position:absolute;inset:0;pointer-events:none'});
@@ -85,6 +88,7 @@
   const edgeBody = (overflow, html) => { first.style.cssText += ';display:flex;flex-direction:column;align-items:stretch;padding-bottom:0;border-bottom:0'; first.querySelector('button').style.alignSelf = 'flex-start';
     const s = el('div', {style: 'flex:1 1 auto;min-height:0;' + overflow}, html); first.append(s); return s; };
   const edgeRail = overflow => { const s = el('div', {style: 'display:flex;gap:12px;margin-right:-17px;' + overflow}, [1, 2, 3].map(k => '<div style="flex:0 0 269px;height:60px;box-sizing:border-box;border:1px solid #777">Card ' + k + '</div>').join('')); first.append(s); return s; };
+  const tallHost = () => { host.style.height = '78vh'; }; // the heart's height pages, below
   const faults = {
     'ok': () => {},
     'unmarked-panel': () => first.removeAttribute('data-layout-role'),
@@ -299,7 +303,43 @@
     'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {},
     // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
     'rest-layer-no-word': () => {}, 'rest-layer-two-elements': () => {}, 'rest-layer-pending-for-ever': () => {}, 'readout-version-2-layer-pending-then-held': () => {}, 'readout-version-2-layer-held-then-pending': () => {}, 'readout-version-2-layer-held-pending-held': () => {}, 'readout-version-2-layer-word-comes-late': () => {},
-    'readout-agrees': () => {}, 'readout-mark-down-under-the-census': () => {}, 'readout-mark-down-after-the-census': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-level-held': () => {}, 'readout-version-2-level-not-held': () => {}, 'readout-version-2-level-steps': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-version-2-animation-after-the-rest-wait': () => {}, 'readout-version-2-animation-outlasts-the-quiet': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    'readout-agrees': () => {}, 'readout-mark-down-under-the-census': () => {}, 'readout-mark-down-after-the-census': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-level-held': () => {}, 'readout-version-2-level-not-held': () => {}, 'readout-version-2-level-steps': () => {}, 'readout-version-2-level-free-steps': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-version-2-animation-after-the-rest-wait': () => {}, 'readout-version-2-animation-outlasts-the-quiet': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    // THE HEART'S HEIGHT (judge.mjs, heartHeight; stage/visible-heart-height-share). The heart's box is 78 hundredths of the window
+    // high on these pages, so a heart of the ruled height fits in it; the heart itself is drawn below (hearts). At the wide size
+    // (1920 x 1080) the config's share 0.6790648246546227 and tolerance 0.05 allow 679.4 to 787.4 px.
+    'readout-heart-height-inside': tallHost, 'readout-heart-height-short': tallHost, 'readout-heart-height-tall': tallHost, 'readout-heart-height-disagrees': tallHost, 'heart-height-no-readout': tallHost,
+    // THE PANELS AND THE HEART'S SHAPE (judge.mjs, panelsOutside; panelZones/panels-outside-heart-outline). The panels stand where they
+    // stand on every other page on the first; on the others one panel is moved once the heart is drawn (hearts, below).
+    'readout-panels-clear-of-heart': () => {}, 'readout-panel-over-heart': () => {}, 'readout-glass-panel-over-heart': () => {}, 'readout-panel-in-heart-box-corner': () => {},
+    'panel-over-heart-no-readout': () => {}, 'readout-panel-over-heart-box-disagrees': () => {}, 'readout-sheet-over-heart': () => {}, 'readout-panel-box-over-heart-paints-nothing-there': () => {},
+    // Panels that fade by a transition of their own, 2 s long. The judge's style hides them and shows them again with no fade (visit.mjs,
+    // hideMarked), so the last still picture equals the first and every word's ink is read as on any other page.
+    // NOTHING COVERS THE HEART (judge.mjs, occluders; set over the heart below, once the heart is drawn). Every marked element of any
+    // role and every line of text is read. A chip, a card, a line of chrome and the notice, each over the heart's middle. A hairline
+    // whose label lies on the heart, and one whose line and dot lie on it with the label clear. A panel that paints nothing over the
+    // heart and whose words lie on it. A control with no text, a panel's own, set outside that panel's box and over the heart: not read.
+    // The chip and the notice come before the heart's host in the page, so they are raised to stand in front of it.
+    'readout-chip-over-heart-shape': () => {}, 'readout-notice-over-heart': () => {}, 'readout-panel-words-over-heart': () => {},
+    // WHAT A CARD IS (lead, 5 December 2026, 5:05 PM MT; judge.mjs, cardOf). The names, slugs and screens are config cases.list's own:
+    // Tobias Vellquern is c-0417 and opens on FI-1 (case/{case}/findings/); Lucia Fenquell is c-0415. One card that is a card, a page for
+    // each of the four conditions made to fail, and one that names no case.
+    'card-is-a-card': () => card('a', '/app/case/c-0417/findings/', '<span>Thu 07:30</span> <b>Tobias Vellquern</b> <span>VT ablation</span>'),
+    // The address written short, with a query and a mark after it: the path the browser resolves it to is the entry's own.
+    'card-address-written-short': () => card('a', 'app/case/c-0417/findings/?from=board#top', 'Tobias Vellquern'),
+    'card-not-a-link': () => card('div', null, 'Tobias Vellquern'),
+    'card-names-two-cases': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span> <span>Lucia Fenquell</span>'),
+    'card-address-of-another-case': () => card('a', '/app/case/c-0415/findings/', 'Tobias Vellquern'),
+    'card-holds-a-button': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span> <button type="button" style="min-height:48px;min-width:48px;font:inherit">More</button>'),
+    'card-holds-a-heading': () => card('a', '/app/case/c-0417/findings/', '<h3 style="margin:0;font:inherit">Tobias Vellquern</h3>'),
+    // A heading that is not rendered is not a heading on the page: the census lists the rendered ones only.
+    'card-heading-not-rendered': () => card('a', '/app/case/c-0417/findings/', '<h3 style="display:none">Case</h3>Tobias Vellquern'),
+    'card-scrolls-inside': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span><span class="list" style="display:block;height:40px;overflow-y:auto"><span style="display:block;height:120px">VT ablation</span></span>'),
+    'card-names-no-case': () => card('a', '/app/case/c-0417/findings/', 'Wren 0417'),
+    'readout-card-over-heart': () => main.append(el('a', {'data-layout-role': 'card', class: 'card', href: '#c', style: 'position:absolute;left:0;top:0;padding:8px 12px;border:1px solid #777;background:#1b1a17;color:inherit;text-decoration:none'}, 'Wren 0417')),
+    'readout-chrome-over-heart': () => main.append(el('p', {'data-layout-role': 'chrome', class: 'over', style: 'position:absolute;left:0;top:0;margin:0;padding:4px 8px;background:#1b1a17'}, 'Study 12')),
+    'readout-hairline-label-over-heart': () => main.append(hairlines(1)), 'readout-hairline-line-and-dot-on-heart': () => main.append(hairlines(1)), 'readout-hairline-label-fill-over-heart': () => main.append(hairlines(1)),
+    'readout-bare-control-over-heart': () => first.append(el('button', {class: 'bare', 'aria-label': 'Reset the view', style: 'position:absolute;left:0;top:0;width:48px;height:48px;z-index:2'})),
+    'readout-panels-fade-by-transition': () => { for (const pn of main.querySelectorAll('.panel')) pn.style.transition = 'opacity 2s'; },
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
     'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}, 'readout-one-arrival': () => {},
@@ -348,23 +388,71 @@
     'heart-too-high': () => { e.cy = canvas.height * .3; e.ry = canvas.height * .25; },
     'heart-off-middle': () => { e.cx = canvas.width * .2; e.rx = canvas.width * .15; },
     'no-heart': () => { e = null; },
-    'heart-small-in-tall-canvas': () => { e.cy = 150; e.ry = 100; }
+    'heart-small-in-tall-canvas': () => { e.cy = 150; e.ry = 100; },
+    // The heart's height, as a share of the window's: 0.6333 is inside the config's range (684 px at 1080), 0.6204 is under it
+    // (670 px), 0.737 is over it (796 px, its centre at 0.44 of the window so that it stands clear of the top line: still inside
+    // the centre's own range). 'readout-heart-height-disagrees' draws the short heart and its readout says the one inside the
+    // range (7 px more above and below, see `taller`): a claim the pictures do not bear out, so the height is not read.
+    // 'heart-height-no-readout' draws the heart inside the range and has no readout: brightness alone proves no split.
+    'readout-heart-height-inside': () => { e.ry = innerHeight * .6333 / 2; }, 'heart-height-no-readout': () => { e.ry = innerHeight * .6333 / 2; },
+    'readout-heart-height-short': () => { e.ry = innerHeight * .6204 / 2; }, 'readout-heart-height-disagrees': () => { e.ry = innerHeight * .6204 / 2; },
+    'readout-heart-height-tall': () => { e.cy = innerHeight * .44 - host.getBoundingClientRect().top; e.ry = innerHeight * .737 / 2; },
+    // The panels and the heart's shape. The right-hand panel (the supporting one at wide, the main one at medium), with few words in
+    // it, is moved so that its box as the page gives it (turned, at wide) begins 30 px inside the heart's right edge. 'over': its top
+    // 40 px above the heart's middle, so it lies over the heart's side; opaque, or the glass every panel here is made of. 'corner': its
+    // bottom 30 px under the heart's top, so it stands inside the heart's box, in the corner the ellipse leaves bare (at the wide size
+    // the ellipse is 77 px short of its middle there and the panel ends 106 px above it). The sheet page is for below medium: the sheet
+    // is 62 hundredths of the window high and rises over the heart's lower part.
+    'readout-panel-over-heart': () => overHeart('over', '#2b3a4a'), 'readout-glass-panel-over-heart': () => overHeart('over'), 'readout-panel-in-heart-box-corner': () => overHeart('corner', '#2b3a4a'),
+    'panel-over-heart-no-readout': () => overHeart('over', '#2b3a4a'), 'readout-panel-over-heart-box-disagrees': () => overHeart('over', '#2b3a4a'),
+    'readout-sheet-over-heart': () => { first.style.height = '62vh'; },
+    // The same box as 'over', and nothing painted in the part of it that lies on the heart: no border, a fill that begins 60 px in
+    // from the panel's left edge, the words 76 px in. The panel's box overlaps the heart's shape and its paint does not.
+    'readout-panel-box-over-heart-paints-nothing-there': () => { const pn = main.querySelector('.panel.right') ?? first; pn.style.border = '0'; pn.style.paddingLeft = '76px';
+      overHeart('over', 'linear-gradient(to right, transparent 0 60px, #2b3a4a 60px)'); }
   };
+  // Sets an element with its left top corner dx, dy from the heart's centre.
+  const onHeart = (x, dx = -20, dy = -10) => { const at = host.getBoundingClientRect(); x.style.position = 'absolute'; x.style.right = 'auto'; x.style.bottom = 'auto'; x.style.left = '0px'; x.style.top = '0px';
+    const r = x.getBoundingClientRect(); x.style.left = (at.left + e.cx + dx - r.left) + 'px'; x.style.top = (at.top + e.cy + dy - r.top) + 'px'; };
+  Object.assign(hearts, {
+    'readout-chip-over-heart-shape': () => { const c = main.querySelector('.chip'); c.style.zIndex = '2'; onHeart(c); }, 'readout-notice-over-heart': () => { notice.style.zIndex = '2'; notice.style.background = '#2b3a4a'; notice.style.padding = '4px 8px'; onHeart(notice); }, // a fill of its own, which the notice has on no other page
+    'readout-card-over-heart': () => onHeart(main.querySelector('.card')), 'readout-chrome-over-heart': () => onHeart(main.querySelector('p.over')),
+    'readout-hairline-label-over-heart': () => onHeart(main.querySelector('[data-hairline-part=label]')),
+    // The same label with a fill of its own: the label is a marked element and its box paints on the heart, beside its words.
+    'readout-hairline-label-fill-over-heart': () => { const l = main.querySelector('[data-hairline-part=label]'); l.style.background = '#2b3a4a'; l.style.padding = '6px 14px'; onHeart(l); },
+    'readout-hairline-line-and-dot-on-heart': () => onHeart(main.querySelector('[data-hairline-id] svg'), -60, 0),
+    'readout-bare-control-over-heart': () => onHeart(main.querySelector('button.bare'), -24, -24),
+    // The panel's box as on 'readout-panel-box-over-heart-paints-nothing-there'; its words begin 4 px in, in the part that is not
+    // filled, on the heart; its button, which has paint of its own, stands 70 px in.
+    'readout-panel-words-over-heart': () => { const pn = main.querySelector('.panel.right') ?? first; pn.style.border = '0'; pn.style.paddingLeft = '4px'; pn.querySelector('button').style.marginLeft = '70px';
+      overHeart('over', 'linear-gradient(to right, transparent 0 60px, #2b3a4a 60px)'); }
+  });
+  const overHeart = (where, fill = null) => { const pn = main.querySelector('.panel.right') ?? first, at = host.getBoundingClientRect();
+    pn.querySelector('p').textContent = 'Rate 72.'; if (fill) pn.style.background = fill;
+    pn.style.right = 'auto'; pn.style.left = '0px'; pn.style.top = '0px';
+    const r = pn.getBoundingClientRect();
+    pn.style.left = (at.left + e.cx + e.rx - 30 - r.left) + 'px';
+    pn.style.top = (where === 'over' ? at.top + e.cy - 40 - r.top : at.top + e.cy - e.ry + 30 - r.bottom) + 'px'; };
   if (hearts[q]) hearts[q]();
   if (e) { g.fillStyle = '#7a2c22'; g.beginPath(); g.ellipse(e.cx, e.cy, e.rx, e.ry, 0, 0, 7); g.fill(); }
   if (said) {
     // The reflection: dim, under the heart, 6 px clear of it unless the case joins them.
     const gap = q === 'readout-heart-joined-to-reflection' ? 0 : 6, top = e.cy + e.ry + gap;
     g.fillStyle = '#2a211c'; g.fillRect(e.cx - e.rx * .6, top, e.rx * 1.2, Math.max(0, Math.min(18, canvas.height - top)));
-    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0, bornAt = performance.now(); let calls = 0;
+    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' || q === 'readout-panel-over-heart-box-disagrees' ? 10 : 0, taller = q === 'readout-heart-height-disagrees' ? innerHeight * (.6333 - .6204) / 2 : 0, bornAt = performance.now(); let calls = 0;
     // THE LEVEL (readout.mjs). Every page here with a readout says quality.held true where its address names the level
     // (tier=balanced) and false elsewhere, as the scene does (STATED, the scene builder's), with an empty quality.log and
     // canvas.pixelRatio 1. Three pages, all of version 2: 'readout-version-2-level-held' is that and no more;
     // 'readout-version-2-level-not-held' says false at every address, so the view must be refused; 'readout-version-2-level-steps'
     // says true and, at the live addresses, makes quality.log one entry longer every 150 ms from the moment this script ran, so a
     // reading has a step inside it and is void.
+    // 'readout-version-2-level-free-steps' (live.test.mjs's own page for a reading's free first load; not in the list of index.mjs,
+    // as the act- pages are not) takes one step each time window.__fxStep is called, at any address: the canvas's width attribute
+    // is given three quarters of its value, a hidden span is put into the body, quality.log is one entry longer and
+    // canvas.pixelRatio says 0.75. The test calls it outside every act, so to the watch it is the page's own change.
+    let stepped = 0; if (q === 'readout-version-2-level-free-steps') window.__fxStep = () => { stepped++; canvas.setAttribute('width', String(Math.round(canvas.width * .75))); document.body.append(el('span', {hidden: ''})); return stepped; };
     const levels = q.startsWith('readout-version-2-level-'), named = new URLSearchParams(location.search).get('tier') === 'balanced';
-    const logged = () => q === 'readout-version-2-level-steps' && !held ? Math.floor((performance.now() - bornAt) / 150) : 0;
+    const logged = () => q === 'readout-version-2-level-steps' && !held ? Math.floor((performance.now() - bornAt) / 150) : stepped;
     const quality = () => { const n = logged(); return {tier: 'balanced', samples: 0, fallbackStep: Math.min(n, 2), log: Array.from({length: n}, (_, k) => ({step: k + 1, kind: 'fixture'})), minFps: 30, stepBelowFps: 24, callbacksLeftOut: 0,
       held: q === 'readout-version-2-level-not-held' ? false : named}; };
     const version = q === 'readout-version-3' ? 3 : q === 'readout-version-2' ? 2 : 1;
@@ -391,9 +479,9 @@
       if (two && given.length && (given[0] === null || typeof given[0] !== 'object' || Object.keys(given[0]).some(k => k !== 'visible'))) throw new TypeError('priorbeatReadout: the argument is not one of the list');
       if (moves && !moves.begun) { moves.begun = true; p.animate([{opacity: .2}, {opacity: 1}], moves); }
       return {version: lateMs || restless || moves || levels || layered ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: !restless} : {})},
-        heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
+        heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry - taller, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry + taller], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
         ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {}),
-        canvas: {...(more.canvas ?? {}), pixelRatio: 1}, quality: quality()}; };
+        canvas: {...(more.canvas ?? {}), pixelRatio: stepped ? 0.75 : 1}, quality: quality()}; };
     // THE LABEL LAYER'S WORD, CHANGED BY THE ASKING (rest.mjs). The rest reader's look reads the word and then asks the readout, so
     // these two pages tell the judge's askings apart on any machine. Both say version 2, frame.settled true and frame.atRest true.
     // 'readout-version-2-layer-pending-then-held' says `pending` until the readout has been asked three times, and `held` from

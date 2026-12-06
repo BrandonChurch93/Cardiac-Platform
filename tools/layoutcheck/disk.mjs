@@ -4,8 +4,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {decode, inkOf, sameLayout} from './ink.mjs';
-import {outlineOf, changedIn} from './outline.mjs';
-import {judgeTuple} from './judge.mjs';
+import {outlineOf, coverOf, changedIn} from './outline.mjs';
+import {judgeTuple, markFell, underAFall, panelsToHide, marksRead, textsToRead} from './judge.mjs';
 import {foldParts, holdAsked, holdTokens, judgeReadings} from './readings.mjs';
 import {mergeStops} from './scroll.mjs';
 import {applyUnstated, applyVoid, unstatedOf, voidOf} from './tree.mjs';
@@ -26,12 +26,23 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   const census = c && JSON.parse(c);
   let still = null;
   if (record.still) {
-    const r = reader(record.still), sc = r('.still.census.json'), a1 = r('.still.a1.png'), a2 = r('.still.a2.png'), b = r('.still.b.png'), c = r('.still.c.png'), a3 = r('.still.a3.png'), said = r('.still.readout.json');
-    still = {record: record.still, census: sc && JSON.parse(sc), readout: said ? JSON.parse(said) : null, ink: null, layout: null, outline: null, scrolled: null, error: null};
+    const r = reader(record.still), sc = r('.still.census.json'), a1 = r('.still.a1.png'), a2 = r('.still.a2.png'), b = r('.still.b.png'), c = r('.still.c.png'), a3 = r('.still.a3.png'), said = r('.still.readout.json'), d = r('.still.d.png'), e = r('.still.e.png');
+    still = {record: record.still, census: sc && JSON.parse(sc), readout: said ? JSON.parse(said) : null, ink: null, layout: null, outline: null, whole: null, cover: null, scrolled: null, error: null};
     try {
       const B = b && await decode(b);
-      if (still.census && a1 && a2 && a3 && B) still.ink = inkOf({a1: await decode(a1), a2: await decode(a2), a3: await decode(a3), b: B, census: still.census});
-      if (B && c && still.census) still.outline = outlineOf({b: B, c: await decode(c), canvases: still.census.elements.filter(e => e.tag === 'canvas' && e.rect && e.rect[2] > 0 && e.rect[3] > 0).map(e => e.rect)});
+      const A1 = a1 && await decode(a1), A3 = a3 && await decode(a3);
+      if (still.census && A1 && a2 && A3 && B) still.ink = inkOf({a1: A1, a2: await decode(a2), a3: A3, b: B, census: still.census});
+      const C = c && await decode(c), canvases = still.census ? still.census.elements.filter(e => e.tag === 'canvas' && e.rect && e.rect[2] > 0 && e.rect[3] > 0).map(e => e.rect) : null;
+      if (B && C && still.census) still.outline = outlineOf({b: B, c: C, canvases});
+      // The whole heart, for the centre and the height: read as the outline is, from the two pictures with every marked element
+      // hidden (d: canvases shown; e: canvases hidden), so a panel over the heart does not cut it short. A record with no d and e
+      // has none, and no other picture is read in their place (lead, 5 December 2026, 7:13 PM MT: "NO FALLBACK").
+      const D = d && await decode(d), E = e && await decode(e);
+      if (D && E && still.census) still.whole = outlineOf({b: D, c: E, canvases});
+      // The heart with every marked element hidden, and what each panel, each chip and each line of text paints on it (outline.mjs,
+      // coverOf; visit.mjs, hideMarked).
+      if (B && C && D && E && still.census) still.cover = coverOf({b: B, c: C, d: D, e: E, a1: A1, a3: A3, canvases, panels: panelsToHide(still.census), marks: marksRead(still.census),
+        texts: textsToRead(still.census)});
       if (still.census && census) still.layout = sameLayout(census, still.census);
     } catch (e) { still.error = String(e.message ?? e).slice(0, 200); }
     // What the judge's own scrolling of each scrolling box showed: at each stop, the ink of each character inside the box,
@@ -91,6 +102,13 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   // Every clause of the view then reads unproven with what changed and when; nothing is read again yet.
   // And a view whose label layer had no word at the look before a reading is unstated (tree.mjs, unstatedOf): not void, and
   // every clause read from the page unproven with that sentence.
+  return lastWord(whole, record, census);
+}
+// The last word of a view, after judge.mjs and every registered reading have spoken. First the guard of the ready mark
+// (judge.mjs, markFell: the mark stood when the reading began and the census found it down): every clause of the view unproven
+// by the mark's sentence, the readings' clauses too, which judge.mjs never sees. Then the void and the unstated word, as before.
+export function lastWord(whole, record, census) {
+  const observations = markFell(record, census) ? underAFall(whole.observations) : whole.observations;
   const v = voidOf(record), u = unstatedOf(record);
-  return v || u ? {...whole, observations: applyUnstated(applyVoid(whole.observations, v), u), ...(v ? {voided: v} : {}), ...(u ? {unstated: u} : {})} : whole;
+  return v || u || observations !== whole.observations ? {...whole, observations: applyUnstated(applyVoid(observations, v), u), ...(v ? {voided: v} : {}), ...(u ? {unstated: u} : {})} : whole;
 }

@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
 const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
-  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings';
+  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings', height = 'visible-heart-height-share', outside = 'panels-outside-heart-outline', occ = 'only-permitted-occluders';
 // A fourth argument: words that the reason of a named clause must hold, so what the judge prints is itself held to a fixture.
 const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
 // A page in a window of its own, not one of the config's four sizes: the name and the size say the window.
@@ -341,5 +341,72 @@ export const fixtures = [
   // 1440 x 900 is judged as medium (one panel at a time is asked, the wide wings are not); 1440 x 940 and 1440 x 939 stand either side of the line.
   fxAt('ok', 1440, 900, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
   fxAt('ok', 1440, 939, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
-  fxAt('ok', 1440, 940, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero)
+  fxAt('ok', 1440, 940, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),
+  // THE HEART'S HEIGHT (lead's order, 5 December 2026, 4:50 PM MT; judge.mjs, heartHeight; height.test.mjs). kit/02-SUBJECT.md line 119:
+  // the heart's height on screen as a share of the window's, against the config's checks.heartFill.share and checks.heartFill.tolerance.
+  // Asked on the wide Findings and Plan views, and on these pages at the wide size. A heart inside the range; one under it; one over
+  // it; a readout whose box the pictures do not bear out (the claim is inside the range, the drawn body is under it: neither is
+  // taken); and no readout at all, where heart and reflection are split by brightness alone.
+  fx('readout-heart-height-inside', 'wide', {[height]: S}, {[height]: 'within 0.6291 to 0.7291 (checks.heartFill.share 0.6790648246546227, checks.heartFill.tolerance 0.05)'}),
+  fx('readout-heart-height-short', 'wide', {[height]: F}, {[height]: 'under the least allowed 0.6291 (checks.heartFill.share 0.6790648246546227 less checks.heartFill.tolerance 0.05)'}),
+  fx('readout-heart-height-tall', 'wide', {[height]: F}, {[height]: 'over the most allowed 0.7291 (checks.heartFill.share 0.6790648246546227 and checks.heartFill.tolerance 0.05)'}),
+  fx('readout-heart-height-disagrees', 'wide', {[height]: U}, {[height]: 'disagree by more than 2 px (provisional), so which drawn body is the heart is not shown and its height is not read'}),
+  fx('heart-height-no-readout', 'wide', {[height]: U}, {[height]: 'no scene readout on this page'}),
+  // THE PANELS AND THE HEART'S SHAPE (lead's order, 5 December 2026, 4:50 PM and 5:34 PM MT; judge.mjs, panelsOutside; cover.test.mjs).
+  // "Panels stand in two wings outside the heart's outline." The heart's shape and each panel's paint are read from the judge's own
+  // pictures, the marked elements hidden. The panels where they stand on every other page: none on the heart. An opaque panel over
+  // the heart's side, and one of glass. A panel inside the heart's box in the corner its shape leaves bare: satisfied, which a box
+  // could not say. An opaque panel over the heart with no readout, and with a readout whose box the pictures do not bear out: the
+  // heart is not witnessed, so nothing is held to it. Below medium, a sheet that rises over the heart's lower part.
+  // THE WHOLE HEART (lead, 5 December 2026, 7:08 PM and 7:13 PM MT; whole.test.mjs): on the two pages with an opaque panel over the
+  // heart's side the centre and the height read the heart with the marked elements hidden, so they read it whole and as the readout
+  // gives it. Read from the pictures with the marks shown, the body ends short of the readout's box and the two disagree.
+  fx('readout-panels-clear-of-heart', 'wide', {[outside]: S, [occ]: S}, {[outside]: 'none of the 2 panel(s) on this view paints a pixel on the heart\'s shape', [occ]: 'none of the 2 panel(s), 4 other marked element(s) and 11 line(s) of text on this view paints a pixel on the heart\'s shape'}),
+  fx('readout-panels-clear-of-heart', 'medium', {[outside]: S, [occ]: S}, {[outside]: 'none of the 1 panel(s) on this view paints a pixel on the heart\'s shape', [occ]: 'none of the 1 panel(s), 4 other marked element(s) and 8 line(s) of text on this view paints a pixel on the heart\'s shape'}),
+  fx('readout-panels-clear-of-heart', 'phone', {[outside]: S, [occ]: S}, {[outside]: 'none of the 1 panel(s) on this view paints a pixel on the heart\'s shape', [occ]: 'none of the 1 panel(s), 4 other marked element(s) and 8 line(s) of text on this view paints a pixel on the heart\'s shape'}),
+  fx('readout-panel-over-heart', 'wide', {[outside]: F, [occ]: F, [stage]: U, [height]: F}, {[stage]: 'and is the readout\'s heart box within 2 px (sides differ by ', [height]: 'under the least allowed', [outside]: '1 of the 2 panel(s) on this view paints on the heart\'s shape: section.panel (supporting) on ', [occ]: 'paint on the heart\'s shape: section.panel (supporting) on '}),
+  fx('readout-panel-over-heart', 'medium', {[outside]: F, [occ]: F, [stage]: U}, {[stage]: 'and is the readout\'s heart box within 2 px (sides differ by ', [outside]: '1 of the 1 panel(s) on this view paints on the heart\'s shape: section.panel (main) on ', [occ]: 'paint on the heart\'s shape: section.panel (main) on '}),
+  fx('readout-glass-panel-over-heart', 'wide', {[outside]: F, [occ]: F}, {[outside]: '1 of the 2 panel(s) on this view paints on the heart\'s shape: section.panel (supporting) on ', [occ]: 'paint on the heart\'s shape: section.panel (supporting) on '}),
+  fx('readout-panel-in-heart-box-corner', 'wide', {[outside]: S, [occ]: S}, {[outside]: 'the shape is read from the judge\'s pictures because the page states the heart\'s outline only as a box', [occ]: 'none of the 2 panel(s), 4 other marked element(s) and 11 line(s) of text on this view paints a pixel on the heart\'s shape'}),
+  fx('panel-over-heart-no-readout', 'wide', {[outside]: U, [occ]: U}, {[outside]: 'no scene readout on this page, so which drawn body is the heart is not shown and no panel is held to it', [occ]: 'no scene readout on this page, so which drawn body is the heart is not shown and nothing is held to it'}),
+  fx('readout-panel-over-heart-box-disagrees', 'wide', {[outside]: U, [occ]: U}, {[outside]: 'disagree by more than 2 px (provisional), so which drawn body is the heart is not shown and no panel is held to it', [occ]: 'disagree by more than 2 px (provisional), so which drawn body is the heart is not shown and nothing is held to it'}),
+  fx('readout-sheet-over-heart', 'phone', {[outside]: F, [occ]: F}, {[outside]: '1 of the 1 panel(s) on this view paints on the heart\'s shape: section.panel (main) on ', [occ]: 'paint on the heart\'s shape: section.panel (main) on '}),
+  // A panel whose box lies over the heart's side and which paints nothing in that part of it: what is read is the panel's paint.
+  fx('readout-panel-box-over-heart-paints-nothing-there', 'wide', {[outside]: S, [occ]: S}, {[outside]: 'none of the 2 panel(s) on this view paints a pixel on the heart\'s shape', [occ]: 'none of the 2 panel(s), 4 other marked element(s) and 11 line(s) of text on this view paints a pixel on the heart\'s shape'}),
+  // Panels with a 2 s fade of their own: hidden and shown again by the judge with no fade, so the last picture equals the first and
+  // the capital height is read from every word as on any other page.
+  fx('readout-panels-fade-by-transition', 'wide', {[outside]: S, [cap]: S}, {[outside]: 'none of the 2 panel(s) on this view paints a pixel on the heart\'s shape'}),
+  // NOTHING COVERS THE HEART (lead's order, 5 December 2026, 4:50 PM MT, ruled 5:34 PM, 7:08 PM and 7:13 PM MT; judge.mjs, occluders;
+  // occlude.test.mjs). Every marked element, whatever its role, and every line of text is read against the heart's shape. The rows
+  // above carry the clause where panels stand; these are its own pages. A chip, a card, a line of chrome and the notice over the
+  // heart's middle: each fails it by its own paint and is named with its role; no panel paints there, so the panels' clause is
+  // satisfied on the same page. A hairline's label on the heart: a line of text, named with its element and its words. A hairline's
+  // line and dot on the heart, the label clear: not read. A panel that paints nothing over the heart and whose words lie on it:
+  // satisfied for the panels, failed here by the words. A control with no text that is a panel's own and stands outside that
+  // panel's box, over the heart: not read, since a marked element is read inside its own box.
+  fx('readout-chip-over-heart-shape', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: div.chip (chip) on '}),
+  fx('readout-card-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: a.card (card) on '}),
+  fx('readout-chrome-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: p.over (chrome) on '}),
+  fx('readout-notice-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: span.notice (notice) on '}),
+  fx('readout-hairline-label-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paints on the heart\'s shape: span "Wall 11 mm" (line of text) on '}),
+  fx('readout-hairline-label-fill-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'span (hairline label) on '}),
+  fx('readout-hairline-line-and-dot-on-heart', 'wide', {[outside]: S, [occ]: S}, {[occ]: 'not read here: hairlines and their dots, controls with no text'}),
+  fx('readout-panel-words-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: h2 "Findings" (line of text) on '}),
+  fx('readout-bare-control-over-heart', 'wide', {[outside]: S, [occ]: S}, {[occ]: 'not read here: hairlines and their dots, controls with no text'}),
+  // WHAT A CARD IS (lead, 5 December 2026, 5:05 PM MT; judge.mjs, cardOf; card.test.mjs). All four conditions hold: the card no longer
+  // waits, and the count is satisfied. Condition 1, 2 (two cases), 3 or 4 fails: a role fault of the panel kind, in the words of the
+  // condition. No case named: unproven. Each sentence says what is not read of a card.
+  fx('card-is-a-card', 'wide', {[count]: S}, {[count]: 'measures as its role; 1 element(s) marked card measure as cards (a.card for c-0417); not read of a card: its own line, its small heart, the stage ring, its glass, the arc, or any size'}),
+  fx('card-is-a-card', 'medium', {[count]: S, [one]: S}),
+  fx('card-is-a-card', 'phone', {[count]: S}),
+  fx('card-address-written-short', 'wide', {[count]: S}, {[count]: '1 element(s) marked card measure as cards (a.card for c-0417)'}),
+  fx('card-not-a-link', 'wide', {[count]: F}, {[count]: 'a card is itself one link, an `a` with an address: this is a `div`; not read of a card: its own line, its small heart, the stage ring, its glass, the arc, or any size'}),
+  fx('card-names-two-cases', 'wide', {[count]: F}, {[count]: 'hold the patient of exactly one entry of config cases.list: these hold 2 (Tobias Vellquern, Lucia Fenquell); not read of a card'}),
+  fx('card-address-of-another-case', 'wide', {[count]: F}, {[count]: 'the path is /app/case/c-0415/findings/ and the entry\'s (Tobias Vellquern, c-0417, opens on FI-1) is /app/case/c-0417/findings/; not read of a card'}),
+  fx('card-holds-a-button', 'wide', {[count]: F}, {[count]: 'a card is one press and no panel: it holds a control or something that takes keyboard focus (button); not read of a card'}),
+  fx('card-holds-a-heading', 'wide', {[count]: F}, {[count]: 'a card is one press and no panel: it holds a heading (h3); not read of a card'}),
+  fx('card-heading-not-rendered', 'wide', {[count]: S}, {[count]: '1 element(s) marked card measure as cards (a.card for c-0417)'}),
+  fx('card-scrolls-inside', 'wide', {[count]: F}, {[count]: 'a card is one press and no panel: something inside it scrolls (span.list); not read of a card'}),
+  fx('card-names-no-case', 'wide', {[count]: U}, {[count]: 'claims card and names no case; not read of a card: its own line, its small heart, the stage ring, its glass, the arc, or any size'}),
+  fx('card-names-no-case', 'medium', {[count]: U, [one]: U}, {[one]: 'cards or popovers are claimed and not yet verified'})
 ];

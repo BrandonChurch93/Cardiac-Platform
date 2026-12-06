@@ -11,11 +11,12 @@
 //   visit     optional: async (browser, at) => a visit's record (reading-kit.mjs, opened). It runs after the judge's three.
 //   judge     ({tuple, config, configText, basis, census, still, saved, visit, read}) => observations, each
 //             {limit, clause, result, reason, facts, basis?}. census and still are what the judge itself read back from disk
-//             (still.census, still.ink, still.outline, still.readout, still.scrolled, as disk.mjs builds them).
+//             (still.census, still.ink, still.outline, still.cover, still.readout, still.scrolled, as disk.mjs builds them).
 //             saved(which, suffix) gives the bytes of a file the judge's own visits wrote for this tuple, checked against its
 //             digest, or null when there is none: which is 'plain', 'still' or 'reduced', and suffix is the whole of the name
 //             after the tuple's (plain '.census.json', '.png', '.probe.json'; still '.still.census.json', '.still.a1.png',
 //             '.still.a2.png', '.still.a3.png', '.still.b.png' (text hidden), '.still.c.png' (text and canvases hidden),
+//             '.still.e.png' (text, canvases and marked elements hidden), '.still.d.png' (text and marked elements hidden),
 //             '.still.readout.json'). decode in ink.mjs turns a picture's bytes into pixels.
 //             visit is this reading's own record and read(suffix) gives its saved bytes, checked the same way.
 //             'satisfied' and 'not-applicable' speak for the WHOLE clause (inventory.mjs); a part of a clause can only fail it
@@ -151,6 +152,13 @@ export function holdAsked(tuple, asked) {
   if (!Array.isArray(asked) || asked.some(r => !readings.includes(r))) refuse('the readings asked on ' + tuple.id + ' are not all of the registered list');
 }
 
+// What a reading's visit is handed on a screen of the product: the judge's own {origin, path, code, viewport, id, dir}, and the
+// jobs figure of the pass (lead, 5 December 2026, 9:44 PM MT: "the jobs figure is not in it. Hand it in"), which a reading
+// whose result depends on how many views were open at once prints in its reason. On the judge's own pages cli.mjs hands 1.
+export function viewHanded({origin, tuple, dir, jobs}) {
+  if (!Number.isInteger(jobs) || jobs < 1) refuse('the jobs figure handed to a reading is a whole number, 1 or more: ' + JSON.stringify(jobs ?? null));
+  return {origin, path: tuple.path, code: tuple.screen, viewport: tuple, id: tuple.id, dir, jobs};
+}
 // The visits of one tuple: the judge's three, as before, then each reading's own. A reading's visit that throws is a visit with a fault.
 export async function visitAll(browser, at, list = readings) {
   const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);

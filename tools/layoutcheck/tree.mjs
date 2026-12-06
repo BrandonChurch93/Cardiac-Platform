@@ -362,12 +362,13 @@ export function workWatch(first, see, wait, level = null, rest = null) {
     const now = await see(edge.atMs);
     if (!now.watching) throw Error('the page is not watched, so the reading\'s work cannot be held to its acts');
     if (now.origin !== edge.origin) work.steps.push({kind: 'replaced', after: edge.what, before});
-    else if (now.changes - edge.changes > 0) work.steps.push({kind: 'stray', after: edge.what, before, changes: now.changes - edge.changes, first: now.since.slice(0, 3)});
+    else if (now.changes - edge.changes > 0) work.steps.push({kind: 'stray', after: edge.what, before, changes: now.changes - edge.changes, first: now.since.slice(0, 3), canvas: now.since.filter(c => c.kind.startsWith('canvas '))});
     // The label layer's word changed since the last edge, outside every act (lead, 11:05 AM MT): by the watch's own count of
     // the word's changes, which the quiet's record holds as it stood when the quiet ended. Inside an act's window it is the act's.
     const words = now.origin === edge.origin && typeof edge.word === 'number' && typeof now.layerWord?.changes === 'number' ? now.layerWord.changes - edge.word : 0;
-    if (words > 0) work.steps.push({kind: 'word', after: edge.what, before, changes: words, first: (now.layerWord.since ?? []).slice(0, 3)});
-    return now;
+    if (words > 0) work.steps.push({kind: 'word', after: edge.what, before, changes: words, first: (now.layerWord.since ?? []).slice(0, 3), heard: now.layerWord.since ?? []});
+    // outside: the same three figures, handed back to the kit (reading-kit.mjs hands them to the reading after a second load).
+    return {...now, outside: {changes: now.origin === edge.origin ? now.changes - edge.changes : 0, words, replaced: now.origin !== edge.origin}};
   };
   const act = async (name, press) => {
     if (typeof name !== 'string' || !name.trim()) throw Error('an act needs a name in words');
@@ -399,25 +400,60 @@ export function workWatch(first, see, wait, level = null, rest = null) {
 // Each document a reading's own visit read on, with its two looks at the level: the first load, each second load, and each
 // document a press brought.
 const documentsOf = x => [['the first load', x?.load?.tree?.fallback ?? null], ...(x?.load?.tree?.work?.steps ?? []).filter(s => s.fallback).map(s => [s.kind === 'load' ? s.what : 'the document after the act ' + s.name, s.fallback])];
+// A FREE FIRST LOAD (lead, 5 December 2026, 9:44 PM MT; reading-kit.mjs). Declared by the record's own word, load.level.freeFirstLoad
+// true and nothing else. "for the free first load of a reading that declares it: nothing the watch counts voids that load. Each
+// counted change is still counted and is printed in the audit as not void by the reading's declaration"; "On the HELD second
+// load everything voids as today: the step in both places, and a node in or out." The two places a step voids: the level's two
+// looks (stepOf), and the watch's count of a canvas's width or height given another value (a 'stray' row). The first load's
+// rows are those before the first second load, the first press that brought another document, and the first replacement of
+// the document outside them. NOT SPARED (lead, 9:50 PM MT: "each voids the free load as today, and the cell reads unproven, never
+// failed"): a wait that ran out, the rest reader's look after a wait, the label layer's word changed outside an act (a 'word'
+// row; not a counted change), the document replaced.
+const declaredFree = x => x?.load?.level?.freeFirstLoad === true;
+const firstLoadEnd = x => { const steps = x?.load?.tree?.work?.steps ?? [], end = steps.findIndex(s => s.kind === 'load' || s.kind === 'replaced' || (s.kind === 'act' && s.replacedTheDocument)); return end < 0 ? steps.length : end; };
+const firstLoadRows = x => (x?.load?.tree?.work?.steps ?? []).slice(0, firstLoadEnd(x)).filter(s => s.kind === 'stray');
+// WHAT STILL VOIDS A FREE FIRST LOAD IS NAMED BY ITS ROW (lead, 9:50 PM MT: "the audit says which row voided; for the word, its
+// values in the order heard with their times against the steps seen; for the look after, which of the three was untrue at the
+// leaving"). Added to the sentence of a void on a declared free first load, and to no other sentence.
+const freeRow = (row, more = '') => '; on the free first load, where no counted change voids, the row that voided is ' + row + more;
+// The look after one wait of the first load. last: it is the look taken when the load was left; else it was taken just before a press.
+const lookNote = (r, last) => !r?.atStart ? ': the record holds no look of the reader' : !r.atEnd ? ': no look was taken there'
+  : ': of the three (frame.settled, frame.atRest, data-hairlines), untrue ' + (last ? 'at the leaving' : 'just before the next press') + ': ' + (restLost(r.atStart, r.atEnd).join(', ') || 'none');
+// The word's changes as the watch handed them, among the canvas's changes it kept outside the acts of that load, by the page's clock.
+const heardNote = (x, s) => { const heard = s.heard ?? s.first ?? [], canvas = firstLoadRows(x).flatMap(r => r.canvas ?? r.first.filter(c => c.kind.startsWith('canvas ')));
+  const rows = [...canvas.map(c => [c, c.kind + ' (' + c.what + (c.where ? ' in ' + c.where : '') + ')']), ...heard.map(h => [h, 'the word from ' + JSON.stringify(h.from) + ' to ' + JSON.stringify(h.to)])]
+    .sort((a, b) => (a[0].atMs ?? a[0].afterReadyMs ?? 0) - (b[0].atMs ?? b[0].afterReadyMs ?? 0));
+  return ': in the order heard, among the canvas\'s changes the watch kept on this load, each at its time after the ready mark: ' + (rows.map(([r, words]) => ms(r.afterReadyMs) + ' ' + words).join('; ') || 'no row was kept')
+    + ' (' + heard.length + ' of ' + s.changes + ' change(s) of the word handed by the watch, ' + canvas.length + ' change(s) of the canvas kept)'; };
+// What a declared free first load held that would void any other load: null where none is declared; else the counted changes
+// outside every act (by the watch's own count), the first of them the watch kept, and the sentence of the level's two looks.
+export function freeFirstLoadOf(x) {
+  if (!declaredFree(x)) return null;
+  const rows = firstLoadRows(x);
+  return {changes: rows.reduce((n, s) => n + s.changes, 0), first: rows.find(s => s.first[0])?.first[0] ?? null, step: stepOf('the visit of the reading ' + x.reading + ', the first load', x.load.tree?.fallback)};
+}
 export function readingVoid(x) {
   const tree = x?.load?.tree; if (!tree?.quiet) return null;
-  const who = 'the visit of the reading ' + x.reading, voids = [];
-  // A step of the fallback inside the reading, on any document it read on, speaks first (stepOf).
-  for (const [what, fallback] of documentsOf(x)) { const sentence = stepOf(who + ', ' + what, fallback); if (sentence) voids.push({step: what, sentence}); }
+  const who = 'the visit of the reading ' + x.reading, voids = [], free = declaredFree(x), spared = free ? firstLoadRows(x) : [];
+  // A step of the fallback inside the reading, on any document it read on, speaks first (stepOf). Not on a declared free first load.
+  for (const [what, fallback] of documentsOf(x)) { if (free && what === 'the first load') continue; const sentence = stepOf(who + ', ' + what, fallback); if (sentence) voids.push({step: what, sentence}); }
   // The look after each wait, judged on its own; a wait with no look after it, or with no look of the reader at all, voids (D).
-  const lost = (step, where, r) => { const sentence = lookAfterSentence(who + ', ' + where, r); if (sentence) voids.push({step, sentence}); };
-  for (const sentence of waitVoids(who + ', before the reading', tree.settled, tree.quiet, tree.rest)) voids.push({step: 'before the reading', sentence});
-  lost('before the reading', 'the first load', tree.rest);
-  for (const s of tree.work?.steps ?? []) {
+  const steps = tree.work?.steps ?? [], end = free ? firstLoadEnd(x) : 0, lastWait = steps.slice(0, end).findLastIndex(s => s.kind === 'act'); // the free first load's rows: those before `end`
+  const add = (step, sentence, row = null, more = '') => voids.push(row ? {step, row, sentence: sentence + freeRow(row, more)} : {step, sentence});
+  const lost = (step, where, r, last = null) => { const sentence = lookAfterSentence(who + ', ' + where, r); if (sentence) add(step, sentence, last === null ? null : 'the rest reader\'s look after a wait', lookNote(r, last)); };
+  for (const sentence of waitVoids(who + ', before the reading', tree.settled, tree.quiet, tree.rest)) add('before the reading', sentence, free ? 'a wait before the reading that ran out' : null);
+  lost('before the reading', 'the first load', tree.rest, free ? lastWait < 0 : null);
+  steps.forEach((s, i) => { const onFree = i < end;
     if (s.kind === 'act' || s.kind === 'load') { const when = s.kind === 'act' ? 'the act ' + s.name : s.what;
-      for (const sentence of waitVoids(who + ', after ' + when, s.settled, s.quiet, s.rest)) voids.push({step: when, sentence});
-      lost(when, 'after ' + when, s.rest); }
-    else if (s.kind === 'stray') voids.push({step: s.before, changes: s.changes, first: s.first[0] ?? null, sentence: 'the page changed outside the acts of the reading ' + x.reading + ': ' + s.changes + ' counted change(s) after ' + s.after + ' and before ' + s.before
-      + (s.first[0] ? ', the first ' + change(s.first[0]) : ', none of them among the rows the watch kept')});
-    else if (s.kind === 'word') voids.push({step: s.before, changes: s.changes, sentence: 'the label layer\'s word changed outside the acts of the reading ' + x.reading + ': ' + s.changes + ' change(s) of data-hairlines after ' + s.after + ' and before ' + s.before
-      + (s.first[0] ? ', the first from ' + JSON.stringify(s.first[0].from) + ' to ' + JSON.stringify(s.first[0].to) + ' on ' + s.first[0].on + ' ' + ms(s.first[0].afterReadyMs) + ' after the ready mark' : ', none of them among the rows the watch kept')});
-    else if (s.kind === 'replaced') voids.push({step: s.before, sentence: 'the document was replaced outside the acts and loads of the reading ' + x.reading + ', after ' + s.after + ' and before ' + s.before});
-  }
+      for (const sentence of waitVoids(who + ', after ' + when, s.settled, s.quiet, s.rest)) add(when, sentence, onFree ? 'a wait after an act that ran out' : null);
+      lost(when, 'after ' + when, s.rest, onFree ? i === lastWait : null); }
+    else if (s.kind === 'stray') { if (!spared.includes(s)) voids.push({step: s.before, changes: s.changes, first: s.first[0] ?? null, sentence: 'the page changed outside the acts of the reading ' + x.reading + ': ' + s.changes + ' counted change(s) after ' + s.after + ' and before ' + s.before
+      + (s.first[0] ? ', the first ' + change(s.first[0]) : ', none of them among the rows the watch kept')}); }
+    else if (s.kind === 'word') voids.push({step: s.before, changes: s.changes, ...(onFree ? {row: 'the label layer\'s word changed outside an act'} : {}), sentence: 'the label layer\'s word changed outside the acts of the reading ' + x.reading + ': ' + s.changes + ' change(s) of data-hairlines after ' + s.after + ' and before ' + s.before
+      + (s.first[0] ? ', the first from ' + JSON.stringify(s.first[0].from) + ' to ' + JSON.stringify(s.first[0].to) + ' on ' + s.first[0].on + ' ' + ms(s.first[0].afterReadyMs) + ' after the ready mark' : ', none of them among the rows the watch kept')
+      + (onFree ? freeRow('the label layer\'s word changed outside an act', heardNote(x, s)) : '')});
+    else if (s.kind === 'replaced') add(s.before, 'the document was replaced outside the acts and loads of the reading ' + x.reading + ', after ' + s.after + ' and before ' + s.before, free && i === end ? 'the document replaced outside an act or a load' : null);
+  });
   return voids.length ? {sentence: voids[0].sentence, voids} : null;
 }
 // Whether the label layer had no word, or the readout was not one the judge reads, at a look before the reading read: before
@@ -431,10 +467,16 @@ export function readingUnstated(x) {
 // One part of a view's line for a reading's own visit: its acts with what each changed, and what changed outside them.
 export function readingPart(name, x) {
   const steps = x?.load?.tree?.work?.steps; if (!steps) return 'reading ' + name + ': not watched';
-  const acts = steps.filter(s => s.kind === 'act'), loads = steps.filter(s => s.kind === 'load'), v = readingVoid(x), u = readingUnstated(x);
+  const acts = steps.filter(s => s.kind === 'act'), loads = steps.filter(s => s.kind === 'load'), v = readingVoid(x), u = readingUnstated(x), f = freeFirstLoadOf(x);
+  // A declared free first load: what it held that voids elsewhere, said as not void by the reading's declaration, after the words its record carries.
+  const counted = f && f.changes > 0 ? f.changes + ' counted change(s) outside every act, ' + (f.first ? 'the first ' + change(f.first) : 'none of them among the rows the watch kept') : null;
+  const free = !f ? '' : '; the free first load (' + x.load.level.says + '): ' + (counted && f.step ? counted + ', and a change between the level\'s two looks, none of them void by the reading\'s declaration'
+    : counted ? counted + ', not void by the reading\'s declaration, and no change between the level\'s two looks'
+    : f.step ? 'no counted change outside every act, and a change between the level\'s two looks, not void by the reading\'s declaration'
+    : 'no counted change outside every act and no change between the level\'s two looks');
   return 'reading ' + name + ': ' + (acts.length ? acts.length + ' act(s) (' + acts.map(a => a.name + ': ' + (a.replacedTheDocument ? 'another document, ' : '') + a.changes + ' counted change(s)').join('; ') + ')' : 'no act')
-    + (loads.length ? ', ' + loads.length + ' more load(s)' : '') + '; ' + (v ? 'VOID: ' + v.sentence : 'no counted change outside them') + (u ? '; UNSTATED: ' + u.sentence : '')
-    + documentsOf(x).filter(([, fallback]) => fallback).map(([what, fallback]) => '; ' + what + ': ' + levelWord(fallback)).join('');
+    + (loads.length ? ', ' + loads.length + ' more load(s)' : '') + '; ' + (v ? 'VOID: ' + v.sentence : 'no counted change outside them' + (counted ? ' but on the free first load' : '')) + (u ? '; UNSTATED: ' + u.sentence : '')
+    + documentsOf(x).filter(([, fallback]) => fallback).map(([what, fallback]) => '; ' + what + ': ' + levelWord(fallback)).join('') + free;
 }
 
 // What a void does to a view's observations: every clause the reading spoke for reads unproven with the sentence, and what the

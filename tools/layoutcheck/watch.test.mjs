@@ -256,7 +256,8 @@ test('after a press the quiet is counted from the press at the earliest, and onl
 const playedAnimation = ({id = 'fx', endsAt, says = 'finished', runsAgain = null, began = performance.now()}) => {
   const ears = [], at = () => performance.now() - began;
   const a = {id, effect: {target: {tagName: 'P', id: ''}, getComputedTiming: () => ({endTime: 700})}, ears, told: 0,
-    get playState() { const t = at(); return runsAgain && t >= runsAgain[0] && t < runsAgain[1] ? 'running' : t >= endsAt ? says : 'running'; },
+    // lastSaid: what it said when it was last asked, and when, on its own clock from its own beginning
+    get playState() { const t = at(), state = runsAgain && t >= runsAgain[0] && t < runsAgain[1] ? 'running' : t >= endsAt ? says : 'running'; a.lastSaid = {state, atMs: t}; return state; },
     addEventListener: (kind, f) => { ears.push([kind, f]); }, removeEventListener: (kind, f) => { const i = ears.findIndex(e => e[0] === kind && e[1] === f); if (i >= 0) ears.splice(i, 1); },
     tell: kind => { a.told++; for (const [k, f] of [...ears]) if (k === kind) f({type: kind, target: a, currentTarget: a}); }};
   return a;
@@ -290,8 +291,18 @@ test('an ended animation is heard of by its cancel too, and one that runs again 
   const r = playedAnimation({endsAt: 100, runsAgain: [160, 300]}), again = await playedWait([r], {tellings: [[120, r, 'finish'], [460, r, 'finish']]});
   assert.equal(again.changes === 5 && again.waitedMs >= 460 + 55, true, JSON.stringify(again));
   // One that was running and is paused, or idle, has not ended: nothing is to be heard of, and it holds nothing.
-  for (const says of ['paused', 'idle']) { const held = await playedWait([playedAnimation({endsAt: 100, says})]);
-    assert.equal(held.waitedMs >= 100 && held.waitedMs < 1000, true, says + ' ' + JSON.stringify(held)); assert.deepEqual(held.animations.withAnEnd.endedUntold, {count: 0, names: []}); }
+  // THE 100 ms ARE THE ANIMATION'S, COUNTED FROM ITS OWN BEGINNING (lead, 5 December 2026, 5:42 PM and 6:07 PM MT). Until then this
+  // line asked waitedMs >= 100, which the wait counts from its own beginning, a little after the animation's: on 7d6ab34 one run
+  // of npm test read 99.9 and was red. Not loosened: the old bound stood for "the wait lasted to the animation's end", and
+  // this says that itself. The played animation keeps what it last said and when, on its own clock from its own beginning
+  // (lastSaid); when the wait has ended, the last thing it said is not "running", and it said so at 100 ms or later. Read from
+  // what it kept: it is not asked again after the wait. The animation is begun at the play and 30 ms before it.
+  // No two clocks are compared: the look takes its clock before it asks the animation, so the wait's own end can stand before the animation's.
+  for (const says of ['paused', 'idle']) for (const before of [0, 30]) { const a = playedAnimation({endsAt: 100, says, began: performance.now() - before}), held = await playedWait([a]), about = says + ', begun ' + before + ' ms before the play: ' + JSON.stringify({...held, lastSaid: a.lastSaid});
+    assert.equal(a.lastSaid.state === says && a.lastSaid.atMs >= 100, true, about);
+    assert.equal(held.waitedMs < 1000, true, about); // the wait did not run to its bound
+    assert.equal(held.animations.withAnEnd.waitedFor, 1, about); // the wait saw it running
+    assert.deepEqual(held.animations.withAnEnd.endedUntold, {count: 0, names: []}); }
   // One the wait never saw running is not waited for: it ended before the wait began, and the page was told then.
   const old = playedAnimation({endsAt: 0, began: performance.now() - 1000}), past = await playedWait([old]);
   assert.equal(past.waitedMs < 40 && past.animations.withAnEnd.waitedFor === 0, true, JSON.stringify(past));
