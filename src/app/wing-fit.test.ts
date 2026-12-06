@@ -82,7 +82,7 @@ it('turns both wings of a wave screen by one rule, a share of the wing\'s own wi
   expect(all('.layerWing',wide,'--wing-side')).toEqual(['1']);expect(all('.layerWing',wide,'transform-origin')).toEqual(['left center']);
   expect(all('.workmain[data-wave] .rightWing',wide,'--wing-side')).toEqual(['-1']);expect(all('.workmain[data-wave] .rightWing',wide,'transform-origin')).toEqual(['right center']);
   // Lifted flat under the pointer and with the focus inside, as before.
-  for(const selector of ['.layerWing:hover','.layerWing:focus-within','.workmain[data-wave] .rightWing:hover','.workmain[data-wave] .rightWing:focus-within'])
+  for(const selector of ['.layerWing:hover','.layerWing:has(:focus-visible:not(h1,h2))','.workmain[data-wave] .rightWing:hover','.workmain[data-wave] .rightWing:has(:focus-visible:not(h1,h2))'])
     expect(all(selector,wide,'transform'),selector).toEqual(['none']);
 });
 

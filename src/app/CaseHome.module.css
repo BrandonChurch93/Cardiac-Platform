@@ -40,7 +40,7 @@
     transform: perspective(1050px) rotateY(5deg); transform-origin: left center;
     transition: transform var(--snap) var(--ease);
   }
-  .story:is(:hover,:focus-within) { transform: none; }
+  .story:is(:hover,:has(:focus-visible:not(h1,h2))) { transform: none; }
   .story > h2 { font-size: clamp(23px,1.65vw,35px); letter-spacing: -.038em; margin: 0 0 14px; }
   .story > p { margin: 0; padding: 9px 0; line-height: 1.35; color: var(--ink); font-size: max(16px,var(--text-min)); border-top: 1px solid var(--line); }
   .story > p > span { color: var(--accent); }
