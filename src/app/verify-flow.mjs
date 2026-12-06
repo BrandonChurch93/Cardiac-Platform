@@ -75,7 +75,22 @@ try{
   await page.clock.runFor(9300);await at('TW-4');await page.keyboard.press('Tab');assert(await page.getByRole('button',{name:'Resume'}).isVisible());
   await page.clock.runFor(10000);await at('TW-4');await page.getByRole('button',{name:'Resume'}).click();
   const timeline=cfg.guidedCase.steps.flatMap(step=>step.screens.map(code=>({code,ms:Math.ceil(step.seconds*1000/step.screens.length)})));
-  for(let n=1;n<timeline.length-1;n++){await page.clock.runFor(timeline[n].ms+80);await at(timeline[n+1].code)}
+  // How a step of the guide is advanced. The clock here is the page's installed one; run through a whole step in one
+  // piece it gives the page one real timer turn for each timer it fires and nothing more, so a cue can arrive before the
+  // control it presses has had the real time a visitor's clock always gives it (loading and laying out the next section,
+  // computing the study), and the guide then rightly stops. So a step goes in slices with a real rest between them. The
+  // installed clock also moves with real time through each rest, so the loop reads the page's own clock for what is
+  // left and never counts slices. No rest after the last slice: the wait for the next screen follows it.
+  const GUIDE_SLICE_MS=250,GUIDE_REST_MS=25;
+  const pageClock=()=>page.evaluate(()=>performance.now());
+  const advance=async ms=>{
+    const end=await pageClock()+ms;
+    for(let left=ms;left>0;left=end-await pageClock()){
+      const slice=Math.min(GUIDE_SLICE_MS,Math.ceil(left));await page.clock.runFor(slice);
+      if(slice<left)await page.waitForTimeout(GUIDE_REST_MS);
+    }
+  };
+  for(let n=1;n<timeline.length-1;n++){await advance(timeline[n].ms+80);await at(timeline[n+1].code)}
   await page.clock.runFor(timeline.at(-1).ms+80);
   assert.equal(await page.getByLabel('Guided case',{exact:true}).count(),0);
   const state=await page.evaluate(()=>({count:window.mountCount,same:window.originalHeart===document.querySelector('#priorbeat-heart'),events:window.roomEvents.length}));
