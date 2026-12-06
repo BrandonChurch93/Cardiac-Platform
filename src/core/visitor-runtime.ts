@@ -32,6 +32,7 @@ import {pointerRingScene} from './pointer-ring-scene';
 import {pointerLightScene} from './pointer-light-scene';
 import './pointer-light.css';
 import {tissueLayers} from './tissue-layers';
+import {layerReceipt} from './layer-receipt';
 import {REASON_CLASS,type LayerReason} from './tissue-reasons';
 import {CARDS_FAULT_IMAGE,WAITS_CARDS,WAITS_PICTURE,waitsFor} from './ready-waits';
 import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-levels';
@@ -176,6 +177,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // `data-tissue-layers` on the heart's element: the layers whose strength is above 0 in the last picture drawn, lower case, in
     // the kit's order, one space between, empty when none. It is written when that picture is drawn, not when it is asked.
     const levels=makeLevels();let layersSettled=true,channel='',layersDrawn='';
+    const receipt=layerReceipt(host.dataset);cleanup.push(receipt.clear);
     // `pictured`: the heart's first picture has been drawn. On a moving page that is when the element says `data-heart-ready`.
     let pictured=false;
     const wantsWave=()=>asked.screen==='FI-4'&&asked.heartState==='wave'&&!controls.state().layersOff.includes('Wave');
@@ -238,6 +240,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     let marked=false,sortIfDue:(meshes?:EnvelopeInput['meshes'])=>void=()=>{};
     const sayReady=()=>{
       const reason=layerReason(),kind=reason===null?null:REASON_CLASS[reason],fault=kind==='fault'&&reason!==null?reason:undefined;
+      receipt.reason(reason);
       if(fault!==saidFault){saidFault=fault;if(fault)host.dataset.tissueFault=fault;else delete host.dataset.tissueFault;}
       let layer:LayerReason|null=null;
       if(fixed!==null)layer=kind==='waiting'||kind==='fault'?reason:layersSettled?null:'not-drawn-yet';
@@ -544,6 +547,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         ringPictureAt=lampDrawn;ringSince=ringRunning?{at:lampDrawn,run:true}:null;
       }
       layersDrawn=layersShown;if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;
+      receipt.picture(layersShown);
       // The heart turned or was zoomed under a pointer that stood still: the point under it is looked for again at the next callback.
       if(light&&(core.azimuth!==lampAzimuth||widthAsked!==lampWidth)){lampAzimuth=core.azimuth;lampWidth=widthAsked;light.sceneMoved();}
       drawn();sayReady();sortIfDue(shown?.meshes);
@@ -583,6 +587,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // `data-rendered-state` stays "study" (lead, 12:58 AM MT, 5 December 2026): what the tissue shows is said by `data-tissue-layers`.
     const beat=(event?:Event)=>{
       asked=askedOf(host,(event as CustomEvent<unknown>|undefined)?.detail);
+      receipt.begin(asked.caseId,asked.screen,asked.heartState);
       core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState=RENDERED_STATE;placed();refreshFloor();
       // The channel picked in the list: "1", "2", "3", or "" for none; from the event's detail, or the element's own mark.
       const picked=((event as CustomEvent<unknown>|undefined)?.detail as {channel?:unknown}|null|undefined)?.channel;

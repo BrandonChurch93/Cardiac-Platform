@@ -1,6 +1,6 @@
 import React,{useEffect,useId,useState} from 'react';
 import {LAYERS,type Layer} from '../core/beat-controls';
-import {config} from './routes';
+import {layerStatus,openingLayerStatus} from './layerStatus';
 import {control,heartHostId} from './sceneControls';
 import {layerCaption} from './layerCaption';
 import type {Marker} from './panelLayout';
@@ -50,57 +50,30 @@ function Specimen({name}:{name:Layer}){
   </svg>;
 }
 
-const provenWave=new WeakSet<HTMLElement>();
 export function useLayers(){
-  const [snapshot,setSnapshot]=useState<{available:string,off:string,drawn:string|null}>({available:'',off:'',drawn:null});
+  const [snapshot,setSnapshot]=useState(openingLayerStatus);
   useEffect(()=>{
     const host=document.getElementById(heartHostId);if(!host)return;
-    let readyScope:string|null=null,checkingShader=false,connected=true;
     const read=()=>{
-      const d=host.dataset,state=d.heartState??'',off=d.layersOff??'',shown=(d.tissueLayers??'').split(' ');
-      // A held frame lowers heartReady while it owes the next picture. Replacing
-      // a known switch during that interval would steal focus before keyup.
-      const scope=[d.case,d.screen,state].join('/');
-      if(d.tissueFault)readyScope=null;
-      else if(d.heartReady==='true')readyScope=scope;
-      const ready=readyScope===scope;
-      const waveRoute=d.screen==='FI-4'&&state==='wave';
-      if(ready&&waveRoute&&shown.includes('wave'))provenWave.add(host);
-      // The phone may have switched Wave off before this panel ever mounted.
-      // With no visible wave to observe, ask the installed tissue shader for its
-      // actual uniform slots. The older tissue implementation has neither.
-      if(ready&&waveRoute&&off.split(' ').includes('Wave')&&!provenWave.has(host)&&!checkingShader){
-        checkingShader=true;
-        void import('../core/tissue-term').then(({termUniforms})=>{
-          const slots=termUniforms();
-          if('waveArrival' in slots&&'waveClock' in slots){provenWave.add(host);if(connected)read()}
-        }).catch(()=>{/* No verified capability: leave the row informational. */});
-      }
-      const rules=config.heart.layers;
-      const available=ready?[
-        waveRoute&&provenWave.has(host)?'Wave':'',
-        rules.scar.states.includes(state)?'Scar':'',
-        rules.channels.states.includes(state)?'Channels':''
-      ].filter(Boolean).join(' '):'';
-      // The visible shell carries its own coronary crests and lipid lobules
-      // (atlas-scene/tissue); tissueLayers lists only the variable overlays.
-      const drawn=ready?['vessels','fat',...shown.filter(Boolean)].join(' '):null;
-      setSnapshot(s=>s.available===available&&s.off===off&&s.drawn===drawn?s:{available,off,drawn});
+      // The bootstrap replaces the host's group role with status if the moving
+      // heart cannot start; no scene receipt will be coming in that case.
+      const next=layerStatus(host.dataset,host.getAttribute('role')==='status');
+      setSnapshot(s=>s.available===next.available&&s.off===next.off&&s.drawn===next.drawn&&s.loading===next.loading&&s.failed===next.failed&&s.unconfirmed===next.unconfirmed?s:next);
     };
     const observer=new MutationObserver(read);
-    observer.observe(host,{attributes:true,attributeFilter:['data-case','data-heart-ready','data-tissue-fault','data-screen','data-heart-state','data-tissue-layers','data-layers-off']});
-    read();return ()=>{connected=false;observer.disconnect()};
+    observer.observe(host,{attributes:true,attributeFilter:['role','data-case','data-screen','data-heart-state','data-tissue-scope','data-tissue-proven','data-tissue-reason','data-tissue-layers','data-layers-off']});
+    read();return ()=>observer.disconnect();
   },[]);
   return snapshot;
 }
 
 export function Layers({layout}:{layout?:Marker}){
-  const {available,off,drawn}=useLayers();
+  const {available,off,drawn,loading,failed,unconfirmed}=useLayers();
   const [held,setHeld]=useState<Layer|null>(null);
   return <section className={css.layers+' '+styles.panel} aria-label="Layer switches" {...layout}><div className={css.instrument}><i className={css.light}/> Display study</div><h2>Layers</h2>
     <div className={styles.rows}>{LAYERS.map(name=>{
       const live=available.split(' ').includes(name),on=!off.split(' ').includes(name);
-      const caption=!live&&layerCaption(name,drawn);
+      const caption=!live&&layerCaption(name,drawn,loading,failed,unconfirmed);
       const subject=<><Specimen name={name}/><span className={styles.name}>{name}{caption&&<small>{caption}</small>}</span></>;
       return live?<button type="button" className={styles.row} key={name} role="switch" aria-checked={on} aria-label={name} data-held={held===name||undefined}
         onKeyDown={e=>{if(e.key===' '||e.key==='Enter')setHeld(name)}} onKeyUp={()=>setHeld(null)} onBlur={()=>setHeld(null)}
