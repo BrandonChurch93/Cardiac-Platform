@@ -37,7 +37,7 @@ const placed=JSON.parse(readFileSync(new URL('../../src/core/placed-cells.json',
 let model,view,S,raster,carry,blank,scar,healthyDeep,noPlace,offHeart,edge,mirror,planeY,mirrorOwn,mirrorBlur,cells,channelCells,channels;
 // The first pixel, well inside its own kind, of each kind of placed cell that is not a scar cell.
 const deep={};
-// The floor's target on the key screen, MEASURED on the built product (floor.targetSize of the readout at 1920x1080).
+// Historical rough-floor fixture: the night-15 key-screen target at 1920x1080, before the black-glass look.
 const target=[341,384];
 const picture=pixels=>{const p=new Uint8Array(blank);for(const k of pixels)p[4*k]=255;return p;};
 const run=(pixels,{switched=true,again=blank,floor=true,...more}={})=>{

@@ -30,7 +30,9 @@
 // base and each band of strength it prints the mean of each factor the scene multiplies there, by the scene's own code
 // (scar-split.mjs), what the later coverings leave, the step those foretell and the step measured. It runs only in a
 // tree that holds the scene's term; in any other it says so and stops (exit code 2).
-// It is a check of the scene, kept apart from the scene: it reads the page only through its picture and its readout.
+// FI-4 also reads the actual WebGL draws: the native indexed source, its bound colour texture,
+// filters, viewport and receiving shader. The permitted footprint is independently reconstructed.
+// --historical-rough-control explicitly selects the pre-B cap for a comparison; it refuses a B draw.
 import {existsSync,mkdirSync,readdirSync,readFileSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname} from 'node:path';
@@ -41,6 +43,8 @@ import {build} from 'vite';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
+import {blackGlassMirror} from './black-glass-mirror.mjs';
+import {watchMirrorDraws,visibleMirrorClip,requireBlackGlass} from './mirror-draw-receipt.mjs';
 import {SCENE_FILES,VESSEL,loadSceneTerm,rimLines,rimOf,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
 import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,exitCodeOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
 
@@ -49,6 +53,8 @@ const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&
 const sizeArg=arg('size','1920x1080'),named=M.config.layout.sizes[sizeArg];
 const path=arg('path','/app/case/c-0417/findings/rhythm/wave/'),[vw,vh]=named?[named.width,named.height]:sizeArg.split('x').map(Number),frame=Number(arg('frame','0')),layer=arg('layer','Scar'),waitS=Number(arg('wait','30')),dist=resolve(root,arg('dist','dist'));
 const diagnosis=process.argv.includes('--diagnosis'),split=process.argv.includes('--split'),HEAD='diagnosis, not a verdict: ';
+// A deliberately separate negative control for the pre-B product. Never infer this from a small target.
+const legacyControl=process.argv.includes('--historical-rough-control');
 const say=s=>console.log((diagnosis||split)&&!s.startsWith(HEAD)?HEAD+s:s),stop=why=>{say('CANNOT JUDGE: '+why);process.exit(2);};
 if(!existsSync(resolve(dist,'index.html')))stop('no built product at '+dist+' (run npm run build)');
 if(!(vw>0&&vh>0&&Number.isInteger(frame)&&frame>=0&&waitS>=0))stop('bad --size, --frame or --wait');
@@ -79,13 +85,14 @@ const browser=await chromium.launchPersistentContext(profile,{executablePath:pro
 let code=2,verdict='CANNOT JUDGE';
 try{
   const page=await browser.newPage();
+  await page.addInitScript(watchMirrorDraws);
   await page.goto(server.origin+path+'?studyFrame='+frame,{waitUntil:'load',timeout:60000});
   await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({timeout:90000});
   const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,700)))));
   const picture=async()=>{const {data,info}=await sharp(await page.screenshot()).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     if(info.width!==vw||info.height!==vh)stop(`the picture is ${info.width}x${info.height}, not ${vw}x${vh}`);return data;};
   const facts=()=>page.evaluate(()=>{const h=document.getElementById('priorbeat-heart'),r=h.priorbeatReadout?.();
-    return {layersOff:h.dataset.layersOff??'',screen:h.dataset.screen,renderedState:h.dataset.renderedState,readout:r?{version:r.version,canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame,floor:r.floor}:null};});
+    return {layersOff:h.dataset.layersOff??'',screen:h.dataset.screen,section:h.dataset.section,mirrorDraw:window.__scarMirrorDraw(h.querySelector('canvas')),renderedState:h.dataset.renderedState,readout:r?{version:r.version,canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame,floor:r.floor}:null};});
   // The page's own word for what the tissue shows; null when the heart element carries no such mark at all.
   const mark=()=>page.evaluate(()=>document.getElementById('priorbeat-heart').getAttribute('data-tissue-layers')),word=layer.toLowerCase(),show=m=>m===null?'not there':'"'+m+'"';
   const ask=enabled=>page.evaluate(([layer,enabled])=>{document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail:{layer,enabled}}));},[layer,enabled]);
@@ -93,7 +100,7 @@ try{
   await settle();await settle();
   const drawn=await waitForMark(mark,word,{limitMs:waitS*1000});
   if(drawn.ok)await settle();
-  const before=await facts();
+  const before=await facts(),clipBefore=await page.evaluate(visibleMirrorClip);
   if(!before.readout?.heart?.outline||!before.readout.canvas?.cssBox)stop('the page gives no readout of the heart (priorbeatReadout)');
   // The readout's version: printed, and a version whose keys nobody here has read stops the run before any picture.
   const version=readoutVersionOf(before.readout);
@@ -109,7 +116,7 @@ try{
   // The mark is written with the picture that carries it, so a page that drew the layer must drop the word. Only asked of a page that had it.
   const gone=drawn.ok?await waitForMark(mark,word,{want:false,limitMs:waitS*1000}):null;
   if(gone?.ok)await settle();
-  const after=await facts(),off=await picture(),boxesAfter=await boxesNow();
+  const after=await facts(),clipAfter=await page.evaluate(visibleMirrorClip),off=await picture(),boxesAfter=await boxesNow();
   const switched=after.layersOff.split(' ').includes(layer);
 
   const r=before.readout,box=r.canvas.cssBox,view=sceneView(r.camera,box),beat=await productBeat(),seconds=(r.frame.timeMs??0)/1000;
@@ -125,15 +132,42 @@ try{
   // The floor: the page says whether it drew one; where it lies is worked out here and held to the page's own depth of it.
   let mirror=null;
   const f=r.floor;
+  const keyScreen=before.screen==='FI-4'&&before.section==='',bScreen=keyScreen&&!legacyControl;
+  if(legacyControl){
+    if(!keyScreen||after.screen!==before.screen||after.section!==before.section)stop('historical control must be on the held FI-4 screen');
+    for(const s of [before,after]){
+      const d=s.mirrorDraw,size=s.readout.floor?.targetSize;
+      if(!s.readout.floor?.enabled||d?.look!=='rough'||!d.freshSource||d.linear||!(d.indexCount>0&&d.indexCount<model.ext.indices.length)||
+         JSON.stringify(size)!==JSON.stringify(d.sourceSize)||JSON.stringify(size)!==JSON.stringify(d.size))
+        stop('historical control: actual rough shader, cap and target not proved');
+    }
+    if(!(after.mirrorDraw.sequence>before.mirrorDraw.sequence)||JSON.stringify(before.mirrorDraw.sourceSize)!==JSON.stringify(after.mirrorDraw.sourceSize))
+      stop('historical control: the cap did not redraw at one stable size');
+    say(`HISTORICAL ROUGH CONTROL explicitly selected: ${before.mirrorDraw.indexCount/3} cap triangles on ${before.mirrorDraw.sourceSize.join('x')}, nearest filters; no B receipt.`);
+  }
+  if(bScreen){
+    try{requireBlackGlass(before,after,model.ext.indices.length);}catch(e){stop(e.message);}
+    if(before.screen!==after.screen||before.section!==after.section||JSON.stringify(clipBefore)!==JSON.stringify(clipAfter)||clipBefore.unsupported.length)
+      stop('B route or visible canvas clip changed or cannot be judged: '+JSON.stringify(clipBefore));
+    if(f.drawn[0]!==model.ext.name)stop('B reflected a source other than the native shell');
+  }else if(before.mirrorDraw?.look==='B'&&f?.enabled)stop('B receiver drawn outside the key screen');
   if(f?.enabled&&f.targetSize){
     const move=p=>beat(p,seconds),planeY=floorHeight(model.ext);
     let low=0;for(let i=0;i<S.length;i+=3)if(S[i+1]>S[low+1])low=i;
     const tip=move([0,1,2].map(j=>model.ext.positions[low+j])),depth=floorDepthThrough(view,tip,planeY);
     say(`floor: drawn by the page (${f.drawn.join(', ')||'nothing'} on a ${f.targetSize.join('x')} target); its depth under the heart's lowest point, the page: ${f.planeDepthAtHeart?.toFixed(3)}; this instrument: ${depth?.toFixed(3)}`);
     if(!(Math.abs(depth-f.planeDepthAtHeart)<=.05))stop('this instrument does not find the floor where the page draws it, so it cannot tell the heart\'s mirror from the rest');
-    mirror=floorMirror(model.ext,view,move,planeY,vw,vh,box,f.targetSize);
-    mirror.carry=carrier(mirror.raster,model.reg,model.wall);
-    say(`the heart's mirror on the floor: ${mirror.pixels} pixels of mirrored tissue (the lowest ${FLOOR.riseMm} mm), let through with a reach of ${mirror.reachPx} px for the floor's blur`);
+    if(bScreen){
+      const {receiverSize,outputSize}=before.mirrorDraw;
+      mirror=blackGlassMirror({mesh:model.ext,view,move,planeY,width:vw,height:vh,box,targetSize:f.targetSize,clip:clipBefore.bounds,receiverSize,outputSize});
+      const texelCarry=carrier(mirror.raster,model.reg,model.wall);
+      mirror.carry=k=>texelCarry(mirror.sourceAt(k));
+      say(`B native mirror: ${before.mirrorDraw.indexCount/3} indexed shell triangles on the bound ${f.targetSize.join('x')} source; ${mirror.pixels} occupied target texels; five bilinear taps, ${receiverSize.join('x')} receiver to ${outputSize.join('x')} output; visible floor clipped to [${clipBefore.bounds.join(',')}].`);
+    }else{
+      mirror=floorMirror(model.ext,view,move,planeY,vw,vh,box,f.targetSize);
+      mirror.carry=carrier(mirror.raster,model.reg,model.wall);
+      say(`the heart's mirror on the floor: ${mirror.pixels} pixels of mirrored tissue (the lowest ${FLOOR.riseMm} mm), let through with a reach of ${mirror.reachPx} px for the floor's blur`);
+    }
   }else say('floor: the page draws none on this frame');
   // What each cell is to this layer: the registration's own data (src/core/placed-cells.json) and the engine's tissue.
   const placed=JSON.parse(readFileSync(new URL('../../src/core/placed-cells.json',import.meta.url),'utf8'));
