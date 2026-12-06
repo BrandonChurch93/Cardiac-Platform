@@ -45,11 +45,17 @@ export function useRoomLens(row:HTMLElement|null,on:boolean){
         put(el,'--slab-offset',Math.max(horizon-allow,Math.min(horizon+allow,mid))-mid);
       }
       const measures=sides.map(el=>({el,box:el.getBoundingClientRect()}));
-      const distance=Math.max(...measures.map(({el,box})=>slabLens(el.offsetWidth,box.top,box.bottom,horizon)));
+      // Short-room tracks can bind the lower edge-ratio limit. offsetWidth
+      // rounds to a whole pixel (422.4 → 422); use the actual border-box
+      // width there, reserving one subpixel for CSS/distance serialisation.
+      // The original seven keep their original, measured integer lens.
+      const short=root.querySelector('main[data-compact-wave]')!==null;
+      const laid=(el:HTMLElement)=>short?parseFloat(getComputedStyle(el).width)+1/64:el.offsetWidth;
+      const distance=Math.max(...measures.map(({el,box})=>slabLens(laid(el),box.top,box.bottom,horizon)));
       for(const {el,box} of measures){
         const side=el.dataset.slab!;
         put(el,'--slab-hinge',horizon-box.top);put(el,'--slab-lens',distance);
-        const ratio=distance/(distance+el.offsetWidth*Math.sin(slabYaw*rad));
+        const ratio=distance/(distance+laid(el)*Math.sin(slabYaw*rad));
         const projected=el.getBoundingClientRect(),drop=(projected.bottom-horizon)*(1-ratio);
         // A level yaw leaves the inner edge vertical. Keep the entire
         // luminous stroke on its heart side, not at a fixed canvas x.
