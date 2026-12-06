@@ -485,21 +485,23 @@ describe('the readout\'s grab, in the running scene',()=>{
     /** Within the limit the rule keeps the met point under the hand, across: how near, in px. */
     const UNDER_HAND_PX=.001;
     for(const search of ['','?studyFrame=7'])
-      it((search?'held':'moving')+': at the hold it stands under the hand; within the limit it keeps under the hand across, in the picture drawn after each move; past the limit it does not',()=>{
+      it((search?'held':'moving')+': at the hold it stands under the hand; within the limit it keeps under the hand across, in the picture each move draws; past the limit it does not',()=>{
         const s=setup(search);s.ticks(3);const point=wall(-20);
         expect(Math.abs(point[0])).toBeLessThan(HALF_WIDTH_MM);expect(Math.abs(point[1])).toBeLessThan(HALF_HEIGHT_MM);
         s.canvas('down',380);states(grab(s),boxHold(VIEW,ARC_LIMIT_DEG,0,-20).radiusPx,'tissue',1,boxHold(VIEW,ARC_LIMIT_DEG,0,-20).fromDeg);
         stands(key(s),[380,300]);stands(key(s),drawnAt(point,0));
         for(const x of [390,430,440]){
-          s.tick();const before=key(s);s.canvas('move',x);
-          // The move turns the eye at once; the camera is the last picture's until the next is drawn, and the key is the camera's.
-          expect(s.turn(),`at ${x}`).not.toBe(0);expect(key(s),`at ${x}`).toEqual(before);
-          s.tick();expect(grab(s)!.straight,`at ${x}`).toBe(false);stands(key(s),drawnAt(point,s.turn()));
+          s.tick();const pictures=s.draws();s.canvas('move',x);
+          // The scene draws a picture at each move of the holding hand (visitor-runtime.ts, `canvas.onpointermove`): the key is
+          // that picture's camera's, with no callback between, and the same after the next callback.
+          expect(s.turn(),`at ${x}`).not.toBe(0);expect(s.draws(),`at ${x}`).toBe(pictures+1);
+          expect(grab(s)!.straight,`at ${x}`).toBe(false);stands(key(s),drawnAt(point,s.turn()));
           expect(Math.abs(key(s)![0]-x),`at ${x}`).toBeLessThan(UNDER_HAND_PX);
+          s.tick();stands(key(s),drawnAt(point,s.turn()));expect(Math.abs(key(s)![0]-x),`at ${x}`).toBeLessThan(UNDER_HAND_PX);
         }
         // Past the limit the turn is straight and the point no longer keeps under the hand: it stands nearer the turn's line than
         // the hand does.
-        s.tick();s.canvas('move',520);s.tick();expect(grab(s)!.straight).toBe(true);stands(key(s),drawnAt(point,s.turn()));
+        s.tick();s.canvas('move',520);expect(grab(s)!.straight).toBe(true);stands(key(s),drawnAt(point,s.turn()));
         expect(Math.abs(key(s)![0]-LINE_X)).toBeLessThan(520-LINE_X);expect(Math.abs(key(s)![0]-520)).toBeGreaterThan(1);
         s.ticks(10);s.canvas('up',520);
       });
@@ -508,15 +510,18 @@ describe('the readout\'s grab, in the running scene',()=>{
       // Before the scene holds a box: the one measure.
       s.canvas('down',400,CANVAS.top+5);expect(grab(s)!.by).toBe('outline');expect(key(s)).toBe(null);s.canvas('up',400,CANVAS.top+5);
       // Above the box's top, the scene holding this view's box.
-      s.ticks(3);s.canvas('down',400,CANVAS.top+5);expect(grab(s)!.by).toBe('envelope');expect(key(s)).toBe(null);
-      s.tick();s.canvas('move',430,CANVAS.top+5);s.tick();expect(key(s)).toBe(null);s.ticks(10);s.canvas('up',430,CANVAS.top+5);s.ticks(3);
+      // The hand does not move here: the eye stays face-on for the next hold.
+      s.ticks(3);s.canvas('down',400,CANVAS.top+5);expect(grab(s)!.by).toBe('envelope');expect(key(s)).toBe(null);s.canvas('up',400,CANVAS.top+5);
       // On the box, from the front: the tissue's own radius, and its point.
-      const from=s.turn();s.canvas('down',400);expect(grab(s)!.by).toBe('tissue');stands(key(s),[400,300]);
+      s.send({transport:'pause',positionMs:300,speed:1});s.ticks(3);
+      const from=s.turn();expect(from).toBe(0);s.canvas('down',400);expect(grab(s)!.by).toBe('tissue');stands(key(s),[400,300]);
       // A quarter turn by hand, held still before it is let go: the wide side faces the eye, the tissue is met there, the bound serves.
       const quarter=Math.round(pxFor(0-Math.PI/2));
       s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
       const at=s.turn();expect(at).not.toBeCloseTo(from,3);expect(boxTissuePx(VIEW,at)).toBeLessThan(boxOutlineHalfPx(VIEW,at));
       s.canvas('down',400);expect(grab(s)!.by).toBe('envelope');expect(grab(s)!.count).toBe(4);expect(key(s)).toBe(null);
+      // It stays null as that hand turns the heart.
+      s.tick();s.canvas('move',420);expect(s.turn()).not.toBeCloseTo(at,3);expect(key(s)).toBe(null);s.ticks(10);s.canvas('up',420);
     });
     it('after the let-go it goes on stating where that point stands, picture by picture as the thrown heart coasts, and at rest',()=>{
       const s=setup();s.ticks(3);const point=wall(0);
