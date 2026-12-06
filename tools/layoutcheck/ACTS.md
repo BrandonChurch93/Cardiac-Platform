@@ -1,0 +1,369 @@
+# The reading "acts": what the judge does with a pointer, keys and openings
+
+This file belongs to `acts.mjs` (the reading named `acts` in `readings.mjs`). `README.md` is the owner's and is not changed by this
+reading; what the lead ordered into the README about this reading stands here, and every figure below is also printed in the
+reason of the observation it decides, so it reaches `audit.json` with every pass.
+
+Every number in this reading is PROVISIONAL until the look sample and prints as such in its reasons.
+
+## The lead's rulings of December 5, 2026, provisional until the look sample
+
+These are the lead's rulings on this reading as the builder holds them. Every reason the reading prints cites the ruling it
+rests on by its number here ("ACTS.md, ruling N"), so that a reader of `audit.json` finds the words in the tree. No reason cites
+the minute of a mail. Where the lead holds a ruling otherwise than it stands here, his word governs and this file is mended.
+Numbers 1 to 12 are the lead's own (his R1 to R12). His 13 to 18 belong to the reading under load, which is not this one, and
+are left free. 21 and after are his later rulings on this reading, numbered by the builder in the order they came.
+
+1. Depth 1: the judge presses the controls of the resting view only. Every reason says "at depth 1".
+2. A download is refused: a press that asks for one is recorded and nothing is written. A press that changes the address is
+   recorded and the page is loaded again. The count of presses is printed for every view.
+3. The fold is not applicable only where the chain of presses never reached the caps, and the reason says "at depth 1". The
+   limit is printed: an overflow reached only through a control inside an opened panel is not looked for.
+4. A dimmed panel keeps 0.8 of its ink at rest (1 - othersDim of the config), within 0.05 either side.
+5. The dimming is not applicable only where the view never held two panels at once in anything the judge opened. Where the
+   chain holds two, it is read once there.
+6. Settled is two readings within 0.5 px of each other; the bound is 2,000 ms. Not settled reads unproven, with the frames seen.
+7. A panel flat at rest: not applicable, "was flat at rest". The facing is satisfied only where one panel at least stood turned
+   at rest and every turned one faced the visitor and went back.
+8. Light is a rise of 8 levels, across 16 px at least; on glass it is read in a band of 4 px inside the edge.
+9. Light is counted beyond 24 px from the pointer only. The reason always says that an eye must tell light from the ring.
+10. The reading is made at the still address. A page that does not answer the pointer reads unproven and the reason says so,
+    naming the page as one that answers no pointer. Unproven never counts as a pass at the gate, and such a page is never filed
+    as not applicable.
+11. The turn: a drag of one eighth of the width, in 8 steps; 1 px.
+12. The fold is read at all four sizes; the facing at 1920 and 1280; the dimming and the light at finger sizes read unproven:
+    "a mouse at a finger size; the kit names no hover for a finger". Not in this reading: text sharp while a panel turns
+    (`kit/03-METHOD.md` line 249), which is owned by no clause.
+21. Acts are not cut to save seconds. What is left of a turn after the reset key is read on the canvas's own pixels.
+22. The reset key (the config's `motion.interactions[11].values.resetKey`): the remainder is read inside the box the tissue held
+    at rest.
+23. The caps are the config's lines: `layout.panels` at every width; one panel in all between the medium breakpoint and the
+    wide one; below the medium breakpoint `layout.panels` alone, a sheet counted as the main panel. Wide is two keys, the width
+    and `layout.breakpoints.wideMinHeight`. The band is the judge owner's; the reading makes none of its own.
+24. The ink: the core of the strokes decides; the sum is printed with the words that it decides nothing. The 0.05 does not move.
+    Pages of known opacity (0.5, 0.8 and 1), flat and turned, are read on every pass and the core must come back within the
+    limit on each, or the pass stops at the self-test. The cause and the figures stand in this file.
+25. The corner's 1 px is printed provisional, with its reason.
+26. No panel open: unproven. On a view whose glass half is not read the light clause never reads satisfied, and a failure of the
+    tissue half stays a failure. The observation's own reason says that the glass half was not read, and why. The list of such
+    views is printed from the audit by a command of its own; the lead rules on "not applicable" only with that list before him.
+27. The heart's box is the readout's `heart.outline`, read from the file the judge already saves. The pixel test only picks the
+    two points, and a point is taken only where it lies inside that box and the pixel test says tissue. No readout, no outline of
+    four finite numbers, or no such point: the clause reads unproven with those words; no guess from pixels. The reason prints
+    the outline and both points.
+28. At the still address the light clause never reads failed on a page whose frame is held. It reads unproven, with the words
+    that a held study frame is never lit and the source: `src/core/visitor-runtime.ts` lines 183 to 185 and 209 at 2adb95e ("A
+    held study frame (?studyFrame=N) is never lit: its picture stays the same whatever the pointer does"). The light is then
+    proven by nobody, and the pass says so.
+29. After the reset key the heart's outline is read against the outline at rest, at once and again 600 ms later, and both are
+    printed. It decides nothing until the lead has seen the figures.
+30. The light is read at the live address, after the page's own "Pause wave", in two halves (kit/02-SUBJECT.md line 41;
+    kit/04-LOOK.md line 44): the pointer on tissue lights the tissue; the pointer resting in an open panel lights that panel's
+    nearest edge. A view with no such control reads unproven and says so. A page stopped by its own Pause is live: there, no
+    light at the pointer is a failure. Light read under reduced motion without Pause is unproven (kit/02-SUBJECT.md line 84).
+    The still address keeps the facing, the dimming, the fold chain, the drag and the reset key. The control is found by its
+    accessible name, exactly "Pause wave": the lead has ruled it (ruling 42).
+31. A view with an open panel at rest and no glass reading is unproven, never satisfied. A view with no open panel at rest says
+    so in its reason and is judged on the tissue half alone: the kit asks the edge only over glass. The list of the views whose
+    glass half was not read stays printed from the audit.
+32. The glass half. The pointer rests in turn a quarter of the panel's shorter side inside the middle of each edge. Every edge
+    whose point and whose opposite point are on top is read. Satisfied when every edge read is brighter along 16 px or more
+    against the picture with the pointer at the opposite point. Failed when one edge read is not. Unproven when no pair of
+    opposite points is on top, when a picture never came steady in 2,000 ms, or when the unmoved pair alone reaches 8 levels
+    along 16 px on that edge ("the page changes by itself"). The far edge's figure is printed and decides nothing. Never
+    against the picture at rest: on the panels that turn to the pointer the edge differed from rest along 198 to 429 px with
+    the measure laid on the window (build ac070a5, live, after Pause), light or no light. The quarter is the builder's.
+    The place is laid from the panel's corners at rest, and laid again from its corners as they stand once the pointer is in
+    it (a panel that turns to the pointer lies otherwise then); an edge whose point, or whose opposite point, is not on top or
+    lies nearer another edge as the panel is then drawn is not read; nor is an edge that did not lie wholly in its pictures
+    (the window cut it): what was not seen is not called dark. The lead has ruled both: such an edge is unproven, never
+    failed. His conditions: the measure prints for every view the count of edges read and the count unproven, with the reason
+    of each; a view with one unproven edge does not read as passed for the glass; unproven is no place for a failure to hide,
+    so one dark edge read fails the half whatever else is unproven, and the page `light-tissue-only` (wide) must still read
+    failed: a panel that turns to the pointer, an edge that lies wholly inside its pictures and does not light. An edge whose
+    point or opposite point is not on top at rest is counted apart and printed; by this ruling's second sentence it is not
+    read, and where another pair of the view was read it does not by itself keep the half from satisfied.
+    OVERRULED by ruling 41 (the lead, December 5, 2026, 11:49 AM MT, confirmed at 11:58 AM MT): the sentence above no longer
+    holds in its last part. Such an edge is not reached, and it keeps the half from satisfied: the half is unproven on that
+    view, unless an edge that was read failed.
+33. The unmoved pair: beside each figure, the same measure between two pictures with the pointer unmoved, apart by the time that
+    stood between the two pictures it sits beside (measured in that run, printed) and by no less than 1,000 ms. 1,000 is
+    PROVISIONAL. Each picture is measured in the band inside its own panel edge, as its own corners lay it. Where the unmoved
+    pair alone reaches the rule the half reads unproven, "the page changes by itself"; the same holds on the tissue.
+34. Held means the readout's `frame.frozen` true, and nothing else. On a held frame the light clause is never failed and never
+    satisfied: unproven, with the words and the source, whatever the pixels read. If a held frame's picture changes with the
+    pointer, the figures are printed as EXTRA.
+35. At the live address the heart's box comes from the readout, read through the judge owner's entry and saved in the reading's
+    own file, digest listed. A point is taken only where it lies inside the box read before the picture and the box read after
+    it, and the pixel test says tissue; else unproven, with both boxes printed.
+36. The reset by key: after the key, the page's own word is waited for, `frame.atRest` on two reads that agree; then the outline
+    is compared with the outline at rest on a held page. Equal is satisfied; not equal is failed; never at rest inside 2,000 ms
+    (read every 100 ms, PROVISIONAL), or no `frame.atRest` in the readout, is unproven, saying which. Running out is never a
+    failure. `frame.atRest` proves nothing by itself (it is true of a heart that stands turned and still): the outline's
+    equality is what proves the return. The 600 ms of ruling 29 stays printed and decides nothing. A drag that did not move
+    the outline leaves the reset unproven (the builder's guard, so that an equal outline never rests on nothing; the lead has
+    not yet ruled on it).
+37. The reset and the drag are not among the eleven limits. They are printed as belonging to no clause until the judge owner's
+    list names them, and the reset's verdict never turns the light's. The words: "Press the reset control or R to bring it
+    back" (kit/02-SUBJECT.md line 73). The control half reads unproven; its words and the name the control is looked for by are ruling 45's, and the
+    drag is ruling 44's.
+38. Every run prints, for each picture, how long the corners took to come steady after the pointer came.
+39. The walk of the glass makes no input of its own. The press on the page's Pause and every move of the pointer are functions
+    handed in, `press(x, y)` and `move(x, y, restMs)`; a move is the pointer's coming together with its rest, one gesture, so
+    that whoever hands it in holds both inside one act of the judge owner's kit (ruling 43). The record counts both (`made`),
+    and the test counts them again and holds the record to its count: one move to the parking place after the Pause, then for
+    every pair of places read three comings and three parkings, and one move more wherever a place was laid again; and one
+    act of the kit for every press and every move. What the walk holds in place of the page (`inputless`) answers and takes
+    pictures, and stops the walk at the first word that would move a pointer, press a key or go to another address (that
+    guard is the builder's; the lead ruled the two functions and the count). Without a press handed in, or without a move,
+    the walk does not begin.
+40. The reading of one page has a bound of its own. A reading that outlasts it is VOID, with the reason, and the pass goes on
+    to the next view: never a pass, never a fail. The reason says the bound, that it is provisional, and what the reading was
+    doing when the bound came. The page is closed, so that it stands in no later view's way. In `audit.json` every clause of
+    the reading then reads unproven for that view, with those words (the judge owner's seam says unproven of every clause of a
+    reading whose visit had a fault). The bound is 180,000 ms, PROVISIONAL until a full pass on the product has given the
+    largest reading of one page, and every reason that rests on it says so in those words. A page asked to close is given
+    5,000 ms to do so, provisional in the same words; a visit that has not ended by then is returned as void with the files
+    the reading had kept, and a second fault says so. Both figures are one constant (`ACTS.reading` in `acts.mjs`), handed in
+    by the registered visit; a test hands a short figure in through the same function (`visitWithin`). The bound is on the
+    reading's whole visit of one view, from the opening of its page to the kit's return, every load of the page inside it
+    counted in. Before it there was none: the kit bounds what it waits for from a page that is loading, but a question asked
+    of a page that never answers, a picture, or a move of the pointer has no bound of the browser's, and the only end was the
+    end of the whole run.
+    Where the figure comes from: the builder's own largest readings of one page on the built site, 58,051 ms for the walk of
+    the glass and 46,773 ms for the acts at the still address (both on FI-4 at 1920 by 1080, build ac070a5, on the builder's
+    4-core machine, December 5, 2026); it is about three times the larger. Those two were read before every input went
+    through the kit's `act` (ruling 43), which adds the kit's waits after each; no page of the product has been read since.
+    The page that proves it (`actsBoundPages` in `fixtures/acts.mjs`, case `hangs`) never answers again once the pointer has
+    come into a panel. It is judged by the reading's own suite and is not registered: under the bound a pass has it would
+    hold every self-test and the judge owner's live test for 180,000 ms and prove no more.
+    Named limits: where the bound comes before the kit has handed the page over, the visit returns void and that page, when
+    it comes, is not acted on, but it may still be loading while the next view begins (the kit's own waits end it); the bound
+    cannot end a browser that itself no longer answers; and a reading that ends inside the bound is not held to any shorter
+    time by it.
+41. A point not on top. Three places are tried at ONE point each and no other: an edge's point in the walk of the glass, the
+    press point of the page's "Pause wave" (its middle), and the middle of a depth-1 control of the resting view. Where
+    something else stands on top at that point the place is "not reached": it is not pressed and not read. The verdict line
+    carries the count and what covers the point ("points not on top: N", then each place with its point and the element on
+    top there, as the page names it: tag, id, first class, role, accessible name); the views with a count above 0 are listed
+    apart, from `audit.json`, by `acts-unread.mjs` (`pointsNotOnTop`, `coveredLines`; the first line counts them by place:
+    control, pause, edge). A clause that bears on a place not reached is UNPROVEN for that view, the glass half included;
+    satisfied needs every place the clause bears on read; a place read that fails makes the clause FAILED, whatever was not
+    reached. What bears on what, as built: an edge not reached bears on the glass half (an edge whose opposite point is the
+    one not on top is not reached either, by that same point, which is counted once); the Pause not reached bears on the
+    glass half; a control not reached bears on the fold (what a press of it would open is not known, so a panel may open
+    beyond the caps where the judge did not press) and on the dimming where the resting view holds fewer than two panels
+    (the view may hold two at once where the judge did not look); it bears on neither the facing, which is read on the
+    panels of the resting view only, nor the pointer's light at the still address. This overrules the last sentence of
+    ruling 32. Named limit: ONE point is tried at each place; whether another point of the same edge, or of a control, is
+    tried is not ruled, and none is built: the lead rules it after the first full pass on the product, with the count of
+    views that hold a place not reached, by place. The Pause's place is carried by the measure of the glass and its test;
+    it reaches `audit.json` only when the light's verdict is joined to the live address.
+42. The Pause is looked for by its accessible name, "Pause wave", held in ONE place in the code (`PAUSE` in `acts.mjs`; a test
+    holds that the name stands in no other line of it). Renamed or not found is UNPROVEN, and the reason says it was looked
+    for by that name alone.
+43. Every input this reading makes is made through the judge owner's kit (`reading-kit.mjs`, `opened`): a move of the pointer,
+    a press, a key, a drag, each inside his `act`, one act for one gesture (the pointer's coming together with its rest; a
+    drag from down to up; a press together with the pointer's going back to its park), each named in words that reach the
+    visit's record; and every load after the first through his `load`, in the same page. The reading opens ONE page for a
+    view. His kit watches the page round the work: a counted change outside every act, a wait of his that runs out after an
+    act or a load, or the document replaced outside them voids this reading's clauses on that view, and that word is his
+    seam's, in his sentence; this reading judges nothing of it. Three limits are his and named in his README: a change the
+    page makes by itself inside an act's window is taken as the act's; an effect of a press that lands after the quiet that
+    follows it voids; a press not made through `act` voids. One limit is this reading's: what it reads at a time bound to a
+    gesture (settled within the bound of ruling 6 after the config's dwell and turn; the pictures with the pointer resting;
+    the picture and the outline after the reset key) it reads INSIDE that gesture's act, before the kit's waits, as it read
+    them before the kit watched. The kit's quiet waits for a page that still moves, and a page that is slow must not pass by
+    being waited for. So the windows of those acts are as long as their readings, and by the first of his limits what the
+    page does by itself in them is taken as the act's. What follows a press (the census of what opened) is read after his
+    waits.
+44. The drag. As its own observation it reads "unproven: the drag is not judged until the lead names the subject id that
+    holds it; the amount dragged is a named limit, not a pass" (`dragObservation` in `acts.mjs`). It is among no clause of
+    the judge owner's list, so it is printed in no row of `audit.json` of its own. Inside the light clause the turn is
+    printed in the reason, in those words, and turns nothing in the clause. Its figure is used there for one thing only: to
+    say that a page answers a pointer. That can make a failure (a light missing, on a frame the readout does not call held, where the page answers a pointer). It
+    can never make a pass: the clause reads satisfied by the light alone (`stillLight`; a test holds that no case in which a
+    light is missing or does not follow reads satisfied, whatever the drag changed). Named limit: the amount dragged, one
+    eighth of the width in eight steps, is the builder's and proves nothing of the drag itself.
+45. The reset is ONE observation with both halves, by key and by control (`resetObservation` in `acts.mjs`). The control is
+    looked for by its accessible name, exactly "Reset view", held in ONE place in the code (`RESET`). Until the reset
+    control is joined and the lead names the subject id that holds it, the one observation reads unproven whatever the
+    halves read; each half is printed inside as it read, a failed key half as failed. The control half reads unproven: the
+    control, where it is found, is named and not pressed for the reset by this reading yet. What follows from the id on,
+    ruled and NOT built: a half read failed makes the one observation failed; a half not reached makes it unproven; both
+    satisfied makes it satisfied. Like the drag it is among no clause of the judge owner's list (ruling 37).
+46. The level and the step are the judge owner's (his README, "The level named in the address, and the frame-rate fallback
+    held"). His kit names the level in every live address it opens for this reading, the first and each second load, and in
+    no still one; this reading adds no word to an address, imports nothing for the level and judges nothing of it. A visit at
+    an address that names the level whose readout does not say `quality.held` true is refused by his guard, and a step of the
+    frame-rate fallback inside the reading voids it by his seam, in his sentence. This reading's part is its fixture page
+    alone: `fixtures/acts.html` says `quality.held` true where its address names the level and false elsewhere, as the scene
+    does, and the test of the glass half asks his guard of every page it opens at the live address.
+47. The reading registers its whole list with the judge, every page of it (`actsFixtures` in `fixtures/acts.mjs`), and no
+    shorter one. On this branch from 43b7676 to 7df094d the registered list was cut to thirteen pages, by the
+    lead's ruling and only for a bound: with the whole list registered the judge owner's live test of every fixture page, then
+    one test, ran out of its own 1,200,000 ms (about 1,477 s, December 5, 2026, with nothing else running on the machine).
+    The judge owner has since split that test in parts, each under the same 1,200,000 ms, one part for each registered
+    reading (`readings.mjs`, `fixtureParts`), and the cut is taken back. A test without a browser holds it
+    (`acts.test.mjs`): a registered list shorter than the whole is red and names the pages left out; and every list of pages
+    in `fixtures/acts.mjs`, every case `fixtures/acts.html` knows and every page of the reading on disk is judged in a real
+    browser by a test of that file or is registered. One in neither is red. Ruling 24 stands as written.
+48. Rest is the judge owner's (`rest.mjs`; his README, "Rest"): a reading begins only when one look finds `frame.settled` true,
+    `frame.atRest` true and the label layer's word `data-hairlines` `held` or `none`. The waits his kit takes before this
+    reading and after each of its acts and loads are that reader's; this reading adds no wait for rest of its own to them
+    and judges nothing of it. A view whose layer says no word reads unstated by his seam and every clause of this reading there
+    is unproven, in his sentence. This reading's part is its fixture page alone: `fixtures/acts.html` says
+    `data-hairlines="none"` on its main, one element, and its readout (version 1, no `frame.settled`) is read by the quiet
+    alone, as his reader reads such a page. What this reading reads at a time bound to a gesture it still reads inside the
+    gesture's act, by its own bounds (ruling 43): the rest reader must not be what lets a slow page pass.
+49. Which panel a panel is, across a press. The same panel is the one the page still STATES to be that panel. At wide and
+    medium the statement is the id of the place: an open panel's own `id` (the product writes `id="panel-<id>"`), and a
+    folded panel's chip names the place by its `aria-controls`. Below medium it is the sheet element's own `aria-label`,
+    and a chip's words for a folded panel. These are claims, like the two marks, and are copied as claims. The first run of
+    a panel's text is not the page's statement and is not used: it is printed where a reason names an edge or a panel of the
+    resting view, and decides no sameness. Which form is read goes by the band of the tuple, the judge owner's.
+    - Sameness is never made by cutting words. No ending is stripped and no two strings are matched in part: a statement is
+      taken whole, as the attribute stands, and two are the same only where they are equal.
+    - At wide and medium the chip that stands for a folded panel is the one whose `aria-controls` is, word for word, the
+      place's `id`. A chip that came and names no place (no `aria-controls`) leaves the clause unproven; a chip that came
+      and names another place does not stand for the panel that left, and the clause fails.
+    - Below medium nothing the page states ties a chip to a panel. A chip is shown to stand for a panel by what the page
+      does: that chip, pressed, brings up a sheet whose own `aria-label` is, word for word, the label the sheet carried
+      before the fold. The chip pressed is the one that came with the fold, told from the other chips by its own words (the
+      name of its control, as the census copies it). Where the reading makes no such press the clause is unproven at that
+      view, with that reason. It is never passed and never failed on a likeness of words.
+    - Two chips of one view that state the same thing (the same words below medium; the same place at wide and medium):
+      the reading does not choose between them, and the clause is unproven with that reason.
+    - A panel that states nothing (no `id` at wide and medium, no `aria-label` below; an empty one is none) is unproven,
+      naming the element and saying what it does not state. Never passed, never failed. Only the fold clause rests on which
+      panel is which; the other three clauses read as before. No chain is pressed on such a view.
+    - A chip, pressed, that does not bring its panel back fails, on two conditions. The press is shown to have landed on
+      that chip: the page's own hit test (`elementFromPoint`) at the point pressed, asked inside the act and last before
+      the press, names the chip's control or something that control holds. And the label is read only once the page is at
+      rest by the judge owner's rule: the look is taken after his kit's wait for rest that follows every act (ruling 48), and
+      a wait that runs out voids the reading there, which reads unproven by his seam. Where the hit test names anything
+      else, no press is made and the clause is unproven with the reason, never failed. A chip that holds no control, or a
+      disabled one, cannot be pressed at all and fails as it did before this ruling.
+    - THE CLAIMS ARE THE READING'S OWN. The judge owner's census copies an element's `id` only inside its description and
+      copies neither `aria-label` nor `aria-controls` of a marked element. So this reading reads the three itself
+      (`claimsIn` in `acts.mjs`), for every marked element, in the SAME call inside the page as the census they stand
+      beside: one function for the page is made of his `census`, untouched and called as he calls it, and of the claims,
+      and the page answers both at once with nothing awaited between them (`censusWithClaims`). The claims of the panels
+      and chips are kept in the reading's record beside the name of each census file (`claims`), and the judge reads them
+      back from there. A record that holds none reads every panel as stating nothing. If the judge owner's census ever
+      copies these claims, they move into the census and this reader goes (not ordered).
+    - What decides whether a press changed the page at all, so that the page is put back before the next press, still
+      compares the first text of the panels as well as their statements. It decides nothing of which panel is which.
+    - Named limit: below medium a chip that comes with the very words of a chip that left with the same press is not seen
+      to have come (by what the page states, the same chip still stands), and the fold then reads failed, "no chip stands
+      for it". The product's chips carry the folded panel's own name, so two that follow each other differ.
+    - Pages: `retitled` (a press changes the first words and the statement holds: not applicable) and its twin
+      `restated` (the statement changes, no chip comes: failed), at medium and phone; `unstated` (unproven) at wide and
+      phone; `chip-unstated` (unproven) and `chip-misnamed` (failed) at wide; `chips-alike` and `chip-covered`
+      (unproven) at wide and phone; `chip-dead` at phone (failed, the press shown to land). Every other page states its
+      panels and its chips in the product's own form.
+
+## What a pass's self-test shows of the acts, and what it does not
+
+A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 61 pages
+(ruling 47). The judge owner's live fixture test judges the same 61 in a part of its own.
+
+What it shows of the acts, on every pass: each of the four clauses satisfied and failed (the facing, the dimming, the
+pointer's light, the fold), and unproven or not applicable where a page is written so; the ink of a dimmed panel at the six
+known opacities (0.5, 0.8 and 1, on flat panels and on turned ones), each held to its own figure; a press that asks for a
+download, refused and counted; a press that moves the address, counted and the page loaded again; and the page that gives no
+readout, unproven in those words. A pass stops at the self-test if one page of the 61 is judged otherwise than written.
+
+What it does not show: the 16 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
+address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
+real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
+them. Nor does it show the page that never answers (ruling 40): that one too is judged by the acts' own suite alone.
+It costs time: the 45 pages the list held before ruling 41 took 348 to 361 s in the judge owner's live test on the builder's
+machine (December 5, 2026); the 61 it holds now have not been timed there; and a pass's self-test carries them every time.
+
+## The heart's box, and a held frame
+
+Read on December 5, 2026 on a build of the subject at 2adb95ed86652b0f7800e39849e88e3c6445651f, six views (IN-1 and HO-1 and
+FI-4 at 1920, PL-2 at 1280, FI-4 at 390, FI-1 at 834):
+
+- What is brighter than the judge's body rule inside the heart's canvas is not only the heart. The box of it ran 77 to 237 px
+  beyond the scene's own `heart.outline` on the left and the right, on three views it was the whole canvas, and on two views
+  the pointer never rested on the heart. So the box is the scene's word and never the pixels' (ruling 27). The reading's visit
+  asks the page's readout for the outline and picks its two points on tissue inside it; the judge takes the box from
+  `.still.readout.json`, the file its own still visit saved at the same address, and counts a point only where it is tissue
+  inside that box.
+- The subject lights no held study frame: its source says so in the lines ruling 28 names, and on all six views the two
+  pictures with the pointer resting were the picture at rest. This reading is made at the still address (ruling 10), where the
+  product's frame is always held. So on the product the light clause reads UNPROVEN by this reading wherever no light is seen,
+  and is proven by nobody, until the lead rules where else it is read. A page whose readout says the frame is not held and
+  that shows no light fails, as before; a held page that does light is read as any other.
+
+Held is what the scene's readout says: `frame.frozen` true in the judge's saved file or in this reading's own visit.
+
+After the reset key (ruling 29) the reason prints the outline at once and again 600 ms after the key, beside the outline at rest
+and the outline while the drag was held. These decide nothing.
+
+## The ink of a dimmed panel: the core decides
+
+Clause `light/other-panels-dim`: while one panel has the pointer, every other panel must keep `1 - othersDim` (0.8) of its ink,
+within 0.05 either side (ruling 4). The 0.05 has not moved.
+
+What decides is the ink at the core of the strokes (`inkCore`: of the pixels of the panel's box that show any ink, the ink of the
+one at the 99th part of a hundred), dimmed against rest. The sum of the ink over the box is printed beside it with the words that
+it decides nothing. This is ruling 24, provisional until the look sample.
+
+The cause, measured on this reading's own fixture pages on December 5, 2026: the sum moves when the browser changes how it smooths
+letters, and the core of a stroke does not.
+
+- A flat panel at rest is painted with coloured edges on its letters: 4,082 such pixels on the fixture's panel at rest. The same
+  panel given an opacity has none: 0 while dimmed.
+- So a flat panel dimmed to exactly 0.8 reads 0.756 by the sum of its ink, and 0.801 at the core of its strokes.
+- A turned panel reads the same by both measures (0.803 by the sum and 0.804 at the core at 0.8).
+
+The measure is held to known answers on every pass. Six fixture pages take a known opacity, flat and turned, and the reason of each
+must print that opacity to one decimal place, or the pass stops at the judge's self-test. The figures are those of the builder's
+run of December 5, 2026, 3:30 AM MT, on his machine:
+
+| panel  | opacity | page                          | must read | at the core | by the sum |
+|--------|---------|-------------------------------|-----------|-------------|------------|
+| turned | 0.5     | `acts-dim-half-wide`          | failed    | 0.502       | 0.502      |
+| turned | 0.8     | `acts-light-tissue-only-wide` | satisfied | 0.804       | 0.803      |
+| turned | 1       | `acts-no-dim-wide`            | failed    | 1           | 1.003      |
+| flat   | 0.5     | `acts-flat-dim-half-wide`     | failed    | 0.501       | 0.472      |
+| flat   | 0.8     | `acts-flat-wide`              | satisfied | 0.801       | 0.756      |
+| flat   | 1       | `acts-flat-no-dim-wide`       | failed    | 1           | 1          |
+
+To one decimal place a figure holds its opacity exactly when it lies within 0.05 of it, which is the limit and no wider.
+
+## The corner's 1 px (PROVISIONAL)
+
+Clause `light/pointer-light-on-tissue-and-nearest-glass` names "the nearest edge of glass". Where the point of a panel nearest the
+pointer is a corner, two edges meet there and neither is the nearer. The reading takes every edge within 1 px of the nearest
+(`ACTS.light.cornerPx`) and reads the better lit of them. The 1 px is the builder's own figure: no kit line names it. It is printed
+PROVISIONAL, with this reason, in the reason of every observation of that clause (and so in `audit.json`), by ruling 25.
+
+## The views where the glass half was not read
+
+Where no panel is open there is no edge of glass to light, and the half of the clause that names the glass cannot be read
+(ruling 26). On such a view the light clause is never satisfied:
+
+- the tissue lit and followed the pointer: UNPROVEN;
+- the tissue did not light, or its light did not follow, on a page that answers the pointer: FAILED, as anywhere;
+- at a finger size: unproven, as every view of that size (ruling 12).
+
+In each case the reason itself says "no panel is open, so there is no edge of glass to light, and the half of the clause that
+names the glass was not read (ACTS.md, ruling 26)", and the observation carries `facts.glassHalfNotRead: true`. So the list can
+be made from `audit.json` alone. A command makes it:
+
+```sh
+node tools/layoutcheck/acts-unread.mjs <the pass's audit.json>
+```
+
+It reads the audit and writes nothing. The pass's own printed lines are `cli.mjs`'s and are not this reading's to change, which
+is why the list is a command of its own. The same command then prints the views that hold a point not on top, each with its
+count and its places, and in its first line the count by place (ruling 41).
+
+## Not read by this reading
+
+- Text sharp while a panel turns (`kit/03-METHOD.md` line 249) is owned by no clause.
+- An overflow reached only through a control inside an opened panel is not looked for (rulings 1 and 3).

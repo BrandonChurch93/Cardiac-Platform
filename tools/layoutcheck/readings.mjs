@@ -52,6 +52,7 @@
 //
 // THE LIST. To register a reading, add one line here and nothing else in this file.
 export const readings = (await Promise.all([
+  import('./acts.mjs'),
 ])).map(m => m.reading);
 
 import {createHash} from 'node:crypto';
