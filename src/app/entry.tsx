@@ -20,6 +20,7 @@ import {textFloor} from '../ui/text-floor';
 import {frameFloor,frameFloorVar} from '../ui/frame-floor';
 import {glassWeightVar} from '../ui/glass-text';
 import {beatMotion as controlMotion} from './BeatAxis';
+import './controlTips';
 import {placeProductHeart,type HeartHooks} from '../core/early-hero';
 
 export type ProductHooks=HeartHooks;
