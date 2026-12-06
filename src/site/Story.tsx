@@ -47,7 +47,19 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const planAction=!current||(current.selected===approvedPlan&&current.signature==='record')?'Read the recorded plan':
     current.selected==='sketch'?'Return to your wall sketch':'Open your plan workspace';
   const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
-  return <main className={css.story+' pb-story'} data-active-section={active.code}>
+  const story=React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(()=>{
+    const root=story.current;if(index!==6||!root)return;
+    const frame=root.querySelector<HTMLElement>('.pb-frame')!,figure=frame.querySelector('figure')!;
+    const title=root.querySelector('#title-S-7')!,figures=root.querySelector('.pb-case-figures')!;
+    const place=()=>{const top=frame.getBoundingClientRect().top+figure.offsetTop;
+      const y=Math.min(title.getBoundingClientRect().top,figures.getBoundingClientRect().top-figure.offsetHeight-16);
+      frame.style.setProperty('--case-specimen-travel',(y-top)+'px');};
+    place();const size=new ResizeObserver(place);for(const node of [frame,figure,title,figures])size.observe(node);
+    window.addEventListener('scroll',place,{passive:true});
+    return ()=>{size.disconnect();window.removeEventListener('scroll',place);frame.style.removeProperty('--case-specimen-travel');};
+  },[index]);
+  return <main ref={story} className={css.story+' pb-story'} data-active-section={active.code}>
     {/* The native opening needs its final frame before the interactive entry loads. */}
     <style>{storyFrame}</style>
     <header className={css.siteTop+' pb-navbar'} {...fixed('chrome')}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
