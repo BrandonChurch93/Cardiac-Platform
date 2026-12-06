@@ -9,7 +9,7 @@ import {CHANNELS} from './tissue-fields';
  *
  * WHAT IS ASKED comes from three places and nowhere else:
  * - the state the screen asks. A layer shows in the states its list names in config (heart.layers.scar.states,
- *   heart.layers.channels.states). No state's name is written here: the lists are read, and they grow by the lead's table;
+ *   heart.layers.channels.states); the wave state on FI-4 and S-4 also defaults to the labelled channel when none is picked;
  * - the layer's own switch (the names the controls send, src/core/beat-controls.ts). A layer switched off does not show;
  * - the channel picked in the list ("1", "2", "3", or "" for none). With none picked every channel is at
  *   look.layers.channels.level.unpicked, except on the two Wave views whose label already points to Channel 1.
