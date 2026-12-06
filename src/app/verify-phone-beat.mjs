@@ -106,18 +106,25 @@ try{
       if(p2.button!=='Play wave'||p1.position!==p2.position||Math.abs(p1.heartMs-p2.heartMs)>0.05)fail.push('Pause did not hold both: '+JSON.stringify(row.paused));
       // 4. Scrub, by the keyboard on the scrubber itself: End, then Home, then twelve steps right.
       const range=page.locator('[data-beat-line] input[type=range]');await range.focus();
-      // One move is one message (the lead's law of 4 December, 9:57 PM): each key sends
-      // the scene one transport payload, a pause at the place the scrubber then reads.
+      // One move is one message (the lead's law of 4 December, 9:57 PM): each key that moves the
+      // scrubber sends the scene one transport payload, a pause at the place the scrubber then reads.
+      // A move is a key that changed the scrubber's value, read before and after that key; a key that
+      // changed nothing (End on a scrubber already at its end) is no move and owes no message. After
+      // End the value reads the scrubber's end and after Home its start, whatever it read before
+      // (the lead, 7:13 PM MT, 5 December 2026).
       const scrub=async(keys,name)=>{
-        const before=(await page.evaluate(read)).sent.length;
-        for(const k of keys)await page.keyboard.press(k);await page.waitForTimeout(250);const s=await page.evaluate(read),messages=s.sent.slice(before);
-        return {to:name,position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,sceneBeat),line:s.line,moves:keys.length,messages};
+        const before=(await page.evaluate(read)).sent.length;let moves=0;
+        for(const k of keys){const was=await range.inputValue();await page.keyboard.press(k);if(await range.inputValue()!==was)moves++}
+        await page.waitForTimeout(250);const s=await page.evaluate(read),messages=s.sent.slice(before);
+        return {to:name,position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,sceneBeat),line:s.line,keys:keys.length,moves,messages,
+          owed:keys.at(-1)==='End'?+await range.getAttribute('max'):keys.at(-1)==='Home'?+await range.getAttribute('min'):null};
       };
+      const placed=s=>{if(s.owed!==null&&s.position!==s.owed)fail.push('after a scrub to '+s.to+' the scrubber reads '+s.position+', not '+s.owed)};
       row.scrub=[await scrub(['End'],'the end'),await scrub(['Home'],'the start'),await scrub(Array(12).fill('ArrowRight'),'twelve steps')];
       // The beat's end and its start are one place in the beat.
       for(const s of row.scrub)if(s.apart>2||s.line!=='paused')fail.push('after a scrub to '+s.to+' the heart is '+s.apart+' ms from the page: '+JSON.stringify(s));
-      const oneEach=s=>s.messages.length===s.moves&&s.messages.every(d=>d&&d.transport==='pause'&&Object.keys(d).sort().join(',')==='positionMs,speed,transport')&&s.messages.at(-1).positionMs===s.position;
-      for(const s of row.scrub)if(!oneEach(s))fail.push('a scrub to '+s.to+' ('+s.moves+' moves) sent '+s.messages.length+' messages: '+JSON.stringify(s.messages));
+      const oneEach=s=>s.messages.length===s.moves&&s.messages.every(d=>d&&d.transport==='pause'&&Object.keys(d).sort().join(',')==='positionMs,speed,transport')&&(!s.messages.length||s.messages.at(-1).positionMs===s.position);
+      for(const s of row.scrub){placed(s);if(!oneEach(s))fail.push('a scrub to '+s.to+' ('+s.keys+' keys, '+s.moves+' moves) sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
       // 5. Speed: at each speed, play for a while; how far each moved against the clock.
       row.speeds=[];
       for(const speed of [1,0.5,w.playhead.speed.value]){
@@ -145,7 +152,7 @@ try{
       row.scrubWhilePlaying=await scrub(['Home'],'the start while playing');
       {const s=row.scrubWhilePlaying;
         if(s.apart>2||s.line!=='paused')fail.push('after a scrub to '+s.to+' the heart is '+s.apart+' ms from the page: '+JSON.stringify(s));
-        if(!oneEach(s))fail.push('a scrub to '+s.to+' sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
+        placed(s);if(!oneEach(s))fail.push('a scrub to '+s.to+' ('+s.keys+' keys, '+s.moves+' moves) sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
       // 6. The press and the playhead (the lead's order of 5 December, 10:08 AM MT, and ruling of 10:13 AM). The thumb's
       // width is read from the page, the property --beat-thumb on the line. The input must stand one thumb wider than
       // the scale, half at each end; a press at each end, each quarter and the middle of the scale must bring the
@@ -193,7 +200,7 @@ try{
       const say=l=>l.rows.map(s=>s.position+'/'+s.heartMs).join(' ')+' | '+(l.within?'EQUAL to the last drawn picture at every reading':'NOT EQUAL')+' (playhead '+l.rows.map(s=>s.headMs).join(' ')+'; most apart '+l.mostApartMs+' ms by rounding; longest gap '+l.longestGapMs+' ms, '+l.drawnEvents+' drawn events; the old limit was '+l.limitMs+' ms)';
       console.log('  playing after arrival at '+row.playing.speed+'x (page position/heart ms):',say(row.playing));
       console.log('  paused:',JSON.stringify(row.paused));
-      console.log('  scrub:',[...row.scrub,row.scrubWhilePlaying].map(s=>s.to+': page '+s.position+' heart '+s.heartMs+' apart '+s.apart+', '+s.moves+' moves '+s.messages.length+' messages').join(' | '));
+      console.log('  scrub:',[...row.scrub,row.scrubWhilePlaying].map(s=>s.to+': page '+s.position+' heart '+s.heartMs+' apart '+s.apart+', '+s.keys+' keys '+s.moves+' moves '+s.messages.length+' messages').join(' | '));
       for(const s of row.speeds)console.log('  '+s.speed+'x over '+s.realMs+' ms: heart moved '+s.heartMovedMs+' ms (rate '+s.heartRate+' of the clock);',say(s.look),'| after pause apart',s.apartAfterPause);
       console.log('  press: --beat-thumb '+row.press.property+', in fact '+row.press.thumbInFactPx+' px; scale '+JSON.stringify(row.press.axis.filter((_,i)=>i%2===0))+' input '+JSON.stringify(row.press.input.filter((_,i)=>i%2===0))+'; share of the scale -> press x, value, playhead x, apart: '+row.press.presses.slice().sort((a,b)=>a.share-b.share).map(q=>q.share+' -> '+q.pressX+', '+q.value+', '+q.headX+', '+q.apartPx).join(' | ')+'; page '+row.press.pageWidth+' wide in '+row.press.window);
       console.log('  every picture: '+row.pictures.drawn+' drawn, '+row.pictures.whilePlaying+' while the line played, '+row.pictures.notEqual+' not at the line\'s place; '+row.pictures.older+' drawn before the line\'s last word and not taken '+JSON.stringify(row.pictures.olderRows.map(s=>[s.ms,s.value])));
