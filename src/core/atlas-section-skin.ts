@@ -56,3 +56,50 @@ export function createSectionSkin(T:typeof Three,atRest:()=>boolean=()=>false){
     }
   };
 }
+
+// A repeatable cut-muscle finish in millimetres. This is presentation grain,
+// never a claim about measured fibre orientation.
+export function createCutMuscleFinish(T:typeof Three){
+  const n=256,bytes=new Uint8Array(n*n*4),tau=Math.PI*2;
+  const hash=(x:number,y:number)=>{let h=Math.imul(x+17,73856093)^Math.imul(y+51,19349663);h=Math.imul(h^(h>>>16),2246822519);return (h>>>0)/4294967296;};
+  function field(u:number,v:number,w:number,h:number){
+    const x=(u-Math.floor(u))*w,y=(v-Math.floor(v))*h,ix=Math.floor(x),iy=Math.floor(y);
+    let a=x-ix,b=y-iy;a=a*a*(3-2*a);b=b*b*(3-2*b);
+    const q=(dx:number,dy:number)=>hash((ix+dx)%w,(iy+dy)%h);
+    return (q(0,0)*(1-a)+q(1,0)*a)*(1-b)+(q(0,1)*(1-a)+q(1,1)*a)*b;
+  }
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const u=i/n,v=j/n;
+    const wave=.042*Math.sin(tau*u)+.019*Math.sin(tau*(v-u))+.073*field(u,v,3,4);
+    const strand=v+u+wave,fine=field(u,strand,13,91),bundle=field(u,strand,6,26),broad=field(u,v,5,4);
+    const fleck=Math.max(0,(bundle-.62)*2.65)*Math.max(0,(fine-.3)*1.45);
+    const pigment=.38*broad+.41*bundle+.21*fine,k=4*(i+n*j);
+    bytes[k]=111+89*pigment+33*fleck;bytes[k+1]=37+49*pigment+42*fleck;
+    bytes[k+2]=38+38*pigment+32*fleck;bytes[k+3]=255;
+  }
+  const map=new T.DataTexture(bytes,n,n);map.colorSpace=T.SRGBColorSpace;
+  map.wrapS=map.wrapT=T.RepeatWrapping;map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.needsUpdate=true;
+  const material=new T.MeshPhysicalMaterial({map,side:T.DoubleSide,flatShading:true,roughness:.43,specularIntensity:.69,clearcoat:.32,clearcoatRoughness:.29});
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec2 rimMm;varying vec2 vCutRim;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvCutRim=rimMm;');
+    shader.fragmentShader='varying vec2 vCutRim;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+float grain=diffuseColor.r;
+float r=min(vCutRim.x,vCutRim.y),w=clamp(fwidth(r),.03,.6);
+float edge=1.-smoothstep(.10,.43+w,r),band=1.-smoothstep(.50,1.9+w,r);
+float relief=grain*1.65+.24*smoothstep(0.,1.4,r);
+diffuseColor.rgb*=mix(vec3(1.),vec3(.67,.59,.63),band);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.16,.115),.53*edge);`)
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(.64-.67*grain-.08*edge,.27,.54);')
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),rx=cross(sy,normal),ry=cross(normal,sx);
+float det=dot(sx,rx);
+vec3 grad=sign(det)*(dFdx(relief)*rx+dFdy(relief)*ry)/max(abs(det),.00001);
+normal=normalize(normal-.88*grad);`)
+      .replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>\nclearcoatNormal=normalize(mix(clearcoatNormal,normal,.76));')
+      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nfloat wet=smoothstep(.22,.48,grain);material.clearcoat=mix(.14,.72,wet);material.clearcoatRoughness=mix(.38,.16,wet);')
+      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*.19;');
+  };
+  return {map,material};
+}

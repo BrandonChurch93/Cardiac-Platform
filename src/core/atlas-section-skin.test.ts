@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import * as T from 'three';
-import {createSectionSkin} from './atlas-section-skin';
+import {createCutMuscleFinish,createSectionSkin} from './atlas-section-skin';
 
 function compile(m:T.Material){
   const shader={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <clipping_planes_fragment>'} as Parameters<T.Material['onBeforeCompile']>[0];
@@ -19,4 +19,22 @@ it('late-binds an owned cap to its own skin even when the cap compiles first; in
   expect(a.uniforms.heartSignal.value).toBe(live.value);expect(b.uniforms.heartSignal.value.toArray()).toEqual([0,0]);
   rest=true;expect(a.uniforms.heartSignal.value.toArray()).toEqual([0,0]);expect(live.value.toArray()).toEqual([.2,.8]);
   expect(compile(native).uniforms.chapterCutPlane).toBeUndefined();material.dispose();cap.dispose();secondCap.dispose();native.dispose();
+});
+it('makes a repeatable, rest-space fibre map, with private resources only when a caller opts in',()=>{
+  const a=createCutMuscleFinish(T),b=createCutMuscleFinish(T);
+  expect(a.map).not.toBe(b.map);expect(a.material.map).toBe(a.map);
+  const x=a.map.image.data as Uint8Array,y=b.map.image.data as Uint8Array;
+  expect(Buffer.from(x).equals(Buffer.from(y))).toBe(true);
+  let low=255,high=0;for(let i=0;i<x.length;i+=4){low=Math.min(low,x[i]);high=Math.max(high,x[i]);}
+  expect(high-low).toBeGreaterThan(55);expect(a.map.wrapT).toBe(T.RepeatWrapping);
+  a.material.dispose();a.map.dispose();b.material.dispose();b.map.dispose();
+});
+it('shades the existing cap and rim without moving or discarding the section, and accepts the live beat',()=>{
+  const {map,material}=createCutMuscleFinish(T);createSectionSkin(T).followTissueBeat(material);
+  const sh={uniforms:{},vertexShader:'#include <begin_vertex>\n#include <project_vertex>',fragmentShader:
+    ['color_fragment','roughnessmap_fragment','normal_fragment_maps','clearcoat_normal_fragment_begin','lights_fragment_end'].map(k=>'#include <'+k+'>').join('\n')} as Parameters<T.Material['onBeforeCompile']>[0];
+  material.onBeforeCompile(sh,{} as T.WebGLRenderer);
+  expect(sh.vertexShader).toContain('vCutRim=rimMm');expect(sh.vertexShader).toContain('transformed=heartDeform(position)');
+  expect(sh.fragmentShader).toContain('clearcoatNormal=normalize(mix');expect(sh.fragmentShader).not.toMatch(/discard|gl_FragDepth/);
+  material.dispose();map.dispose();
 });
