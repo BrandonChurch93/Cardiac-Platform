@@ -4,6 +4,7 @@ import {fixed} from './panelLayout';
 import {useBeatState,type Beat} from './beat';
 import {ResetView} from './hairlines/ResetView';
 import {useRateWords} from './hairlines/beat-scale';
+import {pauseWhereItStands} from './hairlines/scrub-keys';
 // The bottom line in one row: the heartbeat trace and the time scrubber on one
 // time axis, with play, pause and speed, and the resting rate where the record
 // has one. The scrubber is a native range input laid over the trace, so the hand,
@@ -23,6 +24,10 @@ export function BeatLine({beat,trace,inBand=false}:{beat:Beat,trace:string,inBan
   const share=position/duration,words=useRateWords(rate?rate.value+' '+rate.unit:null);
   // The line runs from the moment it mounts, and tells the scene so; held under a study frame.
   useEffect(()=>{beat.start()},[beat]);
+  // A key that names the place the scrubber already stands at changes no value, so no change comes of it: while the line
+  // plays it owes the scene the one pause a move sends, at the place it stands (hairlines/scrub-keys.ts). A key that moves
+  // the scrubber sends its one message by the change below, and none from here.
+  const keepsPlace=pauseWhereItStands(()=>beat.read().playing,beat.seek);
   return <section className={css.beat} aria-label="Wave playback" data-beat-line={playing?'playing':'paused'} {...(inBand?undefined:fixed('chrome'))}>
     <button type="button" className={css.beatPlay} onClick={()=>beat.play(!playing)} aria-label={playing?'Pause wave':'Play wave'}>
       <svg viewBox="0 0 24 24" aria-hidden="true">{playing?<path d="M8 5v14M16 5v14"/>:<path d="M8 5l11 7-11 7z"/>}</svg>
@@ -32,7 +37,7 @@ export function BeatLine({beat,trace,inBand=false}:{beat:Beat,trace:string,inBan
       <svg className={css.beatTrace} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={trace}/></svg>
       <i className={css.beatHead} aria-hidden="true" data-follows-time="place" style={{left:share*100+'%'}}/>
       <input type="range" min="0" max={figure(duration)} step="1" value={Math.round(position)} aria-valuetext={figure(position)+' of '+figure(duration)+' ms'}
-        onChange={e=>beat.seek(Number(e.target.value))}/>
+        onKeyDown={keepsPlace} onChange={e=>beat.seek(Number(e.target.value))}/>
     </label>
     {rate&&<span ref={words.words} className={words.drawn?css.beatRate:css.beatRate+' '+css.sr} data-beat-rate="true">{rate.value} {rate.unit}</span>}
     <label className={css.beatSpeed}><span className={css.sr}>Playback speed</span>
