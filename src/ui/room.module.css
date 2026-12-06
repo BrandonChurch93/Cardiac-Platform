@@ -235,7 +235,35 @@
 }
 @media(min-width:1440px) and (min-height:840px){.product:has(.workmain[data-wave]) .topline{min-height:54px}.product:has(.workmain[data-wave]) .context{min-height:44px}.workmain[data-wave] .screenHead{height:48px}.workmain[data-wave] .wings{min-height:clamp(580px,70svh,1150px)!important}}
 @media(max-width:650px){.stickyStage .stage{align-self:flex-end}.story:not([data-active-section="S-1"]) .stickyStage .stage{height:calc(100% - 14px)}.story:not([data-active-section="S-1"]) .storyBadge{top:8px}.topline nav a,.siteTop nav a{justify-content:flex-start}}
-@media(min-width:1440px) and (min-height:840px){.workmain[data-wave]{padding-top:0}.workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}.workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}.workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr);--wing-depth:2.27}.layerWing{--wing-side:1;transform-origin:left center}.workmain[data-wave] .rightWing{--wing-side:-1;transform-origin:right center}.layerWing,.workmain[data-wave] .rightWing{transform:perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*12deg));transition:transform var(--snap) var(--ease)}.layerWing:hover,.layerWing:has(:focus-visible:not(h1,h2)),.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:has(:focus-visible:not(h1,h2)){transform:none}.workmain[data-wave][data-room]>.wings>.layerWing,.workmain[data-wave][data-room]>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}}
+@media(min-width:1440px) and (min-height:840px){
+  .workmain[data-wave]{padding-top:0}
+  .workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}
+  .workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}
+  .workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr)}
+  /* The same hinge for a record, a working panel and the Wave reference.
+     The one-page paper plan stays flat. No measured width means no turn. */
+  .workmain[data-wave] .wings,.workmain[data-room]:not([data-screen="HO-2"])>.wings{--wing-depth:2.27}
+  /* The wing turns under its own lens. A second lens on the row would force
+     a shorter reading pane. No right wing, no change to the row. */
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings:has(>.rightWing){perspective:none}
+  .layerWing{--wing-side:1;transform-origin:left center}
+  .workmain[data-wave] .rightWing,.workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing{--wing-side:-1;transform-origin:right center}
+  .layerWing,.workmain[data-wave] .rightWing,.workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing{
+    transform:perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*12deg));
+    transition:transform var(--snap) var(--ease)
+  }
+  .layerWing:hover,.layerWing:has(:focus-visible:not(h1,h2)),.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:has(:focus-visible:not(h1,h2)){transform:none}
+  .workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing:hover,
+  .workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transform:none}
+  .workmain[data-wave][data-room]>.wings>.layerWing,.workmain[data-wave][data-room]>.wings>.rightWing,
+  .workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transition:none}
+  /* At the far edge a laid-out target can lose height to the turn.
+     Reserve the kit's worst permitted ratio, in newly turned panels only. */
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing :is(a[href],button,input:not([type=hidden]),select,textarea,summary){
+    min-height:calc(var(--touch) / .85)
+  }
+}
 @media(max-width:1023px){.workmain[data-wave] .layerWing{grid-column:1/-1;align-self:start;order:3}.workmain[data-wave] .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;margin-top:10px}.workmain[data-wave] .layers h2{font-size:max(16px,var(--text-min));margin:0 7px 0 0}.workmain[data-wave] .layers .instrument{display:none}.workmain[data-wave] .layers button{display:inline-flex;gap:5px;flex:0 1 auto;width:auto;min-height:var(--touch);padding:0 3px;border-top:0;font-size:max(14px,var(--text-min))}.workmain[data-wave] .layerIcon{width:24px;height:22px}.workmain[data-wave] .layers button i{width:5px;height:5px}.workmain[data-wave] .wings>.stage{order:1}.workmain[data-wave] .rightWing{order:2}}
 @media(max-width:650px){.viewBar{margin-top:0}.workmain[data-wave] .layerWing{width:100%}.workmain[data-wave] .layers{margin:0}.findings{padding:16px;border-radius:7px}.findings dl>div{padding:7px 0}.findings dt,.findings dd{font-size:max(15px,var(--text-min))}.waveTransport{grid-template-columns:1fr auto;gap:6px 15px;margin-top:15px}.rate{font-size:22px}.rate small{display:inline-block;margin-left:6px}.signal{grid-column:1/-1;grid-row:2}.transportTools{grid-column:2;grid-row:1}}
 
