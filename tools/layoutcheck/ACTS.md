@@ -413,6 +413,121 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
       No page of `fixtures/acts.html` stops its frames while it still answers: that cannot be made to the same result
       on every machine. The two frames (2) are held without a browser, against a page played in the test
       (`acts.test.mjs`, "settled, the readings"), and the product's own screen is where they are met live.
+53. The reading `sharp`, clause `performance/retain-text-sharpness-under-load`: its form (the lead, December 5, 2026, 7:51 PM,
+    9:17 PM, 9:36 PM and 9:43 PM MT). Rulings 53 to 59 belong to `sharp.mjs`, a second reading by the same builder, and stand
+    in this file because its reasons cite them here. The judge makes no load. It waits for the page to lower its own pixel
+    ratio, sees that from outside, and compares the text read then with the text of the same view held at its level.
+    - Two visits of every cell, in this order. THE FREE VISIT, a load whose address names no level: the scene's canvas is
+      looked at every 100 ms from its first look. The looking ends at the lowest pixel ratio of the basis, or when a wait
+      runs out (ruling 58), or at the whole bound. At its end, E ms after its first look, it reads the text ONCE, whatever
+      it saw. It looks at the ratio once more after the read; if the ratio moved during the read it reads once again and
+      says so. THE HELD VISIT, whose address names the level (`tier=balanced`, the judge owner's word): its first look
+      gives the view's top ratio; it reads the text E ms after its own first look and once more 1,000 ms after that. Its
+      ratio must stand the same at every look, else the word was not taken and the cell is unproven.
+    - A step is seen where the free visit's lowest ratio stands on a rung below the held ratio (ruling 55). A pass needs
+      at least one step seen and a clean comparison (ruling 57). The comparison is the free visit's one read against the
+      held visit's read at E. What differs between the held visit's own two reads is "moving on the held page".
+    - Where the free visit shows no step against the held visit's first look, the held visit's waits and reads are
+      skipped: there is nothing to compare, and the cell is unproven under ruling 56.
+    - LIMIT, in every reason that passes or fails: the text is read once, at the lowest ratio seen; the rungs passed on
+      the way are seen as ratios and not as text. The reason prints the ratio the text was read at.
+    - Nothing is pressed, moved or put into the page by this reading.
+    - The address guard. A free visit whose address names the level is no free visit: the page holds its level and takes
+      no step of its own. Nothing is waited for and nothing read, and the cell is unproven in those words. A held visit
+      whose address does not name the level is no held visit: unproven. (The second is the builder's, of a piece with
+      the first; named to the lead.)
+    - The builder's, named to the lead and not ruled word for word: where the ratio moved during the read and again
+      during the one read more, the text was read at no known ratio: unproven. Where the page's ratio stood lower before
+      the read than at the read, the text was not read at the lowest ratio seen: unproven.
+54. Which views, and what the scene's canvas is (the lead, December 5, 2026, 9:17 PM, 9:36 PM and 9:43 PM MT). Every cell
+    of the inventory is read by its own two visits; none is taken from another.
+    - The scene's canvas is a canvas inside the element with the id `priorbeat-heart`, as `judge.mjs` tells it (a canvas
+      with the census's host among its ancestors). A canvas elsewhere on the page is not the scene's.
+    - No canvas of the scene on the view: not applicable. The sentence it stands on is `kit/02-SUBJECT.md`, line 90: "A
+      lower level draws fewer pixels, smaller textures, a simpler wet layer, a softer reflection and less post." The
+      reason says there is no canvas of the scene on this view, and that everything that sentence says a lower level
+      changes is of the drawn scene. The canvas elements in the host and on the whole page are counted and printed: the
+      word does not rest on a mark.
+    - Where the kit's record speaks of a scene on this view and the host holds no canvas, the cell is unproven in those
+      words, not not-applicable. AS BUILT: the kit's record of a view is the judge owner's look at the level when the
+      reading began (`tree.mjs`, `levelSeen`, kept in the visit's record under `load.tree.fallback.atStart`). It "speaks
+      of a scene" where the page's readout answered and gave a number as `canvas.pixelRatio`.
+    - LIMIT: the kit's record holds nothing else about a scene on a view. A view whose readout gives no
+      `canvas.pixelRatio`, or that has no readout, and whose host holds no canvas reads not applicable. What the
+      product's screens without a staged heart give there is not measured.
+    - A canvas in the host with no buffer or no box is not "no canvas": it is looked for, for the first bound, and the
+      cell is then unproven. No element with the id `priorbeat-heart` at the first look: unproven. A canvas that had a
+      buffer and a box and then lost one: unproven. A held visit that finds no canvas with a buffer and a box where the
+      free visit found one: unproven.
+55. The rungs (the lead, December 5, 2026, 9:36 PM MT). The basis is `config/showcase.json`, `perf.fallback`: its
+    `pixelRatios` and its `reflectionPx`. The rungs counted are the pixel-ratio rungs of the basis below the held ratio.
+    - A rung is reached where each side of the buffer is within 1 px of its box times the rung. That is arithmetic on
+      whole pixels, not an allowance, and the print says so. PROVISIONAL, printed.
+    - The reason prints "n of m rungs seen from outside; k reflection rungs not seen from outside". One rung seen and
+      the next not reached inside its wait is a pass of the rung seen, printed as 1 of 2, never as a pass of both.
+    - A lower ratio that stands on no rung of the basis: unproven; the reason prints the buffer, the box and the rungs.
+    - A free visit whose text was read at a ratio higher than the held visit's: the held ratio is not the view's top
+      ratio, no step can be told against it: unproven.
+    - LIMIT, in the reason: the reflection rungs of the basis change nothing outside the canvas and are not read.
+56. No step, and what an unproven cell prints (the lead, December 5, 2026, 9:17 PM and 9:36 PM MT). No step inside the
+    bound is unproven: the page did not lower its pixel ratio while the judge waited. The silence of the beating check
+    does not count as a step or as its absence; such a view stays unproven.
+    - An unproven cell prints: the waits made, each ratio seen in the free visit with its ms, and the held ratio.
+    - Unproven too, each in its own words: the held visit not made; the held visit not read though the free visit shows
+      a step; a read of the text not saved; the strings of an item not read beside the census (never taken as the same).
+57. What "the same" is made of (the lead, December 5, 2026, 9:36 PM MT).
+    - What is compared: the census's painted text items (`census.mjs`, its `runs`), in the census's own order. Text
+      clipped to nothing, out of view or not rendered is not compared; its counts are printed.
+    - The pairing is the longest common run of equal words in the census's order, so (i) a node that comes or goes
+      shifts no other item's partner, and (ii) the same two lists always give the same partners. The tie rule, held by a
+      test: "The two lists are walked from their heads together. Two heads of the same words are partners. Otherwise the
+      head of the first list is passed where the longest pairing of what follows loses nothing by it, and the head of
+      the second list where it would."
+    - (iii) A STILL item is an item of the held visit's read at E that has a partner in the held visit's second read.
+      Each still item must be found in the free visit's read with the same words, else the cell is failed and the item
+      is named. Its properties and its box are compared, except those that differ between its own two held reads: those
+      are listed as moving and not compared.
+    - (iv) An item of the free read with no partner: where it stands in a stretch in which the held visit's own two
+      reads differ (between the same two still neighbours), it is moving and not compared; where the held page stands
+      still, it is text the held page does not show: failed.
+    - (v) The reason prints always: the still items compared; the items and properties moving on the held page; the
+      items come or gone. (vi) Nothing compared: unproven.
+    - The properties, compared exactly, as strings: font size, weight, family and style, letter spacing, line height,
+      text transform, color, opacity, visibility, text shadow; and the transform, the filter and the opacity of the
+      item's element and of each of its ancestors. The census does not give all of these, so the reading reads them
+      itself in the same call as the census. The opacity on each ancestor is the builder's addition, named to the lead.
+    - The box is compared exactly as the census rounds it, to 0.001 px, with no allowance, and the reason says so.
+    - LIMIT, in every reason that passes or fails: text the scene itself paints inside its canvas is not read by this
+      reading.
+58. The figures, every one PROVISIONAL until the look sample and printed as such (the lead, December 5, 2026, 9:17 PM
+    and 9:36 PM MT).
+    - 100 ms between looks: the interval the reading acts already has (ruling 6), not a second number.
+    - 20,000 ms waited for the first step, counted from the first look that finds the scene's canvas with a buffer and
+      a box, not from the navigation. The reason prints both moments.
+    - After a step seen, the wait for the next is twice the basis's figure, worked from the basis's numbers and not
+      typed: 2 x `confirmWindows` x `probeFrames` / `minFps` of `config/showcase.json`, which is 12,000 ms as the
+      config stands.
+    - 1,000 ms between the held visit's two reads.
+    - The whole bound for one cell, both visits together, is ruling 40's 180,000 ms, the same number and not a second
+      one. Reaching it is unproven, in words that say the page did not answer inside the reading's bound.
+59. How the visits are made, and what waits (the lead, December 5, 2026, 9:36 PM and 9:43 PM MT).
+    - The held visit is the kit's own second load in the same page (`reading-kit.mjs`, `load`). LIMIT, in every reason
+      that passes or fails: the held visit is a second load in the page of the first, so what a page keeps between loads
+      is carried into it.
+    - The reading runs at the pass's own jobs and asks for no other. The jobs figure is printed where it is handed to
+      the reading; as the kit stands it is not handed to a reading, and the reason says so and prints how many pages
+      stood open in the judge's browser when the visit began. No word of the reading turns on either.
+    - On the held side a node in or out while the visit waits is a void of the kit's, reported as unproven in the kit's
+      words.
+    - AS IT STANDS, PART ONE: the kit names the level in every live address, so no free visit can be made yet; every
+      view with a canvas of the scene reads unproven, "the free visit was not free", and says why. The verdict, the
+      comparison and both visits are held without a browser against pages played in the test (`sharp.test.mjs`); the
+      held visit's looks and reads, and the views with no canvas of the scene, are held in a real browser on
+      `fixtures/sharp.html`. The pages that step (`sharpLater` in `fixtures/sharp.mjs`) are written and not judged.
+    - PART TWO, which waits for the judge owner's two changes (a live address with no level named; on the free first
+      load of a reading that declares it, nothing the watch counts voids, and each is counted and printed in the
+      audit): the free visit live, the pages that step, and the one line in `readings.mjs` that registers this reading.
+      Until that line stands, no pass runs this reading.
 
 ## What a pass's self-test shows of the acts, and what it does not
 

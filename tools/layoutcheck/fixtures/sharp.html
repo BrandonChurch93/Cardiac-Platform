@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout judge fixture: the page lowers its own pixel ratio</title>
+<style>
+  /* A small stand-in screen for the reading "sharp" of the layout judge. Not the product. Built on fixtures/acts.html. */
+  html,body{margin:0;height:100%;background:#141311;color:#f3f0e9;font:500 20px/1.3 system-ui,sans-serif;overflow:hidden}
+  main{position:relative;width:100vw;height:100vh;overflow:hidden}
+  .top,.bottom{position:absolute;left:0;right:0;height:56px;display:flex;align-items:center;gap:16px;padding:0 16px;box-sizing:border-box;background:#1b1a17}
+  .top{top:0}.bottom{bottom:0}
+  #priorbeat-heart{position:absolute;left:30%;width:40%;top:120px;height:calc(55vh - 128px)}
+  canvas{display:block;width:100%;height:100%}
+  .panel{position:absolute;top:120px;left:2%;width:24%;padding:16px;box-sizing:border-box;background:#22211e;border:1px solid rgba(255,255,255,.3);font-weight:500;font-variant-numeric:tabular-nums}
+  .panel p{margin:0 0 8px}
+  .sheets .panel{top:auto;left:0;right:0;bottom:60px;width:auto}
+</style>
+</head>
+<body>
+<script>
+  // What the page does is set by ?case=. Its scene is a canvas inside #priorbeat-heart whose buffer stands at a ratio of its box.
+  // At an address that names no level the page lowers that ratio by itself, as a slow machine's scene does: to each rung of
+  // `steps`, at its ms after the page is ready. At an address that names the level (tier=balanced, the judge owner's word, put
+  // there by his kit; no page of this reading's lists writes it) the page holds its ratio and says quality.held true.
+  //   steps       two steps, to 0.75 and to 0.5 of the box, and the text never changes: the page that must pass
+  //   one-rung    one step, to 0.75, and no more
+  //   clock       two steps; a clock of the page's own shows another word four times a second at every address
+  //   blurs       two steps; at the first, the panel's text is set one px smaller
+  //   rewords     two steps; at the first, one word of the panel is another
+  //   adds        two steps; at the first, a line is put into the panel
+  //   shifts      two steps; at the first, the panel stands 3 px lower
+  //   fades       two steps; at the first, the panel is drawn at an opacity of 0.9
+  //   never       no step at any address
+  //   off-rung    one step, to 0.6 of the box: no rung of the basis
+  //   not-taken   two steps at every address: the level's word is not taken
+  //   no-canvas   the scene's host holds no canvas, and the readout names none
+  //   other-canvas  the same, and a canvas stands elsewhere on the page
+  //   no-canvas-speaks  the host holds no canvas, and the readout gives a canvas.pixelRatio all the same
+  //   no-box      the host's canvas has a buffer and no box (display none)
+  const named = new URLSearchParams(location.search).get('case') || 'readout-steps', q = named.replace(/^readout-/, '');
+  const levelNamed = new URLSearchParams(location.search).get('tier') === 'balanced';
+  const two = [[600, .75], [1200, .5]];
+  const cases = {
+    steps: {}, 'one-rung': {steps: [[600, .75]]}, clock: {clock: true}, blurs: {fault: 'blurs'}, rewords: {fault: 'rewords'}, adds: {fault: 'adds'}, shifts: {fault: 'shifts'}, fades: {fault: 'fades'},
+    never: {steps: []}, 'off-rung': {steps: [[600, .6]]}, 'not-taken': {always: true},
+    'no-canvas': {canvas: 'none', steps: []}, 'other-canvas': {canvas: 'elsewhere', steps: []}, 'no-canvas-speaks': {canvas: 'none', speaks: true, steps: []}, 'no-box': {canvas: 'no-box', steps: []}
+  };
+  const o = {steps: two, clock: false, fault: null, always: false, canvas: 'host', speaks: false, ...cases[q], readout: named.startsWith('readout-')};
+  const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
+  const band = innerWidth >= 1440 && innerHeight >= 940 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
+  const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
+  // The label layer's word (the judge owner's rest.mjs): this page draws no hairline and no label, and says so on its main.
+  const main = el('main', {'data-screen': 'FX-1', class: band, 'data-hairlines': 'none'});
+  main.append(el('header', {'data-layout-role': 'chrome', class: 'top'}, '<span data-layout-role="notice" class="notice">Demo data</span>'));
+  const host = el('div', {id: 'priorbeat-heart'}), canvas = el('canvas'); main.append(host);
+  if (o.canvas === 'host' || o.canvas === 'no-box') host.append(canvas);
+  if (o.canvas === 'no-box') canvas.style.display = 'none';
+  const panel = el('div', {'data-layout-role': band === 'sheets' ? 'sheet' : 'main', class: 'panel', id: 'findings', 'aria-label': 'Findings'},
+    '<p class="title">Findings</p><p class="line">Heart rate</p><p class="figure">72</p><p class="line">Rhythm</p><p class="word">Sinus</p>' + (o.clock ? '<p class="clock">0</p>' : ''));
+  main.append(panel);
+  if (o.canvas === 'elsewhere') { const other = el('canvas', {width: '40', height: '20'}); other.style.cssText = 'width:40px;height:20px'; panel.append(other); }
+  main.append(el('footer', {'data-layout-role': 'chrome', class: 'bottom'}, '<span>Trace</span>'));
+  document.body.append(main);
+  // The clock: another word in the same text node, four times a second, at every address.
+  if (o.clock) { const node = panel.querySelector('.clock').firstChild; setInterval(() => { node.data = String(Math.floor((performance.now() - loaded) / 250)); }, 250); }
+
+  // The scene: an ellipse on a dark ground, with a beat that moves. The buffer is the box times the ratio in use, in whole px.
+  const g = canvas.getContext('2d'), at = host.getBoundingClientRect(), log = []; let ratio = 1;
+  const size = () => { canvas.width = Math.max(1, Math.floor(at.width * ratio)); canvas.height = Math.max(1, Math.floor(at.height * ratio)); };
+  const paint = t => { const w = canvas.width, h = canvas.height;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#070605'; g.fillRect(0, 0, w, h);
+    g.save(); g.beginPath(); g.ellipse(w / 2, h / 2, w * .22, h * .4, 0, 0, 7); g.clip();
+    g.fillStyle = '#7a2c22'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#b8493a'; g.fillRect(w / 2 - w * .11 + (t / 12000 % 1) * w * .22, h / 2 - h * .1, 6 * ratio, h * .2);
+    g.restore(); };
+  size();
+  // The page's own steps: only where the address names no level, or where the case takes the word from nobody.
+  const faults = {blurs: () => { panel.style.fontSize = '19px'; }, rewords: () => { panel.querySelector('.word').firstChild.data = 'Sinus rhythm'; }, adds: () => { panel.append(el('p', {class: 'line'}, 'Low quality')); },
+    shifts: () => { panel.style.marginTop = '3px'; }, fades: () => { panel.style.opacity = '.9'; }};
+  if (!levelNamed || o.always) o.steps.forEach(([ms, to], k) => setTimeout(() => { log.push({step: k + 1, kind: 'pixel-ratio', from: ratio, to}); ratio = to; size(); paint(sceneMs()); if (k === 0 && o.fault) faults[o.fault](); }, ms));
+  // The scene's readout (version 1), as fixtures/acts.html gives it. The level: quality.held true where the address names it.
+  { const e = {l: at.left + at.width * .28, t: at.top + at.height * .1, r: at.left + at.width * .72, b: at.top + at.height * .9};
+    if (o.readout) host.priorbeatReadout = () => ({version: 1, frame: {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}, heart: {outline: [e.l, e.t, e.r, e.b]},
+      ...(o.canvas === 'host' || o.canvas === 'no-box' || o.speaks ? {canvas: {pixelRatio: ratio}} : {}), quality: {tier: 'balanced', held: levelNamed, log: [...log]}}); }
+  const send = (timeMs, frozen) => host.dispatchEvent(new CustomEvent('priorbeat:drawn', {bubbles: true, detail: {version: 1, frame: {index: Math.floor(timeMs * 30 / 1000), frozen, timeMs}}}));
+  { const draw = () => { const t = sceneMs(); paint(t); send(t, false); }; draw(); setInterval(draw, 40); }
+  host.dataset.heartReady = 'true';
+</script>
+</body>
+</html>
