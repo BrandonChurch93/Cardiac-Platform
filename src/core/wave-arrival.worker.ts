@@ -1,6 +1,7 @@
-import {everyBeatWave} from './every-beat-wave.mjs';
+import {createEveryBeatWave} from './every-beat-wave.mjs';
 import {inspectWall} from '../engine/index.mjs';
 import {placedCells,NO_PLACE_LETTER} from './tissue-cells';
+const {everyBeatWave}=createEveryBeatWave(placedCells);
 
 /** FI-4 is the pre-treatment finding, not the simulated result of a plan. RGB stores
  * the unrounded engine tick as a 24-bit integer. A=0 is invalid; 1 is living wall,

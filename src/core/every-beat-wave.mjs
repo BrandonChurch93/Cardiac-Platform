@@ -9,7 +9,6 @@
 // The FI-4 worker and the independent field judge use this same field. Nothing here draws or reads a clock.
 import config from '../../config/showcase.json' with {type:'json'};
 import spec from '../engine/wall.json' with {type:'json'};
-import {placedCells as placed} from './tissue-cells';
 import {checkedPaths} from '../engine/geometry.mjs';
 import {makeGrid,arrival} from '../engine/grid.mjs';
 import {caseId,space} from '../engine/index.mjs';
@@ -18,17 +17,6 @@ import {caseId,space} from '../engine/index.mjs';
 export const lowEdge=Object.freeze({lastColumn:18,layer:0});
 
 const [nx,ny]=spec.size;
-const hasPlace=(u,v)=>u>=0&&v>=0&&u<nx&&v<ny&&placed.rows[v][u]!=='.';
-
-/** The starts: alive with no line drawn, placed, on the border of the placed cells, in the low edge's columns. */
-export const starts=Object.freeze((()=>{
-  if(placed.chart!==space||placed.dimensions[0]!==nx||placed.dimensions[1]!==ny)throw Error('The placed cells are not of this chart');
-  const g=makeGrid(config,spec,[]),out=[];
-  for(let v=0;v<ny;v++)for(let u=0;u<=lowEdge.lastColumn;u++)
-    if(g.tissue[g.id(u,v,lowEdge.layer)]&&hasPlace(u,v)&&(!hasPlace(u-1,v)||!hasPlace(u+1,v)||!hasPlace(u,v-1)||!hasPlace(u,v+1)))
-      out.push(Object.freeze({u,v,layer:lowEdge.layer}));
-  return out;
-})());
 
 /** The least time, cell by cell, of fields of one size. -1 (dead or not reached) is no time; a cell no field reaches stays -1. */
 export function leastOf(fields){
@@ -47,10 +35,19 @@ export function leastOf(fields){
  * `ticks[u + nx*(v + ny*layer)]` is the arrival in ticks of `tickMs`; -1 where the wall is dead, cut or not reached.
  * A start under a line does not fire; `startsAlive` says how many did.
  */
-export function everyBeatWave(id,paths=[]){
-  if(id!==caseId)throw new RangeError('Only the built-in showcase case is supported');
-  const g=makeGrid(config,spec,checkedPaths(paths,spec.size));
-  const cells=starts.map(s=>g.id(s.u,s.v,s.layer)),fields=cells.map(c=>arrival(g,c));
-  return {space,tickMs:spec.tickMs,dimensions:spec.size.slice(),starts,
-    startsAlive:fields.reduce((n,f,i)=>n+(f[cells[i]]===0),0),ticks:leastOf(fields)};
+export function createEveryBeatWave(placed){
+  if(placed.chart!==space||placed.dimensions[0]!==nx||placed.dimensions[1]!==ny)throw Error('The placed cells are not of this chart');
+  const hasPlace=(u,v)=>u>=0&&v>=0&&u<nx&&v<ny&&placed.rows[v][u]!=='.';
+  const baseline=makeGrid(config,spec,[]),seeds=[];
+  for(let v=0;v<ny;v++)for(let u=0;u<=lowEdge.lastColumn;u++)
+    if(baseline.tissue[baseline.id(u,v,lowEdge.layer)]&&hasPlace(u,v)&&(!hasPlace(u-1,v)||!hasPlace(u+1,v)||!hasPlace(u,v-1)||!hasPlace(u,v+1)))
+      seeds.push(Object.freeze({u,v,layer:lowEdge.layer}));
+  const starts=Object.freeze(seeds);
+  return {starts,everyBeatWave(id,paths=[]){
+    if(id!==caseId)throw new RangeError('Only the built-in showcase case is supported');
+    const g=makeGrid(config,spec,checkedPaths(paths,spec.size));
+    const cells=starts.map(s=>g.id(s.u,s.v,s.layer)),fields=cells.map(c=>arrival(g,c));
+    return {space,tickMs:spec.tickMs,dimensions:spec.size.slice(),starts,
+      startsAlive:fields.reduce((n,f,i)=>n+(f[cells[i]]===0),0),ticks:leastOf(fields)};
+  }};
 }
