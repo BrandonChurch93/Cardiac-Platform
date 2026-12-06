@@ -54,3 +54,21 @@ load anything here and is unchanged.
   and carries the milliseconds waited to the canvas and to tissue on 2% of it; the second includes the time
   the photographs themselves took. Before this the pass read the largest canvas in view for 8 seconds (1.5
   on the system screens, 20 on the site), so a figure from this rule is never laid beside an earlier one.
+- The layers of each row in `prove.mjs`. THE MARK READ IS THE ROWS' OWN TEXT: a row of the product's Layers panel
+  (`section[aria-label="Layer switches"]`) whose `small` says "Loading". It is NOT `data-heart-ready` with the
+  last words of `data-heart-waits`: on a moving page, which is every page of this pass, a layer on its way does
+  not hold that mark (src/core/README.md). A watch is in every document from its first script and looks every
+  100 ms; all its milliseconds are from the navigation of that document. After the row's heart has been read
+  the row says in words "no layer rows" (no such panel in the page then; only the wave screens have one),
+  "layers read" (no row has said "Loading" for 500 ms; with the ms at which the last one stopped, the ms at
+  which the panel was first seen, and the rows that said it) or "limit reached" (60000 ms from navigation).
+  The mark is printed on every row that has the panel, with the host's `data-heart-ready`, the last
+  `data-heart-waits` seen, `data-tissue-reason`, `data-tissue-layers` and the ms at which that last first named
+  wave; the rows without the panel are printed as one list under the same mark. If the panel's label or the
+  word "Loading" is renamed in the product, every row will say "no layer rows" or read at once.
+- The site's chapter 4 in `prove.mjs`, the last step of the pass. The site has no Layers panel and so no Wave
+  row. The marks read there are the chapter's own `data-current` (`section[data-section="S-4"]`) and wave named
+  in the host's `data-tissue-layers`, up to 30 s after the chapter is put in view, in ms from navigation; the
+  line says so, and "limit reached" if either did not come.
+- `prove.mjs --only ADDRESS[,ADDRESS]` opens by address only the application addresses named (the site, the
+  entry, the study, the credits and chapter 4 are still done). It refuses an address the application has not.

@@ -1,4 +1,4 @@
-// node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first] [--window WIDTHxHEIGHT]
+// node preview-host/prove.mjs OUTPUT-FOLDER REPORT-FOLDER [--first] [--window WIDTHxHEIGHT] [--only ADDRESS[,ADDRESS]]
 // One browser over the preview build, served by serve-copy.mjs as the private preview address serves it.
 // It opens the site, enters the application, opens every address of config/showcase.json by its address,
 // follows a link from each, goes Back and Forward, reloads one address reached by a link in each section,
@@ -14,6 +14,7 @@ import {serveCopy} from './serve-copy.mjs';
 import {servedPath} from './served.mjs';
 
 const out=resolve(process.argv[2]),reportDir=resolve(process.argv[3]),first=process.argv.includes('--first');
+const onlyArg=process.argv.indexOf('--only'),only=onlyArg>0?process.argv[onlyArg+1].split(','):null;
 const windowArg=process.argv.indexOf('--window'),windowAsked=windowArg>0?process.argv[windowArg+1]:'1440x900';
 assert.match(windowAsked??'',/^\d+x\d+$/,'--window takes WIDTHxHEIGHT');
 const [windowWidth,windowHeight]=windowAsked.split('x').map(Number);
@@ -46,6 +47,17 @@ await page.addInitScript(()=>{
   window.Worker=class extends N{constructor(u,o){super(u,o);const rec={url:decodeURIComponent(String(u)),made:performance.now(),messages:0,errors:0,ended:false};window.__workers.push(rec);this.__rec=rec;
     this.addEventListener('message',()=>rec.messages++);this.addEventListener('error',()=>rec.errors++);}
     terminate(){if(this.__rec&&!this.__rec.messages)this.__rec.ended=true;return super.terminate();}};
+});
+await page.addInitScript(()=>{
+  const L=window.__layers={began:null,said:[],ended:null,waits:null,wave:null};
+  setInterval(()=>{
+    const now=Math.round(performance.now()),host=document.getElementById('priorbeat-heart'),waits=host?.getAttribute('data-heart-waits');if(waits)L.waits=waits;
+    if(L.wave===null&&(host?.getAttribute('data-tissue-layers')??'').split(' ').includes('wave'))L.wave=now;
+    const panel=document.querySelector('section[aria-label="Layer switches"]');if(!panel)return;if(L.began===null)L.began=now;
+    const names=[...panel.querySelectorAll('small')].filter(s=>s.textContent.trim()==='Loading').map(s=>s.parentElement?.childNodes[0]?.textContent?.trim()||'?');
+    for(const n of names)if(!L.said.includes(n))L.said.push(n);
+    if(names.length)L.ended=null;else if(L.ended===null)L.ended=now;
+  },100);
 });
 const workerName=u=>u.match(/assets\/([A-Za-z.-]+?)-[A-Za-z0-9_-]{8}\.js/)?.[1]??u.slice(0,60);
 const workersSeen={};
@@ -95,8 +107,34 @@ async function heart(){
     await page.waitForTimeout(250);
   }
 }
+// The layers of a row. The mark read is the rows' own text: a row of the product's Layers panel
+// (section[aria-label="Layer switches"]) that says "Loading" in its small. The scene's mark data-heart-ready is NOT
+// the mark: on a moving page, which is every page of this pass, a layer on its way does not hold it (src/core/README.md).
+// The watch is in every document from its first script (the init script above) and looks every 100 ms. All its
+// milliseconds are from the navigation of that document (performance.now()). It keeps: when the panel was first seen,
+// when no row said "Loading" any more (begun again if one says it again), the rows that said it, the last words of
+// data-heart-waits, and when the host's data-tissue-layers first named wave. After the row's heart has been read the
+// pass says in words "no layer rows" (no such panel in the page then), "layers read" (no row has said "Loading" for
+// 500 ms) or "limit reached" (LAYER_LIMIT ms from navigation), with the milliseconds.
+const LAYER_LIMIT=60000,LAYER_MARK='the rows\' own text: "Loading" in section[aria-label="Layer switches"]';
+async function layers(){
+  for(;;){
+    const r=await page.evaluate(()=>{
+      const L=window.__layers,now=Math.round(performance.now()),host=document.getElementById('priorbeat-heart'),panel=document.querySelector('section[aria-label="Layer switches"]');
+      const rows={};if(panel){
+        for(const b of panel.querySelectorAll('[role="switch"]'))rows[b.getAttribute('aria-label')]='switch '+(b.getAttribute('aria-checked')==='true'?'on':'off');
+        for(const s of panel.querySelectorAll('small'))rows[s.parentElement?.childNodes[0]?.textContent?.trim()||'?']=s.textContent.trim();}
+      return {now,panel:!!panel,began:L.began,ended:L.ended,saidLoading:L.said,rows,host:host?{ready:host.getAttribute('data-heart-ready'),waitsLastSeen:L.waits,
+        tissueReason:host.getAttribute('data-tissue-reason'),tissueLayers:host.getAttribute('data-tissue-layers'),waveInTissueLayersMs:L.wave}:null};});
+    const rest={mark:LAYER_MARK,rowsThatSaidLoading:r.saidLoading,rowsAtTheEnd:r.rows,host:r.host};
+    if(!r.panel)return {said:'no layer rows',waitedMs:r.now,...rest};
+    if(r.ended!==null&&r.now-r.ended>=500)return {said:'layers read',loadingMs:r.ended,panelMs:r.began,...rest};
+    if(r.now>LAYER_LIMIT)return {said:'limit reached',what:'a row still said "Loading"',waitedMs:r.now,panelMs:r.began,...rest};
+    await page.waitForTimeout(200);
+  }
+}
 const settle=async want=>{try{await page.waitForFunction(t=>document.title===t&&!!document.querySelector('h1'),want,{timeout:10000});return true;}catch{return false;}};
-const report={made:new Date().toISOString(),output:out,mount,first,pages:[],reloads:[],workers:{},heart:{},environment:{},windowAsked,heartLimitMs:HEART_LIMIT};
+const report={made:new Date().toISOString(),output:out,mount,first,pages:[],reloads:[],workers:{},heart:{},environment:{},windowAsked,heartLimitMs:HEART_LIMIT,layerLimitMs:LAYER_LIMIT,layerMark:LAYER_MARK};
 
 // 1. The site.
 where='site';await page.goto(real(cfg.routes.site),{waitUntil:'load'});
@@ -118,12 +156,13 @@ report.entry.reload={settled:await settle(title(rows.get(cfg.routes.app+'cases/'
 
 // 3. Every application address: by its address, by a link from it, Back, Forward; one reload in each section.
 const groupsDone=new Set(),reachedByLink=new Set(['/app/cases/']);
-const list=first?app.filter(a=>{if(groupsDone.has(a.group))return false;groupsDone.add(a.group);return true;}):app;groupsDone.clear();
+const list=only?app.filter(a=>only.includes(a.url)):first?app.filter(a=>{if(groupsDone.has(a.group))return false;groupsDone.add(a.group);return true;}):app;groupsDone.clear();
+if(only)assert.equal(list.length,only.length,'--only names an address the application does not have');
 for(const a of list){
   where=a.url;await tallyWorkers();
   const response=await page.goto(real(a.url),{waitUntil:'load'}),ok=await settle(title(a)),seen=await see();
   const row={url:a.url,code:a.code,group:a.group,window:await page.evaluate(()=>innerWidth+'x'+innerHeight),status:response?.status()??null,settled:ok,address:short(seen.href),path:seen.path,meta:seen.meta,h1:seen.h1,notFound:seen.notFound,
-    fromSlash:seen.fromSlash,leaves:seen.leaves,linksAstray:astray(seen),pictures:seen.pictures.length,picturesLoaded:seen.pictures.filter(p=>p[0]).length,heart:await heart()};
+    fromSlash:seen.fromSlash,leaves:seen.leaves,linksAstray:astray(seen),pictures:seen.pictures.length,picturesLoaded:seen.pictures.filter(p=>p[0]).length,heart:await heart(),layers:await layers()};
   // An address in a folder the host does not serve under its own name: a reload on that screen, at its served address.
   if(servedPath(a.url)!==a.url){
     where=a.url+' (reload at its served address)';await tallyWorkers();const again=await page.reload({waitUntil:'load'}),reOk=await settle(title(a)),re=await see();
@@ -190,6 +229,27 @@ report.study=studyResult;await tallyWorkers();
 for(const [k,v] of Object.entries(workersSeen))report.workers[k]={...v,by:[...v.by]};
 report.requests=requests;report.trouble=trouble;
 report.reachedByLink=[...reachedByLink].sort();report.notReachedByLink=first?null:app.map(a=>a.url).filter(u=>!reachedByLink.has(u));
+// 6. The site's chapter 4 (S-4, the wave). The site has no Layers panel and so no Wave row: the marks read there are
+// the chapter's own data-current and the host's data-tissue-layers naming wave, in ms from navigation.
+where='site chapter 4';
+try{
+  await tallyWorkers();await page.goto(real(cfg.routes.site),{waitUntil:'load'});await settle(title(rows.get(cfg.routes.site)));
+  const asked=await page.evaluate(()=>{const s=document.getElementById('s-4');if(!s)return null;s.scrollIntoView({block:'start'});return Math.round(performance.now());});
+  if(asked===null)report.siteChapter4={said:'no chapter 4'};
+  else{
+    const t=Date.now();let r;
+    for(;;){
+      r=await page.evaluate(()=>{const host=document.getElementById('priorbeat-heart'),s=document.querySelector('section[data-section="S-4"]');
+        return {now:Math.round(performance.now()),current:s?.hasAttribute('data-current')??false,layerRows:document.querySelectorAll('section[aria-label="Layer switches"]').length,
+          heartState:host?.getAttribute('data-heart-state')??null,tissueLayers:host?.getAttribute('data-tissue-layers')??null,tissueReason:host?.getAttribute('data-tissue-reason')??null,ready:host?.getAttribute('data-heart-ready')??null};});
+      if(r.current&&(r.tissueLayers??'').split(' ').includes('wave')||Date.now()-t>30000)break;
+      await page.waitForTimeout(100);
+    }
+    const wave=(r.tissueLayers??'').split(' ').includes('wave');
+    report.siteChapter4={said:r.current&&wave?'wave in the picture':'limit reached',scrolledAtMs:asked,readAtMs:r.now,msAfterTheScroll:r.now-asked,chapterCurrent:r.current,layerPanels:r.layerRows,host:{heartState:r.heartState,tissueLayers:r.tissueLayers,tissueReason:r.tissueReason,ready:r.ready}};
+    await page.screenshot({path:join(reportDir,'site-chapter-4.png')});
+  }
+}catch(e){report.siteChapter4={said:'the step failed',error:String(e).slice(0,300)};}
 await browser.close();server.close();
 writeFileSync(join(reportDir,'proof.json'),JSON.stringify(report,null,1));
 const bad=report.pages.filter(p=>!p.settled||p.notFound||p.status!==200||p.path!==p.url||p.meta!==p.code||p.fromSlash||p.leaves||p.linksAstray.length);
@@ -210,6 +270,13 @@ console.log('heart of each row, read at the canvas inside #priorbeat-heart, limi
 for(const h of hearts.filter(h=>h.said!=='heart read'))console.log('  '+h.url+' | '+h.said+(h.what?' | '+h.what:'')+' | waited '+h.waitedMs+' ms'+(h.canvas?' | canvas '+h.canvas.join('x')+', tissue '+h.tissuePixels+' px, share '+h.share:''));
 console.log('ms waited by the rows whose heart was read, least / middle / most: to the canvas '+ms(read,'canvasMs')+'; to tissue on 2% of it '+ms(read,'tissueMs'));
 console.log('ms waited, each row (to the canvas, to tissue on 2%): '+hearts.map(h=>h.url+' '+(h.said==='heart read'?h.canvasMs+', '+h.tissueMs:h.said+' at '+h.waitedMs)).join('; '));
+const lays=report.pages.map(p=>({url:p.url,...p.layers})),laysRead=lays.filter(l=>l.said==='layers read');
+console.log('layers of each row, limit '+LAYER_LIMIT+' ms from navigation, mark read: '+LAYER_MARK+': rows '+lays.length+'; layers read: '+laysRead.length+'; no layer rows: '+lays.filter(l=>l.said==='no layer rows').length+'; limit reached: '+lays.filter(l=>l.said==='limit reached').length);
+console.log('ms from navigation until no row said "Loading", rows whose layers were read, least / middle / most: '+ms(laysRead,'loadingMs'));
+for(const l of lays.filter(l=>l.said!=='no layer rows'))console.log('  '+l.url+' | '+l.said+(l.what?' ('+l.what+')':'')+' | '+(l.said==='layers read'?l.loadingMs:l.waitedMs)+' ms from navigation; panel first seen at '+l.panelMs+' | mark: '+l.mark+' | said "Loading": '+(l.rowsThatSaidLoading.join(', ')||'none seen')
+  +' | at the end: '+(Object.entries(l.rowsAtTheEnd).map(([k,v])=>k+' '+v).join(', ')||'none')+' | heart host: '+(l.host?'data-heart-ready '+l.host.ready+', data-heart-waits last seen '+(l.host.waitsLastSeen??'none')+', data-tissue-reason '+l.host.tissueReason+', data-tissue-layers '+l.host.tissueLayers+', wave first named there at '+l.host.waveInTissueLayersMs+' ms':'none'));
+console.log('rows with no layer rows (mark: '+LAYER_MARK+'): '+lays.filter(l=>l.said==='no layer rows').map(l=>l.url).join(', '));
+console.log('site chapter 4 (no Wave row on the site; marks: the chapter\'s data-current and wave in the host\'s data-tissue-layers): '+JSON.stringify(report.siteChapter4));
 console.log('heart on the site: '+JSON.stringify(report.heart.site)+'; in the application on entering: '+JSON.stringify(report.entry.heart));
 console.log('workers: '+JSON.stringify(report.workers));
 console.log('local study: '+JSON.stringify(report.study));
