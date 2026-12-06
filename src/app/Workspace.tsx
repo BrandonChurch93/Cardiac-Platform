@@ -33,9 +33,9 @@ function StructureTools({screen,caseId}:{screen:string;caseId:string}){
     return ()=>{document.removeEventListener('pointerdown',down,true);document.removeEventListener(STRUCTURE_STATE,sync);};
   },[caseId,measure]);
   function slider(key:keyof Settings,label:string){
-    return <label style={{display:'grid',gridTemplateColumns:'minmax(75px,auto) 1fr',alignItems:'center',gap:12,minHeight:'var(--touch,44px)',fontSize:'var(--text-min)'}}>
+    return <label style={{display:'grid',gridTemplateColumns:'minmax(75px,auto) 1fr',alignItems:'center',gap:12,minHeight:'var(--touch)',fontSize:'var(--text-min)'}}>
       <span>{label}</span><input aria-label={label} type="range" min="0" max="100" step="1" value={values?.[key]??initial[key]}
-        disabled={!values?.ready} style={{width:'100%',minWidth:0,height:'var(--touch,44px)',accentColor:'var(--accent)'}}
+        disabled={!values?.ready} style={{width:'100%',minWidth:0,height:'var(--touch)',accentColor:'var(--accent)'}}
         onMouseDownCapture={e=>{
           // A sheet raised on touch-up may put a slider under that same tap's
           // compatibility mousedown. It did not begin an edit on this slider.
