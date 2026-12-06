@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
 const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
-  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings';
+  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings', height = 'visible-heart-height-share';
 // A fourth argument: words that the reason of a named clause must hold, so what the judge prints is itself held to a fixture.
 const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
 // A page in a window of its own, not one of the config's four sizes: the name and the size say the window.
@@ -341,5 +341,15 @@ export const fixtures = [
   // 1440 x 900 is judged as medium (one panel at a time is asked, the wide wings are not); 1440 x 940 and 1440 x 939 stand either side of the line.
   fxAt('ok', 1440, 900, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
   fxAt('ok', 1440, 939, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
-  fxAt('ok', 1440, 940, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero)
+  fxAt('ok', 1440, 940, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),
+  // THE HEART'S HEIGHT (lead's order, 5 December 2026, 4:50 PM MT; judge.mjs, heartHeight; height.test.mjs). kit/02-SUBJECT.md line 119:
+  // the heart's height on screen as a share of the window's, against the config's checks.heartFill.share and checks.heartFill.tolerance.
+  // Asked on the wide Findings and Plan views, and on these pages at the wide size. A heart inside the range; one under it; one over
+  // it; a readout whose box the pictures do not bear out (the claim is inside the range, the drawn body is under it: neither is
+  // taken); and no readout at all, where heart and reflection are split by brightness alone.
+  fx('readout-heart-height-inside', 'wide', {[height]: S}, {[height]: 'within 0.6291 to 0.7291 (checks.heartFill.share 0.6790648246546227, checks.heartFill.tolerance 0.05)'}),
+  fx('readout-heart-height-short', 'wide', {[height]: F}, {[height]: 'under the least allowed 0.6291 (checks.heartFill.share 0.6790648246546227 less checks.heartFill.tolerance 0.05)'}),
+  fx('readout-heart-height-tall', 'wide', {[height]: F}, {[height]: 'over the most allowed 0.7291 (checks.heartFill.share 0.6790648246546227 and checks.heartFill.tolerance 0.05)'}),
+  fx('readout-heart-height-disagrees', 'wide', {[height]: U}, {[height]: 'disagree by more than 2 px (provisional), so which drawn body is the heart is not shown and its height is not read'}),
+  fx('heart-height-no-readout', 'wide', {[height]: U}, {[height]: 'no scene readout on this page'})
 ];

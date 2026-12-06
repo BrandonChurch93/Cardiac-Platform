@@ -85,6 +85,7 @@
   const edgeBody = (overflow, html) => { first.style.cssText += ';display:flex;flex-direction:column;align-items:stretch;padding-bottom:0;border-bottom:0'; first.querySelector('button').style.alignSelf = 'flex-start';
     const s = el('div', {style: 'flex:1 1 auto;min-height:0;' + overflow}, html); first.append(s); return s; };
   const edgeRail = overflow => { const s = el('div', {style: 'display:flex;gap:12px;margin-right:-17px;' + overflow}, [1, 2, 3].map(k => '<div style="flex:0 0 269px;height:60px;box-sizing:border-box;border:1px solid #777">Card ' + k + '</div>').join('')); first.append(s); return s; };
+  const tallHost = () => { host.style.height = '78vh'; }; // the heart's height pages, below
   const faults = {
     'ok': () => {},
     'unmarked-panel': () => first.removeAttribute('data-layout-role'),
@@ -300,6 +301,10 @@
     // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
     'rest-layer-no-word': () => {}, 'rest-layer-two-elements': () => {}, 'rest-layer-pending-for-ever': () => {}, 'readout-version-2-layer-pending-then-held': () => {}, 'readout-version-2-layer-held-then-pending': () => {}, 'readout-version-2-layer-held-pending-held': () => {}, 'readout-version-2-layer-word-comes-late': () => {},
     'readout-agrees': () => {}, 'readout-mark-down-under-the-census': () => {}, 'readout-mark-down-after-the-census': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-level-held': () => {}, 'readout-version-2-level-not-held': () => {}, 'readout-version-2-level-steps': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-version-2-animation-after-the-rest-wait': () => {}, 'readout-version-2-animation-outlasts-the-quiet': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    // THE HEART'S HEIGHT (judge.mjs, heartHeight; stage/visible-heart-height-share). The heart's box is 78 hundredths of the window
+    // high on these pages, so a heart of the ruled height fits in it; the heart itself is drawn below (hearts). At the wide size
+    // (1920 x 1080) the config's share 0.6790648246546227 and tolerance 0.05 allow 679.4 to 787.4 px.
+    'readout-heart-height-inside': tallHost, 'readout-heart-height-short': tallHost, 'readout-heart-height-tall': tallHost, 'readout-heart-height-disagrees': tallHost, 'heart-height-no-readout': tallHost,
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
     'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}, 'readout-one-arrival': () => {},
@@ -348,7 +353,15 @@
     'heart-too-high': () => { e.cy = canvas.height * .3; e.ry = canvas.height * .25; },
     'heart-off-middle': () => { e.cx = canvas.width * .2; e.rx = canvas.width * .15; },
     'no-heart': () => { e = null; },
-    'heart-small-in-tall-canvas': () => { e.cy = 150; e.ry = 100; }
+    'heart-small-in-tall-canvas': () => { e.cy = 150; e.ry = 100; },
+    // The heart's height, as a share of the window's: 0.6333 is inside the config's range (684 px at 1080), 0.6204 is under it
+    // (670 px), 0.737 is over it (796 px, its centre at 0.44 of the window so that it stands clear of the top line: still inside
+    // the centre's own range). 'readout-heart-height-disagrees' draws the short heart and its readout says the one inside the
+    // range (7 px more above and below, see `taller`): a claim the pictures do not bear out, so the height is not read.
+    // 'heart-height-no-readout' draws the heart inside the range and has no readout: brightness alone proves no split.
+    'readout-heart-height-inside': () => { e.ry = innerHeight * .6333 / 2; }, 'heart-height-no-readout': () => { e.ry = innerHeight * .6333 / 2; },
+    'readout-heart-height-short': () => { e.ry = innerHeight * .6204 / 2; }, 'readout-heart-height-disagrees': () => { e.ry = innerHeight * .6204 / 2; },
+    'readout-heart-height-tall': () => { e.cy = innerHeight * .44 - host.getBoundingClientRect().top; e.ry = innerHeight * .737 / 2; }
   };
   if (hearts[q]) hearts[q]();
   if (e) { g.fillStyle = '#7a2c22'; g.beginPath(); g.ellipse(e.cx, e.cy, e.rx, e.ry, 0, 0, 7); g.fill(); }
@@ -356,7 +369,7 @@
     // The reflection: dim, under the heart, 6 px clear of it unless the case joins them.
     const gap = q === 'readout-heart-joined-to-reflection' ? 0 : 6, top = e.cy + e.ry + gap;
     g.fillStyle = '#2a211c'; g.fillRect(e.cx - e.rx * .6, top, e.rx * 1.2, Math.max(0, Math.min(18, canvas.height - top)));
-    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0, bornAt = performance.now(); let calls = 0;
+    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0, taller = q === 'readout-heart-height-disagrees' ? innerHeight * (.6333 - .6204) / 2 : 0, bornAt = performance.now(); let calls = 0;
     // THE LEVEL (readout.mjs). Every page here with a readout says quality.held true where its address names the level
     // (tier=balanced) and false elsewhere, as the scene does (STATED, the scene builder's), with an empty quality.log and
     // canvas.pixelRatio 1. Three pages, all of version 2: 'readout-version-2-level-held' is that and no more;
@@ -391,7 +404,7 @@
       if (two && given.length && (given[0] === null || typeof given[0] !== 'object' || Object.keys(given[0]).some(k => k !== 'visible'))) throw new TypeError('priorbeatReadout: the argument is not one of the list');
       if (moves && !moves.begun) { moves.begun = true; p.animate([{opacity: .2}, {opacity: 1}], moves); }
       return {version: lateMs || restless || moves || levels || layered ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: !restless} : {})},
-        heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
+        heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry - taller, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry + taller], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
         ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {}),
         canvas: {...(more.canvas ?? {}), pixelRatio: 1}, quality: quality()}; };
     // THE LABEL LAYER'S WORD, CHANGED BY THE ASKING (rest.mjs). The rest reader's look reads the word and then asks the readout, so

@@ -482,6 +482,45 @@ function scrollOwners(still, byIndex, cutSurfaces) {
   return out;
 }
 
+// stage/visible-heart-height-share (lead's order, 5 December 2026, 4:50 PM MT). kit/02-SUBJECT.md line 119: "Heart size: on Findings and
+// Plan screens at wide size the heart's height on screen stays within `checks.heartFill.tolerance` of the share measured from `K1` at
+// Phase 0 and written to `checks.heartFill.share`"; the config's own word of how the share was made: "Measure the heart's height in K1
+// as a share of the picture's height." Both figures are the config's; none is made here. Where it is asked is the inventory's own rule
+// (inventory.mjs: the wide band, group FI or PL), and the judge's own pages at the wide size, so that a browser holds it to pages.
+// What is read: the height of the largest joined body of changed pixels in the still pictures (canvases shown, then hidden), as a
+// share of the window's height. That body is the heart only where the page's readout gives the heart's box, says the frame is
+// frozen, did not change between the pictures, and the body is that box within READOUT_PX (provisional); the readout is a claim
+// and the pictures are what is measured. Anything short of that is unproven and says which. With no readout the heart and its
+// reflection are split by brightness alone, which proves no split, so the heart's own height is not read.
+// A marked stage does not hold this clause: the ruling that holds the centre clause (STAGE_NOT_BUILT) names the stage's
+// conditions and the centre rules, and this share is of the window, not of the stage.
+export const asksHeartHeight = ({screen, band}) => band === 'wide' && (/^(FI|PL)-/.test(screen) || screen === 'FX-1');
+export function heartHeight({tuple, config, still}) {
+  const clause = 'visible-heart-height-share', o = still?.outline ?? null, H = tuple.height, fill = config?.checks?.heartFill, facts = {address: still?.record?.load?.address ?? null, outline: o};
+  const say = (result, reason, more = {}) => obs('stage', clause, result, reason, {...facts, ...more});
+  const bad = !fill || typeof fill !== 'object' ? 'checks.heartFill' : !Number.isFinite(fill.share) ? 'checks.heartFill.share' : !Number.isFinite(fill.tolerance) ? 'checks.heartFill.tolerance'
+    : !(fill.share > fill.tolerance && fill.tolerance >= 0 && fill.share + fill.tolerance <= 1) ? 'checks.heartFill' : null;
+  if (bad) return say('unproven', 'the config gives no usable figure at ' + bad + ' (' + JSON.stringify(fill ?? null) + '), and no figure is invented');
+  const {share, tolerance} = fill, lowest = share - tolerance, highest = share + tolerance;
+  facts.heartFill = {share, tolerance, lowest, highest};
+  if (!o) return say('unproven', 'no picture of the still page with its canvases hidden' + (still?.error ? ': ' + still.error : ''));
+  const big = o.drawn?.largest ?? null, said = still?.readout ?? null, q = said?.before ?? null, same = JSON.stringify(said?.before ?? null) === JSON.stringify(said?.after ?? null);
+  if (!big) return say('failed', 'no pixel changed inside any canvas when the canvases were hidden, so no heart is drawn and its height on screen is 0.0000 of the window\'s ' + H + ' px, under the least allowed ' + lowest.toFixed(4) + ' (checks.heartFill.share ' + share + ' less checks.heartFill.tolerance ' + tolerance + ')', {heightPx: 0, heightShare: 0});
+  if (!q) return say('unproven', 'no scene readout on this page, so the heart and its reflection are split by brightness alone, which proves no split, and the heart\'s own height is not read; the largest drawn body is ' + (big.box[3] - big.box[1]) + ' px high', {readout: null, largestDrawnBodyPx: big.box});
+  const cross = q.error ? null : againstReadout({drawn: o.drawn, box: q.heart?.outline ?? null, width: tuple.width, height: H, tolerance: READOUT_PX});
+  Object.assign(facts, {readout: said, readoutSameBeforeAndAfterThePictures: same, readoutAgainstPixels: cross, largestDrawnBodyPx: big.box});
+  if (q.error) return say('unproven', 'the scene readout threw: ' + q.error);
+  if (!same) return say('unproven', 'the scene readout changed between the first and the last still picture, so the pictures and the readout are not of one frame');
+  if (q.frame?.frozen !== true) return say('unproven', 'the scene readout does not say the frame is frozen at the still address (frame.frozen is ' + JSON.stringify(q.frame?.frozen) + ')');
+  if (!cross.agrees) return say('unproven', 'the scene readout and the pictures disagree by more than ' + readoutSays + ', so which drawn body is the heart is not shown and its height is not read: ' + cross.why);
+  const px = big.box[3] - big.box[1], got = px / H, by = q.heart.outline[3] - q.heart.outline[1];
+  const read = 'the heart\'s drawn body is ' + px + ' px high in the still picture, ' + got.toFixed(4) + ' of the window\'s ' + H + ' px', how = '; the body is the readout\'s heart box within ' + readoutSays + ' (the readout says ' + by.toFixed(1) + ' px high)';
+  const more = {heightPx: px, heightShare: got, heartBoxPx: big.box, readoutHeightPx: by};
+  return got < lowest ? say('failed', read + ', under the least allowed ' + lowest.toFixed(4) + ' (checks.heartFill.share ' + share + ' less checks.heartFill.tolerance ' + tolerance + ')' + how, more)
+    : got > highest ? say('failed', read + ', over the most allowed ' + highest.toFixed(4) + ' (checks.heartFill.share ' + share + ' and checks.heartFill.tolerance ' + tolerance + ')' + how, more)
+    : say('satisfied', read + ', within ' + lowest.toFixed(4) + ' to ' + highest.toFixed(4) + ' (checks.heartFill.share ' + share + ', checks.heartFill.tolerance ' + tolerance + ')' + how, more);
+}
+
 export function judgeTuple({tuple, config, configText, visit, census, probe, picture, basis, still = null, beat = null}) {
   const out = [], faults = loadFaults(visit, tuple, census);
   if (!picture || picture.width !== tuple.width || picture.height !== tuple.height) faults.push('picture missing or not ' + tuple.width + 'x' + tuple.height);
@@ -623,6 +662,8 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     // A view with a marked stage: unproven with the sentence, never satisfied and never not applicable; an empty visible box fails. Both boxes are printed.
     for (let k = before; k < out.length; k++) out[k] = heldByStage(out[k], stageBoxes(census), stageBoxes(still?.census));
   }
+  // stage: the heart's height as a share of the window's, where the inventory asks it (heartHeight, above).
+  if (asksHeartHeight(tuple)) out.push(heartHeight({tuple, config, still}));
   // depthLayers: flat top and bottom line, chips under the right end of the top line, no more than the maximum.
   {
     const chips = m.role('chip').length, chrome = m.role('chrome'), clause = 'flat-chrome-chip-position-and-maximum';
