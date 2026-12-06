@@ -5,7 +5,7 @@ import {expect, it, vi} from 'vitest';
 import {config, demo} from '../routes';
 import {beatSetup, createBeat} from '../beat';
 import {schematic} from '../Wave';
-import {beatScaleKey, beatScaleMinPx, followLine, rateWordsDrawn, type LineMeasure} from './beat-scale';
+import {beatScaleKey, beatScaleMinPx, followLine, hearFonts, rateWordsDrawn, type LineMeasure} from './beat-scale';
 
 // The line asks the hook whether the rate's words are drawn; here a double answers it, so both pictures can be read.
 const words = vi.hoisted(() => ({drawn: true}));
@@ -78,6 +78,63 @@ it('tells nobody where a reading changes nothing, and reads nothing where the li
   const none = followLine(() => null, min, drawn => told.push(drawn));
   none.read();
   expect([none.drawn(), told]).toEqual([true, []]);
+});
+
+it('decides again when a font has come, though the line is as wide as it was', () => {
+  // Drawn at the first reading: with the words as the first face makes them the scale keeps the least.
+  let now = line(min, 50, 8, 320);
+  const told: boolean[] = [], follow = followLine(() => now, min, drawn => told.push(drawn));
+  follow.read();
+  expect([follow.drawn(), told]).toEqual([true, []]);
+  // The font comes and the words are 12 px wider. The scale is 12 px narrower; the line is as wide as it was, so a
+  // reading for the line's width decides nothing.
+  now = line(min - 12, 62, 8, 320); follow.read();
+  expect([follow.drawn(), told]).toEqual([true, []]);
+  // The reading for the font decides whatever the line's width: the words are not drawn.
+  follow.again();
+  expect([follow.drawn(), told]).toEqual([false, [false]]);
+  // The words gone, the scale has their room and the gap. Nothing is decided again for the line's width.
+  now = line(min - 12 + 62 + 8, 62, 8, 320); follow.read();
+  expect([follow.drawn(), told]).toEqual([false, [false]]);
+  // The other way: a font that leaves the words 12 px narrower lets them back, where the scale keeps the least with them.
+  now = line(min - 12 + 62 + 8, 50, 8, 320); follow.again();
+  expect([follow.drawn(), told]).toEqual([true, [false, true]]);
+});
+
+it('tells nobody where a font changes nothing, decides nothing where the line cannot be measured, and holds the width it decided at', () => {
+  let now: LineMeasure | null = line(min + 200, 50, 8, 320);
+  const told: boolean[] = [], follow = followLine(() => now, min, drawn => told.push(drawn));
+  follow.again(); follow.again();
+  expect([follow.drawn(), told]).toEqual([true, []]);
+  now = null; follow.again();
+  expect([follow.drawn(), told]).toEqual([true, []]);
+  // The reading for the font is a decision at that width: the same width asks for no other, a new width does.
+  now = line(min + 200, 50, 8, 400); follow.again();
+  now = line(min - 1, 50, 8, 400); follow.read();
+  expect([follow.drawn(), told]).toEqual([true, []]);
+  now = line(min - 1, 50, 8, 399); follow.read();
+  expect([follow.drawn(), told]).toEqual([false, [false]]);
+});
+
+it('hears each time the page\'s fonts say that a load is done, and no more once it is told to stop', () => {
+  const fonts = new EventTarget(); let came = 0;
+  const stop = hearFonts(fonts, () => { came++; });
+  fonts.dispatchEvent(new Event('loading')); fonts.dispatchEvent(new Event('loadingerror'));
+  expect(came).toBe(0);
+  fonts.dispatchEvent(new Event('loadingdone')); fonts.dispatchEvent(new Event('loadingdone'));
+  expect(came).toBe(2);
+  stop(); fonts.dispatchEvent(new Event('loadingdone'));
+  expect(came).toBe(2);
+  // A page that has no set of fonts is left alone, and stopping there is no error.
+  for (const none of [undefined, null]) expect(() => hearFonts(none, () => { came++; })()).not.toThrow();
+  expect(came).toBe(2);
+});
+
+it('SOURCE TEXT: the line reads for its width when its width changes and again when a font has come, and lets go of both', () => {
+  const hook = readFileSync('src/app/hairlines/beat-scale.ts', 'utf8').split('export function useRateWords')[1];
+  expect(hook).toContain('new ResizeObserver(() => follow.read())');
+  expect(hook).toContain('hearFonts(span.ownerDocument.fonts, () => follow.again())');
+  expect(hook).toMatch(/return \(\) => \{ sizes\?\.disconnect\(\); fonts\(\); \};/);
 });
 
 it('keeps the rate in the line for a screen reader when its words are not drawn', () => {
