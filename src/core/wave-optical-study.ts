@@ -30,9 +30,9 @@ export function opticalStudy(T:typeof Three,raw:Uint8Array,w:number,h:number,tic
 
 /** Place the optical samples. The arrival field is their only clock. */
 export function collectEmitters(raw:Uint8Array,w:number,h:number,tick:number){
-  const points:{x:number;y:number;t:number;radius:number;gain:number;scatter:number;nearReturn:number;turn:number;feather:number}[]=[];
+  const points:{x:number;y:number;t:number;radius:number;gain:number;scatter:number;nearReturn:number;turn:number;feather:number;ribbon:number}[]=[];
   const index=(x:number,y:number)=>x>=0&&x<w&&y>=0&&y<h?4*(x+y*w):-4;
-  const put=(x:number,y:number,radius:number,gain:number,nearReturn=0,turn=0,feather=1)=>{
+  const put=(x:number,y:number,radius:number,gain:number,nearReturn=0,turn=0,feather=1,ribbon=0)=>{
     const u=Math.round(x),v=Math.round(y),o=index(u,v),tag=raw[o+3];if(!tag)return;
     const time=(i:number)=>tick*(raw[i]+256*raw[i+1]+65536*raw[i+2]);
     const ax=Math.abs(x-u),ay=Math.abs(y-v),xx=u+Math.sign(x-u),yy=v+Math.sign(y-v);
@@ -40,7 +40,7 @@ export function collectEmitters(raw:Uint8Array,w:number,h:number,tick:number){
     const tx=raw[ox+3]===tag?time(ox):t,ty=raw[oy+3]===tag?time(oy):t;
     const txy=raw[oxy+3]===tag&&(raw[ox+3]===tag||raw[oy+3]===tag)?time(oxy):.5*(tx+ty);
     const side=Math.max(0,Math.min(1,(x-spec.healthySlabLastX+2)/8));
-    points.push({x:(x+.5)*R-.5,y:(y+.5)*R-.5,t:(1-ay)*((1-ax)*t+ax*tx)+ay*((1-ax)*ty+ax*txy),radius,gain,scatter:1-.56*side*side*(3-2*side),nearReturn,turn,feather});
+    points.push({x:(x+.5)*R-.5,y:(y+.5)*R-.5,t:(1-ay)*((1-ax)*t+ax*tx)+ay*((1-ax)*ty+ax*txy),radius,gain,scatter:1-.56*side*side*(3-2*side),nearReturn,turn,feather,ribbon});
   };
   const curve=(fn:(s:number)=>XY,length:number,r:number,g:number,fade=0)=>{
     const n=Math.max(2,Math.ceil(length*5));for(let i=0;i<=n;i++){const f=i/n,[x,y]=fn(f);
@@ -60,7 +60,11 @@ export function collectEmitters(raw:Uint8Array,w:number,h:number,tick:number){
       // Blend into each adjacent leg through the existing rounded bend.
       const end=shortNearReturn?Math.max(0,Math.min(1,1-Math.abs(x-a[1][0])/1.35)):0;
       const turn=shortNearReturn?Math.max(0,Math.min(1,(3.25-Math.hypot(x-a[2][0],y-a[2][1]))/2.25)):0;
-      put(x,y,r,g*bend,end*end*(3-2*end),turn*turn*(3-2*turn));
+      // The long straight on the first return is one cell wide. Lower its core
+      // against the shoulder already there; leave both rounded tips at full gain.
+      const straight=shortNearReturn&&Math.abs(y-a[2][1])<.5
+        ?Math.max(0,Math.min(1,(Math.min(x-a[2][0],a[3][0]-x)-2)/3)):0;
+      put(x,y,r,g*bend,end*end*(3-2*end),turn*turn*(3-2*turn),1,straight*straight*(3-2*straight));
     };
     const segment=(fn:(s:number)=>XY,len:number)=>{const n=Math.max(2,Math.ceil(len*4));for(let i=0;i<=n;i++){const [x,y]=fn(i/n);add(x,y);}};
     const straight=(a:XY,b:XY)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);
@@ -161,6 +165,7 @@ function opticalFrames(map:Three.DataTexture,pixels:Uint8Array,W:number,H:number
         a=Math.max(a,s.turn*head);
         hotGain=Math.max(hotGain,s.gain+(.52-s.gain)*s.turn*head);
       }
+      hotGain*=1-.54*s.ribbon;
       const tail=smooth(age/38)*(1-smooth((age-45)/(healthy?250:195)));
       if(tail<.004)continue;
       const core=R*s.radius*(.45+.55*Math.sqrt(a));
