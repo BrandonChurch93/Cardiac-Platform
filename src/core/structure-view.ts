@@ -7,6 +7,7 @@ import {askForPicture,DRAWN,drawnPictureMs} from './drawn-time';
 import {cubicBezier} from './heart-turn';
 import {reducedMotion} from './reduced-motion';
 import {initial,measuringRim,publish,setting,station,STRUCTURE_SET,type Mode,type Settings} from './structure-measure';
+import {sectionCount,subdivisions,whole,type CaseSurface} from './case-surface';
 
 type T3=typeof Three;
 type Atlas={organ:Three.Group;cavities:Three.Group;pointAtTime(p:Three.Vector3,s:number,out?:Three.Vector3):Three.Vector3};
@@ -93,10 +94,13 @@ function make(T:T3,atlas:Atlas){
   // look for that mesh, not a second nearly-identical shell. Never mutate
   // or dispose its borrowed geometry, original material, or visibility bit.
   function show(yes:boolean){if(yes===shown)return;shell!.material=yes?outer.material:nativeMaterial;group.visible=shown=yes;}
-  return {show,apply(mode:Mode,controls:Settings,time:number,ink:number){
-    const next=station(controls.depth);
+  return {show,apply(mode:Mode,controls:Settings,time:number,ink:number,at=station(controls.depth)){
+    // Odd subdivision preserves every original station centre. Both clipped
+    // skins and the true cut face get the same plane, even between stations.
+    const count=sectionCount*subdivisions;
+    const next=Math.max(1,Math.min(count,Math.round((at-.5)*subdivisions+.5)));
     if(idx!==next){
-      const slice=section(scans,next,160),bands=sectionBands(slice),g=new T.BufferGeometry();
+      const slice=section(scans,next,count),bands=sectionBands(slice),g=new T.BufferGeometry();
       g.setAttribute('position',new T.BufferAttribute(bands.pos,3));g.setAttribute('uv',new T.BufferAttribute(bands.uv,2));
       g.setAttribute('rimMm',new T.BufferAttribute(bands.rim,2));g.computeVertexNormals();g.computeBoundingSphere();
       cap.geometry=g;geometry.dispose();geometry=g;depth.value=slice.y;outer.setDepth(slice.y);inner.setDepth(slice.y);
@@ -120,7 +124,8 @@ function make(T:T3,atlas:Atlas){
     return Math.round(mm*10)/10;
   },dispose(){show(false);group.removeFromParent();geometry.dispose();for(const f of retire.reverse())f();}};
 }
-export function withStructureView<F extends Fixture>(T:T3,host:HTMLElement,atlas:Atlas,fixture:F,route:()=>Route):F{
+type Presentation={plane:CaseSurface;ms():number;hand():boolean};
+export function withStructureView<F extends Fixture>(T:T3,host:HTMLElement,atlas:Atlas,fixture:F,route:()=>Route,presentation?:Presentation):F{
   let built:ReturnType<typeof make>=null,time=0,controls:Settings={...initial},caseKey:string|undefined;
   const fixed=typeof location==='undefined'?null:new URLSearchParams(location.search).get('studyFrame');
   const held=fixed!==null&&Number.isFinite(Number(fixed));
@@ -130,19 +135,29 @@ export function withStructureView<F extends Fixture>(T:T3,host:HTMLElement,atlas
   const transport=(e:Event)=>{const t=(e as CustomEvent).detail?.transport;
     if(t==='play'||t==='pause'){paused=t==='pause';if(paused&&start!==null)askForPicture(host);}};
   host.addEventListener(DRAWN,drawn);host.addEventListener('priorbeat:controls',transport,true);
+  // The range's own act is separate from whichever act selected the route.
+  // A stale pointer elsewhere, a scripted set, or a key is not a peel drag.
+  let peelPointer=false;
+  const act=(e:Event)=>{peelPointer=e.type==='pointerdown'&&!!(e.target as Element|null)?.matches?.('input[type="range"][aria-label="Peel depth"]');};
+  const doc=host.ownerDocument;
+  if(presentation){doc?.addEventListener?.('pointerdown',act,true);doc?.addEventListener?.('keydown',act,true);}
   const change=(e:Event)=>{const a=route(),d=(e as CustomEvent).detail;if(!d||!structureMode(a)||d.caseId!==a.caseId||d.screen!==a.screen)return;
-    controls=setting(controls,d.key,d.value);askForPicture(host);};
+    const next=setting(controls,d.key,d.value);
+    if(d.key==='depth'&&next!==controls&&a.screen==='FI-9')presentation?.plane.peel(next.depth,peelPointer&&!held&&!reducedMotion());
+    controls=next;askForPicture(host);};
   // Restore before any newly entering view inspects the native material.
-  const release=()=>built?.show(false);
+  const release=()=>{built?.show(false);peelPointer=false;};
   host.addEventListener(STRUCTURE_SET,change);host.addEventListener('priorbeat:scene',release);
   return {...fixture,update(s){time=s;fixture.update(s);},beforeSample(r,c,f){
-    const a=route(),mode=structureMode(a);
-    if(!mode){
+    const a=route(),mode=structureMode(a),plane=presentation?.plane;
+    const retreat=!mode&&plane?.closing()&&!!built;
+    if(!mode&&!retreat){
+      if(f==='visitor'&&presentation)plane!.picture(presentation.ms(),true,false);
       start=null;previous=null;
       if(caseKey!==undefined){built?.dispose();built=null;caseKey=undefined;controls={...initial};delete host.dataset.structure;publish(host);}
     }else if(f!=='visitor'){built?.show(false);}
     else{
-      if(caseKey!==a.caseId){built?.dispose();built=null;controls={...initial};caseKey=a.caseId;previous=null;}
+      if(caseKey!==a.caseId){built?.dispose();built=null;controls={...initial,depth:mode==='slice'&&plane?plane.depth():initial.depth};caseKey=a.caseId;previous=null;}
       built??=make(T,atlas);
       // beforeSample runs before this picture is reported. Use the last reported
       // presentation timestamp; never the heart phase, wall clock or a second RAF.
@@ -150,10 +165,13 @@ export function withStructureView<F extends Fixture>(T:T3,host:HTMLElement,atlas
       previous=mode;
       if(start!==null&&(held||paused||reducedMotion()||picture===null||picture-start>=arrivalMs))start=null;
       const ink=start===null?1:arrive(Math.max(0,(picture!-start)/arrivalMs));
-      const mm=built?.apply(mode,controls,time,ink)??null;built?.show(true);
+      if(mode==='slice'&&plane&&!plane.moving()&&plane.depth()!==controls.depth)plane.peel(controls.depth,false);
+      const at=built&&presentation&&(mode==='slice'||retreat)?plane!.picture(presentation.ms(),held||reducedMotion(),presentation.hand()):station(controls.depth);
+      const mm=built&&at<whole?built.apply(mode??'slice',controls,time,ink,at):null;built?.show(at<whole);
       if(start!==null)askForPicture(host);
-      host.dataset.structure=built?mode:'preparing';publish(host,{...controls,mode,ready:!!built,mm});
+      if(mode){host.dataset.structure=built?mode:'preparing';publish(host,{...controls,mode,ready:!!built,mm});}
+      else {delete host.dataset.structure;publish(host);if(!plane!.moving()){built?.dispose();built=null;caseKey=undefined;controls={...initial};}}
     }
     fixture.beforeSample(r,c,f);
-  },dispose(){host.removeEventListener(DRAWN,drawn);host.removeEventListener('priorbeat:controls',transport,true);host.removeEventListener(STRUCTURE_SET,change);host.removeEventListener('priorbeat:scene',release);built?.dispose();if(caseKey!==undefined){delete host.dataset.structure;publish(host);}fixture.dispose();}};
+  },dispose(){if(presentation){doc?.removeEventListener?.('pointerdown',act,true);doc?.removeEventListener?.('keydown',act,true);}host.removeEventListener(DRAWN,drawn);host.removeEventListener('priorbeat:controls',transport,true);host.removeEventListener(STRUCTURE_SET,change);host.removeEventListener('priorbeat:scene',release);built?.dispose();if(caseKey!==undefined){delete host.dataset.structure;publish(host);}fixture.dispose();}};
 }
