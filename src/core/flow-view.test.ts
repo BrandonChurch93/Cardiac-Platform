@@ -36,3 +36,22 @@ it('immediately shows a steady, complete crest in held and reduced-motion views'
   vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('window',{matchMedia:()=>({matches:true})});
   r=rig();r.sample();expect(r.read().uniforms).toMatchObject({flowReveal:{value:1},flowLive:{value:0}});
 });
+it('removes unsupported crown in the auricular fold, not supported crown or a remote branch',()=>{
+  const r=rig();r.sample();
+  // Read the four smoothstep intervals from the material actually installed.
+  // The evaluator below independently checks the gate at held-frame atlas samples.
+  const source=r.read().fragmentShader.replace(/\s+/g,'');
+  const code=source.slice(source.indexOf('floatrootFold='),source.indexOf('floatshown='));
+  const ranges=[...code.matchAll(/smoothstep\(([-.\d]+),([-.\d]+),/g)].map(m=>[+m[1],+m[2]]);
+  expect(code.replace(/smoothstep\([-.\d]+,[-.\d]+,/g,'S(')).toBe(
+    'floatrootFold=(1.-S(hRest.x))*S(hRest.y)*S(max(hR.x,hR.z));crest*=1.-rootFold*(1.-S(vessel.r));');
+  const s=(i:number,x:number)=>{const [a,b]=ranges[i],v=Math.min(1,Math.max(0,(x-a)/(b-a)));return v*v*(3-2*v);};
+  const keep=(x:number,y:number,atrium:number,occlusion:number,chart:number)=>
+    1-(1-s(0,x))*s(1,y)*s(2,Math.max(atrium,occlusion))*(1-s(3,chart));
+  expect(keep(-26,14.1,.95,.99,0)).toBe(0);          // broad pale root
+  expect(keep(-22.9,6,0,.65,.67)).toBe(1);           // narrow trunk
+  expect(keep(-26,14.1,.95,.99,.8)).toBe(1);        // supported crown even within the fold
+  expect(keep(-22,-25,0,.8,0)).toBe(1);             // distal crest independent of chart
+  expect(keep(20,14.1,.95,.99,0)).toBe(1);          // opposite shoulder unaffected
+  r.end();
+});
