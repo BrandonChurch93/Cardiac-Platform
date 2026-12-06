@@ -19,6 +19,7 @@ import {useBand} from './useBand';
 import {useSheetFit} from './useSheetFit';
 import {useWingFit} from './wingFit';
 import followUp from './FollowUpChecks.module.css';
+import structure from './StructureStack.module.css';
 import {CaseReadings,CaseStory,StudyEntrances} from './CaseHome';
 import {useArrive} from './arrive';
 
@@ -215,8 +216,9 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const panelFoot=footInRow?undefined:<div className={css.panelFoot}>{footItems}</div>;
   const onLeft=!rightShown,leftHead=onLeft?panelHead:undefined,leftFoot=onLeft?panelFoot:undefined;
   const caseHome=s.code==='FI-1'&&p?.slug===demo.slug&&band==='wide';
-  const viewList=<div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>;
   const leftCaliper=s.code==='FI-10'&&band==='wide'&&!!leftShown&&!!rightShown&&p?.screens.includes(s.code);
+  const viewLinks=groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>);
+  const viewList=<div className={css.navList} data-structure-links={leftCaliper||undefined}>{leftCaliper?<div>{viewLinks}</div>:viewLinks}</div>;
   const viewsPane=leftShown&&<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown} data-room-glass={caseHome?undefined:'left'}>{leftHead}{caseHome?<CaseStory patient={p!}>{viewList}</CaseStory>:s.code==='HO-2'&&p?.slug===demo.slug&&rightShown?<details data-sheet-nav="true"><summary>Handoff views</summary>{viewList}</details>:<><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>{viewList}</>}
     {leftFoot}</aside>;
   return <>
@@ -231,7 +233,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
         {boardShown&&<div className={css.caseBoard} id={placeId(board.id)} data-panel-place="true" data-pointer-glass="true" {...boardShown} data-room-glass="board">{panelHead}<Cases key={s.code} find={s.code==='IN-3'} play={play}/></div>}</>:
       <div className={css.wings} ref={setWings} data-case-home={caseHome||undefined}>
         {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...(onLeft?leftShown:{})}>{leftHead}<Layers layout={onLeft?undefined:leftShown}/>{leftFoot}</div>:leftCaliper?
-          <div style={{display:'grid',gap:12}}>{viewsPane}<StructureTools screen={s.code} caseId={p!.slug} glass/></div>:viewsPane)}
+          <div className={structure.stack} data-structure-stack="true">{viewsPane}<StructureTools screen={s.code} caseId={p!.slug} glass/></div>:viewsPane)}
         <Stage mark useSlot={slot} code={s.code} state={s.heartState}/>
         {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true" {...rightShown} data-room-glass={wave||caseHome||(working&&s.code==='HO-2')?undefined:'right'}>{panelHead}{wave?<Findings patient={p!} tail={tail}/>:working?<SessionPanel screen={s} headed tail={tail}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} toolsElsewhere={leftCaliper} tail={tail}/>}{panelFoot}</div>}
         {caseHome&&<StudyEntrances patient={p!}/>}
