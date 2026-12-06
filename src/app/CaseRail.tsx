@@ -10,7 +10,11 @@ import gallery from './CaseRail.module.css';
 export function CaseCard({item:p,index:j,arc=false,atlas,place=0,reading=false}:{item:Case,index:number,arc?:boolean,atlas?:AtlasPreview,place?:number,reading?:boolean}){
   const stage=config.groups.find(g=>g.code===byCode(p.opensOn).group)?.lights;
   return <a href={screenPath(p.opensOn,p)} draggable={false} className={arc?`${css.caseCard} ${gallery.card}`:css.caseCard} {...fixed('card')}
-    data-reading-focus={reading||undefined} style={arc?{'--arc-y':(1-place*place)*20+'px','--arc-yaw':-place*7+'deg'} as React.CSSProperties:undefined}>
+    data-reading-focus={reading||undefined} style={arc?{'--arc-y':(1-place*place)*20+'px','--arc-yaw':-place*7+'deg'} as React.CSSProperties:undefined}
+    onPointerMove={arc?e=>{if(e.pointerType!=='mouse'||e.buttons)return;const el=e.currentTarget,b=el.getBoundingClientRect();
+      el.style.setProperty('--pointer-turn',(e.clientX-b.left-b.width/2)*8/b.width+'deg');
+      el.style.setProperty('--pointer-pitch',2+(b.top+b.height/2-e.clientY)*4/b.height+'deg');
+    }:undefined}>
     <div className={`${css.cardMeta} ${arc?gallery.meta:''}`}><span>{p.day} · {p.time}</span><span>{String(j+1).padStart(2,'0')}</span></div>
     {atlas?<div className={`${css.atlasRow} ${gallery.study}`}>
       <span className={`${css.atlasSlot} ${gallery.specimen}`} data-case-atlas-slot={p.id} data-atlas-state={atlas.state} aria-hidden="true"
@@ -28,8 +32,15 @@ export function CaseRail({list}:{list:Case[]}){
   const [offset,setOffset]=useState(0),[canNext,setCanNext]=useState(true);
   const [selected,setSelected]=useState<number|null>(null),[overview,setOverview]=useState(false);
   const detail=selected!==null;
-  const origin=useRef<{index:number,rect:DOMRect}|null>(null),motion=useRef<Animation|null>(null);
+  const origin=useRef<DOMRect[]|null>(null),motion=useRef<Animation[]>([]),nextButton=useRef<HTMLButtonElement>(null);
   const wheelAt=useRef(-Infinity);
+  const stop=()=>{motion.current.forEach(a=>a.cancel());motion.current=[]};
+  function remember(el:HTMLDivElement){
+    // Sample the currently painted positions, even halfway through another
+    // move. Only then cancel it. No cloned cards or second set of links.
+    origin.current=Array.from(el.children,c=>c.getBoundingClientRect());stop();
+    if(!detail)el.style.setProperty('--reading-height',el.clientHeight+'px');
+  }
   function measure(){const el=rail.current;if(!el)return;setOffset(el.scrollLeft);setCanNext(el.scrollLeft+el.clientWidth<el.scrollWidth-1);setOverview(getComputedStyle(el).getPropertyValue('--arc-overview').trim()==='1')}
   function step(el:HTMLDivElement,dir:number){
     const cards=Array.from(el.querySelectorAll('a'));
@@ -44,38 +55,37 @@ export function CaseRail({list}:{list:Case[]}){
       const current=selected??Math.max(0,Array.from(el.children).indexOf(document.activeElement as Element));
       const next=Math.min(list.length-1,Math.max(0,current+dir));
       if(detail&&selected===next)return;
-      origin.current={index:next,rect:el.children[next].getBoundingClientRect()};
-      motion.current?.cancel();setSelected(next);return;
+      remember(el);setSelected(next);return;
     }
     step(el,dir);
   }
   function showAll(){
     const el=rail.current;if(!el||selected===null)return;
-    origin.current={index:selected,rect:el.children[selected].getBoundingClientRect()};
-    motion.current?.cancel();setSelected(null);
+    remember(el);setSelected(null);
   }
   useLayoutEffect(()=>{
     const el=rail.current;if(!el)return;
     const from=origin.current;
     if(from){
-      const target=el.children[from.index] as HTMLAnchorElement;
-      const first=el.firstElementChild as HTMLAnchorElement;
-      el.scrollTo({left:selected===null?0:target.offsetLeft-first.offsetLeft,behavior:'instant'});
-      (selected===null?el:target).focus({preventScroll:true});
-      const to=target.getBoundingClientRect();
+      const cards=Array.from(el.children) as HTMLAnchorElement[];
+      const count=Math.min(5,cards.length),start=Math.min(selected??0,cards.length-count);
+      el.scrollTo({left:cards[start].offsetLeft-cards[0].offsetLeft,behavior:'instant'});
+      (selected===null?nextButton.current:cards[selected])?.focus({preventScroll:true});
+      const ends=cards.map(c=>c.getBoundingClientRect());
       const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // Move from the real card the visitor selected, never from a guessed
-      // point on the screen. A new selection interrupts the previous flight.
-      const end=getComputedStyle(target).transform;
-      const frames=reduced?[{opacity:.7},{opacity:1}]:[
-        {transformOrigin:'center',transform:`translate(${from.rect.x+from.rect.width/2-to.x-to.width/2}px,${from.rect.y+from.rect.height/2-to.y-to.height/2}px) scale(${from.rect.width/to.width},${from.rect.height/to.height})`},{transformOrigin:'center',transform:end}];
-      motion.current=target.animate(frames,{duration:config.motion.tokens[selected===null?'S-snap':'S-panel'].aboutMs,easing:getComputedStyle(el).getPropertyValue('--ease').trim()});
+      const snap=config.motion.tokens['S-snap'].aboutMs,easing=getComputedStyle(el).getPropertyValue('--ease').trim();
+      motion.current=cards.map((c,i)=>{
+        const a=from[i],b=ends[i],dx=a.x+a.width/2-b.x-b.width/2,dy=a.y+a.height/2-b.y-b.height/2;
+        const frames=reduced?[{opacity:.72},{opacity:1}]:[
+          {translate:dx+'px '+dy+'px',scale:a.width/b.width+' '+a.height/b.height},{translate:'0px 0px',scale:'1 1'}];
+        return c.animate(frames,{duration:reduced?snap/2:config.motion.tokens['S-panel'].aboutMs,easing});
+      });
       origin.current=null;
     }
     measure();
   },[selected]);
-  useEffect(()=>()=>motion.current?.cancel(),[]);
-  useEffect(()=>{if(!overview&&detail){motion.current?.cancel();setSelected(null)}},[overview,detail]);
+  useEffect(()=>stop,[]);
+  useEffect(()=>{if(!overview&&detail){stop();setSelected(null)}},[overview,detail]);
   // The wheel listener must be non-passive; keep it bound only once while its
   // actions always see the current selection and viewport.
   const inspectWheel=useRef<(e:WheelEvent)=>boolean>(()=>false);
@@ -98,7 +108,7 @@ export function CaseRail({list}:{list:Case[]}){
     return()=>{el.removeEventListener('wheel',wheel);ro.disconnect()};
   },[]);
   return <>{upcoming&&<p id="case-atlas-key" className={css.atlasKey}>{atlas.state==='unavailable'?'Atlas preview unavailable. Case details are still available.':'One shared atlas study · not individual patient anatomy.'}</p>}<div ref={rail} role="region" aria-label="Case gallery" aria-describedby={upcoming?'case-atlas-key':undefined} tabIndex={0} className={`${css.caseRail} ${gallery.rail}`}
-    data-reading={detail||undefined} style={{'--arc-count':list.length} as React.CSSProperties}
+    data-reading={detail||undefined} style={{'--arc-count':list.length,'--reader-count':Math.min(5,list.length)} as React.CSSProperties}
     onScroll={measure} onKeyDown={e=>{if(e.key==='Escape'&&detail){e.preventDefault();showAll()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();advance(e.key==='ArrowRight'?1:-1)}}}
     onPointerDown={e=>{suppress.current=false;if(e.pointerType==='mouse'&&e.button===0)drag.current={x:e.clientX,left:e.currentTarget.scrollLeft,active:false}}}
     onPointerMove={e=>{const dragState=drag.current;if(!dragState||!e.buttons)return;const distance=e.clientX-dragState.x;
@@ -107,7 +117,7 @@ export function CaseRail({list}:{list:Case[]}){
     }} onPointerUp={e=>{const d=drag.current;drag.current=null;if(d?.active&&overview)advance(e.clientX<d.x?1:-1)}} onPointerCancel={()=>{drag.current=null;suppress.current=false}}
     onClickCapture={e=>{if(suppress.current){e.preventDefault();e.stopPropagation();suppress.current=false}}}
   >{list.map((p,j)=><CaseCard key={p.slug} item={p} index={j} arc reading={selected===j} place={list.length>1?2*j/(list.length-1)-1:0} atlas={upcoming?atlas:undefined}/>)}</div>
-    <div className={`${css.railControls} ${gallery.controls}`} onKeyDown={e=>{if(e.key==='Escape'&&detail){e.preventDefault();showAll()}}}><span>Case gallery <b>/</b> {String(list.length).padStart(2,'0')} records</span>{detail&&overview&&<button className={gallery.reset} onClick={showAll}>Show all cases</button>}<button aria-label="Previous cases" disabled={overview?(selected??0)===0:offset<1} onClick={()=>advance(-1)}><Arrow back/></button><button aria-label="Next cases" disabled={overview?(selected??0)>=list.length-1:!canNext} onClick={()=>advance(1)}><Arrow/></button></div>
+    <div className={`${css.railControls} ${gallery.controls}`} onKeyDown={e=>{if(e.key==='Escape'&&detail){e.preventDefault();showAll()}}}><span>Case gallery <b>/</b> {String(list.length).padStart(2,'0')} records</span>{detail&&overview&&<button className={gallery.reset} onClick={showAll}>Show all cases</button>}<button aria-label="Previous cases" disabled={overview?(selected??0)===0:offset<1} onClick={()=>advance(-1)}><Arrow back/></button><button ref={nextButton} aria-label="Next cases" disabled={overview?(selected??0)>=list.length-1:!canNext} onClick={()=>advance(1)}><Arrow/></button></div>
   </>;
 }
 const ignore=()=>()=>{};

@@ -20,7 +20,7 @@
     linear-gradient(150deg, color-mix(in srgb, var(--ink) 10%, var(--bg)), var(--bg) 75%);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 26%, transparent),
     0 7px 12px color-mix(in srgb, var(--bg) 85%, transparent);
-  transform: perspective(660px) translateY(calc(var(--arc-offset) + var(--lift))) rotateY(var(--yaw)) scale(var(--grow));
+  transform: perspective(660px) translateY(calc(var(--arc-offset) + var(--lift))) rotateX(var(--pitch,0deg)) rotateY(calc(var(--yaw) + var(--turn,0deg))) scale(var(--grow));
   transition: transform var(--snap) var(--ease), box-shadow var(--snap) var(--ease);
 }
 .rail.rail > .card:first-child { border-color: color-mix(in srgb, var(--accent) 64%, var(--line)); }
@@ -38,19 +38,18 @@
 }
 .card .specimen img { border-radius: 0; }
 .card .specimen::after {
-  inset: auto; top: 50%; left: 50%;
-  width: 100%; aspect-ratio: 1;
-  border-color: var(--line); border-top-color: var(--accent);
-  transform: translate(-50%,-50%) rotate(var(--stage-angle));
+  inset: auto 21% 7%; width: auto; height: 7%; border: 0;
+  background: radial-gradient(ellipse, rgb(172 151 119 / 59%) 0 17%, rgb(148 132 108 / 32%) 44%, transparent 76%);
+  transform: none;
 }
-.rail .card:focus-visible { --lift: -4px; z-index: 1; }
+.rail.rail > .card:focus-visible { --lift: -3px; z-index: 1; }
 .rail .card:focus-visible::after, .rail .card:active::after { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .rail .card:hover { --lift: -6px; --yaw: 0deg; --grow: 1.015; z-index: 1; color: var(--ink); }
+  .rail.rail > .card:hover { --lift: -7px; --turn: var(--pointer-turn,-3deg); --pitch: var(--pointer-pitch,3deg); z-index: 1; color: var(--ink); }
   .rail .card:hover::after { opacity: 1; }
   .rail .card:hover .specimen { transform: translateY(-2px) scale(1.075); }
 }
-.rail .card:active { --lift: -1px; --grow: .99; transition-duration: calc(var(--snap) / 3); }
+.rail.rail > .card:active { --lift: -1px; --grow: .99; transition-duration: calc(var(--snap) / 3); }
 .rail .card:active .specimen { transform: scale(1.02); }
 .controls.controls { margin-top: 0; }
 .controls .reset { width: auto; padding: 0 12px; border-radius: 100vw; }
@@ -81,40 +80,41 @@
     padding: 12px 9px;
     text-align: center;
   }
-  .rail:not([data-reading]) .meta { order: 2; justify-content: center; gap: 0; }
-  .rail:not([data-reading]) .meta > :last-child { display: none; }
-  .rail:not([data-reading]) .study { display: contents; }
-  .rail:not([data-reading]) .specimen {
+  .rail .meta { order: 2; justify-content: center; gap: 0; }
+  .rail .meta > :last-child { display: none; }
+  .rail .study { display: contents; }
+  .rail .specimen {
     order: 0; margin: 0 auto 13px;
     width: min(100%,125px); height: 126px;
     display: flex; align-items: flex-start; justify-content: center;
   }
-  .rail:not([data-reading]) .specimen img {
+  .rail .specimen img {
     width: 132px; max-width: none; flex: none; height: 132px;
     margin-top: -13px; object-fit: contain;
   }
-  .rail:not([data-reading]) .specimen::after {
-    top: auto; bottom: 0; left: calc(50% - 11px); width: 22px;
-    transform: rotate(var(--stage-angle)); border-width: 2px;
-  }
-  .rail:not([data-reading]) .identity { order: 3; justify-content: center; margin: 6px 0 4px; }
-  .rail:not([data-reading]) .identity strong { font-size: max(19px,var(--text-min)); line-height: 1.08; }
-  .rail:not([data-reading]) .procedure { order: 4; margin: 0; line-height: 1.2; }
-  .rail:not([data-reading]) .stage {
+  .rail .identity { order: 3; justify-content: center; margin: 6px 0 4px; }
+  .rail .identity strong { font-size: max(19px,var(--text-min)); line-height: 1.08; }
+  .rail .procedure { order: 4; margin: 0; line-height: 1.2; }
+  .rail .stage {
     order: 5; margin-block: 9px 13px; gap: 0;
     font-size: var(--text-min); line-height: 1.2; color: var(--muted);
   }
   .rail:not([data-reading]) .stage small { display: none; }
   .rail:not([data-reading]) .preposition { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
-  .rail:not([data-reading]) .foot { order: 6; justify-content: center; min-height: 34px; padding-top: 8px; line-height: 1.2; }
-  .rail:not([data-reading]) .foot svg { display: none; }
-  .rail[data-reading] { align-items: center; padding-block: 20px; }
-  .rail[data-reading] > .card { flex: 0 0 19%; }
+  .rail .foot { order: 6; justify-content: center; min-height: 34px; padding-top: 8px; line-height: 1.2; }
+  .rail .foot svg { display: none; }
+  .rail.rail[data-reading] {
+    --arc-gap: 12px; min-height: var(--reading-height); align-items: center;
+    padding: 12px 4px 30px;
+  }
+  .rail.rail[data-reading] > .card {
+    flex: 0 0 calc((100% - (var(--reader-count) - 1) * var(--arc-gap)) / var(--reader-count));
+    min-height: 310px; padding: 12px clamp(9px,.8vw,16px); text-align: center;
+  }
   .rail[data-reading] > [data-reading-focus] {
-    flex-basis: 30%; border-color: var(--accent);
+    border-color: var(--accent);
     box-shadow: inset 0 1px 0 var(--accent), 0 0 18px var(--glow);
   }
-  .rail[data-reading] [data-reading-focus] .specimen { width: 94px; height: 94px; }
 }
 @media (max-width: 650px) {
   .rail.rail {
@@ -141,6 +141,7 @@
   .rail .foot { grid-area: status; align-self: stretch; margin: 4px 0 0; padding-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rail > .card, .rail .card:is(:hover,:active,:focus-visible),
+  .rail.rail > .card, .rail.rail > .card:is(:hover,:active,:focus-visible),
   .rail .card .specimen, .rail .card:is(:hover,:active,:focus-visible) .specimen { transform: none; transition: none; }
+  .rail .card::after { transition: opacity calc(var(--snap) / 2) linear; }
 }

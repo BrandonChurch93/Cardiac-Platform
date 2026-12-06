@@ -20,17 +20,17 @@ varying vec3 worldP;varying vec4 mirrorClip;
 // Recover actual reflecting tissue height from the mirror's hardware depth.
 // The farther the light travelled from the tissue to the receiver, the more
 // the rough, dark finish absorbs it. The fade is in mm, not screen rows.
-vec3 tap(vec2 uv,vec2 offset,float w){
+vec4 tap(vec2 uv,vec2 offset,float w){
   uv+=offset*texel;
-  if(any(lessThanEqual(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return vec3(0.);
-  float z=texture2D(heartDepth,uv).r;if(z>=1.)return vec3(0.);
+  if(any(lessThanEqual(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return vec4(0.);
+  float z=texture2D(heartDepth,uv).r;if(z>=1.)return vec4(0.);
   vec4 h=inverseVP*vec4(uv*2.-1.,z*2.-1.,1.);
   vec3 hit=h.xyz/h.w; float rise=(hit.y-floorY)/unit;
-  if(rise<0.)return vec3(0.);
+  if(rise<0.)return vec4(0.);
   float range=length(hit-worldP)/unit;
-  float band=1.-smoothstep(4.,${RISE.toFixed(1)},rise);
+  float band=1.-smoothstep(6.,${RISE.toFixed(1)},rise);
   float fall=exp(-range/45.)*band;
-  return texture2D(heartMap,uv).rgb*(fall*w);
+  return vec4(texture2D(heartMap,uv).rgb,1.)*(fall*w);
 }
 // Look straight up from this floor station at three physical heights. Reproject
 // into the existing reflected depth and accept only a nearby real underside.
@@ -57,18 +57,26 @@ void main(){
   if(mirrorClip.w<=0.)discard;
   vec2 uv=mirrorClip.xy/mirrorClip.w*.5+.5;
   float incidence=clamp(normalize(cameraPosition-worldP).y,0.,1.);
-  float grazing=.30+.42*pow(1.-incidence,3.);
+  float grazing=.19+.42*pow(1.-incidence,3.);
   // A rubbed finish spreads the reflected source along the floor; every
   // tap still needs a real tissue depth, never a painted halo or duplicate.
-  vec3 c=tap(uv,vec2(0.),.20);
-  c+=tap(uv,vec2(1.5,0.),.12)+tap(uv,vec2(-1.5,0.),.12);
-  c+=tap(uv,vec2(0.,2.2),.12)+tap(uv,vec2(0.,-2.2),.12);
-  c+=tap(uv,vec2(2.4,2.4),.08)+tap(uv,vec2(-2.4,2.4),.08);
-  c+=tap(uv,vec2(2.4,-2.4),.08)+tap(uv,vec2(-2.4,-2.4),.08);
+  vec4 c=tap(uv,vec2(0.),.34);
+  c+=tap(uv,vec2(1.,0.),.13)+tap(uv,vec2(-1.,0.),.13);
+  c+=tap(uv,vec2(0.,1.),.13)+tap(uv,vec2(0.,-1.),.13);
+  c+=tap(uv,vec2(2.4,2.4),.035)+tap(uv,vec2(-2.4,2.4),.035);
+  c+=tap(uv,vec2(2.4,-2.4),.035)+tap(uv,vec2(-2.4,-2.4),.035);
   float contact=0.;
   if(distance(worldP.xz,tipXZ)<30.*unit)contact=max(cover(2.),max(cover(5.),cover(9.)));
-  if(max(max(c.r,c.g),max(c.b,contact))<1.e-7)discard;
-  gl_FragColor=vec4(c*grazing,.54*contact);
+  if(max(c.a,contact)<1.e-7)discard;
+  // Mirror energy replaces part of the underlying room in the page
+  // composite. A dark reflected facet is not a transparent hole in a glow.
+  // The charcoal finish returns less chroma than the wet organ. A soft
+  // shoulder on the covered radiance keeps the pale fat seam distinguishable
+  // without letting the brightest red facet become a separate light source.
+  float peak=max(c.r,max(c.g,c.b))/max(c.a,.001);
+  vec3 reflected=mix(c.rgb,vec3(dot(c.rgb,vec3(.2126,.7152,.0722))),.32);
+  reflected*=1.4*grazing/(.38+1.6*peak);
+  gl_FragColor=vec4(reflected,1.-(1.-.54*contact)*(1.-grazing*c.a));
 }`;
 
 /** Call once after setting the production fixture's time and active camera
@@ -92,7 +100,9 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
   if(!native.has(shell)||!lights.size)throw Error('Floor needs native atlas sources and its ordinary light rig');
   if(!index||normalGeometry.groups.length||normalGeometry.drawRange.start!==0||normalGeometry.drawRange.count<index.count)
     throw Error('Floor needs the ordinary indexed atlas draw');
-  scene.add(bounce);lights.add(bounce);
+  // The receiver reflects the studio-lit tissue. Keep its own synthetic
+  // diffuse return on the visible organ, not inside that first-order mirror.
+  scene.add(bounce);
   // Only for the ordinary visitor's reference-strength beat. Its public
   // SceneCore.setBeat accepts BPM, not strength. Across ALL phases both
   // contraction signals are in [0,1]. From beat.ts's Y equation,

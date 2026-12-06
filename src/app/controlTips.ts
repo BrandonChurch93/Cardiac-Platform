@@ -1,0 +1,108 @@
+import {config} from './routes';
+import {reducedMotion} from '../core/reduced-motion';
+import css from './controlTips.module.css';
+
+const row=config.motion.interactions.find(r=>r.n===34)!;
+const ease='cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')';
+const icons=':is(header[data-phone-head],header[data-room],[data-beat-line]) :is(button,a)[aria-label]';
+export function iconName(el:Element|null){
+  return el&&!el.textContent?.trim()?el.getAttribute('aria-label')?.trim()||null:null;
+}
+type Box={left:number;right:number;top:number;bottom:number};
+export function tipPosition(anchor:Box,width:number,height:number,viewWidth:number,viewHeight:number){
+  const left=Math.max(0,Math.min((anchor.left+anchor.right-width)/2,viewWidth-width));
+  const top=anchor.bottom+height<=viewHeight?anchor.bottom:Math.max(0,anchor.top-height);
+  return {left,top};
+}
+
+// Pointer/focus input belongs to the current workspace. Escape also works
+// before any control has focus; all listeners leave with the screen. The bubble repeats an existing accessible
+// name visually; no description or second name is added to the control.
+function bind(product:HTMLElement){
+  let tip:HTMLDivElement|null=null,owner:HTMLElement|null=null,over:HTMLElement|null=null,focused:HTMLElement|null=null;
+  let showTimer:number|undefined,hideTimer:number|undefined,suppressed:HTMLElement|null=null;
+  const abort=new AbortController(),options={signal:abort.signal};
+  const anchor=(t:EventTarget|null)=>t instanceof Element?t.closest<HTMLElement>(icons):null;
+  function layout(){
+    if(!tip||!owner)return;
+    if(!owner.isConnected){clear();return}
+    const name=iconName(owner);if(!name){clear();return}
+    if(tip.textContent!==name)tip.textContent=name;
+    const box=tip.getBoundingClientRect(),at=tipPosition(owner.getBoundingClientRect(),box.width,box.height,document.documentElement.clientWidth,window.innerHeight);
+    tip.style.left=at.left+'px';tip.style.top=at.top+'px';
+  }
+  const size=new ResizeObserver(layout),rename=new MutationObserver(layout);
+  function clear(){
+    window.clearTimeout(showTimer);window.clearTimeout(hideTimer);size.disconnect();rename.disconnect();
+    tip?.remove();tip=null;owner=null;
+  }
+  function hide(){
+    window.clearTimeout(showTimer);window.clearTimeout(hideTimer);
+    if(tip){tip.dataset.open='false';hideTimer=window.setTimeout(clear,reducedMotion()?config.motion.reduced.fadeMs:row.ms.out)}
+  }
+  function show(el:HTMLElement,byKey:boolean){
+    if(el===suppressed)return;
+    window.clearTimeout(showTimer);window.clearTimeout(hideTimer);
+    const name=iconName(el);if(!name){hide();return}
+    const reveal=()=>{
+      if(!el.isConnected||!product.contains(el))return;
+      if(!tip){
+        tip=document.createElement('div');tip.className=css.tip;tip.setAttribute('role','tooltip');
+        tip.setAttribute('aria-hidden','true');tip.dataset.open='false';
+        tip.style.setProperty('--tip-in',row.ms.in+'ms');tip.style.setProperty('--tip-out',row.ms.out+'ms');
+        tip.style.setProperty('--tip-rise',row.values.risePx+'px');tip.style.setProperty('--tip-ease',ease);
+        tip.style.setProperty('--tip-reduced',config.motion.reduced.fadeMs+'ms');product.appendChild(tip);
+      }
+      owner=el;rename.disconnect();rename.observe(el,{attributes:true,attributeFilter:['aria-label']});
+      size.disconnect();size.observe(product);size.observe(el);layout();
+      if(tip){getComputedStyle(tip).opacity;tip.dataset.open='true'}
+    };
+    if(byKey||tip)reveal();else showTimer=window.setTimeout(reveal,row.ms.dwell);
+  }
+  function fallback(){if(focused&&focused!==suppressed)show(focused,true);else hide()}
+  product.addEventListener('pointerover',e=>{
+    if(e.pointerType==='touch'||tip?.contains(e.target as Node))return;
+    const el=anchor(e.target);if(!el||el===over)return;
+    over=el;show(el,false);
+  },options);
+  product.addEventListener('pointerout',e=>{
+    if(e.pointerType==='touch')return;
+    const to=e.relatedTarget;
+    if(tip&&to instanceof Node&&tip.contains(to))return;
+    if(over&&to instanceof Node&&over.contains(to))return;
+    if(suppressed===over)suppressed=null;
+    over=null;fallback();
+  },options);
+  product.addEventListener('focusin',e=>{
+    const el=anchor(e.target);focused=el&&el.matches(':focus-visible')?el:null;
+    if(focused)show(focused,true);
+  },options);
+  product.addEventListener('focusout',()=>{focused=null;suppressed=null;if(over)show(over,false);else hide()},options);
+  product.ownerDocument.addEventListener('keydown',e=>{if(e.key==='Escape'&&(owner||over||focused)){
+    suppressed=owner??focused??over;clear();
+  }},options);
+  product.addEventListener('scroll',layout,{capture:true,signal:abort.signal});
+  product.ownerDocument.defaultView?.addEventListener('resize',layout,options);
+  product.ownerDocument.defaultView?.addEventListener('scroll',layout,options);
+  return ()=>{abort.abort();clear()};
+}
+
+// Observe only the direct mount/surface child lists, not the living heart or
+// its text frames. On a site route there are no input listeners or bubble.
+export function watchControlTips(mount:HTMLElement){
+  let screen:Element|null=null,unbind:(()=>void)|undefined;
+  const tree=new MutationObserver(sync);
+  function sync(){
+    tree.disconnect();tree.observe(mount,{childList:true});
+    const product=mount.firstElementChild as HTMLElement|null,surface=product?.firstElementChild;
+    if(product)tree.observe(product,{childList:true});
+    if(surface)tree.observe(surface,{childList:true});
+    const next=surface?.querySelector('main[data-screen]')??null;
+    if(next!==screen){unbind?.();screen=next;unbind=next&&product?bind(product):undefined}
+  }
+  sync();return ()=>{tree.disconnect();unbind?.()};
+}
+const mount=typeof document==='undefined'?null:document.getElementById?.('product');
+if(mount&&typeof MutationObserver!=='undefined'){
+  const stop=watchControlTips(mount);if(import.meta.hot)import.meta.hot.dispose(stop);
+}
