@@ -1529,12 +1529,12 @@
         "facingCosAtDefaultView": 0.5663,
         "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          0.477,
+          0.4408,
           0.5663
         ],
         "facesDefaultCameraAtAnyMomentOfTheBeat": true,
-        "travelFromRestMm": 7.497,
-        "travelSpanMm": 7.497,
+        "travelFromRestMm": 4.321,
+        "travelSpanMm": 4.538,
         "facingAzimuthDeg": [
           [
             -46,
@@ -1550,7 +1550,7 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 6.474,
-            "travelSpanPx": 48.5
+            "travelSpanPx": 29.4
           },
           "390x844": {
             "facesCamera": true,
@@ -1560,14 +1560,14 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 2.784,
-            "travelSpanPx": 20.9
+            "travelSpanPx": 12.6
           }
         },
         "frames": {
           "count": 25,
           "fps": 30,
-          "leastFacingCos": 0.4776,
-          "mostFacingCos": 0.5663,
+          "leastFacingCos": 0.4416,
+          "mostFacingCos": 0.5662,
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
         },
@@ -1582,13 +1582,13 @@
             48
           ],
           "leastFacingCos": [
-            0.4776,
-            0.5628,
-            0.6335,
-            0.6873,
-            0.7069,
-            0.6937,
-            0.661
+            0.4416,
+            0.5202,
+            0.5847,
+            0.633,
+            0.6469,
+            0.6345,
+            0.6037
           ],
           "inSightAtEveryFrame": [
             true,
@@ -1688,12 +1688,12 @@
         "facingCosAtDefaultView": 0.4528,
         "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          0.4158,
-          0.4528
+          0.4195,
+          0.4563
         ],
         "facesDefaultCameraAtAnyMomentOfTheBeat": true,
-        "travelFromRestMm": 9.097,
-        "travelSpanMm": 9.097,
+        "travelFromRestMm": 11.287,
+        "travelSpanMm": 13.571,
         "facingAzimuthDeg": [
           [
             -25,
@@ -1709,7 +1709,7 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 6.377,
-            "travelSpanPx": 58
+            "travelSpanPx": 86.5
           },
           "390x844": {
             "facesCamera": true,
@@ -1719,14 +1719,14 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 2.742,
-            "travelSpanPx": 24.9
+            "travelSpanPx": 37.2
           }
         },
         "frames": {
           "count": 25,
           "fps": 30,
-          "leastFacingCos": 0.416,
-          "mostFacingCos": 0.4528,
+          "leastFacingCos": 0.4196,
+          "mostFacingCos": 0.456,
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
         },
@@ -1741,13 +1741,13 @@
             48
           ],
           "leastFacingCos": [
-            0.416,
-            0.5444,
-            0.6626,
-            0.7671,
-            0.8543,
-            0.9212,
-            0.9654
+            0.4196,
+            0.5513,
+            0.6724,
+            0.7791,
+            0.8678,
+            0.9354,
+            0.9796
           ],
           "inSightAtEveryFrame": [
             true,
@@ -1847,12 +1847,12 @@
         "facingCosAtDefaultView": 0.4288,
         "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          0.3372,
-          0.4288
+          0.3332,
+          0.4331
         ],
         "facesDefaultCameraAtAnyMomentOfTheBeat": true,
-        "travelFromRestMm": 7.467,
-        "travelSpanMm": 7.467,
+        "travelFromRestMm": 7.328,
+        "travelSpanMm": 8.883,
         "facingAzimuthDeg": [
           [
             -25,
@@ -1868,7 +1868,7 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 6.398,
-            "travelSpanPx": 47.8
+            "travelSpanPx": 56.8
           },
           "390x844": {
             "facesCamera": true,
@@ -1878,14 +1878,14 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 2.751,
-            "travelSpanPx": 20.5
+            "travelSpanPx": 24.4
           }
         },
         "frames": {
           "count": 25,
           "fps": 30,
-          "leastFacingCos": 0.3378,
-          "mostFacingCos": 0.4288,
+          "leastFacingCos": 0.3335,
+          "mostFacingCos": 0.4326,
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
         },
@@ -1900,13 +1900,13 @@
             48
           ],
           "leastFacingCos": [
-            0.3378,
-            0.4712,
-            0.5955,
-            0.7069,
-            0.8019,
-            0.8771,
-            0.9174
+            0.3335,
+            0.4654,
+            0.5878,
+            0.6971,
+            0.7732,
+            0.8256,
+            0.8552
           ],
           "inSightAtEveryFrame": [
             true,
@@ -2006,12 +2006,12 @@
         "facingCosAtDefaultView": 0.7353,
         "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          0.6779,
-          0.7353
+          0.6818,
+          0.7364
         ],
         "facesDefaultCameraAtAnyMomentOfTheBeat": true,
-        "travelFromRestMm": 8.249,
-        "travelSpanMm": 8.249,
+        "travelFromRestMm": 9.909,
+        "travelSpanMm": 11.8,
         "facingAzimuthDeg": [
           [
             -44,
@@ -2027,7 +2027,7 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 6.574,
-            "travelSpanPx": 54.2
+            "travelSpanPx": 77.6
           },
           "390x844": {
             "facesCamera": true,
@@ -2037,14 +2037,14 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 2.827,
-            "travelSpanPx": 23.3
+            "travelSpanPx": 33.4
           }
         },
         "frames": {
           "count": 25,
           "fps": 30,
-          "leastFacingCos": 0.6783,
-          "mostFacingCos": 0.7353,
+          "leastFacingCos": 0.682,
+          "mostFacingCos": 0.7363,
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
         },
@@ -2059,13 +2059,13 @@
             48
           ],
           "leastFacingCos": [
-            0.6783,
-            0.7828,
-            0.8697,
-            0.9358,
-            0.9787,
-            0.9969,
-            0.9748
+            0.682,
+            0.7871,
+            0.8741,
+            0.9399,
+            0.9822,
+            0.9908,
+            0.9675
           ],
           "inSightAtEveryFrame": [
             true,
@@ -2165,12 +2165,12 @@
         "facingCosAtDefaultView": 0.3266,
         "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          0.3167,
-          0.3266
+          0.308,
+          0.3376
         ],
         "facesDefaultCameraAtAnyMomentOfTheBeat": true,
-        "travelFromRestMm": 9.737,
-        "travelSpanMm": 9.737,
+        "travelFromRestMm": 12.45,
+        "travelSpanMm": 14.668,
         "facingAzimuthDeg": [
           [
             -20,
@@ -2186,7 +2186,7 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 6.172,
-            "travelSpanPx": 60.1
+            "travelSpanPx": 90.5
           },
           "390x844": {
             "facesCamera": true,
@@ -2196,14 +2196,14 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 2.654,
-            "travelSpanPx": 25.8
+            "travelSpanPx": 38.9
           }
         },
         "frames": {
           "count": 25,
           "fps": 30,
-          "leastFacingCos": 0.3168,
-          "mostFacingCos": 0.3266,
+          "leastFacingCos": 0.308,
+          "mostFacingCos": 0.3376,
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
         },
@@ -2218,13 +2218,13 @@
             48
           ],
           "leastFacingCos": [
-            0.3168,
-            0.4353,
-            0.5471,
-            0.6489,
-            0.7378,
-            0.8106,
-            0.8649
+            0.308,
+            0.4281,
+            0.5416,
+            0.6452,
+            0.7354,
+            0.8089,
+            0.8628
           ],
           "inSightAtEveryFrame": [
             true,
@@ -2324,12 +2324,12 @@
         "facingCosAtDefaultView": 0.7335,
         "facesDefaultCamera": true,
         "facingCosOverBeat": [
-          0.643,
-          0.7335
+          0.6428,
+          0.7381
         ],
         "facesDefaultCameraAtAnyMomentOfTheBeat": true,
-        "travelFromRestMm": 7.533,
-        "travelSpanMm": 7.533,
+        "travelFromRestMm": 6.246,
+        "travelSpanMm": 7.096,
         "facingAzimuthDeg": [
           [
             -45,
@@ -2345,7 +2345,7 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 6.544,
-            "travelSpanPx": 49.3
+            "travelSpanPx": 46.4
           },
           "390x844": {
             "facesCamera": true,
@@ -2355,14 +2355,14 @@
             ],
             "insideCanvas": true,
             "pxPerMm": 2.814,
-            "travelSpanPx": 21.2
+            "travelSpanPx": 20
           }
         },
         "frames": {
           "count": 25,
           "fps": 30,
-          "leastFacingCos": 0.6437,
-          "mostFacingCos": 0.7335,
+          "leastFacingCos": 0.6431,
+          "mostFacingCos": 0.7376,
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
         },
@@ -2377,13 +2377,13 @@
             48
           ],
           "leastFacingCos": [
-            0.6437,
-            0.7532,
-            0.846,
-            0.9189,
-            0.9659,
-            0.9636,
-            0.9361
+            0.6431,
+            0.7522,
+            0.8441,
+            0.9016,
+            0.9244,
+            0.9221,
+            0.8949
           ],
           "inSightAtEveryFrame": [
             true,
@@ -2468,7 +2468,7 @@
           ],
           "tiedCells": 1,
           "deadCellsOverTheMainChamber": 1533,
-          "ofTheseInSightAndFacing": 606,
+          "ofTheseInSightAndFacing": 588,
           "deadCellsWithAPlace": 2034,
           "middleOfDeadCellsWithAPlace": [
             48.602,
