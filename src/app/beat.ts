@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useSyncExternalStore} from 'react';
+import {createContext,createElement,useContext,useEffect,useMemo,useSyncExternalStore,type ReactNode} from 'react';
 import {config,type Case} from './routes';
 import {control,heartHostId} from './sceneControls';
 import {BEAT_LENGTH_MS} from '../core/beat-length';
@@ -57,8 +57,8 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
   const stop=()=>{halt();unhear();unhear=()=>{}};
   // Where the line is and whether it runs, as the one transport payload.
   const tell=()=>control({transport:state.playing?'play':'pause',positionMs:Math.round(state.position),speed:state.speed});
-  const play=(on:boolean)=>{
-    halt();set({playing:on});
+  const play=(on:boolean,position?:number,speed?:number)=>{
+    halt();set({playing:on,...(position===undefined?{}:{position}),...(speed===undefined?{}:{speed})});
     if(on&&!follows&&typeof requestAnimationFrame==='function')frame=requestAnimationFrame(tick);
     tell();
   };
@@ -85,6 +85,13 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
     const again=()=>{told=true;play(state.playing)};
     host.addEventListener('priorbeat:drawn',again,{once:true});unhear=()=>{unfollow();host.removeEventListener('priorbeat:drawn',again)};
   };
+  const setSpeed=(speed:number)=>{set({speed});control({speed})};
+  // The wide strip's play, pause, scrub and speed writes use this same
+  // transport. Apply the visitor's intent before sending the single message:
+  // the scene may draw its answer synchronously inside dispatchEvent.
+  const command=(d:{transport?:'play'|'pause';positionMs?:number;speed:number})=>{
+    if(d.transport)play(d.transport==='play',d.positionMs,d.speed);else setSpeed(d.speed);
+  };
   return {
     setup,held,start,
     read:()=>state,
@@ -95,15 +102,27 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
     // and the new place go to the scene together, as the one transport payload, so
     // the scene draws one picture, at the new place.
     seek:(ms:number)=>{halt();set({playing:false,position:Math.round(Math.min(setup.duration,Math.max(0,ms)))});tell()},
-    setSpeed:(speed:number)=>{set({speed});control({speed})},
+    setSpeed,command,
     stop,
   };
 }
 export const useBeatState=(beat:Beat):BeatState=>useSyncExternalStore(beat.listen,beat.read,beat.read);
-// The one beat of a screen, for whichever bottom line the size mounts: made once per
-// case, stopped when the screen leaves. The line that mounts it starts it (BeatLine).
+// Product owns just the current continuous case visit, outside the per-screen
+// key. No case history, persistent storage, independent timer or copied clock.
+const VisitBeat=createContext<Beat|null>(null);
+export function BeatVisit({patient,restart,children}:{patient?:Case;restart:number;children:ReactNode}){
+  const held=beatHeld();
+  const beat=useMemo(()=>!patient||held?null:createBeat(beatSetup(patient),false),[patient?.slug,restart,held]);
+  useEffect(()=>()=>beat?.stop(),[beat]);
+  // A change into or out of a held address is a fresh strip even if the
+  // screen code did not change. There is no shared session on a held page.
+  return createElement(VisitBeat.Provider,{key:held?'held':'live',value:beat},children);
+}
+// A visit-owned listener outlives either strip. A standalone or held line
+// still owns (and cleans up) its local transport just as on first arrival.
 export function useBeat(patient?:Case):Beat{
-  const beat=useMemo(()=>createBeat(beatSetup(patient)),[patient?.slug]);
-  useEffect(()=>()=>beat.stop(),[beat]);
+  const visit=useContext(VisitBeat);
+  const beat=useMemo(()=>visit??createBeat(beatSetup(patient)),[visit,patient?.slug]);
+  useEffect(()=>()=>{if(!visit)beat.stop()},[beat,visit]);
   return beat;
 }

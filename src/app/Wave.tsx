@@ -1,10 +1,10 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {flushSync} from 'react-dom';
-import {config,screenPath,type Case} from './routes';
+import {config,demo,screenPath,type Case} from './routes';
 import {display} from '../copy/record';
 import css from '../ui/room.module.css';
 import {fixed,hairlineSource,type Marker} from './panelLayout';
-import {beatHeld,speeds} from './beat';
+import {beatHeld,speeds,useBeat} from './beat';
 import {followDrawn} from '../core/drawn-time';
 import {ResetView} from './hairlines/ResetView';
 import look from '../ui/beat.module.css';
@@ -13,7 +13,6 @@ import {leadTrace} from './beat-trace';
 
 const w=config.cases.wren;
 export const layerNames=['Wave','Scar','Channels','Vessels','Fat'];
-function control(detail:Record<string,unknown>){document.getElementById('priorbeat-heart')?.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}))}
 export {LayerIcon,Layers} from './LayerPanel';
 export function Findings({patient,layout,tail}:{patient:Case,layout?:Marker,tail?:React.ReactNode}) {
   const channel=w.channels[0];
@@ -33,23 +32,12 @@ export const schematic=leadTrace;
 // of `priorbeat:drawn` (`frame.timeMs`, not wrapped), and this line shows that time as a place in the beat. It keeps no clock of its
 // own. The read is src/core/drawn-time.ts, the one any part of the page uses.
 export function WaveTransport() {
-  const duration=w.patient.beatLength.value;const [position,setPosition]=useState(Number(w.playhead.position.value)),[speed,setSpeed]=useState(Number(w.playhead.speed.value)),[playing,setPlaying]=useState(()=>!beatHeld());
-  const time=useRef(position);time.current=position;
-  // The line plays from the moment it mounts and tells the scene so, with the event
-  // the beat line sends; held under a study frame and in the film (beatHeld). On a
-  // first load the scene may not be listening yet: it is told once more, where the
-  // line then stands, when the heart is first drawn. The scene starts its clock at
-  // the next animation callback after the event, so the line's own mark starts afresh too.
-  const live=useRef({playing,speed});live.current={playing,speed};
-  const mark=useRef(0);
-  useEffect(()=>{
-    if(beatHeld())return;
-    const tell=()=>{mark.current=0;control({transport:live.current.playing?'play':'pause',positionMs:Math.round(time.current),speed:live.current.speed})};
-    tell();
-    const host=document.getElementById('priorbeat-heart');
-    if(!host||host.dataset.heartReady==='true')return;
-    host.addEventListener('priorbeat:drawn',tell,{once:true});return()=>host.removeEventListener('priorbeat:drawn',tell);
-  },[]);
+  const beat=useBeat(demo),control=beat.command,duration=w.patient.beatLength.value;
+  const [position,setPosition]=useState(()=>beat.read().position),[speed,setSpeed]=useState(()=>beat.read().speed),
+    [playing,setPlaying]=useState(()=>!beatHeld()&&beat.read().playing);
+  // First arrival sends the seed (and retries on the first priorbeat:drawn if
+  // necessary); remounting an already started visit only reads its live place.
+  useEffect(()=>{beat.start()},[beat]);
   const percent=position/duration*100;
   useEffect(()=>{
     // The number, the marker and the scrubber show the time of the heart's last drawn picture, written to the page inside that
@@ -61,7 +49,7 @@ export function WaveTransport() {
   // The pointer over the axis (BeatAxis.tsx): the time under it at once; a press to a place, and the head glides there; a
   // drag, and it follows the hand. It keeps no time: the place shown is still the heart's drawn time, read above.
   const axis=useAxisPointer(duration);
-  function setPlay(v:boolean){setPlaying(v);control({transport:v?'play':'pause',positionMs:Math.round(time.current),speed})}
+  function setPlay(v:boolean){setPlaying(v);control({transport:v?'play':'pause',positionMs:Math.round(position),speed})}
   return <section className={css.waveTransport+' '+look.wave} aria-label="Wave playback study" {...fixed('chrome')} style={axisVars(position/duration,duration)} data-beat-glide={axis.glide&&!playing?'true':undefined} data-beat-over={axis.hover?'true':undefined} data-beat-press={axis.pressed?'true':undefined}><div className={css.rate}><span>{w.patient.restingRate.value}</span> {w.patient.restingRate.unit}<small>Resting rate</small></div>
     <div className={css.signal+' '+look.signal} {...axis.handlers}><div className={css.signalTitle}><span>Lead II <b>/</b> schematic trace</span>{/* The time's words change as it plays; its box does not: the longest time stands under it, unseen, in the same cell. */}<span className={css.readout+' '+look.time} data-follows-time="words"><span aria-hidden="true">{duration} ms</span><span>{Math.round(position)} ms</span></span></div>
     <div className={css.plot+' '+look.plot}><svg viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={schematic}/></svg><svg className={look.lit} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={schematic}/></svg>{/* The playhead: no words, one size, and a place that follows the time. */}<i data-follows-time="place" style={{left:percent+'%'}}/></div>
