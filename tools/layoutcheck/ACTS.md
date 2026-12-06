@@ -514,24 +514,52 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     - 1,000 ms between the held visit's two reads.
     - The whole bound for one cell, both visits together, is ruling 40's 180,000 ms, the same number and not a second
       one. Reaching it is unproven, in words that say the page did not answer inside the reading's bound.
-59. How the visits are made, and what waits (the lead, December 5, 2026, 9:36 PM and 9:43 PM MT).
+59. How the visits are made, and what waits (the lead, December 5, 2026, 9:36 PM, 9:43 PM, 9:50 PM and 10:03 PM MT).
     - The held visit is the kit's own second load in the same page (`reading-kit.mjs`, `load`). LIMIT, in every reason
       that passes or fails: the held visit is a second load in the page of the first, so what a page keeps between loads
       is carried into it.
-    - The reading runs at the pass's own jobs and asks for no other. The jobs figure is printed where it is handed to
-      the reading; as the kit stands it is not handed to a reading, and the reason says so and prints how many pages
-      stood open in the judge's browser when the visit began. No word of the reading turns on either.
+    - The reading runs at the pass's own jobs and asks for no other. The jobs figure is handed to the reading's visit
+      (`at.jobs`: the pass's figure on a screen of the product, 1 on a fixture page in a pass's self-test), kept in the
+      visit's own record and printed in every reason as "Jobs N", with how many pages stood open in the judge's browser
+      when the visit began. Where a caller hands none, the reason says the figure is not handed. No word of the reading
+      turns on either.
     - On the held side a node in or out while the visit waits is a void of the kit's, reported as unproven in the kit's
       words.
-    - AS IT STANDS, PART ONE: the kit names the level in every live address, so no free visit can be made yet; every
-      view with a canvas of the scene reads unproven, "the free visit was not free", and says why. The verdict, the
-      comparison and both visits are held without a browser against pages played in the test (`sharp.test.mjs`); the
-      held visit's looks and reads, and the views with no canvas of the scene, are held in a real browser on
-      `fixtures/sharp.html`. The pages that step (`sharpLater` in `fixtures/sharp.mjs`) are written and not judged.
-    - PART TWO, which waits for the judge owner's two changes (a live address with no level named; on the free first
-      load of a reading that declares it, nothing the watch counts voids, and each is counted and printed in the
-      audit): the free visit live, the pages that step, and the one line in `readings.mjs` that registers this reading.
-      Until that line stands, no pass runs this reading.
+    - THE FREE FIRST LOAD. The reading declares a free first load to the kit (`reading-kit.mjs`, `opened`, the option
+      `freeFirstLoad`): the first address names no level, the kit records that, and the kit names the level in the
+      second address itself. On the free first load nothing the kit's watch counts voids: not the step seen by the
+      level's two looks, and no counted change outside an act. What the watch counted there is given back by the kit's
+      second load (`left`: the counted changes, the changes of the label layer's word, whether the document was
+      replaced), kept in the visit's record and printed in every reason of a view that was left for a held load. On the
+      held load everything voids as ever.
+      What the figure means here: the kit gives what its watch counted since it last closed its books on that document,
+      which is the quiet before the reading or the quiet after the last act. This reading makes no act (ruling 53), so
+      it reads the figure as the count from the kit's quiet before the reading to the leaving of the free first load,
+      and the reason says so. It is not read as the document's whole count: what the page did before that quiet is not
+      in it.
+    - WHERE THE READING MEASURES: on both loads. The text under load is read on the free first load, once, at the end of
+      the looking; the text it is compared with is read on the held second load, twice. Nothing holds the page still on
+      the free load: the reading puts nothing into the page and stops nothing in it (ruling 53), and no counted change
+      voids there. What the read has instead: it is one call in the page, the census and the strings together, with no
+      wait inside it, so no script of the page runs between its first item and its last; the canvas is looked at before
+      it and after it, and where the ratio moved between those two looks the text is read once more and that read is
+      the one compared (where it moved during that read too, the cell is unproven); and it is taken only at the
+      lowest ratio of the basis, or after the wait that follows a step has run out with no further step.
+      LIMIT: between the look before the read and the read itself, and in anything but the ratio, a page that changes
+      its text at that moment is read as it stood in the one call; such a change shows as a difference, unless the
+      same item moves on the held page too (ruling 57).
+    - TWO VOIDS THE FREE FIRST LOAD KEEPS: the label layer's word changed outside an act, and the rest reader's look
+      after a wait at the leaving. Each stays a void of the kit's. The judge's seam (`readings.mjs`) then gives the cell
+      as unproven, with the kit's sentence first and what the voided reading said beside it; never failed.
+      Page, in a real browser: `word-changes`, the page of `blurs` whose label layer says another word at the step.
+      The reading itself says failed; the cell reads unproven. Its twin `blurs` fails.
+      LIMIT of the pages: none holds the void of the rest reader's look; that one is held by the judge owner's own
+      pages and tests alone.
+    - AS IT STANDS: the free visit is live, and the reading sharp registers 18 pages (`fixtures/sharp.mjs`, each a case of
+      `fixtures/sharp.html`). They are judged in a real browser by the reading's own suite and, through the one line of
+      `readings.mjs` that registers the reading, by every pass's self-test and by the judge owner's live fixture test
+      in a part of their own. Should a view's free address name the level all the same, the reading says "the free
+      visit was not free" and reads unproven; that word is held without a browser (`sharp.test.mjs`).
 60. A reading taken from the page never says not-applicable (the lead, December 5, 2026, 10:01 PM MT; it changes ruling
     54). Where the scene's host holds no canvas, the clause reads unproven in words of its own: nothing was read, and the
     reason says what was looked for (a canvas inside the element with the id `priorbeat-heart`, at the free visit's first
@@ -552,6 +580,9 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
 
 A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 76 pages
 (ruling 47). The judge owner's live fixture test judges the same 76 in a part of its own.
+
+It judges the pages of the reading `sharp` too, after these and in a part of their own (ruling 59); what those show and
+do not show stands in rulings 53 to 60.
 
 What it shows of the acts, on every pass: each of the four clauses satisfied and failed (the facing, the dimming, the
 pointer's light, the fold), and unproven or not applicable where a page is written so; the ink of a dimmed panel at the six

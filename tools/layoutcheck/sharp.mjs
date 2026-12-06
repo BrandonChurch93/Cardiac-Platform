@@ -10,6 +10,8 @@
 //      the first step; after a step seen, twice the basis's own figure). There, E ms after that first look, the text is read ONCE:
 //      the judge owner's census and, in the same call, the strings the census does not give. The canvas is looked at once more;
 //      where its ratio moved during the read, the text is read once again.
+//      The first load is a FREE FIRST LOAD, declared to the kit: its address names no level, and nothing the kit's watch counts
+//      there voids; what it counted is given back by the kit's second load and printed (ACTS.md, ruling 59).
 //   2. THE HELD VISIT, the kit's own second load in the same page, whose address names the level (reading-kit.mjs, load): its
 //      first look gives the view's top ratio. The text is read E ms after that look and once more SHARP.heldAgainMs later. Where
 //      the free visit showed no step against that top ratio, nothing is waited for and nothing read.
@@ -214,7 +216,13 @@ export function verdictOf(rec, reads, config, kitSpeaks = null) {
   const jobs = (rec.jobs === null || rec.jobs === undefined ? 'The jobs figure is not handed to a reading' : 'Jobs ' + rec.jobs) + '; ' + plural(rec.pagesOpen ?? 0, 'page') + ' stood open in the judge\'s browser when this visit began; no word of this reading turns on either (' + cite(59) + ').';
   const moments = free.firstCanvasMs === undefined ? 'The free visit\'s page began to load at ' + new Date(free.originMs).toISOString() + ' and was first looked at ' + r1(free.firstLookMs) + ' ms after that.'
     : 'The free visit\'s page began to load at ' + new Date(free.originMs).toISOString() + '; the first look that found the scene\'s canvas with a buffer and a box stood ' + r1(free.firstCanvasMs) + ' ms after that, and every wait counts from that look, not from the navigation (' + cite(58) + ').';
-  const tail = ' ' + jobs + ' ' + moments + ' ' + figures;
+  // What the kit's watch counted on the free first load, as its second load gives it back: printed, and void of nothing there (ruling 59).
+  // The kit's figure is what its watch counted since it last closed its books on that document: the quiet before the reading, or
+  // the quiet after the last act. This reading makes no act, so the figure is read as the count from that first quiet to the leaving.
+  const L = rec.left, watched = L ? 'On the free first load, from the kit\'s quiet before the reading to the leaving of that load (this reading makes no act, so that is the whole of its stay), the kit\'s watch counted ' + plural(L.changes ?? 0, 'change') + ' and ' + plural(L.words ?? 0, 'change') + ' of the label layer\'s word, and the document was ' + (L.replaced ? '' : 'not ') + 'replaced; '
+      + 'by this reading\'s declaration of a free first load a counted change voids nothing there, and on the held load everything voids as ever (' + cite(59) + ').'
+    : 'The free first load was not left for a second load, so what the kit\'s watch counted on it stands in the kit\'s record alone (' + cite(59) + ').';
+  const tail = ' ' + watched + ' ' + jobs + ' ' + moments + ' ' + figures;
   const NOLOAD = 'The judge made no load: it waited for the page to lower its own pixel ratio (' + cite(53) + ').';
   if (free.end === 'no host') return out('unproven', 'the page holds no element with the id ' + HOST + ' at the free visit\'s first look, so the scene\'s canvas cannot be told from another (' + cite(54) + ').' + tail);
   if (free.end === 'no canvas') {
@@ -288,9 +296,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms)), LATE = Symbol('late');
 export function visit(browser, where) { return visitWithin(browser, where, SHARP.reading); }
 export async function visitWithin(browser, where, {boundMs, closeMs}, {open = opened, act = work} = {}) {
   const started = new Date().toISOString(), state = {page: null, during: null, kept: [], late: false};
+  // A FREE FIRST LOAD, declared to the kit (reading-kit.mjs): the first address is the path as it came, with no level named.
   const run = open(browser, where, NAME, (page, save, kit) => {
     if (state.late) throw Error('the reading sharp was void before its page was handed over: nothing was done on it');
-    state.page = page; return act(page, save, where, configAsBuilt(), kit, state, browser); });
+    state.page = page; return act(page, save, where, configAsBuilt(), kit, state, browser); }, {freeFirstLoad: true});
   let timer; const first = await Promise.race([run, new Promise(r => { timer = setTimeout(() => r(LATE), boundMs); })]).finally(() => clearTimeout(timer));
   if (first !== LATE) return first;
   state.late = true; run.catch(() => {});
@@ -307,19 +316,24 @@ export const ioOf = (page, keep) => ({look: () => page.evaluate(LOOK), sleep: wa
 const LOOK = '(' + lookIn + ')(' + JSON.stringify(HOST) + ', ' + JSON.stringify(LEVEL.word) + ')';
 // The work on the kit's page: nothing is done to the page, so no act of the kit's is asked; the one second load is the kit's.
 async function work(page, save, where, config, {load}, state = {kept: []}, browser = null) {
-  const B = basisOf(config), F = SHARP;
   const keep = (suffix, what) => { const bytes = Buffer.from(JSON.stringify(what)), file = save(suffix, bytes); state.kept.push({name: file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')}); return file; };
-  const io = ioOf(page, keep);
-  const rec = {schema: 'cardiac-layout-sharp/1', viewport: [where.viewport.width, where.viewport.height], jobs: where.jobs ?? null, pagesOpen: browser?.contexts?.().reduce((n, c) => n + c.pages().length, 0) ?? null,
-    used: {everyMs: F.everyMs, firstStepMs: F.firstStepMs, afterStepMs: B.afterStepMs, heldAgainMs: F.heldAgainMs, rungPx: F.rungPx, boundMs: F.reading.boundMs, basis: B}, free: null, held: null};
+  keep('.record.json', await recordOf({io: ioOf(page, keep), where, config, load, state, pagesOpen: browser?.contexts?.().reduce((n, c) => n + c.pages().length, 0) ?? null}));
+}
+// The record of one cell: the free visit on the first load, then, where it has something to compare, the kit's second load
+// (which names the level) and the held visit on it. left: what the kit's watch counted on the first load, as its load gives it
+// back ({changes, words, replaced}); jobs: the figure the pass handed to the visit, or null.
+export async function recordOf({io, where, config, load, pagesOpen = null, state = {}}) {
+  const B = basisOf(config), F = SHARP;
+  const rec = {schema: 'cardiac-layout-sharp/1', viewport: [where.viewport.width, where.viewport.height], jobs: where.jobs ?? null, pagesOpen,
+    used: {everyMs: F.everyMs, firstStepMs: F.firstStepMs, afterStepMs: B.afterStepMs, heldAgainMs: F.heldAgainMs, rungPx: F.rungPx, boundMs: F.reading.boundMs, basis: B}, free: null, left: null, held: null};
   state.during = 'the free visit looked for the page\'s own step';
   rec.free = await freeVisit(io, F, B);
   if (rec.free.end === 'the lowest pixel ratio of the basis' || rec.free.end === 'a wait ran out') {
-    state.during = 'the held visit was loaded'; await load(where.path, {code: where.code});
+    state.during = 'the held visit was loaded'; const back = await load(where.path, {code: where.code}); rec.left = back?.left ?? null;
     state.during = 'the held visit was read';
     rec.held = await heldVisit(io, F, rec.free.E, top => !!rec.free.readAt && !rec.free.movedTwice && placeOf(rec.free.readAt, top, B.pixelRatios).at === 'rung');
   }
-  keep('.record.json', rec);
+  return rec;
 }
 
 export const reading = {name: NAME, clauses: [CLAUSE], fixtures: sharpFixtures, visit, judge};

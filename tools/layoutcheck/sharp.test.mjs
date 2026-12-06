@@ -11,13 +11,13 @@ import {quoteFinder} from './basis.mjs';
 import {root} from './bind.mjs';
 import {ACTS} from './acts.mjs';
 import {fixtureDir} from './fixtures/index.mjs';
-import {sharpFixtures, sharpLater} from './fixtures/sharp.mjs';
+import {sharpFixtures} from './fixtures/sharp.mjs';
 import {fixtureTuple} from './inventory.mjs';
 import {opened} from './reading-kit.mjs';
 import {serve} from './serve.mjs';
 import {readingVoid} from './tree.mjs';
 import {browserPath, launch} from './visit.mjs';
-import {SHARP, PROPS, basisOf, compareReads, freeVisit, heldVisit, ioOf, itemsOf, judge, pairWords, placeOf, reading, rungsBelow, standsOn, verdictOf, visitWithin} from './sharp.mjs';
+import {SHARP, PROPS, basisOf, compareReads, freeVisit, heldVisit, ioOf, itemsOf, judge, pairWords, placeOf, reading, recordOf, rungsBelow, standsOn, verdictOf, visitWithin} from './sharp.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText), B = basisOf(config);
 const props = {fontSize: '20px', fontWeight: '500', fontFamily: 'system-ui', fontStyle: 'normal', letterSpacing: 'normal', lineHeight: '26px', textTransform: 'none', color: 'rgb(243, 240, 233)',
@@ -238,6 +238,24 @@ test('sharp, the judge: the observation is the clause\'s own, with the basis fou
   assert.equal(a.result, 'unproven'); assert.equal(a.basis, undefined); assert.ok(a.reason.includes('nothing was read'), a.reason);
   assert.deepEqual(reading.clauses, ['performance/retain-text-sharpness-under-load']); assert.equal(reading.name, 'sharp');
 });
+// THE FREE FIRST LOAD (ACTS.md, ruling 59). The reading declares it to the kit and hands the path as it came; the kit's second
+// load is asked once, with the same path; what the kit's watch counted on the load just left, and the jobs figure, are kept in
+// the record and printed.
+test('sharp, the visit: the kit is asked for a free first load; the second load is the kit\'s, asked once; what its watch counted on the load left and the jobs figure are kept and printed', async () => {
+  const where = {id: 'x/wide', code: 'FX-1', path: '/x?case=a', origin: 'http://h', viewport: {width: 10, height: 10}, jobs: 3}; let asked = null;
+  await visitWithin({contexts: () => []}, where, {boundMs: 5000, closeMs: 100}, {open: async (browser, at, name, work, options) => { asked = {at, name, options}; return {id: at.id, load: {}, files: [], faults: []}; }});
+  assert.deepEqual(asked.options, {freeFirstLoad: true}); assert.equal(asked.name, 'sharp'); assert.equal(asked.at.path, '/x?case=a');
+  const free = played({at: t => t < 6000 ? 1 : t < 13000 ? 0.75 : 0.5}), held = played({named: true}), loads = []; let on = free;
+  const io = {look: () => on.io.look(), sleep: ms => on.io.sleep(ms), read: s => on.io.read(s)};
+  const rec = await recordOf({io, where, config, pagesOpen: 2, load: async (path, o) => { loads.push([path, o]); on = held; return {rest: {}, quiet: {}, left: {changes: 4, words: 0, replaced: false}}; }});
+  assert.deepEqual(loads, [['/x?case=a', {code: 'FX-1'}]]); assert.deepEqual(rec.left, {changes: 4, words: 0, replaced: false}); assert.equal(rec.jobs, 3); assert.equal(rec.pagesOpen, 2); assert.equal(rec.held.end, 'read');
+  const base = list('Heart rate', '72', 'Rhythm'), v = verdictOf(rec, {held: readOf(base), again: readOf(same(base)), free: readOf(same(base))}, config);
+  assert.equal(v.result, 'satisfied', v.reason);
+  for (const words of ['Jobs 3; 2 pages stood open', 'On the free first load, from the kit\'s quiet before the reading to the leaving of that load (this reading makes no act, so that is the whole of its stay), the kit\'s watch counted 4 changes and 0 changes of the label layer\'s word, and the document was not replaced', 'by this reading\'s declaration of a free first load a counted change voids nothing there', 'ACTS.md, ruling 59']) assert.ok(v.reason.includes(words), words + ' | ' + v.reason);
+  // No second load where the free visit has nothing to compare: the kit's count of the first load is then in the kit's record alone, and the reason says so.
+  on = played({inHost: 0}); const none = await recordOf({io, where, config, pagesOpen: 1, load: async () => { throw Error('no second load is asked'); }});
+  assert.equal(none.left, null); assert.equal(none.held, null); assert.ok(verdictOf(none, {}, config).reason.includes('The free first load was not left for a second load'), verdictOf(none, {}, config).reason);
+});
 test('sharp, the bound: a page that does not answer inside the reading\'s bound gives a fault in those words, and the visit returns', async () => {
   const where = {id: 'x/wide', code: 'FX-1', path: '/x', origin: 'http://h', viewport: {width: 10, height: 10}}, t0 = Date.now();
   const got = await visitWithin({contexts: () => []}, where, {boundMs: 150, closeMs: 100}, {open: () => new Promise(() => {})});
@@ -246,21 +264,28 @@ test('sharp, the bound: a page that does not answer inside the reading\'s bound 
   assert.deepEqual(well.faults, []);
 });
 
-// THE PAGES, IN A REAL BROWSER. Until the line of readings.mjs is written (ACTS.md, ruling 59) the reading is not on the judge's
-// list: its own visit is made and its own judge asked here, on the pages that need no free visit. The pages that step wait for
-// the judge owner's two changes (fixtures/sharp.mjs, sharpLater) and are named here as not yet judged.
+// THE PAGES, IN A REAL BROWSER. The reading's own visit is made and its own judge asked on every page of its list, whether or
+// not the reading stands on the judge's list (readings.mjs); the judge's own live test walks the same pages through its seam.
+// The kit's watch is held here too: a page that must pass or fail must not be void, since a void visit reads unproven in a pass.
 const have = existsSync(browserPath()), asked = process.env.LAYOUTCHECK_LIVE_FIXTURES === '1';
 const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1' : have ? false : 'no browser at ' + browserPath();
-test('sharp, in a real browser: every page of the reading that needs no free visit is judged as written (' + sharpFixtures.length + ' pages; ' + sharpLater.length + ' more wait for the free visit)', {skip, timeout: 600000}, async () => {
+test('sharp, in a real browser: every page of the reading is judged as written (' + sharpFixtures.length + ' pages)', {skip, timeout: 900000}, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-sharp-')), fx = await serve(fixtureDir), wrong = [], said = [], browser = await launch();
   try {
     for (const f of sharpFixtures) {
-      const tuple = fixtureTuple(f, config), at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000}, t0 = Date.now();
-      const record = await reading.visit(browser, at), took = Date.now() - t0;
+      const tuple = fixtureTuple(f, config), at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000, jobs: 1}, t0 = Date.now(); // jobs 1, as cli.mjs hands it on a fixture page
+      const record = await reading.visit(browser, at), took = Date.now() - t0, v = readingVoid(record);
       if (record.faults.length) { wrong.push(f.name + ': the visit had a fault: ' + record.faults.join('; ')); continue; }
       const stem = at.id.replaceAll('/', '-') + '.sharp', read = suffix => { const hit = readdirSync(dir).filter(n => n === stem + suffix); return hit.length ? readFileSync(join(dir, hit[0])) : null; };
-      const got = await judge({tuple, config, basis: quoteFinder(root), read, visit: record}), o = got[0], want = f.expect['retain-text-sharpness-under-load'], words = f.says?.['retain-text-sharpness-under-load'];
-      said.push(f.name + ' | ' + took + ' ms | the kit\'s watch: ' + (readingVoid(record)?.sentence ?? 'not void') + ' | ' + o.result + ': ' + o.reason);
+      const got = await judge({tuple, config, basis: quoteFinder(root), read, visit: record}), want = f.expect['retain-text-sharpness-under-load'], words = f.says?.['retain-text-sharpness-under-load'];
+      // A void of the kit's watch, as the judge's seam gives it (readings.mjs, judgeReadings): unproven, with the kit's sentence first and what the reading said kept beside it.
+      const own = got[0], o = v ? {result: 'unproven', reason: v.sentence + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + own.result + ': ' + own.reason} : own;
+      said.push(f.name + ' | ' + took + ' ms | the kit\'s watch: ' + (v?.sentence ?? 'not void') + ' | the reading itself: ' + own.result + ': ' + own.reason);
+      // The void the free first load keeps: the reading itself says failed, the row is named, and the cell is unproven, never failed.
+      if (f.name === 'sharp-word-changes-wide' && !(own.result === 'failed' && v?.voids.some(x => x.row === 'the label layer\'s word changed outside an act') && o.result === 'unproven')) wrong.push(f.name + ': wanted the reading itself to say failed and the kit\'s watch to void the free first load by the row of the label layer\'s word, got ' + own.result + ' and ' + JSON.stringify(v?.voids.map(x => x.row ?? x.sentence) ?? null));
+      if (v && want !== 'unproven') wrong.push(f.name + ': the kit\'s watch voided the visit of a page that must be judged ' + want + ': ' + v.sentence);
+      if (record.load?.level?.freeFirstLoad !== true || record.load?.level?.inTheAddress !== false || /[?&]tier=/.test(record.load?.askedPath ?? '')) wrong.push(f.name + ': the first load was not a free one: ' + JSON.stringify(record.load?.level) + ' at ' + record.load?.askedPath);
+      if (!o.reason.includes('Jobs 1; ')) wrong.push(f.name + ': the reason does not print the jobs figure handed to the visit: ' + o.reason);
       if (o.result === 'not-applicable') wrong.push(f.name + ': a reading taken from the page said not applicable (' + o.reason + ')');
       if (got.length !== 1 || o.result !== want) wrong.push(f.name + ': wanted ' + want + ', got ' + o.result + ' (' + o.reason + ')');
       else if (words && !o.reason.includes(words)) wrong.push(f.name + ': the reason does not hold "' + words + '": ' + o.reason);
@@ -275,7 +300,7 @@ test('sharp, in a real browser: every page of the reading that needs no free vis
 // ones the pass will make: the canvas found with its buffer and its box, the census and the strings beside it from one call,
 // every painted text item with its strings, the two reads at their ms, and what moves on the held page listed by the comparison.
 test('sharp, in a real browser: the held visit of a real page is looked at and read as written, and a held page whose ratio moves is seen to move', {skip, timeout: 300000}, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'layout-sharp-held-')), fx = await serve(fixtureDir), wrong = [], said = [], browser = await launch(), E = 300;
+  const dir = mkdtempSync(join(tmpdir(), 'layout-sharp-held-')), fx = await serve(fixtureDir), wrong = [], said = [], browser = await launch(), E = 1800; // a test's figure: the page not-taken steps 2,000 ms after its script began
   const page = (name, size) => ({name: 'sharp-held-' + name + '-' + size, size, path: '/sharp.html?case=readout-' + name});
   try {
     for (const [f, want] of [[page('steps', 'wide'), 'still'], [page('steps', 'phone'), 'still'], [page('clock', 'wide'), 'clock'], [page('not-taken', 'wide'), 'moves']]) {
@@ -297,6 +322,26 @@ test('sharp, in a real browser: the held visit of a real page is looked at and r
   } finally { await browser.close(); await fx.close(); }
   if (process.env.LAYOUTCHECK_ACTS_TIMES) console.log(said.join('\n'));
   assert.deepEqual(wrong, []);
+});
+
+// THE JOIN (ACTS.md, ruling 59). The reading stands on the judge's list by one line of readings.mjs, and its pages reach a pass's
+// self-test and the judge owner's live fixture test through that list alone: a part of their own, which is the whole list.
+test('sharp, the join: the reading stands on the judge\'s list by one line of readings.mjs; its pages are a part of their own there, and the whole list; ACTS.md names the count as the list stands', async () => {
+  const {allFixtures, checkReadings, fixtureParts, readings, readingsFor} = await import('./readings.mjs'), {inventory, knownClauses} = await import('./inventory.mjs'), {fixtures: theirs} = await import('./fixtures/index.mjs');
+  const lines = readFileSync(join(root, 'tools/layoutcheck/readings.mjs'), 'utf8').split('\n').filter(l => l.includes('sharp'));
+  assert.deepEqual(lines, ['  import(\'./sharp.mjs\'),'], 'readings.mjs holds one line that names this reading, in its list, and no other');
+  assert.ok(readings.includes(reading), 'the reading sharp is on the judge\'s list');
+  assert.equal(checkReadings(readings, knownClauses(inventory(config))), true);
+  assert.deepEqual(fixtureParts().filter(p => p.pages === sharpFixtures).map(p => p.name), ['the pages of the registered reading sharp']);
+  const all = allFixtures(), names = new Set(theirs.map(f => f.name));
+  for (const f of sharpFixtures) {
+    assert.ok(all.includes(f), f.name + ' is among the pages of a pass'); assert.deepEqual(readingsFor(f), [reading], f.name + ' names this reading and no other');
+    assert.ok(!names.has(f.name), f.name + ' is no name of the judge\'s own'); assert.ok(f.path.startsWith('/sharp.html?case=') && !f.path.includes('tier='), f.name + ': a page of fixtures/sharp.html, and its address names no level');
+    assert.deepEqual(Object.keys(f).filter(k => !['name', 'size', 'path', 'expect', 'says'].includes(k)), [], f.name + ' holds name, size, path, expect and says, and nothing else');
+  }
+  assert.equal(new Set(sharpFixtures.map(f => f.name)).size, sharpFixtures.length);
+  const md = readFileSync(join(root, 'tools/layoutcheck/ACTS.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.ok(md.includes('the reading sharp registers ' + sharpFixtures.length + ' pages'), 'ACTS.md names the pages the reading sharp registers, ' + sharpFixtures.length + ' as the list stands');
 });
 
 // ACTS.md holds the rulings this reading cites, by number, under the same head as the reading acts's; no reason cites a mail's minute.
