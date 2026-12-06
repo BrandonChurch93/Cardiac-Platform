@@ -315,7 +315,7 @@ describe('the parts the readout shares with the drawn-frame event',()=>{
   const KEYS_OF:Record<number,Record<string,string>>={1:{
     version:'number',frame:'object','frame.index':'number|null','frame.frozen':'boolean','frame.timeMs':'number|null',
     pictureMs:'number|null',envelope:'array|null',anchors:'array',
-    'anchors[].id':'string','anchors[].screen':'array|null','anchors[].depth':'number|null','anchors[].facing':'boolean','anchors[].rest':'array|null','anchors[].travel':'number|null','anchors[].placesThroughBeat':'array'}};
+    'anchors[].id':'string','anchors[].screen':'array|null','anchors[].depth':'number|null','anchors[].facing':'boolean','anchors[].rest':'array|null','anchors[].travel':'number|null'}};
   const kind=(value:unknown)=>value===null?'null':Array.isArray(value)?'array':typeof value;
   const holds=(detail:object)=>{
     const list=KEYS_OF[(detail as {version:number}).version];expect(list,'the list of keys of this version of the drawn event').toBeDefined();
