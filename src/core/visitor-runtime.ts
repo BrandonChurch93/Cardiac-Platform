@@ -11,6 +11,7 @@ import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {withChapterPainters} from '../site/chapter-painters/host';
 import {withFlowView} from './flow-view';
 import {withStructureView} from './structure-view';
+import {caseSurface,surfacePair} from './case-surface';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,measureHeart,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutRing,type ReadoutSources} from './scene-readout';
@@ -101,6 +102,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   canvas.setAttribute('aria-label','Atlas-derived beating heart. Drag to turn the study.');
   canvas.style.cssText='display:block;width:100%;height:100%;min-height:0;cursor:grab';
   let asked=askedOf(host,undefined);
+  const plane=caseSurface();plane.route({},asked,undefined,true);
+  let planeClock=()=>0,handOnPlane=()=>false;
   const floorEligible=()=>isFloorRoute(asked.screen,asked.section);
   // Where the heart is now: the application, the live section of the site, or the rest of the site (src/core/heart-zoom.ts). It
   // decides what a finger and the wheel do, and what the browser may do with a finger on the canvas (`touch-action`).
@@ -118,7 +121,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
     const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
-    return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked),config.heart.beat.restBpm,()=>chapterHeld());
+    return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked,{plane,ms:()=>planeClock(),hand:()=>handOnPlane()}),config.heart.beat.restBpm,()=>chapterHeld());
   },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];
   const dispose=()=>{for(const release of cleanup.splice(0).reverse())release();};
@@ -265,12 +268,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // `picturesDrawn`: the pictures this scene's step has drawn since it began (the readout's scene.drawn). Never set back. The
     // cards' picture and the draw that puts the stage back after it are not the page's pictures and are not counted.
     let wholeSurface=false,picturesDrawn=0;
-    const askLayers=()=>{
+    const askLayers=(direct=false)=>{
       // A move starts at this moment on the pictures' own clock: never before the picture last drawn (`draw`).
       const now=Math.max(pictureMs??-Infinity,callback??clock());
       // Nothing can be drawn yet, or the heart carries another case: no layer is asked, so the next one comes in from nothing.
       if(!tissue?.ready()){if(levels.ask(NO_LAYERS,now,'at once'))layersSettled=false;sayReady();return;}
-      const how:How=fixed!==null?'at once':reducedMotion()?'reduced':'moving';
+      const how:How=direct||fixed!==null?'at once':reducedMotion()?'reduced':'moving';
       if(levels.ask({state:asked.heartState??'',screen:asked.screen,section:asked.section,off:controls.state().layersOff,channel},now,how))layersSettled=false;
       sayReady();
     };
@@ -330,7 +333,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // does not wait on the visitor's hand: that is frame.atRest, false while a throw coasts, while the heart travels back to the
     // front, or while a zoom eases. Both are read from this scene's variables, never from a mark on the element.
     const settled=()=>{
-      if(!pictured||cardsOwed||!wholeSurface||!layersSettled||owed)return false;
+      if(!pictured||cardsOwed||!wholeSurface||!layersSettled||plane.moving()||owed)return false;
       const reason=layerReason();
       if(reason!==null&&REASON_CLASS[reason]!=='absent')return false;
       return shown!==null&&envelope.read(shown.key)!==null;
@@ -377,6 +380,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // 1:22 AM MT, 5 December 2026): two pictures drawn one after the other on a moving page never say one time.
     // `wanted`: a layer has asked for one more picture (the event in drawn-time.ts) since the last one began.
     let pictureMs:number|null=null,callback:number|null=null,wanted=false;
+    planeClock=()=>pictureMs??0;
+    let spotTurning=()=>false;
+    handOnPlane=()=>drag!==null||fingers.count()>0||spotTurning();
     /** After every drawn frame: one event on the heart's element for the label layer. The product reads the event, never the readout. */
     const drawn=()=>{
       shown=envelopeInput();
@@ -599,6 +605,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // `data-rendered-state` stays "study" (lead, 12:58 AM MT, 5 December 2026): what the tissue shows is said by `data-tissue-layers`.
     const beat=(event?:Event)=>{
       const previous=asked;asked=askedOf(host,(event as CustomEvent<unknown>|undefined)?.detail);
+      const cause=(event as CustomEvent<{navigationCause?:unknown}>|undefined)?.detail?.navigationCause;
+      const direct=cause!=='pointer'||fixed!==null||!pictured||reducedMotion();
+      plane.route(previous,asked,cause,direct);
       if(previous.screen!==asked.screen||previous.caseId!==asked.caseId||previous.section!==asked.section)
         light?.screenChanged(element=>element.isConnected);
       receipt.begin(asked.caseId,asked.screen,asked.heartState);
@@ -607,7 +616,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const picked=((event as CustomEvent<unknown>|undefined)?.detail as {channel?:unknown}|null|undefined)?.channel;
       channel=typeof picked==='string'?picked:host.dataset.channel??'';
       if(cardsAreOwed())cardsOwed=true;
-      prepareLayers();askLayers();
+      prepareLayers();askLayers(direct&&surfacePair(previous,asked));
+      if(surfacePair(previous,asked))wanted=true;
     };
     host.addEventListener('priorbeat:scene',beat);cleanup.push(()=>host.removeEventListener('priorbeat:scene',beat));beat();
     const ro=new ResizeObserver(fit);cleanup.push(()=>ro.disconnect());ro.observe(host);
@@ -641,7 +651,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // A thrown heart coasting, or on its way back to the front: a picture each time one is due, on a held page too (`lastTurn`).
       // The zoom on its way back to the approved view is drawn the same way, with the turn.
       // A layer on its way is drawn the same way, a picture each time one is due (`lastTurn` is the time of the last such picture).
-      const turning=turn.moving(),zooming=zoom.moving(),layering=!layersSettled,travelling=turning||zooming||layering;
+      const turning=turn.moving(),zooming=zoom.moving(),layering=!layersSettled,travelling=turning||zooming||layering||(plane.moving()&&!handOnPlane());
       // The pointer's light is worked out here, once a callback. On a held page a change in it is drawn as it comes, a picture each time one is due.
       if(light?.frame(now))lampDirty=true;
       // The ring after the light, from what the light found. A picture is owed to it as one is to the lamp.
@@ -796,6 +806,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const report=pressReport((name,detail)=>{if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')host.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}));});
       let pressed:{contains?(other:unknown):boolean}|null=null;
       const spots=spotPress({azimuth:()=>core.azimuth,begin:since=>{const id=report.open();if(id!==null)report.end(id,'turned',spotTime);turn.grab();turn.track(core.azimuth,since);},turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},press=>turnPerPx(press.clientY));
+      spotTurning=spots.turning;
       type Spot={getAttribute?(name:string):string|null;contains?(other:unknown):boolean};
       const spotOf=(e:Event):Spot|null=>{const target=e.target as {closest?(selector:string):unknown}|null;return typeof target?.closest==='function'?(target.closest(SPOT_SELECTOR) as Spot|null)??null:null;};
       const onSpot=(e:Event)=>spotOf(e)!==null;
