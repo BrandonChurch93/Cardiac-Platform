@@ -1,6 +1,7 @@
 // The pages of the reading "acts" (acts.mjs) and what each must be judged as. All are fixtures/acts.html; ?case= names what the
 // page does. Every clause the reading owns is bitten both ways: a page that must pass (or be let off) and its twin that must fail.
 // A clause not named for a page is not asserted there. `says`: words the reason of that clause must hold.
+import {actsVoidFixtures} from './acts-void.mjs';
 const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 export const hover = 'hover-panel-facing', dim = 'other-panels-dim', light = 'pointer-light-on-tissue-and-nearest-glass', fold = 'oldest-fold-on-overflow';
 // The address says whether the page gives the scene's readout (the judge owner's rule for every fixture page, live.test.mjs: "the
@@ -160,7 +161,10 @@ export const actsFixtures = [
   // BELOW MEDIUM, A CHIP WITH THE VERY WORDS OF ONE THAT STOOD BEFORE THE PRESS (ACTS.md, ruling 51): it may have stayed or may
   // have come as that one left, and the judge cannot tell, so it has not seen that no chip stands for the panel: unproven.
   // Twin: restated at phone above, where the panel leaves and no chip stands after the press at all, failed.
-  fx('chip-returns', 'phone', {[fold]: U}, {[fold]: 'a chip stands there after the press with the very words "Findings +" that a chip carried before it: the judge cannot tell a chip that came from one that stayed'})
+  fx('chip-returns', 'phone', {[fold]: U}, {[fold]: 'a chip stands there after the press with the very words "Findings +" that a chip carried before it: the judge cannot tell a chip that came from one that stayed'}),
+  // A VOID VISIT PROVES NOTHING (ACTS.md, ruling 61): the page of no-panel with a visit that is void. Its row stands in a file of
+  // its own (fixtures/acts-void.mjs) and is an entry of this list, so that every pass and both live tests judge it.
+  ...actsVoidFixtures
 ];
 
 // THE PAGES THE READING REGISTERS (ACTS.md, ruling 47): the whole list above, every page of it, and no shorter one. They are

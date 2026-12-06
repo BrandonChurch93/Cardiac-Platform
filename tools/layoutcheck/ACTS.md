@@ -568,18 +568,36 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     - Not-applicable is kept for what the config's own words rule out. This clause has no such case, so the reading
       never says it: the word does not stand in `sharp.mjs`, and a test holds that.
     - Why. By the judge's own rule (`judge.mjs`, the load fault "no visible heart canvas") every view must hold a
-      visible canvas of the scene, so a view without one has already failed `application-runs`. And the judge owner's
-      seam (`readings.mjs`) leaves a not-applicable observation standing where a reading's visit is void, because what
-      is not applicable by the config's own words was never read from the page; this reading's word was read from the
-      page, and so must not be that one.
+      visible canvas of the scene, so a view without one has already failed `application-runs`. And a word read from
+      the page is never the config's own word that a clause does not apply. When this ruling was made the judge owner's
+      seam (`readings.mjs`) left a not-applicable observation standing where a reading's visit was void. It no longer
+      does: on a void or unstated visit every observation of a reading reads unproven, not-applicable too (ruling 61).
     - Pages, in a real browser: `no-canvas` at wide and phone, `other-canvas` (one canvas elsewhere on the page) and
       `no-canvas-speaks` (the readout gives a `canvas.pixelRatio` all the same): each unproven. Before this ruling the
       first three read not applicable.
+61. A void visit proves nothing (the lead, December 6, 2026, 5:29 AM, 5:36 AM and 6:22 AM MT). A not-applicable that was
+    decided from what a void visit showed is unproven.
+    - What the seam does (`readings.mjs`, judgeReadings): where a reading's own visit is void, or the label layer had no
+      word at a look before the reading read (unstated), every observation the reading returned for the view reads
+      unproven: satisfied, failed and not-applicable alike. The kit's sentence stands first and what the reading said is
+      kept beside it. Before this ruling a not-applicable observation was left standing there.
+    - Why. Every not-applicable this reading can say is decided from what its visit showed: no panel at rest, every
+      panel flat at rest, never two panels at once, no press opened a panel, none opened beyond the caps. In the pass of
+      December 6, 2026 on c1134a6 every visit of this reading was void, and 56 of its observations read not applicable.
+    - Not changed: the judge's own keep for its own three visits (`tree.mjs`, applyVoid and applyUnstated) still leaves a
+      not-applicable observation of `judge.mjs` standing where one of them is void.
+    - A named limit: the seam does not tell a not-applicable decided from the config's words from one decided from the
+      visit. A reading that one day says the first on a void visit reads unproven there too.
+    - Pages, in a real browser, through the seam: `no-panel-pending` at wide (`fixtures/acts-void.mjs`), the page of
+      `no-panel` whose label layer says "pending" from the reset key on, so that the kit's wait for rest runs out: the
+      four clauses unproven, three of them with the words "The voided reading said not-applicable". Its twin, `no-panel`
+      at wide, whose visit is not void: the same three not applicable. On the old seam the first page read not
+      applicable three times.
 
 ## What a pass's self-test shows of the acts, and what it does not
 
-A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 76 pages
-(ruling 47). The judge owner's live fixture test judges the same 76 in a part of its own.
+A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 77 pages
+(ruling 47). The judge owner's live fixture test judges the same 77 in a part of its own.
 
 It judges the pages of the reading `sharp` too, after these and in a part of their own (ruling 59); what those show and
 do not show stands in rulings 53 to 60.
@@ -588,14 +606,14 @@ What it shows of the acts, on every pass: each of the four clauses satisfied and
 pointer's light, the fold), and unproven or not applicable where a page is written so; the ink of a dimmed panel at the six
 known opacities (0.5, 0.8 and 1, on flat panels and on turned ones), each held to its own figure; a press that asks for a
 download, refused and counted; a press that moves the address, counted and the page loaded again; and the page that gives no
-readout, unproven in those words. A pass stops at the self-test if one page of the 76 is judged otherwise than written.
+readout, unproven in those words. A pass stops at the self-test if one page of the 77 is judged otherwise than written.
 
 What it does not show: the 16 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
 address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
 real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
 them. Nor does it show the page that never answers (ruling 40): that one too is judged by the acts' own suite alone.
 It costs time: the 45 pages the list held before ruling 41 took 348 to 361 s in the judge owner's live test on the builder's
-machine (December 5, 2026); the 76 it holds now have not been timed there; and a pass's self-test carries them every time.
+machine (December 5, 2026); the 77 it holds now have not been timed there; and a pass's self-test carries them every time.
 
 ## The heart's box, and a held frame
 

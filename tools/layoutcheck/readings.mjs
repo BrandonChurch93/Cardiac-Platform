@@ -203,11 +203,13 @@ export async function judgeReadings({dir, record, tuple, config, configText, bas
     // THE WATCH ROUND ITS WORK (tree.mjs, readingVoid). Where this reading's own visit is void (a wait that ran out before the
     // reading or after one of its acts, a counted change outside every act, the document replaced outside them), every clause
     // and part it spoke for reads unproven with the sentence, and what it said is kept beside it. It touches no other reading
-    // and nothing judge.mjs said. What is not applicable by the config's own words was never read from the page, and stays.
+    // and nothing judge.mjs said. A void visit proves nothing (lead, 6 December 2026, 5:29 AM, 5:36 AM and 6:22 AM MT; ACTS.md,
+    // ruling 61): what the reading said is unproven whatever it said, not applicable too, since a reading says that from what
+    // its visit showed. The judge's own keep for its own visits (tree.mjs, applyVoid and applyUnstated) is not changed here.
     // UNSTATED (tree.mjs, readingUnstated; lead, 5 December 2026, 9:51 AM MT). Where the label layer had no word at a look before
     // this reading read, its clauses and parts read unproven with that sentence: not void, and not a pass. A void speaks first.
     const v = asked && own ? readingVoid(own) : null, u = asked && own ? readingUnstated(own) : null;
-    const held = o => (!v && !u) || o.result === 'not-applicable' ? o
+    const held = o => (!v && !u) ? o
       : v ? {...o, result: 'unproven', reason: v.sentence + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + o.result + ': ' + o.reason, facts: {...o.facts, voided: {by: v.voids.map(x => x.sentence), said: o.result}, ...(u ? {unstated: {by: u.unstated.map(x => x.sentence), said: o.result}} : {})}}
       : {...o, result: 'unproven', reason: u.sentence + '. A reading begins only at rest, and rest is not known ' + unstatedWhere(u.unstated.map(x => x.sentence)) + ', so the clause is unproven. The reading said ' + o.result + ': ' + o.reason, facts: {...o.facts, unstated: {by: u.unstated.map(x => x.sentence), said: o.result}}};
     for (const o of got) {
