@@ -1,6 +1,6 @@
 import React from 'react';
 import {config,sections,sectionPath,screenPath,byCode,demo,word,type Section} from '../app/routes';
-import {fill,metricAt} from '../copy/record';
+import {display,fill,metricAt} from '../copy/record';
 import {RecordPane} from '../app/Workspace';
 import {CaseContext} from '../app/SessionPanels';
 import {approvedPlan} from '../app/caseSession';
@@ -13,6 +13,13 @@ import {useBand} from '../app/useBand';
 type Props={active:Section,slot:(el:HTMLElement|null)=>void,open:(invoker:HTMLButtonElement)=>void,play:()=>void,nativeOpening?:boolean};
 const labels=['Introduction','Acquisition','Structure','Rhythm','Flow','Planning','Case record','Handoff'];
 const links=['IN-2','TW-1','FI-9','FI-4','FI-7','PL-2','HO-2','IN-2'];
+const caseFigures=[['slices','Scan slices'],['points','Test points'],['found','Loops found'],['lines','Treatment lines'],['after','Loops after treatment']] as const;
+function CaseFigures({section}:{section:Section}){
+  const values=section.values!;
+  return <dl className="pb-case-figures" aria-label="Recorded case figures">{caseFigures.map(([key,label])=><div key={key}>
+    <dt>{label}</dt><dd>{display(metricAt(values[key]!))}{key==='lines'&&<small> / {display(metricAt(values.length!))}</small>}</dd>
+  </div>)}</dl>;
+}
 export function OpeningNotice(){
   return <details data-native-demo="" suppressHydrationWarning className={css.nativeDemo} onKeyDown={e=>{
     if(e.key==='Escape'&&e.currentTarget.open){e.currentTarget.open=false;e.currentTarget.querySelector('summary')?.focus({preventScroll:true});}
@@ -38,7 +45,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
       <div className={css.chapterCopy}><div className={css.eyebrow}><i className={css.light}/> {String(i+1).padStart(2,'0')} <b>/</b> {labels[i]}</div>
         {i===0?<h1 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
         <p>{s.code==='S-7'?word('demo-data-site'):fill(s.line,s.values)}</p>
-        {s.code==='S-7'&&<dl className={css.numbers}>{[['slices','Scan slices'],['points','Test points'],['found','Loops found'],['lines','Treatment lines'],['after','Loops after']].map(([key,label])=><div key={key}><dt>{label}</dt><dd>{String(metricAt((s.values as Record<string,string>)[key]).value)}{key==='lines'&&<small> / {String(metricAt(s.values!.length!).value)} mm</small>}</dd></div>)}</dl>}
+        {s.code==='S-7'&&<CaseFigures section={s}/>}
         {s.code==='S-6'&&<div className={css.embedded+' pb-preview'}><small>{word('live-application')}</small><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/><button className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div>}
         <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>
         {i===7&&<p className={css.footline}>{config.brand.footLine}</p>}

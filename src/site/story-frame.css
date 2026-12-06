@@ -56,3 +56,58 @@
     height: calc(100% - 102px);
   }
 }
+
+/* The seventh chapter is the case record, not another specimen close-up.
+   The resting heart occupies the upper corner; the figures own the width. */
+.pb-story #s-7 > :first-child { width: 100%; max-width: none; }
+.pb-story #s-7 h2 { max-width: 14ch; font-size: clamp(48px, 4.8vw, 88px); }
+.pb-story[data-active-section="S-7"] > .pb-frame {
+  align-items: flex-start;
+  padding: max(85px, 10svh) 11% 0 0;
+}
+.pb-story[data-active-section="S-7"] > .pb-frame > figure[class] {
+  align-self: flex-start;
+  width: 37%;
+  height: 40svh;
+}
+.pb-story .pb-case-figures {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: clamp(36px, 6svh, 72px) 0 0;
+  border-block: 1px solid var(--line);
+}
+.pb-case-figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(15px, 1.8vw, 34px) 12px;
+}
+.pb-case-figures > div + div { border-left: 1px solid var(--line); padding-left: clamp(16px, 2.3vw, 44px); }
+.pb-case-figures > div:first-child { padding-left: 0; }
+.pb-case-figures dt { font-size: max(clamp(14px, 1.15vw, 22px), var(--text-min)); color: var(--muted); }
+.pb-case-figures dd {
+  margin: 0;
+  font-size: clamp(52px, 6.6vw, 134px);
+  font-weight: 440;
+  line-height: 1;
+  letter-spacing: -.065em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pb-story .pb-case-figures small { font-size: max(clamp(13px, 1vw, 19px), var(--text-min)); letter-spacing: 0; }
+.pb-case-figures > :last-child dd { color: var(--accent); }
+@media (max-width: 650px) {
+  .pb-story #s-7 { padding: max(154px, 19svh) 18px 70px; }
+  .pb-story #s-7 > :first-child { padding: 0; background: transparent; }
+  .pb-story #s-7 h2 { max-width: 8ch; font-size: clamp(40px, 10vw, 56px); }
+  .pb-story #s-7 > div > p { max-width: 24ch; }
+  .pb-story[data-active-section="S-7"] > .pb-frame { padding: 145px 0 0; }
+  .pb-story[data-active-section="S-7"] > .pb-frame > figure[class] { width: 42%; height: 21svh; }
+  .pb-story .pb-case-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; border-bottom: 0; }
+  .pb-case-figures > div, .pb-case-figures > div + div { gap: 3px; padding: 10px 0 9px; border-bottom: 1px solid var(--line); border-left: 0; }
+  .pb-case-figures > div:nth-child(even) { padding-left: 15px; border-left: 1px solid var(--line); }
+  .pb-case-figures > div:last-child { grid-column: 1 / -1; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 14px; }
+  .pb-case-figures dd { font-size: clamp(44px, 12vw, 62px); }
+}
