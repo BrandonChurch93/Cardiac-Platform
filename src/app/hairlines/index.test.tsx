@@ -1,10 +1,18 @@
 import {readFileSync} from 'node:fs';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {expect, it} from 'vitest';
+import {afterEach, expect, it} from 'vitest';
+import {PRESS, PRESS_END} from '../../core/drawn-time';
 import {TOUCH_ACTION} from '../../core/heart-zoom';
 import {config} from '../routes';
-import {HairlineLayer} from './index';
+import {drawnFor, fixture} from './fixtures';
+import {drawnEvent} from './frame';
+import {HairlineLayer, start} from './index';
+import type {LabelSpec} from './labels';
+import {arrivalMs} from './motion';
+import {pressRow} from './press';
+import {standIn, type StandIn} from './stand-in-page';
+import {wordAttribute} from './word';
 
 const sheet = readFileSync('src/app/hairlines/hairlines.module.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const source = readFileSync('src/app/hairlines/index.tsx', 'utf8');
@@ -219,7 +227,7 @@ it('writes the word and never takes it off: at each picture, at a picture withou
   // A picture with no envelope, or with no time: nothing is laid out.
   expect(source).toMatch(/function blank\(\) \{[\s\S]*?laidOut = false;[\s\S]*?say\(\);\s*\}/);
   // The last thing a picture does, after every part is painted and before the next picture is asked for.
-  expect(source).toMatch(/reach\(\);\s*laidOut = true; rowsOwed = wider && sources\.length > 0; pictureAt = now;\s*\/\/[^\n]*\n\s*resting = [^\n]*\n\s*say\(\);\s*\/\/ While anything of the layer's own is still moving/);
+  expect(source).toMatch(/reach\(\);\s*laidOut = true; rowsOwed = wider && sources\.length > 0;\s*\/\/[^\n]*\n\s*resting = [^\n]*\n\s*say\(\);\s*\/\/ While anything of the layer's own is still moving/);
   // A change of screen: no picture has been laid out for the new one.
   expect(source).toMatch(/if \(changed \|\| first\) \{ laidOut = false; rowsOwed = rowsInPage\(\); \}/);
   expect(source).toMatch(/fit\(\);\s*say\(\);\s*ask\(\);/);
@@ -269,4 +277,86 @@ it('counts a pointer\'s rest toward the word where that rest will bring a label:
   expect(source).toMatch(/resting = !frozen && hover\.id !== null && !selected\.has\(hover\.id\) && now - hover\.since < timings\.dwell;\s*say\(\);/);
   // A picture without an envelope lays nothing out: no rest is counted from it.
   expect(source).toMatch(/laidOut = false; rowsOwed = rowsInPage\(\); resting = false;\s*say\(\);/);
+});
+
+// The lead, 5:50 PM MT, 5 December 2026: "from the moment a press is reported to the layer until a picture has drawn that press's dot,
+// the press is answering, whatever the last picture's time; from then on `still` is asked with the time of the last picture that drew
+// it." Found by the answer smoke (phone, wave running, finger): the layer was handed the down later than the down's time after the
+// browser's stamp, and said `held` while no picture had yet drawn the dot.
+// The layer's own code on a stand-in page (stand-in-page.ts), as in layer.test.ts. No reading of the product in a browser is made here.
+const f = fixture('wide'), tick = 1000 / 60;
+const fi4 = config.screens.find(s => s.code === 'FI-4')!;
+const hairlines = config.layout.hairlines as {labels?: Record<string, LabelSpec[]>};
+let page: StandIn | null = null, layer: ReturnType<typeof start> | null = null;
+afterEach(() => { layer?.stop(); page?.leave(); layer = page = null; delete hairlines.labels; });
+
+/** One picture of the heart as it rests, at `now` on the page's clock, as the scene's event carries it. */
+const picture = (p: StandIn, now: number) => { const raw = drawnFor(f, 0); p.send(drawnEvent, {...raw, pictureMs: now, frame: {...raw.frame, timeMs: now}}); };
+const word = (p: StandIn) => p.root.getAttribute(wordAttribute);
+/** The dot of the pressed spot as it is in the page: its radius and strength, or null where it is not there. */
+const dotOf = (p: StandIn) => { const dots = p.root.querySelectorAll('[data-hairline-part]').filter(d => d.getAttribute('data-hairline-part') === 'dot' && d.getAttribute('data-hairline-id') === 'wall-thinnest'); return dots.length ? dots.map(d => d.getAttribute('r') + ' ' + d.getAttribute('fill-opacity')).join() : null; };
+/** A screen with one label at rest and one that waits to be asked for, whose spot can be pressed; pictures until the first stands. Only the test's own config is changed. */
+const stoodWithASpot = () => {
+  hairlines.labels = {'FI-4': [{id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'}, {id: 'wall-thinnest', anchor: 'wall-thinnest', value: 'cases.wren.wall.thinnest', show: 'dwell'}]};
+  const p = page = standIn(f.viewport, true);
+  layer = start(p.root as unknown as HTMLDivElement, p.svg as unknown as SVGSVGElement, p.words as unknown as HTMLDivElement);
+  layer.show('FI-4', fi4.heartState);
+  let last = 0;
+  for (let now = 0; now <= arrivalMs('draw') + 2 * tick; now += tick) picture(p, last = now);
+  expect(word(p)).toBe('held');
+  expect(dotOf(p)).toBe(null);
+  return {p, last};
+};
+const press = (p: StandIn, pageMs: number) => p.send(PRESS, {version: 1, pointerId: 1, spot: 'wall-thinnest', pointer: 'touch', pageMs});
+
+it('says pending for a press handed to it later than the down\'s time after its stamp, from the report until the first picture after it, and held after that picture', () => {
+  const {p, last} = stoodWithASpot();
+  // The browser stamped the down two down times before the last picture; pictures have been drawn since, and only now is the layer told.
+  press(p, last - 2 * pressRow.downMs);
+  expect(dotOf(p)).toBe(null);
+  expect({afterTheReport: word(p)}).toEqual({afterTheReport: 'pending'});
+  // The first picture after the report draws the dot whole, pressed as far as the down goes: the product's answer. From there it stands.
+  picture(p, last + tick);
+  const first = dotOf(p);
+  expect(first).not.toBe(null);
+  expect({afterTheFirstPicture: word(p)}).toEqual({afterTheFirstPicture: 'held'});
+  picture(p, last + 2 * tick);
+  expect(dotOf(p)).toBe(first);
+  expect(word(p)).toBe('held');
+});
+
+it('says pending for a press handed to it in time until the down has run in a picture, as before', () => {
+  const {p, last} = stoodWithASpot(), down = last + 1;
+  press(p, down);
+  expect(word(p)).toBe('pending');
+  const said: [number, string | null, string | null][] = [];
+  for (let now = last + tick; now <= down + pressRow.downMs + 3 * tick; now += tick) { picture(p, now); said.push([now, word(p), dotOf(p)]); }
+  expect(said.every(([, , dot]) => dot !== null)).toBe(true);
+  expect(said.filter(([now]) => now - down < pressRow.downMs).length).toBeGreaterThan(0);
+  expect(said.filter(([now]) => now - down < pressRow.downMs).map(([, w]) => w).filter(w => w !== 'pending')).toEqual([]);
+  expect(said.filter(([now]) => now - down >= pressRow.downMs).map(([, w]) => w).filter(w => w !== 'held')).toEqual([]);
+  // Once the word is held the dot is the same in the next picture.
+  expect(said.at(-1)![2]).toBe(said.at(-2)![2]);
+});
+
+it('says pending for the end of a press handed to it late, until the picture in which it forgets the answer', () => {
+  const {p, last} = stoodWithASpot(), down = last + 1;
+  press(p, down);
+  let now = last;
+  // Held down for longer than the down and the release together.
+  for (now += tick; now <= down + pressRow.downMs + pressRow.releaseMs + 4 * tick; now += tick) picture(p, now);
+  now -= tick;
+  expect(word(p)).toBe('held');
+  // The browser stamped the end more than the release's time before the last picture; only now is the layer told.
+  p.send(PRESS_END, {version: 1, pointerId: 1, spot: 'wall-thinnest', pointer: 'touch', pageMs: now - pressRow.releaseMs - tick, why: 'left'});
+  expect({afterTheReport: word(p)}).toEqual({afterTheReport: 'pending'});
+  const said: [string | null, boolean][] = [];
+  for (let n = 0; n < 600 && said.at(-1)?.[0] !== 'held'; n++) { now += tick; picture(p, now); said.push([word(p), dotOf(p) !== null]); }
+  // Pending in every picture that still has the dot, then held in the first that has forgotten it, with the dot out of the page.
+  expect(said.length).toBeGreaterThan(1);
+  expect(said.slice(0, -1).map(([w]) => w).filter(w => w !== 'pending')).toEqual([]);
+  expect(said.filter(([, dot]) => dot).map(([w]) => w).filter(w => w !== 'pending')).toEqual([]);
+  expect(said.at(-1)).toEqual(['held', false]);
+  picture(p, now + tick);
+  expect([word(p), dotOf(p)]).toEqual(['held', null]);
 });

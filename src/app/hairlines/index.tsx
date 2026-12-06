@@ -68,8 +68,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
   let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
-  /** For the layer's word: whether the last picture was laid out, whether a row's line is owed, and that picture's time. */
-  let laidOut = false, rowsOwed = false, pictureAt = 0;
+  /** For the layer's word: whether the last picture was laid out, and whether a row's line is owed. */
+  let laidOut = false, rowsOwed = false;
   /** For the layer's word: in the last picture a pointer rested on a spot, its time not yet run out, and that rest will bring its label. */
   let resting = false;
   /** A scroll has asked for a picture and none has come since: the word is pending meanwhile. */
@@ -80,6 +80,14 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   const selected = new Set<string>();
   /** The presses being answered, by spot; how each one's dot looks in this picture; and the dot of one whose label is not in the page. */
   const answers = new Map<string, Answer>(), answered = new Map<string, DotLook>(), lone = new Map<string, SVGCircleElement>();
+  /**
+   * For the layer's word: the time of the last picture that drew each answer's dot (where its tissue is turned away,
+   * that took it in and had no dot to draw). A press no picture has drawn yet has none, and is being answered whatever
+   * the time of the last picture: the layer may be told of a press later than the down's own time after its stamp, and
+   * the picture before the telling knows nothing of it.
+   */
+  const drawnAt = new Map<string, number>();
+  const answering = () => [...answers].some(([id, answer]) => { const at = drawnAt.get(id); return at === undefined || !still(answer, at); });
   /** How the last press that ended came to its end: a pointer's click opens a label only after "lifted". */
   let lastEnd: Parameters<typeof selects>[1] = null;
   const unanswered = {opens: false, own: 0};
@@ -208,7 +216,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    */
   const say = (soon = false) => {
     const word: Word = soon || (askedAtScroll && sceneThere()) ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: rowsOwed || selected.size > 0 || labels.some(l => l.show === 'load'),
-      phases: pieces.map(p => p.life.phase), answering: [...answers.values()].some(answer => !still(answer, pictureAt)), resting});
+      phases: pieces.map(p => p.life.phase), answering: answering(), resting});
     if (root.getAttribute(wordAttribute) !== word) root.setAttribute(wordAttribute, word);
   };
   /** A scene that cannot start says so on the heart's element, in no event: the word is said again when that element's role changes. */
@@ -423,12 +431,12 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     for (const [id, answer] of answers) {
       const i = pieces.findIndex(p => p.id === id && p.kind === 'label');
       const look = answerLook(answer, now, i < 0 ? unanswered : {opens: selected.has(id) && !!pieces[i].shown, own: next.looks[i].dot});
-      if (look) answered.set(id, look); else answers.delete(id);
+      if (look) { answered.set(id, look); drawnAt.set(id, now); } else { answers.delete(id); drawnAt.delete(id); }
     }
     pieces.forEach((piece, i) => paint(piece, next.looks[i]));
     answerDots(id => { const label = labels.find(l => l.id === id), anchor = label && drawn.anchors.find(a => a.id === label.anchor); return anchor && seen(anchor) ? anchor.screen : null; });
     reach();
-    laidOut = true; rowsOwed = wider && sources.length > 0; pictureAt = now;
+    laidOut = true; rowsOwed = wider && sources.length > 0;
     // A rest brings its label when its time has run out; on a page held for study it counts at once (askedFor), and a label open by choice is there already.
     resting = !frozen && hover.id !== null && !selected.has(hover.id) && now - hover.since < timings.dwell;
     say();
@@ -444,7 +452,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   function onPress(event: Event) {
     const answer = began((event as CustomEvent).detail, !!reduced?.matches);
     if (!answer) return;
-    answers.set(answer.id, answer); lastEnd = null;
+    answers.set(answer.id, answer); drawnAt.delete(answer.id); lastEnd = null;
     spots.get(answer.id)?.setAttribute('data-hairline-press', 'down');
     say();
     askForPicture(event.target as EventTarget);
@@ -559,7 +567,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       for (const id of [...page.keys()]) clear(id);
       for (const b of spots.values()) b.remove();
       for (const c of lone.values()) c.remove();
-      measure.remove(); ring?.remove(); ring = null; spots.clear(); lone.clear(); answers.clear();
+      measure.remove(); ring?.remove(); ring = null; spots.clear(); lone.clear(); answers.clear(); drawnAt.clear();
     },
   };
 }
