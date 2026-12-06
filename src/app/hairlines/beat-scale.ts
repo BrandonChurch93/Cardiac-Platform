@@ -6,12 +6,16 @@
 //
 // - Decided before the first picture a visitor sees: the first reading is made in the commit that mounts the line, so
 //   no picture holds words that the next one takes away.
-// - Read again when the line's own width changes, and only then: taking the words away or putting them back does not
-//   change the line's width, so one decision cannot call for its own undoing.
+// - Read again when the line's own width changes: taking the words away or putting them back does not change the
+//   line's width, so one decision cannot call for its own undoing.
+// - Read once more each time the page's fonts say that a load is done, whatever the line's width: a font that comes
+//   after the first reading changes the words' width and not the line's. Such a change is made after a picture has
+//   gone out; the first reading could not know the face.
 // - Not drawn, the words stay in the page for a screen reader, in the same place (BeatLine.tsx, the sheet's `.sr`).
 //
 // Nothing here holds a number of its own: the key absent from the file is an error that names it.
-// What this does not do: it does not read the words' width again where only a font has changed and the line has not.
+// What this does not do: it does not wait for a font before the first reading, and it hears of no change of the
+// words' width other than a font's load.
 import {useLayoutEffect, useRef, useState, type RefObject} from 'react';
 import {flushSync} from 'react-dom';
 import {config} from '../routes';
@@ -43,21 +47,36 @@ export function rateWordsDrawn(line: LineMeasure, drawn: boolean, minPx: number)
 
 /**
  * Follows one line. `read` decides at the first call, and after that only where the line's width is not the one the last
- * decision was made at; `tell` hears a decision only when it changes what is drawn. A line that cannot be measured
- * (`measure` gives null) decides nothing.
+ * decision was made at. `again` decides whatever the line's width: it is for a cause that changes the words' width and
+ * not the line's. `tell` hears a decision only when it changes what is drawn. A line that cannot be measured (`measure`
+ * gives null) decides nothing.
  */
 export function followLine(measure: () => LineMeasure | null, minPx: number, tell: (drawn: boolean) => void, drawn = true) {
   let decidedAt: number | null = null;
+  const decide = (line: LineMeasure) => {
+    decidedAt = line.linePx;
+    const next = rateWordsDrawn(line, drawn, minPx);
+    if (next !== drawn) { drawn = next; tell(next); }
+  };
   return {
     drawn: () => drawn,
-    read() {
-      const line = measure();
-      if (!line || line.linePx === decidedAt) return;
-      decidedAt = line.linePx;
-      const next = rateWordsDrawn(line, drawn, minPx);
-      if (next !== drawn) { drawn = next; tell(next); }
-    },
+    read() { const line = measure(); if (line && line.linePx !== decidedAt) decide(line); },
+    again() { const line = measure(); if (line) decide(line); },
   };
+}
+
+/** The page's set of fonts, as far as it is heard here: the browser's `document.fonts`. */
+export type FontsHeard = Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
+
+/**
+ * Calls `came` each time the page's fonts say that a load is done (the set's `loadingdone`), and returns the way to
+ * stop hearing. A page with no such set is left alone.
+ */
+export function hearFonts(fonts: FontsHeard | null | undefined, came: () => void): () => void {
+  if (!fonts || typeof fonts.addEventListener !== 'function') return () => {};
+  const done = () => came();
+  fonts.addEventListener('loadingdone', done);
+  return () => fonts.removeEventListener('loadingdone', done);
 }
 
 /** The words' own width, whether their box is drawn or held to the one pixel of `.sr`: the width of what the box holds. */
@@ -85,10 +104,10 @@ export function useRateWords(text: string | null): {drawn: boolean, words: RefOb
       minPx, next => { now.current = next; if (atOnce) flushSync(() => setDrawn(next)); else setDrawn(next); }, now.current);
     follow.read();
     atOnce = true;
-    if (typeof ResizeObserver === 'undefined') return;
-    const sizes = new ResizeObserver(() => follow.read());
-    sizes.observe(line);
-    return () => sizes.disconnect();
+    const fonts = hearFonts(span.ownerDocument.fonts, () => follow.again());
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => follow.read());
+    sizes?.observe(line);
+    return () => { sizes?.disconnect(); fonts(); };
   }, [text, minPx]);
   return {drawn, words};
 }
