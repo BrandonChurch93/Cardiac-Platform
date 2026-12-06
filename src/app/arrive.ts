@@ -9,11 +9,11 @@ import {wingTurnDeg} from './wingFit';
 // unmount and one mount in the same commit; this file gives that commit a leaving and an arriving, and touches
 // neither the heart nor the top line.
 //
-// The old leaves first and the new comes after it, and the old is quick: its words are all but gone in the first
-// tenth of a second, so the press is answered at once.
+// The old leaves first and the new comes after it. The old is seen to leave, over the frames of a view switch, and
+// the press is still answered at once: half of the old is gone in the first twenty-fifth of a second.
 // Leaving: as the old workspace unmounts its panels are still in the page. A copy of the old main area is taken
 // then (a plain box, no ids, names or roles, hidden from readers and from the pointer), only its glass panels are
-// shown, it stands where the old one stood, and it fades and turns away on row 34's time and curve. Never two
+// shown, it stands where the old one stood, and it fades and turns away on row 23's time and curve. Never two
 // copies: a new change takes the older copy away at once.
 // Arriving: once the old has gone each new panel turns in from its own side on top of its resting turn (the move
 // is added to the sheet's own transform, never in place of it) and fades in, on row 1; its rows follow, one
@@ -23,19 +23,19 @@ import {wingTurnDeg} from './wingFit';
 // old one first and then the new one.
 //
 // Every time and curve is config motion's (motion.rules: no move is timed by hand):
-//   row 34 "Tooltip": ms.out on tokens.fade, the shortest time in the table on a curve that starts fast: the old
-//          panels' fade and turn away.
+//   row 23 "View switch": ms.interface on tokens.change, a curve that starts and ends on screen: the old panels'
+//          fade and turn away.
 //   row 1  "Panel opens": ms.open on tokens.move (a spring) for the turn in, tokens.fade for the panel's and a
 //          row's fade, ms.rowStagger between rows, values.scaleFrom, values.startFarEdgeRatio.
-//   row 23 "View switch": ms.interface, the time one row takes to come.
+//   row 23 again: ms.interface, the time one row takes to come.
 //   motion.reduced.fadeMs.
 type Row={n:number,ms:Record<string,number>,values:Record<string,number>,tokens:Record<string,string>};
 const row=(n:number)=>(config.motion.interactions as unknown as Row[]).find(r=>r.n===n)!;
 const tokens=config.motion.tokens as unknown as Record<string,{values?:number[]}>;
 const bezier=(name:string)=>'cubic-bezier('+tokens[name].values!.join(',')+')';
-const opens=row(1),switches=row(23),quick=row(34);
+const opens=row(1),switches=row(23);
 export const arriveMotion={
-  leave:{ms:quick.ms.out,easing:bezier(quick.tokens.fade)},   // row 34: the old panels' fade and turn away
+  leave:{ms:switches.ms.interface,easing:bezier(switches.tokens.change)},   // row 23: the old panels' fade and turn away
   open:sheetMotion.rise,                                   // {ms, easing}: row 1 on its spring, the turn in
   fade:bezier(opens.tokens.fade),                          // row 1's fade, for a panel and for a row
   rowMs:switches.ms.interface,rowStagger:opens.ms.rowStagger,
