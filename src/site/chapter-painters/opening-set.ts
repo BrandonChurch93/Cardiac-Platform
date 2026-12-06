@@ -46,6 +46,7 @@ export function create(T:typeof Three,organ:Three.Group){
   const floor=createHeartFloor(pass,proxy);floor.resolution=256;
   const receiver=pass.getObjectByName('FI-4 rough floor · heart only')!;
   const glass=trace(T);receiver.name='S-1 reflected apex';scene.add(receiver,glass);
+  const clip=new T.Vector3(),rim=glass.geometry.getAttribute('position');
   // The helper's own workspace bounce has no path to either main or mirror
   // light lists. Its owner still releases it when the fixture is disposed.
   pass.getObjectByName('Warm floor return')?.removeFromParent();
@@ -54,7 +55,15 @@ export function create(T:typeof Three,organ:Three.Group){
   return {sample(r:Three.WebGLRenderer,c:Three.PerspectiveCamera){
     organ.updateWorldMatrix(true,false);rig.updateWorldMatrix(true,true);
     proxy.matrix.copy(organ.matrixWorld);pass.environment=scene.environment;
-    glass.visible=true;glass.scale.setScalar(organ.scale.x);if(c.aspect<1.10)glass.scale.x*=.79;
+    glass.visible=true;glass.scale.setScalar(organ.scale.x);
+    if(c.aspect<1.10){
+      glass.scale.x*=.79;glass.updateMatrixWorld(true);c.updateWorldMatrix(true,false);
+      // Same specimen, different portrait camera crops. Check both edges of
+      // the actual rounded loop, leaving 3% on either side at the home eye.
+      let span=0;for(let i=0;i<576;i+=12)for(const side of [0,6]){
+        clip.fromBufferAttribute(rim,i*13+side).applyMatrix4(glass.matrixWorld).project(c);span=Math.max(span,Math.abs(clip.x));}
+      if(span>.94)glass.scale.x*=.94/span;
+    }
     floor.enabled=true;floor.sample(r,c);
   },hide,dispose(){hide();scene.remove(glass,receiver);floor.dispose();glass.geometry.dispose();glass.material.dispose();
     rigView.children.length=0;for(const k of Object.keys(g.attributes))g.deleteAttribute(k);g.setIndex(null);g.dispose();
