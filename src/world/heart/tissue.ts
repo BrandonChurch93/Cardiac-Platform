@@ -62,7 +62,7 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       native=mix(native,mix(vec3(.166,.031,.023),vec3(.316,.080,.045),broad),hR.y*.89);
       vec3 muscle=native*mix(.74,1.24,mid);
       muscle+=vec3(.021,.010,.009)*(fleck-.50);
-      vec3 lipid=mix(vec3(.30,.122,.041),vec3(.68,.402,.146),smoothstep(.14,.81,.56*mid+.24*fleck+.20*hFat));
+      vec3 lipid=mix(vec3(.394,.183,.053),vec3(.795,.519,.181),smoothstep(.14,.81,.56*mid+.24*fleck+.20*hFat));
       vec3 flesh=mix(muscle,lipid,fat);
       flesh=mix(flesh,vec3(.210,.077,.061),.14*vessel.b);
       flesh=mix(flesh,vec3(.212,.022,.031),vessel.r*.53);
