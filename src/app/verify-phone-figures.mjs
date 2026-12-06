@@ -20,8 +20,10 @@
 // is not. Under the bar a figure may be taller than the window: then the body scrolls, and it fails
 // when a scroll does not bring the figure's top, or its foot, into the window. The plain height rule
 // is not asked of the guided case, so the guided case is never read without the plain pass.
-// Where a picture alone is taller than the window under the bar, it prints a line FOR THE LEAD and
-// does not fail: that case is the lead's to rule.
+// Where a picture alone is taller than the window under the bar, the case is the lead's to rule and
+// is not ruled (the lead, 10:18 PM MT, 5 December 2026). Until it is, it fails in words of its own
+// ("not ruled: ...", with the two heights), counted with the failures, exit 1: a gate reads the exit
+// code and nobody reads a line in a gate run. The receipt keeps the same lines in its forTheLead list.
 // It fails when a sheet with a handle does not rise to its highest stop by the handle's Home key,
 // when the page is longer than the window, when the page throws, when the guided case does not
 // reach a screen where the plain pass found a figure, and when a whole pass over every screen at a
@@ -121,7 +123,9 @@ try{for(const [size,{width,height}] of sizes)for(const inset of [34,0]){
         const foot=shown.foot;
         if(!foot?.figure||foot.figure.bottom>foot.edge+0.5||foot.figure.bottom<foot.body[0])fail(row,'the foot of the figure '+f.name+' is not brought into the window by a scroll: '+(foot?.figure?n(foot.figure.top)+' to '+n(foot.figure.bottom):'not drawn')+', the body under the guide '+n(foot?.body[0])+' to '+n(foot?.edge)+', scrolled '+foot?.scrolled);
         if(f.height>up.room)console.log('  under the guide the figure is '+n(f.height)+' px tall in a window of '+n(up.room)+': the body scrolls it, top at '+n(shown.figure?.top)+' scrolled '+shown.scrolled+', foot at '+n(foot?.figure?.bottom)+' scrolled '+foot?.scrolled);
-        if(f.picture&&f.picture[1]>up.room){receipt.forTheLead.push(named(row)+': the picture alone is '+n(f.picture[1])+' px tall, the window under the bar '+n(up.room));console.log('  FOR THE LEAD '+receipt.forTheLead.at(-1))}
+        // Not ruled, so not passed in silence: a failure in its own words, and a line FOR THE LEAD in the receipt.
+        if(f.picture&&f.picture[1]>up.room){const what='the picture alone is '+n(f.picture[1])+' px tall, the window under the bar '+n(up.room);
+          receipt.forTheLead.push(named(row)+': '+what);fail(row,'not ruled: '+what+' (FOR THE LEAD)')}
       }else{
       if(f.height>up.room-1)fail(row,'the figure '+f.name+' is '+n(f.height)+' px tall; the '+(row.raised?'raised ':'')+'body shows '+n(up.room)+' px ('+n(up.body[0])+' to '+n(up.edge)+'), less 1 px is '+n(up.room-1));
       if(!shown.figure||shown.figure.top<shown.body[0]-0.5||shown.figure.bottom>shown.edge+0.5)fail(row,'the figure '+f.name+' brought to the body\'s top is not whole in view: '+(shown.figure?n(shown.figure.top)+' to '+n(shown.figure.bottom):'not drawn')+', the '+(row.raised?'raised ':'')+'body '+n(shown.body[0])+' to '+n(shown.edge)+', scrolled '+shown.scrolled);
@@ -187,6 +191,6 @@ try{for(const [size,{width,height}] of sizes)for(const inset of [34,0]){
   writeFileSync(join(out,'figures-receipt.json'),JSON.stringify(receipt,null,1));
   await browser.close();await site.close();
 }
-if(receipt.forTheLead.length)console.log(receipt.forTheLead.length+' lines FOR THE LEAD, not failures');
+if(receipt.forTheLead.length)console.log(receipt.forTheLead.length+' lines FOR THE LEAD, not ruled, each counted with the failures');
 console.log(receipt.failures.length?receipt.failures.length+' failures':'no failures');
 process.exitCode=receipt.failures.length?1:0;
