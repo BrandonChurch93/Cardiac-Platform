@@ -88,6 +88,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    * the first layout of a screen waits for them (`comingIn`), and one wait asks for one picture.
    */
   let stoodHere = false, waiting: object | null = null;
+  /** The labels of this screen that the screen before it carried too, with the same text at the same site: while the panels come in they stay (`stay`). */
+  let onBoth = new Set<string>();
   /**
    * The last picture, where it said the page is held for study; null on a page that draws. Under a study frame the scene
    * draws no picture for an asking, so what the visitor does there is laid out at once from this one (ruling of the lead,
@@ -453,6 +455,33 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     if (turn.going || leaving) askForPicture(heart);
   }
 
+  /**
+   * A picture of a screen whose panels are still coming in (`comingIn`): nothing is laid out and nothing of the new
+   * screen arrives. Of what the layer still has of the screen that was left, a label that is on this screen too with
+   * the same text at the same site stays where it stands, its dot following the tissue: it does not arrive anew.
+   * Every other piece leaves in its own time, drawn at its last place: a label of the screen that was left as the
+   * change of view says, and a row's line with its panel, the same row on this screen too, since the panel its line
+   * runs to is the one that is coming in (ruling of the lead, 7:38:19 AM MT, 6 December 2026). Where the layer has
+   * nothing of that screen, nothing is in the page. The labels are owed until the first layout, and the word says so.
+   */
+  function stay(drawn: NonNullable<ReturnType<typeof readDrawn>>, now: number, heart: EventTarget) {
+    const dot = (anchor: string) => drawn.anchors.find(a => a.id === anchor)?.screen;
+    const standing = pieces.filter(p => p.kind === 'label' && !!p.shown && onBoth.has(p.id) && (p.life.phase === 'held' || p.life.phase === 'drawing'))
+      .map(p => p.shown!).map(was => ({...was, line: [dot(was.anchor) ?? was.line[0], was.line[1]] as typeof was.line}));
+    const next = advance(pieces, standing, labels, drawn, now, {calm: calmFor(drawn.frame.frozen, !!reduced?.matches, false, true)});
+    pieces = next.pieces;
+    for (const id of next.left) clear(id);
+    answered.clear(); answerDots(() => null);
+    pieces.forEach((piece, i) => paint(piece, next.looks[i]));
+    // No spot is offered, and the first layout is made afresh.
+    layout = null; key = ''; reachable = [];
+    reach();
+    laidOut = false; rowsOwed = rowsInPage(); resting = false;
+    say();
+    // A held wave draws no picture by itself: the next one is asked for only while something is still leaving.
+    if (pieces.some(p => p.life.phase !== 'held')) askForPicture(heart);
+  }
+
   function onDrawn(event: Event) {
     if ((event.target as Element | null)?.id !== heartId) return;
     const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
@@ -475,13 +504,14 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     if (now === null) { warn(); blank(); return; }
 
     // The first layout of a screen waits for the panels that are still coming in: no label is laid out against a wall
-    // that is not yet where it will stand, nothing of an earlier screen is left standing, and the word is pending. When
-    // they have come one picture is asked for, once; that picture is laid out and its labels arrive in it. A panel that
-    // moves after that is measured where each picture finds it, as before.
+    // that is not yet where it will stand, and the word is pending. What the layer still has of the screen that was
+    // left leaves or stays meanwhile (`stay`). When the panels have come one picture is asked for, once; that picture
+    // is laid out and its labels arrive in it. A panel that moves after that is measured where each picture finds it,
+    // as before.
     if (!stoodHere) {
       const coming = comingIn();
       if (coming.length) {
-        blank();
+        stay(drawn, now, event.target as EventTarget);
         if (!waiting) {
           const mine = waiting = {}, over = () => {};
           void Promise.all(coming.map(move => move.finished.then(over, over))).then(() => { if (waiting === mine) { waiting = null; soon(); } });
@@ -667,6 +697,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       const next = labelsFor(nextCode, nextState), changed = !first && (nextCode !== code || nextState !== state);
       // No picture has been laid out for this screen yet.
       if (changed || first) { laidOut = false; rowsOwed = rowsInPage(); }
+      onBoth = new Set((changed ? next.filter(l => labels.some(o => o.id === l.id && o.text === l.text && o.anchor === l.anchor)) : next).map(l => l.id));
       // Nor has the new screen stood: its first layout waits for its panels, and a wait for the old screen's asks nothing.
       if (changed || first) { stoodHere = false; waiting = null; }
       if (changed) {

@@ -166,7 +166,7 @@ it('says pending from the moment it asks for a picture: when a pointer comes to 
     // Pictures until the labels stand, the heart as it rests in each (in the fixture's beat a spot goes further than a
     // pointer's reach, and a pointer that stays is left behind by it: that is the fixture's beat and not what is held here).
     // On a page held for study the scene draws no picture for the asking (the scene's own rule, not read here): the word
-    // then stays pending until a picture comes for another reason. Here each picture is given by hand.
+    // is not left pending there: the layer lays out at once from the picture it holds (index.test.tsx). Here each picture is given by hand.
     const stand = () => { for (let n = 0; n < 60; n++) { now += tick; rested(p, now, frozen); } expect(word(p)).toBe('held'); };
     const does = (act: () => void) => { const before = p.asked(); act(); return [word(p), p.asked() - before]; };
     stand();
