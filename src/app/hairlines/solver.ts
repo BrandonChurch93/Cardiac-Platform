@@ -179,13 +179,17 @@ const reach = (a: Pick<Anchor, 'travel'>) => a.travel !== undefined && a.travel 
  * next, the last frame to the first among them, since the beat comes round. Null when no whole path was given.
  */
 type Path = {at: readonly Pt[], step: number};
-function pathOf(a: Pick<Anchor, 'screen' | 'places'>): Path | null {
-  const {places} = a;
-  if (!Array.isArray(places) || !places.length || !places.every((p: unknown) => Array.isArray(p) && p.length === 2 && isPoint(p as unknown as Pt))) return null;
-  const frames = places as readonly Pt[];
+/** A path that is whole: at least one frame, every entry a point. */
+const whole = (places: unknown): places is readonly Pt[] => Array.isArray(places) && places.length > 0 && places.every((p: unknown) => Array.isArray(p) && p.length === 2 && isPoint(p as unknown as Pt));
+/** The greatest step a path takes from one frame to the next, the last frame to the first among them. 0 where the path is not whole. */
+export function greatestStep(places: readonly Pt[] | null | undefined): number {
+  if (!whole(places)) return 0;
   let step = 0;
-  for (let k = 0; k < frames.length; k++) step = Math.max(step, distance(frames[k], frames[(k + 1) % frames.length]));
-  return {at: [a.screen, ...frames], step};
+  for (let k = 0; k < places.length; k++) step = Math.max(step, distance(places[k], places[(k + 1) % places.length]));
+  return step;
+}
+function pathOf(a: Pick<Anchor, 'screen' | 'places'>): Path | null {
+  return whole(a.places) ? {at: [a.screen, ...a.places], step: greatestStep(a.places)} : null;
 }
 /** Two paths that tell of the same moments: both known, with the same number of frames. */
 const together = (a: Path | null, b: Path | null): a is Path => !!a && !!b && a.at.length === b.at.length;

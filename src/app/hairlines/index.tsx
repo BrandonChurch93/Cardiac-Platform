@@ -29,7 +29,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, readPicture, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Picture, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, readPicture, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, stepInHand, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Picture, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, layerOn, layersOff, layersOffAttribute, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {stepMs, timings, unborn, type Look, type Manner} from './motion';
@@ -539,7 +539,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     const sources = rows(), sourced = sourceLines(drawn, sources, viewport, undefined, wider);
     // A spot is offered only where its label could stand: not where a label shown at load or a row's line holds the dot's place.
     const all = Object.fromEntries(labels.map(l => [l.id, sizeOf(l)]));
-    reachable = spotsFor(labels, drawn.anchors, walls, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel}))});
+    reachable = spotsFor(labels, drawn.anchors, walls, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel, places: s.places})), stepInHand: stepInHand(drawn.anchors)});
     hover = hoverAt(hover, pointer && !onPanel(pointer.at, surfaces) ? pointer : null, reachable, touchRadius, now);
     /** A selected label lets go, in the unpin time. */
     const release = (ids: readonly string[]) => {
