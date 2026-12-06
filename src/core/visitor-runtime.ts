@@ -8,6 +8,7 @@ import {isFloorRoute, visitorFloorPass} from './visitorFloor';
 import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-detail';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {withChapterPainters} from '../site/chapter-painters/host';
+import {withFlowView} from './flow-view';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,measureHeart,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutRing,type ReadoutSources} from './scene-readout';
@@ -112,7 +113,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const atlas=makeAtlasHeart(t,scene,cfg,options);
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
-    return withChapterPainters(t,host,atlas,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},config.heart.beat.restBpm,()=>chapterHeld());
+    const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
+    return withChapterPainters(t,host,atlas,visitor,config.heart.beat.restBpm,()=>chapterHeld());
   },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];
   const dispose=()=>{for(const release of cleanup.splice(0).reverse())release();};
