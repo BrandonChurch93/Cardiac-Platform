@@ -49,7 +49,7 @@ test('exclusions apply to clauses, not whole screens or empty conditional invent
 test('numeric breakpoint governs the clause, not the size label', () => {
   const cfg = structuredClone(config); cfg.layout.sizes.medium.width = cfg.layout.breakpoints.wide;
   // Lead, 5 December 2026, 3:13 AM MT: the wide band is the width and layout.breakpoints.wideMinHeight together; "A window 1440 wide
-  // and under 940 high is medium." The size named medium, made 1440 wide and left 800 high, is therefore still medium.
+  // and under 940 high is medium." 940 was the number of that hour; layout.breakpoints.wideMinHeight is now 840. The size named medium, made 1440 wide and left 800 high, is therefore still medium.
   assert.ok(cfg.layout.sizes.medium.height < cfg.layout.breakpoints.wideMinHeight);
   assert.equal(cell('FI-4/medium/stage',cfg).clauses.at(-1).when,'excluded: not a wide Findings/Plan view');
   cfg.layout.sizes.medium.height = cfg.layout.breakpoints.wideMinHeight - 1;

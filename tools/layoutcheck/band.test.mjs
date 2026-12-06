@@ -1,6 +1,6 @@
 // Runs under `npm test` (Vitest) and under `node --test`. No browser.
 // The wide band (lead, 5 December 2026, 3:13 AM MT): "The judge reads it from the config by name, the width and
-// layout.breakpoints.wideMinHeight together. A window 1440 wide and under 940 high is medium."
+// layout.breakpoints.wideMinHeight together. A window 1440 wide and under 940 high is medium." 940 was the number of that hour; layout.breakpoints.wideMinHeight is now 840.
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
