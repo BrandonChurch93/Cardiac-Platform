@@ -39,7 +39,7 @@
 .headTop{display:flex;align-items:center;gap:8px}
 .index{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);padding:0;color:var(--muted)}
 .index svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
-.who{display:flex;flex-direction:column;align-items:flex-end;min-width:0;margin-inline-start:auto;padding-top:2px}
+.who{display:flex;flex-direction:column;align-items:flex-end;min-width:0;margin-inline-start:auto;padding-top:var(--demo-chip-block-inset)}
 /* The name's line is a whole number of pixels where round() is known (the plain value stands
    where it is not). It is the one line in the head that was not, so with it the head ends on a
    whole pixel and the stage starts on one. --name-line is that line unrounded, for the stage. */
@@ -108,7 +108,8 @@
 
 /* The layer marks: controls standing in the room. */
 .marks{display:flex;justify-content:space-between;gap:4px}
-.room .marks button{flex:1 1 0;min-width:var(--touch);display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;color:var(--ink)}
+.room .marks button,.room .marks .markReference{flex:1 1 0;min-width:var(--touch);display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;color:var(--ink)}
+.room .marks .markReference{color:var(--faint)}.room .marks .markReference svg{stroke:currentColor}
 .room .marks button[aria-pressed=false]{color:var(--faint)}
 .marks svg{width:36px;height:28px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .markName{display:inline-flex;align-items:center;gap:5px;font-size:var(--text-min);line-height:1.2;white-space:nowrap}

@@ -2,6 +2,7 @@ import React,{useEffect,useId,useState} from 'react';
 import {LAYERS,type Layer} from '../core/beat-controls';
 import {config} from './routes';
 import {control,heartHostId} from './sceneControls';
+import {layerCaption} from './layerCaption';
 import type {Marker} from './panelLayout';
 import css from '../ui/room.module.css';
 import styles from './layers.module.css';
@@ -50,8 +51,8 @@ function Specimen({name}:{name:Layer}){
 }
 
 const provenWave=new WeakSet<HTMLElement>();
-function useLayers(){
-  const [snapshot,setSnapshot]=useState({available:'',off:''});
+export function useLayers(){
+  const [snapshot,setSnapshot]=useState<{available:string,off:string,drawn:string|null}>({available:'',off:'',drawn:null});
   useEffect(()=>{
     const host=document.getElementById(heartHostId);if(!host)return;
     let readyScope:string|null=null,checkingShader=false,connected=true;
@@ -81,7 +82,10 @@ function useLayers(){
         rules.scar.states.includes(state)?'Scar':'',
         rules.channels.states.includes(state)?'Channels':''
       ].filter(Boolean).join(' '):'';
-      setSnapshot(s=>s.available===available&&s.off===off?s:{available,off});
+      // The visible shell carries its own coronary crests and lipid lobules
+      // (atlas-scene/tissue); tissueLayers lists only the variable overlays.
+      const drawn=ready?['vessels','fat',...shown.filter(Boolean)].join(' '):null;
+      setSnapshot(s=>s.available===available&&s.off===off&&s.drawn===drawn?s:{available,off,drawn});
     };
     const observer=new MutationObserver(read);
     observer.observe(host,{attributes:true,attributeFilter:['data-case','data-heart-ready','data-tissue-fault','data-screen','data-heart-state','data-tissue-layers','data-layers-off']});
@@ -91,12 +95,13 @@ function useLayers(){
 }
 
 export function Layers({layout}:{layout?:Marker}){
-  const {available,off}=useLayers();
+  const {available,off,drawn}=useLayers();
   const [held,setHeld]=useState<Layer|null>(null);
   return <section className={css.layers+' '+styles.panel} aria-label="Layer switches" {...layout}><div className={css.instrument}><i className={css.light}/> Display study</div><h2>Layers</h2>
     <div className={styles.rows}>{LAYERS.map(name=>{
       const live=available.split(' ').includes(name),on=!off.split(' ').includes(name);
-      const subject=<><Specimen name={name}/><span className={styles.name}>{name}{!live&&<small>Not switchable</small>}</span></>;
+      const caption=!live&&layerCaption(name,drawn);
+      const subject=<><Specimen name={name}/><span className={styles.name}>{name}{caption&&<small>{caption}</small>}</span></>;
       return live?<button type="button" className={styles.row} key={name} role="switch" aria-checked={on} aria-label={name} data-held={held===name||undefined}
         onKeyDown={e=>{if(e.key===' '||e.key==='Enter')setHeld(name)}} onKeyUp={()=>setHeld(null)} onBlur={()=>setHeld(null)}
         onClick={()=>control({layer:name,enabled:!on})}>{subject}<span className={styles.lamp} aria-hidden="true"/></button>

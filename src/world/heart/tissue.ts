@@ -86,14 +86,27 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       // Reuse the registered vessel relief and the sampled fibres; lipid softens the fine muscle grain.
       float fibreLift=(1.-.72*fat)*(.035*runnel+.027*micro.r);
       float relief=.046*yarn+.089*veil+.050*mid+.016*fleck+.003*fine-.08*sept+.072*vessel.a+fibreLift;
+      // Tiny discontinuous wet pockets follow the fascicles. A dry fascicle scatters the room's
+      // softbox; only its wet neighbour can reproduce the hard edge of the light.
+      float myocardium=(1.-fat)*(1.-max(max(hR.x,hR.y),hR.w));
+      float pocket=smoothstep(.35,.76,.56*runnel+.29*micro.r+.15*mid);
+      float fascicle=myocardium*(.096*(runnel-.5)+.040*(micro.r-.5))*(.48+.52*mid);
+      relief+=fascicle;
       // Suppress the milky glint on fat only over the registered arterial cores, without widening their footprint.
       float fatArtery=fat*vessel.r;
       // The baked region and lumen weights distinguish atrial tissue, outer wall, and the bore.
-      // One local volume read: long axial cords on the trunks, shorter oblique folds on the ears.
+      // Long axial cords on the trunks, shorter oblique folds on the ears.
       float trunk=smoothstep(.22,.85,hR.y)*(1.-smoothstep(.10,.80,hR.w));
       float ear=smoothstep(.24,.86,hR.x)*(1.-trunk),fold=0.,lip=0.,localRelief=0.,wallScatter=0.;
+      // The cut walls and ear share a thin collagen cover, not the ventricular wet film.
+      // The bore gets the rougher reflection, but none of the outer wall's scattered light.
+      float earSide=(1.-smoothstep(-23.,-10.,p.x))*smoothstep(8.,23.,p.z);
+      // Stop inside the lean side, before even a mixed sample on the registered fat bed.
+      float cover=max(earSide*smoothstep(.28,.85,hR.x),smoothstep(.28,.85,hR.y))*(1.-smoothstep(.0,.065,max(fat,.26*hFat)));
+      float outer=cover*(1.-smoothstep(.035,.42,hR.w)),faceFilm=0.,cutShoulder=0.;
       vec2 axialUV=vec2(q.x+.36*q.y+.72*(mid-.5),q.z-.19*q.y)*vec2(.91,.97);
       vec2 axialSpan=fwidth(axialUV);
+      float foot=max(length(dFdx(q)),length(dFdy(q)));
       if(trunk+ear>.001){
         vec3 axial=vec3(axialUV,q.y*.09);
         vec3 oblique=vec3(.43*q.x+.20*q.y,.83*q.y-.39*q.x+.26*q.z+1.25*(mid-.5),.27*q.z-.10*q.y);
@@ -109,21 +122,92 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
         localRelief=trunk*mix(.035,.22,resolved)*(strand-.5)+ear*.19*(smoothstep(.17,.84,strand)-.5)*(.45+.55*mid);
         lip=trunk*smoothstep(29.,41.,p.y)*smoothstep(.41,.84,dot(normalize(hRestN),normalize(vec3(-.40,1.,.42))));
         wet=clamp(wet*(1.-.77*fold)*(1.-.21*trunk)+.14*trunk*(strand-.5),0.,1.);
+        if(outer>.001){
+          // Short, tapering folds cross the long wall cords. The ear's fan bends away from the trunk.
+          float blend=trunk/max(.001,trunk+ear);
+          float bend=.90*sin(.29*q.y+.11*q.x)+1.2*(broad-.5);
+          vec3 fan=vec3(.72*q.x-.56*q.y+.47*q.z+bend,.18*q.y,.22*q.z);
+          vec3 cords=vec3(.68*q.x+.42*q.y+.53*q.z+bend,.19*q.y,.26*q.z);
+          vec3 along=mix(fan,cords,blend);
+          float strata=grain(along*1.52+vec3(3.,7.,6.));
+          // A broader second lamina passes under groups of fibres, vanishing before the bore.
+          float crossing=grain(vec3(.26*q.x+.34*q.y-.29*q.z+.76*(mid-.5),
+            .10*q.x+.15*q.z,.13*q.y)+vec3(7.,2.,11.));
+          float resolve=1.-smoothstep(.30,1.30,foot);
+          float ridge=(1.-smoothstep(.03,.16,abs(strata-.48)))*resolve;
+          float island=smoothstep(.22,.77,.39*mid+.30*fascia.g+.31*crossing);
+          float lamella=ridge*(.13+.87*island)*(.58+.42*micro.r);
+          float web=(1.-smoothstep(.015,.095,abs(crossing-.44)))*(.30+.70*island);
+          // A thin moist sheet crosses the larger bundles; its translucent strands are discontinuous.
+          float lace=smoothstep(.10,.59,.63*micro.g+.37*fabric.r)*(.30+.70*island)*resolve;
+          float buried=smoothstep(.12,.77,.77*fabric.g+.23*fascia.r)*(.38+.62*mid);
+          float cordBreak=1.-outer*trunk*(1.-island)*.66;
+          wallScatter*=cordBreak;
+          localRelief=localRelief*cordBreak+outer*(.19*(strata-.5)+.15*lamella+.19*(crossing-.5)+.095*lace)*resolve;
+          diffuseColor.rgb*=1.+outer*(.58*(crossing-.50)-.28*web);
+          diffuseColor.rgb*=vec3(1.)-outer*(buried*vec3(.30,.60,.34)
+            +trunk*core*island*resolved*vec3(.18,.48,.29));
+          diffuseColor.rgb+=outer*(vec3(.010,.002,.003)+vec3(.108,.053,.065)*lamella
+            +vec3(.020,.022,.042)*web+vec3(.34,.23,.25)*lace)*(1.-.52*hR.z);
+          // A graded cut face comes from its anatomical slope, not a screen-space rim or distance to black.
+          cutShoulder=outer*trunk*smoothstep(20.,40.,p.y)
+            *smoothstep(-.15,.85,dot(normalize(hRestN),normalize(vec3(-.32,1.,.34))));
+          #ifndef FLAT_SHADED
+            // A grazing subpixel fold cannot support a sharp wet highlight.
+            float facing=abs(dot(normalize(vNormal),normalize(vViewPosition)));
+            faceFilm=smoothstep(.30,.73,facing)*min(.98,.38+resolve*(.53*lamella+.14*web+.76*lace));
+          #endif
+        }
         relief+=localRelief;
       }
       `);
     s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor=mix(.63,.24,wet)+.015*fat+.15*fold;`);
+      roughnessFactor=mix(.63,.24,wet)+.015*fat+.15*fold+myocardium*(1.-pocket)*.075;
+      roughnessFactor=mix(roughnessFactor,.72-.36*faceFilm,cover*.92);`);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       normal=microNormal(-vViewPosition,normal,relief);`);
     s.fragmentShader=s.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.080*veil+.052*mid+.023*runnel+.040*yarn+.003*fine-.019*sept+.44*fibreLift+.61*localRelief);`);
+      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.080*veil+.052*mid+.023*runnel+.040*yarn+.003*fine-.019*sept+.44*fibreLift+.61*localRelief+fascicle);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
       material.clearcoat=mix(.07,.96,wet)*(1.-.48*hR.z);material.clearcoatRoughness=mix(.34,.064,wet)+.035*trunk;
-      material.specularColor*=mix(.53,1.06,wet)*(1.-.48*hR.z)*(1.-.48*fold)*(1.-.35*fatArtery);`);
+      material.clearcoat*=mix(1.,.57+.43*pocket,myocardium);
+      material.clearcoatRoughness+=.095*myocardium*(1.-pocket);
+      material.specularColor*=mix(.53,1.06,wet)*(1.-.48*hR.z)*(1.-.48*fold)*(1.-.35*fatArtery);
+      material.specularF90*=1.-cover*(.90-.57*faceFilm);
+      material.clearcoat=mix(material.clearcoat,.045+.86*faceFilm,cover);
+      material.clearcoatRoughness=mix(material.clearcoatRoughness,.49-.35*faceFilm,cover);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
       reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.25,.095,.044)*edge*(.44+fat);
+      // Shallow red scatter around the key's terminator; no light, no added radiance.
+      #if NUM_DIR_LIGHTS > 0
+        float nl=dot(nonPerturbedNormal,directionalLights[0].direction);
+        float wrap=max(0.,(nl+.38)/1.38)-max(0.,nl);
+        reflectedLight.directDiffuse+=material.diffuseColor*directionalLights[0].color*RECIPROCAL_PI*myocardium*wrap*vec3(.43,.48,.48);
+        // Warm diffuse return through short outer-wall paths; open mouths remain unlit inside.
+        float wallWrap=max(0.,(nl+.67)/1.67)-max(0.,nl);
+        reflectedLight.directDiffuse+=directionalLights[0].color*RECIPROCAL_PI*wallWrap*outer
+          *sqrt(max(material.diffuseColor,vec3(0.)))*mix(vec3(.57,.33,.32),vec3(.38,.17,.19),trunk)*(1.-.64*hR.z);
+        reflectedLight.directDiffuse+=directionalLights[0].color*RECIPROCAL_PI*max(0.,(nl+.36)/1.36)
+          *cutShoulder*vec3(.126,.047,.011);
+      #endif
+      // The thick upper oblique pad has a longer diffuse path than the thin descending groove.
+      // Millimetres at rest delimit the pad, not the camera. The outer wet reflection stays neutral.
+      float upperPad=smoothstep(-23.,-9.,p.y)*(1.-smoothstep(8.,20.,p.y))
+        *(1.-smoothstep(-21.,-2.,p.x))*smoothstep(8.,25.,p.z);
+      float padDepth=upperPad*fat*(1.-max(max(hC.r,hC.g),max(vessel.r,vessel.g)));
+      vec3 padTransmission=mix(vec3(1.),vec3(.86,.50,.045),padDepth);
+      reflectedLight.directDiffuse*=padTransmission;
+      reflectedLight.indirectDiffuse*=padTransmission;
+      // The mixed shoulder transmits some key light into the shadow beside a lobule.
+      // Use the existing tissue weights, excluding vascular cores, not a wider lipid mask.
+      #if NUM_DIR_LIGHTS > 0
+        float shoulder=smoothstep(.018,.19,hFat)*(1.-smoothstep(.085,.72,fat))
+          *(1.-max(max(hC.r,hC.g),max(vessel.r,vessel.g)));
+        float through=max(0.,(nl+.78)/1.78)-max(0.,nl);
+        vec3 shortPath=sqrt(max(material.diffuseColor,vec3(0.)))*vec3(.66,.38,.28);
+        reflectedLight.directDiffuse+=directionalLights[0].color*RECIPROCAL_PI*through*shoulder*shortPath;
+      #endif
       // The pale cut collagen scatters the room's incident diffuse light, not an emissive ring.
       reflectedLight.directDiffuse*=vec3(1.)+lip*vec3(.18,.37,.31)+wallScatter*vec3(.12,.54,.48);
       reflectedLight.indirectDiffuse*=vec3(1.)+lip*vec3(.48,1.15,.91)+wallScatter*vec3(.20,.66,.54);`);

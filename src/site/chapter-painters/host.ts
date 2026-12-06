@@ -1,6 +1,7 @@
 import type * as Three from 'three';
 import type {Painter,Part,Studio} from './contract';
 import {reducedMotion} from '../../core/reduced-motion';
+import {createSectionSkin} from '../../core/atlas-section-skin';
 
 type Loaders=Record<string,()=>Promise<{default:Painter}>>;
 // The device-only esbuild bundle has neither a site nor Vite's module glob.
@@ -23,6 +24,8 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
   });
   const leases=new Map<Three.Object3D,{old:boolean;next:boolean}>();
   const resources:(()=>void)[]=[];
+  let poster=false;
+  const sectionSkin=createSectionSkin(T,()=>poster);
   const lease=(obj:Three.Object3D,on:boolean)=>{let l=leases.get(obj);if(!l){l={old:obj.visible,next:on};leases.set(obj,l)}l.next=on;obj.visible=on;};
   const api:Studio={chapter,caseId,group,parts,signal,
     own(x){resources.push(()=>x.dispose());return x;},
@@ -33,6 +36,17 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
         if(!leases.has(m.parent)){for(const sibling of m.parent.children)lease(sibling,false);lease(m.parent,true);}
       }
       lease(m,on);
+    },
+    cutSkin(id,normal,backWall=false){
+      const mesh=native.get(id);if(!mesh||Array.isArray(mesh.material))throw Error('Missing single-material cut surface '+id);
+      const {material,setDepth}=sectionSkin.cutSkin(mesh.material,normal,backWall);
+      group.add(new T.Mesh(mesh.geometry,api.own(material)));
+      return setDepth;
+    },
+    followTissueBeat(material,arteryId){
+      const donor=arteryId===undefined?undefined:native.get(arteryId);
+      if(arteryId&&(!donor||donor.userData.layer!=='artery'||Array.isArray(donor.material)))throw Error('Missing beat donor '+arteryId);
+      sectionSkin.followTissueBeat(material,donor?.material as Three.Material|undefined);
     },
     skin(id,ordered){
       const mesh=native.get(id);if(!mesh)throw Error('Unknown chapter skin '+id);
@@ -45,7 +59,7 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
       resources.push(()=>{for(const key of Object.keys(g.attributes))g.deleteAttribute(key);g.dispose()});
       return count=>g.setDrawRange(0,Math.min(ordered.length,3*Math.max(0,Math.floor(count))));
     }};
-  return {api,show(on:boolean){group.visible=on;for(const [obj,l] of leases)obj.visible=on?l.next:l.old;},
+  return {api,still(on:boolean){poster=on;},show(on:boolean){group.visible=on;for(const [obj,l] of leases)obj.visible=on?l.next:l.old;},
     release(){group.removeFromParent();for(const [obj,l] of leases)obj.visible=l.old;
       for(const fn of resources.reverse())try{fn()}catch{/* A broken disposer must not strand the rest. */}}};
 }
@@ -85,6 +99,7 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
           if(!entered){room=studio(T,atlas,section,caseId,controller.signal);entered=painter.enter(room.api);}
           room!.show(true);
           const reduced=reducedMotion(),rect=el.getBoundingClientRect();
+          room!.still(reduced);
           const progress=reduced?clamp(painter.poster):clamp((innerHeight*.48-rect.top)/Math.max(1,rect.height));
           const seconds=reduced?0:t,delta=reduced||prior===undefined?0:Math.max(0,seconds-prior);prior=seconds;
           entered.update({progress,seconds,delta,beatPhase:((seconds*bpm/60)%1+1)%1,reduced,held:held(),fullDetail});
