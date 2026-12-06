@@ -2781,3 +2781,47 @@ describe('the record in force is stated in a test',()=>{
     expect(names(pinOf(f=>f==='tools/phase-one-check.mjs'?Buffer.from('export const x=1;\n'):withLine('tools/judged-list.mjs','import \'./phase-one-check.mjs\';\n')(f)))).toContain('tools/phase-one-check.mjs');
   });
 });
+
+// The judge names a clause it has come to read at the end of one statement of its declarations: after the last name the reviewed
+// text binds there, `, name = 'words-and-hyphens'`, once for each, and the statement's `;`. The reviewed text is the frozen blob at
+// e95d123; a tail is written into it here, and the rows under it are the frozen ones or rows written here.
+describe('a tail of clause names after the reviewed declarations',()=>{
+  const data='tools/phase-two-test-data/';
+  const text=readFileSync(data+'e95d123-index.mjs.txt','utf8');
+  const names=readFileSync(data+'e95d123-names.txt','utf8').trimEnd().split('\n');
+  const last="hair = 'inventory-width-count-and-crossings'";
+  // The three names the judge binds from 7d6ab34, 98d84c3 and 99d8b35 on, each with its own words.
+  const three=[['height','visible-heart-height-share'],['outside','panels-outside-heart-outline'],['occ','only-permitted-occluders']];
+  const tail=pairs=>pairs.map(([name,words])=>', '+name+" = '"+words+"'").join('');
+  const withTail=(source,pairs)=>{
+    expect(source.split(last+';\n')).toHaveLength(2);
+    return source.replace(last+';\n',last+tail(pairs)+';\n');
+  };
+  const table=(pairs,rows)=>{const whole=withTail(text,pairs);return whole.slice(0,whole.indexOf('export const fixtures = [\n'))+'export const fixtures = [\n'+rows.join('\n')+'\n];\n';};
+  it('the reviewed text with the judge\'s three names appended reads the same names, in the same order, as without them',()=>{
+    expect(fixtureNames(text)).toEqual(names);
+    expect(fixtureNames(withTail(text,three))).toEqual(names);
+  });
+  it('the reviewed text with one name appended reads the same names',()=>{
+    for(const pair of three)expect(fixtureNames(withTail(text,[pair])),pair[0]).toEqual(names);
+  });
+  it('a row with a new key gives its name: where a result stands, where words stand, and in both',()=>{
+    for(const [key] of three){
+      expect(fixtureNames(table(three,[
+        "  fx('result', 'wide', {[cap]: S, ["+key+"]: F}),",
+        "  fx('words', 'medium', {[cap]: S}, {["+key+"]: 'the words of a reason'}),",
+        "  fxAt('both', 1440, 939, {["+key+"]: U}, {...zero, ["+key+"]: flatSheets}),",
+        "  {...fx('wrapped', 'phone', {["+key+"]: N}, {["+key+"]: stageNotBuilt}), refuses: 'unknown'}"
+      ])),key).toEqual(['result-wide','words-medium','both-1440x939','wrapped-phone']);
+      // Bound alone, the key is read as well.
+      expect(fixtureNames(table(three.filter(pair=>pair[0]===key),["  fx('alone', 'tablet', {["+key+"]: S}, {["+key+"]: 'a'})"])),key).toEqual(['alone-tablet']);
+    }
+  });
+  it('a name that begins with a key the reviewed text binds reads as itself, and the older key beside it as before',()=>{
+    for(const name of ['caps','stages','ones','counted','hairs'])
+      expect(fixtureNames(table([[name,'another-clause']],[
+        "  fx('longer', 'wide', {["+name+"]: S, [cap]: F}, {["+name+"]: 'a', [stage]: stageNotBuilt}),",
+        "  fx('older', 'wide', {[cap]: S, [stage]: U, [one]: S, [count]: S, [hair]: S})"
+      ])),name).toEqual(['longer-wide','older-wide']);
+  });
+});
