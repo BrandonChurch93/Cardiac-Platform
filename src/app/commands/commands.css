@@ -1,0 +1,39 @@
+/* Row 39, N-instant. A key does not start a fly-in, shimmer or panel spring. */
+#product[data-command-instant] main,#product[data-command-instant] main *{
+  transition:none!important;animation:none!important;scroll-behavior:auto!important
+}
+.pb-commands{color-scheme:dark;box-sizing:border-box;width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - clamp(12px,14dvh,125px) - 12px);
+  margin:clamp(12px,14dvh,125px) auto auto;padding:0;overflow:hidden;border:1px solid #625746;border-radius:12px;background:#1c1b19;color:#f1ece2;
+  font:400 15px/1.35 system-ui,sans-serif;box-shadow:0 20px 70px #0009}
+.pb-commands[open]{display:flex;flex-direction:column}
+.pb-commands::backdrop{background:rgb(10 10 9 / .63)}
+.pb-commands header,.pb-commands footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pb-commands header{padding:21px 24px 12px}
+.pb-commands header p,.pb-commands h2,.pb-commands h3{margin:0}
+.pb-commands header p,.pb-commands h3{color:#d2b88e;font-size:12px;font-weight:650;letter-spacing:.075em;text-transform:uppercase}
+.pb-commands h2{color:#fff7e9;font:550 26px/1.3 system-ui,sans-serif;letter-spacing:-.025em}
+.pb-commands button,.pb-commands input{font:inherit}
+.pb-commands button{cursor:pointer;color:inherit}
+.pb-commands header button{min-width:44px;min-height:44px;border:1px solid #61584b;border-radius:6px;background:#262520}
+.pb-commands input{box-sizing:border-box;min-height:44px;flex-shrink:0;margin:0 24px 16px;padding:8px 13px;border:1px solid #71644e;
+  border-radius:6px;color:#fff8e9;background:#10110f}
+.pb-commands input::placeholder{color:#aca99f}
+.pb-commands :focus-visible{outline:2px solid #edcd93;outline-offset:-2px}
+.pb-command-results{display:flex;min-height:0;border-block:1px solid #423d34}
+.pb-command-results>section{flex:1;min-width:0;max-height:min(42dvh,364px);overflow:auto;overscroll-behavior:contain;scrollbar-color:#686050 #22211f}
+.pb-command-results>section+section{border-inline-start:1px solid #423d34}
+.pb-command-results h3{position:sticky;z-index:1;top:0;padding:10px 14px;background:#24231f}
+.pb-command-results>p{margin:22px 24px;color:#cbc6bb}
+.pb-command-row{display:flex;width:100%;min-height:44px;gap:8px;align-items:center;text-align:left;background:transparent;
+  border:0;border-block-end:1px solid #332f28;padding:8px 14px}
+.pb-command-row>span{min-width:0;overflow-wrap:anywhere;flex:1}.pb-command-row small,.pb-commands footer{color:#bbb5aa;font-size:12px}
+.pb-command-row small{max-width:36%;text-align:right}.pb-command-row kbd{font:550 12px/1.4 ui-monospace,monospace;border:1px solid #655b4c;border-radius:3px;padding:0 4px;color:#d9bd8f}
+.pb-command-row:hover,.pb-command-row:focus-visible{background:#373228}.pb-command-row[aria-current=page]{box-shadow:inset 2px 0 #cfb17d}
+.pb-commands footer{padding:12px 24px}.pb-commands footer span{min-width:0}
+@media(max-width:600px){
+  .pb-commands{width:calc(100vw - 16px);max-height:calc(100dvh - clamp(12px,8dvh,60px) - 8px);margin-top:clamp(12px,8dvh,60px)}
+  .pb-commands header{padding:14px 14px 10px}.pb-commands input{margin:0 14px 12px}
+  .pb-command-results{display:block;max-height:45dvh;overflow:auto;overscroll-behavior:contain}
+  .pb-command-results>section{overflow:visible;max-height:none}.pb-command-results>section+section{border-inline-start:0}
+  .pb-commands footer{padding:10px 14px}
+}

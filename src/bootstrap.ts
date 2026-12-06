@@ -16,6 +16,7 @@ if(params.get('mode')==='capture'||params.has('fixture')){
     (module as {mountProbe:Function}).mountProbe(target,heart.createProbeDriver));
   else target.textContent='Device test in preparation. No device performance result is available yet.';
 }else{
+  void import('./app/commands/install').then(({installCommands})=>installCommands(target));
   const opening=document.documentElement.hasAttribute('data-first-site')&&location.pathname==='/'&&(!location.hash||location.hash==='#s-1');
   const slot=opening&&target.hasAttribute('data-static-site')?target.querySelector<HTMLElement>('[data-first-heart-slot]'):null;
   const line=document.getElementById('pb-first-line');
