@@ -59,3 +59,10 @@ it('outlines the keyboard-reachable opening nav action without adding a second g
   expect(declarations(nav+' nav a')['font-size']).toBe('clamp(14px,1.32vw,29px)');
   expect(declarations(action+':focus-visible')).toMatchObject({outline:'2px solid var(--accent)','outline-offset':'-3px'});
 });
+it('lets the opening story backdrop continue through the lower phone frame edge',()=>{
+  expect(declarations(opening+' > .pb-frame','(max-width:650px)').background).toBe('transparent');
+});
+it('gives space back to the fixed footer on short phones without shrinking the invitation',()=>{
+  expect(declarations('.pb-story #s-1 > div:first-child > a','(max-width:650px)')).toMatchObject({
+    'margin-top':'clamp(.4em, calc(20svh - 120px), 20px)','min-height':'53px'});
+});

@@ -80,6 +80,7 @@ html:has(.pb-story) {
     height: 59svh;
     margin-bottom: -59svh;
     padding: clamp(74px, calc(31svh - 133px), 130px) 0 0;
+    background: transparent;
   }
   .pb-story[data-active-section="S-1"] > .pb-frame > figure[class] {
     width: 100%;
@@ -306,5 +307,5 @@ html:has(.pb-story) {
   .pb-story #s-1 > :first-child { width:100%; }
   .pb-story #s-1 h1 { max-width:12ch; font-size:clamp(39px,10.75vw,57px); }
   .pb-story #s-1 > div > p { font-size:17px; line-height:1.3; margin:14px 0 0; max-width:32ch; }
-  .pb-story #s-1 > div:first-child > a { margin-top:20px; min-height:53px; }
+  .pb-story #s-1 > div:first-child > a { margin-top:clamp(.4em, calc(20svh - 120px), 20px); min-height:53px; }
 }
