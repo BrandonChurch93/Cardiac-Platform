@@ -14,10 +14,45 @@
 //     aria-disabled="true" and no native `disabled`, and send nothing when pressed. Where the scene's event carries `atHome` this
 //     is read REAL, from the scene's own pictures. Where it does not, that part is a FIXTURE and says so on every line: the last
 //     real drawn event is sent again from the heart's element with `atHome: true` added. The script says which it met.
-// The pictures counted after a press are those drawn at or after the press's own first event; a picture of the beat that was
-// drawn between the reading before the press and the press itself is not one of them.
-// A key-made press that is not home in the first picture is a FAULT (the strict count). Where the pictures before the home
-// picture carried no envelope, they prove neither way: such a press is UNPROVEN, counted apart, and not a fault of the control.
+// WHERE THE COUNT STARTS (the lead's ruling, 9:43 PM MT, 5 December 2026): "THE COUNT STARTS AT THE CLICK. For every press, by
+// pointer or by key, the first counted picture is the first one after the click event the browser gives the control, heard by
+// the smoke's own listener (nothing in the product). Not the key down, and not the control's own message." The browser gives a
+// press by Space to the control at the key's release and a press by Enter at the key down; the page cannot answer a press the
+// browser has not yet given it, and a count from the control's own message would hide a message sent late. The key R is no
+// press of the control and the browser gives no click for it: its count starts at the key down, as it did. Before and after are
+// told by the order in which this page heard the events (one running number for all of them), not by their times.
+// A HELD KEY (the lead, 9:46 PM MT, 5 December 2026: "one press held over two pictures heard, on the moving page of the first
+// screen at each size"): after the other presses, Space is pressed on the control and let go only when the page has heard two
+// pictures since the key went down; the hold is counted in pictures heard in the run, in no typed time. A person holds a key
+// longer than the automation does. The pictures drawn while the key is held stand before the click and are not counted; the
+// press is judged as every key-made press is. Where two pictures do not come in 20 s the press is a fault that says NOT MADE.
+// It is made on a moving page only: the page is asked for two pictures, and whether a held page (?studyFrame) would draw them
+// while it waits is not read here.
+// A key-made press that is not home in the first picture is a FAULT (the strict count). What stands for home in a picture that
+// carries no envelope is ruled in the lines that follow, and the strict count is read with them.
+// A PICTURE WITHOUT AN ENVELOPE (the lead's ruling, 10:39 PM MT, 5 December 2026). The scene sends a picture's envelope only when
+// it holds a finished box for that picture's view; a picture of a new view can come without one. Left unjudged, a reset that
+// travelled through such pictures read UNPROVEN and the run ended 0: a hole. So: "The counted pictures carry the event's
+// `atHome` as the event said it", and "A bare picture before the home one is judged by the scene's word. `atHome` false is a
+// FAULT in the words you have for it ... `atHome` true is home BY THE SCENE'S WORD ALONE: printed so on the row, counted apart
+// in the last line, exit 0." Where every picture before the first one with the home envelope came without an envelope: one
+// that says `atHome` false makes the press a fault, in the strict count's own words with the picture named; where each says
+// true the press is home by the scene's word alone. "So that the scene's word is not taken on trust: for every picture heard
+// while a press is read that carries an envelope and says `atHome` true, the envelope is the home one within the 0.5 px you
+// already use; if not, a FAULT in its own words. One way only: an envelope at home with `atHome` false is not a fault (the end
+// of a pointer's travel)." That is asked of every picture heard between the reading before a press and the reading after it,
+// for every way of pressing, the key R too. "UNPROVEN remains only where the event has no `atHome` at all, and there it is a
+// failure: exit 1, in its own words." On the key R's rows `atHome` is printed beside a bare picture and judged no further.
+// WHERE THE CODE IS NARROWER OR WIDER THAN THE WORDS QUOTED ABOVE (said at the lead's order, 11:40 PM MT, 5 December 2026):
+// - "A bare picture before the home one is judged by the scene's word": the scene's word is asked only where EVERY picture
+//   before the home one is bare (`judge`: where one of them carries an envelope the press is the fault it was, and no word is
+//   asked), and only of a key-made press (Enter, Space, Space held) and of a pointer's press under reduced motion (the two
+//   calls of `judge`). A pointer's press with motion on travels, so there, as on the key R's rows, `atHome` is printed beside
+//   a bare picture and judged no further.
+// - "printed so on the row": the words HOME BY THE SCENE'S WORD ALONE are printed on a line of their own under the row.
+// - "UNPROVEN remains only where the event has no `atHome` at all": as the code has it, a press is UNPROVEN where no bare
+//   picture before the home one said false and at least one of them carried no boolean `atHome`; a mix of true and none is
+//   UNPROVEN too. A false on any of them is the fault, whatever the others carried.
 // The frame-rate fallback: with every picture the canvas's own width and height are noted (two attributes, no read of the
 // scene). The scene's readout (canvas.pixelRatio, quality.log) is read when "home" is taken, at each press, and after each
 // press's reading, not at every picture: one read takes tens of ms here and would itself lower the rate it asks about. A step
@@ -34,11 +69,30 @@
 // would hold them and the least; words not drawn that are no longer in the page; and the words read both ways in the frames
 // since the load (each frame is asked before it is painted: words drawn and then taken away would show there). Drawn or
 // not is read from the words' own box (in the line's flow, or held out of it); the page carries no mark for this smoke.
+// THE LATE FONT (the lead's rule, 8:18 PM MT, 5 December 2026: "The words are decided before the first picture, and decided again
+// when a font comes, as a resize decides them again, and at no other time. So the frames from load until the font comes are of
+// one kind, and the frames after it are of one kind and are what the rule gives with the widths read after. Anything else is
+// 'drawn one way and then the other' and stands as a fault."). After a size's pages, on fresh held pages: the font is held back by
+// this smoke's own route (every request for a .woff or .woff2 waits; nothing in the product is changed), the line is read, the
+// font is let go, and the line is read again two frames after the page's fonts are ready; no other wait. Read at the size
+// itself, and at THE EDGE: the narrowest window of this size's height at which the words are drawn with the font held back,
+// found at run time by halving between 320 px and 1920 px and printed, and the window 1 px under it. Faults: the words against
+// the line as measured, before the font and after it; and a change of the words in the frames that no font's coming stands
+// before (each frame is asked, and each change is kept with how many times the fonts had come by then). A reading the smoke
+// could not make (the font was not held back, or did not come, or the edge's two windows read the same) is a fault that says
+// NOT MADE. Where a screen has no rate's words at a size, or no edge between 320 px and 1920 px, there is nothing to read; it is
+// printed and counted, and is no fault.
+// THE TIMES OF A PRESS (print only; the lead, 9:01 PM and 9:43 PM MT, 5 December 2026): beside the counted pictures, what the
+// page heard from the reading before the press up to the first counted picture, in the order it was heard and numbered so: the
+// key going down, the key's release, the click, the control's own message, each picture drawn before the count starts, and the
+// first counted picture; each with its time from where the count starts. And beside the canvas, the scene's own frame.settled
+// and scene.drawn, read where the readout is already read. Nothing is judged on them.
 //
 // Run after `npm run build`, from the repo root:
 //   node src/app/hairlines/smoke-reset.mjs <new folder outside the repo>
 // HAIRLINE_SMOKE_SIZES (wide,medium,tablet,phone), HAIRLINE_SMOKE_SCREENS (codes) and HAIRLINE_SMOKE_PAGES (held,moving) narrow it.
 // HAIRLINE_SMOKE_MORE_SIZES (as 375x667,360x640) adds sizes the config does not name; they are read after the config's own.
+// HAIRLINE_SMOKE_PAGES given empty reads no page of the control (the late font alone); HAIRLINE_SMOKE_FONT=off leaves the late font out.
 import {preview} from 'vite';
 import {chromium} from 'playwright-core';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -51,13 +105,14 @@ mkdirSync(out, {recursive: true});
 const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
 const list = (name, all) => (process.env[name] ?? all).split(',').map(s => s.trim()).filter(Boolean);
 const sizes = list('HAIRLINE_SMOKE_SIZES', 'wide,medium,tablet,phone'), codes = list('HAIRLINE_SMOKE_SCREENS', 'FI-4,PL-2'), kinds = list('HAIRLINE_SMOKE_PAGES', 'held,moving');
+const fontStep = (process.env.HAIRLINE_SMOKE_FONT ?? 'on') !== 'off';
 const touch = cfg.layout.minTouchPx, medium = cfg.layout.breakpoints.medium, word = 'Reset view';
 const round = n => n === null || n === undefined ? null : Math.round(n * 10) / 10, wait = ms => new Promise(r => setTimeout(r, ms));
 const near = (a, b) => !!a && !!b && a.every((v, i) => Math.abs(v - b[i]) <= 0.5);
 const server = await preview({logLevel: 'error', preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim();
-const report = {BUILT: commit, rows: [], faults: [], unproven: []};
+const report = {BUILT: commit, rows: [], font: [], faults: [], byWord: [], unproven: []};
 const fault = (where, what) => { report.faults.push(where + ': ' + what); console.log('   FAULT', where + ':', what); };
 console.log('BUILT, dist of', commit, '| home = the heart\'s envelope in the drawn event within 0.5 px of the envelope before any hand');
 
@@ -68,12 +123,15 @@ try {
   for (const [name, size] of [...Object.entries(cfg.layout.sizes).filter(([name]) => sizes.includes(name)), ...more]) {
     const [width, height] = Array.isArray(size) ? size : [size.width, size.height], wantGlyph = width < medium;
     const runs = codes.flatMap(code => kinds.map(kind => ({code, kind, reduced: false})));
-    runs.push({code: codes[0], kind: kinds.includes('moving') ? 'moving' : kinds[0], reduced: true});
+    if (kinds.length) runs.push({code: codes[0], kind: kinds.includes('moving') ? 'moving' : kinds[0], reduced: true});
     for (const {code, kind, reduced} of runs) {
       const where = [name + ' ' + width + 'x' + height, code, kind, ...(reduced ? ['REDUCED MOTION'] : [])].join(' | ');
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference'});
       await context.addInitScript(() => {
-        window.__d = []; window.__k = []; window.__marks = [];
+        window.__d = []; window.__k = []; window.__up = []; window.__c = []; window.__n = 0; window.__marks = [];
+        // Where the count of a press starts: the click the browser gave the control, the first since the reading before the press `m`;
+        // for the key R, which is no press of the control, the key going down. Null where none was heard.
+        window.__zero = (m, byClick) => (byClick ? window.__c[m.c] : window.__k[m.k]) ?? null;
         // The rate's words in every frame, asked before the frame is painted: whether they lie in the line's flow (drawn) or are held out of it
         // (the sheet's rule for a screen reader's words). Each change is kept, in order.
         const frame = () => { const el = document.querySelector('[data-beat-rate]'), m = !el ? null : getComputedStyle(el).position === 'absolute' ? 'not drawn' : 'drawn'; if (m !== null && window.__marks.at(-1) !== m) window.__marks.push(m); requestAnimationFrame(frame); };
@@ -86,9 +144,13 @@ try {
           // word on the canvas (its buffer and ratio), both at that picture. Printed; nothing is judged on it.
           const bare = envelope || !window.__watch ? null : (() => { const heart = document.getElementById('priorbeat-heart'), b = c?.getBoundingClientRect(); let r = null; try { r = heart?.priorbeatReadout?.() ?? null; } catch (error) { r = {error: String(error)}; }
             return {box: b ? [b.left, b.top, b.width, b.height].map(v => Math.round(v * 10) / 10) : null, readoutCanvas: r?.error ? r : r?.canvas ? JSON.parse(JSON.stringify(r.canvas)) : null}; })();
-          window.__d.push({at: performance.now(), envelope, keys: Object.keys(e.detail ?? {}), atHome: e.detail?.atHome, frame: e.detail?.frame?.index ?? null, canvas: c ? [c.width, c.height] : null, bare}); }, true);
-        window.addEventListener('keydown', e => window.__k.push({at: performance.now(), what: 'key ' + e.key}), true);
-        window.addEventListener('priorbeat:controls', e => window.__k.push({at: performance.now(), what: JSON.stringify(e.detail)}), true);
+          window.__d.push({n: ++window.__n, at: performance.now(), envelope, keys: Object.keys(e.detail ?? {}), atHome: e.detail?.atHome, frame: e.detail?.frame?.index ?? null, canvas: c ? [c.width, c.height] : null, bare}); }, true);
+        window.addEventListener('keydown', e => window.__k.push({n: ++window.__n, at: performance.now(), what: 'key ' + e.key}), true);
+        // The key's release, kept apart from what the press said: printed with its time, nothing is judged on it.
+        window.addEventListener('keyup', e => window.__up.push({n: ++window.__n, at: performance.now(), what: 'the release of key ' + e.key}), true);
+        // The click the browser gives the control, heard at the window before the page's own handlers hear it.
+        window.addEventListener('click', e => { if (e.target instanceof Element && e.target.closest('[data-reset-view]')) window.__c.push({n: ++window.__n, at: performance.now(), what: 'the click'}); }, true);
+        window.addEventListener('priorbeat:controls', e => window.__k.push({n: ++window.__n, at: performance.now(), what: JSON.stringify(e.detail)}), true);
       });
       const page = await context.newPage(), errors = [];
       page.on('pageerror', e => errors.push(e.message));
@@ -104,8 +166,10 @@ try {
         if (!home) throw Error('no envelope came to rest');
         // The scene's own word on its buffer and on the fallback's steps so far. Not read at every picture: see the head.
         const quality = () => page.evaluate(() => { const r = document.getElementById('priorbeat-heart')?.priorbeatReadout?.(), c = document.querySelector('#priorbeat-heart canvas');
-          return {canvas: c ? [c.width, c.height] : null, css: c ? [c.clientWidth, c.clientHeight] : null, ratio: r?.canvas?.pixelRatio ?? null, log: (r?.quality?.log ?? []).map(e => ({...e}))}; });
+          return {canvas: c ? [c.width, c.height] : null, css: c ? [c.clientWidth, c.clientHeight] : null, ratio: r?.canvas?.pixelRatio ?? null, log: (r?.quality?.log ?? []).map(e => ({...e})), settled: r?.frame?.settled ?? null, drawn: r?.scene?.drawn ?? null}; });
         const size = c => c ? c.join('x') : 'none', step = e => e.kind + ' ' + e.from + ' to ' + e.to + ' atFrame ' + e.atFrame;
+        // The scene's own words on its pictures, as the readout gave them at that read. Printed; nothing is judged on them.
+        const scene = q => 'frame.settled ' + q.settled + ', scene.drawn ' + q.drawn;
         const atRest = await quality();
 
         // The control as it stands in the room.
@@ -131,7 +195,7 @@ try {
         if (c.count !== 1) { fault(where, 'controls in the room: ' + c.count); continue; }
         const w = c.box[2] - c.box[0], h = c.box[3] - c.box[1], hasFact = c.drawnKeys?.includes('atHome') ?? false;
         console.log(where, '| line "' + c.line + '" | the control:', c.kind, JSON.stringify(c.text), '| accessible name', JSON.stringify(c.name), '| box', JSON.stringify(c.box), '(' + round(w) + ' by ' + round(h) + ')',
-          '| the canvas when home was taken ' + size(atRest.canvas) + ' (css ' + size(atRest.css) + '), pixelRatio ' + atRest.ratio + ', quality.log ' + atRest.log.length + (atRest.log.length ? ' [' + atRest.log.map(step).join('; ') + ']' : ''),
+          '| the canvas when home was taken ' + size(atRest.canvas) + ' (css ' + size(atRest.css) + '), pixelRatio ' + atRest.ratio + ', quality.log ' + atRest.log.length + (atRest.log.length ? ' [' + atRest.log.map(step).join('; ') + ']' : '') + ', ' + scene(atRest),
           '| last control of the line', c.last, '| speed control', JSON.stringify(c.speedBox), '| font', c.font, '(the speed control\'s font ' + c.speedFont + ')', '| border', c.border, 'radius', c.radius, '(the speed control\'s border ' + c.speedBorder + ')', '| opacity', c.opacity, '| disabled', c.disabled, '(native ' + c.native + ', aria-disabled ' + JSON.stringify(c.aria) + ')', reduced ? '| the page says reduce motion: ' + c.reduced : '');
         console.log('   the line', JSON.stringify(c.lineBox), '| its other controls', JSON.stringify(c.others), c.glyph ? '| glyph ' + JSON.stringify(c.glyph) + ' | the row\'s other glyph ' + JSON.stringify(c.otherGlyph) : '');
         console.log('   the drawn event\'s detail keys', JSON.stringify(c.drawnKeys), '|', hasFact ? 'it carries atHome = ' + c.atHome + ' at home' : 'it carries NO atHome: the disabled state cannot be read here, the control must be enabled');
@@ -168,26 +232,49 @@ try {
           ['the control, by Enter', async () => { await page.locator('[data-reset-view]').focus(); await page.keyboard.press('Enter'); }],
           ['the control, by Space', async () => { await page.locator('[data-reset-view]').focus(); await page.keyboard.press('Space'); }],
           ['the key R', async () => { await page.keyboard.press('r'); }]];
-        const ways = reduced ? all.slice(0, 1) : all;
+        // Space held over two pictures heard since the key went down, then let go. It answers how many it heard, for the fault below.
+        const held = ['the control, by Space held over two pictures', async () => { await page.locator('[data-reset-view]').focus();
+          const from = await page.evaluate(() => window.__n); await page.keyboard.down('Space');
+          const end = Date.now() + 20000; let pictures = 0;
+          while (Date.now() < end && pictures < 2) pictures = await page.evaluate(from => { const down = window.__k.find(k => k.n > from && k.what === 'key  '); return down ? window.__d.filter(d => d.n > down.n).length : 0; }, from);
+          await page.keyboard.up('Space'); return pictures; }];
+        const ways = reduced ? all.slice(0, 1) : kind === 'moving' && code === codes[0] ? [...all, held] : all;
         for (const [how, press] of ways) {
+          // The count starts at the click the browser gives the control; for the key R, which the browser gives no click, at the key down.
+          const byClick = how !== 'the key R';
+          // The event's `atHome` as the event said it: true, false, or none where the event carried no such key.
+          const word = v => typeof v === 'boolean' ? String(v) : 'none';
           // Away by hand: a turn and a zoom on the heart.
           await page.mouse.move(cx, cy); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(cx + i * 20, cy); await wait(30); } await page.mouse.up();
           await page.mouse.wheel(0, -240);
           const away = await rest(), moved = away ? round(Math.max(...away.map((v, i) => Math.abs(v - home[i])))) : null;
           const q0 = await quality();
-          const before = await page.evaluate(() => ({d: window.__d.length, k: window.__k.length, disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome}));
+          const before = await page.evaluate(() => ({d: window.__d.length, k: window.__k.length, c: window.__c.length, n: window.__n, disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome}));
           await page.evaluate(() => { window.__watch = true; });
-          await press();
+          const heldOver = await press();
+          if (how === held[0] && heldOver < 2) fault(where, how + ': NOT MADE: ' + heldOver + ' picture(s) were heard in 20 s with the key held');
           const end = Date.now() + 20000; let back = null;
           while (Date.now() < end) {
-            back = await page.evaluate(([m, home]) => { const t = window.__k[m.k]?.at ?? null, after = t === null ? [] : window.__d.slice(m.d).filter(d => d.at >= t);
-              const i = after.findIndex(d => d.envelope && d.envelope.every((v, j) => Math.abs(v - home[j]) <= 0.5)); return i < 0 ? null : {t, i, after: after.slice(0, i + 1)}; }, [before, home]);
+            back = await page.evaluate(([m, home, byClick]) => { const zero = window.__zero(m, byClick), after = zero === null ? [] : window.__d.slice(m.d).filter(d => d.n > zero.n);
+              const i = after.findIndex(d => d.envelope && d.envelope.every((v, j) => Math.abs(v - home[j]) <= 0.5)); return i < 0 ? null : {t: zero.at, i, after: after.slice(0, i + 1)}; }, [before, home, byClick]);
             if (back) break; await wait(200);
           }
           await wait(700);
-          const after = await page.evaluate(m => ({said: window.__k.slice(m.k).map(k => k.what), focus: document.activeElement?.hasAttribute('data-reset-view') ? 'the control' : document.activeElement?.tagName.toLowerCase() ?? null,
+          const after = await page.evaluate(([m, byClick, home]) => (zero => ({said: window.__k.slice(m.k).map(k => k.what), zero: zero !== null,
+            // What the page heard since the reading before the press, in the order it was heard (the running number): the key, its release,
+            // the click, the control's message; the pictures up to the first counted one. Each with its time from where the count starts
+            // (from the first of them where no start was heard).
+            heard: (() => { const pictures = window.__d.slice(m.d), first = zero === null ? null : pictures.find(d => d.n > zero.n) ?? null;
+              const list = [...window.__k.slice(m.k), ...window.__up.filter(u => u.n > m.n), ...window.__c.slice(m.c),
+                ...pictures.filter(d => first ? d.n <= first.n : zero === null).map(d => ({n: d.n, at: d.at, what: d === first ? 'counted picture #1' : zero === null ? 'a picture' : 'a picture before the count starts, not counted'}))].sort((a, b) => a.n - b.n);
+              const t = zero?.at ?? list[0]?.at ?? 0; return list.map(e => ({what: e.what, ms: Math.round((e.at - t) * 10) / 10})); })(),
+            focus: document.activeElement?.hasAttribute('data-reset-view') ? 'the control' : document.activeElement?.tagName.toLowerCase() ?? null,
             disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome, late: window.__d.slice(m.d).map(d => d.envelope),
-            all: (t => t === null ? [] : window.__d.slice(m.d).filter(d => d.at >= t).map(d => ({ms: Math.round((d.at - t) * 10) / 10, frame: d.frame, canvas: d.canvas, envelope: d.envelope, bare: d.bare})))(window.__k[m.k]?.at ?? null)}), before);
+            all: zero === null ? [] : window.__d.slice(m.d).filter(d => d.n > zero.n).map(d => ({ms: Math.round((d.at - zero.at) * 10) / 10, frame: d.frame, canvas: d.canvas, envelope: d.envelope, bare: d.bare, atHome: d.atHome})),
+            // The scene's word, not taken on trust: every picture heard since the reading before the press that carries an envelope and
+            // says `atHome` true, and whose envelope is not the home one within 0.5 px. Its place is among the pictures heard since then.
+            wordWrong: window.__d.slice(m.d).map((d, i) => ({d, i})).filter(({d}) => d.envelope && d.atHome === true && !d.envelope.every((v, j) => Math.abs(v - home[j]) <= 0.5))
+              .map(({d, i}) => ({heard: i + 1, frame: d.frame, envelope: d.envelope, offPx: Math.round(Math.max(...d.envelope.map((v, j) => Math.abs(v - home[j]))) * 10) / 10}))}))(window.__zero(m, byClick)), [before, byClick, home]);
           await page.evaluate(() => { window.__watch = false; });
           const q1 = await quality();
           // The pictures the count rests on: up to the home picture, or every picture since the press where it never came home.
@@ -195,34 +282,45 @@ try {
           const changed = counted.findIndex((d, i) => size(d.canvas) !== size(i ? counted[i - 1].canvas : q0.canvas));
           // A step of the pixel ratio is told by the canvas's size alone; any other kind by its atFrame against the pictures' frame indices.
           const stepIn = changed >= 0 || newSteps.some(e => e.kind !== 'pixel-ratio' && counted.some(d => d.frame !== null && d.frame >= e.atFrame));
-          const stepLine = 'canvas at the press ' + size(q0.canvas) + ', pixelRatio ' + q0.ratio + ', quality.log ' + q0.log.length + ' | the counted pictures: ' + counted.map((d, i) => '#' + (i + 1) + ' +' + d.ms + ' ms frame ' + d.frame + ' canvas ' + size(d.canvas) + (d.envelope ? '' : ' NO ENVELOPE' + (d.bare ? ' (the canvas\'s box ' + JSON.stringify(d.bare.box) + ', the readout\'s canvas ' + JSON.stringify(d.bare.readoutCanvas) + ')' : ' (nothing read beside it)'))).slice(0, 12).join(', ') + (counted.length > 12 ? ', and ' + (counted.length - 12) + ' more' : '')
-            + ' | after the reading: canvas ' + size(q1.canvas) + ', pixelRatio ' + q1.ratio + ', quality.log ' + q1.log.length + (newSteps.length ? ' (new: ' + newSteps.map(step).join('; ') + ')' : '')
+          const stepLine = 'heard, in the order heard, timed from ' + (!after.zero ? 'the first of them (NO START OF THE COUNT WAS HEARD)' : byClick ? 'the click' : 'the key down') + ' (print only): '
+            + (after.heard.length ? after.heard.map((h, i) => (i + 1) + ' ' + h.what + ' ' + (h.ms >= 0 ? '+' : '') + h.ms + ' ms').join(', ') : 'nothing')
+            + ' | canvas at the press ' + size(q0.canvas) + ', pixelRatio ' + q0.ratio + ', quality.log ' + q0.log.length + ', ' + scene(q0) + ' | the counted pictures: ' + counted.map((d, i) => '#' + (i + 1) + ' +' + d.ms + ' ms frame ' + d.frame + ' canvas ' + size(d.canvas) + (d.envelope ? '' : ' NO ENVELOPE, atHome ' + word(d.atHome) + (d.bare ? ' (the canvas\'s box ' + JSON.stringify(d.bare.box) + ', the readout\'s canvas ' + JSON.stringify(d.bare.readoutCanvas) + ')' : ' (nothing read beside it)'))).slice(0, 12).join(', ') + (counted.length > 12 ? ', and ' + (counted.length - 12) + ' more' : '')
+            + ' | after the reading: canvas ' + size(q1.canvas) + ', pixelRatio ' + q1.ratio + ', quality.log ' + q1.log.length + ', ' + scene(q1) + (newSteps.length ? ' (new: ' + newSteps.map(step).join('; ') + ')' : '')
             + ' | A STEP BETWEEN THE PRESS AND THE ' + (back ? 'HOME PICTURE' : 'LAST PICTURE') + ': ' + (stepIn ? 'YES' + (changed >= 0 ? ', the canvas\'s size first differs at picture #' + (changed + 1) : ', by the log\'s atFrame alone') : 'no' + (newSteps.length ? ' (the new step fell after the counted pictures)' : ''));
           const byKey = how.includes('Enter') || how.includes('Space'), want = byKey ? '{"view":"reset","atOnce":true}' : '{"view":"reset"}';
           const resets = after.said.filter(x => x.includes('"view":"reset"')).length, ms = back ? round(back.after[back.i].at - back.t) : null, bare = back ? back.after.filter(d => !d.envelope).length : null;
           const stayed = back ? near(after.late.filter(Boolean).at(-1), home) : false;
-          const one = {how, movedAwayPx: moved, said: after.said, resets, homeAfterMs: ms, pictures: back ? back.i + 1 : null, picturesWithoutEnvelope: bare, stayedHome: stayed, disabledBefore: before.disabled, disabledAfter: after.disabled, focusAfter: after.focus,
+          const one = {how, movedAwayPx: moved, said: after.said, heard: after.heard, resets, homeAfterMs: ms, pictures: back ? back.i + 1 : null, picturesWithoutEnvelope: bare, stayedHome: stayed, atHomeBeforeTheHomePicture: back ? back.after.slice(0, back.i).map(d => word(d.atHome)) : null, sceneWordWrong: after.wordWrong.slice(0, 40), disabledBefore: before.disabled, disabledAfter: after.disabled, focusAfter: after.focus,
             atThePress: q0, afterTheReading: q1, counted: counted.slice(0, 40), newSteps, stepBetween: stepIn, canvasFirstDiffersAtPicture: changed >= 0 ? changed + 1 : null, home, lastEnvelope: after.late.filter(Boolean).at(-1) ?? null};
           row.presses.push(one);
           console.log('   ' + how, '| away by', moved, 'px of envelope | said', JSON.stringify(after.said), '| home again:', back ? (back.i === 0 ? 'AT ONCE, in the first picture, ' : 'over ') + ms + ' ms, ' + (back.i + 1) + ' picture(s)' + (bare ? ', ' + bare + ' of them without an envelope' : '') : 'NOT in 20 s',
             '| still home 0.7 s later', stayed, '| control disabled before/after', before.disabled + '/' + after.disabled, hasFact ? '| atHome before/after ' + before.atHome + '/' + after.atHome : '', '| focus after:', after.focus);
           if (moved === null || moved <= 0.5) fault(where, how + ': the hand did not move the view away (' + moved + ')');
+          if (!after.zero) fault(where, how + ': NOT MADE: ' + (byClick ? 'no click on the control was heard' : 'no key down was heard') + ', so no picture is counted');
           if (how !== 'the key R' && resets !== 1) fault(where, how + ': sent the reset ' + resets + ' times');
           if (how !== 'the key R' && resets === 1 && !after.said.includes(want)) fault(where, how + ': said ' + JSON.stringify(after.said) + ', not ' + want);
           console.log('      ' + stepLine);
           if (!back) console.log('      the envelope taken as home ' + JSON.stringify(home.map(round)) + ' | the last envelope read ' + JSON.stringify((after.late.filter(Boolean).at(-1) ?? []).map(round)) + ' | the canvas when home was taken ' + size(atRest.canvas) + ', now ' + size(q1.canvas));
-          if (byKey && back && back.i !== 0) {
-            const w = where + ': ' + how + ': the control said ' + JSON.stringify(after.said) + ' and the view was home in picture ' + (back.i + 1) + ', ' + ms + ' ms' + ' | a step between: ' + (stepIn ? 'YES' : 'no');
-            // Every picture before the home one carried no envelope: nothing says where the view was in them.
-            if (bare === back.i) { report.unproven.push(w + ' | the ' + bare + ' picture(s) before it carried no envelope'); console.log('   UNPROVEN', w, '| the', bare, 'picture(s) before it carried no envelope'); }
-            else fault(where, how + ': a key-made press was not home in the first picture: picture ' + (back.i + 1) + ', ' + ms + ' ms | a step between: ' + (stepIn ? 'YES' : 'no'));
-          }
+          // The pictures before the first one with the home envelope. One of them with an envelope: the view was seen away, the fault as
+          // it was. Every one of them bare: judged by the scene's word, the event's `atHome` (the lead, 10:39 PM MT, 5 December 2026).
+          // false on any: the same fault, naming the picture. true on each: home BY THE SCENE'S WORD ALONE, counted apart. An event
+          // with no `atHome` at all: UNPROVEN, a failure.
+          const judge = (seen, wasHome) => {
+            const pre = back.after.slice(0, back.i), said = pre.map(d => word(d.atHome)), tail = ' | a step between: ' + (stepIn ? 'YES' : 'no');
+            if (bare !== back.i) { fault(where, how + ': ' + seen + tail); return; }
+            const away = said.flatMap((v, i) => v === 'false' ? ['#' + (i + 1)] : []), w = where + ': ' + how + ': ' + wasHome + tail;
+            if (away.length) fault(where, how + ': ' + seen + tail + ' | picture(s) ' + away.join(', ') + ' carried no envelope and the scene said it was not home (atHome false)');
+            else if (said.includes('none')) { const u = w + ' | the ' + bare + ' picture(s) before it carried no envelope and the event carried no atHome: nothing says where the view was'; report.unproven.push(u); console.log('   UNPROVEN, A FAILURE', u); }
+            else { const b = w + ' | the ' + bare + ' picture(s) before it carried no envelope and each said atHome true'; report.byWord.push(b); console.log('   HOME BY THE SCENE\'S WORD ALONE, in the first picture:', b); }
+          };
+          if (byKey && back && back.i !== 0) judge('a key-made press was not home in the first picture: picture ' + (back.i + 1) + ', ' + ms + ' ms',
+            'the control said ' + JSON.stringify(after.said) + ' and the home envelope came in picture ' + (back.i + 1) + ', ' + ms + ' ms');
           // Reduced motion, by pointer (a key-made press is judged above): the same rule for a picture without an envelope.
-          if (reduced && !byKey && back && back.i !== 0) {
-            const w = where + ': ' + how + ': under reduced motion the view was home in picture ' + (back.i + 1) + ', ' + ms + ' ms | a step between: ' + (stepIn ? 'YES' : 'no');
-            if (bare === back.i) { report.unproven.push(w + ' | the ' + bare + ' picture(s) before it carried no envelope'); console.log('   UNPROVEN', w, '| the', bare, 'picture(s) before it carried no envelope'); }
-            else fault(where, how + ': under reduced motion the view travelled, ' + ms + ' ms over ' + (back.i + 1) + ' pictures | a step between: ' + (stepIn ? 'YES' : 'no'));
-          }
+          if (reduced && !byKey && back && back.i !== 0) judge('under reduced motion the view travelled, ' + ms + ' ms over ' + (back.i + 1) + ' pictures',
+            'under reduced motion the home envelope came in picture ' + (back.i + 1) + ', ' + ms + ' ms');
+          // The scene's word against the envelope, on every picture heard while this press was read; one way only.
+          if (after.wordWrong.length) fault(where, how + ': the scene said atHome true on ' + after.wordWrong.length + ' picture(s) whose envelope was not the home one within 0.5 px; the first: picture ' + after.wordWrong[0].heard
+            + ' heard since the reading before the press, frame ' + after.wordWrong[0].frame + ', envelope ' + JSON.stringify(after.wordWrong[0].envelope.map(round)) + ', off by ' + after.wordWrong[0].offPx + ' px from home ' + JSON.stringify(home.map(round)));
           if (how === 'the key R' && resets !== 0) fault(where, how + ': the page sent a reset of its own');
           if (!back) fault(where, how + ': the view did not come home in 20 s');
           else if (!stayed) fault(where, how + ': the view did not stay home');
@@ -275,8 +373,111 @@ try {
       } catch (e) { fault(where, 'ERROR ' + e.message + ' ' + JSON.stringify(errors)); }
       finally { await context.close(); }
     }
+    if (fontStep) {
+      // THE LATE FONT: see the head of this file. Fresh pages of their own; the control's pages above are not touched.
+      const least = cfg.layout.phone?.beatScaleMinPx, r2 = n => n === null || n === undefined ? null : Math.round(n * 100) / 100;
+      const open = async (code, w) => {
+        const context = await browser.newContext({viewport: {width: w, height}, deviceScaleFactor: 1});
+        await context.addInitScript(() => {
+          // How many times the page's fonts have said a load is done, and the words in every frame beside that count, asked before the
+          // frame is painted: each change of either is kept, in order. This listener is set before any of the page's own.
+          window.__came = 0; window.__seen = [];
+          document.fonts.addEventListener('loadingdone', () => { window.__came++; });
+          const frame = () => { const el = document.querySelector('[data-beat-rate]'), mark = !el ? null : getComputedStyle(el).position === 'absolute' ? 'not drawn' : 'drawn', last = window.__seen.at(-1);
+            if (mark !== null && (!last || last.mark !== mark || last.came !== window.__came)) window.__seen.push({mark, came: window.__came}); requestAnimationFrame(frame); };
+          requestAnimationFrame(frame);
+        });
+        const page = await context.newPage(), errors = [], held = {asked: 0};
+        page.on('pageerror', e => errors.push(e.message));
+        const gate = new Promise(r => { held.release = r; });
+        // The font held back by this smoke's own route, and by nothing in the product: every request for a font file waits here.
+        await page.route(/\.woff2?(\?|$)/, async route => { held.asked++; await gate; await route.continue().catch(() => {}); });
+        await page.goto(base + path(code) + '?studyFrame=19', {waitUntil: 'commit'});
+        await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 60000});
+        const rest = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const read = () => page.evaluate(() => { const rate = document.querySelector('[data-beat-rate]'), line = rate?.parentElement, scale = line?.querySelector('input[type="range"]')?.closest('label'), range = rate ? document.createRange() : null; range?.selectNodeContents(rate);
+          return {fonts: document.fonts.status, came: window.__came, rate: !!rate, words: rate?.textContent ?? null, mark: !rate ? null : getComputedStyle(rate).position === 'absolute' ? 'not drawn' : 'drawn',
+            scalePx: scale ? scale.getBoundingClientRect().width : null, wordsPx: range ? range.getBoundingClientRect().width : null, gapPx: line ? parseFloat(getComputedStyle(line).columnGap) || 0 : null, linePx: line ? line.getBoundingClientRect().width : null,
+            seen: window.__seen.map(s => ({...s}))}; });
+        await rest();
+        return {context, page, errors, held, rest, read};
+      };
+      // The words against the line as it is measured, in the state the words are in: drawn, the scale is no narrower than the least;
+      // not drawn, the line would not hold them and a scale of the least.
+      const agrees = b => b.mark === 'drawn' ? b.scalePx >= least : b.scalePx - b.wordsPx - b.gapPx < least;
+      const say = b => 'fonts ' + b.fonts + ', loads done ' + b.came + ' | words ' + JSON.stringify(b.words) + ' ' + b.mark.toUpperCase() + ', their own width ' + r2(b.wordsPx) + ' px | scale ' + r2(b.scalePx) + ' px | gap ' + b.gapPx + ' | line ' + r2(b.linePx) + ' px'
+        + (b.mark === 'not drawn' ? ' | drawn they would leave the scale ' + r2(b.scalePx - b.wordsPx - b.gapPx) + ' px' : '');
+      // One held page from the font held back to the font come, read and judged. It answers whether the page had the rate's words.
+      const late = async (code, w, what) => {
+        const where = [name + ' ' + width + 'x' + height, code, 'THE LATE FONT', what + ' ' + w + 'x' + height].join(' | ');
+        let p = null;
+        try {
+          p = await open(code, w);
+          const early = await p.read();
+          if (!early.rate) { console.log(where, '| the record has no rate\'s words here: nothing to read'); report.font.push({where, read: false, why: 'no rate\'s words'}); return false; }
+          p.held.release(); await p.page.evaluate(() => document.fonts.ready.then(() => null)); await p.rest();
+          const after = await p.read(), row = {where, read: true, fontRequestsHeld: p.held.asked, early, after, changed: early.mark !== after.mark};
+          report.font.push(row);
+          console.log(where, '| font requests held', p.held.asked);
+          console.log('   FONT HELD BACK:', say(early));
+          console.log('   FONT COME     :', say(after), '| the font changed the words\' width by', r2(after.wordsPx - early.wordsPx), 'px | the words changed:', row.changed ? 'YES, ' + early.mark + ' to ' + after.mark : 'no');
+          console.log('   the words in the frames since the load, each with the loads done by then:', after.seen.map(s => s.mark + ' (' + s.came + ')').join(', ') || 'none');
+          if (typeof least !== 'number') { fault(where, 'config key layout.phone.beatScaleMinPx is missing'); return true; }
+          if (early.fonts !== 'loading' || early.came !== 0 || p.held.asked === 0) fault(where, 'NOT MADE: the font was not held back (document.fonts ' + early.fonts + ', loads done ' + early.came + ', font requests held ' + p.held.asked + ')');
+          else if (after.fonts !== 'loaded' || after.came === 0) fault(where, 'NOT MADE: the font did not come (document.fonts ' + after.fonts + ', loads done ' + after.came + ')');
+          else {
+            if (!agrees(early)) fault(where, 'before the font the rate\'s words are ' + early.mark + ' against the line as measured then (scale ' + r2(early.scalePx) + ' px, words ' + r2(early.wordsPx) + ' px, gap ' + early.gapPx + ', least ' + least + ')');
+            if (!agrees(after)) fault(where, 'after the font the rate\'s words are ' + after.mark + ' against the line as measured then (scale ' + r2(after.scalePx) + ' px, words ' + r2(after.wordsPx) + ' px, gap ' + after.gapPx + ', least ' + least + ')');
+            // The frames: between two comings of a font the words are of one kind. A change with no coming before it is the fault.
+            const loose = after.seen.filter((s, i) => i > 0 && s.mark !== after.seen[i - 1].mark && s.came === after.seen[i - 1].came);
+            if (loose.length) fault(where, 'the rate\'s words were drawn one way and then the other with no font\'s coming between: ' + after.seen.map(s => s.mark + ' (' + s.came + ')').join(', '));
+            if (after.seen.length && after.seen.at(-1).mark !== after.mark) fault(where, 'the last frame asked says ' + after.seen.at(-1).mark + ' and the page read after it says ' + after.mark);
+          }
+          if (p.errors.length) fault(where, 'page errors ' + JSON.stringify(p.errors));
+          return true;
+        } catch (e) { fault(where, 'ERROR ' + e.message); return true; }
+        finally { p?.held.release(); await p?.context.close(); }
+      };
+      let on = null;
+      for (const code of codes) if (await late(code, width, 'this size') && on === null) on = code;
+      // THE EDGE, on the first screen that has the rate's words at this size: with the font held back, the narrowest window of this
+      // size's height at which the words are drawn, found by halving between 320 px and 1920 px; then two fresh pages, at that width
+      // and 1 px under it. No width here is typed: the edge is where the page puts it in this run.
+      const where = [name + ' ' + width + 'x' + height, on ?? 'no screen', 'THE LATE FONT', 'THE EDGE'].join(' | ');
+      if (on === null) { console.log(where, '| no screen read here has the rate\'s words: nothing to read'); report.font.push({where, read: false, why: 'no rate\'s words'}); }
+      else {
+        let edge = null, why = null, made = true, seek = null;
+        try {
+          seek = await open(on, width);
+          const at = async w => { await seek.page.setViewportSize({width: w, height}); await seek.rest(); return (await seek.read()).mark; };
+          const first = await seek.read();
+          if (first.fonts !== 'loading' || first.came !== 0) { why = 'the font was not held back (document.fonts ' + first.fonts + ', loads done ' + first.came + ')'; made = false; }
+          else { let lo, hi;   // lo: not drawn, hi: drawn
+            if (first.mark === 'drawn') { hi = width; lo = 320; if (lo >= hi || await at(lo) === 'drawn') why = 'the words are drawn at every width from 320 px to ' + width + ' px'; }
+            else { lo = width; hi = 1920; if (lo >= hi || await at(hi) !== 'drawn') why = 'the words are not drawn at any width from ' + width + ' px to 1920 px'; }
+            if (!why) { while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (await at(mid) === 'drawn') hi = mid; else lo = mid; }
+              const pair = [await at(hi), await at(lo)], still = await seek.read();
+              if (still.fonts !== 'loading' || still.came !== 0) { why = 'the font came while the edge was sought'; made = false; }
+              else if (pair[0] !== 'drawn' || pair[1] !== 'not drawn') { why = 'asked again, ' + hi + ' px says ' + pair[0] + ' and ' + lo + ' px says ' + pair[1]; made = false; }
+              else edge = hi; } }
+        } catch (e) { why = 'ERROR ' + e.message; made = false; }
+        finally { seek?.held.release(); await seek?.context.close(); }
+        if (edge === null) { report.font.push({where, read: false, why});
+          if (made) console.log(where, '| no edge between 320 px and 1920 px: ' + why + ': nothing to read'); else fault(where, 'NOT MADE: ' + why); }
+        else {
+          console.log(where, '| found in this run: ' + edge + ' px, the narrowest window ' + height + ' px high at which the words are drawn with the font held back');
+          report.font.push({where, read: true, edgePx: edge});
+          const before = report.font.length;
+          await late(on, edge, 'the edge'); await late(on, edge - 1, '1 px under the edge');
+          const [a, b] = report.font.slice(before).map(r => r.early?.mark ?? null);
+          if (a !== 'drawn' || b !== 'not drawn') fault(where, 'NOT MADE: on fresh pages with the font held back the words at ' + edge + ' px are ' + a + ' and at ' + (edge - 1) + ' px ' + b);
+        }
+      }
+    }
   }
 } finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1));
-console.log(report.faults.length ? 'FAULTS ' + report.faults.length : 'no faults', '| unproven (no envelope in the pictures before the home one)', report.unproven.length, '| output', out);
-process.exit(report.faults.length ? 1 : 0);
+if (fontStep) console.log('the late font: read ' + report.font.filter(r => r.early).length + ' page(s), the words changed when the font came on ' + report.font.filter(r => r.changed).length + ' | nothing to read ' + report.font.filter(r => !r.read).length + ' | the edges found in this run: ' + (report.font.filter(r => r.edgePx).map(r => r.where.split(' | ')[0] + ' ' + r.edgePx + ' px').join(', ') || 'none'));
+console.log(report.faults.length ? 'FAULTS ' + report.faults.length : 'no faults', '| home by the scene\'s word alone (no envelope in the pictures before the home one, each saying atHome true)', report.byWord.length,
+  '| UNPROVEN, a failure (no envelope in them and no atHome in the event)', report.unproven.length, '| output', out);
+process.exit(report.faults.length || report.unproven.length ? 1 : 0);
