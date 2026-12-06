@@ -23,7 +23,12 @@ export function layerStatus(d:DOMStringMap,startFailed=false):typeof noLayerStat
     // has drawn. This particular requested layer's first picture is still owed.
     else if((kind==='waiting'||!code)&&!disabled.includes(name))loading.push(name);
     // Neither an off request nor a missing receipt proves this overlay absent.
-    else if(code!=='no-wall')unconfirmed.push(name);
+    else if(code!=='no-wall'){
+      unconfirmed.push(name);
+      // The scene accepted an explicit off request (e.g. from a replay)
+      // before its first draw. Offer an unchecked way back, not draw proof.
+      if(disabled.includes(name))available.push(name);
+    }
   }
   // An empty proof record is written only AFTER a picture; before it there
   // is no confirmed shell. The two fixed features are in the shell material.
