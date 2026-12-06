@@ -115,6 +115,38 @@ import config from '../../config/showcase.json';
  *   key ... null until a hand has taken hold, then the pair `grabRadius`
  *   returned for that grab, unaltered. ONE ADDITION: a count beside the
  *   pair").
+ * - grab.pointPx [x, y] or null (lead, 9:08 PM MT, 5 December 2026: "NAME:
+ *   `grab.pointPx`, [x, y] or null. Its frame is the one heart.outline and
+ *   anchors[].screen use"; "The key is the point as it stood when the hand
+ *   took hold, put through the live camera's own matrices and the canvas's
+ *   box"): the point of the tissue the hand met at the LAST taking of hold,
+ *   kept in the room as it stood there when the hand took hold, and drawn
+ *   at each read by the camera's own two matrices as the last picture left
+ *   them, onto canvas.cssBox. Frame: viewport (CSS px, the frame of
+ *   heart.outline and anchors[].screen; a page that scrolls moves the three
+ *   alike). The turn rule (heart-drag.ts, `takeHold`) has no part in it: it
+ *   is the camera's, so the rule can be held against it.
+ *   NULL where `by` is not `tissue`: no tissue was met, or it was met and
+ *   the stand-in served as the bound ("Null where no tissue was met (`by`
+ *   is not `tissue`)"; the stand-in's circle is the rule's arithmetic, and
+ *   no point is made from it). Null too behind the eye, and where
+ *   canvas.cssBox is null.
+ *   WHAT IT IS NOT. It is not the drawn tissue while the heart beats: the
+ *   point is the one that stood under the hand at the hold, and the tissue
+ *   as drawn stands off from it by the beat's travel since the hold, which
+ *   this key does not state. It does not say whether a hand holds the
+ *   heart: the readout says that nowhere, and a script knows it from its
+ *   own pointer. It does not say whether the point faces the eye, is hidden
+ *   behind other tissue, or lies inside the canvas. Should the heart itself
+ *   be moved in the room after the hold, the point does not go with it.
+ *   LIVE. After the let-go, through a coast and after a reset it goes on
+ *   stating where that point stands under the camera: never frozen, never
+ *   set to null. It is the camera of the last picture drawn. The scene
+ *   draws a picture at each move of the holding hand, so the key has the
+ *   move as soon as the move is heard; a coast and a reset's way back show
+ *   in it picture by picture (scene.drawn rises). Nothing writes the point
+ *   but the taking of hold; the arrow keys, the reset and two fingers'
+ *   zoom move the camera and so move the key, and write nothing.
  * - route.screen, route.section, route.heartState: what the scene was
  *   asked, as it took it at its start and at each `priorbeat:scene` event
  *   since (from the event's detail where it carries the word, else from the
@@ -325,8 +357,11 @@ export interface DrawnDetail {
   anchors:Omit<ReadoutAnchor,'scenePoint'>[];
   atHome:boolean;
 }
-/** The last taking of hold as the readout says it: the radius that served, where it was read from, and which grab of the page it was. */
-export interface ReadoutGrab {radiusPx:number;by:'tissue'|'envelope'|'envelope-kept'|'outline'|'canvas';count:number;fromDeg:number;straight:boolean}
+/** The last taking of hold as the readout says it: the radius that served, where it was read from, and which grab of the page it was.
+ * `pointPx`: where the point the hand met stands, viewport px, by the camera as the last picture left it; the point as it stood
+ * when the hand took hold. It is NOT the drawn tissue while the heart beats (that stands off from it by the beat's travel since
+ * the hold, which is not stated), and it does not say whether a hand holds the heart. Null where `by` is not `tissue`. */
+export interface ReadoutGrab {radiusPx:number;by:'tissue'|'envelope'|'envelope-kept'|'outline'|'canvas';count:number;fromDeg:number;straight:boolean;pointPx:[number,number]|null}
 /** The words a grab's radius can be read from (heart-drag.ts, `GrabRadius`). */
 const GRAB_WORDS:readonly string[]=['tissue','envelope','envelope-kept','outline','canvas'];
 /** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried), and the scene's ring. */
@@ -410,8 +445,9 @@ export interface ReadoutSources {
   tissue?():{layers:string;reason:LayerReason|null};
   /** The pointer's light as it is applied now; null where the page has none. */
   light?():(Omit<ReadoutLight,'ring'>&{ring?:ReadoutRing|null})|null;
-  /** The last taking of hold: the pair heart-drag.ts `grabRadius` returned for it, and which grab of the page it was (from 1); null for none. */
-  grab?():{px:number;by:ReadoutGrab['by'];count:number;fromDeg:number;straight:boolean}|null;
+  /** The last taking of hold: the pair heart-drag.ts `grabRadius` returned for it, and which grab of the page it was (from 1); null for none.
+   * `at`: the point of the tissue the hand met, mm of the room, as it stood when the hand took hold; null or left out where none was met. */
+  grab?():{px:number;by:ReadoutGrab['by'];count:number;fromDeg:number;straight:boolean;at?:readonly number[]|null}|null;
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -558,11 +594,22 @@ function anchorsV2(source:ReadoutSources,box:CssBox|null,visible:boolean):Readou
   const seen=sitesSeen(anchors,{organ:heart.organ,deform:heart.pointAtTime,camera,seconds:timeMs/1000},drawnHeartMeshes(heart.organ));
   return anchors.map((anchor,i)=>({...anchor,visible:seen[i]}));
 }
-/** The scene's last grab as a plain object of the readout's own; null for none, and for a pair that is no pair. */
-function grabFact(source:ReadoutSources):ReadoutGrab|null{
+/** Where a point of the room is drawn, viewport px, by the camera's two matrices as the last render left them (it updates none):
+ * null for what is no point of three finite numbers, behind the eye, and with no camera or no canvas box. */
+function pointDrawn(at:unknown,camera:PerspectiveCamera|undefined,box:CssBox|null):[number,number]|null{
+  if(!camera||!box||!Array.isArray(at)||at.length!==3||!at.every(finite))return null;
+  const m=new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).elements,[x,y,z]=at as number[];
+  const w=m[3]*x+m[7]*y+m[11]*z+m[15];
+  if(!(w>0))return null;
+  const out:[number,number]=[box[0]+((m[0]*x+m[4]*y+m[8]*z+m[12])/w+1)/2*box[2],box[1]+(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)/2*box[3]];
+  return finite(out[0])&&finite(out[1])?out:null;
+}
+/** The scene's last grab as a plain object of the readout's own; null for none, and for a pair that is no pair. `pointPx` is made
+ * here, at the read, from the point the scene kept at the hold: only where the radius was the met tissue's own. */
+function grabFact(source:ReadoutSources,box:CssBox|null):ReadoutGrab|null{
   const said=source.grab?.();
   if(!said||!finite(said.px)||!(said.px>0)||!GRAB_WORDS.includes(said.by)||!Number.isInteger(said.count)||said.count<1||!finite(said.fromDeg)||typeof said.straight!=='boolean')return null;
-  return {radiusPx:said.px,by:said.by,count:said.count,fromDeg:said.fromDeg,straight:said.straight};
+  return {radiusPx:said.px,by:said.by,count:said.count,fromDeg:said.fromDeg,straight:said.straight,pointPx:said.by==='tissue'?pointDrawn(said.at,source.core.camera,box):null};
 }
 export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:false}):ReadoutV2{
   const {core,canvas}=source,camera=core.camera,info=core.info?.(),facts=frameFacts(source),index=facts.index;
@@ -582,7 +629,7 @@ export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:
     route:{screen:text(asked?.screen),section:text(asked?.section),heartState:text(asked?.heartState),renderedState:text(source.renderedState)},
     scene:{pxPerMmAtHeart:null,drawn:Number.isInteger(drawn)&&drawn>0?drawn:0},
     tissue:{layers:tissue?.layers?tissue.layers.split(' '):[],reason:tissue?tissue.reason:null},
-    grab:grabFact(source)};
+    grab:grabFact(source,box)};
   let lowest:Vector3|null=null;
   if(index!==null&&heart){
     const bpm=heart.describe().restBpm,count=info?.samples??1,t=(facts.timeMs??0)/1000;

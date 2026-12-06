@@ -327,7 +327,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // (the readout's `grab`; lead, 8:36 AM MT, 5 December 2026), with how far round from face-on the hand took hold and whether the
     // drag's last move was past the limit, where the turn is straight (heart-drag.ts, `takeHold`; lead, 2:38 PM MT, 5 December 2026:
     // "`fromDeg` and `straight` stand"). Written where the hold is taken (`holdAt`), and by that hold's own moves; nowhere else.
-    let lastGrab:(GrabRadius&{count:number;fromDeg:number;straight:boolean})|null=null;
+    // `at`: the point of the tissue the hand met, mm of the room, as it stood when the hand took hold, kept only where that
+    // tissue's own radius served (the readout's `grab.pointPx`; lead, 9:08 PM MT, 5 December 2026: "The key is the point as it
+    // stood when the hand took hold"; "Null where no tissue was met (`by` is not `tissue`)"). The readout draws it at each read.
+    let lastGrab:(GrabRadius&{count:number;fromDeg:number;straight:boolean;at:[number,number,number]|null})|null=null;
     // The scene's ring as the last picture carried it (the readout's `light.ring`); set where the ring is made, below.
     let ringNow:()=>ReadoutRing|null=()=>null;
     const sources:ReadoutSources={canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
@@ -705,7 +708,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const grab={camera,center:core.setView().center,met,canvas:r,envelope:()=>view?envelope.read(view.key):null,kept:()=>view?envelope.kept(view.key):null,
         outline:()=>beating?measureHeart(meshes,beating.pointAtTime,seconds,camera).ndc:null};
       const found=grabRadius(grab),hold=takeHold(grab,found,hand);
-      const mine=lastGrab={...found,count:(lastGrab?.count??0)+1,fromDeg:hold.fromDeg,straight:hold.straight(hand)};
+      const mine=lastGrab={...found,count:(lastGrab?.count??0)+1,fromDeg:hold.fromDeg,straight:hold.straight(hand),
+        at:found.by==='tissue'&&met?[met.x,met.y,met.z] as [number,number,number]:null};
       // The face goes with the hand, so the eye goes the other way round.
       return (x:number)=>{const at=across(x);if(lastGrab===mine)mine.straight=hold.straight(at);return 0-hold.turn(at);};
     };
