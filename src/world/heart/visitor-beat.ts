@@ -35,7 +35,10 @@ export function deformPoint(p:Vector3,c:BeatConfig,signal:{vent:number;atrial:nu
   // Rotation about that line is not a lateral orbit of the tip.
   const ax=16.7-24.7*h,az=21.4-15.4*h,dx=x-ax,dz=z-az;
   const twist=.70*v+.30*smooth(.035,.68,v),r=(c.tipTurnDeg+(c.baseTurnDeg-c.tipTurnDeg)*h)*Math.PI/180*twist*(1-.78*upper);
-  const rr=1-.155*load*wall*(1-.54*atr)+.125*kick*wall*(1-atr)+(.12*fill-.135*kick)*atr;
+  // Only the kick-driven radial expansion on the outer LV flank tapers off.
+  // Heart-local mm (not a screen clamp); the upper outflow mouths are outside it.
+  const flank=smooth(32,44,x)*(1-smooth(-5,15,y));
+  const rr=1-.155*load*wall*(1-.54*atr)+.125*kick*wall*(1-atr)*(1-flank)+(.12*fill-.135*kick)*atr;
   const ring=c.ringToTipMm.septum+(c.ringToTipMm.sideWall-c.ringToTipMm.septum)*smooth(-15,30,x);
   // Soft spatial partitions of the two resolved atlas outflow necks, not
   // a pressure calculation or separate motion of a free-floating vessel.
@@ -62,7 +65,8 @@ vec3 heartDeform(vec3 p){
  float atr=smoothstep(-39.,-6.,p.y)*(1.-smoothstep(25.,42.,p.y))*clamp(ra,la,1.);
  float ax=16.7-24.7*h,az=21.4-15.4*h,twist=.70*v+.30*smoothstep(.035,.68,v);
  float r=mix(heartMechanics.x,heartMechanics.y,h)*twist*(1.-.78*u);
- float rr=1.-.155*load*wall*(1.-.54*atr)+.125*kick*wall*(1.-atr)+(.12*fill-.135*kick)*atr;
+ float flank=smoothstep(32.,44.,p.x)*(1.-smoothstep(-5.,15.,p.y));
+ float rr=1.-.155*load*wall*(1.-.54*atr)+.125*kick*wall*(1.-atr)*(1.-flank)+(.12*fill-.135*kick)*atr;
  float t=mix(heartMechanics.w,heartSideMm,smoothstep(-15.,30.,p.x));
  float split=smoothstep(-2.,4.,p.x),vx=-8.+20.*split,vz=6.+3.*split-5.*smoothstep(44.,58.,p.y),distend=.033*neck*smoothstep(.10,.85,v);
  float x1=p.x+23.02,y1=p.y-4.15,z1=p.z-36.81,x2=p.x-18.2,y2=p.y+11.34,z2=p.z-45.92;
