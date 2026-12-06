@@ -1,7 +1,7 @@
 import type * as Three from 'three';
 import type {Painter,Part,Studio} from './contract';
 import {reducedMotion} from '../../core/reduced-motion';
-import {beatGLSL} from '../../world/heart/beat';
+import {createSectionSkin} from '../../core/atlas-section-skin';
 
 type Loaders=Record<string,()=>Promise<{default:Painter}>>;
 // The device-only esbuild bundle has neither a site nor Vite's module glob.
@@ -24,8 +24,8 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
   });
   const leases=new Map<Three.Object3D,{old:boolean;next:boolean}>();
   const resources:(()=>void)[]=[];
-  let beat:Record<string,{value:unknown}>|undefined,poster=false;
-  const idleSignal=new T.Vector2(),idleMechanics=new T.Vector4();
+  let poster=false;
+  const sectionSkin=createSectionSkin(T,()=>poster);
   const lease=(obj:Three.Object3D,on:boolean)=>{let l=leases.get(obj);if(!l){l={old:obj.visible,next:on};leases.set(obj,l)}l.next=on;obj.visible=on;};
   const api:Studio={chapter,caseId,group,parts,signal,
     own(x){resources.push(()=>x.dispose());return x;},
@@ -39,40 +39,14 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
     },
     cutSkin(id,normal,backWall=false){
       const mesh=native.get(id);if(!mesh||Array.isArray(mesh.material))throw Error('Missing single-material cut surface '+id);
-      const source=mesh.material,material=api.own(source.clone()),plane={value:new T.Vector4(...normal,0)};
-      if(backWall)material.side=T.DoubleSide;
-      material.onBeforeCompile=(shader,renderer)=>{
-        // Three does not clone custom callbacks. Run the actual live chain
-        // first (including today's tissue fields), then add only a plane.
-        source.onBeforeCompile.call(source,shader,renderer);
-        if(shader.uniforms.heartSignal){
-          const liveSignal=shader.uniforms.heartSignal;
-          shader.uniforms.heartSignal={get value(){return poster?idleSignal:liveSignal.value}};
-          beat=shader.uniforms;
-        }
-        shader.uniforms.chapterCutPlane=plane;
-        shader.vertexShader='varying vec3 chapterCutRest;\n'+shader.vertexShader.replace('#include <project_vertex>',
-          'chapterCutRest=position;\n#include <project_vertex>');
-        shader.fragmentShader='varying vec3 chapterCutRest;uniform vec4 chapterCutPlane;\n'+shader.fragmentShader
-          .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(dot(chapterCutRest,chapterCutPlane.xyz)>chapterCutPlane.w)discard;');
-      };
-      material.customProgramCacheKey=()=>source.customProgramCacheKey()+'/chapter-cut-rest-v1';
-      group.add(new T.Mesh(mesh.geometry,material));
-      return depth=>{plane.value.w=depth;};
+      const {material,setDepth}=sectionSkin.cutSkin(mesh.material,normal,backWall);
+      group.add(new T.Mesh(mesh.geometry,api.own(material)));
+      return setDepth;
     },
-    followTissueBeat(material){
-      const make=material.onBeforeCompile,key=material.customProgramCacheKey();
-      material.onBeforeCompile=function(shader,renderer){
-        make.call(this,shader,renderer);
-        // The canonical deformation field, driven by the live tissue's own
-        // uniform objects. No second clock or reconstructed pose parameters.
-        shader.uniforms.heartSignal={get value(){return beat?.heartSignal?.value??idleSignal}};
-        shader.uniforms.heartMechanics={get value(){return beat?.heartMechanics?.value??idleMechanics}};
-        shader.uniforms.heartSideMm={get value(){return beat?.heartSideMm?.value??0}};
-        shader.vertexShader=beatGLSL+'\n'+shader.vertexShader.replace('#include <project_vertex>',
-          'transformed=heartDeform(position);\n#include <project_vertex>');
-      };
-      material.customProgramCacheKey=()=>key+'/chapter-native-beat-v1';
+    followTissueBeat(material,arteryId){
+      const donor=arteryId===undefined?undefined:native.get(arteryId);
+      if(arteryId&&(!donor||donor.userData.layer!=='artery'||Array.isArray(donor.material)))throw Error('Missing beat donor '+arteryId);
+      sectionSkin.followTissueBeat(material,donor?.material as Three.Material|undefined);
     },
     skin(id,ordered){
       const mesh=native.get(id);if(!mesh)throw Error('Unknown chapter skin '+id);
