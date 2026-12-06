@@ -2509,7 +2509,7 @@ describe('the record in force is stated in a test',()=>{
       backticks:count(String.fromCharCode(96)),backslashEnds:text.split('\n').filter(line=>line.endsWith('\\')).length,slashStar:count('/*'),slashStarOutsideQuotes:kept.filter(line=>line.replace(/'(?:[^'\\\n]|\\.)*'/g,'').includes('/*')).length,slashStarPieces:kept.map((line,i)=>line.includes('/*')?i+1:0).filter(Boolean)};
   };
   it('the code of the check file outside whole-line comments and the two record blocks is pinned by its count of pieces and its SHA-256; no line end but the line feed, no backtick, no backslash at a line\'s end, slash-star only in two quoted places',()=>{
-    const pin={pieces:728,sha256:'4950e1614c6f17a3b65227ad3e42d164076dae844002e735ae9d0e32d358da70',closed:true,carriageReturns:0,lineSeparators:0,paragraphSeparators:0,backticks:0,backslashEnds:0,slashStar:2,slashStarOutsideQuotes:0,slashStarPieces:[15,158]};
+    const pin={pieces:738,sha256:'907bf1f850860fe0bae180f29e971d2a21eb6639636e2af7190753eb5133816e',closed:true,carriageReturns:0,lineSeparators:0,paragraphSeparators:0,backticks:0,backslashEnds:0,slashStar:2,slashStarOutsideQuotes:0,slashStarPieces:[15,158]};
     expect(codeOf(source)).toEqual(pin);
     // The rule on a short text, piece by piece.
     const small='a=1;\n// said\n  // said again\n\nexport const layoutRecord=Object.freeze([\n  x,\n]);\nb=2; // kept\n';
@@ -2679,9 +2679,9 @@ describe('the record in force is stated in a test',()=>{
       'tools/gate.mjs: every byte, 3103 bytes, SHA-256 f2ed16c960046b79445a1d3e6ae8a425686720077a31593ee30b70f203f8db3f',
       'tools/judged-list.mjs: every byte, 16062 bytes, SHA-256 42a73ea53dac1f9e89bf932b6993df699047b6f85b190edb6ff2c34b3ad39ebd',
       'tools/phase-two-blockout.mjs: every byte, 4594 bytes, SHA-256 3593c38636b6d2c6a8a49aac05a2a696ace81e9500f4a526e88329e65a485051',
-      'tools/phase-two-check.mjs: code outside whole-line comments and the two record blocks, 728 pieces, SHA-256 4950e1614c6f17a3b65227ad3e42d164076dae844002e735ae9d0e32d358da70',
+      'tools/phase-two-check.mjs: code outside whole-line comments and the two record blocks, 738 pieces, SHA-256 907bf1f850860fe0bae180f29e971d2a21eb6639636e2af7190753eb5133816e',
       'tools/phase-two-witness.mjs: every byte, 32873 bytes, SHA-256 6598a25ac38a9031740b2bebdfedb4f3ab2fa63ddeeb3a872b650e795093a6da',
-    ],value:'964cf5e5c72ae095a10886a82fd0f9084bece7eb9473eda11838c9f8bc272b28'};
+    ],value:'d697cae62b03687700c21484c0f23ecafc8bee68024e8f2d3729f2de164d846c'};
     // The pin as it stands.
     expect(pinOf(real)).toEqual(held);
     // Attack 53 and its kin: one line of code added to a file the gate loads, tools/judged-list.mjs first. The line asks whether the
@@ -2823,5 +2823,118 @@ describe('a tail of clause names after the reviewed declarations',()=>{
         "  fx('longer', 'wide', {["+name+"]: S, [cap]: F}, {["+name+"]: 'a', [stage]: stageNotBuilt}),",
         "  fx('older', 'wide', {[cap]: S, [stage]: U, [one]: S, [count]: S, [hair]: S})"
       ])),name).toEqual(['longer-wide','older-wide']);
+  });
+  it('a name an older key begins with, a name that ends in an older key, and a name no row uses are read',()=>{
+    expect(fixtureNames(table([['st','another-clause'],['recount','a-third'],['unused','never-in-a-row']],[
+      "  fx('shorter', 'wide', {[st]: S, [stage]: F}, {[st]: 'a', [stage]: stageNotBuilt}),",
+      "  fx('ending', 'wide', {[recount]: S, [count]: U}, {[recount]: 'a'})"
+    ]))).toEqual(['shorter-wide','ending-wide']);
+    expect(fixtureNames(withTail(text,[['unused','never-in-a-row']]))).toEqual(names);
+  });
+  // What is not that form, in that place, is not read: the declarations are refused whole, in the words they were refused in before
+  // a tail was read at all. Line 23 is where the list opens in the reviewed text. The cases that are not refused in the wanted
+  // words are gathered by name and the list is held empty (the lead's ruling of 8:37 PM MT, 5 December 2026), so that one
+  // failure names every case a reader lets through, and not the first alone.
+  const notRefused=(cases,wanted)=>cases.filter(([,source,line])=>{try{fixtureNames(source);}catch(e){return e.message!==wanted(line);}return true;}).map(([label])=>label);
+  const distinct=cases=>new Set(cases.map(([label])=>label)).size===cases.length;
+  const good="  fx('edge.5-phone', 'phone', {...angles(N)}, {...zero, [cap]: flatSheets})";
+  const listOf=source=>source.slice(0,source.indexOf('export const fixtures = [\n'))+'export const fixtures = [\n'+good+'\n];\n';
+  // The statement's end written out: everything from the last reviewed name to the line's end.
+  const ending=written=>{expect(text.split(last+';\n')).toHaveLength(2);return listOf(text.replace(last+';\n',last+written+'\n'));};
+  const one=", height = 'visible-heart-height-share'";
+  // Every lower-case name the reviewed text binds, listed here by hand and held below to a reading of the frozen text.
+  const bound=['count','one','sheets','chips','text','runs','touch','wings','cap','stage','hair','fx','edge','hover','square','angles','zero','unsaid','fixtures'];
+  it('the names the reviewed text binds in lower case are the nineteen listed here',()=>{
+    const code=text.split('\n').filter(line=>!line.startsWith('//')).join('\n');
+    expect([...code.matchAll(/(?:^(?:export )?const |^  |, )([a-z]+) = /gm)].map(m=>m[1])).toEqual(bound);
+    expect(new Set(bound).size).toBe(bound.length);
+  });
+  it('the three names alone, and the rows of this block, are read: the refusals below are of what is written, not of the page under it',()=>{
+    expect(fixtureNames(ending(one+';'))).toEqual(['edge.5-phone-phone']);
+    expect(fixtureNames(ending(tail(three)+';'))).toEqual(['edge.5-phone-phone']);
+  });
+  const moved=(from,to)=>{expect(text.split(from)).toHaveLength(2);return listOf(text.replace(from,to));};
+  const older=written=>{expect(gFixturePrelude.split(last+';\n')).toHaveLength(2);return gFixturePrelude.replace(last+';\n',last+written+'\n')+"export const fixtures = [\n  fx('ok', 'wide', {[cap]: S})\n];\n";};
+  const refused=[
+    // A value that is not a single-quoted run of lower-case words and hyphens.
+    ['a value that is a call',ending(", height = words();"),23],
+    ['a value that is a number',ending(", height = 1;"),23],
+    ['a value in double quotes',ending(', height = "visible-heart-height-share";'),23],
+    ['a value that is another name',ending(", height = cap;"),23],
+    ['a value joined of two',ending(", height = 'visible-' + 'heart';"),23],
+    ['a value that is a list',ending(", height = ['visible-heart-height-share'];"),23],
+    ['a value with a capital',ending(", height = 'Visible-heart';"),23],
+    ['a value with a digit',ending(", height = 'visible-heart-2';"),23],
+    ['a value with a space',ending(", height = 'visible heart';"),23],
+    ['a value of nothing',ending(", height = '';"),23],
+    ['a value with a hyphen at its start',ending(", height = '-visible';"),23],
+    ['a value with a hyphen at its end',ending(", height = 'visible-';"),23],
+    ['a value with two hyphens together',ending(", height = 'visible--heart';"),23],
+    ['a value with a quote written with a backslash',ending(", height = 'visible\\'s';"),23],
+    // A name that is not lower-case letters alone.
+    ['a name with a capital',ending(", heightShare = 'visible-heart-height-share';"),23],
+    ['a name that begins with a capital',ending(", Height = 'visible-heart-height-share';"),23],
+    ['a name with a digit',ending(", height2 = 'visible-heart-height-share';"),23],
+    ['a name with an underscore',ending(", height_share = 'visible-heart-height-share';"),23],
+    ['a name that begins with a dollar sign',ending(", $height = 'visible-heart-height-share';"),23],
+    ['a name that ends with a dollar sign',ending(", height$ = 'visible-heart-height-share';"),23],
+    ['a name with a hyphen',ending(", height-share = 'visible-heart-height-share';"),23],
+    ['no name',ending(", = 'visible-heart-height-share';"),23],
+    // A name written twice.
+    ['a name twice, side by side',ending(one+one+';'),23],
+    ['a name twice, another between',ending(one+", outside = 'panels-outside-heart-outline'"+one+';'),23],
+    // The spacing, off by one.
+    ['no space after the comma',ending(",height = 'visible-heart-height-share';"),23],
+    ['two spaces after the comma',ending(",  height = 'visible-heart-height-share';"),23],
+    ['a space before the comma',ending(" , height = 'visible-heart-height-share';"),23],
+    ['no space before the equals sign',ending(", height= 'visible-heart-height-share';"),23],
+    ['no space after the equals sign',ending(", height ='visible-heart-height-share';"),23],
+    ['two spaces before the equals sign',ending(", height  = 'visible-heart-height-share';"),23],
+    ['two spaces after the equals sign',ending(", height =  'visible-heart-height-share';"),23],
+    ['a space before the semicolon',ending(one+' ;'),23],
+    ['a comment inside the tail',ending(", height /* said */ = 'visible-heart-height-share';"),23],
+    // The statement's end.
+    ['no semicolon',ending(one),23],
+    ['a comma and no name before the semicolon',ending(one+',;'),23],
+    ['a second semicolon',ending(one+';;'),23],
+    ['a space after the semicolon',ending(one+'; '),23],
+    ['a comment after the semicolon',ending(one+'; // said'),23],
+    ['a statement after the semicolon',ending(one+'; consume();'),23],
+    ['a tail broken over a line before its name',ending(',\n  height = \'visible-heart-height-share\';'),24],
+    ['a tail broken over a line between two names',ending(one+',\n  outside = \'panels-outside-heart-outline\';'),24],
+    // A tail at any other place.
+    ['a name before the last reviewed name of the statement',moved(', '+last+';\n',one+', '+last+';\n'),23],
+    ['a name at the end of the statement of the four results',moved("N = 'not-applicable';\n","N = 'not-applicable'"+one+';\n'),23],
+    ['a name after the first line of the statement',moved("sheets = 'bottom-flat-sheets-and-top-heart-share',\n","sheets = 'bottom-flat-sheets-and-top-heart-share'"+one+',\n'),23],
+    ['a name in the statement of the angles',moved("square = 'square-list-or-document', ","square = 'square-list-or-document'"+one+', '),23],
+    ['a name at the end of the statement of the angles',moved('[square]: r});\n','[square]: r})'+one+';\n'),23],
+    ['a second line that repeats the last reviewed name, with a tail',moved(last+';\n',last+';\nconst '+last+one+';\n'),24],
+    ['a second line that repeats the last reviewed name, each with a tail',moved(last+';\n',last+one+';\nconst '+last+", outside = 'panels-outside-heart-outline';\n"),24],
+    ['a name in a statement of its own after the reviewed one',moved(last+';\n',last+";\nconst height = 'visible-heart-height-share';\n"),24],
+    ['a name in a statement of its own, the last before the list',moved('\nexport const fixtures = [\n',"\nconst height = 'visible-heart-height-share';\nexport const fixtures = [\n"),24],
+    // The older reviewed text ends the same statement the same way. No tail is read on it.
+    ['a tail on the older reviewed text',older(one+';'),15],
+    ['the three names on the older reviewed text',older(tail(three)+';'),15],
+    // A name the reviewed text binds already.
+    ...bound.map(name=>['the bound name '+name,ending(', '+name+" = 'another-clause';"),23]),
+    ...bound.slice(0,2).map(name=>['the bound name '+name+' after a good name',ending(one+', '+name+" = 'another-clause';"),23]),
+  ];
+  it('a tail that is not of the form, or not in the place, or on the older text, or of a name bound already: the declarations are refused whole, every case',()=>{
+    expect(distinct(refused)).toBe(true);
+    expect(notRefused(refused,declarationsAt)).toEqual([]);
+  });
+  // A key in a row that no statement binds is refused at its row, the list's first, line 24.
+  const row=(pairs,written)=>table(pairs,[written]);
+  const undeclared=[
+    ['a new key with no tail at all',row([],"  fx('x', 'wide', {[height]: S})")],
+    ['a key of the tail\'s kind that the tail does not name',row([three[0]],"  fx('x', 'wide', {[height]: S, [outside]: S})")],
+    ['an undeclared key where words stand',row([three[0]],"  fx('x', 'wide', {[height]: S}, {[occ]: 'a'})")],
+    ['a declared name with a letter more',row([three[0]],"  fx('x', 'wide', {[heights]: S})")],
+    ['a declared name with a letter less',row([three[0]],"  fx('x', 'wide', {[heigh]: S})")],
+    ['a declared name with a capital',row([three[0]],"  fx('x', 'wide', {[Height]: S})")],
+  ];
+  it('a key used in a row and not declared is refused at its row, every case',()=>{
+    expect(distinct(undeclared)).toBe(true);
+    expect(notRefused(undeclared,()=>rowAt(24,'unknown fixture clause'))).toEqual([]);
   });
 });

@@ -621,7 +621,7 @@ export function judgeFiles(listing,read){
   });
 }
 // Read the source text of the one fixture table, never the judge's module.
-// Its two reviewed dialects are described in PHASE-TWO-GATE.md. The implementation
+// Its two reviewed dialects, and the tail of clause names the later one may carry, are described in PHASE-TWO-GATE.md. The implementation
 // is at the end of this file so the gate's other published code addresses stand.
 // Both readers refuse any row they cannot consume; neither searches for likely
 // constructor calls, and neither trusts the fixture names given by the audit.
@@ -980,12 +980,12 @@ const oldKey='\\[(?:count|one|sheets|chips|text|runs|touch|wings|cap|stage|hair)
 const oldStatus=oldKey+'[SFU]',rowWords=oldKey+"'(?:[\\x20-\\x26\\x28-\\x5b\\x5d-\\x7e]|\\\\')*'";
 const fixtureRow=new RegExp("^  fx\\('([a-z0-9-]+)', '(wide|medium|phone|tablet)', \\{(?:"+oldStatus+"(?:, "+oldStatus+")*)?\\}(?:, (?:zero|\\{"+rowWords+"(?:, "+rowWords+")*\\}))?\\),?$");
 // A row is data, but its constructor decides its name. Recognise the two reviewed
-// declaration preludes (nonempty, non-comment lines in order). Do not run even a
-// naming helper. A new helper or a new statement before/after the array is a HOLD.
-// The following are digests of the preludes alone, NOT of the fixture rows.
+// declaration preludes (nonempty, non-comment lines in order); the later one may end one statement with the tail of clause names
+// that clauseTail, at the end of this file, reads, and with nothing else. Do not run even a naming helper. A new helper or a new statement before/after the array is a HOLD.
+// The following are digests of the preludes alone, the later one's taken without its tail, NOT of the fixture rows.
 const gPrelude='21df943a115de7f6ee79fecf5229b684c5b269d91b109b950afa436b779ac784';
 const e95Prelude='f3b133cd84f896b7bc257243c80ed0932b002e892a52ad4165f8a17f611797c0';
-function newerFixtureRows(body,first,file){
+function newerFixtureRows(body,first,file,more){
   let at=0;
   const stop=why=>{throw Error('Line '+(first+body.slice(0,at).split('\n').length-1)+' of '+file+': '+why);};
   const space=()=>{while(body[at]===' '||body[at]==='\n')at++;};
@@ -993,7 +993,7 @@ function newerFixtureRows(body,first,file){
   const need=s=>{if(!take(s))stop('wanted '+s+' in a fixture row');};
   const match=(re,why)=>{space();re.lastIndex=at;const m=re.exec(body);if(!m)stop(why);at=re.lastIndex;return m[0];};
   const words=()=>match(/'(?:[^\x00-\x1f'\\]|\\['\\])*'/y,'wanted a single-quoted fixture literal');
-  const key=()=>match(/(?:stage|chips|hair|edge|one|touch|wings|hover|sheets|text|square|runs|cap|count)\b/y,'unknown fixture clause');
+  const keys=new RegExp('(?:stage|chips|hair|edge|one|touch|wings|hover|sheets|text|square|runs|cap|count'+more.map(k=>'|'+k).join('')+')\\b','y'),key=()=>match(keys,'unknown fixture clause');
   const status=()=>match(/[SFUN]\b/y,'unknown fixture result');
   const dimension=()=>{const s=match(/[1-9]\d*/y,'wanted a positive window dimension');if(!Number.isSafeInteger(Number(s)))stop('window dimension out of range');return s;};
   const angleResult=()=>{need('(');status();need(')');};
@@ -1061,10 +1061,10 @@ function sourceFixtureNames(text){
   assert(!/[^\x20-\x7e\n]/.test(text),file+' contains a non-plain character');
   const lines=text.split('\n'),open=lines.indexOf('export const fixtures = ['),close=lines.length-2;
   assert(open>=0&&close>open+1&&lines[close]==='];'&&lines.at(-1)==='','The list of fixture pages in '+file+' is not one the gate can read to its end');
-  const prelude=digest(lines.slice(0,open).filter(s=>s!==''&&!s.startsWith('//')).join('\n'));
-  assert(prelude===gPrelude||prelude===e95Prelude,'Unrecognised fixture declarations before line '+(open+1)+' in '+file);
+  const tail=clauseTail(lines.slice(0,open).filter(s=>s!==''&&!s.startsWith('//'))),prelude=digest(tail.rest.join('\n'));
+  assert(tail.ok&&(prelude===e95Prelude||(prelude===gPrelude&&tail.names.length===0)),'Unrecognised fixture declarations before line '+(open+1)+' in '+file);
   const body=lines.slice(open+1,close);
-  const names=prelude===e95Prelude?newerFixtureRows(body.join('\n'),open+2,file):[];
+  const names=prelude===e95Prelude?newerFixtureRows(body.join('\n'),open+2,file,tail.names):[];
   let comma=true;
   if(prelude===gPrelude)body.forEach((s,i)=>{
     if(/^  \/\/ [\x20-\x7e]*$/.test(s))return;
@@ -1075,4 +1075,22 @@ function sourceFixtureNames(text){
   });
   assert(names.length>0&&new Set(names).size===names.length,'A fixture page is listed twice, or none is listed, in '+file);
   return names;
+}
+// The tail of clause names (the lead's rulings of 8:22 and 8:32 PM MT, 5 December 2026). The judge names a clause it has come to
+// read at the end of one statement of its declarations: after the last name the reviewed text binds there, a comma, a space,
+// the name, " = " and its words in single quotes, once for each, then the statement's semicolon and the line's end. A name is lower-case letters alone; its words are lower-case
+// words joined by single hyphens. A line of that form is cut back to the reviewed line, and what is left must hash to the later
+// reviewed prelude; the older one is taken only with no tail. A name the reviewed text binds already, or one written twice, is
+// refused. A tail of any other form, or at any other place, is not cut, so the digest differs and the declarations are refused.
+// What this loosens, said plainly: every binding before the list was one a reviewer read. Now a clause name of this form
+// enters unread by the gate's reader. The pin is "these bytes and a tail of this form". No digest is retyped and none is added.
+function clauseTail(kept){
+  const form=/^(.* hair = 'inventory-width-count-and-crossings')((?:, [a-z]+ = '[a-z]+(?:-[a-z]+)*')+);$/;
+  const bound=['count','one','sheets','chips','text','runs','touch','wings','cap','stage','hair','fx','edge','hover','square','angles','zero','unsaid','fixtures'];
+  const names=[],rest=kept.map(s=>{
+    const m=form.exec(s);if(!m)return s;
+    for(const part of m[2].split(', ').slice(1))names.push(part.slice(0,part.indexOf(' ')));
+    return m[1]+';';
+  });
+  return {rest,names,ok:names.every((n,i)=>!bound.includes(n)&&names.indexOf(n)===i)};
 }
