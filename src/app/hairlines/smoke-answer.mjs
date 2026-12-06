@@ -32,17 +32,41 @@
 //   node src/app/hairlines/smoke-answer.mjs <new folder outside the repo>
 // Sizes: all four, or those named in HAIRLINE_SMOKE_SIZES (wide,medium,tablet,phone). Cases: all, or those whose name
 // holds the words in HAIRLINE_SMOKE_CASE.
-// Ends with exit 1 on any error, on a press with no painted difference, or on one painted later than motion.feedbackMs;
-// with exit 2 where the only shortfall is that the machine gave the page its first picture after the down later than
-// motion.feedbackMs, and the dot was in that picture; or that the scene's own record has a picture in which the press's
-// answer had begun (the dot's radius changed) at or under motion.feedbackMs after the down, every captured picture
-// without the answer is stamped before motion.feedbackMs after the down, and the first one with it after (the lead,
-// 3:01 PM MT, 5 December 2026: a captured picture without the answer shows only that the answer was not on the screen
-// at that stamp); or that a label had no time to open because the scene's own pictures after the lift carried one time
-// (each such press printed, with their count). NOT SHOWN here, and not a pass. It fails where a captured picture
-// stamped at or after motion.feedbackMs still lacks the answer, where no captured picture ever holds it, and where
-// the scene drew no picture with the answer begun inside the time. In every case the last stamp without the answer and
-// the first stamp with it are printed.
+// The two controls, measured by the smoke in the same run, at the same size and in the same state (wave running or
+// held), at rest before the press. On a held page the pictures are asked for back to back by the scene's own public
+// request; on a running page the scene draws by itself.
+// - The picture control: the greatest time from one picture of the scene to the next, by the scene's own record.
+// - The capture control: the greatest time from the page being done with a picture to the first captured picture that
+//   shows it or a later one. To read it the smoke keeps a small square of its own in the page's corner (not the
+//   product's, outside the place read round the spot), colours it at each of the scene's pictures with that picture's
+//   number, and reads it out of each captured picture.
+// The press is held until the capture control's time has passed since the scene's first answering picture (never
+// under the hold of old; where the record has no answering picture, as of old).
+//
+// The reading of each press (the lead, 3:44 PM and 3:56 PM MT, 5 December 2026), the first of these that holds:
+//   A. FAIL: the scene's own record has no picture holding the press's answer (the dot's radius changed) drawn at or
+//      under motion.feedbackMs after the down was handed. ONE EXCEPTION, never a pass: the answer is in the scene's
+//      very first picture after the down, and the time from the handing to that picture is no greater than the picture
+//      control. Then the press does not fail at A and B is not asked: C decides it. The exception does not hold where
+//      an earlier picture after the down lacked the answer, where the first picture after the down came later after
+//      the handing than the picture control, and where the picture control was not measured.
+//   B. PASS: a captured picture holding the answer is stamped at or under motion.feedbackMs after the down was handed.
+//   C. Otherwise the screen was late, or showed nothing, though the page was not late, and the capture control decides.
+//      NOT SHOWN for the machine's reason, never a pass: the first captured picture holding the answer is stamped no
+//      later than the scene's first answering picture plus the capture control; or none holds it and the lift came
+//      sooner than that. FAIL: it is later than that; none holds it though the press was held longer than that; the
+//      capture control was not measured.
+// Captured pictures that lack the answer decide nothing by themselves. Each case prints the last stamp without the
+// answer, the first with it, the controls' figures and the reading; a press that takes A's exception prints the time
+// from the handing to the scene's first picture, the picture control and how many gaps it was taken from. Each NOT
+// SHOWN case is a debt by name, owed on a machine with a real graphics card.
+// Ends with exit 1 on any error or any FAIL (of the answer, of the dot's place in the scene's first picture, of the
+// selection or the label); with exit 2 where the only shortfall is NOT SHOWN: by C above, or a label that had no time
+// to open because the scene's own pictures after the lift carried one time (each such press printed, with their count).
+// Before it builds anything the smoke checks its reading on made-up logs, and ends at once with exit 1 if one reads
+// wrong; `node src/app/hairlines/smoke-answer.mjs --reading` does that check alone and prints each log's reading.
+// RED (HAIRLINE_SMOKE_RED=unheard or unseen, off unless asked for): the press's answer is taken away in the smoke's own
+// browser. Such a run never ends with exit 0, and says in its first and last lines that the switch is on.
 
 import {preview} from 'vite';
 import {chromium} from 'playwright-core';
@@ -51,6 +75,86 @@ import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {buildInto, buildSteps} from '../smoke-build.mjs';
+
+// RED, off unless asked for: the press's answer taken away in this smoke's own browser, to see that the smoke then fails. No product file is touched.
+//   'unheard': the scene's report of the press is stopped before the layer hears it, so the scene's record never holds the answer;
+//   'unseen': the spot's dot, line and label are kept off the screen by a style of the smoke's, so the record holds the answer and no picture shows it.
+const red = process.env.HAIRLINE_SMOKE_RED ?? '';
+if (red && red !== 'unheard' && red !== 'unseen') throw Error('HAIRLINE_SMOKE_RED is unheard or unseen');
+const redSays = 'RED IS ON (' + red + '): the press\'s answer is taken away in this smoke\'s own browser. This run cannot end with exit 0; a run that does not fail here is the smoke\'s fault.';
+if (red) console.log(redSays);
+
+/**
+ * The reading of one press's first answer: A, B, C of the head of this file. It takes the logs and nothing else: no clock, no page.
+ * Times in ms on the page's clock: `handed` the down handed to the page; `lifted` the lift handed (Infinity where there was none);
+ * `pictures` the scene's pictures after the down, in order, each {at: when it came, done: when the page was done with it, answer: whether it holds the press's answer};
+ * `firstWith` the stamp of the first captured picture holding the answer, null where none holds it;
+ * `control` the capture control in ms and `pictureControl` the picture control in ms, each null where it was not measured.
+ */
+const readingOf = ({handed, lifted, pictures, firstWith, control, pictureControl}, feedbackMs) => { const ms = t => Math.round((t - handed) * 10) / 10, tenth = n => Math.round(n * 10) / 10;
+  const firstPicture = pictures[0] ?? null, answering = pictures.find(p => p.answer) ?? null, fail = why => ({reading: 'FAIL', by: 'A', why});
+  let exception = null;
+  if (!answering) return fail('the scene\'s own record has no picture holding the press\'s answer');
+  if (answering.done - handed > feedbackMs) { const late = 'the scene\'s own record first holds the press\'s answer ' + ms(answering.done) + ' ms after the down was handed, over ' + feedbackMs;
+    if (answering !== firstPicture) return fail(late + '; an earlier picture after the down (' + ms(firstPicture.at) + ' ms after it) lacked the answer');
+    if (pictureControl === null) return fail(late + '; it is the scene\'s first picture after the down, and the picture control was not measured');
+    if (firstPicture.at - handed > pictureControl) return fail(late + '; it is the scene\'s first picture after the down, and it came ' + ms(firstPicture.at) + ' ms after the handing, later than the picture control (' + tenth(pictureControl) + ' ms)');
+    exception = late + '; it is the scene\'s first picture after the down, and it came ' + ms(firstPicture.at) + ' ms after the handing, no later than the picture control (' + tenth(pictureControl) + ' ms); B is not asked; '; }
+  else if (firstWith !== null && firstWith - handed <= feedbackMs) return {reading: 'PASS', by: 'B', why: 'a captured picture holding the answer is stamped ' + ms(firstWith) + ' ms after the down was handed, at or under ' + feedbackMs};
+  const by = exception ? 'A\'s exception, then C' : 'C', c = (reading, why) => ({reading, by, why: (exception ?? '') + why});
+  if (control === null) return c('FAIL', (firstWith === null ? 'no captured picture holds the answer' : 'the first captured picture holding the answer is stamped ' + ms(firstWith) + ' ms after the down') + ', and the capture control was not measured');
+  // Closed at the limit (lead, 4:32 PM MT, 5 December 2026): a capture stamped exactly at it is inside the window (NOT SHOWN); a press held exactly to it has covered the whole of it (FAIL where no capture holds the answer).
+  const latest = answering.done + control, said = 'the scene\'s first answering picture (' + ms(answering.done) + ' ms after the down) plus the capture control (' + tenth(control) + ' ms): ' + ms(latest) + ' ms after the down';
+  if (firstWith !== null) return firstWith <= latest ? c('NOT SHOWN', 'the first captured picture holding the answer is stamped ' + ms(firstWith) + ' ms after the down, no later than ' + said)
+    : c('FAIL', 'the first captured picture holding the answer is stamped ' + ms(firstWith) + ' ms after the down, later than ' + said);
+  return lifted < latest ? c('NOT SHOWN', 'no captured picture holds the answer, and the lift came ' + ms(lifted) + ' ms after the down, sooner than ' + said)
+    : c('FAIL', 'no captured picture holds the answer, though the press was held ' + (Number.isFinite(lifted) ? ms(lifted) + ' ms' : 'to the end') + ', longer than ' + said); };
+/** The reading checked on made-up logs (made-up times in ms after the down, feedbackMs 100; no browser). Returns the logs that read wrong. */
+const checkTheReading = say => { const fb = 100, h = 1000, wrong = [], X = 'A\'s exception, then C';
+  // The scene's pictures after the down, each [came, done, holds the answer].
+  const inTime = [[16, 17, true]], lateFirst = [[150, 151, true]], lateSecond = [[16, 17, false], [150, 151, true]];
+  const logs = [
+    ['A: the scene drew no picture after the down', {pictures: [], firstWith: null, lifted: 600, control: 480, pictureControl: 300}, 'FAIL', 'A'],
+    ['A: no picture of the scene holds the answer', {pictures: [[16, 17, false], [33, 34, false]], firstWith: null, lifted: 600, control: 480, pictureControl: 300}, 'FAIL', 'A'],
+    ['A, no exception: an earlier picture after the down lacked the answer', {pictures: lateSecond, firstWith: 200, lifted: 800, control: 480, pictureControl: 300}, 'FAIL', 'A'],
+    ['A, no exception: the first picture came later than the picture control', {pictures: lateFirst, firstWith: 200, lifted: 800, control: 480, pictureControl: 149.9}, 'FAIL', 'A'],
+    ['A, no exception: the picture control was not measured', {pictures: lateFirst, firstWith: 200, lifted: 800, control: 480, pictureControl: null}, 'FAIL', 'A'],
+    ['the exception, and on to C: within the capture control', {pictures: lateFirst, firstWith: 400, lifted: 800, control: 480, pictureControl: 300}, 'NOT SHOWN', X],
+    ['the exception, the first picture at the picture control itself', {pictures: lateFirst, firstWith: 400, lifted: 800, control: 480, pictureControl: 150}, 'NOT SHOWN', X],
+    ['the exception: B is not asked, a capture at or under feedbackMs is no pass', {pictures: [[99, 100.1, true]], firstWith: 100, lifted: 800, control: 480, pictureControl: 300}, 'NOT SHOWN', X],
+    ['the exception, late past the capture control', {pictures: lateFirst, firstWith: 631.1, lifted: 800, control: 480, pictureControl: 300}, 'FAIL', X],
+    ['the exception, no answering capture, the lift sooner', {pictures: lateFirst, firstWith: null, lifted: 400, control: 480, pictureControl: 300}, 'NOT SHOWN', X],
+    ['the exception, no answering capture though held longer', {pictures: lateFirst, firstWith: null, lifted: 800, control: 480, pictureControl: 300}, 'FAIL', X],
+    ['the exception, no capture control', {pictures: lateFirst, firstWith: 400, lifted: 800, control: null, pictureControl: 300}, 'FAIL', X],
+    ['B: a capture well under feedbackMs', {pictures: inTime, firstWith: 31, lifted: 400, control: 480, pictureControl: 300}, 'PASS', 'B'],
+    ['B: a capture at feedbackMs, no control measured', {pictures: inTime, firstWith: 100, lifted: 400, control: null, pictureControl: null}, 'PASS', 'B'],
+    ['B: the answer in the scene\'s second picture, in time', {pictures: [[2, 3, false], [16, 17, true]], firstWith: 31, lifted: 400, control: 480, pictureControl: 300}, 'PASS', 'B'],
+    ['C: a capture just over feedbackMs, within the capture control', {pictures: inTime, firstWith: 100.1, lifted: 600, control: 480, pictureControl: 300}, 'NOT SHOWN', 'C'],
+    ['C: a capture at the scene\'s answering picture plus the capture control', {pictures: inTime, firstWith: 497, lifted: 600, control: 480, pictureControl: 300}, 'NOT SHOWN', 'C'],
+    ['C: late past the capture control', {pictures: inTime, firstWith: 497.1, lifted: 600, control: 480, pictureControl: 300}, 'FAIL', 'C'],
+    ['C: no answering capture, the lift sooner', {pictures: inTime, firstWith: null, lifted: 400, control: 480, pictureControl: 300}, 'NOT SHOWN', 'C'],
+    ['C: no answering capture though held longer', {pictures: inTime, firstWith: null, lifted: 600, control: 480, pictureControl: 300}, 'FAIL', 'C'],
+    ['C: no answering capture, never lifted', {pictures: inTime, firstWith: null, lifted: 'never', control: 480, pictureControl: 300}, 'FAIL', 'C'],
+    ['C: late, and no capture control', {pictures: inTime, firstWith: 200, lifted: 600, control: null, pictureControl: 300}, 'FAIL', 'C'],
+    ['C: no answering capture, and no capture control', {pictures: inTime, firstWith: null, lifted: 400, control: null, pictureControl: 300}, 'FAIL', 'C'],
+  ];
+  const at = t => t === null ? null : t === 'never' ? Infinity : h + t, made = l => ({handed: h, lifted: at(l.lifted), pictures: l.pictures.map(([came, done, answer]) => ({at: h + came, done: h + done, answer})), firstWith: at(l.firstWith), control: l.control, pictureControl: l.pictureControl});
+  for (const [name, l, reading, by] of logs) { const got = readingOf(made(l), fb), ok = got.reading === reading && got.by === by;
+    if (!ok) wrong.push(name + ': read ' + got.reading + ' by ' + got.by + ', should read ' + reading + ' by ' + by);
+    say?.((ok ? 'ok    | ' : 'WRONG | ') + name + ' | ' + JSON.stringify(l) + ' | ' + got.reading + ' by ' + got.by + ' | ' + got.why); }
+  // A capture at or under feedbackMs, of an answer the scene drew at or under feedbackMs, is the only PASS: every mix of these times.
+  let passes = 0, mixes = 0;
+  for (const pictures of [[], [[16, 17, false]], inTime, [[2, 3, false], [16, 17, true]], [[99, 100, true]], [[99, 100.1, true]], lateFirst, lateSecond]) for (const firstWith of [null, 31, 100, 100.1, 497, 497.1, 900])
+    for (const control of [null, 0, 480, 5000]) for (const pictureControl of [null, 0, 150, 5000]) for (const lifted of [400, 600, 'never']) { mixes++;
+      const got = readingOf(made({pictures, firstWith, lifted, control, pictureControl}), fb), answering = pictures.find(p => p[2]), should = !!answering && answering[1] <= fb && firstWith !== null && firstWith <= fb;
+      if (got.reading === 'PASS') passes++;
+      if ((got.reading === 'PASS') !== should) wrong.push('PASS is ' + (should ? 'owed and not read' : 'read and not owed') + ': ' + JSON.stringify({pictures, firstWith, control, pictureControl, lifted}) + ' read ' + got.reading + ' by ' + got.by); }
+  say?.((wrong.some(w => w.startsWith('PASS is')) ? 'WRONG | ' : 'ok    | ') + 'a capture at or under feedbackMs is the only PASS | ' + mixes + ' mixes of times, ' + passes + ' read PASS');
+  return wrong; };
+{ const alone = process.argv[2] === '--reading', wrong = checkTheReading(alone ? l => console.log(l) : null);
+  console.log('the reading, on made-up logs |', wrong.length ? 'WRONG ' + JSON.stringify(wrong) : 'as it should read');
+  if (alone) process.exit(wrong.length ? 1 : 0);
+  if (wrong.length) { console.log('the smoke\'s own reading is wrong: nothing was built or pressed'); process.exit(1); } }
 
 const out = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
@@ -78,8 +182,18 @@ const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROM
 const report = {FIXTURE: 'the spot (two made-up sites written into the scene\'s own drawn events, a dwell label added to config in memory)', REAL: 'the pictures and their times, the press and its end, the pictures asked for (the scene\'s code)', BUILT: true,
   commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromConfig: {feedbackMs, downMs: row6.ms.down, releaseMs: row6.ms.release, scale: row6.values.scale, fingertipPx: fingertip, reducedFadeMs: cfg.motion.reduced.fadeMs},
   sizes: {}, errors: [], failed: [], notShownOnThisMachine: [], picturesWithOneTime: []};
+if (red) report.RED = red;
 const round = (n, to = 10) => n === null || n === undefined ? null : Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms));
 const holdMs = 400, half = Math.ceil(fingertip / 2) + 10;
+// The controls (the smoke's own measures, not product values): how long pictures are read at rest, and the fewest read (waited for past that time, up to
+// the smoke's patience); how long the last of them is then waited for in a captured picture; the rest after it, so that a held page has drawn nothing
+// for a second before the down; and how long past the capture control's time a press is still held, so that it is held longer than that.
+// The window and the fewest are long (lead, 4:50 PM MT, 5 December 2026): each control is the greatest of what was read, a press's own wait can pass the
+// greatest of few by chance, and a FAIL by C stands. More read makes that rarer, not impossible.
+const controlMs = 12000, controlLeast = 32, controlWaitMs = 3000, restMs = 1100, holdPastMs = 20;
+// The smoke's own square in the page's corner: its side in px, and how a picture's number is written in its colour
+// (red and green in `step`s of 255, `levels` of each; blue fixed, read to within `slack`).
+const corner = {px: 10, levels: 64, step: 4, blue: 200, slack: 3};
 // On a moving page this machine gives the page about one picture a second, so a fixed wait can end before there is anything
 // to read. There the smoke waits for the evidence itself, up to this long (the smoke's own patience, not a product value):
 // while down, for two captured pictures stamped after the dot was written; after the lift, for the label's line and text.
@@ -87,7 +201,7 @@ const patienceMs = 8000;
 const until = async (ready, capMs) => { const end = Date.now() + capMs; while (Date.now() < end && !(await ready())) await wait(50); };
 
 /** What the page is made to note, before any of its own code runs. */
-const inPage = spot => {
+const inPage = ({spot, red, corner}) => {
   window.__hand = []; window.__press = []; window.__drawn = []; window.__sites = null;
   // The browser's own report of its long tasks (the main thread held for 50 ms or more), from the load on. Printed only.
   window.__long = [];
@@ -109,7 +223,13 @@ const inPage = spot => {
     Object.assign(entry, {done: performance.now(), mark: b?.getAttribute('data-hairline-press') ?? null, selected: b?.getAttribute('aria-pressed') === 'true',
       // While a press is open: whether the spot's button in the page is still the element that was pressed (the scene judges the lift against that element).
       button: !window.__pressed ? null : !b ? 'none in the page' : b === window.__pressed ? 'the one pressed' : 'ANOTHER',
-      dot: dot ? {r: Number(dot.getAttribute('r')), strength: Number(dot.getAttribute('fill-opacity')), state: dot.getAttribute('data-hairline-state')} : null, line: !!part(spot, 'line'), label: !!part(spot, 'label'), lineLength: lengthOf(part(spot, 'line')), number: numberOf(part(spot, 'label'))}); });
+      dot: dot ? {r: Number(dot.getAttribute('r')), strength: Number(dot.getAttribute('fill-opacity')), state: dot.getAttribute('data-hairline-state')} : null, line: !!part(spot, 'line'), label: !!part(spot, 'label'), lineLength: lengthOf(part(spot, 'line')), number: numberOf(part(spot, 'label'))});
+    // The smoke's own square, for the control: coloured with this picture's number in the same task as the layer's own writing. Not the product's.
+    const n = window.__drawn.length - 1; let square = document.getElementById('smoke-answer-corner');
+    if (!square) { square = document.createElement('div'); square.id = 'smoke-answer-corner'; square.style.cssText = 'position:fixed;left:0;top:0;width:' + corner.px + 'px;height:' + corner.px + 'px;z-index:2147483647;pointer-events:none'; document.body.append(square); }
+    square.style.background = 'rgb(' + (n % corner.levels) * corner.step + ',' + (Math.floor(n / corner.levels) % corner.levels) * corner.step + ',' + corner.blue + ')';
+    // The control on a held page: one more picture asked for at each picture, by the scene's own public request.
+    if (window.__ask) document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:picture')); });
   // The element a pointer came down on, kept until it is let go; and at the lift, what lies under the point, as the scene asks it.
   window.addEventListener('pointerdown', e => { window.__pressed = e.target?.closest?.('button[data-hairline-spot]') ?? null; }, true);
   for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => { const under = document.elementFromPoint(e.clientX, e.clientY), was = window.__pressed;
@@ -117,9 +237,11 @@ const inPage = spot => {
     window.__pressed = null; }, true);
   for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push({type, stamp: e.timeStamp, handed: performance.now(), kind: e.pointerType ?? '', made: e.detail, onSpot: !!e.target?.closest?.('button[data-hairline-spot]')}); }, true);
   for (const type of ['priorbeat:press', 'priorbeat:press-end']) {
-    window.addEventListener(type, e => { window.__press.push({type: type.replace('priorbeat:', ''), heard: performance.now(), why: e.detail?.why ?? null, spot: e.detail?.spot ?? null, pageMs: e.detail?.pageMs ?? null}); }, true);
+    window.addEventListener(type, e => { window.__press.push({type: type.replace('priorbeat:', ''), heard: performance.now(), why: e.detail?.why ?? null, spot: e.detail?.spot ?? null, pageMs: e.detail?.pageMs ?? null});
+      if (red === 'unheard' && type === 'priorbeat:press') e.stopImmediatePropagation(); }, true);
     window.addEventListener(type, () => { const b = document.querySelector('button[data-hairline-spot="' + spot + '"]'); Object.assign(window.__press.at(-1), {markAfter: b?.getAttribute('data-hairline-press') ?? null, selectedAfter: b?.getAttribute('aria-pressed') === 'true'}); });
   }
+  if (red === 'unseen') document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '[data-hairline-part][data-hairline-id="' + spot + '"]{visibility:hidden !important}'; document.head.append(s); });
 };
 
 // `judge`: which reading in the pixels counts as the first painted difference.
@@ -151,7 +273,7 @@ try {
       row.cases.push(line);
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: true, isMobile: width < 1000, reducedMotion: kind.reduced ? 'reduce' : 'no-preference'});
       try {
-        await context.addInitScript(inPage, spot);
+        await context.addInitScript(inPage, {spot, red, corner});
         const page = await context.newPage(), cdp = await context.newCDPSession(page);
         page.on('pageerror', e => report.errors.push(name + ', ' + kind.name + ': ' + e.message));
         await page.goto(base + path('FI-4'));
@@ -175,17 +297,48 @@ try {
         if (kind.hover) { await page.mouse.move(x - 60, y - 60); await wait(100); await page.mouse.move(x, y); await wait(2500);
           line.shownByTheHoverBeforeTheDown = await page.evaluate(spot => !!document.querySelector('[data-hairline-part="label"][data-hairline-id="' + spot + '"]'), spot); }
         line.spot = {middle: at.c.map(v => round(v)), widthPx: round(at.widthPx)};
-        if (kind.held) line.sceneDrawsInTheLastSecondBeforeTheDown = await page.evaluate(() => { const now = performance.now(); return window.__drawn.filter(d => now - d.at < 1000).length; });
 
         // The browser's own captured pictures, each with the time the browser stamped on it, put on the page's clock.
         const origin = await page.evaluate(() => performance.timeOrigin), pictures = [];
         cdp.on('Page.screencastFrame', f => { pictures.push({t: f.metadata.timestamp * 1000 - origin, data: f.data}); cdp.send('Page.screencastFrameAck', {sessionId: f.sessionId}).catch(() => {}); });
         await cdp.send('Page.startScreencast', {format: 'png', everyNthFrame: 1});
         await wait(500);
+        // THE CONTROL, at rest before the press: which of the scene's pictures each captured picture shows (the smoke's square), and so how long
+        // after the page was done with a picture the first captured picture showing it, or a later one, is stamped. The greatest is the figure.
+        const shows = async p => { if (p.shows === undefined) { const image = sharp(Buffer.from(p.data, 'base64')), at = Math.round(corner.px / 2 * (await image.metadata()).width / width);
+            const px = await image.extract({left: at, top: at, width: 1, height: 1}).ensureAlpha().raw().toBuffer();
+            p.shows = Math.abs(px[2] - corner.blue) > corner.slack ? null : Math.round(px[0] / corner.step) + corner.levels * Math.round(px[1] / corner.step); }
+          return p.shows; };
+        const controlBegan = Date.now(), from = await page.evaluate(held => { const from = window.__drawn.length; if (held) { window.__ask = true; document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:picture')); } return from; }, kind.held);
+        await wait(controlMs);
+        await until(() => page.evaluate(({from, least}) => window.__drawn.length - from >= least, {from, least: controlLeast}), patienceMs);
+        const atRest = await page.evaluate(from => { window.__ask = false; return window.__drawn.slice(from).map(d => ({at: d.at, done: d.done})); }, from), captured = pictures.length;
+        if (from + atRest.length > corner.levels * corner.levels) throw Error('more pictures than the smoke\'s square can number: ' + (from + atRest.length));
+        const shownAfter = async n => { for (const p of pictures) if ((await shows(p)) !== null && p.shows >= n) return p; return null; };
+        if (atRest.length) await until(async () => !!(await shownAfter(from + atRest.length - 1)), controlWaitMs);
+        const waits = []; for (let i = 0; i < atRest.length; i++) { const p = await shownAfter(from + i); waits.push(p ? p.t - atRest[i].done : null); }
+        const enough = atRest.length >= controlLeast, few = 'fewer than ' + controlLeast + ' pictures at rest: ' + atRest.length, neverCaptured = waits.filter(w => w === null).length, sorted = waits.filter(w => w !== null).sort((a, b) => a - b);
+        const control = enough && !neverCaptured ? Math.max(...waits) : null, pictureGaps = atRest.slice(1).map((d, i) => d.at - atRest[i].at).sort((a, b) => a - b), pictureControl = enough ? pictureGaps.at(-1) : null;
+        line.control = {state: kind.held ? 'wave held, pictures asked back to back' : 'wave running', pictures: atRest.length, overMs: round(atRest.length ? atRest.at(-1).at - atRest[0].at : 0), capturedPictures: captured,
+          picture: {figureMs: round(pictureControl), gaps: pictureGaps.length, msFromOnePictureToTheNext: pictureGaps.length ? {least: round(pictureGaps[0]), middle: round(pictureGaps[pictureGaps.length >> 1]), greatest: round(pictureGaps.at(-1))} : null, notMeasuredBecause: enough ? null : few},
+          capture: {figureMs: round(control), pictures: sorted.length, neverCapturedInTheWait: neverCaptured, msFromThePageDoneToCaptured: sorted.length ? {least: round(sorted[0]), middle: round(sorted[sorted.length >> 1]), greatest: round(sorted.at(-1))} : null,
+            // Every wait, in the order read (null: in no captured picture in the wait). Nothing is decided on them: kept so that the tail can be read from a run.
+            waitsMsInTheOrderRead: waits.map(w => round(w)),
+            notMeasuredBecause: control !== null ? null : !enough ? few : neverCaptured + ' of the pictures were in no captured picture ' + controlWaitMs + ' ms on'}};
+        await wait(restMs);
+        line.control.addedToTheRunMs = Date.now() - controlBegan;
+        if (kind.held) line.sceneDrawsInTheLastSecondBeforeTheDown = await page.evaluate(() => { const now = performance.now(); return window.__drawn.filter(d => now - d.at < 1000).length; });
         const mark = await page.evaluate(() => ({hand: window.__hand.length, press: window.__press.length, drawn: window.__drawn.length}));
 
-        const hold = async () => { await wait(holdMs); if (kind.held) return;
-          await until(async () => { const written = await page.evaluate(m => window.__drawn.slice(m.drawn).find(d => d.dot)?.done ?? null, mark); return written !== null && pictures.filter(p => p.t > written).length >= 2; }, patienceMs); };
+        // The press's answer in the scene's own record, as the page then holds it: the first picture after the down in which the dot's radius is not the one before the down.
+        const answeringLeftMs = () => page.evaluate(({m, control}) => { const handed = window.__hand.slice(m.hand).find(h => h.type === 'pointerdown')?.handed; if (handed === undefined) return null;
+          const before = window.__drawn.filter(d => d.at < handed && d.done !== undefined).at(-1)?.dot ?? null, answering = window.__drawn.find(d => d.at >= handed && d.dot && d.done !== undefined && (!before || d.dot.r !== before.r));
+          return answering ? answering.done + control - performance.now() : null; }, {m: mark, control});
+        const hold = async () => { await wait(holdMs);
+          if (!kind.held) await until(async () => { const written = await page.evaluate(m => window.__drawn.slice(m.drawn).find(d => d.dot)?.done ?? null, mark); return written !== null && pictures.filter(p => p.t > written).length >= 2; }, patienceMs);
+          // C tells a late answer from none only where the press was held longer than the capture control's time past the scene's first answering picture: held until then.
+          // Where the record has no answering picture, or the capture control was not measured, the hold is as of old.
+          const left = control === null ? null : await answeringLeftMs(); if (left !== null && left + holdPastMs > 0) await wait(left + holdPastMs); };
         if (kind.by === 'touch') {
           const touch = (type, px, py) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}]});
           await touch('touchStart', x, y); await hold(); await touch('touchEnd', 0, 0);
@@ -260,7 +413,7 @@ try {
           afterTheDown: {untilTheLiftMs: Number.isFinite(lifted) ? round(lifted - handed) : null, scenePicturesMsAfterHanded: drawnAfter.filter(d => d.at < lifted).map(d => round(d.at - handed)), capturedPicturesMsAfterHanded: after.filter(p => p.t < lifted).map(p => round(p.t - handed)),
             longTasks: seen.long === null ? 'this browser gave no longtask observer' : seen.long.filter(t => t.start + t.ms >= handed && t.start < lifted).map(t => ({beganMsAfterHanded: round(t.start - handed), lengthMs: round(t.ms)})),
             longTasksSinceTheLoad: seen.long === null ? null : seen.long.length,
-            // What the NOT SHOWN rule reads: the dot's radius before the down; the scene's first picture after it with another radius, and when the layer had written it; the captured pictures from then to feedbackMs after the down.
+            // What A reads: the dot's radius before the down; the scene's first picture after it with another radius, and when the layer had written it; the captured pictures from then to feedbackMs after the down.
             answerBegun: {radiusBeforeTheDownPx: dotBefore?.r ?? null, radiusPx: begun?.dot.r ?? null, writtenMsAfterHanded: begun ? round(begun.done - handed) : null, atOrUnderFeedbackMs: begunInTime, capturedFromItToFeedbackMs: capturedInTime.map(p => round(p.t - handed))}},
           // Printed, and nothing passes on it.
           theMark: {afterThePressWasReported: press.markAfter, afterItsEnd: end?.markAfter ?? null},
@@ -279,17 +432,26 @@ try {
           limitB_aFingertipCoversThemAll: first ? far(first, whileDown) <= fingertip / 2 : null,
         });
         const where = name + ', ' + kind.name + ': ';
+        // The reading (A, B, C of the head of this file). Captured pictures that lack the answer decide nothing by themselves; the last stamp without it is printed only.
+        const read = readingOf({handed, lifted, pictures: drawnAfter.map(d => ({at: d.at, done: d.done ?? d.at, answer: d === begun})), firstWith: first?.t ?? null, control, pictureControl}, feedbackMs), excepted = read.by.startsWith('A\'s exception');
+        line.answer = {reading: read.reading, by: read.by, why: read.why, lastCapturedStampWithoutTheAnswerMsAfterHanded: stamps.lastWithoutTheAnswerMsAfterHanded, firstWithItMsAfterHanded: stamps.firstWithTheAnswerMsAfterHanded,
+          captureControlMs: line.control.capture.figureMs, captureControlPictures: line.control.capture.pictures, captureControlNotMeasuredBecause: line.control.capture.notMeasuredBecause,
+          pictureControlMs: line.control.picture.figureMs, pictureControlGaps: line.control.picture.gaps, pictureControlNotMeasuredBecause: line.control.picture.notMeasuredBecause,
+          scenesFirstAnsweringPictureMsAfterHanded: begun ? round(begun.done - handed) : null, scenesFirstPictureAfterTheDownMsAfterHanded: drawnAfter[0] ? round(drawnAfter[0].at - handed) : null, liftMsAfterHanded: Number.isFinite(lifted) ? round(lifted - handed) : null,
+          // A press that takes A's exception: the time from the handing to the scene's first picture, the picture control's figure and how many gaps it was taken from.
+          tookAsException: excepted ? {msFromTheHandingToTheScenesFirstPicture: round(drawnAfter[0].at - handed), pictureControlMs: line.control.picture.figureMs, gaps: line.control.picture.gaps} : null};
+        // Printed, and nothing passes on it: does the answer arrive in the captured pictures with the smoke's square? The number of the scene's first answering picture, the number
+        // the square reads in the first captured picture holding the answer, and how many captured pictures before that one read that number or a later one in the square and yet lack the answer.
+        const answering = begun ? mark.drawn + seen.drawn.indexOf(begun) : null; let ahead = null;
+        if (answering !== null && before) { ahead = 0; for (const p of after.slice(0, first ? first.i : after.length)) if ((await shows(p)) !== null && p.shows >= answering) ahead++; }
+        line.answer.theSquare = {scenesFirstAnsweringPictureIsNumber: answering, firstCapturedPictureWithTheAnswerReads: first ? await shows(after[first.i]) : null, capturedWithThatNumberOrLaterAndWithoutTheAnswer: ahead};
+        const said = where + read.reading + ' by ' + read.by + ': ' + read.why + ' | the last captured stamp without the answer ' + stamps.lastWithoutTheAnswerMsAfterHanded + ' ms after the down, the first with it ' + stamps.firstWithTheAnswerMsAfterHanded
+          + ', the capture control ' + (control === null ? 'not measured (' + line.control.capture.notMeasuredBecause + ')' : line.control.capture.figureMs + ' ms from ' + line.control.capture.pictures + ' pictures at rest')
+          + (read.by === 'C' || read.by === 'B' ? '' : ' | the scene\'s first picture after the down came ' + line.answer.scenesFirstPictureAfterTheDownMsAfterHanded + ' ms after it was handed, the picture control '
+            + (pictureControl === null ? 'not measured (' + line.control.picture.notMeasuredBecause + ')' : line.control.picture.figureMs + ' ms from ' + line.control.picture.gaps + ' gaps at rest'));
         if (!before) report.failed.push(where + 'no picture was captured before the down');
-        // No picture shows the dot, and the machine captured fewer than two between the dot being written and the lift: the smoke has nothing to judge by. Not shown here, and not a pass.
-        else if (!first && !kind.held && firstDot && capturedAfterTheDot < 2) report.notShownOnThisMachine.push(where + 'no captured picture shows the dot: this machine captured ' + capturedAfterTheDot + ' between the dot being written and the lift (' + round(lifted - firstDot.done) + ' ms)');
-        else if (!first) report.failed.push(where + 'no painted difference at the place after the down' + (firstDot ? ', in ' + capturedAfterTheDot + ' captured pictures stamped after the dot was written' : ''));
-        // Over the time, where the dot was in the scene's very first picture after the down and the machine gave the page that picture only after the time: not shown here, and not a pass.
-        else if (first.t - handed > feedbackMs && withDot === 0 && drawnAfter[0].at - handed > feedbackMs) report.notShownOnThisMachine.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs + '; the dot was in the scene\'s first picture after the down, and this machine gave the page that picture ' + round(drawnAfter[0].at - handed) + ' ms after the down');
-        // Over the time, where the scene's own record has a picture in which the answer had begun (the dot's radius changed) at or under the time after the down (the lead, 3:01 PM MT, 5 December 2026):
-        // a captured picture stamped at or after the time that still lacks the answer is a failure; where every captured picture without it is stamped before the time and the first one with it after, the machine captured none by which it could be told. Not shown here, and not a pass.
-        else if (first.t - handed > feedbackMs && begunInTime && lastWithout && lastWithout.t - handed >= feedbackMs) report.failed.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs + '; a captured picture stamped ' + round(lastWithout.t - handed) + ' ms after the down, at or after ' + feedbackMs + ', still lacks the answer (the scene\'s own record has it begun ' + round(begun.done - handed) + ' ms after the down)');
-        else if (first.t - handed > feedbackMs && begunInTime) report.notShownOnThisMachine.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs + '; the scene\'s own record has the answer begun ' + round(begun.done - handed) + ' ms after the down (the dot\'s radius ' + (dotBefore ? dotBefore.r + ' px before it, ' : 'none before it, ') + begun.dot.r + ' px in that picture); ' + (lastWithout ? 'the last captured picture without the answer is stamped ' + round(lastWithout.t - handed) + ' ms after the down, before ' + feedbackMs : 'no captured picture after the down is without the answer') + ', and the first with it ' + round(first.t - handed) + ' ms');
-        else if (first.t - handed > feedbackMs) report.failed.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs + '; the scene\'s own record has no picture with the answer begun inside the time');
+        else if (read.reading === 'FAIL') report.failed.push(said);
+        else if (read.reading === 'NOT SHOWN') report.notShownOnThisMachine.push(said);
         if (!kind.hover && (!firstDot || withDot !== 0)) report.failed.push(where + 'the dot was not in the page in the scene\'s first picture after the down');
         if (line.selection.readsSelectedWhileDown) report.failed.push(where + 'the spot read selected before the lift');
         // A label moves by the pictures' own times. Only where the scene's own pictures carry one time (the picture in which the spot first read selected, then at least one more, none with a later time on the page's clock) has the label had no time to open: not shown here, and not a pass. Each such press is printed, with their count. A label not shown for any other reason is a failure.
@@ -313,10 +475,22 @@ for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name
 for (const [name, row] of Object.entries(report.sizes)) for (const c of row.cases) if (c.afterTheDown) console.log('after the down |', name + ', ' + c.case, '| the lift', c.afterTheDown.untilTheLiftMs, 'ms after | the scene\'s pictures at ms', JSON.stringify(c.afterTheDown.scenePicturesMsAfterHanded),
   '| captured pictures at ms', JSON.stringify(c.afterTheDown.capturedPicturesMsAfterHanded), '| first painted difference at ms', c.firstPaintedDifference?.msAfterTheDownWasHanded ?? null,
   '| the last captured stamp without the answer', c.capturedStamps?.lastWithoutTheAnswerMsAfterHanded ?? null, '| the first with it', c.capturedStamps?.firstWithTheAnswerMsAfterHanded ?? null, '| long tasks in that time', JSON.stringify(c.afterTheDown.longTasks), '| long tasks since the load', c.afterTheDown.longTasksSinceTheLoad, '| the answer begun', JSON.stringify(c.afterTheDown.answerBegun));
+// Each case's reading: the last captured stamp without the answer, the first with it, the control's figure, the reading.
+let controlPictures = 0, controlAddedMs = 0;
+for (const [name, row] of Object.entries(report.sizes)) for (const c of row.cases) { if (c.control) { controlPictures += c.control.pictures; controlAddedMs += c.control.addedToTheRunMs ?? 0; }
+  if (c.answer) console.log('answer |', name + ', ' + c.case, '|', c.answer.reading, 'by', c.answer.by, '| last captured stamp without the answer', c.answer.lastCapturedStampWithoutTheAnswerMsAfterHanded, 'ms after the down | first with it', c.answer.firstWithItMsAfterHanded,
+    '| the capture control', c.answer.captureControlMs === null ? 'NOT MEASURED (' + c.answer.captureControlNotMeasuredBecause + ')' : c.answer.captureControlMs + ' ms, the greatest of ' + c.answer.captureControlPictures + ' pictures at rest (' + c.control.state + '; least ' + c.control.capture.msFromThePageDoneToCaptured.least + ', middle ' + c.control.capture.msFromThePageDoneToCaptured.middle + ')',
+    '| the picture control', c.answer.pictureControlMs === null ? 'NOT MEASURED (' + c.answer.pictureControlNotMeasuredBecause + ')' : c.answer.pictureControlMs + ' ms, the greatest of ' + c.answer.pictureControlGaps + ' gaps at rest (least ' + c.control.picture.msFromOnePictureToTheNext.least + ', middle ' + c.control.picture.msFromOnePictureToTheNext.middle + ')',
+    '| the scene\'s first picture after the down', c.answer.scenesFirstPictureAfterTheDownMsAfterHanded, '| its first answering picture', c.answer.scenesFirstAnsweringPictureMsAfterHanded, '| the lift', c.answer.liftMsAfterHanded,
+    '| took A\'s exception', JSON.stringify(c.answer.tookAsException), '| the square', JSON.stringify(c.answer.theSquare), '|', c.answer.why);
+  else console.log('answer |', name + ', ' + c.case, '| NOT READ:', c.error ? 'error' : 'no reading'); }
+console.log('the controls | pictures read at rest over all cases', controlPictures, '| added to the run', controlAddedMs, 'ms');
+if (red && !report.failed.length) report.failed.push('RED (' + red + '): the press\'s answer was taken away and no press failed: the smoke\'s fault');
 console.log('errors', JSON.stringify(report.errors));
 console.log('failed', JSON.stringify(report.failed));
-console.log('NOT SHOWN on this machine (not a pass)', JSON.stringify(report.notShownOnThisMachine));
+console.log('NOT SHOWN on this machine (not a pass; each a debt by name, owed on a machine with a real graphics card)', JSON.stringify(report.notShownOnThisMachine));
 console.log('of these, presses whose label had no time because the scene\'s pictures carried one time:', report.picturesWithOneTime.length, JSON.stringify(report.picturesWithOneTime));
 console.log('FIXTURE answer smoke written to', out);
+if (red) console.log(redSays);
 if (report.errors.length || report.failed.length) process.exitCode = 1;
 else if (report.notShownOnThisMachine.length) process.exitCode = 2;
