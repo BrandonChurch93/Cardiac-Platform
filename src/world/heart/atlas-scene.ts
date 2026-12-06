@@ -1,7 +1,7 @@
 import type * as Three from 'three';
 import type {readAtlas} from './read-atlas';
 import type {BeatConfig} from './beat';
-import {historicalBeat,type BeatProfile} from './beat-profile';
+import {historicalBeat,organBeatProfiles,type BeatProfile} from './beat-profile';
 import {noiseVolume,tissue} from './tissue';
 import type {readFields} from './read-fields';
 
@@ -41,6 +41,7 @@ function studio(T:T3){
 export function makeAtlasWith(T:T3,scene:Three.Scene,cfg:Config,{heavy=false,profile=historicalBeat}:{heavy?:boolean;profile?:BeatProfile},fields:ReturnType<typeof readFields>,data:ReturnType<typeof readAtlas>){
   const {beatSignals,deformPoint}=profile;
   const root=new T.Group(),organ=new T.Group(),cavities=new T.Group(),vessels=new T.Group(),rig=new T.Group();
+  organBeatProfiles.set(organ,profile);
   root.name='Atlas heart study';organ.name='Registered specimen';cavities.name='Four closed chamber volumes';
   cavities.visible=false;vessels.name='Isolated registered coronary constituents';vessels.visible=false;
   rig.name='R4-F study rig';root.add(organ,rig);organ.add(cavities,vessels);

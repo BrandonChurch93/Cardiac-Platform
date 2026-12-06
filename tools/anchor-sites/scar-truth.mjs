@@ -58,9 +58,9 @@ if(split&&layer!=='Scar')stop('the split is of the Scar layer\'s step only');
 // The split runs the scene's own term. It is on the scene's branch; a tree without it is not diagnosed, and no browser is started.
 if(split&&sceneFilesIn(root).missing.length)stop('the split cannot be made: the scene\'s term is not in this tree (not here: '+sceneFilesIn(root).missing.join(', ')+')');
 
-/** The product's own beat (src/world/heart/beat.ts), made runnable here by the repo's own vite, in memory. */
+/** The visitor's beat, made runnable here by the repo's own vite, in memory. */
 async function productBeat(){
-  const built=await build({configFile:false,logLevel:'silent',root,build:{write:false,target:'es2022',minify:false,lib:{entry:'src/world/heart/beat.ts',formats:['es'],fileName:'beat'},rollupOptions:{external:['three']}}});
+  const built=await build({configFile:false,logLevel:'silent',root,build:{write:false,target:'es2022',minify:false,lib:{entry:'src/world/heart/visitor-beat.ts',formats:['es'],fileName:'beat'},rollupOptions:{external:['three']}}});
   const B=await import('data:text/javascript;base64,'+Buffer.from((Array.isArray(built)?built[0]:built).output[0].code).toString('base64')),c=M.config.heart.beat;
   const point=p=>({x:p[0],y:p[1],z:p[2],set:(x,y,z)=>[x,y,z]});
   return (p,seconds)=>B.deformPoint(point(p),c,B.beatSignals(seconds,c),point(p));

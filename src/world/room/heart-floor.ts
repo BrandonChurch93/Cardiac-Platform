@@ -1,5 +1,6 @@
 import * as T from 'three';
 import cfg from '../../../config/showcase.json';
+import {organBeatProfiles} from '../heart/beat-profile';
 
 // Local millimetres. This is a fixed room plane, not a follower snapped to
 // the moving extremum. The normal visitor resizes the organ uniformly and
@@ -114,7 +115,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
   scene.add(bounce);
   // Only for the ordinary visitor's reference-strength beat. Its public
   // SceneCore.setBeat accepts BPM, not strength. Across ALL phases both
-  // contraction signals are in [0,1]. From beat.ts's Y equation,
+  // historical contraction signals are in [0,1]. From beat.ts's Y equation,
   // y' >= y - h*(.42*76*shortening + .58*maxRing) - (upper>0 ? 2.4 : 0).
   // Every triangle is affine between its deformed vertices. If all three
   // lower bounds exceed the nonzero receiver band it cannot contribute.
@@ -122,7 +123,10 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
   // along that ray than a potential contributing hit, so cannot hide it.
   const c=cfg.heart.beat,travel=.42*76*c.longAxisShortening+.58*Math.max(c.ringToTipMm.sideWall,c.ringToTipMm.septum);
   const low=new Float64Array(p.count),ceiling=localTip-GAP+RISE+.30;
-  for(let i=0;i<low.length;i++){const y=p.getY(i);low[i]=y-Math.max(0,Math.min(1,(y+57)/76))*travel-(y>7?2.4:0);}
+  // A visitor's signed atrial reservoir and larger shortening require its
+  // own all-phase lower bound; keep the same physical receiver cutoff.
+  const lowerY=organBeatProfiles.get(organ)?.floorLowerY;
+  for(let i=0;i<low.length;i++){const y=p.getY(i);low[i]=lowerY?lowerY(y,travel):y-Math.max(0,Math.min(1,(y+57)/76))*travel-(y>7?2.4:0);}
   const kept:number[]=[];let lowestExcluded=Infinity;
   for(let i=0;i<index.count;i+=3){const a=index.getX(i),b=index.getX(i+1),d=index.getX(i+2),bound=Math.min(low[a],low[b],low[d]);
     if(bound<=ceiling)kept.push(a,b,d);else lowestExcluded=Math.min(lowestExcluded,bound);}
