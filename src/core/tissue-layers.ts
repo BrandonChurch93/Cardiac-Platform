@@ -154,7 +154,7 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
       const can=!!texture&&placed&&mapFor===asked&&carried.every(c=>c.carried()!==false);
       const shown:Levels=can?levels:{scar:0,channels:[0,0,0]},names=shownNames(shown);
       const waveRoute=screen==='FI-4'||section==='S-4';
-      uniforms.waveEnvelope.value=section==='S-4'?STORY_ENVELOPE:KEY_ENVELOPE;
+      uniforms.waveEnvelope.value=(section?section==='S-4':screen==='FI-4')?STORY_ENVELOPE:KEY_ENVELOPE;
       uniforms.restingWeave.value=(section?section==='S-4':screen==='FI-4')?1:0;
       if(can&&wave&&waveRoute)loadWave(mapFor,wave.changed);
       const active=!!(can&&wave&&waveRoute&&waveTexture);

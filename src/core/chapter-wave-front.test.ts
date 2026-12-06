@@ -15,7 +15,7 @@ it('gives only the fourth chapter a front spanning adjacent pictures; returning 
     expect(rise).toBeGreaterThan(1000/30);expect(end-rise).toBeGreaterThan(1000/30);
     expect(peak).toBeLessThan(regular[2]);expect(tail).toBeLessThan(regular[3]/3);
     for(const [screen,section] of [['FI-4',''],['','S-3'],['','S-5']]){
-      layer.show(levels,screen,undefined,section);expect(field()).toEqual(regular);
+      layer.show(levels,screen,undefined,section);expect(field()).toEqual(screen==='FI-4'?[rise,end,peak,tail]:regular);
     }
     const shader=withTerm(ANCHORS.vertex,ANCHORS.fragment,{patch:'smoothstep',scar:'smoothstep',channels:'smoothstep'})!.fragmentShader;
     expect(shader).toContain('smoothstep(0.,waveEnvelope.x,age)');
