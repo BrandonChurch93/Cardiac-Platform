@@ -262,6 +262,18 @@ function copyOf(main:HTMLElement):Pick<Left,'copy'|'at'|'stood'>{
   return {copy,at,stood};
 }
 
+// What a closed fold-out holds, all but its own summary, is not drawn, and a part that is not drawn cannot stand in
+// the wrong place: it is left out of the comparison in `leave`. Measured (Chromium, 1920x1080, 10:37 AM MT,
+// 6 December 2026, the tools at the foot of the right panel): once anything had read the page, the first part
+// inside the closed fold-out said a box of nothing where its copy said the box it would have had, the copy was
+// dropped for it, and both old panels were gone in one picture.
+type Part={localName:string,parentElement:Part|null,hasAttribute(name:string):boolean,children:ArrayLike<Part>};
+export function undrawn(el:Part):boolean{
+  for(let at=el,up=el.parentElement;up;at=up,up=up.parentElement)
+    if(up.localName==='details'&&!up.hasAttribute('open')&&at!==Array.from(up.children).find(c=>c.localName==='summary'))return true;
+  return false;
+}
+
 // Shows the copy and lets it leave. Says how long the arriving waits for it: nothing in a switch; with reduced
 // motion the old fade's time, or nothing where the copy could not stand as the old panels stood and is not shown.
 function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
@@ -270,14 +282,14 @@ function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
   standScrolled(copy.querySelectorAll('['+scrollMark+']'));
   const ghosts=[...copy.querySelectorAll<HTMLElement>('[data-l-panel]')],mid=from.at!.left+from.at!.width/2;
   // Each part is held as it was drawn (under the pointer, or part way through a move), and the copy is shown only
-  // if every box in it then stands where the old one stood, to the pixel.
+  // if every box in it that is drawn then stands where the old one stood, to the pixel.
   const same=ghosts.length===from.stood.length&&ghosts.every((g,i)=>{
     const parts=within(g) as HTMLElement[],was=from.stood[i];
     if(parts.length!==was.length)return false;
     parts.forEach((e,k)=>{const s=getComputedStyle(e);let held=false;
       looks.forEach((name,n)=>{if(s[name]!==was[k].look[n]){e.style[name]=was[k].look[n];held=true}});
       if(held||!k)e.style.transition='none'});
-    return parts.every((e,k)=>{const r=e.getBoundingClientRect(),b=was[k].box;return Math.abs(r.left-b[0])<=1&&Math.abs(r.top-b[1])<=1&&Math.abs(r.width-b[2])<=1&&Math.abs(r.height-b[3])<=1});
+    return parts.every((e,k)=>{if(undrawn(e))return true;const r=e.getBoundingClientRect(),b=was[k].box;return Math.abs(r.left-b[0])<=1&&Math.abs(r.top-b[1])<=1&&Math.abs(r.width-b[2])<=1&&Math.abs(r.height-b[3])<=1});
   });
   if(!same){dropCopy();return 0}
   const ms=reduced?m.reducedMs:m.leave.ms,easing=reduced?'linear':m.leave.easing;

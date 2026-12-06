@@ -157,3 +157,34 @@ describe('a new panel takes no press until it shows',()=>{
     for(const part of [left,mine]){expect(part(FRAME)).toBeLessThanOrEqual(.5+EPS);expect(part(arriveMotion.leave.ms)).toBe(0);expect(part(0)).toBe(1);}
   });
 });
+
+// A closed fold-out inside a panel (the tools at the foot of the right panel). Measured in Chromium at 1920x1080,
+// 10:37 AM MT, 6 December 2026: once anything had read the page, the first part inside the closed fold-out said a
+// box of nothing where its copy said the box it would have had, the copy was dropped for it, and both old panels
+// were gone in one picture instead of leaving.
+import {undrawn} from './arrive';
+describe('what a closed fold-out holds is not drawn, and cannot drop the leaving copy',()=>{
+  type Part={localName:string,parentElement:Part|null,hasAttribute(name:string):boolean,children:Part[]};
+  const part=(localName:string,kids:Part[]=[],open=false):Part=>{
+    const made:Part={localName,parentElement:null,hasAttribute:name=>name==='open'&&open,children:kids};
+    for(const kid of kids)kid.parentElement=made;
+    return made;
+  };
+  it('leaves out of the comparison every part inside it but its summary, and nothing else',()=>{
+    const word=part('span'),summary=part('summary',[word]),first=part('p'),button=part('button'),row=part('div',[button]);
+    const fold=part('details',[summary,first,row]),foot=part('div',[fold]);part('div',[foot]);
+    expect([first,row,button].map(undrawn)).toEqual([true,true,true]);
+    expect([foot,fold,summary,word].map(undrawn)).toEqual([false,false,false,false]);
+    // Open, all of it is drawn and all of it is compared.
+    const shown=part('p'),opened=part('details',[part('summary'),shown],true);part('div',[opened]);
+    expect([opened,shown].map(undrawn)).toEqual([false,false]);
+    // Only the first summary is the fold-out's own; a second one is part of what it holds.
+    const second=part('summary');part('details',[part('summary'),second]);
+    expect(undrawn(second)).toBe(true);
+    // A fold-out inside a closed one is not drawn, its summary neither, though it be open itself.
+    const innerHead=part('summary'),inner=part('details',[innerHead,part('p')],true);part('details',[part('summary'),inner]);
+    expect([inner,innerHead].map(undrawn)).toEqual([true,true]);
+    // The comparison itself: a part that is not drawn passes, before its box is asked for.
+    expect(source).toContain('return parts.every((e,k)=>{if(undrawn(e))return true;const r=e.getBoundingClientRect(),b=was[k].box;');
+  });
+});
