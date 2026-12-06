@@ -1,6 +1,6 @@
 import config from '../../config/showcase.json';
 import {BEAT_LENGTH_MS} from '../core/beat-length';
-import {beatSignals,type BeatConfig} from '../world/heart/beat';
+import {beatSignals,type BeatConfig} from '../world/heart/visitor-beat';
 
 // The one trace of the bottom line, for the wave screen's transport and for the beat line of
 // every other screen. It is a schematic lead, not a medical trace and not a case result: the

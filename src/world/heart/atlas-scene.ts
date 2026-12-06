@@ -1,6 +1,7 @@
 import type * as Three from 'three';
 import type {readAtlas} from './read-atlas';
-import {beatSignals,deformPoint,type BeatConfig} from './beat';
+import type {BeatConfig} from './beat';
+import {historicalBeat,type BeatProfile} from './beat-profile';
 import {noiseVolume,tissue} from './tissue';
 import type {readFields} from './read-fields';
 
@@ -37,7 +38,8 @@ function studio(T:T3){
 
 /** In-memory, synchronous and deterministic. No URLs, side effects outside scene,
  * camera ownership or clock reads. Rest-space coordinates are millimetres. */
-export function makeAtlasWith(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{heavy?:boolean},fields:ReturnType<typeof readFields>,data:ReturnType<typeof readAtlas>){
+export function makeAtlasWith(T:T3,scene:Three.Scene,cfg:Config,{heavy=false,profile=historicalBeat}:{heavy?:boolean;profile?:BeatProfile},fields:ReturnType<typeof readFields>,data:ReturnType<typeof readAtlas>){
+  const {beatSignals,deformPoint}=profile;
   const root=new T.Group(),organ=new T.Group(),cavities=new T.Group(),vessels=new T.Group(),rig=new T.Group();
   root.name='Atlas heart study';organ.name='Registered specimen';cavities.name='Four closed chamber volumes';
   cavities.visible=false;vessels.name='Isolated registered coronary constituents';vessels.visible=false;
@@ -46,7 +48,7 @@ export function makeAtlasWith(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{h
   const mat=new Map<string,Three.MeshPhysicalMaterial>(),volume=noiseVolume(T,cfg.seed),sig=new T.Vector2();
   let visibleTriangles=0;
   function attach(a:(typeof data)[number]){
-    if(!mat.has(a.layer))mat.set(a.layer,tissue(T,a.layer,volume,fields,sig,cfg.heart.beat,heavy));
+    if(!mat.has(a.layer))mat.set(a.layer,tissue(T,a.layer,volume,fields,sig,cfg.heart.beat,heavy,profile));
     const mesh=new T.Mesh(a.g,mat.get(a.layer)!);mesh.name=a.name;mesh.userData.layer=a.layer;
     const group=a.layer==='cavity'?cavities:['vein','artery'].includes(a.layer)?vessels:organ;
     mesh.userData.restSpace='heart-local millimetres';group.add(mesh);
