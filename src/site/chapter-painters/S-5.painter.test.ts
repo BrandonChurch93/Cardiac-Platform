@@ -4,7 +4,7 @@ import * as T from 'three';
 import {patients} from '../../app/routes';
 import {record} from '../../copy/record';
 import {readAtlas} from '../../world/heart/read-atlas';
-import flow,{pinSite,pinWords,revealAt} from './S-5.painter';
+import flow,{loadedPinFace,pinSite,pinWords,revealAt} from './S-5.painter';
 import {withChapterPainters} from './host';
 import type {Studio} from './contract';
 afterEach(()=>vi.unstubAllGlobals());
@@ -51,4 +51,27 @@ it('borrows the native artery beat only for owned passes, keeps the poster fixed
   const dropped=parts.map(p=>vi.spyOn(p.geometry,'dispose')),nativeDrop=vi.spyOn(m,'dispose');
   host.dispatchEvent(Object.assign(new Event('priorbeat:scene'),{detail:{section:'S-6'}}));expect(room.parent).toBeNull();expect(vessels.visible).toBe(false);expect(m.onBeforeCompile).toBe(native);
   expect(f.beforeSample).toBe(base.beforeSample);for(const d of dropped)expect(d).toHaveBeenCalledOnce();expect(nativeDrop).not.toHaveBeenCalled();f.dispose();
+});
+it('waits for both actual UI weights, not a fallback or an empty FontFaceSet match',async()=>{
+  const face={family:'"Cardiac Platform UI"',status:'loaded'} as FontFace;let finish!:(v:FontFace[])=>void;
+  const load=vi.fn((spec:string)=>spec.startsWith('600')?new Promise<FontFace[]>(r=>{finish=r}):Promise.resolve([face]));
+  let ready=false;const result=loadedPinFace({load}).then(v=>ready=v);await Promise.resolve();expect(ready).toBe(false);
+  finish([face]);await result;expect(ready).toBe(true);expect(load).toHaveBeenCalledTimes(2);
+  expect(await loadedPinFace({load:async()=>[]})).toBe(false);
+  expect(await loadedPinFace({load:async()=>[{...face,family:'Arial'} as FontFace]})).toBe(false);
+  expect(await loadedPinFace({load:async()=>{throw Error('offline face unavailable')}})).toBe(false);
+});
+it('gives both registered coats a lit wet response while keeping the opaque reveal plane and triangle count',()=>{
+  vi.stubGlobal('document',{createElement:()=>({})});
+  const group=new T.Group(),owned:{dispose():void}[]=[],xyz=new Float32Array([0,0,2,1,-1,2,-1,-1,2]);
+  flow.enter({group,caseId:'c-0419',parts:[{id:'FJ2631 test artery',layer:'artery',snapshot:()=>({xyz,index:new Uint16Array([0,1,2])})}],
+    own:(r:{dispose():void})=>{owned.push(r);return r},followTissueBeat:()=>{}} as unknown as Studio);
+  for(const g of group.children.slice(0,2) as T.Mesh<T.BufferGeometry,T.MeshPhysicalMaterial>[]){
+    expect(g.geometry.index?.count).toBe(3);const m=g.material;
+    expect(m.isMeshPhysicalMaterial).toBe(true);expect(m.clearcoat).toBeGreaterThan(0);expect(m.emissiveIntensity).toBeLessThan(.1);
+    expect(m.transparent).toBe(false);expect(m.depthWrite).toBe(true);
+    const sh={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <clipping_planes_fragment>\n#include <roughnessmap_fragment>\n#include <lights_physical_fragment>'} as Parameters<T.Material['onBeforeCompile']>[0];
+    m.onBeforeCompile(sh,{} as T.WebGLRenderer);expect(sh.fragmentShader).toContain('if(arteryStation<flowFront)discard;');expect(sh.fragmentShader).toContain('roughnessFactor+=.072*flowGrain');
+  }
+  owned.reverse().forEach(x=>x.dispose());
 });
