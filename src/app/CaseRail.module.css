@@ -37,6 +37,9 @@
   transition: transform var(--snap) var(--ease);
 }
 .card .specimen img { border-radius: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .card .specimen img { scale: var(--atlas-beat-scale,1); transform-origin: 50% 65%; }
+}
 .card .specimen::after {
   inset: auto 21% 7%; width: auto; height: 7%; border: 0;
   background: radial-gradient(ellipse, rgb(172 151 119 / 59%) 0 17%, rgb(148 132 108 / 32%) 44%, transparent 76%);
