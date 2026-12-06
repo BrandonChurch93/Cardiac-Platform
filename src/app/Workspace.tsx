@@ -54,7 +54,7 @@ function StructureTools({screen,caseId,glass=false}:{screen:string;caseId:string
     {glass?<div className={css.panelHead} style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8,flexWrap:'wrap',marginBottom:7}}>{title}{amount}</div>:<>{title}{amount}</>}
     {slider('depth','Peel depth')}
     {measure&&<>{slider('a','Endpoint A')}{slider('b','Endpoint B')}
-      <p>Between two chamber-rim points at this beat. Not saved to the case.</p></>}
+      <p>Chamber-rim point gap tracks the beat. Pause holds it. Not saved to the case.</p></>}
   </Glass>;
 }
 export function RecordPane({screen,patient,layout,toolsElsewhere=false,tail}:{screen:Screen,patient?:Case,layout?:Marker,toolsElsewhere?:boolean,tail?:React.ReactNode}) {

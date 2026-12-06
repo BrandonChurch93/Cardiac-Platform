@@ -3,7 +3,9 @@ import config from '../../config/showcase.json';
 import {outside,section} from '../app/sliceMesh';
 import {sectionBands,sectionMesh,sectionNormal} from './atlas-section';
 import {createCutMuscleFinish,createSectionSkin} from './atlas-section-skin';
-import {askForPicture} from './drawn-time';
+import {askForPicture,DRAWN,drawnPictureMs} from './drawn-time';
+import {cubicBezier} from './heart-turn';
+import {reducedMotion} from './reduced-motion';
 import {initial,measuringRim,publish,setting,station,STRUCTURE_SET,type Mode,type Settings} from './structure-measure';
 
 type T3=typeof Three;
@@ -17,6 +19,10 @@ export function structureMode(r:Route):Mode|null{
 }
 type Part=Three.Mesh<Three.BufferGeometry,Three.Material>;
 function part(x:Three.Object3D):x is Part{return !!(x as Part).isMesh&&!Array.isArray((x as Part).material);}
+
+// A printed interface mark in the room: row 23's interface time, not its tissue time.
+const switchRow=config.motion.interactions.find(r=>r.n===23)!;
+const arrivalMs=switchRow.ms.interface!,arrive=cubicBezier(config.motion.tokens[switchRow.tokens.change as 'E-std'].values);
 
 // Presentation grain in local mm, not a reconstruction of myocardial fibres.
 // The elongated, broken marks are band-limited before they reach a phone pixel.
@@ -87,7 +93,7 @@ function make(T:T3,atlas:Atlas){
   // look for that mesh, not a second nearly-identical shell. Never mutate
   // or dispose its borrowed geometry, original material, or visibility bit.
   function show(yes:boolean){if(yes===shown)return;shell!.material=yes?outer.material:nativeMaterial;group.visible=shown=yes;}
-  return {show,apply(mode:Mode,controls:Settings,time:number){
+  return {show,apply(mode:Mode,controls:Settings,time:number,ink:number){
     const next=station(controls.depth);
     if(idx!==next){
       const slice=section(scans,next,160),bands=sectionBands(slice),g=new T.BufferGeometry();
@@ -102,6 +108,7 @@ function make(T:T3,atlas:Atlas){
     }
     ruler.visible=mode==='measure'&&have;
     if(!ruler.visible)return null;
+    ivory.opacity=ink;ivory.transparent=ink<1;ivory.depthWrite=ink===1;
     // Measure the exact posed anchors. Offset only the printed caliper a
     // fraction of a millimetre so the cut face does not flicker through it.
     atlas.pointAtTime(a,time,aNow);atlas.pointAtTime(b,time,bNow);
@@ -115,6 +122,14 @@ function make(T:T3,atlas:Atlas){
 }
 export function withStructureView<F extends Fixture>(T:T3,host:HTMLElement,atlas:Atlas,fixture:F,route:()=>Route):F{
   let built:ReturnType<typeof make>=null,time=0,controls:Settings={...initial},caseKey:string|undefined;
+  const fixed=typeof location==='undefined'?null:new URLSearchParams(location.search).get('studyFrame');
+  const held=fixed!==null&&Number.isFinite(Number(fixed));
+  let paused=host.ownerDocument?.querySelector('[data-beat-line]')?.getAttribute('data-beat-line')==='paused';
+  let picture:number|null=null,start:number|null=null,previous:Mode|null=null;
+  const drawn=(e:Event)=>{picture=drawnPictureMs((e as CustomEvent).detail);};
+  const transport=(e:Event)=>{const t=(e as CustomEvent).detail?.transport;
+    if(t==='play'||t==='pause'){paused=t==='pause';if(paused&&start!==null)askForPicture(host);}};
+  host.addEventListener(DRAWN,drawn);host.addEventListener('priorbeat:controls',transport,true);
   const change=(e:Event)=>{const a=route(),d=(e as CustomEvent).detail;if(!d||!structureMode(a)||d.caseId!==a.caseId||d.screen!==a.screen)return;
     controls=setting(controls,d.key,d.value);askForPicture(host);};
   // Restore before any newly entering view inspects the native material.
@@ -123,13 +138,22 @@ export function withStructureView<F extends Fixture>(T:T3,host:HTMLElement,atlas
   return {...fixture,update(s){time=s;fixture.update(s);},beforeSample(r,c,f){
     const a=route(),mode=structureMode(a);
     if(!mode){
+      start=null;previous=null;
       if(caseKey!==undefined){built?.dispose();built=null;caseKey=undefined;controls={...initial};delete host.dataset.structure;publish(host);}
     }else if(f!=='visitor'){built?.show(false);}
     else{
-      if(caseKey!==a.caseId){built?.dispose();built=null;controls={...initial};caseKey=a.caseId;}
-      built??=make(T,atlas);const mm=built?.apply(mode,controls,time)??null;built?.show(true);
+      if(caseKey!==a.caseId){built?.dispose();built=null;controls={...initial};caseKey=a.caseId;previous=null;}
+      built??=make(T,atlas);
+      // beforeSample runs before this picture is reported. Use the last reported
+      // presentation timestamp; never the heart phase, wall clock or a second RAF.
+      if(previous!==mode)start=mode==='measure'&&previous==='slice'?picture:null;
+      previous=mode;
+      if(start!==null&&(held||paused||reducedMotion()||picture===null||picture-start>=arrivalMs))start=null;
+      const ink=start===null?1:arrive(Math.max(0,(picture!-start)/arrivalMs));
+      const mm=built?.apply(mode,controls,time,ink)??null;built?.show(true);
+      if(start!==null)askForPicture(host);
       host.dataset.structure=built?mode:'preparing';publish(host,{...controls,mode,ready:!!built,mm});
     }
     fixture.beforeSample(r,c,f);
-  },dispose(){host.removeEventListener(STRUCTURE_SET,change);host.removeEventListener('priorbeat:scene',release);built?.dispose();if(caseKey!==undefined){delete host.dataset.structure;publish(host);}fixture.dispose();}};
+  },dispose(){host.removeEventListener(DRAWN,drawn);host.removeEventListener('priorbeat:controls',transport,true);host.removeEventListener(STRUCTURE_SET,change);host.removeEventListener('priorbeat:scene',release);built?.dispose();if(caseKey!==undefined){delete host.dataset.structure;publish(host);}fixture.dispose();}};
 }
