@@ -2,6 +2,7 @@ import {BYTE,FIELDS,FIELD_MAX_MM,FIELD_MIN_MM,toByte,type TissueMap} from './tis
 import {cellOf,HALF_CELL,type ChartFrame} from './tissue-chart';
 import {patchCurve,patchFade,type PatchCurve} from './tissue-place';
 import {KEY_ENVELOPE,WAVE_LOOK} from './wave-look';
+import {illustrativeBandEnabled,lightPorts,maskMarker,channelSource} from './illustrative-band';
 
 /** The term the tissue's shader works for the layers in the tissue: the scar, and the channels through it.
  *
@@ -93,6 +94,25 @@ vec4 waveCell(ivec2 cell){
 }
 float waveTicks(vec4 cell){return dot(cell.rgb,vec3(1.,256.,65536.));}
 float waveOwnAge;
+#ifdef K1_FRONT_STUDY
+uniform float illustrativeOn;
+// Optical art direction only. This anterior wash is not an activation map.
+// The registered first channel supplies the clock. The two rest-space curves
+// shape where its scattered light is seen, not where the model conducts.
+vec2 studyArc(vec2 a,vec2 b,vec2 c,vec2 d,float t){
+  float s=1.-t;return s*s*(s*a+3.*t*b)+t*t*(3.*s*c+t*d);
+}
+vec2 studyBand(vec2 p){
+  vec2 best=vec2(1e5,0.),a=vec2(-47.,3.);
+  for(int j=1;j<=16;j++){
+    float t=float(j<=8?j:j-8)/8.;
+    vec2 b=j<=8?studyArc(vec2(-47.,3.),vec2(-32.,-11.),vec2(-13.,-11.),vec2(0.,-17.),t)
+                :studyArc(vec2(0.,-17.),vec2(10.,-21.5),vec2(7.,-36.),vec2(17.,-59.),t);
+    vec2 v=b-a;float k=clamp(dot(p-a,v)/dot(v,v),0.,1.);float dd=length(p-a-k*v);
+    if(dd<best.x)best=vec2(dd,(float(j-1)+k)/16.);a=b;
+  }return best;
+}
+#endif
 vec3 waveAt(vec2 chart,ivec2 own){
   vec4 c=waveCell(own);
   waveOwnAge=c.a>0.?waveClock.x-waveTicks(c)*waveClock.y:-1.;
@@ -113,7 +133,39 @@ vec3 waveAt(vec2 chart,ivec2 own){
 }
 `;
 const body=(patch:string,scar:string,channels:string)=>`
-      // The layers in the tissue (src/core/tissue-term.ts). Skipped whole when no layer is shown.
+      // The layers in the tissue (src/core/tissue-term.ts). Actual-arrival and optional illustrative modes.
+#ifdef K1_FRONT_STUDY
+      bool keyView=illustrativeOn>.5&&waveClock.y>0.;float keyChroma=0.;float waveLight=0.;
+      if(illustrativeOn>1.5&&hRest.z>11.&&hRest.x<25.&&hRest.x> -46.&&hRest.y<7.&&hRest.y> -64.){
+        float strand=.48*fabric.r+.34*fascia.g+.18*micro.r;
+        vec2 p=hRest.xy+vec2(.75*(mid-.5)+.38*(micro.r-.5),.86*(mid-.5)+.42*(fabric.g-.5));
+        vec2 band=studyBand(p);
+        // The middle of channel 1 is real tissue; no arrival is fabricated at
+        // the receiving points of this much wider optical distribution.
+        float sx=mix(${channelSource.first}.,${channelSource.last}.,band.y);
+        ivec2 cell=ivec2(floor(sx+.5),${channelSource.row});
+        vec4 s0=waveCell(cell),s1=waveCell(ivec2(floor(sx),cell.y)),s2=waveCell(ivec2(ceil(sx),cell.y));
+        float age=waveClock.x-mix(waveTicks(s1.a==s0.a?s1:s0),waveTicks(s2.a==s0.a?s2:s0),fract(sx))*waveClock.y;
+        float lit=s0.a==${channelSource.kind}.?smoothstep(0.,18.,age)*(1.-smoothstep(78.,${channelSource.fadeEndMs}.,age)):0.;
+        float depth=smoothstep(12.,28.,hRest.z)*smoothstep(-41.,-29.,hRest.x);
+        float tip=smoothstep(.77,.98,band.y);
+        float d=band.x,w=(.76+.27*mid+.20*strand)*(1.+.82*tip);
+        float core=exp(-.5*d*d/(.15*w*w));
+        float inner=exp(-.5*d*d/(1.46*w*w)),outer=exp(-.5*d*d/(9.*w*w));
+        float peak=max(max(tissueAccent.r,tissueAccent.g),tissueAccent.b);
+        vec3 tint=tissueAccent/max(peak,.00001);
+        vec3 orange=peak*pow(tint,vec3(4.8)),ember=peak*pow(tint,vec3(7.5)),hot=peak*pow(tint,vec3(3.9));
+        float through=depth*(1.-(.57-.24*tip)*fat)*(1.-.84*max(hC.r,hC.g))*(1.-.68*max(vessel.r,vessel.g));
+        float grainLight=.26+1.24*smoothstep(.20,.75,.32*mid+.42*strand+.26*fleck);
+        muscle+=lit*through*(.37*ember*outer+.75*orange*inner)*grainLight;
+        totalEmissiveRadiance+=lit*through*grainLight*(8.4*hot*core+1.82*orange*inner+.105*ember*outer)*(1.+.74*tip);
+        waveLight=lit*through*grainLight*(core+.54*inner+.09*outer);
+        keyChroma=lit*through*clamp(.27*outer+1.05*inner+.56*core,0.,1.);
+      }
+      ${maskMarker}
+#else
+      bool keyView=false;
+#endif
       if(tissueOn>0.&&hPlace>0.){
         vec2 tPlace=vec2(dot(vec4(hRest,1.),tissueChartU),dot(vec4(hRest,1.),tissueChartV));
         ivec2 tCell=ivec2(floor(tPlace+${glsl(HALF_CELL)}));
@@ -142,7 +194,7 @@ const body=(patch:string,scar:string,channels:string)=>`
             muscle+=tissueAccent*tFixed*(.24+.60*tThread);
             totalEmissiveRadiance+=tissueAccent*tFixed*(.08+.19*tThread)*(1.-fat);
           }else totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
-          if(waveClock.y>0.){
+          if(waveClock.y>0.&&!keyView){
             vec2 optics=texture2D(waveOptics,(tPlace+vec2(.5))/tissueSize).rg;
             // Look up the arrival once. The wider light is softly confined
             // within the arrived footprint; the own-cell age is a final guard.
@@ -234,6 +286,15 @@ type Material={onBeforeCompile:(shader:{uniforms:Record<string,unknown>;vertexSh
 // terminator. The window is in atlas rest mm, not the camera or the chart.
 // The native muscle and collagen bound the return even under the scar stain.
 const flankLight=`
+      #ifdef K1_FRONT_STUDY
+        // A broad frontal return in the material, not a global exposure lift.
+        if(illustrativeOn>1.5){
+          vec4 source=waveCell(ivec2(46,30));
+          float age=waveClock.x-waveTicks(source)*waveClock.y;
+          float power=source.a==${channelSource.kind}.?smoothstep(0.,18.,age)*(1.-smoothstep(78.,${channelSource.fadeEndMs}.,age)):0.;
+          reflectedLight.indirectDiffuse+=power*material.diffuseColor*vec3(.66,.59,.36)*(1.-.72*hR.z)*(1.-.82*hR.w);
+        }
+      #endif
       #if NUM_DIR_LIGHTS > 0
         vec3 flankOffset=(hRest-vec3(28.,-27.,38.))/vec3(22.,44.,23.);
         float flankReturn=1.-smoothstep(.38,1.,length(flankOffset));
@@ -251,11 +312,19 @@ const flankLight=`
  * term hangs on are not there, or a curve's name is not known, the program is left as the heart made it and `carried()` says so. */
 export function carryTerm(material:Material,uniforms:TermUniforms,curves:TermCurves,visitorFlank?:()=>boolean):{carried():boolean|null}{
   const made=material.onBeforeCompile,key=material.customProgramCacheKey;let carried:boolean|null=null;
+  const illustrativeOn={value:0};
+  if(illustrativeBandEnabled&&visitorFlank)lightPorts.set(material,{on:illustrativeOn,clock:uniforms.waveClock,arrival:uniforms.waveArrival});
   material.onBeforeCompile=function(shader,renderer){
     made.call(this,shader,renderer);
     const both=withTerm(shader.vertexShader,shader.fragmentShader,curves);carried=both!==null;if(!both)return;
     Object.assign(shader.uniforms,uniforms);shader.vertexShader=both.vertexShader;
     shader.fragmentShader=visitorFlank?.()?both.fragmentShader.replace('#include <aomap_fragment>',flankLight+'#include <aomap_fragment>'):both.fragmentShader;
+    if(visitorFlank?.()&&illustrativeBandEnabled){
+      shader.uniforms.illustrativeOn=illustrativeOn;
+      shader.fragmentShader='#define K1_FRONT_STUDY\n'+shader.fragmentShader.replace('#include <opaque_fragment>',
+        `if(illustrativeOn>1.5)outgoingLight.b=mix(outgoingLight.b,-.081*outgoingLight.r,keyChroma);
+        #include <opaque_fragment>`);
+    }
   };
   material.customProgramCacheKey=function(){return key.call(this)+TERM_KEY+[curves.patch,curves.scar,curves.channels].map(String).join('/')+(visitorFlank?.()?'/visitor-flank-v1':'');};
   return {carried:()=>carried};
