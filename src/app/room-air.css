@@ -1,6 +1,8 @@
 [data-room-air]{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 [data-room-air]>i{display:block;position:absolute;inset:-1%;pointer-events:none}
-[data-room-air]>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
+[data-slab-ray]{position:fixed;left:var(--ray-x);top:var(--ray-y);height:var(--ray-h,0);width:1px;
+  background:linear-gradient(transparent,#f7cda38a 23%,#eb9d5a91 60%,transparent);
+  filter:drop-shadow(0 0 2px #e58b457d);pointer-events:none}
 [data-air-wall]{background:
   radial-gradient(ellipse 20% 47% at 50% 40%,#5a39252e,transparent 90%),
   radial-gradient(ellipse 4% 55% at 8% 50%,#d1a99612,transparent),

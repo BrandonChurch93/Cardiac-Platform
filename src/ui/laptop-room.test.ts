@@ -41,20 +41,26 @@ const edge1440=1+1440*.016;
 it('holds both FI-4 slabs at the smallest wide window under the kit limit as the build tells them',async()=>{
   expect([config.layout.breakpoints.wide,config.layout.breakpoints.wideMinHeight]).toEqual([1440,840]);
   const {pose,windows}=await import('../app/roomLens.contract'),w=windows[3];
-  const fix='[data-slab-room][data-wave]',grid=first(fix+' .wings',wide,'grid-template-columns')!;
+  // FI-4 built on 6 December 2026: 1:35 PM MT, 1440x840, one Chromium.
+  // Read row DOMRect, computed tracks, panel offsetWidth/Height and inline lens;
+  // CDP border quads gave outer top/bottom and far/near ratios (1:31 PM MT).
+  const fix='[data-slab-room][data-wave]',wing='.workmain'+fix+'>.wings',grid=flat(first(wing,wide,'grid-template-columns')!);
   const clamp=(v:string)=>{const m=/^clamp\(([\d.]+)px,([\d.]+)vw,([\d.]+)px\)$/.exec(flat(v));expect(m,v).not.toBeNull();return Math.max(+m![1],Math.min(+m![3],+m![2]*w.width/100))};
   const svh=(prop:string)=>{const v=first(fix+' [data-slab]',wide,prop)!,m=/^([\d.]+)svh$/.exec(v);expect(m,v).not.toBeNull();return +m![1]*w.height/100};
-  const space=w.width-2*clamp(first('.workmain',null,'padding-inline')!)-2*clamp(first('.wings',null,'column-gap')!);
-  const tracks=Array.from(grid.matchAll(/([\d.]+)fr/g),m=>Number(m[1]));expect(tracks).toHaveLength(3);
-  const laid=Math.round(space*tracks[0]/tracks.reduce((a,b)=>a+b)),high=svh('height'),margin=svh('margin-bottom');
+  const tracks=/^minmax\(0,min\(([\d.]+)vw,([\d.]+)px\)\)minmax\(0,1fr\)minmax\(0,([\d.]+)vw\)$/.exec(grid);
+  const end=/^(-[\d.]+)vw$/.exec(first(wing,wide,'margin-inline-end')!);expect(tracks).not.toBeNull();expect(end).not.toBeNull();
+  const vw=(value:string)=>w.width*Number(value)/100,left=Math.min(vw(tracks![1]),Number(tracks![2])),right=vw(tracks![3]);
+  const middle=w.width-2*clamp(first('.workmain',null,'padding-inline')!)-vw(end![1])-2*clamp(first('.wings',null,'column-gap')!)-left-right;
+  expect(Math.abs(middle-575.281)).toBeLessThan(1/16);
+  const high=svh('height'),margin=svh('margin-bottom');
   // Independent browser row box. Centre the sheet's slab including its trailing margin.
-  const row={top:54,height:668.1875},top=row.top+(row.height-margin-high)/2,bottom=top+high;
-  expect([laid,Math.round(high)]).toEqual([338,512]);
+  const row={top:54,height:668},top=row.top+(row.height-margin-high)/2,bottom=top+high;
+  expect([Math.round(left),Math.round(right),Math.round(high)]).toEqual([338,396,512]);
   // Compare within one layout unit, then round the derived edges to its 1/64 px grid.
-  for(const [a,b] of [[top,w.top],[bottom,w.bottom]])expect(Math.abs(a-b)).toBeLessThan(1/64);
+  for(const [a,b] of [[top,68.796875],[bottom,581.1875]])expect(Math.abs(a-b)).toBeLessThan(1/64);
   for(const side of ['left','right'] as const){
-    const q=pose({...w,laid,top:Math.round(top*64)/64,bottom:Math.round(bottom*64)/64},side);
-    expect(q.d).toBeCloseTo(754.545,2);
+    const laid=side==='left'?left:right,q=pose({...w,laid,top:Math.round(top*64)/64,bottom:Math.round(bottom*64)/64},side);
+    expect(q.d).toBeCloseTo(754.808,2);expect(q.ratio).toBeCloseTo(side==='left'?.89023:.87366,4);
     for(const slope of q.slopes)expect(Math.abs(slope)).toBeLessThan(limit);
     expect(high).toBeLessThan(2*q.d*Math.tan(limit*rad)/Math.tan(Math.abs(q.yaw)*rad));
   }

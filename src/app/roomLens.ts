@@ -1,6 +1,5 @@
 import {useLayoutEffect} from 'react';
 import {config} from './routes';
-import {fitFindingsFold} from './roomFold';
 
 const rad=Math.PI/180;
 export const slabYaw=16;
@@ -49,10 +48,17 @@ export function useRoomLens(row:HTMLElement|null,on:boolean){
       const distance=Math.max(...measures.map(({el,box})=>slabLens(el.offsetWidth,box.top,box.bottom,horizon)));
       for(const {el,box} of measures){
         const side=el.dataset.slab!;
-        if(side==='right')fitFindingsFold(el,put);
         put(el,'--slab-hinge',horizon-box.top);put(el,'--slab-lens',distance);
         const ratio=distance/(distance+el.offsetWidth*Math.sin(slabYaw*rad));
         const projected=el.getBoundingClientRect(),drop=(projected.bottom-horizon)*(1-ratio);
+        // A level yaw leaves the inner edge vertical. Keep the entire
+        // luminous stroke on its heart side, not at a fixed canvas x.
+        const ray=root.querySelector<HTMLElement>('[data-slab-ray="'+side+'"]');
+        if(ray){
+          const innerTop=horizon+(projected.top-horizon)*ratio;
+          put(ray,'--ray-x',side==='left'?projected.right+9:projected.left-10);
+          put(ray,'--ray-y',innerTop+7);put(ray,'--ray-h',Math.max(0,projected.height*ratio-14));
+        }
         const echo=root.querySelector<HTMLElement>('[data-slab-echo="'+side+'"]');
         if(echo){
           put(echo,'--ex',projected.left);put(echo,'--ey',projected.bottom+(side==='left'?0:-drop)+3);

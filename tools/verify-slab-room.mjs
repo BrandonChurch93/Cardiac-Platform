@@ -13,24 +13,27 @@ const site=await serveBuilt();let browser;
 // medium DOM would miss properties left on the detached echo and slab.
 const owned=[
   ['[data-slab]',['--slab-hinge','--slab-lens','--slab-high','--slab-offset'],2],
-  ['#panel-findings>section',['--row-trim','--before-signature','--after-signature','--before-copy'],1],
+  ['[data-slab-ray]',['--ray-x','--ray-y','--ray-h'],2],
   ['[data-slab-echo]',['--ex','--ey','--ew','--eh','--ea'],2]
 ];
 async function wideMediumWide(page){
+  const noFold=async()=>{const port=page.locator('#panel-findings>section');assert.equal(await port.count(),1);
+    const retired=await port.evaluate(el=>['--row-trim','--before-signature','--after-signature','--before-copy'].map(k=>getComputedStyle(el).getPropertyValue(k)));
+    assert.deepEqual(retired,['','','',''],'retired fold properties must remain absent')};
   const capture=async()=>await page.evaluateHandle(spec=>spec.map(([selector,names,count])=>({
     selector,names,count,nodes:[...document.querySelectorAll(selector)]})),owned);
   const state=refs=>refs.evaluate(list=>list.map(({selector,names,count,nodes})=>({
     selector,count,n:nodes.length,values:nodes.flatMap(n=>names.map(name=>[name,n.style.getPropertyValue(name)]))})));
   const required=(report,active)=>{for(const r of report){assert.equal(r.n,r.count,'missing owned node '+r.selector);
     for(const [key,value] of r.values)assert.equal(!!value,active,r.selector+' '+key+' must be '+(active?'set in wide':'removed in medium'))}};
-  const old=await capture();required(await state(old),true);
+  const old=await capture();required(await state(old),true);await noFold();
   await page.setViewportSize({width:1280,height:800});
   await page.waitForFunction(()=>!document.querySelector('[data-room-air]')&&!document.querySelector('main[data-slab-room]'));
-  required(await state(old),false);await old.dispose();
+  required(await state(old),false);await old.dispose();await noFold();
   await page.setViewportSize({width:1920,height:1080});
   await page.waitForFunction(()=>document.querySelector('[data-slab-echo="right"]')?.style.getPropertyValue('--ea'));
-  const next=await capture();required(await state(next),true);await next.dispose();
-  console.log('Wide → medium → wide: all 22 properties present, removed from the original nodes, and restored; no medium room-air.');
+  const next=await capture();required(await state(next),true);await next.dispose();await noFold();
+  console.log('Wide → medium → wide: all 24 live properties present, removed from the original nodes, and restored; retired fold properties absent.');
 }
 // Judge the BUILT first fold in the projected plane. A centre hit would
 // miss a cut descender and a visible label would miss a cut link target.
