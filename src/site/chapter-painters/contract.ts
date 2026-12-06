@@ -1,0 +1,21 @@
+import type {Group} from 'three';
+
+// Indexed triangles in local millimetres. Snapshot buffers are the caller's:
+// no painter gets writable native arrays or a handle to the native material.
+export type Triangles = {xyz:Float32Array; index:Uint16Array|Uint32Array};
+export type Part = Readonly<{id:string; layer:string; snapshot():Triangles}>;
+export type Frame = Readonly<{progress:number; seconds:number; delta:number; beatPhase:number; reduced:boolean; held:boolean; fullDetail:boolean}>;
+export type Studio = Readonly<{
+  chapter:string; caseId:string; signal:AbortSignal; group:Group; parts:readonly Part[];
+  own<T extends {dispose():void}>(resource:T):T;
+  visible(id:string,on:boolean):void;
+  // Same tissue/attributes; private ordered index. Set how many triangles draw.
+  skin(id:string,ordered:Uint16Array|Uint32Array):(triangles:number)=>void;
+}>;
+export type Painter = Readonly<{
+  fullDetail:boolean; poster:number; description:string;
+  enter(studio:Studio):{update(frame:Frame):void; leave?():void};
+}>;
+// Default-export Painter from S-N.painter.ts. No renderer, camera, RAF or
+// fetching. Host calls update only on ordinary visitor samples. On reduced
+// motion the painter gets its fixed poster and zero time; the native beat stays.
