@@ -91,9 +91,9 @@ vec4 waveCell(ivec2 cell){
   return floor(texelFetch(waveArrival,cell,0)*255.+.5);
 }
 float waveTicks(vec4 cell){return dot(cell.rgb,vec3(1.,256.,65536.));}
-float waveAt(vec2 chart,ivec2 own){
+vec3 waveAt(vec2 chart,ivec2 own){
   vec4 c=waveCell(own);
-  if(c.a==0.)return 0.;
+  if(c.a==0.)return vec3(0.);
   // Interpolate arrival over the local, connected, same-kind neighbourhood only.
   // At a missing neighbour, extend the own-cell time to its boundary; never give the missing cell light.
   vec2 delta=chart-vec2(own),f=abs(delta);ivec2 side=ivec2(sign(delta));
@@ -102,9 +102,12 @@ float waveAt(vec2 chart,ivec2 own){
   float tx=x.a==c.a?waveTicks(x):a,ty=y.a==c.a?waveTicks(y):a;
   float txy=(xy.a==c.a&&(x.a==c.a||y.a==c.a))?waveTicks(xy):.5*(tx+ty);
   float age=waveClock.x-mix(mix(a,tx,f.x),mix(ty,txy,f.x),f.y)*waveClock.y;
+  if(age<=0.||age>=${glsl(WAVE_LOOK.shoulderEndMs)})return vec3(0.);
   float rise=smoothstep(0.,${glsl(WAVE_LOOK.riseMs)},age);
-  return rise*(${glsl(WAVE_LOOK.coreLight)}*(1.-smoothstep(${glsl(WAVE_LOOK.riseMs)},${glsl(WAVE_LOOK.coreEndMs)},age))+
-               ${glsl(WAVE_LOOK.shoulderLight)}*(1.-smoothstep(${glsl(WAVE_LOOK.riseMs)},${glsl(WAVE_LOOK.shoulderEndMs)},age)));
+  float cooling=smoothstep(${glsl(WAVE_LOOK.riseMs)},${glsl(WAVE_LOOK.shoulderEndMs)},age);
+  float core=1.-smoothstep(${glsl(WAVE_LOOK.riseMs)},${glsl(WAVE_LOOK.coreEndMs)},age);
+  vec3 heat=mix(vec3(1.,${glsl(WAVE_LOOK.headGreen)},${glsl(WAVE_LOOK.headBlue)}),vec3(1.),cooling);
+  return heat*rise*(${glsl(WAVE_LOOK.coreLight)}*core+${glsl(WAVE_LOOK.shoulderLight)}*(1.-cooling));
 }
 `;
 const body=(patch:string,scar:string,channels:string)=>`
