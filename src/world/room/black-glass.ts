@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {studio} from '../heart/atlas-scene';
 
-// The switch belongs to the live route, not to this fitting or to an address.
-export const blackGlassScreen=(screen:string|undefined,section:string|undefined)=>
-  screen==='FI-4'&&section==='';
+// The room belongs to the current floor-bearing application draw; never key
+// it to an incoming address. The visitor pass excludes thumbnails and site.
+export {isFloorRoute as blackGlassScreen} from '../../core/visitorFloor';
 
 export function blackGlassRig(scene:T.Scene){
   const mount=new T.Group(),environment=studio(T,true),lights=new Set<T.Light>();
