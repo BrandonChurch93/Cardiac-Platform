@@ -62,6 +62,9 @@
   main.append(el('footer', {'data-layout-role': 'chrome', class: 'bottom'}, '<span>Trace</span>'));
   document.body.append(main);
   const first = main.querySelector('.panel'), p = first.querySelector('p');
+  // A card of the judge's own, low on the left and clear of the panels: a fill and a line of its own, the words given.
+  const card = (tag, href, html) => main.append(el(tag, {'data-layout-role': 'card', class: 'card', ...(href === null ? {} : {href}),
+    style: 'position:absolute;left:40px;bottom:96px;display:block;min-width:220px;min-height:48px;padding:12px 16px;box-sizing:border-box;border:1px solid #777;background:#1b1a17;color:inherit;font-weight:500;text-decoration:none'}, html));
   // n hairlines beside the heart: a 1 px line, a dot and a label each, in one layer that takes no pointer.
   const hairlines = n => {
     const layer = el('div', {'data-hairline-layer': '', style: 'position:absolute;inset:0;pointer-events:none'});
@@ -317,6 +320,21 @@
     // heart and whose words lie on it. A control with no text, a panel's own, set outside that panel's box and over the heart: not read.
     // The chip and the notice come before the heart's host in the page, so they are raised to stand in front of it.
     'readout-chip-over-heart-shape': () => {}, 'readout-notice-over-heart': () => {}, 'readout-panel-words-over-heart': () => {},
+    // WHAT A CARD IS (lead, 5 December 2026, 5:05 PM MT; judge.mjs, cardOf). The names, slugs and screens are config cases.list's own:
+    // Tobias Vellquern is c-0417 and opens on FI-1 (case/{case}/findings/); Lucia Fenquell is c-0415. One card that is a card, a page for
+    // each of the four conditions made to fail, and one that names no case.
+    'card-is-a-card': () => card('a', '/app/case/c-0417/findings/', '<span>Thu 07:30</span> <b>Tobias Vellquern</b> <span>VT ablation</span>'),
+    // The address written short, with a query and a mark after it: the path the browser resolves it to is the entry's own.
+    'card-address-written-short': () => card('a', 'app/case/c-0417/findings/?from=board#top', 'Tobias Vellquern'),
+    'card-not-a-link': () => card('div', null, 'Tobias Vellquern'),
+    'card-names-two-cases': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span> <span>Lucia Fenquell</span>'),
+    'card-address-of-another-case': () => card('a', '/app/case/c-0415/findings/', 'Tobias Vellquern'),
+    'card-holds-a-button': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span> <button type="button" style="min-height:48px;min-width:48px;font:inherit">More</button>'),
+    'card-holds-a-heading': () => card('a', '/app/case/c-0417/findings/', '<h3 style="margin:0;font:inherit">Tobias Vellquern</h3>'),
+    // A heading that is not rendered is not a heading on the page: the census lists the rendered ones only.
+    'card-heading-not-rendered': () => card('a', '/app/case/c-0417/findings/', '<h3 style="display:none">Case</h3>Tobias Vellquern'),
+    'card-scrolls-inside': () => card('a', '/app/case/c-0417/findings/', '<span>Tobias Vellquern</span><span class="list" style="display:block;height:40px;overflow-y:auto"><span style="display:block;height:120px">VT ablation</span></span>'),
+    'card-names-no-case': () => card('a', '/app/case/c-0417/findings/', 'Wren 0417'),
     'readout-card-over-heart': () => main.append(el('a', {'data-layout-role': 'card', class: 'card', href: '#c', style: 'position:absolute;left:0;top:0;padding:8px 12px;border:1px solid #777;background:#1b1a17;color:inherit;text-decoration:none'}, 'Wren 0417')),
     'readout-chrome-over-heart': () => main.append(el('p', {'data-layout-role': 'chrome', class: 'over', style: 'position:absolute;left:0;top:0;margin:0;padding:4px 8px;background:#1b1a17'}, 'Study 12')),
     'readout-hairline-label-over-heart': () => main.append(hairlines(1)), 'readout-hairline-line-and-dot-on-heart': () => main.append(hairlines(1)), 'readout-hairline-label-fill-over-heart': () => main.append(hairlines(1)),

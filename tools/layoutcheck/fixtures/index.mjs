@@ -392,5 +392,21 @@ export const fixtures = [
   fx('readout-hairline-label-fill-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'span (hairline label) on '}),
   fx('readout-hairline-line-and-dot-on-heart', 'wide', {[outside]: S, [occ]: S}, {[occ]: 'not read here: hairlines and their dots, controls with no text'}),
   fx('readout-panel-words-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: h2 "Findings" (line of text) on '}),
-  fx('readout-bare-control-over-heart', 'wide', {[outside]: S, [occ]: S}, {[occ]: 'not read here: hairlines and their dots, controls with no text'})
+  fx('readout-bare-control-over-heart', 'wide', {[outside]: S, [occ]: S}, {[occ]: 'not read here: hairlines and their dots, controls with no text'}),
+  // WHAT A CARD IS (lead, 5 December 2026, 5:05 PM MT; judge.mjs, cardOf; card.test.mjs). All four conditions hold: the card no longer
+  // waits, and the count is satisfied. Condition 1, 2 (two cases), 3 or 4 fails: a role fault of the panel kind, in the words of the
+  // condition. No case named: unproven. Each sentence says what is not read of a card.
+  fx('card-is-a-card', 'wide', {[count]: S}, {[count]: 'measures as its role; 1 element(s) marked card measure as cards (a.card for c-0417); not read of a card: its own line, its small heart, the stage ring, its glass, the arc, or any size'}),
+  fx('card-is-a-card', 'medium', {[count]: S, [one]: S}),
+  fx('card-is-a-card', 'phone', {[count]: S}),
+  fx('card-address-written-short', 'wide', {[count]: S}, {[count]: '1 element(s) marked card measure as cards (a.card for c-0417)'}),
+  fx('card-not-a-link', 'wide', {[count]: F}, {[count]: 'a card is itself one link, an `a` with an address: this is a `div`; not read of a card: its own line, its small heart, the stage ring, its glass, the arc, or any size'}),
+  fx('card-names-two-cases', 'wide', {[count]: F}, {[count]: 'hold the patient of exactly one entry of config cases.list: these hold 2 (Tobias Vellquern, Lucia Fenquell); not read of a card'}),
+  fx('card-address-of-another-case', 'wide', {[count]: F}, {[count]: 'the path is /app/case/c-0415/findings/ and the entry\'s (Tobias Vellquern, c-0417, opens on FI-1) is /app/case/c-0417/findings/; not read of a card'}),
+  fx('card-holds-a-button', 'wide', {[count]: F}, {[count]: 'a card is one press and no panel: it holds a control or something that takes keyboard focus (button); not read of a card'}),
+  fx('card-holds-a-heading', 'wide', {[count]: F}, {[count]: 'a card is one press and no panel: it holds a heading (h3); not read of a card'}),
+  fx('card-heading-not-rendered', 'wide', {[count]: S}, {[count]: '1 element(s) marked card measure as cards (a.card for c-0417)'}),
+  fx('card-scrolls-inside', 'wide', {[count]: F}, {[count]: 'a card is one press and no panel: something inside it scrolls (span.list); not read of a card'}),
+  fx('card-names-no-case', 'wide', {[count]: U}, {[count]: 'claims card and names no case; not read of a card: its own line, its small heart, the stage ring, its glass, the arc, or any size'}),
+  fx('card-names-no-case', 'medium', {[count]: U, [one]: U}, {[one]: 'cards or popovers are claimed and not yet verified'})
 ];

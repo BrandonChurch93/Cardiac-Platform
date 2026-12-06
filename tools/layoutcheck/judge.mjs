@@ -186,7 +186,50 @@ const roomRow = e => { const layers = e.paintFromLayers ?? {}, has = Object.keys
   const says = [own, ...Object.entries(layers).map(([w, kinds]) => w + ' ' + kinds.join(', ') + (e.layerBoxes?.[w] ? ', its own box ' + e.layerBoxes[w].join(',') + ' px' : ', its own box not read: the box printed is the element\'s, not the layer\'s'))];
   return {element: e.desc, i: e.i, stage: e.stage, box: e.visible, paintOfItsOwn: has ? !!e.paintsOfItsOwn : true, layers, layerBoxes: e.layerBoxes ?? null, says: e.desc + ' at ' + e.visible.join(',') + ' px (' + says.join('; ') + ')'}; };
 export const sayRoom = rows => rows.length ? rows.length + ' element(s) in the stage are the room\'s own paint, no panel, and are not counted: ' + rows.map(r => r.says).join('; ') : '';
-export function measure(census, tuple) {
+// WHAT A CARD IS (lead, 5 December 2026, 5:05 PM MT). An element that claims the role card is a card when all four hold at the size
+// visited: (1) "It is itself one link: an `a` with an address"; (2) "Its painted words hold the patient of exactly one entry of
+// config `cases.list`"; (3) "Its address is that entry's own: the path equals `routes.app` + the `pattern` of the screen whose
+// `code` is the entry's `opensOn`, with the entry's `slug` where the pattern says `{case}`"; (4) "It is one press and no panel:
+// nothing inside it is a control or takes keyboard focus (your census's own list of controls, the element itself left out); no
+// heading inside it; nothing inside it scrolls; it carries no `data-layout-opened`; no other marked element stands inside it."
+// All four: the card no longer waits. 1, 3 or 4 fails, or the words hold the patients of two or more entries: "a role fault of the
+// panel kind in the words of the condition that failed". No entry's patient: unproven, "claims card and names no case".
+// Not read, and each sentence says so: "the card's own line, small heart, stage ring, glass, arc, any size".
+// How each is read. The link and its path: the census writes them on the card's own row (census.mjs, `card`: the address as
+// written, the path the browser resolves it to, the headings inside); a record written before that reads unproven. The painted
+// words: the text nodes in view inside the card, in the page's order, joined by single spaces; a name with no part in view is not
+// painted. The words are the page's own text, before any change of case by a style. A control: a row the census lists as a target.
+// What scrolls: the census's list of boxes that scroll; a card that scrolls itself is held as something inside it scrolling, and
+// says so in words of its own. A marked element: any row with a role, a hairline part among them.
+// Returns {faults: [why...], waits: why or null, card: what it measured as, or null}.
+export const CARD_NOT_READ = 'not read of a card: its own line, its small heart, the stage ring, its glass, the arc, or any size';
+export function cardOf(census, e, config) {
+  const end = why => why + '; ' + CARD_NOT_READ, faults = [], out = (waits, card = null) => ({faults: faults.map(end), waits: waits === null ? null : end(waits), card});
+  if (!config) return out('no config was given, so the card is not measured');
+  if (!e.card) return out('this record does not hold the card\'s address and the headings inside it, so the card is not measured');
+  const linked = e.tag === 'a' && typeof e.card.href === 'string' && e.card.href !== '';
+  if (!linked) faults.push('a card is itself one link, an `a` with an address: this ' + (e.tag === 'a' ? '`a` has no address' : 'is a `' + e.tag + '`'));
+  const within = x => (x.ancestors ?? []).includes(e.i), not = [];
+  const controls = census.elements.filter(x => x.target && within(x)), marked = census.elements.filter(x => x.role !== null && x.role !== undefined && within(x));
+  const scrolls = (census.scrollers ?? []).filter(within), itself = (census.scrollers ?? []).some(x => x.i === e.i);
+  if (controls.length) not.push('it holds a control or something that takes keyboard focus (' + controls.map(x => x.desc).join(', ') + ')');
+  if ((e.card.headings ?? []).length) not.push('it holds a heading (' + e.card.headings.join(', ') + ')');
+  if (scrolls.length) not.push('something inside it scrolls (' + scrolls.map(x => x.desc).join(', ') + ')');
+  if (itself) not.push('it scrolls itself');
+  if (e.opened !== null && e.opened !== undefined) not.push('it carries data-layout-opened');
+  if (marked.length) not.push('another marked element stands inside it (' + marked.map(x => x.desc + ', marked ' + x.role).join('; ') + ')');
+  if (not.length) faults.push('a card is one press and no panel: ' + not.join('; '));
+  const painted = census.runs.filter(within).sort((a, b) => a.order - b.order).map(r => r.text).join(' ').replace(/\s+/g, ' ');
+  const named = (config.cases?.list ?? []).filter(c => typeof c.patient === 'string' && c.patient !== '' && painted.includes(c.patient));
+  if (named.length > 1) { faults.push('a card\'s painted words hold the patient of exactly one entry of config cases.list: these hold ' + named.length + ' (' + named.map(c => c.patient).join(', ') + ')'); return out(null); }
+  if (!named.length) return out('claims card and names no case');
+  const entry = named[0], screen = (config.screens ?? []).find(s => s.code === entry.opensOn);
+  if (!screen || typeof screen.pattern !== 'string' || typeof config.routes?.app !== 'string') return out('the config holds no screen ' + entry.opensOn + ' for the entry ' + entry.slug + ' to open on, so the card\'s address is not measured');
+  const want = config.routes.app + screen.pattern.split('{case}').join(entry.slug);
+  if (linked && e.card.path !== want) faults.push('a card\'s address is its entry\'s own: the path is ' + e.card.path + ' and the entry\'s (' + entry.patient + ', ' + entry.slug + ', opens on ' + entry.opensOn + ') is ' + want);
+  return out(null, faults.length ? null : {element: e.desc, i: e.i, case: entry.slug, patient: entry.patient, opensOn: entry.opensOn, path: e.card.path});
+}
+export function measure(census, tuple, config = null) {
   const [vw, vh] = census.viewport, byIndex = new Map(census.elements.map(e => [e.i, e]));
   const visible = census.elements.filter(e => e.visible);
   const holds = new Set(); // every element index that holds painted text or a control
@@ -201,7 +244,7 @@ export function measure(census, tuple) {
   const unmarkedSurfaces = surfaces.filter(e => e.markedBy < 0 && !room.includes(e)), unmarkedText = census.runs.filter(r => r.markedBy < 0);
   const host = census.host, centre = host ? [host.rect[0] + host.rect[2] / 2, host.rect[1] + host.rect[3] / 2] : null;
   const top = marks.filter(e => e.role === 'chrome' && e.visible[1] <= 1), topBottom = top.length ? Math.max(...top.map(e => e.visible[1] + e.visible[3])) : null;
-  const roleFaults = [], unverified = [], bottomLine = [];
+  const roleFaults = [], unverified = [], bottomLine = [], cards = [];
   for (const e of marks) {
     // Each fault names the kind of clause it belongs to: panel, line (chrome and chips), hairline, or unknown.
     const kind = PANEL.includes(e.role) || e.role === 'popover' || e.role === 'card' ? 'panel' : e.role === 'chrome' || e.role === 'chip' || e.role === 'notice' ? 'line' : e.role === 'hairline' ? 'hairline' : e.role === 'stage' ? 'stage' : 'unknown';
@@ -277,7 +320,10 @@ export function measure(census, tuple) {
       if (h.part === 'label' && own.length) say('hairline label measures as a surface (' + own.join(', ') + ')');
       if (h.part !== 'label' && holds.has(e.i)) say('hairline ' + h.part + ' holds text or a control');
     }
-    if (e.role === 'card') unverified.push({element: e.desc, i: e.i, role: 'card', why: 'no measurable definition of a card is approved yet'});
+    if (e.role === 'card') { const c = cardOf(census, e, config);
+      for (const why of c.faults) say(why);
+      if (c.waits !== null) unverified.push({element: e.desc, i: e.i, role: 'card', why: c.waits});
+      if (c.card) cards.push(c.card); }
   }
   // One notice on every screen at every size, in view. A notice that is marked and lies wholly out of view is not among the marks above.
   const notices = census.elements.filter(e => e.role === 'notice');
@@ -350,12 +396,12 @@ export function measure(census, tuple) {
   })();
   const role = r => marks.filter(e => e.role === r);
   const complete = !unmarkedSurfaces.length && !unmarkedText.length;
-  return {vw, vh, byIndex, surfaces, marks, role, containment, unmarkedSurfaces, unmarkedText, roleFaults, unverified, complete, centre, topBottom, lineEdges, k1, room,
+  return {vw, vh, byIndex, surfaces, marks, role, containment, unmarkedSurfaces, unmarkedText, roleFaults, unverified, cards, complete, centre, topBottom, lineEdges, k1, room,
     panels: marks.filter(e => PANEL.includes(e.role)),
     glassRuns: census.runs.filter(r => r.markedBy >= 0 && PANEL.includes(byIndex.get(r.markedBy)?.role)),
     brief: {surfaces: surfaces.length, marked: marks.length, unmarkedSurfaces: unmarkedSurfaces.slice(0, 12).map(e => ({element: e.desc, box: e.visible})),
       unmarkedSurfaceCount: unmarkedSurfaces.length, unmarkedTextCount: unmarkedText.length, unmarkedText: unmarkedText.slice(0, 6).map(r => r.text.slice(0, 40)),
-      ...(room.length ? {roomPaint: room.map(roomRow), roomPaintCount: room.length} : {}), roleFaults: roleFaults.slice(0, 12), roleFaultCount: roleFaults.length, unverified: unverified.length,
+      ...(room.length ? {roomPaint: room.map(roomRow), roomPaintCount: room.length} : {}), roleFaults: roleFaults.slice(0, 12), roleFaultCount: roleFaults.length, unverified: unverified.length, ...(role('card').length ? {cards: {measuredAsCards: cards, notRead: CARD_NOT_READ}} : {}),
       counts: Object.fromEntries(ROLES.map(r => [r, role(r).length]))}};
 }
 
@@ -679,7 +725,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     out.push(obs('smallerScreens', 'application-runs', 'failed', faults.join('; ') || 'no census was saved', {...runFacts, byLoadFault: faults[0] ?? 'no census was saved'})); // marked for tree.mjs, applyVoid
     return {observations: out, faults: faults.length ? faults : ['no census was saved'], brief: null};
   }
-  const m = measure(census, tuple), L = config.layout, cover = m.complete && !m.roleFaults.length;
+  const m = measure(census, tuple, config), L = config.layout, cover = m.complete && !m.roleFaults.length;
   // application-runs also carries containment on arrival: the window is the screen, and a surface the window cuts is not shown.
   {
     const k = m.containment, w = [...k.cutByWindow, ...k.cutByFixedBox], c = k.cutByScrollingBox, long = k.pageLongerThanWindowPx, rest = census.rest ?? null;
@@ -746,6 +792,9 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     else if (wait.length) out.push(obs('count', clause, 'unproven', wait.length + ' element(s) claim a role that does not count toward the caps (card or popover): ' + wait[0].element + ', ' + wait[0].why, facts));
     else out.push(obs('count', clause, 'satisfied', main + ' main and ' + supporting + ' supporting; every surface and text node is inside a marked element that measures as its role', facts));
     if (named) for (let k = n0; k < out.length; k++) out[k] = {...out[k], reason: out[k].reason + '; ' + named};
+    // The cards that measure as cards are named in the clause's own sentence, whatever it reads, with what is not read of a card (said once).
+    const carded = m.cards.length ? m.cards.length + ' element(s) marked card measure as cards (' + m.cards.map(c => c.element + ' for ' + c.case).join('; ') + ')' : '';
+    if (carded) for (let k = n0; k < out.length; k++) out[k] = {...out[k], reason: out[k].reason + '; ' + carded + (out[k].reason.includes(CARD_NOT_READ) ? '' : '; ' + CARD_NOT_READ)};
   }
   // smallerScreens, by band.
   if (tuple.band === 'medium') {
