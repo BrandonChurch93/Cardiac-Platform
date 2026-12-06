@@ -2,7 +2,7 @@ import {existsSync,mkdirSync,statfsSync} from 'node:fs';
 import {resolve,join} from 'node:path';import {tmpdir} from 'node:os';
 import {chromium} from 'playwright-core';import sharp from 'sharp';
 import {serve} from '../layoutcheck/serve.mjs';
-import {watchFloorPool,locateBorder,projectedPool,paintedArcs,judgeRing} from './reading.mjs';
+import {watchFloorPool,locateBorder,projectedPool,paintedArcs,firstBandChange,judgeRing} from './reading.mjs';
 
 const args=process.argv.slice(2),arg=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;
 const dist=resolve(arg('--dist','dist')),profile=resolve(arg('--profile',join(tmpdir(),'built-floor-ring-profile')));
@@ -35,8 +35,20 @@ async function run(){
         if(ring){
           const pixels=async()=>sharp(await page.screenshot({animations:'disabled'})).ensureAlpha().raw().toBuffer();
           const on=await pixels();
-          await page.addStyleTag({content:'[data-floor-ring-audit]::after{border-color:transparent!important;box-shadow:none!important}'});
-          arcs=paintedArcs(on,await pixels(),width,height,ring);
+          if(args.includes('--move-one-pixel')){ // Counterexample only: a real one-pixel change while the border stays on.
+            const x=Math.floor(ring[0]),y=Math.ceil(ring[1]-ring[3]-2);
+            console.log('Movement fixture pixel: ('+x+', '+y+')');
+            await page.evaluate(({x,y,color})=>{const dot=document.createElement('span');
+              dot.style.cssText='position:fixed;z-index:2147483647;pointer-events:none;width:1px;height:1px;left:'+x+'px;top:'+y+'px;background:'+color;
+              document.body.append(dot);},{x,y,color:on[4*(y*width+x)]<128?'white':'black'});
+          }
+          const still=async()=>{const hit=firstBandChange(on,await pixels(),width,height,ring);
+            if(hit)throw Error(size+' ring band changed at ('+hit.join(', ')+') between border-on captures');};
+          await still(); // on/on before doing anything to the real border
+          const style=await page.addStyleTag({content:'[data-floor-ring-audit]::after{border-color:transparent!important;box-shadow:none!important}'});
+          const off=await pixels();
+          await style.evaluate(el=>{el.sheet.disabled=true;});await still(); // bracket the off capture as well
+          arcs=paintedArcs(on,off,width,height,ring);
         }
         const q=judgeRing({width,height,phone:size==='390x844',ring,arcs,pool});
         console.log(q.line+(arcs?' — changed border pixels on the left/right arcs: '+arcs.left+'/'+arcs.right:''));if(!q.ok)ok=false;

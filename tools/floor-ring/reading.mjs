@@ -59,12 +59,25 @@ export function projectedPool(u,box){
   return [...centre,...(radii??[])].every(Number.isFinite)?{mode:ring?'ring':'tip',centre,radii}:null;
 }
 
-export function paintedArcs(on,off,width,height,[cx,cy,rx,ry]){
-  let left=0,right=0;const top=Math.max(0,Math.floor(cy-ry-3)),bottom=Math.min(height,Math.ceil(cy+ry+3));
+function* ringBand(width,height,[cx,cy,rx,ry]){
+  const top=Math.max(0,Math.floor(cy-ry-3)),bottom=Math.min(height,Math.ceil(cy+ry+3));
   for(let y=top;y<bottom;y++)for(let x=Math.max(0,Math.floor(cx-rx-3));x<Math.min(width,Math.ceil(cx+rx+3));x++){
     const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;
-    if(Math.abs(dx)<.65||Math.abs(Math.hypot(dx,dy)-1)>2.5/Math.min(rx,ry))continue;
-    const i=4*(y*width+x);
+    if(Math.abs(Math.hypot(dx,dy)-1)<=2.5/Math.min(rx,ry))yield [x,y,4*(y*width+x),dx];
+  }
+}
+// No threshold: a difference of one in any channel means this pair cannot
+// distinguish border paint from a moving canvas. Check the entire ring band.
+export function firstBandChange(on,again,width,height,ring){
+  if(on.length!==4*width*height||again.length!==on.length)throw Error('capture dimensions do not match the ring window');
+  for(const [x,y,i] of ringBand(width,height,ring))
+    for(let k=0;k<4;k++)if(on[i+k]!==again[i+k])return [x,y];
+  return null;
+}
+export function paintedArcs(on,off,width,height,ring){
+  let left=0,right=0;
+  for(const [,,i,dx] of ringBand(width,height,ring)){
+    if(Math.abs(dx)<.65)continue;
     if(Math.max(...[0,1,2].map(c=>Math.abs(on[i+c]-off[i+c])))<3)continue;
     if(dx<0)left++;else right++;
   }
