@@ -42,10 +42,22 @@ export function heartFlight(card:Box,rest:Box){
  * heart to its new place, in the same frame, before anything is painted. For the flight only, the clip of the heart's element
  * and of its figure is lifted and the figure stands above the panels, by held animations that leave nothing in any style.
  * An engine that does not lift a clip by an animation would cut the flying heart at an edge: once the held animations are
- * made, what the browser holds for the overflow of the two is read, and where either is still clipped the live flight ends
- * before anything is painted and that visitor gets the picture flight instead. No engine is named; the browser's own word
- * decides. The phone room keeps the flown picture as it was. */
+ * made, what the browser holds for the overflow of the two is read. Where either is still clipped, that one is opened by its
+ * own style for the flight and both are read again; the live heart flies on, and every end of the flight puts the style back
+ * as it stood. Only where a clip is still shut after that does the live flight end, before anything is painted, and that
+ * visitor gets the picture flight instead. No engine is named; the browser's own word decides. The phone room keeps the
+ * flown picture as it was. */
 const clipped=(e:Element)=>{const held=getComputedStyle(e);return[held.overflowX,held.overflowY].some(v=>!!v&&v!=='visible');};
+/** Opens an element's clip by its own style, with no priority, and gives the way back: each of the two overflows as it stood
+ * in that style, and no style attribute where none stood. The attribute is read before it is taken off: a browser may not have
+ * written it yet, and would then leave an empty one behind (measured in Chromium). Null for an element with no style of its own. */
+const WAYS=['overflow-x','overflow-y'];
+function openClip(e:Element&{style?:CSSStyleDeclaration}){
+  const style=e.style;if(!style)return null;
+  const bare=!e.hasAttribute('style'),stood=WAYS.map(way=>[way,style.getPropertyValue(way),style.getPropertyPriority(way)]);
+  for(const way of WAYS)style.setProperty(way,'visible');
+  return()=>{for(const [way,value,priority] of stood)if(value)style.setProperty(way,value,priority);else style.removeProperty(way);if(bare&&!e.getAttribute('style'))e.removeAttribute('style');};
+}
 export function flyCaseAtlas(from:FlightSource,host:HTMLElement){
   if(location.href!==from.href||reduced()||typeof host.animate!=='function')return;
   if(host.closest('[data-phone-room]'))return flyPicture(from,host);
@@ -53,11 +65,11 @@ export function flyCaseAtlas(from:FlightSource,host:HTMLElement){
   if(!canvas||!end||!end.width||!end.height||end.bottom<=0||end.top>=innerHeight)return;
   const plan=heartFlight(from.box,end);if(!plan)return;
   const figure=host.closest<HTMLElement>('figure'),media=matchMedia('(prefers-reduced-motion: reduce)');
-  let held:Animation[]=[],watch:ResizeObserver|undefined,over=false,picture:(()=>void)|undefined;
+  let held:Animation[]=[],opened:(()=>void)[]=[],watch:ResizeObserver|undefined,over=false,picture:(()=>void)|undefined;
   const stop=()=>{
     // Ended already: what is left to end is the picture flight given in the live one's place, where one was.
     if(over){picture?.();picture=undefined;return;}
-    over=true;watch?.disconnect();for(const a of held){a.onfinish=null;a.cancel();}held=[];host.removeAttribute(TRANSIT);
+    over=true;watch?.disconnect();for(const a of held){a.onfinish=null;a.cancel();}held=[];for(const back of opened)back();opened=[];host.removeAttribute(TRANSIT);
     for(const e of STOPS)window.removeEventListener(e,stop,true);media.removeEventListener('change',stop);
   };
   const begin=()=>{
@@ -66,7 +78,9 @@ export function flyCaseAtlas(from:FlightSource,host:HTMLElement){
     const open={overflow:'visible'},above=figure?.parentElement?1+Math.max(0,...[...figure.parentElement.children].map(e=>Number(getComputedStyle(e).zIndex)||0)):0;
     held=[canvas.animate(plan.frames,{duration:plan.duration}),host.animate([open,open],{duration:plan.duration})];
     if(figure)held.push(figure.animate([{...open,zIndex:above},{...open,zIndex:above}],{duration:plan.duration}));
-    if([host,figure].some(e=>!!e&&clipped(e))){stop();picture=flyPicture(from,host);return;}
+    const both=[host,figure].filter((e):e is HTMLElement=>!!e);
+    for(const e of both)if(clipped(e)){const back=openClip(e);if(back)opened.push(back);}
+    if(both.some(clipped)){stop();picture=flyPicture(from,host);return;}
     held[0].onfinish=stop;
   };
   host.setAttribute(TRANSIT,'');
