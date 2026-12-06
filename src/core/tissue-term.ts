@@ -1,6 +1,7 @@
 import {BYTE,FIELDS,FIELD_MAX_MM,FIELD_MIN_MM,toByte,type TissueMap} from './tissue-fields';
 import {cellOf,HALF_CELL,type ChartFrame} from './tissue-chart';
 import {patchCurve,patchFade,type PatchCurve} from './tissue-place';
+import {WAVE_LOOK} from './wave-look';
 
 /** The term the tissue's shader works for the layers in the tissue: the scar, and the channels through it.
  *
@@ -49,7 +50,7 @@ export const ANCHORS={
 export const PLACE_ATTRIBUTE='tissuePlace';
 /** Added to the tissue's program key, with the names of the three curves after it, so a program with the term is never taken
  * for one without, nor one curve's program for another's. */
-export const TERM_KEY='+layers-v1';
+export const TERM_KEY='+layers-wave-v2';
 /** The patch's fade as the program works it, for each curve config may name (tissue-place.ts, `PATCH_CURVES`: the same
  * arithmetic in TypeScript). `hPlace` is the distance inside in mm, `tissueEdge.z` the fade's width. */
 export const PATCH_PROGRAM:Record<PatchCurve,string>={
@@ -83,6 +84,28 @@ const glsl=(n:number)=>Number.isInteger(n)?n+'.':String(n);
 const head=`
 uniform float tissueOn;uniform sampler2D tissueMap;uniform vec2 tissueSize;uniform vec4 tissueChartU;uniform vec4 tissueChartV;
 uniform vec4 tissueScar;uniform vec3 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
+uniform sampler2D waveArrival;uniform vec2 waveClock;
+// Recover integer bytes before reconstructing ticks. No hardware filtering across dead cells.
+vec4 waveCell(ivec2 cell){
+  if(any(lessThan(cell,ivec2(0)))||any(greaterThanEqual(cell,ivec2(tissueSize))))return vec4(0.);
+  return floor(texelFetch(waveArrival,cell,0)*255.+.5);
+}
+float waveTicks(vec4 cell){return dot(cell.rgb,vec3(1.,256.,65536.));}
+float waveAt(vec2 chart,ivec2 own){
+  vec4 c=waveCell(own);
+  if(c.a==0.)return 0.;
+  // Interpolate arrival over the local, connected, same-kind neighbourhood only.
+  // At a missing neighbour, extend the own-cell time to its boundary; never give the missing cell light.
+  vec2 delta=chart-vec2(own),f=abs(delta);ivec2 side=ivec2(sign(delta));
+  vec4 x=waveCell(own+ivec2(side.x,0)),y=waveCell(own+ivec2(0,side.y));
+  vec4 xy=waveCell(own+side);float a=waveTicks(c);
+  float tx=x.a==c.a?waveTicks(x):a,ty=y.a==c.a?waveTicks(y):a;
+  float txy=(xy.a==c.a&&(x.a==c.a||y.a==c.a))?waveTicks(xy):.5*(tx+ty);
+  float age=waveClock.x-mix(mix(a,tx,f.x),mix(ty,txy,f.x),f.y)*waveClock.y;
+  float rise=smoothstep(0.,${glsl(WAVE_LOOK.riseMs)},age);
+  return rise*(${glsl(WAVE_LOOK.coreLight)}*(1.-smoothstep(${glsl(WAVE_LOOK.riseMs)},${glsl(WAVE_LOOK.coreEndMs)},age))+
+               ${glsl(WAVE_LOOK.shoulderLight)}*(1.-smoothstep(${glsl(WAVE_LOOK.riseMs)},${glsl(WAVE_LOOK.shoulderEndMs)},age)));
+}
 `;
 const body=(patch:string,scar:string,channels:string)=>`
       // The layers in the tissue (src/core/tissue-term.ts). Skipped whole when no layer is shown.
@@ -96,6 +119,7 @@ const body=(patch:string,scar:string,channels:string)=>`
           muscle=mix(muscle,tissueScar.rgb,tOf.r*${scar}*tPatch*tissueScar.a);
           vec3 tLit=tOf.gba*${channels}*tissueChannels*tPatch;
           totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
+          if(waveClock.y>0.)totalEmissiveRadiance+=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
         }
       }
       `;
@@ -131,10 +155,12 @@ export type TermUniforms={
   tissueAccent:{value:[number,number,number]};
   /** The light of each channel now: look.layers.channels.glow times the channel's level. */
   tissueChannels:{value:[number,number,number]};
+  waveArrival:{value:unknown};waveClock:{value:[number,number]};
 };
 export function termUniforms():TermUniforms{
   return {tissueOn:{value:0},tissueMap:{value:null},tissueSize:{value:[1,1]},tissueChartU:{value:[0,0,0,0]},tissueChartV:{value:[0,0,0,0]},
-    tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]}};
+    tissueScar:{value:[0,0,0,0]},tissueEdge:{value:[1,1,1]},tissueAccent:{value:[0,0,0]},tissueChannels:{value:[0,0,0]},
+    waveArrival:{value:null},waveClock:{value:[0,0]}};
 }
 /** The chart's frame as the program takes it: axis and what to add, so that dot((rest,1),it) is the place on the chart. */
 export function chartUniform(frame:ChartFrame):{u:[number,number,number,number];v:[number,number,number,number]}{

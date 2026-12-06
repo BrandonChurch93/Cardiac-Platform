@@ -27,15 +27,17 @@ vec3 tap(vec2 uv,vec2 offset,float w){
   vec3 hit=h.xyz/h.w; float rise=(hit.y-floorY)/unit;
   if(rise<0.)return vec3(0.);
   float range=length(hit-worldP)/unit;
-  float fall=exp(-range/48.)*(1.-smoothstep(3.,${RISE.toFixed(1)},rise));
+  float band=1.-smoothstep(4.,${RISE.toFixed(1)},rise);
+  float fall=exp(-range/80.)*band;
   return texture2D(heartMap,uv).rgb*(fall*w);
 }
 void main(){
   if(mirrorClip.w<=0.)discard;
   vec2 uv=mirrorClip.xy/mirrorClip.w*.5+.5;
   float incidence=clamp(normalize(cameraPosition-worldP).y,0.,1.);
-  float grazing=.045+.25*pow(1.-incidence,5.);
-  // Fixed, zero-mean roughness lobe; same taps for every shutter sample.
+  float grazing=.30+.42*pow(1.-incidence,3.);
+  // A rubbed finish spreads the reflected source along the floor; every
+  // tap still needs a real tissue depth, never a painted halo or duplicate.
   vec3 c=tap(uv,vec2(0.),.20);
   c+=tap(uv,vec2(1.5,0.),.12)+tap(uv,vec2(-1.5,0.),.12);
   c+=tap(uv,vec2(0.,2.2),.12)+tap(uv,vec2(0.,-2.2),.12);
