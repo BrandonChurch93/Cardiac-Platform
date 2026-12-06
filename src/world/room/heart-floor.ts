@@ -13,7 +13,8 @@ void main(){
   mirrorClip=reflectionVP*p; gl_Position=projectionMatrix*viewMatrix*p;
 }`;
 const frag=`
-uniform sampler2D heartMap,heartDepth;uniform mat4 inverseVP;
+uniform sampler2D heartMap,heartDepth;uniform mat4 inverseVP,reflectionVP;
+uniform vec2 tipXZ;
 uniform vec2 texel;uniform float floorY,unit;
 varying vec3 worldP;varying vec4 mirrorClip;
 // Recover actual reflecting tissue height from the mirror's hardware depth.
@@ -28,8 +29,29 @@ vec3 tap(vec2 uv,vec2 offset,float w){
   if(rise<0.)return vec3(0.);
   float range=length(hit-worldP)/unit;
   float band=1.-smoothstep(4.,${RISE.toFixed(1)},rise);
-  float fall=exp(-range/80.)*band;
+  float fall=exp(-range/45.)*band;
   return texture2D(heartMap,uv).rgb*(fall*w);
+}
+// Look straight up from this floor station at three physical heights. Reproject
+// into the existing reflected depth and accept only a nearby real underside.
+// The tip coordinate bounds the work; it does not paint a shadow on its own.
+float nearby(vec2 uv){
+  if(any(lessThanEqual(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return 0.;
+  float z=texture2D(heartDepth,uv).r;if(z>=1.)return 0.;
+  vec4 h=inverseVP*vec4(uv*2.-1.,z*2.-1.,1.);
+  vec3 hit=(h.xyz/h.w-worldP)/unit;
+  if(hit.y<0.||hit.y>11.)return 0.;
+  float spread=2.+.35*hit.y;
+  return (1.-smoothstep(6.,11.,hit.y))*exp(-dot(hit.xz,hit.xz)/(2.*spread*spread)-hit.y/6.);
+}
+float cover(float height){
+  vec4 q=reflectionVP*vec4(worldP+vec3(0.,height*unit,0.),1.);
+  vec2 samplePx=(q.xy/q.w*.5+.5)/texel-.5;
+  vec2 lo=(floor(samplePx)+.5)*texel,f=fract(samplePx);
+  // Filter coverage, never depth: mixing far/background depth would invent
+  // a depth at the silhouette, precisely where the penumbra is visible.
+  return mix(mix(nearby(lo),nearby(lo+vec2(texel.x,0.)),f.x),
+             mix(nearby(lo+vec2(0.,texel.y)),nearby(lo+texel),f.x),f.y);
 }
 void main(){
   if(mirrorClip.w<=0.)discard;
@@ -43,8 +65,10 @@ void main(){
   c+=tap(uv,vec2(0.,2.2),.12)+tap(uv,vec2(0.,-2.2),.12);
   c+=tap(uv,vec2(2.4,2.4),.08)+tap(uv,vec2(-2.4,2.4),.08);
   c+=tap(uv,vec2(2.4,-2.4),.08)+tap(uv,vec2(-2.4,-2.4),.08);
-  if(max(max(c.r,c.g),c.b)<1.e-7)discard;
-  gl_FragColor=vec4(c*grazing,0.);
+  float contact=0.;
+  if(distance(worldP.xz,tipXZ)<30.*unit)contact=max(cover(2.),max(cover(5.),cover(9.)));
+  if(max(max(c.r,c.g),max(c.b,contact))<1.e-7)discard;
+  gl_FragColor=vec4(c*grazing,.54*contact);
 }`;
 
 /** Call once after setting the production fixture's time and active camera
@@ -56,12 +80,19 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
   if(!shell.geometry.boundingBox)shell.geometry.computeBoundingBox();
   const localTip=shell.geometry.boundingBox!.min.y;
   const normalGeometry=shell.geometry,p=normalGeometry.getAttribute('position'),index=normalGeometry.getIndex();
+  let tip=0;for(let i=1;i<p.count;i++)if(p.getY(i)<p.getY(tip))tip=i;
+  const returnAt=new T.Vector3(p.getX(tip)+18,localTip-GAP+1,p.getZ(tip)+17);
+  // A finite warm return from the workspace floor. Off on every non-floor
+  // route; it lights existing lower facets, never the material or the UI.
+  const bounce=new T.PointLight(0xffac65,310,48,2);bounce.name='Warm floor return';
+  bounce.visible=false;
   const native=new Set<T.Object3D>(),lights=new Set<T.Object3D>();
   organ.traverse(o=>{if(o instanceof T.Mesh&&o.userData.restSpace==='heart-local millimetres'&&typeof o.userData.layer==='string')native.add(o);});
   organ.parent?.getObjectByName('R4-F study rig')?.traverse(o=>{if(o instanceof T.Light)lights.add(o);});
   if(!native.has(shell)||!lights.size)throw Error('Floor needs native atlas sources and its ordinary light rig');
   if(!index||normalGeometry.groups.length||normalGeometry.drawRange.start!==0||normalGeometry.drawRange.count<index.count)
     throw Error('Floor needs the ordinary indexed atlas draw');
+  scene.add(bounce);lights.add(bounce);
   // Only for the ordinary visitor's reference-strength beat. Its public
   // SceneCore.setBeat accepts BPM, not strength. Across ALL phases both
   // contraction signals are in [0,1]. From beat.ts's Y equation,
@@ -86,7 +117,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
   const mirror=new T.PerspectiveCamera(),vp=new T.Matrix4(),inv=new T.Matrix4(),texel=new T.Vector2();
   const material=new T.ShaderMaterial({name:'Rough planar heart response',vertexShader:vert,fragmentShader:frag,
     uniforms:{reflectionVP:{value:vp},inverseVP:{value:inv},heartMap:{value:target.texture},heartDepth:{value:target.depthTexture},
-      texel:{value:texel},floorY:{value:0},unit:{value:1}},
+      texel:{value:texel},tipXZ:{value:new T.Vector2()},floorY:{value:0},unit:{value:1}},
     transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation,
     depthTest:true,depthWrite:false,toneMapped:false});
   const geom=new T.PlaneGeometry(EXTENT,EXTENT);geom.rotateX(-Math.PI/2);
@@ -109,13 +140,17 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
     for(const kid of o.children)filter(kid);
   }
   function sample(r:T.WebGLRenderer,camera:T.PerspectiveCamera,fullIndex=false){
-    plane.visible=false;drawn.length=0;if(!enabled||disposed)return;
+    plane.visible=false;bounce.visible=false;drawn.length=0;if(!enabled||disposed)return;
     scene.updateMatrixWorld(true);camera.updateWorldMatrix(true,false);
     const m=organ.matrixWorld.elements,scale=m[5],floorY=m[13]+(localTip-GAP)*scale;
     // Product uses an upright, uniformly scaled atlas. Do not silently use its
     // local bounds as world-up bounds if a future fixture tips it onto its side.
     if(scale<=0||Math.abs(m[1])+Math.abs(m[9])>1e-6||shell!.geometry!==normalGeometry||shell!.parent!==organ||!shell!.matrix.equals(identity))return;
     eye.setFromMatrixPosition(camera.matrixWorld);if(eye.y<=floorY)return;
+    bounce.position.copy(returnAt).applyMatrix4(organ.matrixWorld);
+    bounce.intensity=310*scale*scale;bounce.distance=48*scale;bounce.visible=true;
+    origin.set(p.getX(tip),localTip,p.getZ(tip)).applyMatrix4(organ.matrixWorld);
+    material.uniforms.tipXZ.value.set(origin.x,origin.z);
     origin.setFromMatrixPosition(organ.matrixWorld);plane.position.set(origin.x,floorY,origin.z);plane.scale.setScalar(scale);plane.updateMatrixWorld(true);
     const h=Math.round(resolution/Math.max(1,camera.aspect)),w=Math.round(h*camera.aspect);
     target.setSize(Math.max(1,w),Math.max(1,h));texel.set(1/target.width,1/target.height);
@@ -150,7 +185,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
     plane.visible=true;
   }
   const identity=new T.Matrix4();
-  return {get enabled(){return enabled},set enabled(on:boolean){enabled=on;if(!on){plane.visible=false;drawn.length=0;}},
+  return {get enabled(){return enabled},set enabled(on:boolean){enabled=on;if(!on){plane.visible=false;bounce.visible=false;drawn.length=0;}},
     /** Long side of the mirror's target in device px. The frame-rate fallback may lower it; nothing raises it. */
     get resolution(){return resolution},set resolution(px:number){if(Number.isFinite(px)&&px>=1)resolution=Math.round(px);},
     sample:(r:T.WebGLRenderer,camera:T.PerspectiveCamera)=>sample(r,camera),
@@ -159,7 +194,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
       localGapMm:GAP,planeCenter:plane.position.toArray(),widthMm:EXTENT*plane.scale.x,target:[target.width,target.height],samples,drawn:[...drawn],
       capTriangles:kept.length/3,fullTriangles:index.count/3,bandCeiling:localTip-GAP+RISE,capCeiling:ceiling,lowestExcluded,
       virtualEye:mirror.position.toArray(),mirrorViewProjection:vp.toArray()};},
-    dispose(){if(disposed)return;disposed=true;enabled=false;scene.remove(plane);geom.dispose();material.dispose();target.dispose();
+    dispose(){if(disposed)return;disposed=true;enabled=false;scene.remove(plane,bounce);bounce.dispose();geom.dispose();material.dispose();target.dispose();
       // The cap owns its index ONLY; do not dispose the atlas's shared attributes.
       for(const key of Object.keys(cap.attributes))cap.deleteAttribute(key);cap.dispose();}
   };
