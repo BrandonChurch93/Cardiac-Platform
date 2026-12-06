@@ -65,7 +65,7 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
     expect(readScene(source).grab).toBe(null);expect(readScene({...source,grab:()=>null}).grab).toBe(null);
     for(const by of ['tissue','envelope','envelope-kept','outline','canvas'] as const)for(const straight of [false,true]){
       const said={px:116.21484375,by,count:3,fromDeg:-21.625,straight},read=readScene({...source,grab:()=>said}).grab;
-      expect(read).toEqual({radiusPx:116.21484375,by,count:3,fromDeg:-21.625,straight});expect(Object.keys(read!)).toEqual(['radiusPx','by','count','fromDeg','straight']);
+      expect(read).toEqual({radiusPx:116.21484375,by,count:3,fromDeg:-21.625,straight,pointPx:null});expect(Object.keys(read!)).toEqual(['radiusPx','by','count','fromDeg','straight','pointPx']);
     }
     // The readout hands out its own copy: a reader that writes into it changes nothing in the scene.
     const kept={px:40,by:'outline' as const,count:1,fromDeg:0,straight:false},first=readScene({...source,grab:()=>kept}).grab!;first.radiusPx=1;first.straight=true;
@@ -77,6 +77,75 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
     const bad=[{px:0},{px:-4},{px:Number.NaN},{px:Infinity},{by:'hand'},{by:'envelope kept'},{by:'kept'},{count:0},{count:1.5},{count:undefined},{px:undefined},
       {fromDeg:Number.NaN},{fromDeg:Infinity},{fromDeg:undefined},{fromDeg:'12'},{straight:undefined},{straight:0},{straight:'false'}];
     for(const wrong of bad)expect(readScene({...source,grab:()=>({...good,...wrong}) as never}).grab).toBe(null);
+  });
+  // Lead, 9:08 PM MT, 5 December 2026: "NAME: `grab.pointPx`, [x, y] or null. Its frame is the one heart.outline and
+  // anchors[].screen use"; "The key is the point as it stood when the hand took hold, put through the live camera's own matrices and
+  // the canvas's box"; "Null where no tissue was met (`by` is not `tissue`)"; "it is not the drawn tissue while the heart beats".
+  describe('grab.pointPx, the point the hand met',()=>{
+    /** A point of the room, mm: where the scene says the met tissue stood as the hand took hold. */
+    const AT=[12,-7,10];
+    const said=(more:Record<string,unknown>={})=>({px:40,by:'tissue' as const,count:1,fromDeg:0,straight:false,at:AT,...more});
+    const point=(source:ReadoutSources,more?:Record<string,unknown>)=>readScene({...source,grab:()=>said(more) as never}).grab!.pointPx;
+    /** Where `AT` is drawn for an eye `azimuth` round the heart's centre (0, 5, 0), level with it and 400 mm off, 30 degree field,
+     * canvas 800 x 400 with its corner at (`left`, `top`): by hand, with none of the readout's code and no matrix. */
+    const byHand=(azimuth=0,left=100,top=50)=>{
+      const half=Math.tan(15*Math.PI/180),x=AT[0],y=AT[1]-5,z=AT[2],depth=400-(x*Math.sin(azimuth)+z*Math.cos(azimuth)),across=x*Math.cos(azimuth)-z*Math.sin(azimuth);
+      return [left+400+across/(depth*half*2)*400,top+200-y/(depth*half)*200];
+    };
+    it('is where that point is drawn by the camera as it stands, in viewport px; a pair of the readout\'s own',()=>{
+      const {source}=world(),given=said(),a=readScene({...source,grab:()=>given}).grab!,b=readScene({...source,grab:()=>given}).grab!;
+      expect(Object.keys(a)).toEqual(['radiusPx','by','count','fromDeg','straight','pointPx']);
+      near(a.pointPx,byHand());expect(a.pointPx).toHaveLength(2);expect(a).toEqual(b);expect(a.pointPx).not.toBe(b.pointPx);
+      // A reader that writes into it changes nothing in the scene, nor in the next read.
+      a.pointPx![0]=1;expect(given.at).toEqual([12,-7,10]);expect(given.at).toBe(AT);near(readScene({...source,grab:()=>given}).grab!.pointPx,byHand());
+      // It is three's own projection of the point too, taken here and not by the readout.
+      const ndc=new Vector3(...AT).project(world().camera);near(b.pointPx,[100+(ndc.x+1)/2*800,50+(1-ndc.y)/2*400]);
+    });
+    it('follows the camera: the same point, an eye that has gone round',()=>{
+      for(const azimuth of [.3,-.7,1.2]){
+        const turned=world({azimuth});near(point(turned.source),byHand(azimuth));expect(point(turned.source)![0]).not.toBeCloseTo(byHand()[0],3);
+      }
+      // One scene, its camera moved between two reads: the second read is the moved camera's. Nothing is kept from the first.
+      const {source,camera,centre}=world();near(point(source),byHand());
+      camera.position.set(400*Math.sin(.5),0,400*Math.cos(.5)).add(centre);camera.lookAt(centre);camera.updateMatrixWorld(true);
+      near(point(source),byHand(.5));
+      // An eye above the heart as well: three's own projection.
+      const high=world({azimuth:.4,elevation:.3}),ndc=new Vector3(...AT).project(high.camera);near(point(high.source),[100+(ndc.x+1)/2*800,50+(1-ndc.y)/2*400]);
+    });
+    it('is null where the radius was not the met tissue\'s, where the scene gave no point, and where the point is no point',()=>{
+      const {source}=world();
+      for(const by of ['envelope','envelope-kept','outline','canvas'])expect(point(source,{by}),by).toBe(null);
+      const none=[{at:undefined},{at:null},{at:[12,-7]},{at:[12,-7,10,1]},{at:[12,Number.NaN,10]},{at:[12,-7,Infinity]},{at:['12',-7,10]},{at:'12,-7,10'},{at:{0:12,1:-7,2:10}}];
+      for(const wrong of none){
+        // The grab stands: only the point is not known.
+        const read=readScene({...source,grab:()=>said(wrong) as never}).grab;
+        expect(read,JSON.stringify(wrong)).toEqual({radiusPx:40,by:'tissue',count:1,fromDeg:0,straight:false,pointPx:null});
+      }
+    });
+    it('is null behind the eye, with no camera and with no canvas box',()=>{
+      const {source}=world();
+      // The eye stands at z = 400: a point at z = 500 is behind it.
+      expect(point(source,{at:[12,-7,500]})).toBe(null);near(point(source,{at:[12,-7,399]}),[100+400+12/(Math.tan(15*Math.PI/180)*2)*400,50+200+12/Math.tan(15*Math.PI/180)*200],3);
+      expect(point({...source,core:{}})).toBe(null);
+      expect(point({...source,canvas:{width:0,height:0,getBoundingClientRect:()=>({left:Number.NaN,top:0,width:0,height:0})}})).toBe(null);
+    });
+    it('is not the drawn tissue while the heart beats: the beat moves heart.outline and leaves the point where it was',()=>{
+      // Frame 45 is squeezed to 0.9 of its height, frame 46 is not (`world`).
+      const squeezed=world({frame:45}),whole=world({frame:46});
+      expect(readScene(squeezed.source).heart.outline![1]).not.toBeCloseTo(readScene(whole.source).heart.outline![1],3);
+      near(point(squeezed.source),byHand());near(point(whole.source),byHand());
+    });
+    it('is in the viewport\'s frame, as heart.outline and anchors[].screen are: a page scrolled 300 px moves the three alike',()=>{
+      const {source}=world(),site={id:'apex',restMm:[0,-50,20] as [number,number,number],normal:[0,0,1] as [number,number,number]};
+      const on=(top:number)=>readScene({...source,sites:()=>[site],grab:()=>said(),
+        canvas:{width:1600,height:800,getBoundingClientRect:()=>({left:100,top,width:800,height:400})}});
+      const still=on(50),scrolled=on(50-300);
+      near(still.grab!.pointPx,byHand());near(scrolled.grab!.pointPx,byHand(0,100,50-300));
+      expect(still.anchors[0].screen).not.toBe(null);expect(still.heart.outline).not.toBe(null);
+      near(scrolled.grab!.pointPx,[still.grab!.pointPx![0],still.grab!.pointPx![1]-300]);
+      near(scrolled.anchors[0].screen,[still.anchors[0].screen![0],still.anchors[0].screen![1]-300]);
+      near(scrolled.heart.outline,still.heart.outline!.map((v,i)=>i%2?v-300:v));
+    });
   });
   it('gives the outline of the drawn tissue only, at the drawn frame\'s one time, in viewport px',()=>{
     // Straight on, 400 mm away, 30 degree field, canvas 800 x 400 at (100, 50). Box 60 x 100 x 40 at half scale.

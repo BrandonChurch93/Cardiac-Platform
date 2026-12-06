@@ -366,7 +366,7 @@ describe('the readout\'s grab, in the running scene',()=>{
   /** The grab read is this one: the word, the count and whether the turn is straight exactly, the radius and the angle the hand took
    * hold at to the harness's own arithmetic. A hand that comes down on the turn's line takes hold face-on. */
   const states=(read:ReadoutV2['grab'],radiusPx:number,by:string,count:number,fromDeg=0,straight=false)=>{
-    expect(read).not.toBe(null);expect(Object.keys(read!)).toEqual(['radiusPx','by','count','fromDeg','straight']);
+    expect(read).not.toBe(null);expect(Object.keys(read!)).toEqual(['radiusPx','by','count','fromDeg','straight','pointPx']);
     expect(read!.by).toBe(by);expect(read!.count).toBe(count);expect(read!.radiusPx).toBeCloseTo(radiusPx,9);
     expect(read!.fromDeg).toBeCloseTo(fromDeg,9);expect(read!.straight).toBe(straight);
   };
@@ -463,6 +463,87 @@ describe('the readout\'s grab, in the running scene',()=>{
       s.canvas('down',400);expect(frame().settled).toBe(settled);expect(frame().atRest).toBe(true);
       expect(grab(s)).toEqual(grab(s));expect(grab(s)!.count).toBe(1);s.canvas('up',400);
     });
+  // Lead, 9:08 PM MT, 5 December 2026: "The key is the point as it stood when the hand took hold, put through the live camera's own
+  // matrices and the canvas's box"; "Null where no tissue was met (`by` is not `tissue`)"; "KEEP IT LIVE and write it. After the
+  // let-go and after a reset the key goes on stating where the last grab's point stands under the live camera"; "No freeze, no
+  // null. One test for each: after the let-go, and after a reset, the key still follows the camera."
+  describe('pointPx, the point the hand met, under the eye as the last picture left it',()=>{
+    /** The harness's own arithmetic, with none of the scene's and no matrix. The tangent of half the lens, and the eye's distance
+     * from the box's near wall when it stands face-on. */
+    const HALF=Math.tan(LENS_DEG*Math.PI/360),NEAR_MM=EYE_MM-HALF_DEPTH_MM,MIDDLE_Y=CANVAS.top+CANVAS.height/2;
+    /** The place on the box's near wall under a hand `px` right of the turn's line at `clientY`, the eye face-on; mm of the room. */
+    const wall=(px:number,clientY=300)=>[px/(CANVAS.height/2)*HALF*NEAR_MM,(MIDDLE_Y-clientY)/(CANVAS.height/2)*HALF*NEAR_MM,HALF_DEPTH_MM];
+    /** Where a point of the room is drawn with the eye `azimuth` round, level with the centre: px of the page. */
+    const drawnAt=(point:readonly number[],azimuth:number)=>{
+      const depth=EYE_MM-(point[0]*Math.sin(azimuth)+point[2]*Math.cos(azimuth)),across=point[0]*Math.cos(azimuth)-point[2]*Math.sin(azimuth),perMm=CANVAS.height/2/(depth*HALF);
+      return [LINE_X+across*perMm,MIDDLE_Y-point[1]*perMm];
+    };
+    const key=(s:{host:unknown})=>grab(s)!.pointPx;
+    const stands=(read:NonNullable<ReadoutV2['grab']>['pointPx']|undefined,want:readonly number[])=>{
+      expect(read).not.toBe(null);expect(read).toHaveLength(2);read!.forEach((v,i)=>expect(v,i?'y':'x').toBeCloseTo(want[i],6));
+    };
+    /** Within the limit the rule keeps the met point under the hand, across: how near, in px. */
+    const UNDER_HAND_PX=.001;
+    for(const search of ['','?studyFrame=7'])
+      it((search?'held':'moving')+': at the hold it stands under the hand; within the limit it keeps under the hand across, in the picture drawn after each move; past the limit it does not',()=>{
+        const s=setup(search);s.ticks(3);const point=wall(-20);
+        expect(Math.abs(point[0])).toBeLessThan(HALF_WIDTH_MM);expect(Math.abs(point[1])).toBeLessThan(HALF_HEIGHT_MM);
+        s.canvas('down',380);states(grab(s),boxHold(VIEW,ARC_LIMIT_DEG,0,-20).radiusPx,'tissue',1,boxHold(VIEW,ARC_LIMIT_DEG,0,-20).fromDeg);
+        stands(key(s),[380,300]);stands(key(s),drawnAt(point,0));
+        for(const x of [390,430,440]){
+          s.tick();const before=key(s);s.canvas('move',x);
+          // The move turns the eye at once; the camera is the last picture's until the next is drawn, and the key is the camera's.
+          expect(s.turn(),`at ${x}`).not.toBe(0);expect(key(s),`at ${x}`).toEqual(before);
+          s.tick();expect(grab(s)!.straight,`at ${x}`).toBe(false);stands(key(s),drawnAt(point,s.turn()));
+          expect(Math.abs(key(s)![0]-x),`at ${x}`).toBeLessThan(UNDER_HAND_PX);
+        }
+        // Past the limit the turn is straight and the point no longer keeps under the hand: it stands nearer the turn's line than
+        // the hand does.
+        s.tick();s.canvas('move',520);s.tick();expect(grab(s)!.straight).toBe(true);stands(key(s),drawnAt(point,s.turn()));
+        expect(Math.abs(key(s)![0]-LINE_X)).toBeLessThan(520-LINE_X);expect(Math.abs(key(s)![0]-520)).toBeGreaterThan(1);
+        s.ticks(10);s.canvas('up',520);
+      });
+    it('is null where the stand-in served: no tissue under the hand, or the tissue met and the bound the larger',()=>{
+      const s=setup();
+      // Before the scene holds a box: the one measure.
+      s.canvas('down',400,CANVAS.top+5);expect(grab(s)!.by).toBe('outline');expect(key(s)).toBe(null);s.canvas('up',400,CANVAS.top+5);
+      // Above the box's top, the scene holding this view's box.
+      s.ticks(3);s.canvas('down',400,CANVAS.top+5);expect(grab(s)!.by).toBe('envelope');expect(key(s)).toBe(null);
+      s.tick();s.canvas('move',430,CANVAS.top+5);s.tick();expect(key(s)).toBe(null);s.ticks(10);s.canvas('up',430,CANVAS.top+5);s.ticks(3);
+      // On the box, from the front: the tissue's own radius, and its point.
+      const from=s.turn();s.canvas('down',400);expect(grab(s)!.by).toBe('tissue');stands(key(s),[400,300]);
+      // A quarter turn by hand, held still before it is let go: the wide side faces the eye, the tissue is met there, the bound serves.
+      const quarter=Math.round(pxFor(0-Math.PI/2));
+      s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
+      const at=s.turn();expect(at).not.toBeCloseTo(from,3);expect(boxTissuePx(VIEW,at)).toBeLessThan(boxOutlineHalfPx(VIEW,at));
+      s.canvas('down',400);expect(grab(s)!.by).toBe('envelope');expect(grab(s)!.count).toBe(4);expect(key(s)).toBe(null);
+    });
+    it('after the let-go it goes on stating where that point stands, picture by picture as the thrown heart coasts, and at rest',()=>{
+      const s=setup();s.ticks(3);const point=wall(0);
+      const released=s.hurl(120);let last=key(s);
+      for(let i=0;i<10;i++){s.tick();stands(key(s),drawnAt(point,s.turn()));expect(key(s),`picture ${i}`).not.toEqual(last);last=key(s);}
+      s.ticks(70);expect(s.turn()).not.toBeCloseTo(released,3);stands(key(s),drawnAt(point,s.turn()));expect(grab(s)!.count).toBe(1);
+      // At rest nothing turns, and the key is read the same again.
+      const rest=grab(s);s.ticks(5);expect(grab(s)).toEqual(rest);
+    });
+    it('after a reset it follows the eye back, by the control and by the key: the point stands again where the hand took hold of it',()=>{
+      for(const how of ['control','key'] as const){
+        const s=setup();s.ticks(3);const point=wall(-20);
+        // Held still before it is let go, so that nothing is thrown.
+        s.canvas('down',380);s.tick();s.canvas('move',430);s.ticks(10);s.canvas('up',430);s.ticks(3);
+        const turned=s.turn();expect(Math.abs(turned),how).toBeGreaterThan(.1);stands(key(s),drawnAt(point,turned));
+        expect(Math.abs(key(s)![0]-380),how).toBeGreaterThan(1);
+        if(how==='control'){
+          // On the way back the key is the eye's as each picture leaves it.
+          s.send({view:'reset'});s.ticks(5);expect(Math.abs(s.turn())).toBeLessThan(Math.abs(turned));expect(s.turn()).not.toBe(0);
+          stands(key(s),drawnAt(point,s.turn()));
+          s.ticks(Math.ceil(TURN.resetMs/(1000/60))+3);
+        }else{s.key(TURN.resetKey);s.ticks(3);}
+        expect(s.turn(),how).toBe(0);stands(key(s),[380,300]);expect(grab(s)!.count,how).toBe(1);
+        s.dispose();state.draws.length=0;
+      }
+    });
+  });
 });
 
 /** The readout, version 2 (lead, 3:37 AM MT, 5 December 2026): "frame.atRest, false while a throw coasts, while the heart travels
