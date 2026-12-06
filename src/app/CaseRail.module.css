@@ -147,3 +147,10 @@
 }
 /* The inner section clips at the controls' edge. Keep the keyboard ring on the button. */
 .controls.controls button:focus-visible { outline-offset: -3px; }
+
+/* A short desktop board takes the height of its contents, not the height of the room.
+   The inner section may still shrink and scroll when there is not enough room. */
+@media (min-width: 1024px) and (height < 940px) {
+  main[data-screen="IN-2"][data-room] > [data-panel-place]:has(.rail) { flex: 0 1 auto; margin-block: auto; }
+  main[data-screen="IN-2"][data-room] > [id="panel-cases"][data-panel-place] > section:has(> .rail) { flex: 0 1 auto; }
+}
