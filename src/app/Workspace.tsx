@@ -1,4 +1,4 @@
-import React,{useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React,{useContext,useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
@@ -19,6 +19,7 @@ import {useBand} from './useBand';
 import {useSheetFit} from './useSheetFit';
 import {useWingFit} from './wingFit';
 import followUp from './FollowUpChecks.module.css';
+import structure from './StructureStack.module.css';
 import {CaseReadings,CaseStory,StudyEntrances} from './CaseHome';
 import {useArrive} from './arrive';
 
@@ -57,14 +58,14 @@ function StructureTools({screen,caseId,glass=false}:{screen:string;caseId:string
       <p>Chamber-rim point gap tracks the beat. Pause holds it. Not saved to the case.</p></>}
   </Glass>;
 }
-export function RecordPane({screen,patient,layout,toolsElsewhere=false}:{screen:Screen,patient?:Case,layout?:Marker,toolsElsewhere?:boolean}) {
+export function RecordPane({screen,patient,layout,toolsElsewhere=false,tail}:{screen:Screen,patient?:Case,layout?:Marker,toolsElsewhere?:boolean,tail?:React.ReactNode}) {
   const {book}=useContext(CaseContext);
   const {title,rows,note}=record(screen.code,patient);
   const [detail,setDetail]=useState(false),[tab,setTab]=useState(0);
   const options=['Empty','Loading','Interrupted'];
   if(screen.code==='FI-1'&&patient?.slug===demo.slug)return <section className={css.pane} aria-label={title} {...layout}><CaseReadings rows={rows} patient={patient}>
     {book.current&&<ReviewLog s={book.current}/>}<a className={css.textLink} href={screenPath('TW-1',demo)}>Review this case’s scan series →</a>
-  </CaseReadings></section>;
+  </CaseReadings>{tail}</section>;
   return <section className={css.pane} aria-label={title} {...layout}>
     {!toolsElsewhere&&patient?.screens.includes(screen.code)&&(screen.code==='FI-9'||screen.code==='FI-10')&&<StructureTools screen={screen.code} caseId={patient.slug}/>}
     <div className={css.instrument}><span className={css.light}/><span>Record / {patient?.patient??screen.name}</span></div>
@@ -88,6 +89,7 @@ export function RecordPane({screen,patient,layout,toolsElsewhere=false}:{screen:
     {screen.code!=='SY-1'&&note&&<p>{note}</p>}
     {screen.code==='PL-7'&&patient?.data==='calloway'&&patient.slug===screen.case&&<RingSchematic count={recordedRingCount()}/>}
     {screen.code==='PL-2'&&patient?.data==='wren'&&<><button className={css.textLink} aria-expanded={detail} onClick={()=>setDetail(!detail)}>{detail?'Hide line detail':'Inspect the lines'} <span>{detail?'−':'+'}</span></button>{detail&&<dl>{config.cases.wren.plans.v2.lineList.map(l=><div key={l.name}><dt>{l.name}</dt><dd>{l.length.value} {l.length.unit} · {l.place}</dd></div>)}</dl>}</>}
+    {tail}
   </section>;
 }
 // `sheet`: below the medium breakpoint the list stands in the sheet, whose heading
@@ -108,6 +110,17 @@ function Cases({find,play,sheet=false}:{find:boolean,play:()=>void,sheet?:boolea
     {!list.length&&<p role="status">No cases match these filters. <button onClick={()=>{setGroup('all');setKind('all');setStatus('all');setQuery('')}}>Clear filters</button></p>}
   </section>;
 }
+// The pinned foot in a short wide window. Lead, 6 December 2026: 5:31 AM MT, "yes in principle, for wide windows under
+// 940 high only; at 940 and above it stays where the approved picture has it"; 6:10 AM MT, "YES: Working copy out of
+// the pinned foot in wide windows under 940 high"; 6:56 AM MT, "Model limits" goes with it: "the foot keeps the act
+// (Run it, Safety check); what explains goes with the pane." This reads the height alone; the room asks it together
+// with the wide band. It is asked as "not at least 940", so a window a fraction of a pixel under 940 is under it.
+// Without a browser (the first document, CPU tests) the window is not short, which is the approved picture.
+export const footWholeFromPx=940;
+const shortQuery=()=>typeof window!=='undefined'&&typeof window.matchMedia==='function'?window.matchMedia('(min-height:'+footWholeFromPx+'px)'):null;
+const watchShort=(notify:()=>void)=>{const m=shortQuery();m?.addEventListener('change',notify);return()=>m?.removeEventListener('change',notify)};
+const readShort=()=>{const m=shortQuery();return !!m&&!m.matches};
+const useShortWindow=():boolean=>useSyncExternalStore(watchShort,readShort,()=>false);
 export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previousStage}:Props) {
   const available=p?screens.filter(x=>p.screens.includes(x.code)):screens.filter(x=>!x.case);
   const stage=(g:string)=>config.groups.find(x=>x.code===g)?.lights;
@@ -128,7 +141,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const [stack,setStack]=useState<Open[]>(isList?[{id:board.id,kind:'main'}]:[{id:left.id,kind:'supporting'},{id:right.id,kind:'main'}]);
   // Chips this screen always shows: Demo data, and the working-copy summary on the demo case.
   const tools=p?.slug===demo.slug&&!dockedTools;
-  const band=useBand(),[wings,setWings]=useState<HTMLDivElement|null>(null);
+  const band=useBand(),short=useShortWindow(),[wings,setWings]=useState<HTMLDivElement|null>(null);
   useSheetFit(wings,band==='sheet');
   useWingFit(wings,wave);
   const {panels,chips,closed}=arrange(stack,band,config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
@@ -193,12 +206,19 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // before the fold chips and ending against them, and the panel has no foot. At wide the
   // foot stays in the panel.
   const footInRow=band==='medium'&&!isList;
-  const footItems=<>{links}{limits}{tools&&<SessionTools screen={s} inPanel={!footInRow}/>}</>;
+  // In a wide window under 940 high, with the main panel open, what explains leaves the pinned foot and ends the box
+  // that scrolls in that panel: the working copy, then Model limits last. The foot keeps the screen's two links. At 940
+  // and above, in the medium room and where the panel is folded, the foot is as it was.
+  const copy=tools&&<SessionTools screen={s} inPanel={!footInRow}/>;
+  const explainsInPane=band==='wide'&&short&&!isList&&!!rightShown;
+  const footItems=<>{links}{!explainsInPane&&limits}{!explainsInPane&&copy}</>;
+  const tail=explainsInPane?<>{copy}{needsLimits&&<a className={css.limitsLink} data-pane-limits="true" href={screenPath('SY-1',p)}>Model limits</a>}</>:undefined;
   const panelFoot=footInRow?undefined:<div className={css.panelFoot}>{footItems}</div>;
   const onLeft=!rightShown,leftHead=onLeft?panelHead:undefined,leftFoot=onLeft?panelFoot:undefined;
   const caseHome=s.code==='FI-1'&&p?.slug===demo.slug&&band==='wide';
-  const viewList=<div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>;
   const leftCaliper=s.code==='FI-10'&&band==='wide'&&!!leftShown&&!!rightShown&&p?.screens.includes(s.code);
+  const viewLinks=groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>);
+  const viewList=<div className={css.navList} data-structure-links={leftCaliper||undefined}>{leftCaliper?<div>{viewLinks}</div>:viewLinks}</div>;
   const viewsPane=leftShown&&<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown} data-room-glass={caseHome?undefined:'left'}>{leftHead}{caseHome?<CaseStory patient={p!}>{viewList}</CaseStory>:s.code==='HO-2'&&p?.slug===demo.slug&&rightShown?<details data-sheet-nav="true"><summary>Handoff views</summary>{viewList}</details>:<><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>{viewList}</>}
     {leftFoot}</aside>;
   return <>
@@ -213,9 +233,9 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
         {boardShown&&<div className={css.caseBoard} id={placeId(board.id)} data-panel-place="true" data-pointer-glass="true" {...boardShown} data-room-glass="board">{panelHead}<Cases key={s.code} find={s.code==='IN-3'} play={play}/></div>}</>:
       <div className={css.wings} ref={setWings} data-case-home={caseHome||undefined}>
         {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...(onLeft?leftShown:{})}>{leftHead}<Layers layout={onLeft?undefined:leftShown}/>{leftFoot}</div>:leftCaliper?
-          <div style={{display:'grid',gap:12}}>{viewsPane}<StructureTools screen={s.code} caseId={p!.slug} glass/></div>:viewsPane)}
+          <div className={structure.stack} data-structure-stack="true">{viewsPane}<StructureTools screen={s.code} caseId={p!.slug} glass/></div>:viewsPane)}
         <Stage mark useSlot={slot} code={s.code} state={s.heartState}/>
-        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true" {...rightShown} data-room-glass={wave||caseHome||(working&&s.code==='HO-2')?undefined:'right'}>{panelHead}{wave?<Findings patient={p!}/>:working?<SessionPanel screen={s} headed/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} toolsElsewhere={leftCaliper}/>}{panelFoot}</div>}
+        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true" {...rightShown} data-room-glass={wave||caseHome||(working&&s.code==='HO-2')?undefined:'right'}>{panelHead}{wave?<Findings patient={p!} tail={tail}/>:working?<SessionPanel screen={s} headed tail={tail}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} toolsElsewhere={leftCaliper} tail={tail}/>}{panelFoot}</div>}
         {caseHome&&<StudyEntrances patient={p!}/>}
       </div>}
       {wave?<WaveTransport/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}

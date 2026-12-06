@@ -33,6 +33,9 @@
 .tools{border-top:1px solid var(--line);margin:16px 0 0;color:var(--muted);font-size:max(14px,var(--text-min))}.tools summary{color:var(--ink)}
 .tools summary span{color:var(--muted);padding-left:10px;font-size:max(13px,var(--text-min))}.tools>div{display:flex;gap:8px;flex-wrap:wrap}.tools p{max-width:65ch}
 .tools button:disabled,.panel button:disabled{opacity:.5;cursor:default}
+/* Model limits where it ends a pane's scroll (a wide window under 940 high; src/app/Workspace.tsx): the foot's link,
+   at the pane's right edge, one touch high. */
+a[data-pane-limits]:any-link{display:flex;align-items:center;justify-content:flex-end;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
 @media(min-width:1440px) and (min-height:1080px){
   /* Let the existing help sentence use the spare width before the action row.
      No fixed height or nowrap: enlarged text can still wrap and scroll. */

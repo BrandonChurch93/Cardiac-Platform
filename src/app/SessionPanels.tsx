@@ -80,7 +80,8 @@ export const hasWorkingPanel=(code:string)=>['TW-1','TW-2','TW-3','TW-4','PL-1',
 // eyebrow and heading (the room from the medium breakpoint up). There, on the two
 // screens whose panel scrolls inside itself (PL-4 and TW-4), the card does not repeat
 // them (the lead's ruling C (i), 6:42 PM MT, 4 December 2026).
-export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout?:Marker,headed?:boolean}){
+// `tail`: what the room puts last in this panel's box that scrolls (the working copy, in a short wide window).
+export function SessionPanel({screen,layout,headed=false,tail}:{screen:Screen,layout?:Marker,headed?:boolean,tail?:React.ReactNode}){
   const {book,dispatch,phoneChart}=useContext(CaseContext);const s=book.current,code=screen.code;
   const bare=code==='HO-2'||headed&&(code==='PL-4'||code==='TW-4');
   // A figure is never taller than the window it scrolls in: in the room this panel is that window.
@@ -121,5 +122,5 @@ export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout?
           {code==='HO-1'&&s.selected!==approvedPlan&&<p>Only the approved recorded version can be signed for handoff.</p>}</>}
       </>}{code==='HO-3'&&<details className={css.disclosure}><summary data-guide-target="recorded-delivery">Inspect recorded delivery</summary><p>{recordSig('plan-confirmed').what} · {recordSig('plan-confirmed').who} · {recordSig('plan-confirmed').when}</p><p>{recordSig('plan-signed').what} · {recordSig('plan-signed').who} · {recordSig('plan-signed').when}</p><p>{receivedLabel()} · {w.handoff.sent.value}</p><p>Historical demo record only. Playback does not fill the form, create a file or send anything.</p></details>}</>;
   }
-  return <section ref={pane} className={room.pane+' '+css.panel} aria-label={title} {...layout}>{!bare&&<><div className={room.instrument}><span className={room.light}/>Working copy / {screen.name}</div><h2>{title}</h2></>}{content}</section>;
+  return <section ref={pane} className={room.pane+' '+css.panel} aria-label={title} {...layout}>{!bare&&<><div className={room.instrument}><span className={room.light}/>Working copy / {screen.name}</div><h2>{title}</h2></>}{content}{tail}</section>;
 }

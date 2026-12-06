@@ -27,7 +27,7 @@ const conditions=[...new Set(files('src').flatMap(file=>{
 // 5 December 2026 the reader is src/ui/media-condition.ts, which decides `not` and brackets
 // as well: the medium band's condition is now written as "not the wide one".
 const holds=mediaHolds;
-const short=[[1440,900],[1600,900],[1920,800]],stays=[[1672,941],[1920,1080]];
+const short=[[1440,839],[1600,800],[1920,800]],stays=[[1440,840],[1512,860],[1440,900],[1600,900],[1672,941],[1920,1080]];
 
 it('reads the two numbers from config',()=>{
   expect(bound).toBeGreaterThan(0);
@@ -63,6 +63,11 @@ it('asks the browser for the same band the arithmetic gives',()=>{
 // 195 px and 181 px of the card below the pane's edge where one column leaves 378 px and
 // 357 px (author's smoke, built). It changes the columns inside one panel, not the arrangement.
 const twoColumns='(min-width:1800px)';
+// The second condition that is let off, by name: the Cases arc. By the lead's word of 7:52 AM MT, 6 December 2026
+// (quoted in src/ui/wide-pair.test.ts), the arc shows from the wide width and from 940 high; under that height Cases
+// shows the travelling rail in the wide room. It has a floor of its own above the wide line; src/ui/wide-pair.test.ts
+// says why and holds that floor to the Cases board's own figure.
+const arc='(min-width:1440px)and(min-height:940px)';
 
 it('styles a short wide window as the widest medium window of its height',()=>{
   expect(conditions.length).toBeGreaterThan(10);
@@ -72,7 +77,7 @@ it('styles a short wide window as the widest medium window of its height',()=>{
   const differs:string[]=[];
   for(const condition of conditions)
     for(const w of [wide,1600,1672,1799,1800,1920,2560])
-      for(const h of [600,800,900,bound-1])
+      for(const h of [600,800,bound-1])
         if(holds(condition,w,h)!==holds(condition,wide-1,h)&&!differs.includes(condition))differs.push(condition);
   expect(differs).toEqual([twoColumns]);
 });
@@ -84,7 +89,15 @@ it('keeps the wide styles from the configured height up',()=>{
   // Each holds at the configured height wherever it holds one pixel under the wide size's own
   // height: the bound is the configured one, not a larger one. (A condition with a height of
   // its own at the wide size, for one arrangement there, holds at neither.)
-  for(const c of wideOnly)for(const w of [wide,1672,1800,1920])expect(holds(c,w,bound),c+' at '+w+'x'+bound).toBe(holds(c,w,tall-1));
+  for(const c of wideOnly.filter(c=>c!==arc))for(const w of [wide,1672,1800,1920])expect(holds(c,w,bound),c+' at '+w+'x'+bound).toBe(holds(c,w,tall-1));
+  // The arc's let-off is one condition, written once among all the sheets under src, in one file, and nothing else is let off.
+  const arcIn=files('src').flatMap(file=>Array.from({length:readFileSync(file,'utf8').replace(/\s+/g,'').split('@media'+arc+'{').length-1},()=>file));
+  expect(arcIn).toEqual([join('src','app','CaseRail.module.css')]);
+  // It holds at no window under the wide line: it can take the arc from a wide room, and can add nothing to a medium one.
+  for(const w of [bp.medium,wide-1,wide,1600,1920,2560])for(const h of [300,600,bound-1,bound,900,939,940,4000])
+    if(bandOf(w,bp,h)!=='wide')expect(holds(arc,w,h),arc+' at '+w+'x'+h).toBe(false);
+  // And it holds at the kit's wide size, so the let-off can never hide the arc going missing from the approved frame.
+  expect(holds(arc,config.layout.sizes.wide.width,config.layout.sizes.wide.height)).toBe(true);
   expect(wideOnly.some(c=>holds(c,wide,bound))).toBe(true);
   // And the medium band's own conditions let go there.
   const mediumOnly=conditions.filter(c=>holds(c,wide,bound-1)&&!holds(c,wide,bound));

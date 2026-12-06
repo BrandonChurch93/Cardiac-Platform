@@ -1,0 +1,35 @@
+/* Only the two cards together. Measure against the wing row, not the viewport:
+   its header and beat have already taken their space. Keep the existing centre
+   and natural dimensions when neither card needs to give up any height. */
+:global(main[data-room][data-screen="FI-10"]) > div > .stack[data-structure-stack] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100% - 32px);
+}
+.stack > aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: clip;
+}
+.stack > aside > :not([data-structure-links]), .stack > [data-atlas-tool-glass] { flex: none; }
+.stack [data-structure-links] {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  /* Room for the focus edge at either scroll limit, including fractional
+     CSS-pixel origins. Compensate outside the list to keep roomy rows still. */
+  padding-block: 2px;
+  margin-block: -2px;
+  scroll-padding-block: 2px;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  /* The current measuring view ends this list. Start at its end without
+     scrolling a page ancestor or stealing focus. Only the single enclosing
+     block is end-aligned: the links stay in native reading and Tab order. */
+  display: flex;
+  flex-direction: column-reverse;
+}
+.stack [data-structure-links] > div { flex: none; }
+.stack [data-structure-links] a:focus-visible { outline-offset: -2px; }

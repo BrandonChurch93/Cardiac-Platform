@@ -68,7 +68,7 @@
 }
 /* At smaller desktop widths the cards travel on their original interactive
    rail. At a generous reading size, the whole arc is the default view. */
-@media (min-width: 1680px) and (min-height: 940px) {
+@media (min-width: 1440px) and (min-height: 940px) {
   main[data-screen="IN-2"][data-room] > [data-panel-place]:has(.rail) { width: 72%; }
   .rail.rail { --arc-overview: 1; --arc-gap: 6px; padding: 12px 3px 30px; scrollbar-width: none; }
   .rail:not([data-reading]) {
@@ -92,7 +92,7 @@
     display: flex; align-items: flex-start; justify-content: center;
   }
   .rail .specimen img {
-    width: 132px; max-width: none; flex: none; height: 132px;
+    width: min(132px,105.6%); max-width: none; flex: none; height: auto; aspect-ratio: 1;
     margin-top: -13px; object-fit: contain;
   }
   .rail .identity { order: 3; justify-content: center; margin: 6px 0 4px; }

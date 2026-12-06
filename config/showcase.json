@@ -5235,7 +5235,7 @@
     ]
   },
   "layout": {
-    "about": "limits are the layout rules in words; keys names the numbers each is measured by. panel.farEdgeRatio is the allowed range, lowest then highest, of a side panel's far edge over its near edge. text.minCapShare is the height of a capital letter as a share of the screen's height. sizes are the fixed sizes every screen is checked at, in CSS pixels. A width at or above breakpoints.wide is wide; from breakpoints.medium up to that is medium; below it panels are flat sheets. text.capitalWords are the only words the product writes wholly in capitals; any other word in capitals is a fault. breakpoints.wideMinHeight is a stand-in: a window at least breakpoints.wide across but shorter than this many pixels takes the medium arrangement; 940 keeps a window of K1's size, 1672 by 941, wide. phone.beatScaleMinPx is the least width, in CSS pixels, of the time scale in the heartbeat line, PROVISIONAL at 88; where the line cannot hold both that and the resting rate's words, the words are not drawn.",
+    "about": "limits are the layout rules in words; keys names the numbers each is measured by. panel.farEdgeRatio is the allowed range, lowest then highest, of a side panel's far edge over its near edge. text.minCapShare is the height of a capital letter as a share of the screen's height. sizes are the fixed sizes every screen is checked at, in CSS pixels. A width at or above breakpoints.wide is wide; from breakpoints.medium up to that is medium; below it panels are flat sheets. text.capitalWords are the only words the product writes wholly in capitals; any other word in capitals is a fault. breakpoints.wideMinHeight: a window at least breakpoints.wide across but shorter than this many pixels takes the medium arrangement; 840 is the least height at which PL-4's answer stands whole above the fold at every width from breakpoints.wide up (measured 6 December 2026; it binds from 1796 to 1799 wide), and it keeps a window of K1's size, 1672 by 941, wide. phone.beatScaleMinPx is the least width, in CSS pixels, of the time scale in the heartbeat line, PROVISIONAL at 88; where the line cannot hold both that and the resting rate's words, the words are not drawn.",
     "limits": [
       {
         "id": "stage",
@@ -5358,7 +5358,7 @@
     "breakpoints": {
       "wide": 1440,
       "medium": 1024,
-      "wideMinHeight": 940
+      "wideMinHeight": 840
     },
     "phone": {
       "heartTopShare": 0.55,

@@ -15,7 +15,7 @@ const w=config.cases.wren;
 export const layerNames=['Wave','Scar','Channels','Vessels','Fat'];
 function control(detail:Record<string,unknown>){document.getElementById('priorbeat-heart')?.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}))}
 export {LayerIcon,Layers} from './LayerPanel';
-export function Findings({patient,layout}:{patient:Case,layout?:Marker}) {
+export function Findings({patient,layout,tail}:{patient:Case,layout?:Marker,tail?:React.ReactNode}) {
   const channel=w.channels[0];
   const items=[
     ['Pumping strength',display(w.patient.pumpingStrength)],['Scar',display(w.scar.total)],['Dense scar',display(w.scar.denseScar)],['Border zone',display(w.scar.borderZone)],
@@ -23,7 +23,7 @@ export function Findings({patient,layout}:{patient:Case,layout?:Marker}) {
     ['Speed in channel',display(w.speeds.channel1)],['Thinnest wall',display(w.wall.thinnest)],['Recorded rhythm',display(w.patient.badRhythmBeatLength)],['Nearest artery',display(w.safety.nearestArtery)]
   ];
   const sig=w.signoffs.find(s=>s.id==='twin-signed')!;
-  return <section className={css.findings} aria-label="Wave findings" {...layout}><div className={css.instrument}>Twin record / Rhythm</div><h2>Findings</h2><dl>{items.map(([a,b])=><div key={a} data-highlight={a===channel.name} data-hairline-source={a===channel.name?hairlineSource(channel):undefined}><dt>{a}</dt><dd>{b}</dd></div>)}</dl><footer><span>{sig.what} · {sig.who}</span><a href={screenPath('SY-1',patient)}>Model limits</a></footer></section>;
+  return <section className={css.findings} aria-label="Wave findings" {...layout}><div className={css.instrument}>Twin record / Rhythm</div><h2>Findings</h2><dl>{items.map(([a,b])=><div key={a} data-highlight={a===channel.name} data-hairline-source={a===channel.name?hairlineSource(channel):undefined}><dt>{a}</dt><dd>{b}</dd></div>)}</dl><footer><span>{sig.what} · {sig.who}</span><a href={screenPath('SY-1',patient)}>Model limits</a></footer>{tail}</section>;
 }
 // A deliberately schematic signal, not a medical trace or a simulated case result.
 // One trace for both bottom lines, made from the heart's own beat (beat-trace.ts): the small wave where the upper chambers
