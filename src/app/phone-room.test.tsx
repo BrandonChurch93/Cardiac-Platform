@@ -408,7 +408,7 @@ it('gives the list\'s head row to the sheet\'s heading: the day, Play the case a
   expect(rules).toMatch(/span\[data-case-count\]\{position:absolute;top:0;right:0/);
   // At the medium breakpoint and wider the list keeps its head row.
   const workspace=readFileSync(new URL('./Workspace.tsx',import.meta.url),'utf8');
-  expect(workspace).toMatch(/function Cases\(\{find,play,head,sheet=false\}/);
+  expect(workspace).toMatch(/function Cases\(\{find,play,sheet=false\}/);
   expect(count(workspace,/<Cases [^>]*\bsheet\/>/g)).toBe(1);
   expect(workspace).toMatch(/\{!sheet&&<div className=\{css\.boardHead\}>/);
 });
