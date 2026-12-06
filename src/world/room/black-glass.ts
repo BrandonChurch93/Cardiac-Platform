@@ -9,11 +9,11 @@ export function blackGlassRig(scene:T.Scene){
   const mount=new T.Group(),environment=studio(T,true),lights=new Set<T.Light>();
   let prior:typeof scene.environment=null;
   mount.name='FI-4 amber softboxes';mount.visible=false;scene.add(mount);
-  // Both sources rake from above and behind. No material, scar-state or
-  // camera-dependent exceptions: the same physical pair lights the mirror.
+  // Both sources rake from above and behind; the same rig lights the mirror.
+  let right:T.DirectionalLight|undefined,rightPower=0;
   for(const [x,y,z,power,color] of [[-98,66,-86,5.5,0xff4606],[82,45,-97,2.975,0xff630c]]){
     const light=new T.DirectionalLight(color,power);light.position.set(x,y,z);
-    light.name='Amber grazing light';mount.add(light,light.target);lights.add(light);
+    light.name='Amber grazing light';mount.add(light,light.target);lights.add(light);if(x>0){right=light;rightPower=power;}
   }
   function show(visible:boolean){
     if(mount.visible===visible)return;
@@ -21,13 +21,23 @@ export function blackGlassRig(scene:T.Scene){
     else if(scene.environment===environment)scene.environment=prior;
     mount.visible=visible;
   }
-  return {mount,lights,show,dispose(){show(false);scene.remove(mount);for(const l of lights)l.dispose();environment.dispose();}};
+  // The right rake catches the open section's striations. Keep the left
+  // source and studio, and restore the right one as soon as the section closes.
+  function section(open:boolean){if(right)right.intensity=open?0:rightPower;} // same shader light count on either side of the cut
+  return {mount,lights,show,section,dispose(){show(false);scene.remove(mount);for(const l of lights)l.dispose();environment.dispose();}};
 }
+
+export const blackGlassVertex=`
+uniform mat4 reflectionVP;
+varying vec3 worldP;varying vec4 mirrorClip,roomClip;
+void main(){vec4 p=modelMatrix*vec4(position,1.);worldP=p.xyz;
+  mirrorClip=reflectionVP*p;roomClip=projectionMatrix*viewMatrix*p;gl_Position=roomClip;}`;
 
 export const blackGlass=`
 uniform sampler2D heartMap;uniform vec2 texel,tipXZ;uniform float floorY,unit;
 uniform vec4 poolRing;uniform vec3 poolReference;
-varying vec3 worldP;varying vec4 mirrorClip;
+uniform vec2 glassClip;
+varying vec3 worldP;varying vec4 mirrorClip,roomClip;
 void main(){
   if(mirrorClip.w<=0.)discard;
   vec2 uv=mirrorClip.xy/mirrorClip.w*.5+.5;
@@ -51,6 +61,13 @@ void main(){
     pool=(ref-poolRing.xy)/poolRing.zw;
   }
   float rr=dot(pool,pool),support=1.-smoothstep(.20,1.,rr);
+  // The reflected clipped outer shell lacks the section face and reads as
+  // detached below the ring. Leave contact radiance only on the wetted area.
+  if(glassClip.x>0.)r*=support;
+  // End the image before the directory transport, not behind its buttons.
+  // This is the current view, not the fixed-world reference used for the ring.
+  float down=.5-.5*roomClip.y/roomClip.w;
+  r*=1.-smoothstep(glassClip.y-.018,glassClip.y,down);
   float diffuse=exp(-rr*2.8)*support,focus=exp(-rr*14.)*support;
   // No base colour or base alpha, nor any periodic shading: empty glass adds
   // neither light nor a charcoal screen over the existing room.

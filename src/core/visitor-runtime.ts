@@ -4,7 +4,7 @@ import {SceneCore} from './SceneCore';
 import type {makeAtlasWith} from '../world/heart/atlas-scene';
 import {createHeartFloor} from '../world/room/heart-floor';
 import {blackGlassScreen} from '../world/room/black-glass';
-import {paintedRing,type RingFootprint} from '../world/room/black-glass-fit';
+import {directoryReflectionEnd,paintedRing,type RingFootprint} from '../world/room/black-glass-fit';
 import {installCaseAtlasSource} from './caseAtlasPreview';
 import {cardsFailed,cardsOwed as cardsAreOwed,whenCardClaims} from './case-atlas-words';
 import {isFloorRoute, visitorFloorPass} from './visitorFloor';
@@ -107,8 +107,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   const plane=caseSurface();plane.route({},asked,undefined,true);
   let planeClock=()=>0,handOnPlane=()=>false;
   const floorEligible=()=>isFloorRoute(asked.screen,asked.section);
-  let ringDue=true,ringFit:RingFootprint|null=null;
-  const currentRing=()=>{if(ringDue){ringFit=paintedRing(host);ringDue=false;}return ringFit;};
+  let ringDue=true,ringFit:RingFootprint|null=null,reflectionEnd=2;
+  const currentRing=()=>{if(ringDue){ringFit=paintedRing(host);reflectionEnd=directoryReflectionEnd(host);ringDue=false;}return ringFit;};
   // Where the heart is now: the application, the live section of the site, or the rest of the site (src/core/heart-zoom.ts). It
   // decides what a finger and the wheel do, and what the browser may do with a finger on the canvas (`touch-action`).
   const place=()=>heartPlace(asked.screen,asked.section);
@@ -122,7 +122,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   let chapterHeld=()=>false;
   const core=new SceneCore(canvas,(t,scene,cfg,options)=>{
     const atlas=makeAtlasHeart(t,scene,cfg,options);
-    const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ,()=>blackGlassScreen(asked.screen,asked.section),currentRing),floorEligible);
+    const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ,()=>blackGlassScreen(asked.screen,asked.section),currentRing,()=>reflectionEnd),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
     const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
     return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked,{plane,ms:()=>planeClock(),hand:()=>handOnPlane()}),config.heart.beat.restBpm,()=>chapterHeld());
