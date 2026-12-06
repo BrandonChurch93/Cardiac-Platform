@@ -38,19 +38,22 @@ page.on('response',r=>{requests.count++;const t=r.request().resourceType();reque
   if(r.status()>=400)trouble.push({at:where,kind:'status '+r.status(),text:short(r.url())});});
 await page.addInitScript(()=>{
   const N=window.Worker;window.__workers=[];
-  window.Worker=class extends N{constructor(u,o){super(u,o);const rec={url:decodeURIComponent(String(u)),messages:0,errors:0,ended:false};window.__workers.push(rec);this.__rec=rec;
+  window.Worker=class extends N{constructor(u,o){super(u,o);const rec={url:decodeURIComponent(String(u)),made:performance.now(),messages:0,errors:0,ended:false};window.__workers.push(rec);this.__rec=rec;
     this.addEventListener('message',()=>rec.messages++);this.addEventListener('error',()=>rec.errors++);}
     terminate(){if(this.__rec&&!this.__rec.messages)this.__rec.ended=true;return super.terminate();}};
 });
 const workerName=u=>u.match(/assets\/([A-Za-z.-]+?)-[A-Za-z0-9_-]{8}\.js/)?.[1]??u.slice(0,60);
 const workersSeen={};
+// A worker is "neither" only if it is at least as old as the wait given to it and has neither answered, failed nor been
+// ended; one made later than that is "too young to say" (the wait below returns at once while no worker exists yet).
+const WORKER_WAIT=6000;
 // Each record of a worker lives in its document; count it once, when the document is about to be left or read.
 const tallyWorkers=async()=>{
   await page.waitForLoadState('networkidle',{timeout:8000}).catch(()=>{});
-  await page.waitForFunction(()=>(window.__workers??[]).every(w=>w.messages>0||w.errors>0||w.ended),null,{timeout:6000}).catch(()=>{});
-  for(const w of await page.evaluate(()=>{const list=window.__workers??[];window.__workers=[];window.__tallied=(window.__tallied??[]).concat(list);return list;})){
-  const k=workerName(w.url),r=workersSeen[k]??={started:0,answered:0,endedByThePageBeforeAnAnswer:0,neither:0,errors:0,by:new Set()};
-  r.started++;if(w.messages>0)r.answered++;else if(w.ended)r.endedByThePageBeforeAnAnswer++;else r.neither++;r.errors+=w.errors;r.by.add(w.url.startsWith('data:text/javascript,import ')?'data: module worker importing the file':short(w.url).slice(0,80));}
+  await page.waitForFunction(()=>(window.__workers??[]).every(w=>w.messages>0||w.errors>0||w.ended),null,{timeout:WORKER_WAIT}).catch(()=>{});
+  for(const w of await page.evaluate(()=>{const list=window.__workers??[];window.__workers=[];window.__tallied=(window.__tallied??[]).concat(list);const now=performance.now();return list.map(w=>({...w,ageMs:Math.round(now-w.made)}));})){
+  const k=workerName(w.url),r=workersSeen[k]??={started:0,answered:0,endedByThePageBeforeAnAnswer:0,tooYoungToSay:0,neither:0,errors:0,by:new Set()};
+  r.started++;if(w.messages>0)r.answered++;else if(w.ended)r.endedByThePageBeforeAnAnswer++;else if(w.ageMs<WORKER_WAIT){r.tooYoungToSay++;(r.tooYoungAt??=[]).push(short(page.url())+' before: '+where+', '+w.ageMs+' ms old');}else{r.neither++;(r.neitherAt??=[]).push(short(page.url())+' before: '+where+', '+w.ageMs+' ms old');}r.errors+=w.errors;r.by.add(w.url.startsWith('data:text/javascript,import ')?'data: module worker importing the file':short(w.url).slice(0,80));}
 };
 const see=()=>page.evaluate(()=>({href:location.href,path:window.__pbHost?.path()??null,title:document.title,h1:document.querySelector('h1')?.textContent?.trim().slice(0,80)??null,
   meta:document.querySelector('meta[name="priorbeat-route"]')?.content??null,notFound:/Screen not found/i.test(document.body.innerText),
@@ -174,7 +177,7 @@ console.log('addresses opened by address: '+report.pages.length+'; not as they s
 console.log('link, Back and Forward tried from: '+report.pages.filter(p=>p.link).length+'; no link found on: '+report.pages.filter(p=>!p.link).length+'; not as they should be: '+badMoves.length+(badMoves.length?' ('+badMoves.map(p=>p.url).join(', ')+')':''));
 console.log('further links taken and left by Back: '+more.length+'; not as they should be: '+more.filter(m=>!m.good||!m.back||m.astray.length).length);
 console.log('site: '+JSON.stringify(report.site));console.log('entry: '+JSON.stringify(report.entry));
-console.log('application addresses reached by a link: '+report.reachedByLink.length+(first?'':' of '+(app.length+1)+'; not reached by a link: '+report.notReachedByLink.length));
+console.log('application addresses reached by a link: '+report.reachedByLink.length+(first?'':' of '+app.length+'; not reached by a link: '+report.notReachedByLink.length));
 console.log('reloads at an address reached by a link: '+report.reloads.length+'; not as they should be: '+report.reloads.filter(r=>!r.settled||!r.sameAddress||r.notFound||r.linksAstray.length).length+' ('+report.reloads.map(r=>r.section+' '+r.path).join(', ')+')');
 console.log('heart on the site: '+JSON.stringify(report.heart.site)+'; pages with a canvas: '+report.pages.filter(p=>p.heart).length+', with tissue on 2% or more of it: '+report.pages.filter(p=>p.heart&&p.heart.share>=0.02).length);
 console.log('workers: '+JSON.stringify(report.workers));
