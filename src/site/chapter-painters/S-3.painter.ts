@@ -10,8 +10,14 @@ const samples=160;
 const whole=samples+1;
 export function station(p:number){
   if(p<.08)return Math.round(whole+(Math.round(samples*.97)-whole)*Math.max(0,p)/.08);
-  if(p<=.85)return Math.round(samples*(.97-.31*Math.max(0,Math.min(1,(p-.08)/.76))));
-  const u=Math.min(1,(p-.85)/.135),deep=Math.round(samples*.66);
+  if(p<=.685){
+    // Keep the entrance and the .54 poster. Advance the remaining opening
+    // smoothly so the deepest physical section is reached by .675.
+    const t=Math.max(0,Math.min(1,(p-.54)/(.675-.54)));
+    const opening=p+(.84-.675)*t*t*(3-2*t);
+    return Math.round(samples*(.97-.31*Math.min(1,(opening-.08)/.76)));
+  }
+  const u=Math.min(1,(p-.685)/.30),deep=Math.round(samples*.66);
   return Math.round(deep+(whole-deep)*u*u*(3-2*u));
 }
 
