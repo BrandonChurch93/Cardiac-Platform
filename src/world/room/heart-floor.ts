@@ -20,17 +20,26 @@ varying vec3 worldP;varying vec4 mirrorClip;
 // Recover actual reflecting tissue height from the mirror's hardware depth.
 // The farther the light travelled from the tissue to the receiver, the more
 // the rough, dark finish absorbs it. The fade is in mm, not screen rows.
-vec4 tap(vec2 uv,vec2 offset,float w){
-  uv+=offset*texel;
+vec4 returned(vec2 uv){
   if(any(lessThanEqual(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return vec4(0.);
   float z=texture2D(heartDepth,uv).r;if(z>=1.)return vec4(0.);
   vec4 h=inverseVP*vec4(uv*2.-1.,z*2.-1.,1.);
   vec3 hit=h.xyz/h.w; float rise=(hit.y-floorY)/unit;
   if(rise<0.)return vec4(0.);
   float range=length(hit-worldP)/unit;
-  float band=1.-smoothstep(6.,${RISE.toFixed(1)},rise);
-  float fall=exp(-range/45.)*band;
-  return vec4(texture2D(heartMap,uv).rgb,1.)*(fall*w);
+  float band=1.-smoothstep(3.,${RISE.toFixed(1)},rise);
+  float fall=exp(-range/27.)*band;
+  return vec4(texture2D(heartMap,uv).rgb,1.)*fall;
+}
+vec4 tap(vec2 uv,vec2 offset,float w){
+  // Filter returned light, not raw depth. Each colour comes from the centre
+  // of the texel whose depth admitted it; missing tissue contributes zero.
+  // The outer taps name the footprint edges. Set their interpolation centres
+  // one texel inward so reconstruction never widens the mirror's 2.4-texel reach.
+  vec2 center=sign(offset)*mix(abs(offset),max(abs(offset)-1.,0.),step(vec2(2.),abs(offset)));
+  vec2 px=uv/texel-.5+center,lo=(floor(px)+.5)*texel,f=fract(px);
+  return w*mix(mix(returned(lo),returned(lo+vec2(texel.x,0.)),f.x),
+               mix(returned(lo+vec2(0.,texel.y)),returned(lo+texel),f.x),f.y);
 }
 // Look straight up from this floor station at three physical heights. Reproject
 // into the existing reflected depth and accept only a nearby real underside.
@@ -57,14 +66,14 @@ void main(){
   if(mirrorClip.w<=0.)discard;
   vec2 uv=mirrorClip.xy/mirrorClip.w*.5+.5;
   float incidence=clamp(normalize(cameraPosition-worldP).y,0.,1.);
-  float grazing=.19+.42*pow(1.-incidence,3.);
+  float grazing=.15+.32*pow(1.-incidence,3.);
   // A rubbed finish spreads the reflected source along the floor; every
   // tap still needs a real tissue depth, never a painted halo or duplicate.
-  vec4 c=tap(uv,vec2(0.),.34);
-  c+=tap(uv,vec2(1.,0.),.13)+tap(uv,vec2(-1.,0.),.13);
-  c+=tap(uv,vec2(0.,1.),.13)+tap(uv,vec2(0.,-1.),.13);
-  c+=tap(uv,vec2(2.4,2.4),.035)+tap(uv,vec2(-2.4,2.4),.035);
-  c+=tap(uv,vec2(2.4,-2.4),.035)+tap(uv,vec2(-2.4,-2.4),.035);
+  vec4 c=tap(uv,vec2(0.),.20);
+  c+=tap(uv,vec2(1.,0.),.14)+tap(uv,vec2(-1.,0.),.14);
+  c+=tap(uv,vec2(0.,1.),.14)+tap(uv,vec2(0.,-1.),.14);
+  c+=tap(uv,vec2(2.4,2.4),.06)+tap(uv,vec2(-2.4,2.4),.06);
+  c+=tap(uv,vec2(2.4,-2.4),.06)+tap(uv,vec2(-2.4,-2.4),.06);
   float contact=0.;
   if(distance(worldP.xz,tipXZ)<30.*unit)contact=max(cover(2.),max(cover(5.),cover(9.)));
   if(max(c.a,contact)<1.e-7)discard;
