@@ -31,6 +31,7 @@ import {pointerRingScene} from './pointer-ring-scene';
 import {pointerLightScene} from './pointer-light-scene';
 import './pointer-light.css';
 import {tissueLayers} from './tissue-layers';
+import {visibleReplay} from './run-receipt';
 import {REASON_CLASS,type LayerReason} from './tissue-reasons';
 import {CARDS_FAULT_IMAGE,WAITS_CARDS,WAITS_PICTURE,waitsFor} from './ready-waits';
 import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-levels';
@@ -178,11 +179,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // `pictured`: the heart's first picture has been drawn. On a moving page that is when the element says `data-heart-ready`.
     let pictured=false;
     const wantsWave=()=>asked.screen==='FI-4'&&asked.heartState==='wave'&&!controls.state().layersOff.includes('Wave');
+    const planReplay=()=>visibleReplay(host,asked.screen,asked.caseId);
     // WHY NO LAYER IS DRAWN, as one code of the closed list in tissue-layers.ts; null when the last picture carried one. Read from
     // what is asked, what the glue can do and what the last picture was given: never from a mark on the page.
     const layerReason=():LayerReason|null=>{
       if(!tissue)return 'no-heart';
-      if(!wantsWave()&&!shownNames(layersWanted({state:asked.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
+      if(!wantsWave()&&!planReplay()&&!shownNames(layersWanted({state:asked.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
       if(!asked.caseId)return 'no-case';
       return tissue.cannot()??(wantsWave()?tissue.waveReason?.():null)??(layersDrawn?null:'not-drawn-yet');
     };
@@ -528,7 +530,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The layers as they stand at this picture's own time. The mark is written after the picture that carries them.
       // The exact simulation time used by the following draw, not the presentation/RAF clock.
       const beatMs=config.cases.wren.patient.beatLength.value;
-      const wave=wantsWave()?{ms:(frame()+within())*1000/config.film.fps%beatMs,changed:()=>{layersSettled=false;sayReady();}}:undefined;
+      const plan=planReplay()??undefined;
+      const wave=wantsWave()||plan?{ms:(frame()+within())*1000/config.film.fps%(plan?BEAT_LENGTH_MS:beatMs),plan,changed:()=>{layersSettled=false;sayReady();}}:undefined;
       const layersShown=tissue?.show(levels.at(pictureMs),asked.screen,wave)??'';layersSettled=!levels.moving(pictureMs);
       core.draw(frame(),within());picturesDrawn++;lampDirty=false;lampDrawn=clock();
       // The ring as this picture carries it: the mark and the readout say it; the gap to this picture's end is taken.
@@ -590,6 +593,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       prepareLayers();askLayers();
     };
     host.addEventListener('priorbeat:scene',beat);cleanup.push(()=>host.removeEventListener('priorbeat:scene',beat));beat();
+    const replayChanged=()=>{layersSettled=false;sayReady();};
+    host.addEventListener('priorbeat:plan-replay',replayChanged);cleanup.push(()=>host.removeEventListener('priorbeat:plan-replay',replayChanged));
     const ro=new ResizeObserver(fit);cleanup.push(()=>ro.disconnect());ro.observe(host);
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
     function tick(now:number){

@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useLayoutEffect,useReducer,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot,hydrateRoot} from 'react-dom/client';
-import {flushSync} from 'react-dom';
+import {createPortal,flushSync} from 'react-dom';
 import {config,guide,byCode,demo,resolveRoute,screens,sections,screenPath,word,type Route,type Section} from './routes';
 import {Story} from '../site/Story';
 import {Workspace} from './Workspace';
@@ -9,6 +9,7 @@ import {signed} from '../copy/record';
 import {CaseContext} from './SessionPanels';
 import {emptyBook,type Book} from './caseSession';
 import {wallBookReducer} from './wallPoint';
+import {bindReplay,planScreen,replayHeading,replayOf,runReceipts} from '../core/run-receipt';
 import {caseAtlasSource,flyCaseAtlas} from './caseAtlasFlight';
 import {chartScreenPoint,cuesFor,matchesGuidedChart,operate} from './guideActions';
 import {guideAim} from './guideAim';
@@ -111,6 +112,18 @@ export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:b
     const source=pendingFlight.current;pendingFlight.current=null;
     if(source&&heart.current)return flyCaseAtlas(source,heart.current);
   },[route,active]);
+  // The host outlives the right pane (especially its phone sheet). Bind to the
+  // committed book and route, not to the presence of a panel or its DOM text.
+  const runVersion=useSyncExternalStore(runReceipts.listen,runReceipts.snapshot,()=>0);
+  const lastStarted=useRef(0);
+  const replayScreen=route.kind==='screen'?route.screen.code:'';
+  const replay=planScreen(replayScreen)&&route.kind==='screen'&&route.patient?.slug===book.current?.caseId?replayOf(book.current,book.past).shown:null;
+  useLayoutEffect(()=>{
+    const h=heart.current;if(!h)return;
+    bindReplay(h,replayScreen,replay);
+    if(replay&&replay.id>lastStarted.current){lastStarted.current=replay.id;h.dispatchEvent(new CustomEvent('priorbeat:plan-start',{detail:replay.id}));}
+    return ()=>{bindReplay(h,replayScreen,null);};
+  },[replayScreen,replay,runVersion]);
   function play(){
     origin.current={book:currentBook.current,href:location.href};setIssue('');stepStart.current=null;
     remaining.current={index:0,ms:guide[0].ms,done:0};dispatch({type:'replay',code:guide[0].code});
@@ -172,6 +185,9 @@ export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:b
   const styles={...(route.kind==='screen'?{...controlMotion,'--control-fade':config.motion.reduced.fadeMs+'ms'}:{}),'--snap':config.motion.tokens['S-snap'].aboutMs+'ms','--ease':'cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')','--touch':config.layout.minTouchPx+'px','--text-min':textFloor(config.layout.text.minCapShare),[frameFloorVar]:frameFloor(config.layout.text.minCapShare),[glassWeightVar]:config.layout.text.weightOnGlass,[heartShareVar]:config.layout.phone.heartTopShare} as React.CSSProperties;
   return <CaseContext.Provider value={{book,dispatch,phoneChart:phone&&guideIndex<0,restoreBeforeGuide:origin.current?restoreBeforeGuide:undefined}}><div className={css.product} style={styles} onClick={click} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
     <div ref={surface} className={css.surface}>
+    {heart.current&&replay&&createPortal(<header data-plan-replay-header="" style={{position:'absolute',top:8,left:12,zIndex:1,pointerEvents:'none',color:'#f4eee5',background:'#24201fe8',padding:'5px 9px',borderRadius:3,fontSize:'max(12px,.78rem)',lineHeight:1.35}}>
+      {replayHeading(replay)}<br/><small>{replay.key.selection==='none'?'No-cut baseline':'Applied plan · blue cut'}</small>
+    </header>,heart.current.closest('[data-heart-stage]')??heart.current)}
     {route.kind==='site'?<Story nativeOpening={firstSite} active={active} slot={slot} open={chip=>openDialog('demo',chip)} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')+restart} screen={route.screen} patient={route.patient} dockedTools={!!handoffTools} slot={slot} open={openDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
     </div>
     {guideIndex>=0&&<><span aria-hidden="true" ref={pointer} className={css.guidePointer} {...fixed('chrome')}/><aside aria-label="Guided case" className={css.guide} {...fixed('chrome')}><div className={css.guideSteps}>{config.guidedCase.steps.map(s=><i key={s.n} data-complete={s.n<=guide[guideIndex].step.n}/>)}</div><span className={css.guideWords}>{guide[guideIndex].step.caption}<small>{playing?word('take-over'):issue||'You have control.'}</small></span><button onClick={()=>playing?setPlaying(false):issue?restoreStep():resume()}>{playing?'Pause':issue?'Restore step':word('resume')}</button><button aria-label="Exit guided case" onClick={()=>{setPlaying(false);setGuideIndex(-1);setIssue('')}}>×</button></aside></>}

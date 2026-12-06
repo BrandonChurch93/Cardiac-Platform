@@ -3,6 +3,8 @@ import {config,type Case} from './routes';
 import {control,heartHostId} from './sceneControls';
 import {BEAT_LENGTH_MS} from '../core/beat-length';
 import {followDrawn} from '../core/drawn-time';
+import {planScreen,visibleReplay} from '../core/run-receipt';
+import {reducedMotion} from '../core/reduced-motion';
 // The bottom line's one time axis: where the beat is, how fast it plays, whether
 // it runs. The trace, the scrubber, the play control and the readout in the sheet
 // all read this one state, and every change goes to the scene as the same event
@@ -100,10 +102,23 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
   };
 }
 export const useBeatState=(beat:Beat):BeatState=>useSyncExternalStore(beat.listen,beat.read,beat.read);
+export function hearPlanStart(host:HTMLElement,beat:Pick<Beat,'seek'|'play'>,reduce=reducedMotion){
+  const start=(event:Event)=>{
+    const {screen,case:caseId}=host.dataset;
+    if(!planScreen(screen)||!visibleReplay(host,screen,caseId)||beatHeld())return;
+    const receipt=visibleReplay(host,screen,caseId);
+    if(receipt?.id!==(event as CustomEvent<number>).detail)return;
+    if(reduce())beat.seek(config.cases.wren.playhead.position.value);
+    else{beat.seek(0);beat.play(true);}
+  };
+  host.addEventListener('priorbeat:plan-start',start);
+  return ()=>host.removeEventListener('priorbeat:plan-start',start);
+}
 // The one beat of a screen, for whichever bottom line the size mounts: made once per
 // case, stopped when the screen leaves. The line that mounts it starts it (BeatLine).
 export function useBeat(patient?:Case):Beat{
   const beat=useMemo(()=>createBeat(beatSetup(patient)),[patient?.slug]);
+  useEffect(()=>{const h=document.getElementById(heartHostId);if(h)return hearPlanStart(h,beat);},[beat]);
   useEffect(()=>()=>beat.stop(),[beat]);
   return beat;
 }

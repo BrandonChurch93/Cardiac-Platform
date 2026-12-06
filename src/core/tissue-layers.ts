@@ -6,7 +6,8 @@ import {shownNames,type Levels} from './tissue-levels';
 import type {TissueMap} from './tissue-fields';
 import type {PlaceAnswer,PlaceAsk} from './tissue-place.worker';
 import type {LayerReason} from './tissue-reasons';
-import type {WaveAnswer} from './wave-arrival.worker';
+import type {WaveAnswer} from './wave-pack';
+import {planScreen,type RunReceipt} from './run-receipt';
 
 /** The layers in the tissue, joined to a heart: the term carried in the muscle's program from the making, and what it reads.
  *
@@ -52,6 +53,12 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
   let texture:Three.DataTexture|undefined,worker:Worker|undefined,placed=false,asked='',mapFor='',why='',failed:LayerReason|null=null,live=true,accentFor:string|undefined,accent=accentOf(undefined);
   const end=()=>{const w=worker;worker=undefined;if(w){w.onmessage=null;w.onerror=null;w.terminate();}};
   let waveWorker:Worker|undefined,waveTexture:Three.DataTexture|undefined,waveTick=0,waveFailed=false;
+  let plan:RunReceipt|undefined,planTexture:Three.DataTexture|undefined;
+  const clearPlan=()=>{planTexture?.dispose();planTexture=undefined;plan=undefined;};
+  const textureOf=(f:WaveAnswer)=>{
+    const tex=new T.DataTexture(f.data,f.width,f.height,T.RGBAFormat,T.UnsignedByteType);
+    tex.magFilter=tex.minFilter=T.NearestFilter;tex.needsUpdate=true;return tex;
+  };
   const endWave=()=>{if(waveWorker){waveWorker.onmessage=null;waveWorker.onerror=null;waveWorker.terminate();waveWorker=undefined;}};
   const clearWave=()=>{endWave();waveTexture?.dispose();waveTexture=undefined;waveTick=0;waveFailed=false;uniforms.waveArrival.value=null;};
   function loadWave(caseId:string,changed:()=>void){
@@ -64,9 +71,7 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
         if(!live||mapFor!==caseId)return;
         if(f.caseId!==caseId||f.width!==uniforms.tissueSize.value[0]||f.height!==uniforms.tissueSize.value[1]||
           f.data.length!==4*f.width*f.height||!(f.tickMs>0)){fail();return;}
-        waveTexture=new T.DataTexture(f.data,f.width,f.height,T.RGBAFormat,T.UnsignedByteType);
-        waveTexture.magFilter=waveTexture.minFilter=T.NearestFilter;waveTexture.needsUpdate=true;
-        uniforms.waveArrival.value=waveTexture;waveTick=f.tickMs;changed();
+        waveTexture=textureOf(f);waveTick=f.tickMs;changed();
       };
       waveWorker.onerror=e=>{e.preventDefault();fail();};
       waveWorker.postMessage({caseId});
@@ -85,7 +90,7 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
       if(!live||!caseName||asked===caseName)return;asked=caseName;failed=null;why='';
       const fail=(code:LayerReason,words:string)=>{failed=code;why=words;if(live&&asked===caseName)never?.();};
       // Another case's map is not this case's: nothing is drawn from it.
-      if(mapFor!==caseName){clearWave();mapFor='';uniforms.tissueMap.value=null;texture?.dispose();texture=undefined;}
+      if(mapFor!==caseName){clearPlan();clearWave();mapFor='';uniforms.tissueMap.value=null;texture?.dispose();texture=undefined;}
       const done=()=>{if(live&&texture&&placed&&mapFor===asked)arrived();};
       void from.map(caseName).then(map=>{
         if(!live||asked!==caseName)return;
@@ -124,19 +129,25 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
     cannot:():LayerReason|null=>failed??(carried.length===0||carried.some(c=>c.carried()===false)?'no-term':texture&&placed&&mapFor===asked?null:'loading'),
     /** Sets what the next picture's program reads. Answers the layers that picture carries: lower case, in the kit's order, one
      * space between, empty when none (or when nothing can be drawn yet). */
-    show(levels:Levels,screen:string|undefined,wave?:{ms:number;changed:()=>void}):string{
+    show(levels:Levels,screen:string|undefined,wave?:{ms:number;changed:()=>void;plan?:RunReceipt}):string{
       const can=!!texture&&placed&&mapFor===asked&&carried.every(c=>c.carried()!==false);
       const shown:Levels=can?levels:{scar:0,channels:[0,0,0]},names=shownNames(shown);
       if(can&&wave&&screen==='FI-4')loadWave(mapFor,wave.changed);
-      const active=!!(can&&wave&&screen==='FI-4'&&waveTexture);
-      uniforms.waveClock.value[0]=wave?.ms??0;uniforms.waveClock.value[1]=active?waveTick:0;
+      const q=wave?.plan,f=q?.field;
+      if(can&&q&&f&&planScreen(screen)&&q.key.caseId===mapFor&&f.caseId===mapFor&&
+        f.width===uniforms.tissueSize.value[0]&&f.height===uniforms.tissueSize.value[1]&&f.data.length===4*f.width*f.height&&f.tickMs>0){
+        if(plan!==q){clearPlan();planTexture=textureOf(f);plan=q;}
+      }else if(plan)clearPlan();
+      const ordinary=!!(can&&wave&&screen==='FI-4'&&waveTexture),active=ordinary||!!planTexture;
+      uniforms.waveArrival.value=planTexture??(ordinary?waveTexture!:null);
+      uniforms.waveClock.value[0]=wave?.ms??0;uniforms.waveClock.value[1]=planTexture?plan!.field.tickMs:ordinary?waveTick:0;
       uniforms.tissueOn.value=names||active?1:0;
       uniforms.tissueScar.value=[scar[0],scar[1],scar[2],LOOK.scar.amount*shown.scar];
       uniforms.tissueChannels.value=[LOOK.channels.glow*shown.channels[0],LOOK.channels.glow*shown.channels[1],LOOK.channels.glow*shown.channels[2]];
       if(screen!==accentFor){accentFor=screen;accent=accentOf(screen);}
       uniforms.tissueAccent.value=accent;
-      return active?('wave '+names).trimEnd():names;
+      return planTexture?('plan-replay '+names).trimEnd():active?('wave '+names).trimEnd():names;
     },
-    dispose(){live=false;end();clearWave();texture?.dispose();texture=undefined;uniforms.tissueMap.value=null;uniforms.tissueOn.value=0;},
+    dispose(){live=false;end();clearPlan();clearWave();texture?.dispose();texture=undefined;uniforms.tissueMap.value=null;uniforms.tissueOn.value=0;},
   };
 }

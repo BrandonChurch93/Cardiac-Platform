@@ -79,7 +79,7 @@ it('keeps three loops but owns a nonempty off-channel line on the real PL-4 comp
   render(<EnterLine/>);expect(book.current!.sketch).toEqual([[[2,2],[8,8]]]);
   expect(book.current!.result).toBeNull();expect(book.current!.baseline).toBe(before);
   const run=visit(runPath);expect(run).toBe('PL-3');await study(run);
-  expect(submissions).toEqual([[],[[[2,2],[8,8]]]].map(paths=>expect.objectContaining({type:'run',caseId:demo.slug,paths,options:{siteId:null}})));
+  expect(submissions).toEqual([[],[[[2,2],[8,8]]]].map(paths=>expect.objectContaining({type:'run',caseId:demo.slug,paths,options:{siteId:null,mapSiteId:11}})));
   const html=panel(visit(screenPath('PL-4',demo)));
   expect(html).toContain('No recorded plan values apply.');expect(html).not.toContain('Recorded result</dt>');
   expect(html).toContain('Before · 3 loops from 26 sites with no treatment lines.');

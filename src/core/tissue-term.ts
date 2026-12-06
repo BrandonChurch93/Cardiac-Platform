@@ -91,9 +91,8 @@ vec4 waveCell(ivec2 cell){
   return floor(texelFetch(waveArrival,cell,0)*255.+.5);
 }
 float waveTicks(vec4 cell){return dot(cell.rgb,vec3(1.,256.,65536.));}
-vec3 waveAt(vec2 chart,ivec2 own){
-  vec4 c=waveCell(own);
-  if(c.a==0.)return vec3(0.);
+vec3 waveAt(vec2 chart,ivec2 own,vec4 c){
+  if(c.a==0.||c.a==5.)return vec3(0.);
   // Interpolate arrival over the local, connected, same-kind neighbourhood only.
   // At a missing neighbour, extend the own-cell time to its boundary; never give the missing cell light.
   vec2 delta=chart-vec2(own),f=abs(delta);ivec2 side=ivec2(sign(delta));
@@ -126,7 +125,12 @@ const body=(patch:string,scar:string,channels:string)=>`
           muscle=mix(muscle,tPale,tOf.r*${scar}*tPatch*tissueScar.a);
           vec3 tLit=tOf.gba*${channels}*tissueChannels*tPatch;
           totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
-          if(waveClock.y>0.)totalEmissiveRadiance+=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
+          if(waveClock.y>0.){
+            // A cut is cool diffuse pigment on its own chart cells, not scar or an emitting front.
+            vec4 wCell=waveCell(tCell);
+            if(wCell.a==5.)muscle=mix(muscle,vec3(.12,.48,.60),.88*tPatch);
+            else totalEmissiveRadiance+=tissueAccent*waveAt(tPlace,tCell,wCell)*tPatch*(1.-fat);
+          }
         }
       }
       `;
