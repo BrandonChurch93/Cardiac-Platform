@@ -158,7 +158,7 @@ export const fixtures = [
   //   held when the reading begins and pending before it ends: void, by the look after the reading;
   //   held at both looks and pending for a moment between them: void, by the change of the word alone;
   //   two elements with the word: unstated, with the count said.
-  // A word that is none of the three ("unstated, with the word it said") has no page: rest.test.mjs and rest-judge.test.mjs hold it, with no browser.
+  // A word that is none of the three ("unstated, with the word it said") has no page: the rest tests and the rest-judge tests hold it, with no browser.
   {...fx('readout-version-2-layer-pending-then-held', 'medium', {[runs]: S}), listed: [/plain: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting, \d+ ms after the mark \(asked 4 time\(s\)\); at the reading: frame\.settled true, frame\.atRest true; label layer: held to held \(rest asked 4 time\(s\) in \d+ ms\); level named/,
     /held: [^|]*\(asked 4 time\(s\)\); at the reading: frame\.settled true, frame\.atRest true; label layer: held to held /, /reduced: [^|]*\(asked 4 time\(s\)\); at the reading: frame\.settled true, frame\.atRest true; label layer: held to held /, '"voided":[]', '"notAtRest":[]', '"lostRest":[]', '"unstated":[]']},
   {...fx('rest-layer-pending-for-ever', 'medium', {[runs]: U}, {[runs]: 'the page was not at rest inside the 15000 ms it is waited for after the ready mark (provisional figure; plain visit): data-hairlines was "pending"'}),
@@ -342,7 +342,7 @@ export const fixtures = [
   fxAt('ok', 1440, 900, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
   fxAt('ok', 1440, 939, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
   fxAt('ok', 1440, 940, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),
-  // THE HEART'S HEIGHT (lead's order, 5 December 2026, 4:50 PM MT; judge.mjs, heartHeight; height.test.mjs). kit/02-SUBJECT.md line 119:
+  // THE HEART'S HEIGHT (lead's order, 5 December 2026, 4:50 PM MT; judge.mjs, heartHeight; the height tests). kit/02-SUBJECT.md line 119:
   // the heart's height on screen as a share of the window's, against the config's checks.heartFill.share and checks.heartFill.tolerance.
   // Asked on the wide Findings and Plan views, and on these pages at the wide size. A heart inside the range; one under it; one over
   // it; a readout whose box the pictures do not bear out (the claim is inside the range, the drawn body is under it: neither is
@@ -352,13 +352,13 @@ export const fixtures = [
   fx('readout-heart-height-tall', 'wide', {[height]: F}, {[height]: 'over the most allowed 0.7291 (checks.heartFill.share 0.6790648246546227 and checks.heartFill.tolerance 0.05)'}),
   fx('readout-heart-height-disagrees', 'wide', {[height]: U}, {[height]: 'disagree by more than 2 px (provisional), so which drawn body is the heart is not shown and its height is not read'}),
   fx('heart-height-no-readout', 'wide', {[height]: U}, {[height]: 'no scene readout on this page'}),
-  // THE PANELS AND THE HEART'S SHAPE (lead's order, 5 December 2026, 4:50 PM and 5:34 PM MT; judge.mjs, panelsOutside; cover.test.mjs).
+  // THE PANELS AND THE HEART'S SHAPE (lead's order, 5 December 2026, 4:50 PM and 5:34 PM MT; judge.mjs, panelsOutside; the cover tests).
   // "Panels stand in two wings outside the heart's outline." The heart's shape and each panel's paint are read from the judge's own
   // pictures, the marked elements hidden. The panels where they stand on every other page: none on the heart. An opaque panel over
   // the heart's side, and one of glass. A panel inside the heart's box in the corner its shape leaves bare: satisfied, which a box
   // could not say. An opaque panel over the heart with no readout, and with a readout whose box the pictures do not bear out: the
   // heart is not witnessed, so nothing is held to it. Below medium, a sheet that rises over the heart's lower part.
-  // THE WHOLE HEART (lead, 5 December 2026, 7:08 PM and 7:13 PM MT; whole.test.mjs): on the two pages with an opaque panel over the
+  // THE WHOLE HEART (lead, 5 December 2026, 7:08 PM and 7:13 PM MT; the whole tests): on the two pages with an opaque panel over the
   // heart's side the centre and the height read the heart with the marked elements hidden, so they read it whole and as the readout
   // gives it. Read from the pictures with the marks shown, the body ends short of the readout's box and the two disagree.
   fx('readout-panels-clear-of-heart', 'wide', {[outside]: S, [occ]: S}, {[outside]: 'none of the 2 panel(s) on this view paints a pixel on the heart\'s shape', [occ]: 'none of the 2 panel(s), 4 other marked element(s) and 11 line(s) of text on this view paints a pixel on the heart\'s shape'}),
@@ -377,7 +377,7 @@ export const fixtures = [
   // the capital height is read from every word as on any other page.
   fx('readout-panels-fade-by-transition', 'wide', {[outside]: S, [cap]: S}, {[outside]: 'none of the 2 panel(s) on this view paints a pixel on the heart\'s shape'}),
   // NOTHING COVERS THE HEART (lead's order, 5 December 2026, 4:50 PM MT, ruled 5:34 PM, 7:08 PM and 7:13 PM MT; judge.mjs, occluders;
-  // occlude.test.mjs). Every marked element, whatever its role, and every line of text is read against the heart's shape. The rows
+  // the occlude tests). Every marked element, whatever its role, and every line of text is read against the heart's shape. The rows
   // above carry the clause where panels stand; these are its own pages. A chip, a card, a line of chrome and the notice over the
   // heart's middle: each fails it by its own paint and is named with its role; no panel paints there, so the panels' clause is
   // satisfied on the same page. A hairline's label on the heart: a line of text, named with its element and its words. A hairline's
@@ -393,7 +393,7 @@ export const fixtures = [
   fx('readout-hairline-line-and-dot-on-heart', 'wide', {[outside]: S, [occ]: S}, {[occ]: 'not read here: hairlines and their dots, controls with no text'}),
   fx('readout-panel-words-over-heart', 'wide', {[outside]: S, [occ]: F}, {[occ]: 'paint on the heart\'s shape: h2 "Findings" (line of text) on '}),
   fx('readout-bare-control-over-heart', 'wide', {[outside]: S, [occ]: S}, {[occ]: 'not read here: hairlines and their dots, controls with no text'}),
-  // WHAT A CARD IS (lead, 5 December 2026, 5:05 PM MT; judge.mjs, cardOf; card.test.mjs). All four conditions hold: the card no longer
+  // WHAT A CARD IS (lead, 5 December 2026, 5:05 PM MT; judge.mjs, cardOf; the card tests). All four conditions hold: the card no longer
   // waits, and the count is satisfied. Condition 1, 2 (two cases), 3 or 4 fails: a role fault of the panel kind, in the words of the
   // condition. No case named: unproven. Each sentence says what is not read of a card.
   fx('card-is-a-card', 'wide', {[count]: S}, {[count]: 'measures as its role; 1 element(s) marked card measure as cards (a.card for c-0417); not read of a card: its own line, its small heart, the stage ring, its glass, the arc, or any size'}),

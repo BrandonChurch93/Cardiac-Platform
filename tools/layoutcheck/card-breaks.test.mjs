@@ -1,10 +1,10 @@
-// The list of breaks of what a card is (card-breaks.mjs) is held to the judge's source: each break's string stands exactly
+// The list of breaks of what a card is (tools/layoutcheck-card-breaks.mjs, beside this folder) is held to the judge's source: each break's string stands exactly
 // once in judge.mjs, so the runner changes one place and no other, and each puts something else there. No break is run here
 // and judge.mjs is not written: the runner does that when it is called. Runs under `npm test` (Vitest) and under `node --test`.
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {BREAKS, FILE, HEADER, blobHash} from './card-breaks.mjs';
+import {BREAKS, FILE, HEADER, blobHash} from '../layoutcheck-card-breaks.mjs';
 
 test('every break of what a card is names one place of judge.mjs, and changes it', () => {
   const judge = readFileSync(FILE, 'utf8'), names = new Set();

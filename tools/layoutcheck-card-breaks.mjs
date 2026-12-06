@@ -1,10 +1,10 @@
 // THE BREAKS OF WHAT A CARD IS (judge.mjs, cardOf, and the three places measure and judge use it), kept in the judge's folder
-// by the lead's order (5 December 2026, 9:50 PM MT: "Keep the runner this time: in the judge's folder as its own commit").
+// by the lead's order (5 December 2026, 9:50 PM MT: "Keep the runner this time: in the judge's folder as its own commit"). MOVED by the lead on 6 December 2026, 1:02 AM MT, from tools/layoutcheck/card-breaks.mjs to tools/layoutcheck-card-breaks.mjs, beside the judge's folder and outside the pin: it names a test file in earnest and runs it, it is no part of a pass, and the gate lets no hashed file of the judge hold a test file's name. The place changed and not the keeping.
 // Each break changes one string of judge.mjs to a wrong one; card.test.mjs is then run and must turn red. A break that leaves
 // the test green names a line of the judge that no test of the card holds.
 //
-//   node tools/layoutcheck/card-breaks.mjs          run every break, one at a time; exit 0 where every one turned the test red
-//   node tools/layoutcheck/card-breaks.mjs --list   print the names and change nothing
+//   node tools/layoutcheck-card-breaks.mjs          run every break, one at a time; exit 0 where every one turned the test red
+//   node tools/layoutcheck-card-breaks.mjs --list   print the names and change nothing
 //
 // What it holds itself to (lead, 5 December 2026, 10:09 PM MT), each seen in its own print:
 // (a) it does not start unless tools/layoutcheck/judge.mjs is the committed blob, by git's hash of the file; it reads the hash
@@ -12,8 +12,8 @@
 // (b) for each break it prints the name, the string it took out, the string it put in, and the tests that went red, word for
 //     word; a break that turns nothing red is printed as such and counted apart, and so is one whose string does not stand once;
 // (c) it prints its header (HEADER, below), which says what is UNKNOWN of these strings;
-// (d) the suite does not pick it up as a test (node --test and Vitest take *.test.mjs; this is card-breaks.mjs): it is run only
-//     by name. card-breaks.test.mjs reads this file's list and runs no break.
+// (d) the suite does not pick it up as a test (node --test and Vitest take *.test.mjs; this is layoutcheck-card-breaks.mjs): it is run only
+//     by name. tools/layoutcheck/card-breaks.test.mjs reads this file's list and runs no break.
 // It writes no file but judge.mjs in the working tree, puts it back after each break in a `finally` and on a signal, and opens
 // no browser. It also refuses where anything else under tools/layoutcheck differs from the commit.
 import {execFileSync, spawnSync} from 'node:child_process';
@@ -22,8 +22,8 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..', '..');
-export const FILE = join(here, 'judge.mjs'), TEST = 'tools/layoutcheck/card.test.mjs';
+const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..');
+export const FILE = join(here, 'layoutcheck', 'judge.mjs'), TEST = 'tools/layoutcheck/card.test.mjs';
 export const HEADER = 'the first run\'s strings were not kept: the first run of these names (5 December 2026, on the tree of fd0b944) was made by a runner that was not kept, and its log kept the names and which tests turned red. '
   + 'These strings were written again from the names; whether each is letter for letter the first run\'s is UNKNOWN. '
   + 'This file is no test and the suite does not pick it up: it is run only by name.';
