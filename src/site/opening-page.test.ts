@@ -27,3 +27,13 @@ it('raises the S-1 desktop copy and gives its invitation a responsive touch targ
   expect(declarations(chapter,phone).padding).toBe('60svh 20px 70px');
   expect(declarations(invitation,phone)['min-height']).toBe('53px');
 });
+it('reframes the existing opening figure on desktop and reserves matching flow space on phone',()=>{
+  const frame=opening+' > .pb-frame', figure=frame+' > figure[class]';
+  const wide='(min-width:651px)', phone='(max-width:650px)';
+  expect(declarations(figure,wide)).toEqual({width:'78%',height:'110svh',transform:'translateY(-7.3svh)'});
+  const mobile=declarations(frame,phone);
+  expect(mobile.height).toBe('59svh');
+  expect(mobile['margin-bottom']).toBe('-'+mobile.height);
+  expect(mobile.padding).toBe('113px 0 0');
+  expect(declarations(figure,phone)).toEqual({width:'100%',height:'100%','min-height':'0'});
+});
