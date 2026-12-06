@@ -73,17 +73,17 @@ function pinArt(c:HTMLCanvasElement,small:boolean){
   g.fillStyle='#182023';g.strokeStyle='#c1d9dc';g.lineWidth=4;g.beginPath();g.arc(724,41,13,0,Math.PI*2);g.fill();g.stroke();
   g.fillStyle='#d5e6e5';g.beginPath();g.arc(724,41,4,0,Math.PI*2);g.fill();
   g.fillStyle='rgba(23,25,24,.98)';g.strokeStyle='#819294';g.lineWidth=2;g.beginPath();g.roundRect(6,74,519,179,10);g.fill();g.stroke();
-  // The accepted plate's ink boxes, in its texture pixels. Match the cap and
-  // advance of each row, not a nominal em across faces with different metrics.
-  function line(text:string,font:string,witness:string,width:number,cap:number,x:number,y:number){
-    g.font=font+' "'+pinFamily+'"';const advance=g.measureText(text)?.width,height=g.measureText(witness)?.actualBoundingBoxAscent;
-    g.save();g.translate(x,y);g.scale(advance?width/advance:1,height?cap/height:1);g.fillText(text,0,0);g.restore();
+  // Fit the cap height only. The product face keeps its own advance and proportions.
+  function line(text:string,font:string,witness:string,cap:number,x:number,y:number){
+    g.font=font+' "'+pinFamily+'"';const height=g.measureText(witness)?.actualBoundingBoxAscent;
+    const scale=height?cap/height:1;
+    g.save();g.translate(x,y);g.scale(scale,scale);g.fillText(text,0,0);g.restore();
   }
   // One optical adjustment on the sheet-size stage: at its smaller raster
   // the same fractional score stroke would otherwise pick up an extra row.
-  g.fillStyle='#f0f0e9';line(pinWords.label,'50px','L',294.58,35,28,149);g.textAlign='right';line(pinWords.value,'600 62px','7',120.67,small?42:43.5,500,149);
+  g.fillStyle='#f0f0e9';line(pinWords.label,'50px','L',35,28,149);g.textAlign='right';line(pinWords.value,'600 62px','7',small?42:43.5,500,149);
   g.strokeStyle='#4b5553';g.lineWidth=2;g.beginPath();g.moveTo(28,173);g.lineTo(500,173);g.stroke();
-  g.textAlign='left';g.fillStyle='#d5dfdd';line(pinWords.caption,'46px','I',378.40,32,28,229);
+  g.textAlign='left';g.fillStyle='#d5dfdd';line(pinWords.caption,'46px','I',32,28,229);
 }
 function makePin(studio:Studio,at:T.Vector3,id:string){
   const c=document.createElement('canvas'),tex=studio.own(new T.CanvasTexture(c)),g=studio.own(new T.PlaneGeometry(1,1));
