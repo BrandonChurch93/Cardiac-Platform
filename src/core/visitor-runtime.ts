@@ -172,13 +172,14 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const levels=makeLevels();let layersSettled=true,channel='',layersDrawn='';
     // `pictured`: the heart's first picture has been drawn. On a moving page that is when the element says `data-heart-ready`.
     let pictured=false;
+    const wantsWave=()=>asked.screen==='FI-4'&&asked.heartState==='wave'&&!controls.state().layersOff.includes('Wave');
     // WHY NO LAYER IS DRAWN, as one code of the closed list in tissue-layers.ts; null when the last picture carried one. Read from
     // what is asked, what the glue can do and what the last picture was given: never from a mark on the page.
     const layerReason=():LayerReason|null=>{
       if(!tissue)return 'no-heart';
-      if(!shownNames(layersWanted({state:asked.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
+      if(!wantsWave()&&!shownNames(layersWanted({state:asked.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
       if(!asked.caseId)return 'no-case';
-      return tissue.cannot()??(layersDrawn?null:'not-drawn-yet');
+      return tissue.cannot()??(wantsWave()?tissue.waveReason?.():null)??(layersDrawn?null:'not-drawn-yet');
     };
     // THE READY MARK ON A HELD PAGE (lead, 2:29 AM MT, 5 December 2026: "data-heart-ready is set only when every layer the state
     // asks for is drawn. Moving pages unchanged."). The term is carried from the making, so the first picture goes before the
@@ -520,7 +521,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(light&&heart)lamp.show(lampLevel,lampPoint,heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera);
       if(light&&heart)ringScene.show(ringShown,{view:ringView,rest:ringHit,normal:ringHit?ringSurface:null},heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera,ringBox?ringBox[3]:0);
       // The layers as they stand at this picture's own time. The mark is written after the picture that carries them.
-      const layersShown=tissue?.show(levels.at(pictureMs),asked.screen)??'';layersSettled=!levels.moving(pictureMs);
+      // The exact simulation time used by the following draw, not the presentation/RAF clock.
+      const beatMs=config.cases.wren.patient.beatLength.value;
+      const wave=wantsWave()?{ms:(frame()+within())*1000/config.film.fps%beatMs,changed:()=>{layersSettled=false;sayReady();}}:undefined;
+      const layersShown=tissue?.show(levels.at(pictureMs),asked.screen,wave)??'';layersSettled=!levels.moving(pictureMs);
       core.draw(frame(),within());picturesDrawn++;lampDirty=false;lampDrawn=clock();
       // The ring as this picture carries it: the mark and the readout say it; the gap to this picture's end is taken.
       const laid=light?ringScene.drawn(core.camera):null;
@@ -660,9 +664,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const detail=(event as CustomEvent<unknown>).detail as {view?:unknown;atOnce?:unknown}|null;
       if(detail?.view==='reset'){reset(detail.atOnce===true,event.timeStamp);return;}
       // Layer switches are stated on the element: `data-layers-off` lists the layers asked off, in the kit's order, separated by
-      // spaces; empty when all are on. The Scar and Channels switches change the drawing (`askLayers`); the scene has no wave yet
-      // and no switch for fat or vessels.
-      const layersOff=()=>{host.dataset.layersOff=controls.state().layersOff.join(' ');askLayers();};
+      // spaces; empty when all are on. A wave switch owes a picture even when the clock is paused.
+      const layersOff=()=>{
+        if(asked.screen==='FI-4'&&asked.heartState==='wave'&&(event as CustomEvent).detail?.layer==='Wave')layersSettled=false;
+        host.dataset.layersOff=controls.state().layersOff.join(' ');askLayers();
+      };
       // Under ?studyFrame=N the held frame wins: the controls change nothing, not the clock, not a pixel. One thing is taken of an event
       // there, its layer switch ({layer,enabled}) and nothing else of it (lead, 12:48 AM MT, 5 December 2026: what reads a held frame
       // must be able to ask a layer off). A held frame that is sent no switch is as it was: the element carries no data-layers-off.
