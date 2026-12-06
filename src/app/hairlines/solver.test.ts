@@ -368,6 +368,9 @@ describe('two things that ride the heart together', () => {
   const swing = (k: number): Pt => [far * Math.cos(k / frames * 2 * Math.PI), far * Math.sin(k / frames * 2 * Math.PI)];
   const path = (rest: Pt, own: (k: number) => Pt = () => [0, 0]): Pt[] => Array.from({length: frames}, (_, k): Pt => [rest[0] + swing(k)[0] + own(k)[0], rest[1] + swing(k)[1] + own(k)[1]]);
   const reachOf = (rest: Pt, places: readonly Pt[]) => Math.max(...places.map(p => distance(p, rest)));
+  /** The greatest step a dot takes from one frame to the next, the last frame to the first among them: the beat comes round. */
+  const stepOf = (places: readonly Pt[]) => Math.max(...places.map((p, k) => distance(p, places[(k + 1) % places.length])));
+  const swingStep = stepOf(path([0, 0]));
   const dot = (id: string, rest: Pt, own?: (k: number) => Pt): Anchor => { const places = path(rest, own); return {id, screen: rest, facing: true, travel: reachOf(rest, places), places}; };
   const two = (first: Anchor, second: Anchor, more: Partial<SolveInput> = {}): SolveInput => ({...base, anchors: [first, second], sizes: {[first.id]: size, [second.id]: size}, reserved: [], reservedTravel: [], ...more});
   const mid: Pt = [(l + r) / 2, (t + b) / 2];
@@ -380,6 +383,7 @@ describe('two things that ride the heart together', () => {
 
   it('shows both of two dots that never come nearer than the least distance, though each travels far', () => {
     const apart = 3 * sp.dotSeparation, input = two(dot('a', mid), dot('b', [mid[0] + apart, mid[1]]));
+    expect(apart).toBeGreaterThan(sp.dotSeparation + swingStep);
     // By rest and both travels they would share: the rule for dots whose paths are not known.
     expect(apart).toBeLessThan(sp.dotSeparation + 2 * far);
     expect(solve({...input, anchors: input.anchors.map(a => ({...a, places: undefined}))}).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
@@ -390,8 +394,31 @@ describe('two things that ride the heart together', () => {
     for (let k = 0; k < frames; k++) {
       const [moved, drawn] = at(input, answer, k);
       expect(audit(moved, drawn)).toEqual([]);
-      expect(segmentDistance(drawn.shown[0].line, drawn.shown[1].line)).toBeGreaterThanOrEqual(sp.lineClearance);
+      expect(segmentDistance(drawn.shown[0].line, drawn.shown[1].line)).toBeGreaterThanOrEqual(sp.lineClearance + swingStep);
     }
+  });
+
+  it('keeps in hand the greatest step either takes between two neighbouring frames: a picture may fall between them', () => {
+    // The dots stand the same way apart at every frame and at rest: the least distance and half a step more.
+    const near = sp.dotSeparation + swingStep / 2, enough = sp.dotSeparation + swingStep + 1e-6;
+    expect(swingStep).toBeGreaterThan(1);
+    expect(solve(two(dot('a', mid), dot('b', [mid[0] + near, mid[1]]))).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    expect(solve(two(dot('a', mid), dot('b', [mid[0] + enough, mid[1]]))).hidden).toEqual([]);
+    // The step is the greater of the two dots' own: a dot that also takes a step of its own is asked for that much.
+    const hop = (k: number): Pt => k % 2 ? [3 * swingStep, 0] : [0, 0], hopping = dot('b', [mid[0] + sp.dotSeparation + 1.5 * swingStep, mid[1]], hop);
+    expect(stepOf(hopping.places!)).toBeGreaterThan(1.5 * swingStep);
+    expect(Math.min(...hopping.places!.map((p, k) => distance(p, path(mid)[k])))).toBeGreaterThan(enough);
+    expect(solve(two(dot('a', mid), hopping)).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    // And never less than the caller says any site of the scene takes (`stepInHand`), though neither of the two takes it.
+    const stand = two(dot('a', mid), dot('b', [mid[0] + enough, mid[1]]));
+    expect(solve({...stand, stepInHand: swingStep / 2}).hidden).toEqual([]);
+    expect(solve({...stand, stepInHand: 2 * swingStep}).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    // It is asked of two paths only: with a path missing the sum of travels is the rule, and that is not added to.
+    const wide = sp.dotSeparation + 2 * far + 1e-6, plain = (a: Anchor): Anchor => ({...a, places: undefined});
+    expect(solve({...two(plain(dot('a', mid)), plain(dot('b', [mid[0] + wide, mid[1]]))), stepInHand: 2 * swingStep}).hidden).toEqual([]);
+    // A path of one frame has no step.
+    const one = (a: Anchor): Anchor => ({...a, places: a.places!.slice(0, 1)});
+    expect(solve(two(one(dot('a', mid)), one(dot('b', [mid[0] + near, mid[1]])))).hidden).toEqual([]);
   });
 
   it('hides the later of two dots that one frame of the beat brings nearer than the least distance', () => {
@@ -413,8 +440,8 @@ describe('two things that ride the heart together', () => {
     // A panel row's line: its dot rides the wall with the label's dot, its far end stands on the panel's edge.
     const wall = base.obstacles.find(o => o.role === 'main')!.box, end: Pt = [wall[0], (wall[1] + wall[3]) / 2];
     const sourceRest: Pt = [r - 260, end[1] + 60], along = distance(sourceRest, end), u: Pt = [(end[0] - sourceRest[0]) / along, (end[1] - sourceRest[1]) / along];
-    // The label's dot: farther from the other dot than two dots that travel so far must be, and 30 px above the line.
-    const labelRest: Pt = [sourceRest[0] + 120 * u[0] + 30 * u[1], sourceRest[1] + 120 * u[1] - 30 * u[0]];
+    // The label's dot: farther from the other dot than two dots that travel so far must be, and 45 px above the line.
+    const labelRest: Pt = [sourceRest[0] + 120 * u[0] + 45 * u[1], sourceRest[1] + 120 * u[1] - 45 * u[0]];
     const withLine = (own?: (k: number) => Pt): SolveInput => {
       const places = path(sourceRest, own), a = dot('a', labelRest);
       return {...base, anchors: [a], sizes: {a: size}, reserved: [[sourceRest, end]], reservedTravel: [reachOf(sourceRest, places)], reservedPlaces: [places]};
@@ -435,8 +462,8 @@ describe('two things that ride the heart together', () => {
       for (let k = 0; k < frames; k++) {
         const [moved, drawn] = at(input, answer, k);
         expect(audit(moved, drawn)).toEqual([]);
-        expect(segmentDistance(drawn.shown[0].line, moved.reserved![0])).toBeGreaterThanOrEqual(sp.lineClearance);
-        expect(segmentHitsBox(moved.reserved![0], inflate(drawn.shown[0].box, sp.lineClearance))).toBe(false);
+        expect(segmentDistance(drawn.shown[0].line, moved.reserved![0])).toBeGreaterThanOrEqual(sp.lineClearance + swingStep);
+        expect(segmentHitsBox(moved.reserved![0], inflate(drawn.shown[0].box, sp.lineClearance + swingStep))).toBe(false);
       }
     });
 
@@ -447,7 +474,7 @@ describe('two things that ride the heart together', () => {
       for (let k = 0; k < frames; k++) {
         const [moved, drawn] = at(input, answer, k);
         expect(audit(moved, drawn)).toEqual([]);
-        for (const p of drawn.shown) expect(segmentDistance(p.line, moved.reserved![0])).toBeGreaterThanOrEqual(sp.lineClearance);
+        for (const p of drawn.shown) expect(segmentDistance(p.line, moved.reserved![0])).toBeGreaterThanOrEqual(sp.lineClearance + swingStep);
       }
       // The slot it takes beside a line that does not sweep is not allowed here.
       const [moved] = at(input, still, 5);
@@ -480,9 +507,17 @@ describe('two things that ride the heart together', () => {
         expect(boxes(drawn)).toEqual(boxes(answer));
         expect(labelEnds(drawn)).toEqual(labelEnds(answer));
         expect(audit(moved, drawn)).toEqual([]);
-        // The dots that stand: no two nearer than the least distance, and none nearer than that to the other line's dot.
-        const dots = [...drawn.shown.map(p => p.line[0]), moved.reserved![0][0]];
-        for (let i = 0; i < dots.length; i++) for (let j = 0; j < i; j++) expect(distance(dots[i], dots[j])).toBeGreaterThanOrEqual(resolveSpacing(input).dotSeparation);
+        // What stands, the other line among it: no two dots nearer than the least distance and no two lines nearer than
+        // their clearance, each with the greater of the pair's own steps between neighbouring frames in hand.
+        const own = (id: string) => stepOf(anchors.find(a => a.id === id)!.places!);
+        const lines = [...drawn.shown.map(p => ({line: p.line, step: own(p.id)})), {line: moved.reserved![0], step: stepOf(sourcePlaces)}];
+        for (let i = 0; i < lines.length; i++) for (let j = 0; j < i; j++) {
+          const inHand = Math.max(lines[i].step, lines[j].step);
+          expect(distance(lines[i].line[0], lines[j].line[0])).toBeGreaterThanOrEqual(resolveSpacing(input).dotSeparation + inHand);
+          expect(segmentDistance(lines[i].line, lines[j].line)).toBeGreaterThanOrEqual(resolveSpacing(input).lineClearance + inHand);
+        }
+        // No line across another's words, with its own step in hand.
+        for (const p of drawn.shown) for (const other of lines) if (other.line !== p.line) expect(segmentHitsBox(other.line, inflate(p.box, resolveSpacing(input).lineClearance + other.step))).toBe(false);
       }
     }
     expect(shown).toBeGreaterThan(bySum);
