@@ -239,7 +239,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
       for(const prop of ['--case-x','--case-y','--case-w','--case-h','--plan-dy','--plan-scale'])frame.style.removeProperty(prop);
       for(const copy of [previewCopy,caseCopy])copy.style.removeProperty('clip-path');};
   },[index]);
-  return <main ref={story} className={css.story+' pb-story'} data-active-section={active.code}>
+  return <main ref={story} className={css.story+' pb-story'} data-active-section={active.code} data-opening-set="">
     {/* The native opening needs its final frame before the interactive entry loads. */}
     <style>{storyFrame}</style>
     <header className={css.siteTop+' pb-navbar'} {...fixed('chrome')}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
