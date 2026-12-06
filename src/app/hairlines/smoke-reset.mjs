@@ -21,6 +21,13 @@
 // browser has not yet given it, and a count from the control's own message would hide a message sent late. The key R is no
 // press of the control and the browser gives no click for it: its count starts at the key down, as it did. Before and after are
 // told by the order in which this page heard the events (one running number for all of them), not by their times.
+// A HELD KEY (the lead, 9:46 PM MT, 5 December 2026: "one press held over two pictures heard, on the moving page of the first
+// screen at each size"): after the other presses, Space is pressed on the control and let go only when the page has heard two
+// pictures since the key went down; the hold is counted in pictures heard in the run, in no typed time. A person holds a key
+// longer than the automation does. The pictures drawn while the key is held stand before the click and are not counted; the
+// press is judged as every key-made press is. Where two pictures do not come in 20 s the press is a fault that says NOT MADE.
+// It is made on a moving page only: the page is asked for two pictures, and whether a held page (?studyFrame) would draw them
+// while it waits is not read here.
 // A key-made press that is not home in the first picture is a FAULT (the strict count). Where the pictures before the home
 // picture carried no envelope, they prove neither way: such a press is UNPROVEN, counted apart, and not a fault of the control.
 // The frame-rate fallback: with every picture the canvas's own width and height are noted (two attributes, no read of the
@@ -202,7 +209,13 @@ try {
           ['the control, by Enter', async () => { await page.locator('[data-reset-view]').focus(); await page.keyboard.press('Enter'); }],
           ['the control, by Space', async () => { await page.locator('[data-reset-view]').focus(); await page.keyboard.press('Space'); }],
           ['the key R', async () => { await page.keyboard.press('r'); }]];
-        const ways = reduced ? all.slice(0, 1) : all;
+        // Space held over two pictures heard since the key went down, then let go. It answers how many it heard, for the fault below.
+        const held = ['the control, by Space held over two pictures', async () => { await page.locator('[data-reset-view]').focus();
+          const from = await page.evaluate(() => window.__n); await page.keyboard.down('Space');
+          const end = Date.now() + 20000; let pictures = 0;
+          while (Date.now() < end && pictures < 2) pictures = await page.evaluate(from => { const down = window.__k.find(k => k.n > from && k.what === 'key  '); return down ? window.__d.filter(d => d.n > down.n).length : 0; }, from);
+          await page.keyboard.up('Space'); return pictures; }];
+        const ways = reduced ? all.slice(0, 1) : kind === 'moving' && code === codes[0] ? [...all, held] : all;
         for (const [how, press] of ways) {
           // The count starts at the click the browser gives the control; for the key R, which the browser gives no click, at the key down.
           const byClick = how !== 'the key R';
@@ -213,7 +226,8 @@ try {
           const q0 = await quality();
           const before = await page.evaluate(() => ({d: window.__d.length, k: window.__k.length, c: window.__c.length, n: window.__n, disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome}));
           await page.evaluate(() => { window.__watch = true; });
-          await press();
+          const heldOver = await press();
+          if (how === held[0] && heldOver < 2) fault(where, how + ': NOT MADE: ' + heldOver + ' picture(s) were heard in 20 s with the key held');
           const end = Date.now() + 20000; let back = null;
           while (Date.now() < end) {
             back = await page.evaluate(([m, home, byClick]) => { const zero = window.__zero(m, byClick), after = zero === null ? [] : window.__d.slice(m.d).filter(d => d.n > zero.n);
