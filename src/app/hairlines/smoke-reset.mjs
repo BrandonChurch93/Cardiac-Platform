@@ -28,8 +28,20 @@
 // press is judged as every key-made press is. Where two pictures do not come in 20 s the press is a fault that says NOT MADE.
 // It is made on a moving page only: the page is asked for two pictures, and whether a held page (?studyFrame) would draw them
 // while it waits is not read here.
-// A key-made press that is not home in the first picture is a FAULT (the strict count). Where the pictures before the home
-// picture carried no envelope, they prove neither way: such a press is UNPROVEN, counted apart, and not a fault of the control.
+// A key-made press that is not home in the first picture is a FAULT (the strict count).
+// A PICTURE WITHOUT AN ENVELOPE (the lead's ruling, 10:39 PM MT, 5 December 2026). The scene sends a picture's envelope only when
+// it holds a finished box for that picture's view; a picture of a new view can come without one. Left unjudged, a reset that
+// travelled through such pictures read UNPROVEN and the run ended 0: a hole. So: "The counted pictures carry the event's
+// `atHome` as the event said it", and "A bare picture before the home one is judged by the scene's word. `atHome` false is a
+// FAULT in the words you have for it ... `atHome` true is home BY THE SCENE'S WORD ALONE: printed so on the row, counted apart
+// in the last line, exit 0." Where every picture before the first one with the home envelope came without an envelope: one
+// that says `atHome` false makes the press a fault, in the strict count's own words with the picture named; where each says
+// true the press is home by the scene's word alone. "So that the scene's word is not taken on trust: for every picture heard
+// while a press is read that carries an envelope and says `atHome` true, the envelope is the home one within the 0.5 px you
+// already use; if not, a FAULT in its own words. One way only: an envelope at home with `atHome` false is not a fault (the end
+// of a pointer's travel)." That is asked of every picture heard between the reading before a press and the reading after it,
+// for every way of pressing, the key R too. "UNPROVEN remains only where the event has no `atHome` at all, and there it is a
+// failure: exit 1, in its own words." On the key R's rows `atHome` is printed beside a bare picture and judged no further.
 // The frame-rate fallback: with every picture the canvas's own width and height are noted (two attributes, no read of the
 // scene). The scene's readout (canvas.pixelRatio, quality.log) is read when "home" is taken, at each press, and after each
 // press's reading, not at every picture: one read takes tens of ms here and would itself lower the rate it asks about. A step
@@ -89,7 +101,7 @@ const near = (a, b) => !!a && !!b && a.every((v, i) => Math.abs(v - b[i]) <= 0.5
 const server = await preview({logLevel: 'error', preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim();
-const report = {BUILT: commit, rows: [], font: [], faults: [], unproven: []};
+const report = {BUILT: commit, rows: [], font: [], faults: [], byWord: [], unproven: []};
 const fault = (where, what) => { report.faults.push(where + ': ' + what); console.log('   FAULT', where + ':', what); };
 console.log('BUILT, dist of', commit, '| home = the heart\'s envelope in the drawn event within 0.5 px of the envelope before any hand');
 
@@ -219,6 +231,8 @@ try {
         for (const [how, press] of ways) {
           // The count starts at the click the browser gives the control; for the key R, which the browser gives no click, at the key down.
           const byClick = how !== 'the key R';
+          // The event's `atHome` as the event said it: true, false, or none where the event carried no such key.
+          const word = v => typeof v === 'boolean' ? String(v) : 'none';
           // Away by hand: a turn and a zoom on the heart.
           await page.mouse.move(cx, cy); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(cx + i * 20, cy); await wait(30); } await page.mouse.up();
           await page.mouse.wheel(0, -240);
@@ -235,7 +249,7 @@ try {
             if (back) break; await wait(200);
           }
           await wait(700);
-          const after = await page.evaluate(([m, byClick]) => (zero => ({said: window.__k.slice(m.k).map(k => k.what), zero: zero !== null,
+          const after = await page.evaluate(([m, byClick, home]) => (zero => ({said: window.__k.slice(m.k).map(k => k.what), zero: zero !== null,
             // What the page heard since the reading before the press, in the order it was heard (the running number): the key, its release,
             // the click, the control's message; the pictures up to the first counted one. Each with its time from where the count starts
             // (from the first of them where no start was heard).
@@ -245,7 +259,11 @@ try {
               const t = zero?.at ?? list[0]?.at ?? 0; return list.map(e => ({what: e.what, ms: Math.round((e.at - t) * 10) / 10})); })(),
             focus: document.activeElement?.hasAttribute('data-reset-view') ? 'the control' : document.activeElement?.tagName.toLowerCase() ?? null,
             disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome, late: window.__d.slice(m.d).map(d => d.envelope),
-            all: zero === null ? [] : window.__d.slice(m.d).filter(d => d.n > zero.n).map(d => ({ms: Math.round((d.at - zero.at) * 10) / 10, frame: d.frame, canvas: d.canvas, envelope: d.envelope, bare: d.bare}))}))(window.__zero(m, byClick)), [before, byClick]);
+            all: zero === null ? [] : window.__d.slice(m.d).filter(d => d.n > zero.n).map(d => ({ms: Math.round((d.at - zero.at) * 10) / 10, frame: d.frame, canvas: d.canvas, envelope: d.envelope, bare: d.bare, atHome: d.atHome})),
+            // The scene's word, not taken on trust: every picture heard since the reading before the press that carries an envelope and
+            // says `atHome` true, and whose envelope is not the home one within 0.5 px. Its place is among the pictures heard since then.
+            wordWrong: window.__d.slice(m.d).map((d, i) => ({d, i})).filter(({d}) => d.envelope && d.atHome === true && !d.envelope.every((v, j) => Math.abs(v - home[j]) <= 0.5))
+              .map(({d, i}) => ({heard: i + 1, frame: d.frame, envelope: d.envelope, offPx: Math.round(Math.max(...d.envelope.map((v, j) => Math.abs(v - home[j]))) * 10) / 10}))}))(window.__zero(m, byClick)), [before, byClick, home]);
           await page.evaluate(() => { window.__watch = false; });
           const q1 = await quality();
           // The pictures the count rests on: up to the home picture, or every picture since the press where it never came home.
@@ -255,13 +273,13 @@ try {
           const stepIn = changed >= 0 || newSteps.some(e => e.kind !== 'pixel-ratio' && counted.some(d => d.frame !== null && d.frame >= e.atFrame));
           const stepLine = 'heard, in the order heard, timed from ' + (!after.zero ? 'the first of them (NO START OF THE COUNT WAS HEARD)' : byClick ? 'the click' : 'the key down') + ' (print only): '
             + (after.heard.length ? after.heard.map((h, i) => (i + 1) + ' ' + h.what + ' ' + (h.ms >= 0 ? '+' : '') + h.ms + ' ms').join(', ') : 'nothing')
-            + ' | canvas at the press ' + size(q0.canvas) + ', pixelRatio ' + q0.ratio + ', quality.log ' + q0.log.length + ', ' + scene(q0) + ' | the counted pictures: ' + counted.map((d, i) => '#' + (i + 1) + ' +' + d.ms + ' ms frame ' + d.frame + ' canvas ' + size(d.canvas) + (d.envelope ? '' : ' NO ENVELOPE' + (d.bare ? ' (the canvas\'s box ' + JSON.stringify(d.bare.box) + ', the readout\'s canvas ' + JSON.stringify(d.bare.readoutCanvas) + ')' : ' (nothing read beside it)'))).slice(0, 12).join(', ') + (counted.length > 12 ? ', and ' + (counted.length - 12) + ' more' : '')
+            + ' | canvas at the press ' + size(q0.canvas) + ', pixelRatio ' + q0.ratio + ', quality.log ' + q0.log.length + ', ' + scene(q0) + ' | the counted pictures: ' + counted.map((d, i) => '#' + (i + 1) + ' +' + d.ms + ' ms frame ' + d.frame + ' canvas ' + size(d.canvas) + (d.envelope ? '' : ' NO ENVELOPE, atHome ' + word(d.atHome) + (d.bare ? ' (the canvas\'s box ' + JSON.stringify(d.bare.box) + ', the readout\'s canvas ' + JSON.stringify(d.bare.readoutCanvas) + ')' : ' (nothing read beside it)'))).slice(0, 12).join(', ') + (counted.length > 12 ? ', and ' + (counted.length - 12) + ' more' : '')
             + ' | after the reading: canvas ' + size(q1.canvas) + ', pixelRatio ' + q1.ratio + ', quality.log ' + q1.log.length + ', ' + scene(q1) + (newSteps.length ? ' (new: ' + newSteps.map(step).join('; ') + ')' : '')
             + ' | A STEP BETWEEN THE PRESS AND THE ' + (back ? 'HOME PICTURE' : 'LAST PICTURE') + ': ' + (stepIn ? 'YES' + (changed >= 0 ? ', the canvas\'s size first differs at picture #' + (changed + 1) : ', by the log\'s atFrame alone') : 'no' + (newSteps.length ? ' (the new step fell after the counted pictures)' : ''));
           const byKey = how.includes('Enter') || how.includes('Space'), want = byKey ? '{"view":"reset","atOnce":true}' : '{"view":"reset"}';
           const resets = after.said.filter(x => x.includes('"view":"reset"')).length, ms = back ? round(back.after[back.i].at - back.t) : null, bare = back ? back.after.filter(d => !d.envelope).length : null;
           const stayed = back ? near(after.late.filter(Boolean).at(-1), home) : false;
-          const one = {how, movedAwayPx: moved, said: after.said, heard: after.heard, resets, homeAfterMs: ms, pictures: back ? back.i + 1 : null, picturesWithoutEnvelope: bare, stayedHome: stayed, disabledBefore: before.disabled, disabledAfter: after.disabled, focusAfter: after.focus,
+          const one = {how, movedAwayPx: moved, said: after.said, heard: after.heard, resets, homeAfterMs: ms, pictures: back ? back.i + 1 : null, picturesWithoutEnvelope: bare, stayedHome: stayed, atHomeBeforeTheHomePicture: back ? back.after.slice(0, back.i).map(d => word(d.atHome)) : null, sceneWordWrong: after.wordWrong.slice(0, 40), disabledBefore: before.disabled, disabledAfter: after.disabled, focusAfter: after.focus,
             atThePress: q0, afterTheReading: q1, counted: counted.slice(0, 40), newSteps, stepBetween: stepIn, canvasFirstDiffersAtPicture: changed >= 0 ? changed + 1 : null, home, lastEnvelope: after.late.filter(Boolean).at(-1) ?? null};
           row.presses.push(one);
           console.log('   ' + how, '| away by', moved, 'px of envelope | said', JSON.stringify(after.said), '| home again:', back ? (back.i === 0 ? 'AT ONCE, in the first picture, ' : 'over ') + ms + ' ms, ' + (back.i + 1) + ' picture(s)' + (bare ? ', ' + bare + ' of them without an envelope' : '') : 'NOT in 20 s',
@@ -272,18 +290,26 @@ try {
           if (how !== 'the key R' && resets === 1 && !after.said.includes(want)) fault(where, how + ': said ' + JSON.stringify(after.said) + ', not ' + want);
           console.log('      ' + stepLine);
           if (!back) console.log('      the envelope taken as home ' + JSON.stringify(home.map(round)) + ' | the last envelope read ' + JSON.stringify((after.late.filter(Boolean).at(-1) ?? []).map(round)) + ' | the canvas when home was taken ' + size(atRest.canvas) + ', now ' + size(q1.canvas));
-          if (byKey && back && back.i !== 0) {
-            const w = where + ': ' + how + ': the control said ' + JSON.stringify(after.said) + ' and the view was home in picture ' + (back.i + 1) + ', ' + ms + ' ms' + ' | a step between: ' + (stepIn ? 'YES' : 'no');
-            // Every picture before the home one carried no envelope: nothing says where the view was in them.
-            if (bare === back.i) { report.unproven.push(w + ' | the ' + bare + ' picture(s) before it carried no envelope'); console.log('   UNPROVEN', w, '| the', bare, 'picture(s) before it carried no envelope'); }
-            else fault(where, how + ': a key-made press was not home in the first picture: picture ' + (back.i + 1) + ', ' + ms + ' ms | a step between: ' + (stepIn ? 'YES' : 'no'));
-          }
+          // The pictures before the first one with the home envelope. One of them with an envelope: the view was seen away, the fault as
+          // it was. Every one of them bare: judged by the scene's word, the event's `atHome` (the lead, 10:39 PM MT, 5 December 2026).
+          // false on any: the same fault, naming the picture. true on each: home BY THE SCENE'S WORD ALONE, counted apart. An event
+          // with no `atHome` at all: UNPROVEN, a failure.
+          const judge = (seen, wasHome) => {
+            const pre = back.after.slice(0, back.i), said = pre.map(d => word(d.atHome)), tail = ' | a step between: ' + (stepIn ? 'YES' : 'no');
+            if (bare !== back.i) { fault(where, how + ': ' + seen + tail); return; }
+            const away = said.flatMap((v, i) => v === 'false' ? ['#' + (i + 1)] : []), w = where + ': ' + how + ': ' + wasHome + tail;
+            if (away.length) fault(where, how + ': ' + seen + tail + ' | picture(s) ' + away.join(', ') + ' carried no envelope and the scene said it was not home (atHome false)');
+            else if (said.includes('none')) { const u = w + ' | the ' + bare + ' picture(s) before it carried no envelope and the event carried no atHome: nothing says where the view was'; report.unproven.push(u); console.log('   UNPROVEN, A FAILURE', u); }
+            else { const b = w + ' | the ' + bare + ' picture(s) before it carried no envelope and each said atHome true'; report.byWord.push(b); console.log('   HOME BY THE SCENE\'S WORD ALONE, in the first picture:', b); }
+          };
+          if (byKey && back && back.i !== 0) judge('a key-made press was not home in the first picture: picture ' + (back.i + 1) + ', ' + ms + ' ms',
+            'the control said ' + JSON.stringify(after.said) + ' and the home envelope came in picture ' + (back.i + 1) + ', ' + ms + ' ms');
           // Reduced motion, by pointer (a key-made press is judged above): the same rule for a picture without an envelope.
-          if (reduced && !byKey && back && back.i !== 0) {
-            const w = where + ': ' + how + ': under reduced motion the view was home in picture ' + (back.i + 1) + ', ' + ms + ' ms | a step between: ' + (stepIn ? 'YES' : 'no');
-            if (bare === back.i) { report.unproven.push(w + ' | the ' + bare + ' picture(s) before it carried no envelope'); console.log('   UNPROVEN', w, '| the', bare, 'picture(s) before it carried no envelope'); }
-            else fault(where, how + ': under reduced motion the view travelled, ' + ms + ' ms over ' + (back.i + 1) + ' pictures | a step between: ' + (stepIn ? 'YES' : 'no'));
-          }
+          if (reduced && !byKey && back && back.i !== 0) judge('under reduced motion the view travelled, ' + ms + ' ms over ' + (back.i + 1) + ' pictures',
+            'under reduced motion the home envelope came in picture ' + (back.i + 1) + ', ' + ms + ' ms');
+          // The scene's word against the envelope, on every picture heard while this press was read; one way only.
+          if (after.wordWrong.length) fault(where, how + ': the scene said atHome true on ' + after.wordWrong.length + ' picture(s) whose envelope was not the home one within 0.5 px; the first: picture ' + after.wordWrong[0].heard
+            + ' heard since the reading before the press, frame ' + after.wordWrong[0].frame + ', envelope ' + JSON.stringify(after.wordWrong[0].envelope.map(round)) + ', off by ' + after.wordWrong[0].offPx + ' px from home ' + JSON.stringify(home.map(round)));
           if (how === 'the key R' && resets !== 0) fault(where, how + ': the page sent a reset of its own');
           if (!back) fault(where, how + ': the view did not come home in 20 s');
           else if (!stayed) fault(where, how + ': the view did not stay home');
@@ -441,5 +467,6 @@ try {
 } finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1));
 if (fontStep) console.log('the late font: read ' + report.font.filter(r => r.early).length + ' page(s), the words changed when the font came on ' + report.font.filter(r => r.changed).length + ' | nothing to read ' + report.font.filter(r => !r.read).length + ' | the edges found in this run: ' + (report.font.filter(r => r.edgePx).map(r => r.where.split(' | ')[0] + ' ' + r.edgePx + ' px').join(', ') || 'none'));
-console.log(report.faults.length ? 'FAULTS ' + report.faults.length : 'no faults', '| unproven (no envelope in the pictures before the home one)', report.unproven.length, '| output', out);
-process.exit(report.faults.length ? 1 : 0);
+console.log(report.faults.length ? 'FAULTS ' + report.faults.length : 'no faults', '| home by the scene\'s word alone (no envelope in the pictures before the home one, each saying atHome true)', report.byWord.length,
+  '| UNPROVEN, a failure (no envelope in them and no atHome in the event)', report.unproven.length, '| output', out);
+process.exit(report.faults.length || report.unproven.length ? 1 : 0);
