@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
-import {boxesOverlap, distance, pointBoxDistance, pointSegmentDistance, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
+import {boxesOverlap, distance, inflate, pointBoxDistance, pointSegmentDistance, segmentDistance, segmentHitsBox, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
 import {beat, fixture, inputFor, labelSize, limits, seeded, sizeNames, type SizeName} from './fixtures';
 import {attachPoint, audit, follow, replay, resolveSpacing, solve, type Anchor, type Placement, type Rail, type Solution, type SolveInput} from './solver';
 
@@ -357,6 +357,173 @@ describe.each(sizeNames)('a layout that needs no history at %s', (name: SizeName
 //      each other than that, a line keeps as far from the other spot as its own dot is (PROVISIONAL).
 // (iii) At a touch size no words stand below the heart while a slot on another rail is free.
 // The least distance is no number of the solver's: the caller gives it from the key that holds the least touch size.
+describe('two things that ride the heart together', () => {
+  // Where the scene says where each dot is drawn at each frame of the beat (`places`, the same frames in the same order
+  // for every dot), the rules between two such things are held with both where that frame puts them, and at rest. The
+  // sum of both travels is for a thing whose path is not known.
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline;
+  const sp = resolveSpacing(base), size = base.sizes[base.anchors[0].id];
+  const frames = 24, far = 40;
+  /** The whole wall's swing: every dot on it is carried by the same step at the same frame. */
+  const swing = (k: number): Pt => [far * Math.cos(k / frames * 2 * Math.PI), far * Math.sin(k / frames * 2 * Math.PI)];
+  const path = (rest: Pt, own: (k: number) => Pt = () => [0, 0]): Pt[] => Array.from({length: frames}, (_, k): Pt => [rest[0] + swing(k)[0] + own(k)[0], rest[1] + swing(k)[1] + own(k)[1]]);
+  const reachOf = (rest: Pt, places: readonly Pt[]) => Math.max(...places.map(p => distance(p, rest)));
+  /** The greatest step a dot takes from one frame to the next, the last frame to the first among them: the beat comes round. */
+  const stepOf = (places: readonly Pt[]) => Math.max(...places.map((p, k) => distance(p, places[(k + 1) % places.length])));
+  const swingStep = stepOf(path([0, 0]));
+  const dot = (id: string, rest: Pt, own?: (k: number) => Pt): Anchor => { const places = path(rest, own); return {id, screen: rest, facing: true, travel: reachOf(rest, places), places}; };
+  const two = (first: Anchor, second: Anchor, more: Partial<SolveInput> = {}): SolveInput => ({...base, anchors: [first, second], sizes: {[first.id]: size, [second.id]: size}, reserved: [], reservedTravel: [], ...more});
+  const mid: Pt = [(l + r) / 2, (t + b) / 2];
+  /** The input as it would be with every dot where frame `k` puts it, and the answer with its lines' dot ends there. */
+  const at = (input: SolveInput, answer: Solution, k: number): [SolveInput, Solution] => {
+    const moved = {...input, anchors: input.anchors.map(a => ({...a, screen: a.places![k], travel: 0, places: undefined})),
+      reserved: (input.reserved ?? []).map((line, i): Seg => [input.reservedPlaces?.[i]?.[k] ?? line[0], line[1]]), reservedTravel: [], reservedPlaces: undefined};
+    return [moved, follow(answer, Object.fromEntries(moved.anchors.map(a => [a.id, a.screen])))];
+  };
+
+  it('shows both of two dots that never come nearer than the least distance, though each travels far', () => {
+    const apart = 3 * sp.dotSeparation, input = two(dot('a', mid), dot('b', [mid[0] + apart, mid[1]]));
+    expect(apart).toBeGreaterThan(sp.dotSeparation + swingStep);
+    // By rest and both travels they would share: the rule for dots whose paths are not known.
+    expect(apart).toBeLessThan(sp.dotSeparation + 2 * far);
+    expect(solve({...input, anchors: input.anchors.map(a => ({...a, places: undefined}))}).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    const answer = solve(input);
+    expect(ids(answer)).toEqual(['a', 'b']);
+    expect(answer.hidden).toEqual([]);
+    expect(audit(input, answer)).toEqual([]);
+    for (let k = 0; k < frames; k++) {
+      const [moved, drawn] = at(input, answer, k);
+      expect(audit(moved, drawn)).toEqual([]);
+      expect(segmentDistance(drawn.shown[0].line, drawn.shown[1].line)).toBeGreaterThanOrEqual(sp.lineClearance + swingStep);
+    }
+  });
+
+  it('keeps in hand the greatest step either takes between two neighbouring frames: a picture may fall between them', () => {
+    // The dots stand the same way apart at every frame and at rest: the least distance and half a step more.
+    const near = sp.dotSeparation + swingStep / 2, enough = sp.dotSeparation + swingStep + 1e-6;
+    expect(swingStep).toBeGreaterThan(1);
+    expect(solve(two(dot('a', mid), dot('b', [mid[0] + near, mid[1]]))).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    expect(solve(two(dot('a', mid), dot('b', [mid[0] + enough, mid[1]]))).hidden).toEqual([]);
+    // The step is the greater of the two dots' own: a dot that also takes a step of its own is asked for that much.
+    const hop = (k: number): Pt => k % 2 ? [3 * swingStep, 0] : [0, 0], hopping = dot('b', [mid[0] + sp.dotSeparation + 1.5 * swingStep, mid[1]], hop);
+    expect(stepOf(hopping.places!)).toBeGreaterThan(1.5 * swingStep);
+    expect(Math.min(...hopping.places!.map((p, k) => distance(p, path(mid)[k])))).toBeGreaterThan(enough);
+    expect(solve(two(dot('a', mid), hopping)).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    // And no more than that (ruling of the lead, 6 December 2026): what some other site of the scene steps is no rule for these two.
+    const stand = two(dot('a', mid), dot('b', [mid[0] + enough, mid[1]]));
+    expect(solve({...stand, stepInHand: 2 * swingStep} as SolveInput).hidden).toEqual([]);
+    // It is asked of two paths only: with a path missing the sum of travels is the rule, and that is not added to.
+    const wide = sp.dotSeparation + 2 * far + 1e-6, plain = (a: Anchor): Anchor => ({...a, places: undefined});
+    expect(solve(two(plain(dot('a', mid)), plain(dot('b', [mid[0] + wide, mid[1]])))).hidden).toEqual([]);
+    // A path of one frame has no step.
+    const one = (a: Anchor): Anchor => ({...a, places: a.places!.slice(0, 1)});
+    expect(solve(two(one(dot('a', mid)), one(dot('b', [mid[0] + near, mid[1]])))).hidden).toEqual([]);
+  });
+
+  it('hides the later of two dots that one frame of the beat brings nearer than the least distance', () => {
+    const apart = 3 * sp.dotSeparation;
+    // At one frame alone the second dot closes on the first to half the least distance.
+    const closing = (k: number): Pt => k === 7 ? [-(apart - sp.dotSeparation / 2), 0] : [0, 0];
+    const answer = solve(two(dot('a', mid), dot('b', [mid[0] + apart, mid[1]], closing)));
+    expect(ids(answer)).toEqual(['a']);
+    expect(answer.hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+  });
+
+  it('keeps the sum of both travels where either path is missing, has no frame, or the two have not the same frames', () => {
+    const apart = 3 * sp.dotSeparation, a = dot('a', mid), other = dot('b', [mid[0] + apart, mid[1]]);
+    for (const places of [undefined, [], other.places!.slice(1)]) expect(solve(two(a, {...other, places})).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+    expect(solve(two({...a, places: undefined}, other)).hidden).toEqual([{id: 'b', reason: 'shared-dot'}]);
+  });
+
+  describe('beside a line someone else draws to the same wall', () => {
+    // A panel row's line: its dot rides the wall with the label's dot, its far end stands on the panel's edge.
+    const wall = base.obstacles.find(o => o.role === 'main')!.box, end: Pt = [wall[0], (wall[1] + wall[3]) / 2];
+    const sourceRest: Pt = [r - 260, end[1] + 60], along = distance(sourceRest, end), u: Pt = [(end[0] - sourceRest[0]) / along, (end[1] - sourceRest[1]) / along];
+    // The label's dot: farther from the other dot than two dots that travel so far must be, and 45 px above the line.
+    const labelRest: Pt = [sourceRest[0] + 120 * u[0] + 45 * u[1], sourceRest[1] + 120 * u[1] - 45 * u[0]];
+    const withLine = (own?: (k: number) => Pt): SolveInput => {
+      const places = path(sourceRest, own), a = dot('a', labelRest);
+      return {...base, anchors: [a], sizes: {a: size}, reserved: [[sourceRest, end]], reservedTravel: [reachOf(sourceRest, places)], reservedPlaces: [places]};
+    };
+
+    it('has no room by rest and both travels, the rule where the paths are not known', () => {
+      const input = withLine();
+      expect(distance(labelRest, sourceRest)).toBeGreaterThan(sp.dotSeparation + 2 * far);
+      expect(pointSegmentDistance(labelRest, input.reserved![0])).toBeLessThan(sp.lineClearance + 2 * far);
+      expect(solve({...input, reservedPlaces: undefined}).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+      expect(solve({...input, anchors: input.anchors.map(a => ({...a, places: undefined}))}).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    });
+
+    it('stands where its line keeps clear of that line at every frame, both drawn where the frame puts them', () => {
+      const input = withLine(), answer = solve(input);
+      expect(ids(answer)).toEqual(['a']);
+      expect(audit(input, answer)).toEqual([]);
+      for (let k = 0; k < frames; k++) {
+        const [moved, drawn] = at(input, answer, k);
+        expect(audit(moved, drawn)).toEqual([]);
+        expect(segmentDistance(drawn.shown[0].line, moved.reserved![0])).toBeGreaterThanOrEqual(sp.lineClearance + swingStep);
+        expect(segmentHitsBox(moved.reserved![0], inflate(drawn.shown[0].box, sp.lineClearance + swingStep))).toBe(false);
+      }
+    });
+
+    it('takes no slot whose line that line would come nearer than the clearance at any one frame', () => {
+      // At one frame alone the other line's dot swings up past the label's dot, so the line sweeps over where it stood.
+      const sweep = (k: number): Pt => k === 5 ? [0, -12 * sp.dotSeparation] : [0, 0];
+      const input = withLine(sweep), answer = solve(input), still = solve(withLine());
+      for (let k = 0; k < frames; k++) {
+        const [moved, drawn] = at(input, answer, k);
+        expect(audit(moved, drawn)).toEqual([]);
+        for (const p of drawn.shown) expect(segmentDistance(p.line, moved.reserved![0])).toBeGreaterThanOrEqual(sp.lineClearance + swingStep);
+      }
+      // The slot it takes beside a line that does not sweep is not allowed here.
+      const [moved] = at(input, still, 5);
+      expect(segmentDistance([moved.anchors[0].screen, still.shown[0].line[1]], moved.reserved![0])).toBeLessThan(sp.lineClearance);
+      expect(boxes(answer)).not.toEqual(boxes(still));
+    });
+  });
+
+  it('breaks no rule at any frame over 120 seeded sets that swell, twist and shift as one, and shows more than the sum of travels does', () => {
+    const random = seeded(5200);
+    let shown = 0, bySum = 0;
+    for (let set = 0; set < 120; set++) {
+      const rest = scatter(base, random, 2 + Math.floor(random() * 5), 1);
+      const swell = 0.02 + 0.04 * random(), twist = 0.03 * random(), shift = 20 * random();
+      // One motion for the whole wall: about the heart's centre, and each dot a little way of its own besides.
+      const carried = (p: Pt, k: number, own: number): Pt => {
+        const phase = k / frames * 2 * Math.PI, s = 1 - swell * Math.sin(phase) ** 2, turn = twist * Math.sin(phase), x = (p[0] - mid[0]) * s, y = (p[1] - mid[1]) * s;
+        return [mid[0] + x * Math.cos(turn) - y * Math.sin(turn) + shift * Math.sin(phase) + own * Math.cos(3 * phase), mid[1] + x * Math.sin(turn) + y * Math.cos(turn) + own * Math.sin(3 * phase)];
+      };
+      const moving = (p: Pt): Pt[] => { const own = 2 * random(); return Array.from({length: frames}, (_, k) => carried(p, k, own)); };
+      const anchors = rest.anchors.map((a): Anchor => { const places = moving(a.screen); return {...a, travel: reachOf(a.screen, places), places}; });
+      const wall = base.obstacles.find(o => o.role === 'main')!.box, sourceRest: Pt = [l + (0.3 + 0.5 * random()) * (r - l), t + (0.2 + 0.6 * random()) * (b - t)], sourcePlaces = moving(sourceRest);
+      const input: SolveInput = {...rest, anchors, reserved: [[sourceRest, [wall[0], t + random() * (b - t)]]], reservedTravel: [reachOf(sourceRest, sourcePlaces)], reservedPlaces: [sourcePlaces]};
+      const answer = solve(input);
+      expect(audit(input, answer)).toEqual([]);
+      shown += answer.shown.length;
+      bySum += solve({...input, anchors: anchors.map(a => ({...a, places: undefined})), reservedPlaces: undefined}).shown.length;
+      for (let k = 0; k < frames; k++) {
+        const [moved, drawn] = at(input, answer, k);
+        expect(boxes(drawn)).toEqual(boxes(answer));
+        expect(labelEnds(drawn)).toEqual(labelEnds(answer));
+        expect(audit(moved, drawn)).toEqual([]);
+        // What stands, the other line among it: no two dots nearer than the least distance and no two lines nearer than
+        // their clearance, each with the greater of the pair's own steps between neighbouring frames in hand.
+        const own = (id: string) => stepOf(anchors.find(a => a.id === id)!.places!);
+        const lines = [...drawn.shown.map(p => ({line: p.line, step: own(p.id)})), {line: moved.reserved![0], step: stepOf(sourcePlaces)}];
+        for (let i = 0; i < lines.length; i++) for (let j = 0; j < i; j++) {
+          const inHand = Math.max(lines[i].step, lines[j].step);
+          expect(distance(lines[i].line[0], lines[j].line[0])).toBeGreaterThanOrEqual(resolveSpacing(input).dotSeparation + inHand);
+          expect(segmentDistance(lines[i].line, lines[j].line)).toBeGreaterThanOrEqual(resolveSpacing(input).lineClearance + inHand);
+        }
+        // No line across another's words, with its own step in hand.
+        for (const p of drawn.shown) for (const other of lines) if (other.line !== p.line) expect(segmentHitsBox(other.line, inflate(p.box, resolveSpacing(input).lineClearance + other.step))).toBe(false);
+      }
+    }
+    expect(shown).toBeGreaterThan(bySum);
+    expect(bySum).toBeGreaterThan(0);
+  });
+});
+
 describe('spots and the words and lines around them', () => {
   const least = config.layout.minTouchPx / 2;
   const f = fixture('wide'), base = inputFor(f), [l, t, r, b] = base.heart.outline;
@@ -460,7 +627,7 @@ describe('words below the heart at a touch size', () => {
   const f = fixture('phone'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline;
   const size = labelSize('0.29 m/s', base.viewport.height, b - t);
   // A dot low in the middle of the heart: the slot below it is the cheapest by far.
-  const low: Pt = [(l + r) / 2, b - 12];
+  const low: Pt = [(l + r) / 2, b - least];
   const input: SolveInput = {...base, anchors: [{id: 'a', screen: low, facing: true}], sizes: {a: size}, obstacles: [], spots: [{id: 'a', screen: low}], spotClear: least};
 
   // Surfaces that fill the room left of, right of and above the heart, the whole height of the window.
@@ -515,5 +682,201 @@ describe('words below the heart at a touch size', () => {
     // Never more words below than where touch is not said; and at the phone size, where the rail below is used, fewer.
     expect(below).toBeLessThanOrEqual(moved);
     if (name === 'phone') expect(moved).toBeGreaterThan(below);
+  });
+});
+
+// Ruling of the lead, 6 December 2026, 12:46 PM MT: words below or above the heart stand only where their own dot's
+// resting x lies within their width. A place that is not so is not offered, and a label with no other place free is
+// hidden as no-room: a line across the heart is worse than a hidden label, whose figure is still in the panel's row.
+describe('words below or above the heart stand over or under their own dot', () => {
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline, {width: W, height: H} = base.viewport;
+  const sp = resolveSpacing(base), size = labelSize('0.29 m/s', H, b - t);
+  // A dot on the right of the heart, and the room right of it, left of it and above it filled the whole way.
+  const dot: Pt = [r - 40, (t + b) / 2];
+  const sides = [{role: 'chrome', box: [0, 0, W, t - 2] as Box}, {role: 'card', box: [0, 0, l - 2, H] as Box}, {role: 'card', box: [r + 2, 0, W, H] as Box}];
+  const one = (obstacles = sides): SolveInput => ({...base, anchors: [{id: 'a', screen: dot, facing: true}], sizes: {a: size}, obstacles});
+  const over = (p: Placement, x: number) => p.box[0] <= x && x <= p.box[2];
+  // A surface under the heart from well left of the dot to the right edge: what is left below is far to the left.
+  const under = {role: 'card', box: [dot[0] - size.width - 4 * sp.pitch, b + 1, W, H] as Box};
+
+  it('is hidden as no-room rather than stand below to one side with its line across the heart', () => {
+    // With room under its dot it stands there.
+    const open = solve(one());
+    expect(boxes(open).map(x => x.slice(0, 2))).toEqual([['a', 'below']]);
+    expect(over(open.shown[0], dot[0])).toBe(true);
+    expect(audit(one(), open)).toEqual([]);
+    // With the surface under it there is still room below, clear of every surface: a label whose dot is over that room takes it.
+    const beside: Pt = [under.box[0] - sp.clearance - size.width / 2 - sp.pitch, dot[1]];
+    expect(beside[0]).toBeGreaterThan(l + sp.pitch);
+    const there = solve({...one([...sides, under]), anchors: [{id: 'a', screen: beside, facing: true}]});
+    expect(boxes(there).map(x => x.slice(0, 2))).toEqual([['a', 'below']]);
+    // The dot on the right has none of it.
+    const answer = solve(one([...sides, under]));
+    expect(answer.shown).toEqual([]);
+    expect(answer.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // And goes to another rail that is free before it is hidden.
+    expect(boxes(solve(one([sides[0], sides[1], under]))).map(x => x.slice(0, 2))).toEqual([['a', 'right']]);
+  });
+
+  it('does not keep such a place from the answer before, however near', () => {
+    // The answer before held the words below, their right edge one pixel short of the dot's x: as cheap a place as any.
+    const box: Box = [dot[0] - 1 - size.width, b + sp.gap, dot[0] - 1, b + sp.gap + size.height];
+    const before: Solution = {shown: [{id: 'a', rail: 'below', box, line: [dot, attachPoint('below', box, sp.pad)]}], hidden: [], kept: 0};
+    const answer = solve(one(), before);
+    expect(answer.kept).toBe(0);
+    expect(ids(answer)).toEqual(['a']);
+    expect(over(answer.shown[0], dot[0])).toBe(true);
+    // One pixel further right it is under its dot, and is kept as ever.
+    const under1: Box = [box[0] + 1, box[1], box[2] + 1, box[3]];
+    const kept = solve(one(), {...before, shown: [{...before.shown[0], box: under1, line: [dot, attachPoint('below', under1, sp.pad)]}]});
+    expect(kept.kept).toBe(1);
+    expect(kept.shown[0].box).toEqual(under1);
+  });
+
+  // The corner where this ruling meets ruling (i) of 5 December (a spot's own words keep half the least touch size from
+  // it). A dot with a spot, nearer the heart's lower edge than that clearance: straight under the dot the words would be
+  // too near their own spot, and the only places below that clear it are aside, with the line across the heart. Ruled by
+  // the lead, 6 December 2026: such a label is hidden rather than drawn so. The 12 is the figure the touch-size fixture
+  // above stood on until that day, kept here because it is less than the clearance. As of 6 December 2026 no label of
+  // the product has a spot.
+  describe('a spotted dot nearer the lower edge than its spot\'s clearance', () => {
+    const least = config.layout.minTouchPx / 2, nearerThanTheClearance = 12;
+    const phone = inputFor(fixture('phone'), {rails: allRails}), [pl, pt, pr, pb] = phone.heart.outline;
+    const words = labelSize('0.29 m/s', phone.viewport.height, pb - pt), low: Pt = [(pl + pr) / 2, pb - nearerThanTheClearance];
+    const spotted: SolveInput = {...phone, anchors: [{id: 'a', screen: low, facing: true}], sizes: {a: words}, obstacles: [], spots: [{id: 'a', screen: low}], spotClear: least};
+    // Surfaces that fill the room left of, right of and above the heart, the whole height of the window.
+    const walls = [{role: 'chrome', box: [pl - 2, 0, pr + 2, pt - 2] as Box}, {role: 'card', box: [0, 0, pl - 2, phone.viewport.height] as Box}, {role: 'card', box: [pr + 2, 0, phone.viewport.width, phone.viewport.height] as Box}];
+
+    it('is the corner: the dot is nearer the lower edge than the clearance, and the words straight under it would be too near', () => {
+      expect(nearerThanTheClearance).toBeLessThan(least);
+      expect(nearerThanTheClearance + resolveSpacing(spotted).gap).toBeLessThan(least);
+    });
+
+    it('with no walls is shown, not on the rail below, and the audit is clean', () => {
+      const answer = solve(spotted);
+      expect(ids(answer)).toEqual(['a']);
+      expect(answer.shown[0].rail).not.toBe('below');
+      expect(audit(spotted, answer)).toEqual([]);
+    });
+
+    it('with the walls is hidden as no-room, and nothing is placed below and aside', () => {
+      const walled = {...spotted, obstacles: walls}, answer = solve(walled);
+      expect(answer.shown).toEqual([]);
+      expect(answer.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+      // Nor is such a place kept from an answer before: the one the solver gave there until this ruling.
+      const aside: Box = [low[0] - 16 - words.width, pb + resolveSpacing(walled).gap, low[0] - 16, pb + resolveSpacing(walled).gap + words.height];
+      const before: Solution = {shown: [{id: 'a', rail: 'below', box: aside, line: [low, attachPoint('below', aside, resolveSpacing(walled).pad)]}], hidden: [], kept: 0};
+      const again = solve(walled, before);
+      expect(again.shown).toEqual([]);
+      expect(again.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    });
+  });
+});
+
+// Ruling of the lead, 6 December 2026, 1:14 PM MT: words left or right of the heart stand only on the side of the heart
+// their dot rests on; where that side has no room the label is hidden as no-room. A line across the heart is never an
+// answer. The case it was ruled on, measured on the built page that day: FI-4 at 1440 by 900 on the visitor's beat, the
+// room right of the heart 107.9 px for 110 px of words, and "0.29 m/s", its dot on the right, sent to the left rail with
+// a line of 468.6 px across the heart.
+//
+// How the side is decided: by the dot's resting x against the middle of the heart's outline box, the mean of its left
+// and right edges, which is the box the rails stand off. Left of the middle, the left rail only; right of it, the right
+// rail only. A dot exactly on the middle is on both sides and may stand on either. There is no band about the middle:
+// the ruling gives no width for one, so a dot one pixel off the middle is on its side like any other.
+describe('words left or right of the heart stand on the side their dot rests on', () => {
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline, {width: W, height: H} = base.viewport;
+  const sp = resolveSpacing(base), size = labelSize('0.29 m/s', H, b - t), middle = (l + r) / 2, y = (t + b) / 2;
+  // The room above the heart filled, and a surface under it the whole width: the two sides are all there is.
+  const above = {role: 'chrome', box: [0, 0, W, t - 2] as Box}, under = {role: 'card', box: [0, b + 1, W, H] as Box};
+  const onTheRight = {role: 'main', box: [r + 2, 0, W, H] as Box}, onTheLeft = {role: 'card', box: [0, 0, l - 2, H] as Box};
+  const one = (dot: Pt, obstacles: SolveInput['obstacles']): SolveInput => ({...base, anchors: [{id: 'a', screen: dot, facing: true}], sizes: {a: size}, obstacles});
+  const rail = (answer: Solution) => boxes(answer).map(x => x.slice(0, 2));
+  const right: Pt = [r - 40, y], left: Pt = [l + 40, y];
+
+  it('is hidden as no-room where its own side has none, though the other side is free', () => {
+    // The case: the dot on the right, the right filled, the left open.
+    const answer = solve(one(right, [above, under, onTheRight]));
+    expect(answer.shown).toEqual([]);
+    expect(answer.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // And its mirror.
+    expect(solve(one(left, [above, under, onTheLeft])).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // With its own side open it stands there, whatever the other side has.
+    for (const [dot, walls, side] of [[right, [above, under], 'right'], [right, [above, under, onTheLeft], 'right'], [left, [above, under], 'left'], [left, [above, under, onTheRight], 'left']] as const) {
+      const input = one(dot, [...walls]), stands = solve(input);
+      expect(rail(stands)).toEqual([['a', side]]);
+      expect(audit(input, stands)).toEqual([]);
+    }
+  });
+
+  it('decides the side by the middle of the outline box: a dot on the middle may take either, a dot one pixel off it only its own', () => {
+    expect(rail(solve(one([middle, y], [above, under, onTheRight])))).toEqual([['a', 'left']]);
+    expect(rail(solve(one([middle, y], [above, under, onTheLeft])))).toEqual([['a', 'right']]);
+    expect(solve(one([middle + 1, y], [above, under, onTheRight])).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    expect(solve(one([middle - 1, y], [above, under, onTheLeft])).hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    expect(rail(solve(one([middle + 1, y], [above, under, onTheLeft])))).toEqual([['a', 'right']]);
+    expect(rail(solve(one([middle - 1, y], [above, under, onTheRight])))).toEqual([['a', 'left']]);
+  });
+
+  it('does not keep a place on the other side from the answer before', () => {
+    const box: Box = [l - sp.gap - size.width, y - size.height / 2, l - sp.gap, y + size.height / 2];
+    const before: Solution = {shown: [{id: 'a', rail: 'left', box, line: [right, attachPoint('left', box, sp.pad)]}], hidden: [], kept: 0};
+    // Its own side free: it goes there.
+    const moved = solve(one(right, [above, under]), before);
+    expect(moved.kept).toBe(0);
+    expect(rail(moved)).toEqual([['a', 'right']]);
+    // Its own side filled: it is hidden, not left across the heart.
+    const hidden = solve(one(right, [above, under, onTheRight]), before);
+    expect(hidden.shown).toEqual([]);
+    expect(hidden.hidden).toEqual([{id: 'a', reason: 'no-room'}]);
+    // The same place is kept for a dot that rests on that side.
+    const kept = solve(one(left, [above, under]), {...before, shown: [{...before.shown[0], line: [left, attachPoint('left', box, sp.pad)]}]});
+    expect(kept.kept).toBe(1);
+    expect(kept.shown[0].box).toEqual(box);
+  });
+});
+
+// Ruling of the lead, 6 December 2026, 1:20 PM MT: a label with no place of its own is hidden alone, and the less
+// important are still solved. Hiding a label that has a free place because a more important one has none helps nobody:
+// the dropped label gains nothing by it. Found on the turning heart above and on the built page (FI-4, 1440 by 900, the
+// visitor's beat): "0.29 m/s" had no place, and "2.1 mm", less important, was hidden with it though its place was free.
+describe('a label with no place of its own is hidden alone', () => {
+  const f = fixture('wide'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline, {width: W, height: H} = base.viewport;
+  const size = labelSize('0.29 m/s', H, b - t), y = (t + b) / 2;
+  // The room above and below the heart filled, and the room on the right: only the left is open.
+  const walls = [{role: 'chrome', box: [0, 0, W, t - 2] as Box}, {role: 'card', box: [0, b + 1, W, H] as Box}, {role: 'main', box: [r + 2, 0, W, H] as Box}];
+  const dot = (id: string, x: number, dy = 0): Anchor => ({id, screen: [x, y + dy], facing: true});
+  // In order of importance. The first and third rest on the right, where there is no room; the second and fourth on the left.
+  const anchors = [dot('none-1', r - 40, -60), dot('left-1', l + 40, -20), dot('none-2', r - 60, 20), dot('left-2', l + 60, 60)];
+  const input: SolveInput = {...base, anchors, sizes: Object.fromEntries(anchors.map(a => [a.id, size])), obstacles: walls};
+
+  it('the less important labels after it still stand where they have room', () => {
+    const answer = solve(input);
+    expect(ids(answer)).toEqual(['left-1', 'left-2']);
+    expect(answer.shown.map(p => p.rail)).toEqual(['left', 'left']);
+    expect(answer.hidden).toEqual([{id: 'none-1', reason: 'no-room'}, {id: 'none-2', reason: 'no-room'}]);
+    expect(audit(input, answer)).toEqual([]);
+    // Each of the two that stand is where it stands when the two with no place are not asked for at all.
+    const without = solve({...input, anchors: [anchors[1], anchors[3]]});
+    expect(answer.shown).toEqual(without.shown);
+  });
+
+  it('and they keep their places from the answer before, as ever', () => {
+    const first = solve(input), again = solve(input, first);
+    expect(again.shown).toEqual(first.shown);
+    expect(again.kept).toBe(2);
+    expect(again.hidden).toEqual(first.hidden);
+  });
+
+  it('where the labels that have places cannot all stand together, the least important of them is still the one left out', () => {
+    // The left filled but for a strip twice the words' height: room for one label there, not for two.
+    const strip = [{role: 'card', box: [0, 0, l - 2, y - size.height] as Box}, {role: 'card', box: [0, y + size.height, l - 2, H] as Box}];
+    const three = [dot('none-1', r - 40, -60), dot('first', l + 40, -10), dot('second', l + 80, 10)];
+    const crowded: SolveInput = {...input, anchors: three, sizes: Object.fromEntries(three.map(a => [a.id, size])), obstacles: [...walls, ...strip]};
+    expect(ids(solve({...crowded, anchors: [three[1]]}))).toEqual(['first']);
+    expect(ids(solve({...crowded, anchors: [three[2]]}))).toEqual(['second']);
+    const answer = solve(crowded);
+    expect(ids(answer)).toEqual(['first']);
+    expect(answer.hidden).toEqual([{id: 'none-1', reason: 'no-room'}, {id: 'second', reason: 'no-room'}]);
+    expect(audit(crowded, answer)).toEqual([]);
   });
 });

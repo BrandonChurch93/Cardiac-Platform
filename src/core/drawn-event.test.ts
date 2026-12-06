@@ -54,7 +54,7 @@ function setup(search=''){
   const read=()=>(host as unknown as {priorbeatReadout?():ReadoutV2}).priorbeatReadout?.();
   /** What the event must say, taken from the readout of the same frame. */
   const fromReadout=(r:ReadoutV2,pictureMs:number|null):Omit<DrawnDetail,'atHome'>=>({version:1,frame:{index:r.frame.index,frozen:r.frame.frozen,timeMs:r.frame.timeMs},pictureMs,envelope:r.heart.envelope,
-    anchors:r.anchors.map(({id,screen,depth,facing,rest,travel,visibleThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat}))});
+    anchors:r.anchors.map(({id,screen,depth,facing,rest,travel,visibleThroughBeat,placesThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat,placesThroughBeat}))});
   let bubbled=0;const ready:(string|undefined)[]=[],homes:unknown[]=[];
   host.addEventListener('priorbeat:drawn',event=>{
     const e=event as CustomEvent<DrawnDetail>;events.push(e.detail);if(e.bubbles&&!e.cancelable)bubbled++;

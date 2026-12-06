@@ -539,7 +539,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     const sources = rows(), sourced = sourceLines(drawn, sources, viewport, undefined, wider);
     // A spot is offered only where its label could stand: not where a label shown at load or a row's line holds the dot's place.
     const all = Object.fromEntries(labels.map(l => [l.id, sizeOf(l)]));
-    reachable = spotsFor(labels, drawn.anchors, walls, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel}))});
+    reachable = spotsFor(labels, drawn.anchors, walls, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel, places: s.places}))});
     hover = hoverAt(hover, pointer && !onPanel(pointer.at, surfaces) ? pointer : null, reachable, touchRadius, now);
     /** A selected label lets go, in the unpin time. */
     const release = (ids: readonly string[]) => {

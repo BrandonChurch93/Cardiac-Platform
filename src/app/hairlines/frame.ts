@@ -5,7 +5,8 @@
 // element. Its payload holds the heart's envelope (the box that contains the
 // outline at every phase of the beat), and for each anchor where its dot is now
 // (`screen`), where it rests (`rest`), how far the beat carries it (`travel`) and
-// whether its tissue faces the visitor; it may also say whether the site is seen
+// whether its tissue faces the visitor; it may also say where the beat puts the dot
+// at each of its frames (`placesThroughBeat`), and whether the site is seen
 // (`visibleThroughBeat`: true only if the site faces the eye now and at every frame of the beat, for the
 // picture's eye; false when not; it says nothing of tissue in front). Labels are placed from the resting values,
 // so the layout depends on the pose alone; only a line's dot end follows the beat.
@@ -23,7 +24,31 @@ export const heartId = 'priorbeat-heart';
 export type DrawnAnchor = {id: string, screen: Pt, rest: Pt, travel: number, facing: boolean,
   /** The scene's word on whether the site is seen: it faces the eye now and at every frame of the beat, for the picture's
    *  eye. It says nothing of tissue in front. Null where the scene gave no word. */
-  visibleThroughBeat: boolean | null};
+  visibleThroughBeat: boolean | null,
+  /** Where the beat puts the dot at each of its frames, the same frames in the same order for every site (`readPath`).
+   *  Absent where the scene gave no whole path that agrees with `travel`. */
+  places?: readonly Pt[]};
+
+/**
+ * How far a site's `travel` may differ from the greatest reach of its path from `rest`, in CSS pixels, for the path to be
+ * taken. Agreed with the scene (src/core/anchor-sites.ts works both in one walk through the frames): a billionth of a
+ * pixel, which is the arithmetic's own. A path that disagrees by more is not taken, so the two can never be read apart.
+ */
+export const pathAgreesPx = 1e-9;
+
+/**
+ * A site's path as the scene's event states it under `placesThroughBeat` (ruling of the lead, 6 December 2026): one
+ * place for each frame of the beat, in CSS pixels. Taken only when it is whole (at least one frame; every entry a
+ * point: the scene writes null for a frame that puts the site behind the eye, and an empty list where it cannot read)
+ * and its greatest reach from `rest` is `travel` within `pathAgreesPx`. Null otherwise, and the site is then judged by
+ * its travel alone, as before.
+ */
+export function readPath(raw: unknown, rest: Pt, travel: number): Pt[] | null {
+  if (!Array.isArray(raw) || !raw.length || !raw.every(point)) return null;
+  let most = 0;
+  for (const p of raw as Pt[]) most = Math.max(most, Math.hypot(p[0] - rest[0], p[1] - rest[1]));
+  return Math.abs(most - travel) <= pathAgreesPx ? raw as Pt[] : null;
+}
 
 /**
  * Whether a site is seen on this frame. A label goes by the scene's `visibleThroughBeat` and not by `facing` (rulings of
@@ -73,11 +98,13 @@ export function readPicture(detail: unknown): Picture | null {
   if (!d || typeof d !== 'object' || !Array.isArray(d.anchors)) return null;
   const anchors: DrawnAnchor[] = [];
   let steady = true;
-  for (const raw of d.anchors as {id?: unknown, screen?: unknown, rest?: unknown, travel?: unknown, facing?: unknown, visibleThroughBeat?: unknown}[]) {
+  for (const raw of d.anchors as {id?: unknown, screen?: unknown, rest?: unknown, travel?: unknown, facing?: unknown, visibleThroughBeat?: unknown, placesThroughBeat?: unknown}[]) {
     if (!raw || typeof raw.id !== 'string' || !raw.id || !point(raw.screen) || anchors.some(a => a.id === raw.id)) continue;
     const given = point(raw.rest) && number(raw.travel) && raw.travel >= 0;
     if (!given) steady = false;
-    anchors.push({id: raw.id, screen: raw.screen, rest: given ? raw.rest as Pt : raw.screen, travel: given ? raw.travel as number : 0, facing: raw.facing === true, visibleThroughBeat: typeof raw.visibleThroughBeat === 'boolean' ? raw.visibleThroughBeat : null});
+    const places = given ? readPath(raw.placesThroughBeat, raw.rest as Pt, raw.travel as number) : null;
+    anchors.push({id: raw.id, screen: raw.screen, rest: given ? raw.rest as Pt : raw.screen, travel: given ? raw.travel as number : 0, facing: raw.facing === true, visibleThroughBeat: typeof raw.visibleThroughBeat === 'boolean' ? raw.visibleThroughBeat : null,
+      ...(places ? {places} : {})});
   }
   return {
     frame: {index: number(d.frame?.index) ? d.frame.index : 0, frozen: d.frame?.frozen === true, timeMs: number(d.frame?.timeMs) ? d.frame.timeMs : null},
@@ -136,7 +163,7 @@ export type PanelBox = {role: string, box: Box};
 /** A panel row that owns a line to the tissue: the anchor it names and the row's box on screen. */
 export type SourceRow = {anchor: string, box: Box, /** The box of the panel the row lies in, as it shows on screen. */ panel?: Box | null,
   /** Two points on the row's middle line, near its two ends, when the page measured them (a turned panel's rows slant on screen). */ middle?: readonly [Pt, Pt] | null};
-export type SourceLine = {id: string, anchor: string, /** Dot end at rest, then the end on the row. */ line: Seg, travel: number};
+export type SourceLine = {id: string, anchor: string, /** Dot end at rest, then the end on the row. */ line: Seg, travel: number, /** The dot end's path, where the scene gave it (`DrawnAnchor.places`). */ places?: readonly Pt[]};
 
 export const sourceId = (anchor: string) => 'source:' + anchor;
 
@@ -213,7 +240,7 @@ export function sourceLines(drawn: Drawn, rows: readonly SourceRow[], viewport: 
     if (!end) continue;
     const line: Seg = [anchor.rest, end];
     if (!pointInBox(line[1], screen) || out.some(o => segmentsMeet(o.line, line))) continue;
-    out.push({id: sourceId(row.anchor), anchor: row.anchor, line, travel: anchor.travel});
+    out.push({id: sourceId(row.anchor), anchor: row.anchor, line, travel: anchor.travel, places: anchor.places});
   }
   return out;
 }
@@ -249,11 +276,12 @@ export const rails: readonly Rail[] = ['left', 'right', 'above', 'below'];
 export function layoutKey(scene: Scene): string {
   const round = (n: number) => Math.round(n * 100) / 100;
   const {drawn} = scene;
+  const path = (a: DrawnAnchor) => a.places ? a.places.map(p => [round(p[0]), round(p[1])]) : null;
   return JSON.stringify([
     scene.viewport.width, scene.viewport.height, drawn.envelope.map(round),
-    scene.labels.map(l => { const a = drawn.anchors.find(x => x.id === l.anchor); return [l.id, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), seen(a)] : null, scene.sizes[l.id]?.width, scene.sizes[l.id]?.height]; }),
+    scene.labels.map(l => { const a = drawn.anchors.find(x => x.id === l.anchor); return [l.id, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), seen(a), path(a)] : null, scene.sizes[l.id]?.width, scene.sizes[l.id]?.height]; }),
     scene.panels.map(p => [p.role, ...p.box.map(round)]),
-    scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), r.panel ? r.panel.map(round) : null, r.middle ? r.middle.flat().map(round) : null, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), seen(a)] : null]; }),
+    scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), r.panel ? r.panel.map(round) : null, r.middle ? r.middle.flat().map(round) : null, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), seen(a), path(a)] : null]; }),
     scene.rails ?? rails,
     (scene.spots ?? []).map(s => [s.id, round(s.screen[0]), round(s.screen[1]), round(s.travel ?? 0)]), !!scene.touch,
     scene.mediumOrWider ?? scene.viewport.width >= config.layout.breakpoints.medium,
@@ -267,11 +295,13 @@ export function layOut(scene: Scene, previous: Solution | null = null): Layout {
   const anchors = scene.labels.flatMap(label => {
     const a = drawn.anchors.find(x => x.id === label.anchor);
     // The solver is told one thing of a site: whether anything may point at it (`facing`), and that is whether it is seen.
-    return a ? [{id: label.id, screen: a.rest, facing: seen(a), travel: a.travel}] : [];
+    return a ? [{id: label.id, screen: a.rest, facing: seen(a), travel: a.travel, places: a.places}] : [];
   });
   const input: SolveInput = {
     viewport, heart: {outline: drawn.envelope, centre: [(l + r) / 2, (t + b) / 2]}, anchors, sizes: scene.sizes,
     obstacles: scene.panels.filter(p => isBox(p.box)), reserved: sources.map(s => s.line), reservedTravel: sources.map(s => s.travel),
+    // Where the scene says where the beat puts each dot, two things on the heart are judged frame by frame (solver.ts).
+    reservedPlaces: sources.map(s => s.places),
     limits: {max: config.layout.hairlines.max, widthPx: config.layout.hairlines.widthPx}, rails: scene.rails ?? rails,
     // The least distance from a spot to words and to a line is half the least touch size (ruling of the lead): the
     // reach of a finger whose middle is on the spot. One key holds that size; there is no second number.
@@ -322,9 +352,12 @@ export function spotsAtRest(spots: readonly Spot[], labels: readonly Label[], an
     return {id: s.id, screen: a?.rest ?? s.screen, travel: a?.travel ?? 0};
   });
 }
-type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean, visibleThroughBeat?: boolean | null};
-/** What already holds places on the tissue: how close two dots may come, and the dots of the panel rows' lines. */
-export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number}[]};
+type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean, visibleThroughBeat?: boolean | null, places?: readonly Pt[]};
+/**
+ * What already holds places on the tissue: how close two dots may come, the dots of the panel rows' lines (each with its
+ * path where the scene gave one).
+ */
+export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number, places?: readonly Pt[]}[]};
 
 /** The smallest distance between two dots for these labels at their measured sizes: the solver's own. */
 export function separationOf(labels: readonly Label[], sizes: Readonly<Record<string, Size>>): number {
@@ -342,22 +375,23 @@ export function separationOf(labels: readonly Label[], sizes: Readonly<Record<st
 export function spotsFor(labels: readonly Label[], anchors: readonly SpotAnchor[], panels: readonly PanelBox[], viewport: Size, held: Held = {separation: 0}): Spot[] {
   const screen: Box = [0, 0, viewport.width, viewport.height], out: Spot[] = [];
   const obstacles = panels.filter(p => isBox(p.box));
-  const resting = (a: SpotAnchor) => ({screen: a.rest ?? a.screen, travel: a.travel});
+  const resting = (a: SpotAnchor) => ({screen: a.rest ?? a.screen, travel: a.travel, places: a.rest ? a.places : undefined});
+  const share = (t: {screen: Pt, travel?: number, places?: readonly Pt[]}, a: SpotAnchor) => dotsShare(t, resting(a), held.separation);
   const stands = (a: SpotAnchor | undefined): a is SpotAnchor => !!a && seen(a) && isPoint(a.screen) && isPoint(resting(a).screen) && pointInBox(resting(a).screen, screen) && !dotCovered(resting(a), obstacles);
   // The dots whose place is taken before any spot is asked for, in the solver's order: labels at load, then rows' lines.
-  const taken: {screen: Pt, travel?: number}[] = [];
+  const taken: {screen: Pt, travel?: number, places?: readonly Pt[]}[] = [];
   const counted = new Set<string>();
   for (const label of labels) {
     if (label.show !== 'load' || counted.has(label.id)) continue;
     counted.add(label.id);
     const a = anchors.find(x => x.id === label.anchor);
-    if (stands(a) && !taken.some(t => dotsShare(t, resting(a), held.separation))) taken.push(resting(a));
+    if (stands(a) && !taken.some(t => share(t, a))) taken.push(resting(a));
   }
-  for (const s of held.sources ?? []) taken.push({screen: s.at, travel: s.travel});
+  for (const s of held.sources ?? []) taken.push({screen: s.at, travel: s.travel, places: s.places});
   for (const label of labels) {
     if (label.show !== 'dwell' || out.some(o => o.id === label.id)) continue;
     const a = anchors.find(x => x.id === label.anchor);
-    if (!stands(a) || taken.some(t => dotsShare(t, resting(a), held.separation))) continue;
+    if (!stands(a) || taken.some(t => share(t, a))) continue;
     out.push({id: label.id, screen: a.screen});
   }
   return out;

@@ -59,7 +59,7 @@ describe('what the scene says of each site',()=>{
   it('one entry for each site, in config\'s order, with exactly the type\'s keys',()=>{
     const {source}=world(),anchors=anchorFacts(source,cases);
     expect(anchors.map(a=>a.id)).toEqual(['front','back','side']);
-    for(const a of anchors)expect(Object.keys(a)).toEqual(['id','scenePoint','screen','depth','facing','rest','travel','visibleThroughBeat']);
+    for(const a of anchors)expect(Object.keys(a)).toEqual(['id','scenePoint','screen','depth','facing','rest','travel','visibleThroughBeat','placesThroughBeat']);
     expect(anchors[0].scenePoint).toEqual([30,50,20]);expect(anchors[0].scenePoint).not.toBe(caseSites(cases,'c-1')[0].restMm);
   });
   it('screen is where the site is drawn at the picture\'s time; rest where it would be with the heart at rest; depth in mm in front of the eye',()=>{
@@ -177,8 +177,8 @@ describe('what the scene says of each site',()=>{
     const {source}=world(),sites:AnchorSite[]=caseSites(cases,'c-1');source.sites=()=>sites;
     const read=readScene(source),event=drawnDetail(source);
     expect(read.anchors).toHaveLength(3);expect(read.anchors).toEqual(anchorFacts(source,cases).map(a=>({...a,visible:null})));
-    expect(event.anchors).toEqual(read.anchors.map(({id,screen,depth,facing,rest,travel,visibleThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat})));
-    for(const a of event.anchors){expect(Object.keys(a)).toEqual(['id','screen','depth','facing','rest','travel','visibleThroughBeat']);expect(typeof a.visibleThroughBeat).toBe('boolean');}
+    expect(event.anchors).toEqual(read.anchors.map(({id,screen,depth,facing,rest,travel,visibleThroughBeat,placesThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat,placesThroughBeat})));
+    for(const a of event.anchors){expect(Object.keys(a)).toEqual(['id','screen','depth','facing','rest','travel','visibleThroughBeat','placesThroughBeat']);expect(typeof a.visibleThroughBeat).toBe('boolean');}
     expect(event.anchors.map(a=>a.visibleThroughBeat)).toEqual([true,false,false]);
     expect(Object.keys(event)).toEqual(['version','frame','pictureMs','envelope','anchors','atHome']);
   });
@@ -196,7 +196,7 @@ describe('which sites are seen: the readout\'s anchors[].visible, worked only wh
   it('is null on an ordinary read, and the rest of each entry is the same whether it is asked or not',()=>{
     const {source}=withSites(world()),plain=readScene(source),asked=readScene(source,{visible:true});
     expect(plain.anchors.map(a=>a.visible)).toEqual([null,null,null]);
-    for(const a of plain.anchors)expect(Object.keys(a)).toEqual(['id','scenePoint','screen','depth','facing','rest','travel','visibleThroughBeat','visible']);
+    for(const a of plain.anchors)expect(Object.keys(a)).toEqual(['id','scenePoint','screen','depth','facing','rest','travel','visibleThroughBeat','visible','placesThroughBeat']);
     expect(asked.anchors.map(a=>({...a,visible:null}))).toEqual(plain.anchors);
   });
   it('is true for a site that faces the eye with nothing before it, and false for one that faces away',()=>{
