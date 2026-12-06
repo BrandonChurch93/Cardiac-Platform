@@ -119,7 +119,11 @@ const body=(patch:string,scar:string,channels:string)=>`
           vec4 tOf=step(${glsl(toByte(0)/BYTE)},texelFetch(tissueMap,tCell,0));
           vec4 tDepth=texture2D(tissueMap,(tPlace+${glsl(HALF_CELL)})/tissueSize)*${glsl(FIELD_MAX_MM-FIELD_MIN_MM)}+(${glsl(FIELD_MIN_MM)});
           float tPatch=${patch};
-          muscle=mix(muscle,tissueScar.rgb,tOf.r*${scar}*tPatch*tissueScar.a);
+          // Stain the existing muscle and its strands, rather than filling the cell with flat cream.
+          float tStrand=clamp(.65*fabric.r+.29*fascia.r+.16*micro.r,0.,1.);
+          float tVeil=clamp(.65*fabric.g+.41*fascia.g+.15*micro.g,0.,1.);
+          vec3 tPale=muscle+tissueScar.rgb*(.22+.30*mid+.85*tStrand+.32*tVeil);
+          muscle=mix(muscle,tPale,tOf.r*${scar}*tPatch*tissueScar.a);
           vec3 tLit=tOf.gba*${channels}*tissueChannels*tPatch;
           totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
           if(waveClock.y>0.)totalEmissiveRadiance+=tissueAccent*waveAt(tPlace,tCell)*tPatch*(1.-fat);
