@@ -3,6 +3,18 @@ import platesURL from './opening-study-plates.jpg';
 import arteryURL from './opening-study-artery.bin?url';
 import {createHeartFloor} from '../world/room/heart-floor';
 
+let preparing=false,image:HTMLImageElement|undefined,bytes:ArrayBuffer|undefined,arteryFailed=false;
+export function prepareAssets(){
+  if(preparing)return;preparing=true;
+  const picture=new Image();picture.src=platesURL;void picture.decode().then(()=>{image=picture;}).catch(()=>{});
+  void fetch(arteryURL).then(async response=>{
+    if(!response.ok||!response.body)throw Error('Missing opening artery');
+    const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const d=new DataView(data),n=d.getUint32(0,true),k=d.getUint32(4,true);
+    if(n!==4758||k!==28332||data.byteLength!==8+6*n+2*k)throw Error('Wrong opening artery');
+    bytes=data;
+  }).catch(()=>{arteryFailed=true;});
+}
 // Private S-1 set. Fixed room coordinates, with the same depth buffer as the
 // beating shell. Nothing is attached to the heart or its deformation program.
 export function openingStudy(T:typeof Three,scene:Three.Scene,organ:Three.Group,vessels:Three.Group){
@@ -37,8 +49,8 @@ export function openingStudy(T:typeof Three,scene:Three.Scene,organ:Three.Group,
       gl_FragColor=vec4(silver,alpha);}`}));
   set.add(new T.Mesh(band,glass));
   const stack=new T.Group(),tree=new T.Group();set.add(stack,tree);
-  const texture=own(new T.TextureLoader().load(platesURL));texture.colorSpace=T.SRGBColorSpace;
-  const rim=ink(0xbbbab1,.74),depthGlass=ink(0x9ca39c,.105);
+  const texture=own(new T.Texture());texture.colorSpace=T.SRGBColorSpace;
+  const rim=ink(0xbbbab1,.74),depthGlass=ink(0x9ca39c,.031);depthGlass.side=T.FrontSide;
   const sh=new T.Shape();sh.moveTo(-12.9,-15);sh.lineTo(12.9,-15);sh.quadraticCurveTo(14,-15,14,-13.9);
   sh.lineTo(14,13.9);sh.quadraticCurveTo(14,15,12.9,15);sh.lineTo(-12.9,15);sh.quadraticCurveTo(-14,15,-14,13.9);
   sh.lineTo(-14,-13.9);sh.quadraticCurveTo(-14,-15,-12.9,-15);sh.closePath();
@@ -54,7 +66,7 @@ export function openingStudy(T:typeof Three,scene:Three.Scene,organ:Three.Group,
     const mat=own(new T.MeshBasicMaterial({map:texture,color:0xdfdcd5,side:T.DoubleSide,transparent:true,opacity:i===5?.96:.61,depthWrite:false}));
     // Grayscale image information lives on the pane; the air in the
     // image is translucent, not a black rectangle occluding the next pane.
-    mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=mix(.20,1.,smoothstep(.007,.16,diffuseColor.r));');};
+    mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=mix(.86,1.,smoothstep(.007,.16,diffuseColor.r));');};
     const face=new T.Mesh(pic,mat);face.position.z=.405;leaf.add(face);
   }
   stack.rotation.set(.03,-.40,-.025);
@@ -67,17 +79,13 @@ export function openingStudy(T:typeof Three,scene:Three.Scene,organ:Three.Group,
   };
   const spray=new T.Group();tree.add(spray);spray.scale.setScalar(.61);spray.rotation.set(-.04,-.41,.52);
   const branch=new T.Group();spray.add(branch);branch.position.set(-16,18,-28);
-  let live=true,failed=false,filled=false;
-  void fetch(arteryURL).then(async response=>{
-    if(!response.ok||!response.body)throw Error('Missing opening artery');
-    const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    if(!live)return;const d=new DataView(bytes),n=d.getUint32(0,true),k=d.getUint32(4,true);
-    if(n!==4758||k!==28332||bytes.byteLength!==8+6*n+2*k)throw Error('Wrong opening artery');
+  let filled=false;
+  function installBranch(bytes:ArrayBuffer){const d=new DataView(bytes),n=d.getUint32(0,true),k=d.getUint32(4,true);
     const xyz=Float32Array.from(new Int16Array(bytes,8,n*3),q=>q/256);
     const g=own(new T.BufferGeometry());g.setAttribute('position',new T.BufferAttribute(xyz,3));
     g.setIndex(new T.BufferAttribute(new Uint16Array(bytes,8+6*n,k),1));g.computeVertexNormals();
     branch.add(new T.Mesh(g,coral));filled=true;
-  }).catch(()=>{failed=true;});
+  }
   const warm=new T.DirectionalLight(0xff9f58,.88);warm.position.set(-80,65,21);set.add(warm);
   const graze=new T.PointLight(0xff904d,950,99,2);graze.position.set(-55,18,40);set.add(graze);
   let floor:ReturnType<typeof createHeartFloor>|undefined;
@@ -88,12 +96,14 @@ export function openingStudy(T:typeof Three,scene:Three.Scene,organ:Three.Group,
       set.scale.setScalar(organ.scale.x);
       set.scale.x*=mobile?.79:1;
       stack.position.set(mobile?-72:-75,-44,7);tree.position.set(mobile?85:82,-43,10);
-      if(failed&&!filled&&vessels.children.length){for(const v of vessels.children){
+      if(!texture.image&&image){texture.image=image;texture.needsUpdate=true;}
+      if(!filled&&bytes)installBranch(bytes);
+      if(arteryFailed&&!filled&&vessels.children.length){for(const v of vessels.children){
         const m=v as Three.Mesh,id=Number(v.name.slice(2,6));
         if(m.isMesh&&v.userData.layer==='artery'&&id>=2631&&id<=2648)branch.add(new T.Mesh(m.geometry,coral));
       }filled=branch.children.length>0;}
-      floor??=createHeartFloor(scene,organ);floor.enabled=true;floor.sample(r,c);
+      if(!floor){floor=createHeartFloor(scene,organ);floor.resolution=256;}floor.enabled=true;floor.sample(r,c);
     },
-    dispose(){live=false;floor?.dispose();scene.remove(set);for(const resource of owned)resource.dispose();}
+    dispose(){floor?.dispose();scene.remove(set);for(const resource of owned)resource.dispose();}
   };
 }

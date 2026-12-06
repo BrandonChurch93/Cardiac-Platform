@@ -9,6 +9,7 @@ import {isFloorRoute, visitorFloorPass} from './visitorFloor';
 import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-detail';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {withChapterPainters} from '../site/chapter-painters/host';
+import {prepareOpeningSet,openingSet} from '../site/opening-study-prep';
 import {withFlowView} from './flow-view';
 import {withStructureView} from './structure-view';
 import {caseSurface,surfacePair} from './case-surface';
@@ -60,6 +61,8 @@ import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-le
  * ENVELOPE_VIEW_MS of it is done with the draw itself, so that a turned frame can carry its envelope. Held pages (?studyFrame=N) do the
  * whole of it before their first event, as before; nothing here runs for them. The four numbers are named here and nowhere else. */
 const ENVELOPE_SLICE_MS=3,ENVELOPE_BETWEEN_MS=8,ENVELOPE_SPARE_MS=2,ENVELOPE_VIEW_MS=10;
+if(typeof WebGL2RenderingContext!=='undefined'&&typeof document!=='undefined'&&
+  document.documentElement?.hasAttribute?.('data-first-site')&&location.pathname==='/'&&(!location.hash||location.hash==='#s-1'))prepareOpeningSet();
 /** THE LEVEL, AND THE LEVEL BY ADDRESS (lead, 8:06 AM MT, 5 December 2026). `LEVEL` is the level a visitor's page runs: its name in
  * `perf.tiers`, written here once. kit/05-ARCHITECTURE.md line 85 lists "the level" in what the screen is a function of and says
  * "State enters by address". The address's word for it is `tier` (`LEVEL_WORD`; the capture page's word, src/main.ts), read once,
@@ -120,14 +123,14 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const atlas=makeAtlasHeart(t,scene,cfg,options);
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
-    // Study branch only: request its module after the first native heart draw
-    // has been submitted. No second canvas, RAF, camera or room-light edits.
-    let study:ReturnType<typeof import('../site/opening-study').openingStudy>|undefined,requested=false,live=true;
+    // Study branch only: use art that is already here, never wait on it.
+    // No second canvas, RAF, camera or room-light edits.
+    let study:ReturnType<typeof import('../site/opening-study').openingStudy>|undefined;
     const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:(r,c,format)=>{
       const on=asked.section==='S-1'&&format==='visitor';
-      if(on&&!requested){requested=true;void import('../site/opening-study').then(m=>{if(live)study=m.openingStudy(t,scene,atlas.organ,atlas.vessels);}).catch(()=>{if(live)host.dataset.openingStudy='unavailable';});}
+      if(on&&!study){prepareOpeningSet();study=openingSet()?.openingStudy(t,scene,atlas.organ,atlas.vessels);}
       study?.sample(on,r,c);floor.beforeSample(r,c,format);
-    },dispose:()=>{live=false;study?.dispose();layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
+    },dispose:()=>{study?.dispose();layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
     return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked,{plane,ms:()=>planeClock(),hand:()=>handOnPlane()}),config.heart.beat.restBpm,()=>chapterHeld());
   },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];
