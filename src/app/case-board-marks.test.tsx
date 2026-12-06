@@ -95,6 +95,26 @@ describe.each(['wide','medium'] as const)('from the medium breakpoint up (%s)',s
     for(const card of cards)expect(card).toContain('data-layout-role="card"');
     expect(count(h,/data-layout-role="card"/g)).toBe(cards.length);
   });
+  // What the pattern for the list's arguments once pinned by the word `head` (the lead's ruling of 6:42:46 PM MT,
+  // 5 December 2026): the title is the place's to draw, not the list's.
+  it.each(lists)('%s: the place\'s heading is drawn once, inside the marked panel, before the section, and the list\'s section draws no heading of the place',code=>{
+    band=size;const h=screen(code);
+    // Once on the screen.
+    expect(count(h,/<div class="[^"]*_panelHead_[^"]*">/g)).toBe(1);expect(count(h,/<h1\b/g)).toBe(1);
+    // The section the list's component returns draws none of it.
+    const sections=[...h.matchAll(/<section class="[^"]*(?:_boardPane_|_caseBoard_)[^"]*">/g)];
+    expect(sections).toHaveLength(1);
+    const section=whole(h,sections[0].index);
+    expect(section).not.toMatch(/_panelHead_|<h1\b/);
+    // It is the first thing inside the marked panel, and the section follows it.
+    const marked=[...h.matchAll(/<div\b[^>]*data-layout-role="main"[^>]*>/g)];
+    expect(marked).toHaveLength(1);
+    const place=whole(h,marked[0].index),inside=place.slice(marked[0][0].length);
+    expect(inside).toMatch(/^<div class="[^"]*_panelHead_[^"]*">/);
+    const head=whole(inside,0);
+    expect(count(head,/<h1\b/g)).toBe(1);
+    expect(inside.slice(head.length).startsWith(sections[0][0])).toBe(true);
+  });
   it.each(lists)('%s: the figure in the directory stage claims the stage and holds no word and no control',code=>{
     band=size;const h=screen(code);
     const at=h.search(/<div class="[^"]*_directoryStage_[^"]*"><figure\b/);
