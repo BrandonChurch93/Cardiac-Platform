@@ -16,9 +16,9 @@
 //   (wide-1) x floor                 the medium room
 //   (wide-1) x (floor-1)             the medium room
 //   1512 x 860                       whichever of the two the floor puts it in
-// The general band query still uses the general floor on all six. In a standing room two panels are open, one on each side of the
-// stage, in three columns; the left one is turned (the rail's 3D transform), except on FI-1, where the case home's story
-// stands flat by its own rule (src/app/CaseHome.module.css). FI-4 has both marked slabs turned.
+// The general band query still uses the general floor on all six. In a standing room two panels are open, one on each
+// side of the stage in three columns. The left one turns except on FI-1, where the case-home outer frame stays flat
+// and the bare record's readings face the viewer. FI-4 has both marked slabs turned.
 // In the medium room, on a case screen: the band query does not say wide; one panel is open, in two columns beside the
 // stage; nothing is turned.
 // On the case list the board is the one open panel in both rooms and carries no mark of the room, so only the band
@@ -65,7 +65,10 @@ const measure=query=>{
   const panels=[...document.querySelectorAll('main [id^="panel-"]')].filter(shown).map(e=>({id:e.id,box:box(e),transform:getComputedStyle(e).transform,turned:!flat(getComputedStyle(e).transform)}));
   const columns=e=>e?getComputedStyle(e).gridTemplateColumns.split(' ').filter(Boolean).length:null;
   const stage=wings&&[...wings.children].find(e=>/_stage_/.test(String(e.className)));
-  return {window:[innerWidth,innerHeight],screen:main?.dataset.screen??null,says:matchMedia(query).matches,slabs:[...main.querySelectorAll('[data-slab]')].map(e=>[e.dataset.slab,!flat(getComputedStyle(e).transform)]),standing:main.hasAttribute('data-slab-room'),panels,columns:columns(wings),
+  const record=main?.querySelector('[data-case-home]>#panel-record');
+  const matrix=record?getComputedStyle(record).transform:null,m=matrix===null?null:matrix==='none'?new DOMMatrixReadOnly():new DOMMatrixReadOnly(matrix);
+  const recordYaw=m?Math.atan2(-m.m13,m.m11)*180/Math.PI:null;
+  return {window:[innerWidth,innerHeight],screen:main?.dataset.screen??null,says:matchMedia(query).matches,slabs:[...main.querySelectorAll('[data-slab]')].map(e=>[e.dataset.slab,!flat(getComputedStyle(e).transform)]),standing:main.hasAttribute('data-slab-room'),recordYaw,panels,columns:columns(wings),
     stage:stage&&shown(stage)?box(stage):null,doc:[document.documentElement.scrollWidth,document.documentElement.clientWidth],scroll:[scrollX,scrollY]};
 };
 try{
@@ -96,7 +99,8 @@ try{
         else if(want){
           if(m.columns!==3)fail('the panels stand in '+m.columns+' column(s), not 3');
           if(m.panels.length!==2||left.length!==1||right.length!==1)fail('the wide room does not have one panel on each side of the stage: '+left.length+' left, '+right.length+' right, '+m.panels.length+' open');
-          else if(code==='FI-1'){if(left[0].turned)fail('the case home\'s story is turned: '+left[0].transform)}
+          else if(code==='FI-1'){if(left[0].turned)fail('the case home outer frame is turned: '+left[0].transform);
+            if(m.recordYaw!==0)fail('the bare case-home record must face the viewer at zero yaw, got '+m.recordYaw)}
           else if(!left[0].turned)fail('the left panel is not turned: its transform is '+left[0].transform);
         }else{
           if(m.columns!==2)fail('the panels stand in '+m.columns+' column(s), not 2');

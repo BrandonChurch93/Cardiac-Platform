@@ -49,6 +49,9 @@
     border: 0; box-shadow: none; background: none;
     padding: 12px 2px 12px 22px; align-self: center; max-height: 100%;
   }
+  /* The demo's findings are bare readings facing the visitor, not a glass
+     panel. Leave their layout, hit areas and actions as they were. */
+  main[data-room] > [data-case-home] > :global(#panel-record) { transform: none; }
   [data-case-home] .summary > h2 { font-size: max(17px,var(--text-min)); color: var(--muted); margin: 12px 0 8px; }
   [data-case-home] .summary .readings > div { display: grid; grid-template-columns: 1fr; justify-items: start; gap: 1px; border: none; padding: 7px 0; }
   [data-case-home] .summary .readings dd { font-size: clamp(27px,2.1vw,44px); letter-spacing: -.045em; line-height: 1; text-align: left; }
