@@ -42,13 +42,28 @@ it.each(routes.map(([path])=>path))('lays %s out as the top line, the room and t
   expect(count(h,/<h1\b/g)).toBe(1);expect(count(top,/<h1\b/g)).toBe(0);
   const list=r.screen.code==='IN-2'||r.screen.code==='IN-3';
   const place=main.match(/<(?:div|aside)\b[^>]*data-panel-place="true"[^>]*>(.*)$/s)?.[1]??'';
-  expect(place).toMatch(/^<div class="[^"]*_panelHead_[^"]*"><div class="[^"]*_eyebrow_[^"]*">.*?<\/div>\s*<h1\b/s);
+  const wavePath=path==='/app/case/c-0417/findings/rhythm/wave/';
+  const transport=main.match(/<section class="[^"]*_waveTransport_[^"]*"[^>]*>.*<\/section><\/main>$/s)?.[0]??'';
+  const slabs=main.slice(main.indexOf('id="panel-layers"'),main.length-transport.length);
+  if(wavePath){
+    expect(place).toMatch(/^<section class="[^"]*_findings_[^"]*" aria-label="Wave findings">/);
+    expect(slabs).toContain('id="panel-findings"');
+    expect(slabs).not.toMatch(/_panelHead_|_panelFoot_|<h1\b/);
+    expect(transport).toMatch(/<div class="[^"]*_workflow_[^"]*"><a href="\/app\/case\/c-0417\/findings\/rhythm\/channels\/">[^]*?Rhythm: channels<\/a><h1 tabindex="-1">Wave<\/h1><a href="\/app\/case\/c-0417\/findings\/rhythm\/wall\/">Rhythm: wall[^]*?<\/a><\/div>/);
+  }else expect(place).toMatch(/^<div class="[^"]*_panelHead_[^"]*"><div class="[^"]*_eyebrow_[^"]*">.*?<\/div>\s*<h1\b/s);
   expect(count(main,/data-panel-place="true"/g)).toBe(1);
   // The links stand in that place's foot and nowhere else; the case lists have none.
   const foot=place.match(/<div class="[^"]*_panelFoot_[^"]*">.*$/s)?.[0]??'';
   expect(count(h,/class="[^"]*_workflow_[^"]*"/g)).toBe(list?0:1);
-  expect(count(foot,/class="[^"]*_workflow_[^"]*"/g)).toBe(list?0:1);
-  expect(count(h,/class="[^"]*_limitsLink_[^"]*"/g)).toBe(count(foot,/class="[^"]*_limitsLink_[^"]*"/g));
+  if(wavePath){
+    expect(count(transport,/class="[^"]*_workflow_[^"]*"/g)).toBe(1);
+    expect(count(transport,/<summary>Working copy /g)).toBe(1);
+    expect(slabs).not.toMatch(/_workflow_|<summary>Working copy |href="[^"]*\/findings\/rhythm\/(?:channels|wall)\/"/);
+  }else expect(count(foot,/class="[^"]*_workflow_[^"]*"/g)).toBe(list?0:1);
+  if(wavePath){
+    expect(count(h,/>Model limits<\/a>/g)).toBe(1);
+    expect(place).toMatch(/^<section[^>]*aria-label="Wave findings"[^>]*>(?:(?!<\/section>).)*<footer><span>[^<]+<\/span><a href="[^"]+">Model limits<\/a><\/footer><\/section>/s);
+  }else expect(count(h,/class="[^"]*_limitsLink_[^"]*"/g)).toBe(count(foot,/class="[^"]*_limitsLink_[^"]*"/g));
   // The main area ends with the bottom line's row: the wave screen's trace and scrubber,
   // or the one-row beat line in its row.
   expect(main).toMatch(/(?:<section class="[^"]*_waveTransport_[^"]*".*<\/section>|<div class="[^"]*_beatRow_[^"]*"><section class="[^"]*_beat_[^"]*" aria-label="Wave playback" data-beat-line="(?:paused|playing)"[^>]*>.*<\/section><\/div>)<\/main>$/s);
