@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {decode, inkOf, sameLayout} from './ink.mjs';
 import {outlineOf, changedIn} from './outline.mjs';
-import {judgeTuple} from './judge.mjs';
+import {judgeTuple, markFell, underAFall} from './judge.mjs';
 import {foldParts, holdAsked, holdTokens, judgeReadings} from './readings.mjs';
 import {mergeStops} from './scroll.mjs';
 import {applyUnstated, applyVoid, unstatedOf, voidOf} from './tree.mjs';
@@ -91,6 +91,13 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   // Every clause of the view then reads unproven with what changed and when; nothing is read again yet.
   // And a view whose label layer had no word at the look before a reading is unstated (tree.mjs, unstatedOf): not void, and
   // every clause read from the page unproven with that sentence.
+  return lastWord(whole, record, census);
+}
+// The last word of a view, after judge.mjs and every registered reading have spoken. First the guard of the ready mark
+// (judge.mjs, markFell: the mark stood when the reading began and the census found it down): every clause of the view unproven
+// by the mark's sentence, the readings' clauses too, which judge.mjs never sees. Then the void and the unstated word, as before.
+export function lastWord(whole, record, census) {
+  const observations = markFell(record, census) ? underAFall(whole.observations) : whole.observations;
   const v = voidOf(record), u = unstatedOf(record);
-  return v || u ? {...whole, observations: applyUnstated(applyVoid(whole.observations, v), u), ...(v ? {voided: v} : {}), ...(u ? {unstated: u} : {})} : whole;
+  return v || u || observations !== whole.observations ? {...whole, observations: applyUnstated(applyVoid(observations, v), u), ...(v ? {voided: v} : {}), ...(u ? {unstated: u} : {})} : whole;
 }

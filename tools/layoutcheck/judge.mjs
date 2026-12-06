@@ -410,15 +410,18 @@ export function runsWithBeats(arrival, beats, facts) {
 // mark standing (visit.mjs, beforeReading; the record keeps it as load.tree.quiet.markStands). A census that then finds the
 // mark down was read on a page that changed under the reading: no load fault, and never a pass. The fall is a counted change
 // after the reading began, so the view is void and every clause unproven (tree.mjs, voidOf); should a record ever show no void,
-// application-runs still reads unproven here, by this sentence. The judge does not look again, so a mark that never comes back
+// every clause still reads unproven here, by this sentence. The judge does not look again, so a mark that never comes back
 // reads the same as one that was down for a moment; the rule that would tell them apart is not built (README, the room's list).
 export const MARK_FELL = 'the ready mark stood when the reading began and was found down when the page was read; whether it came back was not looked at';
 const markDown = census => !census.host || census.host.data.heartReady !== 'true';
 const markStood = visit => visit?.load?.tree?.quiet?.markStands === true;
 export const markFell = (visit, census) => !!census && markDown(census) && markStood(visit);
-// What application-runs says on such a page: unproven by the sentence, whatever the census of that moment made of it. A clause
-// that failed by a load fault of another kind (a page error, a bad response) stays failed, as under any void.
-export const underAFall = observations => observations.map(o => o.clause !== 'application-runs' || (o.result === 'failed' && o.facts?.byLoadFault) ? o
+// What every clause says on such a page (lead, 5 December 2026, 5:24 PM MT: "in the guard's case every clause is read as a void
+// would read it, by the mark's sentence ...: nothing satisfied, nothing failed except by a load fault of another kind"): unproven
+// by the sentence, whatever the census of that moment made of it. As under a void (tree.mjs, applyVoid), a cell that is not
+// applicable stays so, and a clause that failed by a load fault of another kind (a page error, a bad response) stays failed.
+// A clause already turned is not turned again: disk.mjs asks once more after the registered readings have spoken (lastWord).
+export const underAFall = observations => observations.map(o => o.result === 'not-applicable' || o.facts?.markFell || (o.result === 'failed' && o.facts?.byLoadFault) ? o
   : {...o, result: 'unproven', reason: MARK_FELL + '. Read from the page as it was then, the clause said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), markFell: {said: o.result}}});
 const loadFaults = (visit, tuple, census) => {
   const l = visit.load, f = [...visit.faults];
