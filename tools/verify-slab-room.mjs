@@ -9,6 +9,29 @@ import {serveBuilt} from '../src/app/smoke-server.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),rad=180/Math.PI;
 const limit=cfg.layout.text.maxSlantDeg,[least,most]=cfg.layout.panel.farEdgeRatio;
 const site=await serveBuilt();let browser;
+// Keep real wide nodes across the React commit; querying only the new
+// medium DOM would miss properties left on the detached echo and slab.
+const owned=[
+  ['[data-slab]',['--slab-hinge','--slab-lens','--slab-high','--slab-offset'],2],
+  ['#panel-findings>section',['--row-trim','--before-signature','--after-signature','--before-copy'],1],
+  ['[data-slab-echo]',['--ex','--ey','--ew','--eh','--ea'],2]
+];
+async function wideMediumWide(page){
+  const capture=async()=>await page.evaluateHandle(spec=>spec.map(([selector,names,count])=>({
+    selector,names,count,nodes:[...document.querySelectorAll(selector)]})),owned);
+  const state=refs=>refs.evaluate(list=>list.map(({selector,names,count,nodes})=>({
+    selector,count,n:nodes.length,values:nodes.flatMap(n=>names.map(name=>[name,n.style.getPropertyValue(name)]))})));
+  const required=(report,active)=>{for(const r of report){assert.equal(r.n,r.count,'missing owned node '+r.selector);
+    for(const [key,value] of r.values)assert.equal(!!value,active,r.selector+' '+key+' must be '+(active?'set in wide':'removed in medium'))}};
+  const old=await capture();required(await state(old),true);
+  await page.setViewportSize({width:1280,height:800});
+  await page.waitForFunction(()=>!document.querySelector('[data-room-air]')&&!document.querySelector('main[data-slab-room]'));
+  required(await state(old),false);await old.dispose();
+  await page.setViewportSize({width:1920,height:1080});
+  await page.waitForFunction(()=>document.querySelector('[data-slab-echo="right"]')?.style.getPropertyValue('--ea'));
+  const next=await capture();required(await state(next),true);await next.dispose();
+  console.log('Wide → medium → wide: all 22 properties present, removed from the original nodes, and restored; no medium room-air.');
+}
 // Judge the BUILT first fold in the projected plane. A centre hit would
 // miss a cut descender and a visible label would miss a cut link target.
 async function firstFold(cdp,page){
@@ -79,6 +102,21 @@ try{
         row:[b.x,b.y,b.width,b.height],rowPad:[s.paddingTop,s.paddingBottom],grid:s.gridTemplateColumns,laid:[p.offsetWidth,p.offsetHeight],distance:p.style.getPropertyValue('--slab-lens')};
     });
     const window=width+'x'+height;
+    const header=await page.evaluate(()=>{
+      const bar=document.querySelector('header[data-room]'),nav=bar.querySelector('nav[aria-label="Findings views"]');
+      const group=bar.querySelector('[data-slab-identity]'),status=group?.querySelector('[data-slab-status]');
+      if(!group||!status)throw Error('case fact must live with the patient identity, not in navigation');
+      const leaves=[...bar.querySelectorAll(':scope>a,nav a,[data-slab-status],[data-slab-identity] span,[data-slab-identity] button,:scope>button')]
+        .filter(e=>e.getBoundingClientRect().width&&!e.closest('button span,svg')).filter(e=>!e.parentElement.closest('button'));
+      const boxes=leaves.map(e=>{const b=e.getBoundingClientRect();return [e.textContent.trim(),b.left,b.right]});
+      const fact=status.getBoundingClientRect(),first=[...group.querySelectorAll('small,span,button')].map(e=>e.getBoundingClientRect()).filter(b=>b.width);
+      return {shown:fact.width>0,navGap:parseFloat(getComputedStyle(nav).columnGap),
+        gutter:Math.min(...first.map(b=>b.left))-nav.getBoundingClientRect().right,
+        minGap:Math.min(...boxes.slice(1).map((b,i)=>b[1]-boxes[i][2])),boxes};
+    });
+    assert.ok(header.minGap>0&&header.boxes.at(-1)[2]<=width,window+': header items touch or overflow '+JSON.stringify(header));
+    assert.ok(header.gutter+.02>=header.navGap,window+': identity gutter must be at least one navigation gap '+JSON.stringify(header));
+    console.log('HEADER '+JSON.stringify({window,...header}));
     assert.equal(scene.elevation,0,window+': FI-4 rest camera is no longer level; the canvas midpoint cannot be used as its world-horizontal horizon');
     const horizon=scene.canvas[1]+scene.canvas[3]/2*(1-Math.tan(scene.elevation/rad)/Math.tan(scene.fov/2/rad));
     const sides=[];
@@ -117,5 +155,6 @@ try{
     console.log(JSON.stringify({window,...scene,horizon,sides,fold,outlineGap:sides[1].left-scene.outline[2],envelopeGap:sides[1].left-scene.envelope[2]}));
   }
   assert.equal(foldFailures.length,0,'FI-4 first fold cuts a projected text line, whole row or full link target: '+JSON.stringify(foldFailures));
+  await wideMediumWide(page);
   console.log('FI-4 room: seven resized windows passed the live level-camera, horizon, slant, far-edge and whole first-fold checks');
 }finally{await browser?.close();await site.close()}

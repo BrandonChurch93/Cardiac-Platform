@@ -485,8 +485,8 @@
 .topline[data-room] .viewBar a{align-self:stretch;position:relative;border:0}
 .topline[data-room] .viewBar a[aria-current]:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent)}
 .topline[data-room] .indexButton{margin-left:0}
-.topline>.context{position:static;margin-left:auto;padding:0;min-height:0!important;gap:clamp(12px,1.4vw,28px);background:none!important;pointer-events:auto!important;white-space:nowrap;justify-content:flex-end}
-.topline>.context>span:first-child{color:var(--ink)}
+.topline>.context,.topline [data-slab-identity]>.context{position:static;margin-left:auto;padding:0;min-height:0!important;gap:clamp(12px,1.4vw,28px);background:none!important;pointer-events:auto!important;white-space:nowrap;justify-content:flex-end}
+.topline>.context>span:first-child,.topline [data-slab-identity]>.context>span:first-child{color:var(--ink)}
 .folds{position:absolute;top:100%;right:clamp(20px,3.8vw,82px);display:flex;gap:8px;z-index:1}
 .folds .fold{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding-inline:8px;color:var(--ink);font-size:max(clamp(13px,.9vw,16px),var(--text-min))}
 /* Nothing in the top line passes the right margin at any width from 1024 px. From
@@ -867,6 +867,10 @@
   .workmain[data-slab-room] .panelHead{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
   .workmain[data-slab-room] [data-slab] :is(.eyebrow,.instrument,small,footer,footer a,footer span,details,summary,summary span,details p,details button,details a){font-size:max(calc(var(--text-min) + .27vh),14px)}
   .surface:has(>[data-room-air]) [data-slab-status]{color:var(--muted);font-size:max(var(--text-min),14px);white-space:nowrap}
+  .topline>[data-slab-identity]{container:slab-identity / inline-size;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,.8vw,16px);
+    margin-inline-start:calc(clamp(14px,1.7vw,34px) - clamp(10px,1.1vw,22px))}
+  .topline [data-slab-identity]>.context{margin-left:0;flex:none}
+  @container slab-identity (max-width:31.5em){[data-slab-status]{display:none}}
   .workmain[data-slab-room] :is([data-slab],.findings){scrollbar-color:#b68d68 #272226;scrollbar-width:thin}
   .surface:has(>[data-room-air])>.topline{gap:clamp(10px,1.1vw,22px);background:linear-gradient(105deg,#131216ed,#221c1edb 55%,#16151beb)}
   .surface:has(>[data-room-air])>.topline::after{content:"";position:absolute;bottom:0;left:2%;right:2%;height:1px;background:linear-gradient(90deg,transparent,#8e807388 23%,#d7c1aa40 70%,transparent);pointer-events:none}

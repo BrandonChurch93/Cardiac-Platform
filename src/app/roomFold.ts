@@ -1,10 +1,10 @@
 // First fold, in the unturned scrollport's own layout coordinates. The
 // browser judge independently checks the painted boxes after projection.
-export function fitFindingsFold(slab:HTMLElement){
+export function fitFindingsFold(slab:HTMLElement,put:(el:HTMLElement,name:string,px:number)=>void){
   const port=slab.querySelector<HTMLElement>(':scope>section[aria-label="Wave findings"]');
   const footer=port?.querySelector<HTMLElement>(':scope>footer'),rows=port?.querySelectorAll<HTMLElement>(':scope>dl>div');
   if(!port||!footer||!rows?.length||!port.clientHeight)return;
-  const set=(name:string,px:number)=>port.style.setProperty(name,px.toFixed(3)+'px');
+  const set=(name:string,px:number)=>put(port,name,px);
   set('--row-trim',0);set('--before-signature',0);set('--after-signature',0);set('--before-copy',0);
   const end=(el:HTMLElement)=>el.offsetTop+el.offsetHeight;
   const pad=parseFloat(getComputedStyle(rows[0]).paddingTop);

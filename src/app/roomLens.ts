@@ -18,8 +18,17 @@ export function useRoomLens(row:HTMLElement|null,on:boolean){
     if(!row||!on)return;
     const root=row.closest('main')!.parentElement!;
     const panels=()=>Array.from(row.querySelectorAll<HTMLElement>(':scope>[data-slab]'));
-    const put=(el:HTMLElement,name:string,n:number)=>{const v=n.toFixed(3)+'px';if(el.style.getPropertyValue(name)!==v)el.style.setProperty(name,v)};
+    // Keep references to what this effect writes: by cleanup time the
+    // slab's identifying attribute or the echo itself can be gone.
+    const owned=new Map<HTMLElement,Set<string>>();
+    const write=(el:HTMLElement,name:string,v:string)=>{
+      if(!owned.has(el))owned.set(el,new Set());owned.get(el)!.add(name);
+      if(el.style.getPropertyValue(name)!==v)el.style.setProperty(name,v);
+    };
+    const forget=(el:HTMLElement)=>{for(const name of owned.get(el)??[])el.style.removeProperty(name);owned.delete(el)};
+    const put=(el:HTMLElement,name:string,n:number)=>write(el,name,n.toFixed(3)+'px');
     const fit=()=>{
+      for(const el of owned.keys())if(!root.contains(el))forget(el);
       const canvas=row.querySelector('#priorbeat-heart canvas'),sides=panels();
       if(!canvas||!sides.length)return;
       const c=canvas.getBoundingClientRect();if(!(c.height>0))return;
@@ -40,7 +49,7 @@ export function useRoomLens(row:HTMLElement|null,on:boolean){
       const distance=Math.max(...measures.map(({el,box})=>slabLens(el.offsetWidth,box.top,box.bottom,horizon)));
       for(const {el,box} of measures){
         const side=el.dataset.slab!;
-        if(side==='right')fitFindingsFold(el);
+        if(side==='right')fitFindingsFold(el,put);
         put(el,'--slab-hinge',horizon-box.top);put(el,'--slab-lens',distance);
         const ratio=distance/(distance+el.offsetWidth*Math.sin(slabYaw*rad));
         const projected=el.getBoundingClientRect(),drop=(projected.bottom-horizon)*(1-ratio);
@@ -48,7 +57,7 @@ export function useRoomLens(row:HTMLElement|null,on:boolean){
         if(echo){
           put(echo,'--ex',projected.left);put(echo,'--ey',projected.bottom+(side==='left'?0:-drop)+3);
           put(echo,'--ew',projected.width);put(echo,'--eh',Math.min(68,projected.height*.115));
-          echo.style.setProperty('--ea',(Math.atan2(drop,projected.width)*(side==='left'?-1:1))+'rad');
+          write(echo,'--ea',(Math.atan2(drop,projected.width)*(side==='left'?-1:1))+'rad');
         }
       }
     };
@@ -63,6 +72,6 @@ export function useRoomLens(row:HTMLElement|null,on:boolean){
     const stage=row.querySelector('[data-layout-role="stage"]');if(stage)mo?.observe(stage,{childList:true,subtree:true});
     bind();window.addEventListener('resize',fit);
     return ()=>{ro?.disconnect();mo?.disconnect();window.removeEventListener('resize',fit);
-      for(const e of panels()){e.style.removeProperty('--slab-hinge');e.style.removeProperty('--slab-lens')}};
+      for(const el of owned.keys())forget(el)};
   },[row,on]);
 }
