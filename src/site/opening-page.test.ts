@@ -62,6 +62,10 @@ it('outlines the keyboard-reachable opening nav action without adding a second g
 it('lets the opening story backdrop continue through the lower phone frame edge',()=>{
   expect(declarations(opening+' > .pb-frame','(max-width:650px)').background).toBe('transparent');
 });
+it('tapers the clipped glow to zero at the phone frame edge, not the tissue above it',()=>{
+  expect(declarations(opening+' > .pb-frame','(max-width:650px)')['mask-image'])
+    .toBe('linear-gradient(to bottom, black calc(100% - 6px), transparent)');
+});
 it('gives space back to the fixed footer on short phones without shrinking the invitation',()=>{
   expect(declarations('.pb-story #s-1 > div:first-child > a','(max-width:650px)')).toMatchObject({
     'margin-top':'clamp(.4em, calc(20svh - 120px), 20px)','min-height':'53px'});
