@@ -24,6 +24,9 @@ const LOOK=config.look.layers;
 const OUTSIDE_VIEWS='rhythm';
 /** Numbers to a vertex's position. */
 const VERTEX=3;
+// Placement has no progress protocol. Allow five minutes for a single cold ask,
+// not the address pass's sampling interval; a silent worker is not known to be dead.
+export const PLACEMENT_DEADLINE_MS=5*60_000;
 const accents=config.look.accents as unknown as Record<string,{color:string}>;
 const screens=config.screens as unknown as readonly {code:string;view?:string}[];
 /** The accent of the view a screen belongs to, as the program counts colour. */
@@ -50,7 +53,16 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
   const carried=[...new Set(muscle.map(m=>m.material as Three.Material))].map(m=>carryTerm(m as never,uniforms,{patch:LOOK.patchFadeCurve,scar:LOOK.scar.edgeCurve,channels:LOOK.channels.edgeCurve}));
   // `asked`: the case last prepared for. `mapFor`: the case the map in hand belongs to. A layer is drawn only when they agree.
   let texture:Three.DataTexture|undefined,worker:Worker|undefined,placed=false,asked='',mapFor='',why='',failed:LayerReason|null=null,live=true,accentFor:string|undefined,accent=accentOf(undefined);
-  const end=()=>{const w=worker;worker=undefined;if(w){w.onmessage=null;w.onerror=null;w.terminate();}};
+  let deadline:ReturnType<typeof setTimeout>|undefined;
+  let unreadable:EventListener|undefined;
+  type PlaceProblem={code:'no-registration'|'worker-failed';words:string};
+  let reportPlace:((problem?:PlaceProblem)=>void)|undefined;
+  const end=()=>{
+    if(deadline!==undefined){clearTimeout(deadline);deadline=undefined;}
+    const w=worker;worker=undefined;
+    if(w){if(unreadable)w.removeEventListener?.('messageerror',unreadable);w.onmessage=null;w.onerror=null;w.terminate();}
+    unreadable=undefined;
+  };
   let waveWorker:Worker|undefined,waveTexture:Three.DataTexture|undefined,waveTick=0,waveFailed=false;
   const endWave=()=>{if(waveWorker){waveWorker.onmessage=null;waveWorker.onerror=null;waveWorker.terminate();waveWorker=undefined;}};
   const clearWave=()=>{endWave();waveTexture?.dispose();waveTexture=undefined;waveTick=0;waveFailed=false;uniforms.waveArrival.value=null;};
@@ -87,6 +99,9 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
       // Another case's map is not this case's: nothing is drawn from it.
       if(mapFor!==caseName){clearWave();mapFor='';uniforms.tissueMap.value=null;texture?.dispose();texture=undefined;}
       const done=()=>{if(live&&texture&&placed&&mapFor===asked)arrived();};
+      // The place belongs to the mesh and can outlive a case change. Notify the
+      // current mapped case, not the callback that happened to start the worker.
+      reportPlace=problem=>{if(mapFor===caseName){if(problem)fail(problem.code,problem.words);else done();}};
       void from.map(caseName).then(map=>{
         if(!live||asked!==caseName)return;
         if(!map){fail('no-wall','the engine holds no wall for this case');return;}
@@ -103,18 +118,23 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
         if(!mesh){fail('no-mesh','the heart has no mesh the registration can take');return;}
         const positions=mesh.geometry.getAttribute('position').array as Float32Array,indices=mesh.geometry.index!.array as Uint32Array;
         try{
-          worker=from.worker();
-          worker.onmessage=({data}:{data:PlaceAnswer})=>{
-            end();if(!live)return;
-            if(!('inside' in data)){fail('no-registration','the registration does not answer for this mesh: '+data.failed);return;}
-            if(data.inside.length!==positions.length/VERTEX){fail('no-registration','the places do not fit this mesh');return;}
+          const w=worker=from.worker();
+          const fault=(words:string)=>{if(worker!==w)return;end();reportPlace?.({code:'worker-failed',words});};
+          w.onmessage=({data}:{data:PlaceAnswer})=>{
+            if(worker!==w)return;end();
+            if(!('inside' in data)){reportPlace?.({code:'no-registration',words:'the registration does not answer for this mesh: '+data.failed});return;}
+            if(data.inside.length!==positions.length/VERTEX){reportPlace?.({code:'no-registration',words:'the places do not fit this mesh'});return;}
             mesh.geometry.setAttribute(PLACE_ATTRIBUTE,new T.BufferAttribute(data.inside,1));
-            placed=true;why='';done();
+            placed=true;reportPlace?.();
           };
-          worker.onerror=e=>{e.preventDefault();end();if(live)fail('worker-failed','the worker failed');};
+          w.onerror=e=>{e.preventDefault();fault('the worker failed');};
+          // Use the event, not an expando: some Workers have no onmessageerror property.
+          unreadable=()=>fault('the placement reply could not be read');
+          w.addEventListener?.('messageerror',unreadable);
           // Copies: the heart's own arrays stay with the heart.
           const ask:PlaceAsk={positions:positions.slice(),indices:indices.slice(),reachMm:LOOK.patchFadeMm};
-          worker.postMessage(ask,[ask.positions.buffer,ask.indices.buffer]);
+          deadline=setTimeout(()=>fault('no placement reply within '+PLACEMENT_DEADLINE_MS+' ms'),PLACEMENT_DEADLINE_MS);
+          w.postMessage(ask,[ask.positions.buffer,ask.indices.buffer]);
         }catch{end();fail('worker-failed','the worker could not start');}
       }
     },
@@ -137,6 +157,6 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
       uniforms.tissueAccent.value=accent;
       return active?('wave '+names).trimEnd():names;
     },
-    dispose(){live=false;end();clearWave();texture?.dispose();texture=undefined;uniforms.tissueMap.value=null;uniforms.tissueOn.value=0;},
+    dispose(){live=false;end();reportPlace=undefined;clearWave();texture?.dispose();texture=undefined;uniforms.tissueMap.value=null;uniforms.tissueOn.value=0;},
   };
 }
