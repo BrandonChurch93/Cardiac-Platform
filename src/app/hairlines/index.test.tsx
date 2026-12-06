@@ -360,3 +360,87 @@ it('says pending for the end of a press handed to it late, until the picture in 
   picture(p, now + tick);
   expect([word(p), dotOf(p)]).toEqual(['held', null]);
 });
+
+// The lead, 5:43:51 AM MT, 6 December 2026: "On a page whose last picture said frozen, the layer does not wait: it lays out again
+// at once from the picture it holds and says the word from that. This restates my 5 December ruling for frozen pages only; on
+// every page that still draws, the layer waits for the picture exactly as before." Read BUILT before the mend (night-8, FI-4,
+// ?studyFrame=0, 1920x1080): Escape turned the word pending, no picture came, and it read pending at all 31 looks of 30 s.
+// Under a study frame the scene answers no request for a picture (src/core/drawn-time.test.ts holds that); no picture is sent here
+// after the act.
+/** A page held for study: one label stands, one waits to be asked for; the scene has drawn its pictures and draws no more. */
+const heldForStudy = () => {
+  hairlines.labels = {'FI-4': [{id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'}, {id: 'wall-thinnest', anchor: 'wall-thinnest', value: 'cases.wren.wall.thinnest', show: 'dwell'}]};
+  const p = page = standIn(f.viewport, true);
+  layer = start(p.root as unknown as HTMLDivElement, p.svg as unknown as SVGSVGElement, p.words as unknown as HTMLDivElement);
+  layer.show('FI-4', fi4.heartState);
+  for (let n = 1; n <= 3; n++) still(p, n * tick);
+  expect(word(p)).toBe('held');
+  return p;
+};
+/** One picture of a page held for study, as the scene's event carries it. */
+const still = (p: StandIn, now: number, more: Record<string, unknown> = {}) => { const raw = drawnFor(f, 0, true); p.send(drawnEvent, {...raw, pictureMs: now, frame: {...raw.frame, timeMs: now}, ...more}); };
+const over = (id: string) => { const [clientX, clientY] = f.readout.anchors.find(a => a.id === id)!.screen; return {clientX, clientY, pointerType: 'mouse'}; };
+const labelsIn = (p: StandIn) => p.parts().filter(part => part.part === 'label').map(l => [l.id, l.state]);
+
+it('on a page held for study does not wait for a picture that will not come: at a pointer that comes to a spot or leaves it, and at Escape, it lays out again at once from the picture it holds, and the word is held', () => {
+  const p = heldForStudy();
+  expect(labelsIn(p)).toEqual([['speed-healthy', 'held']]);
+  // To the spot: its label is there, whole, with no picture after.
+  p.sendToWindow('pointermove', over('wall-thinnest'));
+  expect({word: word(p), labels: labelsIn(p)}).toEqual({word: 'held', labels: [['speed-healthy', 'held'], ['wall-thinnest', 'held']]});
+  // The browser takes the pointer away: the label is gone.
+  p.sendToWindow('pointercancel');
+  expect({word: word(p), labels: labelsIn(p)}).toEqual({word: 'held', labels: [['speed-healthy', 'held']]});
+  // Back, and then out of the page altogether.
+  p.sendToWindow('pointermove', over('wall-thinnest'));
+  expect(labelsIn(p)).toEqual([['speed-healthy', 'held'], ['wall-thinnest', 'held']]);
+  p.sendToWindow('pointerout', {relatedTarget: null});
+  expect({word: word(p), labels: labelsIn(p)}).toEqual({word: 'held', labels: [['speed-healthy', 'held']]});
+  // Escape: the word does not stay pending.
+  p.sendToWindow('keydown', {key: 'Escape'});
+  expect({word: word(p), labels: labelsIn(p)}).toEqual({word: 'held', labels: [['speed-healthy', 'held']]});
+});
+
+it('on a page held for study opens a label at its spot\'s click by key at once, and lets it go at the next', () => {
+  const p = heldForStudy();
+  const spot = () => p.words.querySelectorAll('[data-hairline-spot]').find(b => b.getAttribute('data-hairline-spot') === 'wall-thinnest')!;
+  spot().hear('click', {detail: 0});
+  expect({word: word(p), labels: labelsIn(p)}).toEqual({word: 'held', labels: [['speed-healthy', 'held'], ['wall-thinnest', 'held']]});
+  spot().hear('click', {detail: 0});
+  expect({word: word(p), labels: labelsIn(p)}).toEqual({word: 'held', labels: [['speed-healthy', 'held']]});
+});
+
+it('on a page held for study puts a row\'s line on its row again at the scroll itself, and the word is held', () => {
+  const p = heldForStudy();
+  const panel = p.body.appendChild(p.make('div', {'data-layout-role': 'main'}, [1338, 86, 1849, 769]));
+  const row = panel.appendChild(p.make('div', {'data-hairline-source': 'row-site'}, [1360, 300, 1830, 340]));
+  const site = f.readout.anchors.find(a => a.id === 'speed-channel')!.screen, at: [number, number] = [site[0] - 60, site[1] - 120], raw = drawnFor(f, 0, true);
+  still(p, 4 * tick, {anchors: [...raw.anchors, {id: 'row-site', screen: at, rest: at, travel: 0, facing: true, visibleThroughBeat: true}]});
+  const rowEnd = () => p.root.querySelectorAll('[data-hairline-part]').filter(el => el.getAttribute('data-hairline-kind') === 'source' && el.getAttribute('data-hairline-part') === 'line').map(el => Number(el.getAttribute('y2')));
+  expect(word(p)).toBe('held');
+  expect(rowEnd()).toHaveLength(1);
+  const [was] = rowEnd();
+  // The pane scrolls: the row is 30 px higher. No picture comes.
+  row.box = [1360, 270, 1830, 310];
+  p.send('scroll', undefined, panel);
+  expect(rowEnd()[0]).toBeCloseTo(was - 30, 5);
+  expect(word(p)).toBe('held');
+});
+
+it('waits for the picture as before once a page that was held for study draws a picture that is not: the picture it held is forgotten, and at a change of screen too', () => {
+  const p = heldForStudy();
+  // A picture of a page whose clock is not held for study: from now the layer waits for the next one.
+  for (let n = 4; n <= 6; n++) picture(p, n * tick);
+  expect(word(p)).toBe('held');
+  const before = p.asked();
+  p.sendToWindow('keydown', {key: 'Escape'});
+  expect({word: word(p), asked: p.asked() - before}).toEqual({word: 'pending', asked: 1});
+  picture(p, 7 * tick);
+  expect(word(p)).toBe('held');
+  // Held for study again, and then another screen: nothing is laid out from the old screen's picture.
+  still(p, 8 * tick);
+  expect(word(p)).toBe('held');
+  layer!.show('FI-4', 'another-state');
+  p.sendToWindow('keydown', {key: 'Escape'});
+  expect(word(p)).toBe('pending');
+});

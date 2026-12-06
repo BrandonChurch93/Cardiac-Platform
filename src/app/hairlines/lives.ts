@@ -40,7 +40,7 @@ const sameSlot = (a: DrawnLine, b: DrawnLine) => !!a.box && !!b.box && a.rail ==
  * The pieces after this frame, in the order they were first seen, each with its look. A piece that has finished leaving
  * is in `left` and no longer in `pieces`.
  */
-export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[], labels: readonly Label[], drawn: Drawn, now: number, wish: Wish): {pieces: Piece[], looks: Look[], left: string[]} {
+export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[], labels: readonly Label[], drawn: Pick<Drawn, 'anchors'>, now: number, wish: Wish): {pieces: Piece[], looks: Look[], left: string[]} {
   const asLabel = (id: string, kind: Piece['kind']): Manner | null => kind === 'source' && wish.switched?.includes(id) ? 'draw' : null;
   const all = pieces.map(p => asLabel(p.id, p.kind) ? {...p, by: 'draw' as Manner} : p);
   for (const target of targets) {
