@@ -34,6 +34,9 @@
 // would hold them and the least; words not drawn that are no longer in the page; and the words read both ways in the frames
 // since the load (each frame is asked before it is painted: words drawn and then taken away would show there). Drawn or
 // not is read from the words' own box (in the line's flow, or held out of it); the page carries no mark for this smoke.
+// THE TIMES OF A PRESS (print only; the lead, 9:01 PM MT, 5 December 2026): beside the counted pictures, what the page heard from
+// the press's first event on, each with its time: the key going down, the key's release, the control's own message. And beside
+// the canvas, the scene's own frame.settled and scene.drawn, read where the readout is already read. Nothing is judged on them.
 //
 // Run after `npm run build`, from the repo root:
 //   node src/app/hairlines/smoke-reset.mjs <new folder outside the repo>
@@ -73,7 +76,7 @@ try {
       const where = [name + ' ' + width + 'x' + height, code, kind, ...(reduced ? ['REDUCED MOTION'] : [])].join(' | ');
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference'});
       await context.addInitScript(() => {
-        window.__d = []; window.__k = []; window.__marks = [];
+        window.__d = []; window.__k = []; window.__up = []; window.__marks = [];
         // The rate's words in every frame, asked before the frame is painted: whether they lie in the line's flow (drawn) or are held out of it
         // (the sheet's rule for a screen reader's words). Each change is kept, in order.
         const frame = () => { const el = document.querySelector('[data-beat-rate]'), m = !el ? null : getComputedStyle(el).position === 'absolute' ? 'not drawn' : 'drawn'; if (m !== null && window.__marks.at(-1) !== m) window.__marks.push(m); requestAnimationFrame(frame); };
@@ -88,6 +91,8 @@ try {
             return {box: b ? [b.left, b.top, b.width, b.height].map(v => Math.round(v * 10) / 10) : null, readoutCanvas: r?.error ? r : r?.canvas ? JSON.parse(JSON.stringify(r.canvas)) : null}; })();
           window.__d.push({at: performance.now(), envelope, keys: Object.keys(e.detail ?? {}), atHome: e.detail?.atHome, frame: e.detail?.frame?.index ?? null, canvas: c ? [c.width, c.height] : null, bare}); }, true);
         window.addEventListener('keydown', e => window.__k.push({at: performance.now(), what: 'key ' + e.key}), true);
+        // The key's release, kept apart from what the press said: printed with its time, nothing is judged on it.
+        window.addEventListener('keyup', e => window.__up.push({at: performance.now(), what: 'the release of key ' + e.key}), true);
         window.addEventListener('priorbeat:controls', e => window.__k.push({at: performance.now(), what: JSON.stringify(e.detail)}), true);
       });
       const page = await context.newPage(), errors = [];
@@ -104,8 +109,10 @@ try {
         if (!home) throw Error('no envelope came to rest');
         // The scene's own word on its buffer and on the fallback's steps so far. Not read at every picture: see the head.
         const quality = () => page.evaluate(() => { const r = document.getElementById('priorbeat-heart')?.priorbeatReadout?.(), c = document.querySelector('#priorbeat-heart canvas');
-          return {canvas: c ? [c.width, c.height] : null, css: c ? [c.clientWidth, c.clientHeight] : null, ratio: r?.canvas?.pixelRatio ?? null, log: (r?.quality?.log ?? []).map(e => ({...e}))}; });
+          return {canvas: c ? [c.width, c.height] : null, css: c ? [c.clientWidth, c.clientHeight] : null, ratio: r?.canvas?.pixelRatio ?? null, log: (r?.quality?.log ?? []).map(e => ({...e})), settled: r?.frame?.settled ?? null, drawn: r?.scene?.drawn ?? null}; });
         const size = c => c ? c.join('x') : 'none', step = e => e.kind + ' ' + e.from + ' to ' + e.to + ' atFrame ' + e.atFrame;
+        // The scene's own words on its pictures, as the readout gave them at that read. Printed; nothing is judged on them.
+        const scene = q => 'frame.settled ' + q.settled + ', scene.drawn ' + q.drawn;
         const atRest = await quality();
 
         // The control as it stands in the room.
@@ -131,7 +138,7 @@ try {
         if (c.count !== 1) { fault(where, 'controls in the room: ' + c.count); continue; }
         const w = c.box[2] - c.box[0], h = c.box[3] - c.box[1], hasFact = c.drawnKeys?.includes('atHome') ?? false;
         console.log(where, '| line "' + c.line + '" | the control:', c.kind, JSON.stringify(c.text), '| accessible name', JSON.stringify(c.name), '| box', JSON.stringify(c.box), '(' + round(w) + ' by ' + round(h) + ')',
-          '| the canvas when home was taken ' + size(atRest.canvas) + ' (css ' + size(atRest.css) + '), pixelRatio ' + atRest.ratio + ', quality.log ' + atRest.log.length + (atRest.log.length ? ' [' + atRest.log.map(step).join('; ') + ']' : ''),
+          '| the canvas when home was taken ' + size(atRest.canvas) + ' (css ' + size(atRest.css) + '), pixelRatio ' + atRest.ratio + ', quality.log ' + atRest.log.length + (atRest.log.length ? ' [' + atRest.log.map(step).join('; ') + ']' : '') + ', ' + scene(atRest),
           '| last control of the line', c.last, '| speed control', JSON.stringify(c.speedBox), '| font', c.font, '(the speed control\'s font ' + c.speedFont + ')', '| border', c.border, 'radius', c.radius, '(the speed control\'s border ' + c.speedBorder + ')', '| opacity', c.opacity, '| disabled', c.disabled, '(native ' + c.native + ', aria-disabled ' + JSON.stringify(c.aria) + ')', reduced ? '| the page says reduce motion: ' + c.reduced : '');
         console.log('   the line', JSON.stringify(c.lineBox), '| its other controls', JSON.stringify(c.others), c.glyph ? '| glyph ' + JSON.stringify(c.glyph) + ' | the row\'s other glyph ' + JSON.stringify(c.otherGlyph) : '');
         console.log('   the drawn event\'s detail keys', JSON.stringify(c.drawnKeys), '|', hasFact ? 'it carries atHome = ' + c.atHome + ' at home' : 'it carries NO atHome: the disabled state cannot be read here, the control must be enabled');
@@ -185,7 +192,10 @@ try {
             if (back) break; await wait(200);
           }
           await wait(700);
-          const after = await page.evaluate(m => ({said: window.__k.slice(m.k).map(k => k.what), focus: document.activeElement?.hasAttribute('data-reset-view') ? 'the control' : document.activeElement?.tagName.toLowerCase() ?? null,
+          const after = await page.evaluate(m => ({said: window.__k.slice(m.k).map(k => k.what),
+            // What the page heard from the press's first event on, each with its time from that event; the key's release among them.
+            heard: (t => t === null ? [] : [...window.__k.slice(m.k), ...window.__up.filter(u => u.at >= t)].sort((a, b) => a.at - b.at).map(k => ({what: k.what, ms: Math.round((k.at - t) * 10) / 10})))(window.__k[m.k]?.at ?? null),
+            focus: document.activeElement?.hasAttribute('data-reset-view') ? 'the control' : document.activeElement?.tagName.toLowerCase() ?? null,
             disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome, late: window.__d.slice(m.d).map(d => d.envelope),
             all: (t => t === null ? [] : window.__d.slice(m.d).filter(d => d.at >= t).map(d => ({ms: Math.round((d.at - t) * 10) / 10, frame: d.frame, canvas: d.canvas, envelope: d.envelope, bare: d.bare})))(window.__k[m.k]?.at ?? null)}), before);
           await page.evaluate(() => { window.__watch = false; });
@@ -195,13 +205,14 @@ try {
           const changed = counted.findIndex((d, i) => size(d.canvas) !== size(i ? counted[i - 1].canvas : q0.canvas));
           // A step of the pixel ratio is told by the canvas's size alone; any other kind by its atFrame against the pictures' frame indices.
           const stepIn = changed >= 0 || newSteps.some(e => e.kind !== 'pixel-ratio' && counted.some(d => d.frame !== null && d.frame >= e.atFrame));
-          const stepLine = 'canvas at the press ' + size(q0.canvas) + ', pixelRatio ' + q0.ratio + ', quality.log ' + q0.log.length + ' | the counted pictures: ' + counted.map((d, i) => '#' + (i + 1) + ' +' + d.ms + ' ms frame ' + d.frame + ' canvas ' + size(d.canvas) + (d.envelope ? '' : ' NO ENVELOPE' + (d.bare ? ' (the canvas\'s box ' + JSON.stringify(d.bare.box) + ', the readout\'s canvas ' + JSON.stringify(d.bare.readoutCanvas) + ')' : ' (nothing read beside it)'))).slice(0, 12).join(', ') + (counted.length > 12 ? ', and ' + (counted.length - 12) + ' more' : '')
-            + ' | after the reading: canvas ' + size(q1.canvas) + ', pixelRatio ' + q1.ratio + ', quality.log ' + q1.log.length + (newSteps.length ? ' (new: ' + newSteps.map(step).join('; ') + ')' : '')
+          const stepLine = 'heard from the press\'s first event (print only): ' + (after.heard.length ? after.heard.map(h => h.what + ' +' + h.ms + ' ms').join(', ') : 'nothing')
+            + ' | canvas at the press ' + size(q0.canvas) + ', pixelRatio ' + q0.ratio + ', quality.log ' + q0.log.length + ', ' + scene(q0) + ' | the counted pictures: ' + counted.map((d, i) => '#' + (i + 1) + ' +' + d.ms + ' ms frame ' + d.frame + ' canvas ' + size(d.canvas) + (d.envelope ? '' : ' NO ENVELOPE' + (d.bare ? ' (the canvas\'s box ' + JSON.stringify(d.bare.box) + ', the readout\'s canvas ' + JSON.stringify(d.bare.readoutCanvas) + ')' : ' (nothing read beside it)'))).slice(0, 12).join(', ') + (counted.length > 12 ? ', and ' + (counted.length - 12) + ' more' : '')
+            + ' | after the reading: canvas ' + size(q1.canvas) + ', pixelRatio ' + q1.ratio + ', quality.log ' + q1.log.length + ', ' + scene(q1) + (newSteps.length ? ' (new: ' + newSteps.map(step).join('; ') + ')' : '')
             + ' | A STEP BETWEEN THE PRESS AND THE ' + (back ? 'HOME PICTURE' : 'LAST PICTURE') + ': ' + (stepIn ? 'YES' + (changed >= 0 ? ', the canvas\'s size first differs at picture #' + (changed + 1) : ', by the log\'s atFrame alone') : 'no' + (newSteps.length ? ' (the new step fell after the counted pictures)' : ''));
           const byKey = how.includes('Enter') || how.includes('Space'), want = byKey ? '{"view":"reset","atOnce":true}' : '{"view":"reset"}';
           const resets = after.said.filter(x => x.includes('"view":"reset"')).length, ms = back ? round(back.after[back.i].at - back.t) : null, bare = back ? back.after.filter(d => !d.envelope).length : null;
           const stayed = back ? near(after.late.filter(Boolean).at(-1), home) : false;
-          const one = {how, movedAwayPx: moved, said: after.said, resets, homeAfterMs: ms, pictures: back ? back.i + 1 : null, picturesWithoutEnvelope: bare, stayedHome: stayed, disabledBefore: before.disabled, disabledAfter: after.disabled, focusAfter: after.focus,
+          const one = {how, movedAwayPx: moved, said: after.said, heard: after.heard, resets, homeAfterMs: ms, pictures: back ? back.i + 1 : null, picturesWithoutEnvelope: bare, stayedHome: stayed, disabledBefore: before.disabled, disabledAfter: after.disabled, focusAfter: after.focus,
             atThePress: q0, afterTheReading: q1, counted: counted.slice(0, 40), newSteps, stepBetween: stepIn, canvasFirstDiffersAtPicture: changed >= 0 ? changed + 1 : null, home, lastEnvelope: after.late.filter(Boolean).at(-1) ?? null};
           row.presses.push(one);
           console.log('   ' + how, '| away by', moved, 'px of envelope | said', JSON.stringify(after.said), '| home again:', back ? (back.i === 0 ? 'AT ONCE, in the first picture, ' : 'over ') + ms + ' ms, ' + (back.i + 1) + ' picture(s)' + (bare ? ', ' + bare + ' of them without an envelope' : '') : 'NOT in 20 s',
