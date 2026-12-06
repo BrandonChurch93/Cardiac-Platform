@@ -2958,3 +2958,19 @@ describe('a tail of clause names after the reviewed declarations',()=>{
     expect(both.text).toContain('the judge\'s own files at HEAD (tools/layoutcheck without its test files: SHA-256 '+moved+') are not those of the recorded pass ('+recorded+'); a changed judge needs a fresh recorded pass');
   });
 });
+// The record line in force is the last one alone: the gate gives the last line to its reader of the pass (check line 940), and that
+// reader holds HEAD's pin to that line and to no other (check line 770). Two stand-in record lines through a stand-in run of the gate
+// (the lead's order of 10:20 PM MT, 5 December 2026, on the gate's author's finding).
+describe('an older record line does not pass',()=>{
+  it('a judge at HEAD whose pin is an older record line\'s and not the last line\'s is a HOLD, in the words given for a changed judge',()=>{
+    const older='9'.repeat(64),lines=[{...standInLayout[0],judgePin:older},standInLayout[0]],atOlder=io=>{io.judge=()=>({...standInJudge(),pin:older});};
+    expect(older).not.toBe(standInPin);
+    const r=fakeRun({layout:lines,changeIO:atOlder});
+    expect(r.ok).toBe(false);
+    expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — /);
+    expect(r.line('layoutcheck')).toContain('the judge\'s own files at HEAD (tools/layoutcheck without its test files: SHA-256 '+older+') are not those of the recorded pass ('+standInPin+'); a changed judge needs a fresh recorded pass');
+    // What the hold is not of: the older line alone passes that same judge, and the two lines pass the judge the last line names.
+    expect(fakeRun({layout:[lines[0]],changeIO:atOlder}).ok).toBe(true);
+    expect(fakeRun({layout:lines}).ok).toBe(true);
+  });
+});
