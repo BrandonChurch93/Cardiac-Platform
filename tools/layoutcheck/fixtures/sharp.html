@@ -52,7 +52,7 @@
   };
   const o = {steps: two, clock: false, fault: null, word: false, always: false, canvas: 'host', speaks: false, ...cases[q], readout: named.startsWith('readout-')};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
-  const band = innerWidth >= 1440 && innerHeight >= 940 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
+  const band = innerWidth >= 1440 && innerHeight >= 840 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
   // The label layer's word (the judge owner's rest.mjs): this page draws no hairline and no label, and says so on its main.
   const main = el('main', {'data-screen': 'FX-1', class: band, 'data-hairlines': 'none'});

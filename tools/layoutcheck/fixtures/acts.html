@@ -90,7 +90,7 @@
     'held-no-light': {heldFrame: true, light: null}, // the readout says the frame is held, and nothing lights: as the product's still address
     'held-faces': {heldFrame: true},              // the readout says the frame is held, and the page lights all the same
     'fold': {opener: true},
-    'fold-width-alone': {opener: true, widthAlone: true}, // the page takes a window 1440 wide and under 940 high for a wide one
+    'fold-width-alone': {opener: true, widthAlone: true}, // the page takes a window 1440 wide and under 840 high for a wide one
     'no-fold': {opener: true, fold: 'none'},      // a panel beyond the caps opens and nothing folds
     'fold-newest': {opener: true, fold: 'newest'}, // the youngest folds, not the oldest
     'chip-dead': {opener: true, chip: false},     // the chip does not open its panel again
@@ -126,9 +126,9 @@
     supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, widthAlone: false, outline: 'heart', heldFrame: false, beside: false,
     glassIn: 'nearest', crawl: false, through: false, restless: false, pause: true, hang: false, extra: false, cover: null, retitle: false, restate: false, states: 'own', chipSays: 'own', alike: false, chipHolds: 'button', leaves: false, twoCome: false, heldBackMs: 0, heldFaceMs: 0, heldEnds: true, pending: false, foreign: false, ...cases[q], readout: named.startsWith('readout-')};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
-  // The band as config/showcase.json gives it (layout.breakpoints: wide 1440 with wideMinHeight 940, medium 1024). The case
+  // The band as config/showcase.json gives it (layout.breakpoints: wide 1440 with wideMinHeight 840, medium 1024). The case
   // fold-width-alone lays itself out by the width alone, as a page would that never heard of the height.
-  const band = innerWidth >= 1440 && (o.widthAlone || innerHeight >= 940) ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
+  const band = innerWidth >= 1440 && (o.widthAlone || innerHeight >= 840) ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
   // The label layer's word (the judge owner's rest.mjs): this page draws no hairline and no label, and says so on one element,
   // its main, always there: data-hairlines="none". Without the word his reader calls every view of the page unstated.
