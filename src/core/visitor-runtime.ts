@@ -211,12 +211,23 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const receipt=layerReceipt(host.dataset);cleanup.push(receipt.clear);
     // `pictured`: the heart's first picture has been drawn. On a moving page that is when the element says `data-heart-ready`.
     let pictured=false;
-    const wantsWave=()=>(asked.screen==='FI-4'||asked.section==='S-4')&&asked.heartState==='wave'&&!controls.state().layersOff.includes('Wave');
+    // THE SWITCHES COUNT ON THE SCREENS THAT HAVE THEM (lead, 11:29 PM MT, 6 December 2026: "On every other screen the scene draws
+    // that screen's own layers whatever was switched, and data-layers-off is written empty at the change of screen"; "The visitor's
+    // switches are kept and stand again on return to a screen that has them"). The Layers panel is mounted in three places: the key
+    // screen, FI-4 (src/app/Workspace.tsx), the phone room, which is that screen below the medium breakpoint (src/app/PhoneRoom.tsx),
+    // and chapter 6 of the site, S-6 (src/site/PlanExhibit.tsx). Measured in the built page by the label holder: Scar off on the key
+    // screen, then the Scar screen: the scar was not drawn, with no switch there to bring it back. `layersOffHere`: the layers the
+    // visitor has switched off, where the screen asked has the switches; none elsewhere. `controls` keeps the list either way.
+    const layersOffHere=()=>asked.screen==='FI-4'||asked.section==='S-6'?controls.state().layersOff:[];
+    // `data-layers-off` as it should read on the screen asked. Not written where it already says so: an element that was sent no
+    // switch carries none, on every screen.
+    const sayLayersOff=()=>{const off=layersOffHere().join(' ');if((host.dataset.layersOff??'')!==off)host.dataset.layersOff=off;};
+    const wantsWave=()=>(asked.screen==='FI-4'||asked.section==='S-4')&&asked.heartState==='wave'&&!layersOffHere().includes('Wave');
     // WHY NO LAYER IS DRAWN, as one code of the closed list in tissue-layers.ts; null when the last picture carried one. Read from
     // what is asked, what the glue can do and what the last picture was given: never from a mark on the page.
     const layerReason=():LayerReason|null=>{
       if(!tissue)return 'no-heart';
-      if(!wantsWave()&&!shownNames(layersWanted({state:asked.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
+      if(!wantsWave()&&!shownNames(layersWanted({state:asked.heartState??'',off:layersOffHere(),channel})))return 'not-asked';
       if(!asked.caseId)return 'no-case';
       return tissue.cannot()??(wantsWave()?tissue.waveReason?.():null)??(layersDrawn?null:'not-drawn-yet');
     };
@@ -302,7 +313,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // Nothing can be drawn yet, or the heart carries another case: no layer is asked, so the next one comes in from nothing.
       if(!tissue?.ready()){if(levels.ask(NO_LAYERS,now,'at once'))layersSettled=false;sayReady();return;}
       const how:How=direct||fixed!==null?'at once':reducedMotion()?'reduced':'moving';
-      if(levels.ask({state:asked.heartState??'',screen:asked.screen,section:asked.section,off:controls.state().layersOff,channel},now,how))layersSettled=false;
+      if(levels.ask({state:asked.heartState??'',screen:asked.screen,section:asked.section,off:layersOffHere(),channel},now,how))layersSettled=false;
       sayReady();
     };
     // The engine's wall, the map and the worker that asks the registration: loaded when the heart carries a case and its first
@@ -648,6 +659,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const picked=((event as CustomEvent<unknown>|undefined)?.detail as {channel?:unknown}|null|undefined)?.channel;
       channel=typeof picked==='string'?picked:host.dataset.channel??'';
       if(cardsAreOwed())cardsOwed=true;
+      // The change of screen: the element names the layers off on this screen, before the layers are asked.
+      sayLayersOff();
       prepareLayers();askLayers(direct&&surfacePair(previous,asked));
       if(surfacePair(previous,asked))wanted=true;
     };
@@ -746,7 +759,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // spaces; empty when all are on. A wave switch owes a picture even when the clock is paused.
       const layersOff=()=>{
         if(asked.screen==='FI-4'&&asked.heartState==='wave'&&(event as CustomEvent).detail?.layer==='Wave')layersSettled=false;
-        host.dataset.layersOff=controls.state().layersOff.join(' ');askLayers();
+        host.dataset.layersOff=layersOffHere().join(' ');askLayers();
       };
       // Under ?studyFrame=N the held frame wins: the controls change nothing, not the clock, not a pixel. One thing is taken of an event
       // there, its layer switch ({layer,enabled}) and nothing else of it (lead, 12:48 AM MT, 5 December 2026: what reads a held frame
