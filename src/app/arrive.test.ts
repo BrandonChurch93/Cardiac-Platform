@@ -226,3 +226,181 @@ describe('the old screen\'s lines leave in the copy, with the panels',()=>{
     expect(source).toMatch(/else lines\.remove\(\)/);
   });
 });
+
+// A rule that finds its element by `#name` did not reach the copy, which carries no id. Measured (Chromium,
+// 1920x1080, the case home of c-0417, 8:27 PM MT, 6 December 2026): the right panel is written by `#panel-record`
+// (no padding above it); its copy took the rule before that one (12 px), stood 12 px high and 24 px tall, and the
+// whole copy was dropped: nothing left on the first press most visitors make.
+describe('a rule that names an element by its id reaches the copy, at the weight it had',()=>{
+  it('answers `#name` by the id the copy carries under another name, with one id\'s weight and no more',()=>{
+    expect(leavingSelector('main[data-room] > [data-case-home] > #panel-record[data-panel-place]'))
+      .toBe('div[data-l-data-room] > [data-l-data-case-home] > :where([data-l-id="panel-record"]):not(#l)[data-l-data-panel-place]:where([data-l])');
+    expect(leavingSelector('#a.b')).toBe(':where([data-l-id="a"]):not(#l).b:where([data-l])');
+    expect(leavingSelector('.x:is(#a,#b-2) i')).toBe('.x:is(:where([data-l-id="a"]):not(#l),:where([data-l-id="b-2"]):not(#l)) i:where([data-l])');
+    // As many ids in the answer as in the rule: `:where()` weighs nothing, `:not(#l)` weighs one id. No element of
+    // the copy carries an id, so `:not(#l)` turns none away.
+    for(const s of ['#a','#a #b>.c','main #a:hover::after','.x:not(#a) [id="b"]']){
+      const ids=(t:string)=>(t.match(/#[\w-]+/g)??[]).length;
+      expect(ids(leavingSelector(s)),s).toBe(ids(s));
+    }
+  });
+  it('leaves a `#` that is no id as written: inside a value, and a name written with an escape',()=>{
+    expect(leavingSelector('a[href="#top"] b')).toBe('a[data-l-href="#top"] b:where([data-l])');
+    expect(leavingSelector("[class*='#x'] i")).toBe("[class*='#x'] i:where([data-l])");
+    expect(leavingSelector('#\\31 0 b')).toBe('#\\31 0 b:where([data-l])');
+  });
+  it('carries the id under its other name wherever a rule names one so',()=>{
+    expect(source).toMatch(/if\(idsAnswered\(s\)!==s\)marks\.add\('id'\)/);
+    expect(fate('id','div',new Set(['id']))).toBe('data-l-id');
+  });
+});
+
+
+// The leaving copy's panels went flat. Measured (Chromium, 1920x1080, Rhythm: wave to Rhythm: wall, 9:18 PM MT,
+// 6 December 2026): the room's lens is a hook called before this file's, so its take-down ran first and took
+// `--slab-lens`, `--slab-hinge`, `--slab-high` and `--slab-offset` off the panels. The left panel, drawn 382 px wide
+// under its turn at the press (matrix a 0.9613, c -0.2756), was copied with no transform at all, 450.2 px wide, and
+// the leaving began from flat panels.
+import * as whole from './arrive';
+describe('the copy is taken before another hook takes its own writing off the panels',()=>{
+  const takeDown=source.slice(source.indexOf('export function useLeave(key:string){'),source.indexOf('export function useArrive(key:string){'));
+  const mount=source.slice(source.indexOf('export function useArrive(key:string){'));
+  it('has a take-down hook of its own, for the workspace to call before the hooks that write on the panels',()=>{
+    expect(typeof (whole as Record<string,unknown>).useLeave).toBe('function');
+    expect(source.indexOf('export function useLeave(key:string){')).toBeGreaterThan(-1);
+    // The copy is made in its take-down, and nowhere else.
+    expect(takeDown).toMatch(/useLayoutEffect\(\(\)=>\{\s*return\(\)=>\{[\s\S]*copyOf\(main\)[\s\S]*\};\s*\},\[key\]\);/);
+    expect(source.match(/copyOf\(main\)/g)).toHaveLength(1);
+  });
+  it('takes one copy for a change, the first asked for: the hook that arrives asks too, last, and is then answered by what was taken',()=>{
+    expect(takeDown).toMatch(/return\(\)=>\{\s*if\(left\)return;/);
+    expect(mount).toMatch(/^export function useArrive\(key:string\)\{\s*useLeave\(key\);\s*useLayoutEffect\(/);
+    expect(mount).not.toContain('copyOf(');
+  });
+  it('still reads the address before it takes anything, on the one line the pack knows',()=>{
+    expect(source.split('\n').filter(line=>line==="      if(resolveRoute(location.pathname,location.hash).kind!=='screen')return;")).toHaveLength(1);
+    expect(takeDown).toContain("      if(resolveRoute(location.pathname,location.hash).kind!=='screen')return;");
+  });
+});
+
+// Old words stood over the new foot bar. Measured (Chromium, 1920x1080, the case home of c-0417 to Rhythm: wave,
+// 9:43 PM MT, 6 December 2026): the copy of the entrance band stood at 444.59, 827.94, 887.91 wide and 171.73 high,
+// its foot at 999.67; the new screen's foot bar, shown at once, began at 967.9. For the 200 ms of the leaving the
+// band's words were read over the bar. The two panels beside the heart ended at 790.69 and 817.33 and crossed nothing.
+describe('nothing of the old screen is read over what the new screen already shows',()=>{
+  const {crosses,shownAtOnce}=whole as unknown as {crosses(a:number[],b:number[]):boolean,shownAtOnce<T>(main:{children:T[]}):T[]};
+  const bar=[73,967.9,1774.1,112.1];
+  it('knows a box that stands over another by more than a pixel each way',()=>{
+    expect(crosses([444.59,827.94,887.91,171.73],bar)).toBe(true);
+    expect(crosses([72.95,317.31,346.69,473.38],bar)).toBe(false);
+    expect(crosses([1357.45,290.66,489.59,526.67],bar)).toBe(false);
+    // Side by side, one above the other, and a pixel's edge shared: not over it.
+    expect(crosses([0,0,100,100],[100,0,100,100])).toBe(false);
+    expect(crosses([0,0,100,100],[0,99.5,100,50])).toBe(false);
+    expect(crosses([0,0,100,100],[99.5,20,100,50])).toBe(false);
+    expect(crosses([0,0,100,100],[0,98,100,50])).toBe(true);
+    expect(crosses([0,0,100,100],[40,40,10,10])).toBe(true);
+    // A part that is not drawn has no box and nothing stands over it.
+    expect(crosses([0,0,100,100],[0,0,0,0])).toBe(false);
+  });
+  it('takes as shown at once what stands in the new main after its panels: the foot, never the panels or the heart',()=>{
+    const kid=(name:string,panels=false)=>({name,matches:()=>panels});
+    const names=(kids:{name:string}[])=>shownAtOnce({children:kids}).map(k=>k.name);
+    expect(names([kid('wings',true),kid('transport')])).toEqual(['transport']);
+    expect(names([kid('wings',true),kid('utilities'),kid('beat')])).toEqual(['utilities','beat']);
+    expect(names([kid('heart'),kid('board',true),kid('beat')])).toEqual(['beat']);
+    expect(names([kid('wings',true)])).toEqual([]);
+    // No panels found: nothing is known to be the foot, and nothing is cut for it.
+    expect(names([kid('heart'),kid('beat')])).toEqual([]);
+    expect(source).toMatch(/matches\('\.'\+css\.wings\+',\[data-panel-place\]'\)/);
+  });
+  it('cuts the panel that stands over it at the press, lets the others leave, and drops the copy where none is left',()=>{
+    const cut=source.indexOf("const shown=shownAtOnce(main).map(boxOf),leaving=ghosts.filter(g=>{const over=shown.some(b=>crosses(boxOf(g),b));if(over)g.style.opacity='0';return !over});");
+    expect(cut).toBeGreaterThan(source.indexOf('if(!same){dropCopy();return 0}'));
+    expect(source.indexOf('if(!leaving.length){dropCopy();return 0}')).toBeGreaterThan(cut);
+    // Only what is left is given a fade and a turn: the cut panel has no move at all.
+    expect(source).toContain('for(const g of leaving){');
+    expect(source).not.toContain('for(const g of ghosts){');
+  });
+});
+
+// Where the browser draws rarely the copy stood for seconds over the new screen. The label holder's readings (case
+// home to Rhythm: wave, 1920x1080, software drawing, 6 December 2026): the copy in the page at 115.8 ms, every
+// strength still 1 at 1987.4 ms, 0.9 at 2020.8, no callback from then to 7470.6, the copy out at 7480.3. A fade made
+// without a start is counted by the browser from the first picture it draws with it; the 200 ms began two seconds
+// after the press, and ended at whatever picture came next.
+describe('every fade of a change is counted from one clock, read at the change',()=>{
+  type Made={startTime:number|null};
+  const {fromOne}=whole as unknown as {fromOne(at:number|null,made:Made[]):void};
+  it('gives each fade the same start, the one read at the change, and gives none a start where no clock could be read',()=>{
+    const fades:Made[]=[{startTime:null},{startTime:null},{startTime:7}],kept=[...fades];
+    fromOne(1234.5,kept);
+    expect(fades.map(a=>a.startTime)).toEqual([1234.5,1234.5,1234.5]);
+    // The list is emptied: a fade is started once, and none is carried to the next change.
+    expect(kept).toEqual([]);
+    const others:Made[]=[{startTime:null},{startTime:7}],held=[...others];
+    fromOne(null,held);
+    expect(others.map(a=>a.startTime)).toEqual([null,7]);
+    expect(held).toEqual([]);
+  });
+  it('reads the time once, when the last fade of the change has been made, and starts them all from it',()=>{
+    const body=source.slice(source.indexOf('function arrive(from:Left,m=arriveMotion){'),source.indexOf('// The old workspace\'s take-down'));
+    const emptied=body.indexOf('moves=[];'),moved=body.indexOf('come(from,main,m);'),started=body.indexOf('fromOne(startOf(document.timeline.currentTime,performance.now()),moves);');
+    expect(emptied).toBeGreaterThan(-1);expect(moved).toBeGreaterThan(emptied);expect(started).toBeGreaterThan(moved);
+    expect(source.match(/document\.timeline\.currentTime/g)).toHaveLength(1);
+    expect(source.match(/performance\.now\(\)/g)).toHaveLength(1);
+    // No timer: the standing rule above holds. And the time of day is not read.
+    expect(source).not.toMatch(/Date\.now|new Date/);
+  });
+  it('takes the page\'s running time, not the timeline\'s, which between two pictures still tells the last one\'s',()=>{
+    // Measured, Chromium, in a task 7.6 ms after a picture: the timeline told 171.2, the running time 178.8, and the
+    // next picture came at 187.8. Started from 178.8 the fade was 9 ms in at that picture; from 171.2, 16.6 ms.
+    const {startOf}=whole as unknown as {startOf(told:unknown,now:number):number|null};
+    expect(startOf(171.2,178.8)).toBe(178.8);
+    // Firefox tells the running time in whole milliseconds: the timeline's is then the later, and is kept.
+    expect(startOf(324.06,324)).toBe(324.06);
+    // No timeline time, no start: the browser counts as it did.
+    expect(startOf(null,178.8)).toBeNull();
+    expect(startOf(undefined,178.8)).toBeNull();
+  });
+  it('leaves out no fade and no turn: every one this file makes is made between the reading and the start, and is kept for it',()=>{
+    const leaving=source.indexOf('function leave(from:Left,main:HTMLElement,reduced:boolean,m=arriveMotion):number{'),coming=source.indexOf('function come(from:Left,main:HTMLElement,m=arriveMotion){'),arriving=source.indexOf('function arrive(from:Left,m=arriveMotion){');
+    expect(leaving).toBeGreaterThan(-1);expect(coming).toBeGreaterThan(leaving);expect(arriving).toBeGreaterThan(coming);
+    // None is made anywhere else, and the leaving and the coming are each run from one place.
+    expect(source.slice(0,leaving)+source.slice(arriving)).not.toMatch(/\.animate\(/);
+    expect(source.match(/[^\w]leave\(from,main,reduced,m\)/g)).toHaveLength(1);
+    expect(source.match(/[^\w]come\(from,main,m\)/g)).toHaveLength(1);
+    // The leaving: all that moves in the copy, the lines with the panels, is kept once the last of it is made.
+    const leave=source.slice(leaving,coming),kept=leave.indexOf('moves.push(...(copy.getAnimations?.({subtree:true})??[]));');
+    expect(kept).toBeGreaterThan(leave.lastIndexOf('.animate('));
+    expect(kept).toBeLessThan(leave.indexOf('last.finished.then('));
+    // The coming: each fade and turn of a new panel, a row or the sheet is kept as it is made.
+    const come=source.slice(coming,arriving),all=come.match(/\.animate\(/g)??[];
+    expect(all.length).toBeGreaterThan(0);
+    expect(come.match(/move\((?:rows\[i\]|sheet|p)\.animate\(/g)).toHaveLength(all.length);
+  });
+});
+
+// The workspace takes the copy before any hook of its own that writes on the panels: a workspace's take-downs run in
+// the order its hooks are called, and such a hook takes its writing off in its own. Measured (Rhythm: wave to wall,
+// 1920x1080): taken after the room's lens, the copy stood flat, 450.2 px wide where the live panel was 382 px under
+// its turn. The key room writes each panel's width, height and lens and takes them off the same way.
+describe('where the workspace takes the leaving copy',()=>{
+  const workspace=readFileSync(new URL('./Workspace.tsx',import.meta.url),'utf8');
+  it('calls the take-down hook once, with the key the arriving is called with',()=>{
+    expect(workspace).toContain("import {useArrive,useLeave} from './arrive';");
+    expect(workspace.match(/[^\w]useLeave\(/g)).toHaveLength(1);
+    const key=workspace.match(/[^\w]useArrive\(([^;]+)\);/)?.[1];
+    expect(key).toBeTruthy();
+    expect(workspace).toContain('  useLeave('+key+');\n');
+  });
+  it('calls it before the key room, the room\'s lens and the wing fit, which write on the panels and take it off',()=>{
+    const at=workspace.indexOf('  useLeave(');
+    expect(at).toBeGreaterThan(-1);
+    for(const hook of ['useKeyFamilyRoom(','useRoomLens(','useWingFit(']){
+      const first=workspace.search(new RegExp('[^\\w{,]'+hook.replace('(','\\(')));
+      expect(first,hook).toBeGreaterThan(-1);
+      expect(at,hook).toBeLessThan(first);
+    }
+  });
+});
