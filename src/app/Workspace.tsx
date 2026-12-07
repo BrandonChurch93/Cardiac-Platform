@@ -22,7 +22,7 @@ import {useWingFit} from './wingFit';
 import followUp from './FollowUpChecks.module.css';
 import structure from './StructureStack.module.css';
 import {CaseReadings,CaseStory,StudyEntrances} from './CaseHome';
-import {useArrive} from './arrive';
+import {useArrive,useLeave} from './arrive';
 import {RoomAir} from './RoomAir';
 import {useRoomLens} from './roomLens';
 import {useKeyFamilyRoom} from './keyRoom';
@@ -163,6 +163,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   useSheetFit(wings,band==='sheet');
   const standingWave=wave&&band==='wide';
   const candidate=band==='wide'&&!isList&&!wave&&s.code!=='FI-10'&&!(s.code==='FI-1'&&p?.slug===demo.slug)&&!(s.code==='HO-2'&&working);
+  useLeave(s.code+(p?.slug??''));
   const keyRoom=useKeyFamilyRoom(wings,candidate,s.code+':'+(p?.slug??'none'));
   useRoomLens(wings,standingWave);
   useWingFit(wings,band==='wide'&&!keyRoom&&!wave&&!isList&&!(working&&s.code==='HO-2'));

@@ -380,3 +380,27 @@ describe('every fade of a change is counted from one clock, read at the change',
     expect(come.match(/move\((?:rows\[i\]|sheet|p)\.animate\(/g)).toHaveLength(all.length);
   });
 });
+
+// The workspace takes the copy before any hook of its own that writes on the panels: a workspace's take-downs run in
+// the order its hooks are called, and such a hook takes its writing off in its own. Measured (Rhythm: wave to wall,
+// 1920x1080): taken after the room's lens, the copy stood flat, 450.2 px wide where the live panel was 382 px under
+// its turn. The key room writes each panel's width, height and lens and takes them off the same way.
+describe('where the workspace takes the leaving copy',()=>{
+  const workspace=readFileSync(new URL('./Workspace.tsx',import.meta.url),'utf8');
+  it('calls the take-down hook once, with the key the arriving is called with',()=>{
+    expect(workspace).toContain("import {useArrive,useLeave} from './arrive';");
+    expect(workspace.match(/[^\w]useLeave\(/g)).toHaveLength(1);
+    const key=workspace.match(/[^\w]useArrive\(([^;]+)\);/)?.[1];
+    expect(key).toBeTruthy();
+    expect(workspace).toContain('  useLeave('+key+');\n');
+  });
+  it('calls it before the key room, the room\'s lens and the wing fit, which write on the panels and take it off',()=>{
+    const at=workspace.indexOf('  useLeave(');
+    expect(at).toBeGreaterThan(-1);
+    for(const hook of ['useKeyFamilyRoom(','useRoomLens(','useWingFit(']){
+      const first=workspace.search(new RegExp('[^\\w{,]'+hook.replace('(','\\(')));
+      expect(first,hook).toBeGreaterThan(-1);
+      expect(at,hook).toBeLessThan(first);
+    }
+  });
+});
