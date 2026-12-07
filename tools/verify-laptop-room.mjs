@@ -28,6 +28,7 @@
 //   npm run build && node tools/verify-laptop-room.mjs <new private directory>
 // LAPTOP_ROOM_KEPT=<folder> reads a build kept from another revision instead of dist (to show the smoke failing on a
 // build without the step); the receipt says which.
+// Lead, 6 December 2026, 5:18 PM MT: at seven wide sizes guard Wren's entrance words against its real canvas and painted ring, and its Story distance against the live key-screen left-slab lens.
 import {serve,serveBuilt} from '../src/app/smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
@@ -119,6 +120,34 @@ try{
       console.log(size,code,row.room,row.failures.length?'FAIL '+row.failures.join('; '):'held: '+(row.panels??[]).map(p=>p.id.replace('panel-','')+(p.turned?' turned':' flat')+' '+p.box.map(n=>Math.round(n*100)/100).join(',')).join(' | ')+'; columns '+row.columns+'; document '+row.doc?.join('/'));
       await context.close();
     }
+  }
+  // Independent page readings: no lane or key-screen coordinate is copied from product arithmetic.
+  receipt.wrenLane=[];
+  for(const [width,height] of [[1920,1080],[1512,860],[1440,900],[1440,840],[1440,940],[1440,1200],[2560,1440]]){
+    const size=width+'x'+height,context=await browser.newContext({viewport:{width,height},screen:{width,height},deviceScaleFactor:1});
+    const page=await context.newPage(),row={size,failures:[]},fail=msg=>{row.failures.push(msg);receipt.failures++};
+    try{
+      for(const code of ['FI-1','FI-4']){
+        await page.goto(site.base+address(code)+'?studyFrame=19',{waitUntil:'load',timeout:45000});
+        await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({timeout:45000});await page.evaluate(()=>document.fonts.ready);
+        await page.waitForFunction(()=>document.querySelector('#priorbeat-heart').priorbeatReadout().frame.atRest,{},{timeout:45000});
+        if(code==='FI-1')Object.assign(row,await page.evaluate(()=>{
+          const root=document.querySelector('[data-case-home]'),story=root.querySelector('[data-room-glass="left"]'),band=root.querySelector('[data-case-entrance-band]'),canvas=root.querySelector('#priorbeat-heart canvas');
+          const slot=canvas.parentElement.parentElement,ring=getComputedStyle(slot,'::after'),wordTops=[...band.querySelectorAll(':scope>a[data-finding-link]>span')].map(word=>word.getBoundingClientRect().top);
+          if(ring.content==='none'||ring.display==='none'||!parseFloat(ring.height))throw Error('no painted floor-ring box');
+          const slotBottom=slot.getBoundingClientRect().bottom-parseFloat(getComputedStyle(slot).borderBottomWidth);
+          return{storyLens:parseFloat(getComputedStyle(story).getPropertyValue('--story-lens')),canvasBottom:canvas.getBoundingClientRect().bottom,ringBottom:slotBottom-parseFloat(ring.bottom),laneTop:band.getBoundingClientRect().top,wordTops};
+        }));
+        else row.keyLens=await page.locator('[data-slab="left"]').evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--slab-lens')));
+      }
+      if(row.wordTops.length!==3)fail('expected three entrance words; saw '+row.wordTops.length);
+      if(![row.canvasBottom,row.ringBottom,row.laneTop,...row.wordTops].every(Number.isFinite))fail('missing a finite entrance measurement');
+      if(row.wordTops.some(y=>Math.abs(y-row.canvasBottom)>1))fail('entrance word top differs from the actual canvas bottom by more than 1 px');
+      if(row.laneTop<row.ringBottom-1||row.wordTops.some(y=>y<=Math.max(row.laneTop,row.ringBottom)))fail('entrance lane does not start clear of the lower rim and before each word');
+      if(![row.storyLens,row.keyLens].every(Number.isFinite)||Math.abs(row.storyLens-row.keyLens)>.01)fail('Story lens does not match the live key-screen left lens within .01 px');
+    }catch(error){fail('the Wren lane visit did not finish: '+String(error).slice(0,300))}
+    finally{await context.close()}
+    receipt.wrenLane.push(row);console.log('Wren lane',JSON.stringify(row));
   }
 }finally{
   writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,1));
