@@ -3,6 +3,7 @@ import {bandQueries} from '../app/panelLayout';
 import {SceneCore} from './SceneCore';
 import type {makeAtlasWith} from '../world/heart/atlas-scene';
 import {createHeartFloor} from '../world/room/heart-floor';
+import {bindEntranceSlots} from '../world/room/study-entrances';
 import {blackGlassScreen} from '../world/room/black-glass';
 import {directoryReflectionEnd,paintedRing,type RingFootprint} from '../world/room/black-glass-fit';
 import {installCaseAtlasSource} from './caseAtlasPreview';
@@ -107,6 +108,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   const plane=caseSurface();plane.route({},asked,undefined,true);
   let planeClock=()=>0,handOnPlane=()=>false;
   const floorEligible=()=>isFloorRoute(asked.screen,asked.section);
+  const entrance=bindEntranceSlots(host);
   let ringDue=true,ringFit:RingFootprint|null=null,reflectionEnd=2;
   const currentRing=()=>{if(ringDue){ringFit=paintedRing(host);reflectionEnd=directoryReflectionEnd(host);ringDue=false;}return ringFit;};
   // Where the heart is now: the application, the live section of the site, or the rest of the site (src/core/heart-zoom.ts). It
@@ -122,7 +124,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   let chapterHeld=()=>false;
   const core=new SceneCore(canvas,(t,scene,cfg,options)=>{
     const atlas=makeAtlasHeart(t,scene,cfg,options);
-    const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ,()=>blackGlassScreen(asked.screen,asked.section),currentRing,()=>reflectionEnd,()=>plane.moving()?plane.wholeFraction():null),floorEligible);
+    const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ,()=>blackGlassScreen(asked.screen,asked.section),currentRing,()=>reflectionEnd,()=>plane.moving()?plane.wholeFraction():null,()=>asked.screen==='FI-1'?entrance.read():null),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
     const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
     return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked,{plane,ms:()=>planeClock(),hand:()=>handOnPlane()}),config.heart.beat.restBpm,()=>chapterHeld());
@@ -582,7 +584,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         if(next.kind==='pixel-ratio'){ratioCap=next.to;fit();}else{floorPass?.setResolution(next.to);draw();}
         return frame();
       }});
-    const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;ringDue=true;
+    const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;ringDue=true;entrance.invalidate();
       const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id===LEVEL)!.pixelRatioMax,ratioCap);
       ratio=dpr;rate.restart();light?.stale();
       // The camera's proportion is the box's, not the px': the px are whole numbers, and at a step of the fallback theirs is not
@@ -625,6 +627,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     host.addEventListener('priorbeat:scene',beat);cleanup.push(()=>host.removeEventListener('priorbeat:scene',beat));beat();
     const ro=new ResizeObserver(fit);cleanup.push(()=>ro.disconnect());ro.observe(host);
+    cleanup.push(entrance.listen(()=>{wanted=true;}));
     // On a width-only drag the medium canvas can keep its pixel size while
     // the slot changes. If the canvas itself resized, its observer owns the
     // fit and draw; otherwise ask for one fresh draw on this key screen.

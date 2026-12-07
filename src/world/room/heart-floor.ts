@@ -1,6 +1,7 @@
 import * as T from 'three';
 import cfg from '../../../config/showcase.json';
-import {blackGlass,blackGlassRig,blackGlassVertex} from './black-glass';
+import {blackGlass,blackGlassRig,blackGlassVertex,entranceGlass} from './black-glass';
+import {createStudyEntrances,type EntranceSlots} from './study-entrances';
 import type {RingFootprint} from './black-glass-fit';
 
 // Local millimetres. This is a fixed room plane, not a follower snapped to
@@ -93,7 +94,7 @@ void main(){
 /** Call once after setting the production fixture's time and active camera
  * for EACH shutter sample, before the ordinary scene draw. No UI, clock,
  * animation loop, readback or additional scene/context. The default is off. */
-export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=>boolean=()=>false,ringFit:()=>RingFootprint|null=()=>null,reflectionEnd:()=>number=()=>2,travellingWhole:()=>number|null=()=>null){
+export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=>boolean=()=>false,ringFit:()=>RingFootprint|null=()=>null,reflectionEnd:()=>number=()=>2,travellingWhole:()=>number|null=()=>null,entranceSlots:()=>EntranceSlots=()=>null){
   const shell=organ.getObjectByName('Fused epicardium and outflow walls') as T.Mesh<T.BufferGeometry>|undefined;
   if(!shell?.isMesh)throw Error('Floor requires the existing ordinary atlas organ');
   if(!shell.geometry.boundingBox)shell.geometry.computeBoundingBox();
@@ -147,6 +148,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=
   const clear=new T.Color(),origin=new T.Vector3();
   let enabled=false,disposed=false,samples=0,limit=Infinity,glass=false;
   let rig:ReturnType<typeof blackGlassRig>|undefined;
+  let entrances:ReturnType<typeof createStudyEntrances>|undefined;
   const resolution=()=>Math.min(limit,glass?640:RESOLUTION);
   function select(on:boolean){
     if(glass===on){rig?.show(on);return;}
@@ -192,6 +194,10 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=
     const h=Math.round(resolution()/Math.max(1,camera.aspect)),w=Math.round(h*camera.aspect);
     target.setSize(Math.max(1,w),Math.max(1,h));texel.set(1/target.width,1/target.height);
     const M=material.uniforms;M.floorY.value=floorY;M.unit.value=scale;
+    const slots=glass?entranceSlots():null;if(slots)entrances??=createStudyEntrances(scene);
+    const fitted=entrances?.fit(camera,floorY,slots);
+    if(glass){const shader=fitted?entranceGlass:blackGlass;if(material.fragmentShader!==shader){material.fragmentShader=shader;material.needsUpdate=true;}
+      if(fitted){M.entranceFeet={value:entrances!.footprints};M.orbFocus={value:Number(slots![0].hot)};}}
     if(glass){
       const fit=ringFit(),k=1/Math.tan(camera.fov*Math.PI/360);
       // Use the actually visible group, including an in-flight closing peel,
@@ -213,6 +219,8 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=
     mirror.projectionMatrix.elements[8]*=-1; // mirrors the horizontal shutter/view offset
     mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
     vp.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);inv.copy(vp).invert();
+    const lane=fitted?Math.max(slots![0].bandTop-.018,.5*(1+M.poolRing.value.y+M.poolRing.value.w)+.006):1;
+    if(fitted){M.entranceEdge={value:lane+.010};M.entranceEnd={value:(1-slots![0].bottom)*.5};}
     const previous=r.getRenderTarget(),face=r.getActiveCubeFace(),mip=r.getActiveMipmapLevel(),bg=scene.background,original=shell!.geometry,
       alpha=r.getClearAlpha(),xr=r.xr.enabled,shadow=r.shadowMap.autoUpdate,auto=r.autoClear;
     r.getClearColor(clear);let completed=false;
@@ -220,23 +228,25 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=
       // The original geometry object, its index, vertex buffers, and root fit
       // are never edited. Only assign the index view for this one draw.
       if(!fullIndex&&!glass)shell!.geometry=cap;
+      if(fitted)entrances!.root.visible=false;
       remove.length=0;filter(scene);scene.background=null;r.xr.enabled=false;r.shadowMap.autoUpdate=false;
       r.autoClear=false;r.setRenderTarget(target);r.setClearColor(0,0);r.clear(true,true,false);
       r.render(scene,mirror);samples++;
       const list=r.renderLists.get(scene,0),seen=new Set<T.Object3D>();
       for(const item of [...list.opaque,...list.transmissive,...list.transparent])if(!seen.has(item.object)){
         seen.add(item.object);drawn.push(item.object.name||item.object.type+'#'+item.object.id);}
+      if(fitted){entrances!.root.visible=true;drawn.push(...entrances!.mirrorLane(r,mirror,target,lane+.010));entrances!.presented(slots,r.domElement);}
       completed=true;
     }finally{
       shell!.geometry=original;
       for(const o of remove)o.visible=true;remove.length=0;scene.background=bg;
       r.setRenderTarget(previous,face,mip);r.setClearColor(clear,alpha);r.xr.enabled=xr;r.shadowMap.autoUpdate=shadow;r.autoClear=auto;
-      if(!completed){bounce.visible=false;rig?.show(false);drawn.length=0;}
+      if(!completed){entrances?.clear();bounce.visible=false;rig?.show(false);drawn.length=0;}
     }
     plane.visible=true;
   }
   const identity=new T.Matrix4();
-  return {get enabled(){return enabled},set enabled(on:boolean){enabled=on;if(!on){rig?.show(false);plane.visible=false;bounce.visible=false;drawn.length=0;}},
+  return {get enabled(){return enabled},set enabled(on:boolean){enabled=on;if(!on){entrances?.clear();rig?.show(false);plane.visible=false;bounce.visible=false;drawn.length=0;}},
     /** Long side of the mirror's target in device px. The frame-rate fallback may lower it; nothing raises it. */
     get resolution(){return resolution()},set resolution(px:number){if(Number.isFinite(px)&&px>=1)limit=Math.round(px);},
     sample:(r:T.WebGLRenderer,camera:T.PerspectiveCamera)=>sample(r,camera),
@@ -246,7 +256,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group,wantsBlackGlass:()=
       capTriangles:kept.length/3,fullTriangles:index.count/3,bandCeiling:localTip-GAP+RISE,capCeiling:ceiling,lowestExcluded,
       virtualEye:mirror.position.toArray(),mirrorViewProjection:vp.toArray()};},
     dispose(){if(disposed)return;disposed=true;enabled=false;scene.remove(plane,bounce);bounce.dispose();geom.dispose();material.dispose();target.dispose();
-      rig?.dispose();
+      entrances?.dispose();rig?.dispose();
       // The cap owns its index ONLY; do not dispose the atlas's shared attributes.
       for(const key of Object.keys(cap.attributes))cap.deleteAttribute(key);cap.dispose();}
   };
