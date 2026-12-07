@@ -227,6 +227,7 @@ html:has(.pb-story) {
     align-self:flex-start; margin-top:var(--sheet-top);
   }
   .pb-story[data-active-section="S-8"] > .pb-frame { overflow:clip; }
+  .pb-story[data-active-section="S-8"] [data-first-heart-slot]::after { content:none; }
 }
 .pb-story #s-8 h2 { margin-block: clamp(10px, 1.5svh, 18px); }
 .pb-story .pb-plan-sheet {
