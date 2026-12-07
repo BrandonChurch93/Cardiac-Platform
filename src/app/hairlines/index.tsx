@@ -33,7 +33,7 @@ import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, he
 import {caseMark, readingMark, readingRows, readingSites, wideQuery, wideWindow, type ReadingAt} from './case-readings';
 import {countAt, labelsFor, layerOn, layersOff, layersOffAttribute, type Label} from './labels';
 import {advance, type Piece} from './lives';
-import {stepMs, timings, unborn, type Look, type Manner} from './motion';
+import {arrivalMs, stepMs, timings, unborn, type Look, type Manner} from './motion';
 import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
 import {noTurn, turnAt} from './turn';
 import type {Size} from './solver';
@@ -112,11 +112,20 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let begun: {at: number, ids: Set<string>} | null = null;
   /** This screen came by the workspace's change of screen. Only then is the zero moved: a page's first opening, and a change on a layer that is not replaced, keep their times as they were (ruling of the lead, 9:36:40 PM MT, 6 December 2026). */
   let cameByChange = false;
-  /** The picture after the screen's first layout, at `now`: each piece that began in that layout is moved on by the time between the two pictures. */
+  /**
+   * The picture after the screen's first layout, at `now`. The whole screen is judged as one, never piece by piece
+   * (ruling of the lead, 9:42:53 PM MT, 6 December 2026). When that picture comes at or after the latest end of any
+   * piece that began in the layout (its start and its manner's arrival time; a row's line with its wait), nothing is
+   * moved: every one of them is written whole in it, as before, and none stands part-drawn. Otherwise that picture is
+   * their zero: each is moved on by the time between the two pictures and is drawn in from its start.
+   */
   const beginHere = (now: number) => {
     const {at, ids} = begun!, by = now - at;
     begun = null;
-    if (by > 0) pieces = pieces.map(p => ids.has(p.id) && p.life.phase === 'drawing' ? {...p, life: {...p.life, since: p.life.since + by}} : p);
+    const mine = (p: Piece) => ids.has(p.id) && p.life.phase === 'drawing';
+    const ends = pieces.filter(mine).map(p => p.life.since + arrivalMs(p.life.manner));
+    if (!(by > 0) || !ends.length || now >= Math.max(...ends)) return;
+    pieces = pieces.map(p => mine(p) ? {...p, life: {...p.life, since: p.life.since + by}} : p);
   };
   /** The labels of this screen that the screen before it carried too, with the same text at the same site: while the panels come in they stay (`stay`). */
   let onBoth = new Set<string>();
