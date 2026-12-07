@@ -16,6 +16,8 @@ import {resolveSpacing} from './solver';
 
 /** The attribute the case home puts on each reading; its value is the reading's key. */
 export const readingMark = 'data-case-reading';
+/** The attribute on the heart's element in which the app names the case it is on, by its slug; empty on a screen of no case (src/app/entry.tsx). */
+export const caseMark = 'data-case';
 /** The question the layout asks the browser for its wide band, word for word (src/app/panelLayout.ts, src/app/useBand.ts). */
 export const wideQuery = bandQueries(config.layout.breakpoints).wide;
 /** The same question of a window's size, for a caller with no browser to ask. */

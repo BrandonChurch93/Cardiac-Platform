@@ -25,12 +25,12 @@
 
 import React, {useEffect, useRef} from 'react';
 import {PRESS, PRESS_END, askForPicture} from '../../core/drawn-time';
-import {config, resolveRoute} from '../routes';
+import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
 import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOutFor, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, readPicture, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Picture, type Scene, type SourceRow} from './frame';
-import {readingMark, readingRows, readingSites, wideQuery, wideWindow, type ReadingAt} from './case-readings';
+import {caseMark, readingMark, readingRows, readingSites, wideQuery, wideWindow, type ReadingAt} from './case-readings';
 import {countAt, labelsFor, layerOn, layersOff, layersOffAttribute, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {stepMs, timings, unborn, type Look, type Manner} from './motion';
@@ -266,12 +266,13 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     return middle;
   };
   /**
-   * The rows of a case home's readings (./case-readings): the case is the one the address names, its list of reading to
-   * site is config's, and a reading's row is its term as it stands on the page. A term scrolled out of sight has none.
+   * The rows of a case home's readings (./case-readings): the case is the one the heart's element names, its list of
+   * reading to site is config's, and a reading's row is its term as it stands on the page. A term scrolled out of sight
+   * has none. The browser's address is not asked: where the product is served under another address it names no case
+   * (the fault of 7:00 PM MT, 6 December 2026), and the app has already said the case, from its own route.
    */
   const readings = (): SourceRow[] => {
-    const route = typeof location === 'object' ? resolveRoute(location.pathname) : null;
-    const sites = readingSites(config.cases, route?.kind === 'screen' ? route.patient?.slug : undefined);
+    const sites = readingSites(config.cases, document.getElementById?.(heartId)?.getAttribute(caseMark) ?? undefined);
     if (!sites.length) return [];
     const at: ReadingAt[] = [];
     for (const el of document.querySelectorAll('[' + readingMark + ']')) {
