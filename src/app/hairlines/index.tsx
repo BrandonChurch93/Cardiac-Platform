@@ -56,7 +56,7 @@ const noParts = (): Parts => ({line: null, dot: null, text: null, number: null, 
 
 /**
  * What a layer was showing when it was taken down. A change of screen replaces the whole stage, layer included, in one
- * step; the new layer picks this up so the old screen's labels leave as the view switch says and do not just vanish.
+ * step; the new layer picks this up, so that a label that stands on both screens goes on standing (`show`).
  * It lasts only for that step: a layer mounted any later starts with nothing.
  */
 type Carried = {code: string, state: string, labels: Label[], byKey: boolean, pieces: Piece[]};
@@ -749,6 +749,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   return {
     /** The screen and heart state changed. Labels of the old view leave and those of the new arrive as the view switch says. */
     show(nextCode: string, nextState: string) {
+      // This layer takes over from one that was taken down in this same step: the workspace's change of screen.
+      const tookOver = first && !!adopted;
       if (first && adopted) {
         ({code, state, labels, pieces} = adopted); lastInputWasKey = adopted.byKey; first = false;
       }
@@ -760,6 +762,13 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       // Nor has the new screen stood: its first layout waits for its panels, and a wait for the old screen's asks nothing.
       if (changed || first) { stoodHere = false; waiting = null; }
       if (changed) {
+        // Of the screen that was left the new layer keeps only a label that stands on both, with the same text at the
+        // same site. Every other label, line and dot of that screen is dropped here and painted by this layer no more:
+        // it leaves in the copy the workspace's change makes of the old screen (src/app/arrive.ts), on the panels'
+        // time and curve, and where no copy is made it goes at the change (rulings of the lead, 8:04:45 PM MT,
+        // 6 December 2026). A piece painted again would stand until the next picture, however late that came. A
+        // change on a layer that is not replaced has no copy and swaps as before.
+        if (tookOver) pieces = pieces.filter(p => p.kind === 'label' && onBoth.has(p.id) && !!p.shown && (p.life.phase === 'held' || p.life.phase === 'drawing'));
         const by: Manner = lastInputWasKey ? 'instant' : 'swap';
         const staying = new Set(next.filter(l => labels.some(o => o.id === l.id && o.text === l.text)).map(l => l.id));
         pieces = pieces.map(p => p.kind === 'label' && !staying.has(p.id) ? {...p, by} : p);

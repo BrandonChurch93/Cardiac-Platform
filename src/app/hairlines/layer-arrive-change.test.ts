@@ -77,20 +77,21 @@ const changed = (first: LabelSpec[], second: LabelSpec[]) => {
 const play = <T,>(p: StandIn, from: number, ms: number, read: () => T) => { const seen: T[] = []; let now = from; for (const until = from + ms; now < until;) { now += tick; picture(p, now); seen.push(read()); } return {seen, now}; };
 
 // FAILING FIRST: the three that follow were red on the layer as it stood at 9cfa2db6, which took every part out at the wait.
-it('lets a label of the screen that was left leave in its own time while the new panel is coming in, and asks for pictures only for as long as it is leaving', async () => {
+it('paints no label of the screen that was left while the new panel is coming in, and asks for no picture until the panel is in', async () => {
   const {p, now, coming} = changed([healthy, channel], [healthy, wall]);
-  // The first picture of the new screen: the label that is not on it is still in the page, leaving.
+  // The first picture of the new screen: the label that is not on it is not in the page. Its leaving is the leaving copy's (arrive.ts), not the layer's.
   const first = play(p, now, tick, () => stateOf(p, 'speed-channel'));
-  expect(first.seen).toEqual(['returning']);
+  expect(first.seen).toEqual([null]);
   expect(word(p)).toBe('pending');
-  // Its own time is the view switch's: it is in the page for less than that time from the first picture, and then gone.
+  const askedAtFirst = p.asked();
+  // Nor is it in any picture after that.
   const leaving = play(p, first.now, departureMs('swap') + 2 * tick, () => [stateOf(p, 'speed-channel'), stateOf(p, 'wall-thinnest'), word(p)]);
   expect(leaving.seen.at(-1)).toEqual([null, null, 'pending']);
-  expect(leaving.seen.filter(([was]) => was !== null).length).toBeGreaterThan(0);
-  expect(leaving.seen.filter(([was]) => was !== null && was !== 'returning')).toEqual([]);
+  expect(leaving.seen.filter(([was]) => was !== null)).toEqual([]);
+  expect(p.asked()).toBe(askedAtFirst);
   // Nothing of the new screen arrives while its panel is coming in, and the word is pending throughout.
   expect(leaving.seen.filter(([, arrived, said]) => arrived !== null || said !== 'pending')).toEqual([]);
-  // Once it has left the layer asks for nothing more, until the panel is in: then one picture, once.
+  // The layer goes on asking for nothing, until the panel is in: then one picture, once.
   const asked = p.asked();
   const quiet = play(p, leaving.now, 10 * tick, () => p.asked());
   expect(quiet.seen.filter(n => n !== asked)).toEqual([]);
@@ -114,12 +115,12 @@ it('keeps a label that is on both screens with the same text and site standing: 
   expect(word(p)).toBe('held');
 });
 
-it('lets a label leave that keeps its name and text and goes to another site: it is not the same label', () => {
+it('paints no label that keeps its name and text and goes to another site: it is not the same label, and its leaving is the copy\'s', () => {
   const {p, now} = changed([healthy, channel], [healthy, {...channel, anchor: 'wall-thinnest'}]);
   const first = play(p, now, tick, () => stateOf(p, 'speed-channel'));
-  expect(first.seen).toEqual(['returning']);
+  expect(first.seen).toEqual([null]);
   const leaving = play(p, first.now, departureMs('draw') + departureMs('swap') + 2 * tick, () => stateOf(p, 'speed-channel'));
-  expect(leaving.seen.at(-1)).toBe(null);
+  expect(leaving.seen.filter(was => was !== null)).toEqual([]);
 });
 
 // BY THE SHOWING: this one passed on the layer as it stood at 9cfa2db6 and holds one line of what stays at the wait.
