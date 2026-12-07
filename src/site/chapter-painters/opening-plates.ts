@@ -21,41 +21,73 @@ export function createPlates(T:typeof Three,scene:Three.Scene,load:()=>Promise<P
   }
   for(let i=0;i<6;i++){
     const vertex=(x:number,y:number,z:number,mode:number)=>{
-      const n=pane.length;xyz.push(x+i*4.8-12,y-i*.35+.875,z+i*2.7-6.75);
+      const n=pane.length;xyz.push(x*1.085+(i-2.5)*5.95,y*.955+.135*x-(i-2.5)*.18,z+(i-2.5)*2.85);
       uv.push((i+.005+.99*(x/28+.5))/6,.005+.99*(y/30+.5));pane.push(i);kind.push(mode);return n;
     };
     const ring=(sx:number,sy:number,z:number,k:number)=>outline.map(([x,y])=>vertex(x*sx,y*sy,z,k));
     const wall=(a:number[],b:number[])=>{for(let j=0;j<a.length;j++){const h=(j+1)%a.length;ix.push(a[j],a[h],b[h],a[j],b[h],b[j]);}};
-    wall(ring(1,1,0,1),ring(1,1,.36,1));
-    wall(ring(1,1,.36,2),ring(.978,.980,.48,2));
-    const edge=ring(.978,.980,.481,0),center=vertex(0,0,.481,0);
+    wall(ring(1,1,0,1),ring(1,1,.23,1));
+    wall(ring(1,1,.23,2),ring(.993,.994,.31,2));
+    const edge=ring(.993,.994,.311,0),center=vertex(0,0,.311,0);
     for(let j=0;j<edge.length;j++)ix.push(center,edge[j],edge[(j+1)%edge.length]);
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  g.setAttribute('pane',new T.Float32BufferAttribute(pane,1));g.setAttribute('kind',new T.Float32BufferAttribute(kind,1));g.setIndex(ix);g.computeBoundingBox();
+  g.setAttribute('pane',new T.Float32BufferAttribute(pane,1));g.setAttribute('kind',new T.Float32BufferAttribute(kind,1));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingBox();
   const picture=new T.Texture();picture.colorSpace=T.SRGBColorSpace;
+  const key=scene.getObjectByName('R4-F study rig')?.getObjectByName('key') as Three.DirectionalLight|undefined;
+  const keyDir=key?.getWorldPosition(new T.Vector3()).normalize()??new T.Vector3();
   const mat=new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-    uniforms:{plateMap:{value:picture},arrivalAlpha:{value:1}},vertexShader:`attribute float pane,kind;varying float panel,face;varying vec2 tile;
-      void main(){panel=pane;face=kind;tile=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`uniform sampler2D plateMap;uniform float arrivalAlpha;varying float panel,face;varying vec2 tile;void main(){
-      if(face>.5){vec3 tint=face>1.5?vec3(.76,.74,.68):vec3(.32,.33,.31);gl_FragColor=vec4(tint,(face>1.5?.80:.55)*arrivalAlpha);return;}
-      vec3 cut=texture2D(plateMap,tile).rgb;
-      // Analytic coverage on the real face: a bevel narrower than one
-      // sample must thin smoothly instead of vanishing in dashed verticals.
+    uniforms:{plateMap:{value:picture},arrivalAlpha:{value:1},studio:{value:scene.environment},keyDir:{value:keyDir},keyGain:{value:key?.intensity??0}},vertexShader:`attribute float pane,kind;
+      varying float panel,face;varying vec2 tile;varying vec3 posW,nW,xW,yW;
+      void main(){panel=pane;face=kind;tile=uv;posW=(modelMatrix*vec4(position,1.)).xyz;
+        nW=mat3(modelMatrix)*normal;xW=modelMatrix[0].xyz;yW=modelMatrix[1].xyz;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform sampler2D plateMap,studio;uniform vec3 keyDir;uniform float keyGain,arrivalAlpha;
+      varying float panel,face;varying vec2 tile;varying vec3 posW,nW,xW,yW;
+      float room(vec3 n,vec3 eye){
+        vec3 r=reflect(-eye,normalize(n));vec2 uv=vec2(atan(r.z,r.x)*.15915494+.5,asin(clamp(r.y,-1.,1.))*.31830989+.5);
+        float e=texture2D(studio,uv).r;return e/(1.+e);
+      }
+      void main(){
+      vec3 eye=normalize(cameraPosition-posW),n=normalize(nW);
+      float light=room(n,eye),fres=pow(1.-abs(dot(n,eye)),4.);
+      vec3 halfKey=normalize(eye+keyDir);
+      if(face>.5){float shine=(face>1.5?.084:.038)+.77*light+.08*fres
+          +keyGain*.36*pow(max(0.,dot(n,halfKey)),13.);
+        gl_FragColor=vec4(vec3(shine)*vec3(1.,.992,.972),(face>1.5?.79:.47)*arrivalAlpha);return;}
+      float cut=texture2D(plateMap,tile).r;
+      // The bright wet cut and dark chamber still come from this exact tile.
+      // A one-texel local contrast term keeps a bright wall off the lumen.
+      float ahead=texture2D(plateMap,tile+vec2(.00070,.00310)).r;
+      float cx=texture2D(plateMap,tile+vec2(.0016,0.)).r-texture2D(plateMap,tile-vec2(.0016,0.)).r;
+      float cy=texture2D(plateMap,tile+vec2(0.,.0096)).r-texture2D(plateMap,tile-vec2(0.,.0096)).r;
+      float tissue=smoothstep(.007,.020,cut);
+      vec3 cutN=normalize(n-2.8*(normalize(xW)*cx+normalize(yW)*cy));
+      float raised=smoothstep(.045,.30,cut),ridge=clamp(4.*length(vec2(cx,cy)),0.,1.);
+      float section=max(0.,cut*(.83+.54*raised)+.26*(cut-ahead))
+        +keyGain*.14*raised*ridge*pow(max(0.,dot(cutN,halfKey)),16.);
       vec2 xy=(vec2(tile.x*6.-panel,tile.y)-.5)*vec2(28.,30.)/.99;
-      vec2 q=abs(xy)-(vec2(13.692,14.7)-1.17);
-      float edge=length(max(q,0.))+min(max(q.x,q.y),0.)-1.17,px=max(.001,fwidth(edge));
-      float lip=smoothstep(-1.30*px,-.05*px,edge);
-      gl_FragColor=vec4(mix(cut*vec3(1.,.992,.96),vec3(.69,.68,.64),lip),
-        mix(mix(.71,panel>4.5?.96:.70,smoothstep(.005,.055,cut.r)),.80,lip)*arrivalAlpha);
+      vec2 q=abs(xy)-(vec2(13.902,14.91)-1.19);
+      float edge=length(max(q,0.))+min(max(q.x,q.y),0.)-1.19,px=max(.001,fwidth(edge));
+      float lip=smoothstep(-1.16*px,-.04*px,edge);
+      float blend=smoothstep(-1.5,1.5,q.x-q.y);
+      vec2 dir=length(max(q,0.))>.001?normalize(max(q,0.)):normalize(vec2(blend,1.-blend));
+      vec3 side=normalize(xW)*dir.x*sign(xy.x)+normalize(yW)*dir.y*sign(xy.y);
+      vec3 lipN=normalize(n+.7*side);
+      float glint=room(lipN,eye)+.38*keyGain*pow(max(0.,dot(lipN,halfKey)),12.);
+      vec3 ink=vec3(section)*vec3(1.,.995,.98);
+      float roll=exp(-abs(edge)*1.9)*(.020+.115*glint);
+      vec3 glass=vec3(.009+light*.22+fres*.06+roll);
+      gl_FragColor=vec4(mix(mix(glass,ink,tissue),vec3(.20+.95*glint),lip),
+        mix(mix(.46,panel>4.5?.97:.69,tissue),.91,lip)*arrivalAlpha);
     }`});
-  const batch=new T.Mesh(g,mat);batch.name='Six atlas sections, beveled edges';group.add(batch);scene.add(group);group.rotation.set(.03,-.40,-.025);
+  const batch=new T.Mesh(g,mat);batch.name='Six atlas sections, beveled edges';group.add(batch);scene.add(group);group.rotation.set(.03,-.40,-.011);
   let live=true,ready=false,decoded:Picture|undefined;
   void load().then(img=>{if(!live){release(img);return;}decoded=img;picture.image=img;picture.needsUpdate=true;ready=true;onReady();},
     e=>{if(live)console.error('S-1 opening plates unavailable:',e);});
   const tmp=new T.Vector3(),lo=g.boundingBox!.min,hi=g.boundingBox!.max;
   return {get visible(){return group.visible;},appear(alpha:number){mat.uniforms.arrivalAlpha.value=alpha;},sample(unit:number,c:Three.PerspectiveCamera){
-    group.visible=ready;if(!ready)return;const portrait=c.aspect<1.10;group.scale.setScalar(unit*(portrait?.62:1));group.position.set((portrait?-67:-75)*unit,-44*unit,7*unit);
+    group.visible=ready;if(!ready)return;const portrait=c.aspect<1.10;group.scale.setScalar(unit*(portrait?.62:1));group.position.set((portrait?-67:-78.1)*unit,(portrait?-44:-47.4)*unit,7*unit);
     if(portrait){
       c.updateWorldMatrix(true,false);group.updateMatrixWorld(true);let left=1;
       for(const x of [lo.x,hi.x])for(const y of [lo.y,hi.y])for(const z of [lo.z,hi.z])
