@@ -168,7 +168,17 @@ const looks=['display','visibility','opacity','color','backgroundColor','backgro
 type Drawn={box:number[],look:string[]};
 const drawn=(el:Element):Drawn=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {box:[r.left,r.top,r.width,r.height],look:looks.map(k=>s[k])}};
 const within=(p:Element)=>[p,...p.querySelectorAll('*')];
-type Left={key:string,copy:HTMLElement|null,at:DOMRect|null,stood:Drawn[][]};
+// The old screen's lines to the heart, their dots and their labels: the hairline layer, as it stands in the copy.
+// It is not a panel and takes no turn. A box stands where it stood if no side of it is more than a pixel off.
+export const linesMark='data-l-lines';
+const boxOf=(el:Element):number[]=>{const r=el.getBoundingClientRect();return [r.left,r.top,r.width,r.height]};
+export const stands=(now:number[],was:number[]):boolean=>now.every((v,i)=>Math.abs(v-was[i])<=1);
+// Where the layer stands is the layer's own. The page's rules for a panel (every child of the wings but the stage
+// and the layer) reach the layer's copy, which no longer carries the layer's name, and set it in the row as a panel
+// (measured: 548 px right and 27 px up, and every piece with it). What the live layer had of these is written on
+// its copy.
+const placed=['position','zIndex','gridColumnStart','gridColumnEnd','maxHeight','minHeight'] as const;
+type Left={key:string,copy:HTMLElement|null,at:DOMRect|null,stood:Drawn[][],lines?:number[][]};
 let left:Left|null=null,copyNow:HTMLElement|null=null,byKey=false,listening=false;
 
 // The style rules are read before a press can need them: at the visitor's first pointer move or first touch, or
@@ -231,22 +241,27 @@ export function standScrolled(parts:Iterable<Scrolls>):void{
 }
 
 // The old main area as it stands, copied for the leaving. Its panels keep the turn they had under the pointer.
-function copyOf(main:HTMLElement):Pick<Left,'copy'|'at'|'stood'>{
+function copyOf(main:HTMLElement):Pick<Left,'copy'|'at'|'stood'|'lines'>{
   const none={copy:null,at:null,stood:[]},live=panelsOf(main),known=stylesOf();
   if(!live.length||!known)return none;
   const stood=live.map(p=>within(p).map(drawn));
+  // Where each piece of the layer stands now. The layer takes its pieces out after this, in a later cleanup.
+  const drawnLines=main.querySelector('[data-hairline-layer]'),lineBoxes=drawnLines?within(drawnLines).map(boxOf):[],linePlace=drawnLines?placed.map(k=>getComputedStyle(drawnLines)[k]):[];
   const clone=main.cloneNode(true) as HTMLElement,copy=document.createElement('div');
   for(const a of [...clone.attributes])copy.setAttribute(a.name,a.value);
   copy.append(...clone.childNodes);
-  // A drawing inside a panel keeps its picture. Outside the panels there is no second heart and no second line to it.
+  // A drawing inside a panel keeps its picture. Outside the panels there is no second heart. The lines to the heart
+  // stay in the copy as they were last drawn, and leave with the panels: the new screen's layer paints none of them
+  // again, so without them here they would cut, and with them painted again they pointed at nothing.
   const drawings=live.map(p=>[...p.querySelectorAll('canvas')]),ghosts=panelsOf(copy);
   if(ghosts.length!==live.length)return none;
   ghosts.forEach(g=>g.setAttribute('data-l-panel',''));
   ghosts.forEach((g,i)=>g.querySelectorAll('canvas').forEach((c,k)=>{c.setAttribute('data-l-kept','');try{c.getContext('2d')?.drawImage(drawings[i][k],0,0)}catch{/* a picture that cannot be read stays blank */}}));
-  copy.querySelectorAll('canvas:not([data-l-kept]),[data-hairline-layer]').forEach(e=>e.remove());
+  copy.querySelectorAll('canvas:not([data-l-kept])').forEach(e=>e.remove());
+  copy.querySelector<HTMLElement>('[data-hairline-layer]')?.setAttribute(linesMark,'');
   for(const el of within(copy)){
     for(const a of [...el.attributes]){
-      const to=a.name==='data-l-kept'?null:a.name==='data-l-panel'?a.name:fate(a.name,el.localName,known.marks);
+      const to=a.name==='data-l-kept'?null:a.name==='data-l-panel'||a.name===linesMark?a.name:fate(a.name,el.localName,known.marks);
       if(to===a.name)continue;
       el.removeAttribute(a.name);if(to)el.setAttribute(to,a.value);
     }
@@ -259,7 +274,22 @@ function copyOf(main:HTMLElement):Pick<Left,'copy'|'at'|'stood'>{
     const g=ghosts[i];g.style.visibility='visible';
     noteScroll(within(p),within(g));
   });
-  return {copy,at,stood};
+  const lines=copy.querySelector<HTMLElement>('['+linesMark+']');
+  if(lines)lines.style.visibility='visible';
+  if(lines)placed.forEach((k,n)=>{lines.style[k]=linePlace[n]});
+  return {copy,at,stood,lines:lineBoxes};
+}
+
+// What a closed fold-out holds, all but its own summary, is not drawn, and a part that is not drawn cannot stand in
+// the wrong place: it is left out of the comparison in `leave`. Measured (Chromium, 1920x1080, 10:37 AM MT,
+// 6 December 2026, the tools at the foot of the right panel): once anything had read the page, the first part
+// inside the closed fold-out said a box of nothing where its copy said the box it would have had, the copy was
+// dropped for it, and both old panels were gone in one picture.
+type Part={localName:string,parentElement:Part|null,hasAttribute(name:string):boolean,children:ArrayLike<Part>};
+export function undrawn(el:Part):boolean{
+  for(let at=el,up=el.parentElement;up;at=up,up=up.parentElement)
+    if(up.localName==='details'&&!up.hasAttribute('open')&&at!==Array.from(up.children).find(c=>c.localName==='summary'))return true;
+  return false;
 }
 
 // Shows the copy and lets it leave. Says how long the arriving waits for it: nothing in a switch; with reduced
@@ -270,17 +300,27 @@ function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
   standScrolled(copy.querySelectorAll('['+scrollMark+']'));
   const ghosts=[...copy.querySelectorAll<HTMLElement>('[data-l-panel]')],mid=from.at!.left+from.at!.width/2;
   // Each part is held as it was drawn (under the pointer, or part way through a move), and the copy is shown only
-  // if every box in it then stands where the old one stood, to the pixel.
+  // if every box in it that is drawn then stands where the old one stood, to the pixel.
   const same=ghosts.length===from.stood.length&&ghosts.every((g,i)=>{
     const parts=within(g) as HTMLElement[],was=from.stood[i];
     if(parts.length!==was.length)return false;
     parts.forEach((e,k)=>{const s=getComputedStyle(e);let held=false;
       looks.forEach((name,n)=>{if(s[name]!==was[k].look[n]){e.style[name]=was[k].look[n];held=true}});
       if(held||!k)e.style.transition='none'});
-    return parts.every((e,k)=>{const r=e.getBoundingClientRect(),b=was[k].box;return Math.abs(r.left-b[0])<=1&&Math.abs(r.top-b[1])<=1&&Math.abs(r.width-b[2])<=1&&Math.abs(r.height-b[3])<=1});
+    return parts.every((e,k)=>{if(undrawn(e))return true;const r=e.getBoundingClientRect(),b=was[k].box;return Math.abs(r.left-b[0])<=1&&Math.abs(r.top-b[1])<=1&&Math.abs(r.width-b[2])<=1&&Math.abs(r.height-b[3])<=1});
   });
   if(!same){dropCopy();return 0}
   const ms=reduced?m.reducedMs:m.leave.ms,easing=reduced?'linear':m.leave.easing;
+  // The lines leave with the panels: the same time, the same curve, opacity only. The layer is a fixed box, placed
+  // from whatever above it holds fixed boxes (a room with perspective does), and in the copy other elements stand
+  // above it; so it is shown only if every piece stands where it stood, to the pixel. Where one does not, the lines
+  // alone are taken out, and cut; the panels still leave.
+  const lines=copy.querySelector<HTMLElement>('['+linesMark+']');
+  if(lines){
+    const parts=within(lines),was=from.lines??[];
+    if(parts.length===was.length&&parts.every((e,k)=>stands(boxOf(e),was[k])))lines.animate([{opacity:getComputedStyle(lines).opacity},{opacity:0}],{duration:ms,easing,fill:'forwards'});
+    else lines.remove();
+  }
   let last:Animation|null=null;
   for(const g of ghosts){
     const turn=reduced?null:turnOf(g,mid,m);

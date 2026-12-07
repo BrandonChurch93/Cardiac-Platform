@@ -157,3 +157,72 @@ describe('a new panel takes no press until it shows',()=>{
     for(const part of [left,mine]){expect(part(FRAME)).toBeLessThanOrEqual(.5+EPS);expect(part(arriveMotion.leave.ms)).toBe(0);expect(part(0)).toBe(1);}
   });
 });
+
+// A closed fold-out inside a panel (the tools at the foot of the right panel). Measured in Chromium at 1920x1080,
+// 10:37 AM MT, 6 December 2026: once anything had read the page, the first part inside the closed fold-out said a
+// box of nothing where its copy said the box it would have had, the copy was dropped for it, and both old panels
+// were gone in one picture instead of leaving.
+import {undrawn} from './arrive';
+describe('what a closed fold-out holds is not drawn, and cannot drop the leaving copy',()=>{
+  type Part={localName:string,parentElement:Part|null,hasAttribute(name:string):boolean,children:Part[]};
+  const part=(localName:string,kids:Part[]=[],open=false):Part=>{
+    const made:Part={localName,parentElement:null,hasAttribute:name=>name==='open'&&open,children:kids};
+    for(const kid of kids)kid.parentElement=made;
+    return made;
+  };
+  it('leaves out of the comparison every part inside it but its summary, and nothing else',()=>{
+    const word=part('span'),summary=part('summary',[word]),first=part('p'),button=part('button'),row=part('div',[button]);
+    const fold=part('details',[summary,first,row]),foot=part('div',[fold]);part('div',[foot]);
+    expect([first,row,button].map(undrawn)).toEqual([true,true,true]);
+    expect([foot,fold,summary,word].map(undrawn)).toEqual([false,false,false,false]);
+    // Open, all of it is drawn and all of it is compared.
+    const shown=part('p'),opened=part('details',[part('summary'),shown],true);part('div',[opened]);
+    expect([opened,shown].map(undrawn)).toEqual([false,false]);
+    // Only the first summary is the fold-out's own; a second one is part of what it holds.
+    const second=part('summary');part('details',[part('summary'),second]);
+    expect(undrawn(second)).toBe(true);
+    // A fold-out inside a closed one is not drawn, its summary neither, though it be open itself.
+    const innerHead=part('summary'),inner=part('details',[innerHead,part('p')],true);part('details',[part('summary'),inner]);
+    expect([inner,innerHead].map(undrawn)).toEqual([true,true]);
+    // The comparison itself: a part that is not drawn passes, before its box is asked for.
+    expect(source).toContain('return parts.every((e,k)=>{if(undrawn(e))return true;const r=e.getBoundingClientRect(),b=was[k].box;');
+  });
+});
+
+// The old screen's lines, dots and labels (the hairline layer) were taken out of the copy and cut. The new screen's
+// layer drops them at the change, so they leave here or nowhere: in the copy, with the panels.
+import {linesMark,stands} from './arrive';
+describe('the old screen\'s lines leave in the copy, with the panels',()=>{
+  it('stays in the copy under a name of the copy\'s own, and is shown as the panels are',()=>{
+    expect(source).not.toMatch(/\[data-hairline-layer\]'\)\.forEach\(e=>e\.remove\(\)\)/);
+    expect(linesMark.startsWith('data-l-')).toBe(true);
+    expect(source).toMatch(/copy\.querySelector<HTMLElement>\('\[data-hairline-layer\]'\)\?\.setAttribute\(linesMark,''\)/);
+    expect(source).toMatch(/a\.name==='data-l-panel'\|\|a\.name===linesMark\?a\.name:fate\(/);
+    expect(source).toMatch(/if\(lines\)lines\.style\.visibility='visible'/);
+  });
+  it('keeps the place the layer had: the page\'s rules for a panel reach its copy, which no longer carries the layer\'s name',()=>{
+    // Measured (Chromium, 1920x1080, Rhythm: wave, 8:15 PM MT, 6 December 2026): without this the copy of the layer
+    // was a panel to the room's rule for every child of the wings but the stage and the layer. It stood in the row,
+    // 548.14 px right and 27.05 px up, and every piece with it.
+    expect(source).toMatch(/const placed=\['position','zIndex','gridColumnStart','gridColumnEnd','maxHeight','minHeight'\] as const;/);
+    expect(source).toMatch(/linePlace=drawnLines\?placed\.map\(k=>getComputedStyle\(drawnLines\)\[k\]\):\[\]/);
+    expect(source).toMatch(/if\(lines\)placed\.forEach\(\(k,n\)=>\{lines\.style\[k\]=linePlace\[n\]\}\)/);
+  });
+  it('fades on the panels\' own time and curve, opacity only: no turn, and no time of its own',()=>{
+    const fade=source.match(/lines\.animate\(([^;]*)\);/)?.[1]??'';
+    expect(fade).toBe("[{opacity:getComputedStyle(lines).opacity},{opacity:0}],{duration:ms,easing,fill:'forwards'}");
+    expect(source.match(/lines\.animate\(/g)).toHaveLength(1);
+    // After the panels have been found to stand, and on the same `ms` and `easing` the ghosts are given.
+    const ghosts=source.indexOf("last=g.animate([{opacity:getComputedStyle(g).opacity},{opacity:0}],{duration:ms,easing,fill:'forwards'})");
+    expect(source.indexOf('if(!same){dropCopy();return 0}')).toBeGreaterThan(-1);
+    expect(source.indexOf('lines.animate(')).toBeGreaterThan(source.indexOf('if(!same){dropCopy();return 0}'));
+    expect(ghosts).toBeGreaterThan(-1);
+  });
+  it('is shown only where every piece stands where it stood, to the pixel; where one does not, the lines alone are taken out',()=>{
+    expect(stands([10,20,300,1],[10.4,19.2,300.9,0])).toBe(true);
+    expect(stands([10,20,300,1],[10,20,300,1])).toBe(true);
+    for(const off of [[11.5,20,300,1],[10,18.9,300,1],[10,20,301.2,1],[10,20,300,2.1]])expect(stands(off,[10,20,300,1]),off.join()).toBe(false);
+    expect(source).toMatch(/parts\.length===was\.length&&parts\.every\(\(e,k\)=>stands\(boxOf\(e\),was\[k\]\)\)\)lines\.animate\(/);
+    expect(source).toMatch(/else lines\.remove\(\)/);
+  });
+});
