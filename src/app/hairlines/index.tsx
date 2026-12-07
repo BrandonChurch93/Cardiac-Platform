@@ -59,7 +59,7 @@ const noParts = (): Parts => ({line: null, dot: null, text: null, number: null, 
  * step; the new layer picks this up, so that a label that stands on both screens goes on standing (`show`).
  * It lasts only for that step: a layer mounted any later starts with nothing.
  */
-type Carried = {code: string, state: string, labels: Label[], byKey: boolean, pieces: Piece[]};
+type Carried = {code: string, state: string, labels: Label[], byKey: boolean, anyKey: boolean, pieces: Piece[]};
 let carried: Carried | null = null;
 
 export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) {
@@ -77,6 +77,13 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    */
   let cap = 0, laid = 0, written = 0, ratio = 0, key = '', layout: Layout | null = null;
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
+  /**
+   * The last thing the visitor did was to press a key, whichever: what src/app/arrive.ts takes as a change of screen
+   * made by key. And the screen this layer took over was changed so: its first layout stands at once, labels and
+   * rows' lines, nothing fades and nothing is drawn out (ruling of the lead, 9:25:12 PM MT, 6 December 2026; row 23
+   * governs). The keys taken inside a screen are row 23's own, as before (`lastInputWasKey`).
+   */
+  let lastInputWasAnyKey = false, cameByKey = false;
   let hover: Hover = {id: null, since: 0};
   let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
   /** Whether a picture with an envelope has come to this layer at all: the first one is the screen's arrival, and its labels are drawn out (frame.ts, calmFor). */
@@ -644,7 +651,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     if (gone.length) pieces = pieces.map(p => gone.includes(p.id) && p.by !== 'unpin' ? {...p, by: 'unpin' as Manner} : p);
     // When the envelope arrives after frames that had none, the labels come in as a fade.
     // The screen's first picture with an envelope is its arrival: there they are drawn out.
-    const calm: Manner = calmFor(frozen, !!reduced?.matches, afterNoEnvelope, !seenEnvelope);
+    const calm: Manner = cameByKey && firstHere ? 'instant' : calmFor(frozen, !!reduced?.matches, afterNoEnvelope, !seenEnvelope);
     afterNoEnvelope = false; seenEnvelope = true;
     // The layers of the heart that are off, as the scene states them. A label, or a row's line, whose layer is off is
     // not shown: it leaves as a label leaves, and returns as one arrives when its layer is on again. The layout is made
@@ -722,14 +729,14 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   /** Whether a pointer went down on the heart: on its own element, or on a spot of this layer, where the scene takes the press for the heart's. */
   const onHeart = (target: EventTarget | null) => !!target && (!!document.getElementById?.(heartId)?.contains(target as Node) || root.contains(target as Node));
   const lift = (e: PointerEvent) => { hands.delete(e.pointerId ?? 0); };
-  const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; if (onHeart(e.target)) hands.add(e.pointerId ?? 0); onMove(e); };
+  const onDown = (e: PointerEvent) => { lastInputWasKey = lastInputWasAnyKey = closedByKey = false; if (onHeart(e.target)) hands.add(e.pointerId ?? 0); onMove(e); };
   // A finger lifted rests on nothing.
   const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') pointer = null; lift(e); };
   const onLeave = () => { pointer = null; if (hover.id !== null) soon(); };
   const onCancel = (e: PointerEvent) => { onLeave(); lift(e); };
   // The pointer left the page altogether: nothing is rested on any more.
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
-  const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; soon(); } };
+  const onKey = (e: KeyboardEvent) => { lastInputWasAnyKey = true; if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; soon(); } };
   // A wheel over a spot goes to the heart's canvas, where the scene listens: the layer is the figure's sibling, so it would not get there (wheel.ts).
   /**
    * A pane that scrolls moves a row and no picture comes for it on a page whose wave is held: the row's line would stay
@@ -770,7 +777,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       // This layer takes over from one that was taken down in this same step: the workspace's change of screen.
       const tookOver = first && !!adopted;
       if (first && adopted) {
-        ({code, state, labels, pieces} = adopted); lastInputWasKey = adopted.byKey; first = false;
+        ({code, state, labels, pieces} = adopted); lastInputWasKey = adopted.byKey; lastInputWasAnyKey = adopted.anyKey; first = false;
       }
       adopted = null;
       const next = labelsFor(nextCode, nextState), changed = !first && (nextCode !== code || nextState !== state);
@@ -778,7 +785,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       if (changed || first) { laidOut = false; rowsOwed = rowsInPage(); }
       onBoth = new Set((changed ? next.filter(l => labels.some(o => o.id === l.id && o.text === l.text && o.anchor === l.anchor)) : next).map(l => l.id));
       // Nor has the new screen stood: its first layout waits for its panels, and a wait for the old screen's asks nothing.
-      if (changed || first) { stoodHere = false; waiting = null; begun = null; }
+      if (changed || first) { stoodHere = false; waiting = null; begun = null; cameByKey = changed && tookOver && lastInputWasAnyKey; }
       if (changed) {
         // Of the screen that was left the new layer keeps only a label that stands on both, with the same text at the
         // same site. Every other label, line and dot of that screen is dropped here and painted by this layer no more:
@@ -821,7 +828,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       root.removeEventListener('wheel', onWheel);
       root.removeEventListener('focusin', outline);
       root.removeEventListener('focusout', outline);
-      const mine: Carried = {code, state, labels, byKey: lastInputWasKey, pieces};
+      const mine: Carried = {code, state, labels, byKey: lastInputWasKey, anyKey: lastInputWasAnyKey, pieces};
       carried = mine;
       queueMicrotask(() => { if (carried === mine) carried = null; });
       // Take out only what this layer put in.
