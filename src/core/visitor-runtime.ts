@@ -67,9 +67,12 @@ import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-le
  *   although nothing fits if none does; that forced time is taken off the interval, as the forced slice's is. After them the work
  *   waits as above. Measured in the built page (night 23, 2cfc8ed5, software drawing without the compositor's own): each callback
  *   opened a long task of the browser's, 0.9 to 1.6 s; at its end the next callback was due, one task was worked, and the one it
- *   asked for came after the next long task: 11 tasks in 20 s for an envelope of 740 ms, and no label stood. Tasks queued together
- *   at the callback did run before the frame: 13 of 8 ms, about 100 ms, then the browser took the thread whatever was still queued.
- *   ENVELOPE_QUEUED is that 13: more would only stand in the queue. ENVELOPE_RARE_MS is 250, four callbacks a second, a figure
+ *   asked for came after the next long task: 11 tasks in 20 s for an envelope of 740 ms, and no label stood. A probe that queued
+ *   20 tasks of 8 ms together at each callback had 13 of them run before the next callback, about 100 ms, in most intervals:
+ *   ENVELOPE_QUEUED is that 13. Measured with this rule itself in the built page (3f75d6ae, the same drawing, callbacks about 0.4,
+ *   0.9 and 1.6 s apart): the thirteen did NOT all run before the next callback. They ran 12 then 1, 9 then 4, 10 then 3, in
+ *   alternate intervals: thirteen per two callbacks. Cause unknown. The labels then stood 17 to 18 callbacks after their layer
+ *   started; before, not in 20 s. ENVELOPE_RARE_MS is 250, four callbacks a second, a figure
  *   chosen and not derived: the rare pages measured were 900 to 1,600 ms apart and a page that moves is 17 to 33; at four a second
  *   and faster (the slow page the fallback's tests are written at) a callback is held back by the one slice and no more. Twice
  *   running, so that one long interval while a page loads does not put 100 ms of work before the next picture of a heart that beats.

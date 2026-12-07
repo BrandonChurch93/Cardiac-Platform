@@ -8,7 +8,8 @@
  * `ask(n)` has `run` called until n tasks stand asked for, each a task of its own (lead, 9:52 PM MT, 6 December 2026, the outline
  * ruling, A). Tasks that stand are counted in the n, not added to it; asking for fewer than stand changes nothing. Measured in the
  * built page (night 23, software drawing): a task asked for from inside the one before it comes after the browser's next frame, and
- * that frame held the thread 0.9 to 1.6 s; tasks asked for together come before it, a press still between any two of them.
+ * that frame held the thread 0.9 to 1.6 s; of tasks asked for together some come before it (of thirteen: 12 then 1, 9 then 4,
+ * 10 then 3 in alternate intervals, measured at 3f75d6ae; cause unknown), a press still between any two of them.
  *
  * The task is a message on a MessageChannel: the browser's own way to queue a task without the 4 ms a nested timer is held back.
  * The channel is opened at the first `ask` and not before, so a page that never asks holds nothing. */
