@@ -5,6 +5,20 @@ import type {Painter,Triangles} from './contract';
 import './S-2.css';
 
 const clamp=(v:number)=>Math.max(0,Math.min(1,v)),bins=160;
+// The plate is a window onto a representative atlas section, not patient
+// imagery. Its rim, film base and grain never contribute to the tissue mask.
+function plateFilm(src:Uint8ClampedArray,n:number){
+  const dst=new Uint8Array(src.length);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const k=4*(y*n+x),v=src[k],u=x/(n-1),t=y/(n-1),grain=((Math.imul(x+11,1274126177)^Math.imul(y+9,1597334677))>>>27)/31;
+    const corner=Math.hypot(Math.max(0,Math.abs(u-.5)-.462),Math.max(0,Math.abs(t-.5)-.462));
+    const rim=Math.min(u,t,1-u,1-t,.038-corner),inset=rim>.014;
+    const dark=v===18,boundary=!dark&&x>0&&y>0&&(src[k-4]<100)!==(v<100);
+    const light=!inset?165+65*(1-t):dark?24+10*u+7*grain:v<100?45+13*grain:Math.min(236,v*1.14+20*grain+(boundary?28:0));
+    dst[k]=light;dst[k+1]=light+1;dst[k+2]=light+2;dst[k+3]=rim<0?0:!inset?232:dark?166:237;
+  }
+  return dst;
+}
 // Counting sort the genuine triangles by their highest vertex. A growing
 // prefix reveals only original triangles below the assembly front.
 export function assemblyOrder(part:Triangles,low:number,high:number){
@@ -28,6 +42,8 @@ export const scanPainter:Painter={
     const exterior=meshes.find(m=>m.name===outside)!;
     const {low,high}=bounds(meshes),sort=assemblyOrder({xyz:exterior.xyz,index:exterior.idx},low,high),draw=studio.skin(shell.id,sort.ordered);
     const count=config.cases.wren.scans.mri.slices.value,size=80,n=14;
+    const band=typeof matchMedia==='function'?matchMedia('(min-width:1024px)'):null;
+    const pane=studio.own(new T.PlaneGeometry(43,48));
     const plates=Array.from({length:n},(_,i)=>{
       const f=.06+.88*i/(n-1),s=section(meshes,1+Math.round(f*(count-1)),count),group=new T.Group();
       const bytes=pixels(s,size);
@@ -42,12 +58,42 @@ export const scanPainter:Painter={
       const ink=studio.own(new T.LineBasicMaterial({color:0xd5dddb,transparent:true,depthWrite:false}));
       const edge=new T.LineSegments(g,ink);plane.renderOrder=10+i*2;edge.renderOrder=plane.renderOrder+1;
       group.add(plane,edge);studio.group.add(group);
-      return {f,y:s.y,group,material,ink};
+      const shellLines=s.lines[outside].flatMap(([x,z,xx,zz])=>[x,0,z,xx,0,zz]),rimG=studio.own(new T.BufferGeometry());
+      rimG.setAttribute('position',new T.Float32BufferAttribute(shellLines,3));
+      const rimInk=studio.own(new T.LineBasicMaterial({color:0xece7db,transparent:true,opacity:.83,depthWrite:false}));
+      const rim=new T.LineSegments(rimG,rimInk);rim.renderOrder=10+i;studio.group.add(rim);
+      let tile:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>|undefined;
+      function sheet(){
+        if(tile)return tile;
+        const dim=144,film=studio.own(new T.DataTexture(plateFilm(pixels(s,dim),dim),dim,dim));
+        film.colorSpace=T.SRGBColorSpace;film.magFilter=film.minFilter=T.LinearFilter;film.needsUpdate=true;
+        const m=studio.own(new T.MeshBasicMaterial({map:film,transparent:true,side:T.DoubleSide,depthWrite:false}));
+        tile=new T.Mesh(pane,m);tile.name='Representative scan plate '+s.index;tile.renderOrder=50-i;
+        studio.group.add(tile);return tile;
+      }
+      return {f,y:s.y,group,material,ink,rim,rimInk,sheet,hideSheet:()=>{if(tile)tile.visible=false;}};
     });
     return {update({progress}){
       const p=clamp((progress-.12)/.68),settled=p>=1;
       studio.visible(shell.id,settled);draw(settled?0:sort.count(p));
-      for(const {f,y,group,material,ink} of plates){
+      const wide=!!band?.matches,first=plates.findIndex(a=>a.f>=p);
+      for(const [i,{f,y,group,material,ink,rim,rimInk,sheet,hideSheet}] of plates.entries()){
+        if(wide){
+          // Two distinct objects: the scan train approaches from the left;
+          // the registered contour cap stays in contact with the assembly.
+          group.visible=false;
+          const ahead=f-p,front=low+(high-low)*p;
+          rim.visible=!settled&&i>=first&&first>=0;
+          if(rim.visible){rim.position.y=y-(plates[first].y-front)-.75;rimInk.opacity=.95-.32*clamp(ahead);}
+          const step=(i+.5)-p*(n-1),a=clamp((step+1.6)/1.6)*clamp((1-p)/.12);
+          if(a<=0||settled){hideSheet();continue;}
+          const tile=sheet(),t=clamp(step/(n*(1-p)+.5)),feed=clamp(-step/1.6);
+          tile.visible=true;tile.material.opacity=(.95-.52*t)*a;
+          tile.position.set((-48-52*t)*(1-feed),-12+29*t+feed*(front+12),14-39*t-feed*11);
+          tile.rotation.set(-.03-feed*1.30,-.38+feed*.38,.055*(1-feed));
+          tile.scale.setScalar((1-.49*t)*(1-.24*feed));continue;
+        }
+        rim.visible=false;hideSheet();
         const ahead=f-p,alpha=clamp((ahead+.025)/.09);group.visible=alpha>0&&!settled;if(!group.visible)continue;
         const fan=clamp(ahead/.66),hot=1-clamp(Math.abs(ahead)/.18);
         group.position.set(fan*(8+f*13),y+fan*(5+f*12),fan*(f-.5)*11);
