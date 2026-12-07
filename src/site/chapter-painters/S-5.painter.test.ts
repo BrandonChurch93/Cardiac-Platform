@@ -31,26 +31,26 @@ it('pins the anterior station to a vertex of the true artery, not a vein or an a
 });
 it('borrows the native artery beat only for owned passes, keeps the poster fixed, and releases everything on exit',async()=>{
   let reduced=false,top=480;vi.stubGlobal('innerHeight',1000);vi.stubGlobal('matchMedia',()=>({matches:reduced}));
-  const painted:string[]=[],ctx=new Proxy({fillText:(s:string)=>painted.push(s)},{get:(o,k)=>k in o?Reflect.get(o,k):()=>{}});
-  vi.stubGlobal('document',{createElement:()=>({getContext:()=>ctx})});
+  const rows:{textContent:string}[]=[],attrs=new Map<string,string>(),overlay={hidden:false,style:{},offsetWidth:100,offsetHeight:64,append:(row:{textContent:string})=>rows.push(row),setAttribute:(k:string,v:string)=>attrs.set(k,v),getAttribute:(k:string)=>attrs.get(k),remove:vi.fn()};
+  vi.stubGlobal('document',{createElement:(tag:string)=>tag==='div'?overlay:{},querySelector:()=>({getBoundingClientRect:()=>({width:800,height:800,left:0,top:0}),parentElement:{append:vi.fn()},addEventListener:vi.fn()})});
   const host=Object.assign(new EventTarget(),{dataset:{section:'S-5',case:'c-0419'},getAttribute:()=>null,setAttribute:vi.fn(),removeAttribute:vi.fn(),closest:()=>({querySelector:()=>({getBoundingClientRect:()=>({top,height:1000})})})});
   const organ=new T.Group(),vessels=new T.Group(),cavities=new T.Group();organ.add(vessels,cavities);cavities.add(new T.Group());vessels.visible=false;
   const g=new T.BoxGeometry(),m=new T.MeshStandardMaterial(),a=new T.Mesh(g,m);vessels.add(a);a.name='FJ2631 registered';a.userData={restSpace:'heart-local millimetres',layer:'artery'};
   const sig={value:new T.Vector2(.2,.3)};const native=m.onBeforeCompile=vi.fn(s=>{s.uniforms.heartSignal=sig;s.vertexShader+='\n// only native';});
   const base={update:vi.fn((_s:number)=>{}),beforeSample:vi.fn((_r:T.WebGLRenderer,_c:T.PerspectiveCamera,_s:string)=>{}),dispose:vi.fn()};
-  const f=withChapterPainters(T,host as unknown as HTMLElement,{organ,vessels,cavities},{...base},72,()=>true,{'./S-5.painter.ts':async()=>({default:flow})});
-  const draw=(s:string)=>{f.update(0);f.beforeSample({} as T.WebGLRenderer,{} as T.PerspectiveCamera,s)};
+  const f=withChapterPainters(T,host as unknown as HTMLElement,{organ,vessels,cavities,pointAtTime:(p:T.Vector3,_t:number,out:T.Vector3)=>out.copy(p)},{...base},72,()=>true,{'./S-5.painter.ts':async()=>({default:flow})});
+  const camera=new T.PerspectiveCamera(35,1,.1,1000);camera.position.z=100;camera.lookAt(0,0,0);const draw=(s:string)=>{f.update(0);f.beforeSample({} as T.WebGLRenderer,camera,s)};
   await Promise.resolve();draw('film');expect(organ.getObjectByName('Story S-5')).toBeUndefined();draw('visitor');
   const room=organ.getObjectByName('Story S-5')!,parts=room.children as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>[];
-  expect(parts.map(m=>m.visible)).toEqual([false,false,false]);expect(painted).toEqual([pinWords.label,pinWords.value,pinWords.caption]);expect(vessels.visible).toBe(false);
+  expect(parts.map(m=>m.visible)).toEqual([false,false,false]);expect(rows.map(row=>row.textContent)).toEqual([pinWords.label,pinWords.value,pinWords.caption]);expect(overlay.getAttribute('aria-hidden')).toBe('true');expect(overlay.hidden).toBe(true);expect(vessels.visible).toBe(false);
   const compile=(mat:T.Material)=>{const s={uniforms:{},vertexShader:'void main(){\n#include <begin_vertex>\n#include <project_vertex>\n}',fragmentShader:'void main(){\n#include <clipping_planes_fragment>\n}'} as Parameters<T.Material['onBeforeCompile']>[0];mat.onBeforeCompile(s,{} as T.WebGLRenderer);return s};
   const s=compile(parts[1].material);expect(s.vertexShader).toContain('transformed=heartDeform(position)');expect(s.vertexShader).not.toContain('only native');expect(s.uniforms.heartSignal.value).toBe(sig.value);
   top=-50;draw('visitor');expect(parts.map(m=>m.visible)).toEqual([true,true,false]);
-  reduced=true;top=400;draw('visitor');expect(parts.map(m=>m.visible)).toEqual([true,true,true]);expect(parts[2].material.opacity).toBe(1);
+  reduced=true;top=400;draw('visitor');expect(parts.map(m=>m.visible)).toEqual([true,true,true]);expect(parts[2].material.opacity).toBe(1);expect(overlay.hidden).toBe(false);
   expect(s.uniforms.heartSignal.value).toBe(sig.value);draw('case-preview');expect(room.visible).toBe(false);
   const dropped=parts.map(p=>vi.spyOn(p.geometry,'dispose')),nativeDrop=vi.spyOn(m,'dispose');
   host.dispatchEvent(Object.assign(new Event('priorbeat:scene'),{detail:{section:'S-6'}}));expect(room.parent).toBeNull();expect(vessels.visible).toBe(false);expect(m.onBeforeCompile).toBe(native);
-  expect(f.beforeSample).toBe(base.beforeSample);for(const d of dropped)expect(d).toHaveBeenCalledOnce();expect(nativeDrop).not.toHaveBeenCalled();f.dispose();
+  expect(overlay.remove).toHaveBeenCalledOnce();expect(f.beforeSample).toBe(base.beforeSample);for(const d of dropped)expect(d).toHaveBeenCalledOnce();expect(nativeDrop).not.toHaveBeenCalled();f.dispose();
 });
 it('waits for both actual UI weights, not a fallback or an empty FontFaceSet match',async()=>{
   const face={family:'"Cardiac Platform UI"',status:'loaded'} as FontFace;let finish!:(v:FontFace[])=>void;

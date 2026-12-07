@@ -1,12 +1,15 @@
-import type {Group,Material} from 'three';
+import type {Group,Material,Vector3} from 'three';
 
 // Indexed triangles in local millimetres. Snapshot buffers are the caller's:
 // no painter gets writable native arrays or a handle to the native material.
 export type Triangles = {xyz:Float32Array; index:Uint16Array|Uint32Array};
 export type Part = Readonly<{id:string; layer:string; snapshot():Triangles}>;
+// CSS coordinates relative to the canvas, for this visitor sample only.
+export type ProjectStation=(at:Vector3,box:Pick<DOMRect,'width'|'height'>)=>{x:number;y:number;facing:number}|null;
 export type Frame = Readonly<{progress:number; seconds:number; delta:number; beatPhase:number; reduced:boolean; held:boolean; fullDetail:boolean}>;
 export type Studio = Readonly<{
   chapter:string; caseId:string; signal:AbortSignal; group:Group; parts:readonly Part[];
+  projectStation?:ProjectStation;
   own<T extends {dispose():void}>(resource:T):T;
   visible(id:string,on:boolean):void;
   // Same tissue/attributes; private ordered index. Set how many triangles draw.
