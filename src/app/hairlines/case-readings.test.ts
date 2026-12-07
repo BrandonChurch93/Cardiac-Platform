@@ -56,16 +56,16 @@ it('gives a row to each listed reading that is on the page and to no other: a re
   expect(readingRows(terms.slice(0, 2), readingSites(cases, 'c-1'), true)).toEqual([]);
 });
 
-it('lands on the term\'s left edge at its middle height where the readings stand to the right of the heart', () => {
+it('ends short of the term\'s left edge by the solver\'s own pad for the term\'s height, at its middle height, where the readings stand to the right of the heart', () => {
   const rows = readingRows(terms, readingSites(cases, 'c-1'), true);
-  expect(rows.map(r => rowEnd(r.box, envelope, r.panel, r.middle))).toEqual([[1500, 488], [1500, 428]]);
+  expect(rows.map(r => rowEnd(r.box, envelope, r.panel, r.middle))).toEqual([[1496, 488], [1496, 428]]);
   const lines = sourceLines(drawn([{id: 'wall-thinnest', at: [900, 700]}, {id: 'speed-channel', at: [1000, 500]}]), rows, {width: 1920, height: 1080}, undefined, true);
-  expect(lines.map(l => [l.anchor, l.line])).toEqual([['wall-thinnest', [[900, 700], [1500, 488]]], ['speed-channel', [[1000, 500], [1500, 428]]]]);
+  expect(lines.map(l => [l.anchor, l.line])).toEqual([['wall-thinnest', [[900, 700], [1496, 488]]], ['speed-channel', [[1000, 500], [1496, 428]]]]);
 });
 
-it('lands on the edge that faces the heart where a reading stands to its left', () => {
+it('ends short of the edge that faces the heart, by the same pad, where a reading stands to its left', () => {
   const [row] = readingRows([{key: 'thinnest-wall', term: [120, 480, 230, 496]}], readingSites(cases, 'c-1'), true);
-  expect(rowEnd(row.box, envelope, row.panel, row.middle)).toEqual([230, 488]);
+  expect(rowEnd(row.box, envelope, row.panel, row.middle)).toEqual([234, 488]);
 });
 
 it('has no row below the wide layout', () => {

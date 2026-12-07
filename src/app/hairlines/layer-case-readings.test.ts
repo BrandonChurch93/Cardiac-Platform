@@ -76,13 +76,13 @@ it('holds config to the page: the demo case lists a reading the case home marks 
   for (const {reading} of listed) expect(keys).toContain(reading);
 });
 
-it('draws a line from each listed reading\'s term to its site on the case home, landing on the term\'s left edge at its middle height, and none for the rest', () => {
+it('draws a line from each listed reading\'s term to its site on the case home, ending short of the term\'s left edge by the solver\'s pad for the term\'s height, at its middle height, and none for the rest', () => {
   const p = mount(address);
   play(p);
   expect(word(p)).toBe('held');
   expect(lines(p)).toEqual([
-    ['source:wall-thinnest', 1120, 707, 1367, 617],
-    ['source:speed-channel-entrance', 1182, 661, 1367, 509],
+    ['source:wall-thinnest', 1120, 707, 1358.5, 617],
+    ['source:speed-channel-entrance', 1182, 661, 1358.5, 509],
   ]);
 });
 
