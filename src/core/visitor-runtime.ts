@@ -218,7 +218,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // and chapter 6 of the site, S-6 (src/site/PlanExhibit.tsx). Measured in the built page by the label holder: Scar off on the key
     // screen, then the Scar screen: the scar was not drawn, with no switch there to bring it back. `layersOffHere`: the layers the
     // visitor has switched off, where the screen asked has the switches; none elsewhere. `controls` keeps the list either way.
-    const layersOffHere=()=>asked.screen==='FI-4'||asked.section==='S-6'?controls.state().layersOff:[];
+    // A HELD FRAME IS NOT A VISIT: under ?studyFrame=N what reads the frame asks a layer off on every screen, as before (lead,
+    // 12:48 AM MT, 5 December 2026; ruling (b), about 11:39 PM MT, 6 December 2026: "A reader of a held frame keeps the old
+    // behaviour on every screen").
+    const layersOffHere=()=>fixed!==null||asked.screen==='FI-4'||asked.section==='S-6'?controls.state().layersOff:[];
     // `data-layers-off` as it should read on the screen asked. Not written where it already says so: an element that was sent no
     // switch carries none, on every screen.
     const sayLayersOff=()=>{const off=layersOffHere().join(' ');if((host.dataset.layersOff??'')!==off)host.dataset.layersOff=off;};
