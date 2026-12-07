@@ -309,10 +309,23 @@ export function undrawn(el:Part):boolean{
   return false;
 }
 
+// What a new screen shows at once, while its panels are still to come: what stands in its main after the panels
+// (the foot bar; on the case home the case's actions too). The heart is not among them: panels stand over the heart.
+// Measured (the case home to Rhythm: wave, 1920x1080): the copy of the entrance band ended at 999.67 and the new
+// foot bar began at 967.9, and for the whole leaving the band's words were read over the bar.
+type Kid={matches(selector:string):boolean};
+export function shownAtOnce<T extends Kid>(main:{children:ArrayLike<T>}):T[]{
+  const kids=Array.from(main.children),last=kids.map(k=>k.matches('.'+css.wings+',[data-panel-place]')).lastIndexOf(true);
+  return last<0?[]:kids.slice(last+1);
+}
+// One box stands over another: more than a pixel of each, both ways. Boxes are left, top, width, height.
+export const crosses=(a:number[],b:number[]):boolean=>
+  Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0])>1&&Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1])>1;
+
 // Shows the copy and lets it leave. Says how long the arriving waits for it: nothing in a switch; with reduced
 // motion the old fade's time, or nothing where the copy could not stand as the old panels stood and is not shown.
-function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
-  const copy=from.copy,known=styles;if(!copy||!known)return 0;
+function leave(from:Left,main:HTMLElement,reduced:boolean,m=arriveMotion):number{
+  const copy=from.copy,known=styles,surface=main.parentElement;if(!copy||!known||!surface)return 0;
   surface.append(copy);copyNow=copy;adopt(known.sheet,true);
   standScrolled(copy.querySelectorAll('['+scrollMark+']'));
   const ghosts=[...copy.querySelectorAll<HTMLElement>('[data-l-panel]')],mid=from.at!.left+from.at!.width/2;
@@ -327,6 +340,11 @@ function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
     return parts.every((e,k)=>{if(undrawn(e))return true;const r=e.getBoundingClientRect(),b=was[k].box;return Math.abs(r.left-b[0])<=1&&Math.abs(r.top-b[1])<=1&&Math.abs(r.width-b[2])<=1&&Math.abs(r.height-b[3])<=1});
   });
   if(!same){dropCopy();return 0}
+  // Nothing of the old screen is read over what the new one already shows. A panel that would stand over it is cut
+  // at the press: not shown, and given no fade and no turn. The others leave. It keeps its room in the copy, so they
+  // stand where they stood. Where no panel is left the copy is dropped, and the lines with it.
+  const shown=shownAtOnce(main).map(boxOf),leaving=ghosts.filter(g=>{const over=shown.some(b=>crosses(boxOf(g),b));if(over)g.style.opacity='0';return !over});
+  if(!leaving.length){dropCopy();return 0}
   const ms=reduced?m.reducedMs:m.leave.ms,easing=reduced?'linear':m.leave.easing;
   // The lines leave with the panels: the same time, the same curve, opacity only. The layer is a fixed box, placed
   // from whatever above it holds fixed boxes (a room with perspective does), and in the copy other elements stand
@@ -339,7 +357,7 @@ function leave(from:Left,surface:Element,reduced:boolean,m=arriveMotion):number{
     else lines.remove();
   }
   let last:Animation|null=null;
-  for(const g of ghosts){
+  for(const g of leaving){
     const turn=reduced?null:turnOf(g,mid,m);
     last=g.animate([{opacity:getComputedStyle(g).opacity},{opacity:0}],{duration:ms,easing,fill:'forwards'});
     if(turn)try{g.animate([{transform:turn.to},{transform:turn.from}],{duration:ms,easing,fill:'forwards',composite:'add'})}catch{/* no added moves here: the fade alone */}
@@ -354,7 +372,7 @@ function arrive(from:Left,m=arriveMotion){
   const main=document.querySelector<HTMLElement>('main[data-screen]');
   if(!main||still())return;
   const reduced=reducedMotion(),sheet=main.closest('[data-phone-room]')?.querySelector<HTMLElement>('[data-phone-sheet]');
-  const wait=sheet?0:leave(from,main.parentElement!,reduced,m);
+  const wait=sheet?0:leave(from,main,reduced,m);
   const fadeRows=(rows:Element[],after:number)=>rowDelays(rows.length,m).forEach((d,i)=>
     rows[i].animate([{opacity:0},{opacity:1}],{duration:m.rowMs,delay:after+d,easing:m.fade,fill:'backwards'}));
   if(sheet){

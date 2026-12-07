@@ -282,3 +282,44 @@ describe('the copy is taken before another hook takes its own writing off the pa
     expect(takeDown).toContain("      if(resolveRoute(location.pathname,location.hash).kind!=='screen')return;");
   });
 });
+
+// Old words stood over the new foot bar. Measured (Chromium, 1920x1080, the case home of c-0417 to Rhythm: wave,
+// 9:43 PM MT, 6 December 2026): the copy of the entrance band stood at 444.59, 827.94, 887.91 wide and 171.73 high,
+// its foot at 999.67; the new screen's foot bar, shown at once, began at 967.9. For the 200 ms of the leaving the
+// band's words were read over the bar. The two panels beside the heart ended at 790.69 and 817.33 and crossed nothing.
+describe('nothing of the old screen is read over what the new screen already shows',()=>{
+  const {crosses,shownAtOnce}=whole as unknown as {crosses(a:number[],b:number[]):boolean,shownAtOnce<T>(main:{children:T[]}):T[]};
+  const bar=[73,967.9,1774.1,112.1];
+  it('knows a box that stands over another by more than a pixel each way',()=>{
+    expect(crosses([444.59,827.94,887.91,171.73],bar)).toBe(true);
+    expect(crosses([72.95,317.31,346.69,473.38],bar)).toBe(false);
+    expect(crosses([1357.45,290.66,489.59,526.67],bar)).toBe(false);
+    // Side by side, one above the other, and a pixel's edge shared: not over it.
+    expect(crosses([0,0,100,100],[100,0,100,100])).toBe(false);
+    expect(crosses([0,0,100,100],[0,99.5,100,50])).toBe(false);
+    expect(crosses([0,0,100,100],[99.5,20,100,50])).toBe(false);
+    expect(crosses([0,0,100,100],[0,98,100,50])).toBe(true);
+    expect(crosses([0,0,100,100],[40,40,10,10])).toBe(true);
+    // A part that is not drawn has no box and nothing stands over it.
+    expect(crosses([0,0,100,100],[0,0,0,0])).toBe(false);
+  });
+  it('takes as shown at once what stands in the new main after its panels: the foot, never the panels or the heart',()=>{
+    const kid=(name:string,panels=false)=>({name,matches:()=>panels});
+    const names=(kids:{name:string}[])=>shownAtOnce({children:kids}).map(k=>k.name);
+    expect(names([kid('wings',true),kid('transport')])).toEqual(['transport']);
+    expect(names([kid('wings',true),kid('utilities'),kid('beat')])).toEqual(['utilities','beat']);
+    expect(names([kid('heart'),kid('board',true),kid('beat')])).toEqual(['beat']);
+    expect(names([kid('wings',true)])).toEqual([]);
+    // No panels found: nothing is known to be the foot, and nothing is cut for it.
+    expect(names([kid('heart'),kid('beat')])).toEqual([]);
+    expect(source).toMatch(/matches\('\.'\+css\.wings\+',\[data-panel-place\]'\)/);
+  });
+  it('cuts the panel that stands over it at the press, lets the others leave, and drops the copy where none is left',()=>{
+    const cut=source.indexOf("const shown=shownAtOnce(main).map(boxOf),leaving=ghosts.filter(g=>{const over=shown.some(b=>crosses(boxOf(g),b));if(over)g.style.opacity='0';return !over});");
+    expect(cut).toBeGreaterThan(source.indexOf('if(!same){dropCopy();return 0}'));
+    expect(source.indexOf('if(!leaving.length){dropCopy();return 0}')).toBeGreaterThan(cut);
+    // Only what is left is given a fade and a turn: the cut panel has no move at all.
+    expect(source).toContain('for(const g of leaving){');
+    expect(source).not.toContain('for(const g of ghosts){');
+  });
+});
