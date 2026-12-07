@@ -1,8 +1,9 @@
-import React from 'react';
+import React,{useLayoutEffect,useRef} from 'react';
 import {config,screenPath,type Case} from './routes';
 import {display, type Row} from '../copy/record';
 import room from '../ui/room.module.css';
 import style from './CaseHome.module.css';
+import {levelHorizon,slabYaw,standingKeyLens} from './roomLens';
 
 // Only the fully authored case gets this composition. These are record
 // readings, not samples taken at a screen coordinate on the live mesh.
@@ -13,7 +14,34 @@ function StoryNotes({patient}:{patient:Case}){
     <p>{patient.procedure} <span>·</span> {patient.day} {patient.time}</p></>;
 }
 export function CaseStory({patient,children}:{patient:Case,children:React.ReactNode}){
-  return <div className={style.history}>
+  const mount=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const history=mount.current,row=history?.closest<HTMLElement>('[data-case-home]'),e=history?.querySelector<HTMLElement>('[data-room-glass="left"]');
+    if(!history||!row||!e)return;
+    const fit=()=>{
+      const canvas=row.querySelector('canvas'),box=canvas?.getBoundingClientRect();if(!box?.height)return;
+      const horizon=levelHorizon(box.top,box.height),lens=standingKeyLens(innerWidth,innerHeight,horizon);
+      const angle=slabYaw*Math.PI/180,ratio=config.layout.panel.farEdgeRatio[1],slant=config.layout.text.maxSlantDeg*Math.PI/180;
+      const put=(k:string,v:number)=>{const s=v.toFixed(4)+'px';if(e.style.getPropertyValue(k)!==s)e.style.setProperty(k,s)};
+      // Width grows inwards only if the fixed K1 lens would flatten the far rim.
+      put('--story-min',(Math.ceil(lens*(1/ratio-1)/Math.sin(angle)*64)+1)/64);
+      put('--story-lens',lens);
+      const height=parseFloat(getComputedStyle(e).height),top=history.getBoundingClientRect().bottom-parseFloat(getComputedStyle(history).paddingBottom)-height;
+      const reach=lens*Math.tan(slant)/Math.tan(angle)-.1;
+      const dy=Math.max(horizon-reach,Math.min(horizon+reach-height,top))-top;
+      put('--story-shift',dy);put('--story-hinge',horizon-top-dy);
+      const pump=history.firstElementChild as HTMLElement,label=pump.firstElementChild!;
+      const old=parseFloat(pump.style.getPropertyValue('--pump-shift'))||0;
+      const gap=e.getBoundingClientRect().top-(pump.getBoundingClientRect().bottom-old);
+      const shift=Math.min(0,gap-label.getBoundingClientRect().height-.05).toFixed(4)+'px';
+      if(pump.style.getPropertyValue('--pump-shift')!==shift)pump.style.setProperty('--pump-shift',shift);
+    };
+    const ro=new ResizeObserver(fit);ro.observe(row);ro.observe(history);ro.observe(e);
+    const bind=()=>{const c=row.querySelector('canvas');if(c)ro.observe(c);fit()};
+    const mo=new MutationObserver(bind);mo.observe(row.querySelector('figure')??row,{childList:true,subtree:true});
+    bind();window.addEventListener('resize',fit);return()=>{ro.disconnect();mo.disconnect();window.removeEventListener('resize',fit)};
+  },[]);
+  return <div className={style.history} ref={mount}>
     <div className={style.pump}><span>{w.patient.pumpingStrength.label}</span><strong>{display(w.patient.pumpingStrength)}</strong></div>
     <div className={style.story} data-room-glass="left"><h2>Case story</h2><StoryNotes patient={patient}/>
       <details className={style.directory}><summary>All findings views</summary>{children}</details>

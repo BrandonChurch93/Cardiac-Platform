@@ -12,6 +12,25 @@ export function slabLens(width:number,top:number,bottom:number,horizon:number) {
   const slant=(config.layout.text.maxSlantDeg-.15)*rad;
   return Math.max(reach*Math.tan(turn)/Math.tan(slant),width*Math.sin(turn)*least/(1-least));
 }
+// Reconstruct the signed standing Wave room's layout on a sibling screen.
+// The screen's own footer and record must not replace the key-screen optics.
+// Dimensions are CSS pixels, on Chromium's 1/64 px layout grid. Heights
+// and grid tracks use the same rules as the Wave slab and transport.
+export function standingKeyLens(w:number,h:number,horizon:number){
+  const px=(v:number)=>Math.round(v*64)/64,down=(v:number)=>Math.floor(v*64)/64;
+  const angle=slabYaw*rad,slope=(config.layout.text.maxSlantDeg-.15)*rad;
+  const largest=config.layout.panel.farEdgeRatio[1]-.001;
+  const left=Math.round(Math.min(.2345*w,542));
+  const taper=Math.max(0,Math.min(h-.59*w,.65*w-h,.0225*w)),right=Math.round(.275*w-taper);
+  const reach=(Math.min(left,right)-1)*Math.sin(angle)*largest/(1-largest)*Math.tan(slope)/Math.tan(angle);
+  const primary=px(Math.max(64,Math.min(70,.0612*h)));
+  const trim=h<1080?0:Math.round(4*Math.max(0,Math.min(12,174-.15*h)))/4;
+  const rowTop=54,row=h-rowTop-primary-44-2-8+trim;
+  const height=px(Math.min(.61*h,row-.02*h,2*reach)),margin=px(.15*h);
+  const top=down(rowTop+(row-margin-height)/2),mid=top+height/2,room=Math.max(0,reach-height/2);
+  const shift=Math.max(horizon-room,Math.min(horizon+room,mid))-mid;
+  return slabLens(Math.max(left,right),top+shift,top+height+shift,horizon);
+}
 export function useRoomLens(row:HTMLElement|null,on:boolean){
   useLayoutEffect(()=>{
     if(!row||!on)return;

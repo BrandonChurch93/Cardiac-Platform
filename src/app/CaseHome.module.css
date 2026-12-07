@@ -30,6 +30,13 @@
     overflow: visible; align-self: center;
   }
   .history { display: grid; gap: clamp(24px,4vh,58px); padding: 6px; }
+  [data-case-home] .history{position:relative}
+  [data-case-home] .history>.pump{position:relative;top:var(--pump-shift,0px)}
+  [data-case-home] .history>.story[data-room-glass]{
+    min-width:var(--story-min);transform-origin:left var(--story-hinge);
+    transform:translateY(var(--story-shift)) perspective(var(--story-lens)) rotateY(16deg);transition:none;
+  }
+  [data-case-home] .history>.story summary{min-height:calc(var(--touch)/.85)}
   .history .pump { display: grid; justify-items: start; justify-self: end; gap: 5px; transform: translateX(35%); }
   .pump > span, .summary .readings dt { color: var(--muted); font-size: max(16px,var(--text-min)); }
   .pump > strong { color: var(--ink); font-size: clamp(42px,4vw,82px); line-height: .96; letter-spacing: -.055em; }
