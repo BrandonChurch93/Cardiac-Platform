@@ -1,0 +1,30 @@
+/* Local fallback for the unpainted measure only. Its paragraph advance is
+   matched to the shipped face at the wide text size, not to a pane height. */
+@font-face{
+  font-family:"Channel measuring fallback";src:local("Arial"),local("Liberation Sans");
+  font-weight:400 700;size-adjust:103.64%
+}
+@media(min-width:1440px) and (min-height:840px){
+  [data-key-family="FI"]{--key-room-opt-in:1}
+  /* The wide channel paragraph sits at a wrap boundary. Match its
+     two-font metric fallback during the unpainted fit only; the visible
+     paragraph always uses the unmodified product typography. */
+  [data-key-measuring][data-screen="FI-3"] [data-key-role="record"]>section>p{
+    font-family:"Cardiac Platform UI","Channel measuring fallback",Arial,sans-serif
+  }
+  [data-key-room][data-key-family="FI"] [data-key-role="views"]{padding-block-start:13px}
+  [data-key-room][data-key-family="FI"] [data-key-part="views-heading"]{margin-block:4px 8px}
+  [data-key-room][data-key-family="FI"] [data-key-part="views-list"] a{min-height:calc(var(--touch) + 2px)}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"][data-panel-place]{padding:12px clamp(12px,1vw,20px)}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"]>div:has(>h1){margin-bottom:6px}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"]>section{
+    & h2{margin-block:4px}
+    & dl{margin-block:4px}
+    & dl>div{padding-block:4px}
+    & p{margin-block:6px}
+  }
+  [data-key-room][data-key-family="FI"] [data-key-role="record"]>section+div{margin-top:4px}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"]>section+div>div:first-child{padding-top:3px}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"] details{margin-block:4px 0}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"] summary>span{display:inline-block;white-space:nowrap;padding-inline-start:4px}
+}
