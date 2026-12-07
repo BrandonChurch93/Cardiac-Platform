@@ -8,7 +8,8 @@ import {blackGlassScreen} from '../world/room/black-glass';
 import {directoryReflectionEnd,paintedRing,type RingFootprint} from '../world/room/black-glass-fit';
 import {installCaseAtlasSource} from './caseAtlasPreview';
 import {cardsFailed,cardsOwed as cardsAreOwed,whenCardClaims} from './case-atlas-words';
-import {isFloorRoute, visitorFloorPass} from './visitorFloor';
+import {isChapterFloorRoute,isFloorRoute, visitorFloorPass} from './visitorFloor';
+import {createChapterFloor} from '../world/room/chapter-floor';
 import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-detail';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {openingPicture,withChapterPainters} from '../site/chapter-painters/host';
@@ -118,6 +119,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   placed();
   // Kept only so the read-only readout and the frame-rate fallback can reach the objects that draw.
   let heart:HeartSource|undefined,floorPass:ReturnType<typeof visitorFloorPass<ReturnType<typeof createHeartFloor>>>|undefined;
+  let chapterMirrorLimit:((px:number)=>void)|undefined;
   // The layers in the tissue (src/core/tissue-layers.ts): their term is put in the muscle's program here, at the heart's making and
   // before its first picture. Nothing of theirs is loaded until the heart carries a case and has been drawn once.
   let tissue:ReturnType<typeof tissueLayers>|undefined;
@@ -126,7 +128,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const atlas=makeAtlasHeart(t,scene,cfg,options);
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ,()=>blackGlassScreen(asked.screen,asked.section),currentRing,()=>reflectionEnd,()=>plane.moving()?plane.wholeFraction():null,()=>asked.screen==='FI-1'?entrance.read():null),floorEligible);
     heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
-    const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
+    const chapter=visitorFloorPass(()=>createChapterFloor(scene,atlas.organ,host,()=>asked.section??''),()=>isChapterFloorRoute(asked.section,innerWidth>=1024));
+    chapterMirrorLimit=chapter.setResolution;
+    const visitor=withFlowView(atlas.organ,{...atlas,beforeSample:(r,c,f)=>{floor.beforeSample(r,c,f);chapter.beforeSample(r,c,f);},dispose:()=>{layers.dispose();chapter.dispose();floor.dispose();atlas.dispose();}},()=>asked,()=>chapterHeld());
     return withChapterPainters(t,host,atlas,withStructureView(t,host,atlas,visitor,()=>asked,{plane,ms:()=>planeClock(),hand:()=>handOnPlane()}),config.heart.beat.restBpm,()=>chapterHeld());
   },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];
@@ -583,7 +587,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const rate=fallbackRun(rateConfig,{
       level:()=>({pixelRatio:ratio??1,reflectionPx:reflection()}),
       apply(next:FallbackStep){
-        if(next.kind==='pixel-ratio'){ratioCap=next.to;fit();}else{floorPass?.setResolution(next.to);draw();}
+        if(next.kind==='pixel-ratio'){ratioCap=next.to;fit();}else{floorPass?.setResolution(next.to);chapterMirrorLimit?.(next.to);draw();}
         return frame();
       }});
     const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;ringDue=true;entrance.invalidate();

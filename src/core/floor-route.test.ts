@@ -1,6 +1,11 @@
 import {describe,expect,it} from 'vitest';
 import config from '../../config/showcase.json';
-import {isFloorRoute} from './visitorFloor';
+import {isChapterFloorRoute,isFloorRoute} from './visitorFloor';
+
+it('admits only the five measured wide chapter ellipses, never the app, opening, ringless slots or phones',()=>{
+  for(const s of ['S-2','S-3','S-4','S-5','S-6']){expect(isChapterFloorRoute(s,true)).toBe(true);expect(isChapterFloorRoute(s,false)).toBe(false);}
+  for(const s of [undefined,'','FI-4','S-1','S-7','S-8','S-22'])expect(isChapterFloorRoute(s,true)).toBe(false);
+});
 
 /** config/showcase.json, limit `stage`: "The heart stands in the middle of the
  * screen on the focal plane, above a floor that reflects the heart only." */

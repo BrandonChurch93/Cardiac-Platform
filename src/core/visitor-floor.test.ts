@@ -1,6 +1,14 @@
 import {describe,it,expect,vi} from 'vitest';
 import type {PerspectiveCamera,WebGLRenderer} from 'three';
-import {isFloorRoute,visitorFloorPass} from './visitorFloor';
+import {isChapterFloorRoute,isFloorRoute,visitorFloorPass} from './visitorFloor';
+
+it('releases the separate chapter receiver through preview, nonvisitor and opening transitions',()=>{
+  let chapter='S-3';const painter={enabled:false,resolution:256,sample:vi.fn(),dispose:vi.fn()};
+  const queue=visitorFloorPass(()=>painter,()=>isChapterFloorRoute(chapter,true)),r={} as WebGLRenderer,c={} as PerspectiveCamera;
+  queue.setResolution(192);for(const [s,f,active] of [['S-3','visitor',true],['S-3','case-preview',false],['S-3','review',false],['S-1','visitor',false],['S-6','visitor',true],['S-8','visitor',false]] as const){
+    chapter=s;queue.beforeSample(r,c,f);expect(painter.enabled).toBe(active);
+  }expect(painter.sample).toHaveBeenCalledTimes(2);expect(painter.resolution).toBe(192);queue.dispose();expect(painter.dispose).toHaveBeenCalledOnce();
+});
 
 describe('the private wide Findings floor',()=>{
   it('distinguishes wide FI-4 from the site, other routes and smaller rooms',()=>{

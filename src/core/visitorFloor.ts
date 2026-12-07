@@ -17,6 +17,10 @@ type Painter = {
 export const isFloorRoute = (screen:string|undefined, section:string|undefined, _wideTall?:boolean) =>
   typeof screen === 'string' && screen !== '' && section === '';
 
+/** Separate from the application room: the wide story has no studio-light lease.
+ * The five admitted chapters also require a present, clear painted ellipse on this draw. */
+export const isChapterFloorRoute=(section:string|undefined,wide:boolean)=>wide&&/^S-[2-6]$/.test(section??'');
+
 export function visitorFloorPass<P extends Painter>(create:()=>P, eligible:()=>boolean) {
   let painter:P|undefined, resolution:number|undefined;
   return {
