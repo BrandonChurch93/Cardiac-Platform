@@ -54,9 +54,9 @@ function heart(){
   return {organ,pointAtTime:(p:Vector3,_s:number,out:Vector3)=>out.copy(p),describe:()=>({restBpm:72}),dispose(){}};
 }
 /** The page as it is when a screen has named its case and state before the heart is mounted; the map and the places are in. */
-function setup(data:Record<string,string>={}){
+function setup(data:Record<string,string>={},search=''){
   const raf=new Map<number,FrameRequestCallback>();let seq=0,canvas!:El,now=100000;
-  vi.stubGlobal('location',{search:''});vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('matchMedia',()=>({matches:false}));
+  vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('matchMedia',()=>({matches:false}));
   vi.stubGlobal('document',{hidden:false,createElement:()=>canvas=new El(),documentElement:{hasAttribute:()=>false}});
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   vi.stubGlobal('performance',{now:()=>now});
@@ -135,6 +135,16 @@ describe('the Layers switches count on the screens that have them',()=>{
     const a=setup({heartState:BOTH});
     a.control('Scar',false);a.control('Channels',false);expect(a.off()).toBe('Scar Channels');expect(a.last()).toEqual({scar:0,channels:NO});expect(a.drawn()).toBe('');
     a.control('Channels',true);expect(a.off()).toBe('Scar');expect(a.last()).toEqual({scar:0,channels:ALL});
+    a.dispose();
+  });
+  // Lead, about 11:39 PM MT, 6 December 2026, ruling (b): "A reader of a held frame keeps the old behaviour on every screen, as
+  // ruled on 5 December" (12:48 AM MT, 5 December 2026: what reads a held frame must be able to ask a layer off).
+  it('under ?studyFrame=N a reader of the held frame asks a layer off on every screen, and it stands through a change of screen',()=>{
+    const a=setup({screen:'FI-2',heartState:SCAR},'?studyFrame=19');
+    expect(a.last().scar).toBe(1);expect(a.drawn()).toBe('scar');expect(a.off()).toBeUndefined();
+    a.control('Scar',false);expect(a.last().scar).toBe(0);expect(a.drawn()).toBe('');expect(a.off()).toBe('Scar');
+    a.go(...CHANNELS_SCREEN,BOTH);expect(a.last()).toEqual({scar:0,channels:ALL});expect(a.drawn()).toBe('channels');expect(a.off()).toBe('Scar');
+    a.control('Scar',true);expect(a.last()).toEqual({scar:1,channels:ALL});expect(a.drawn()).toBe('scar channels');expect(a.off()).toBe('');
     a.dispose();
   });
 });
