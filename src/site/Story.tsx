@@ -202,8 +202,8 @@ function exhibitStyle(row:Exhibit|null|undefined){
       '--exhibit-top':`calc(${units(row.y-row.height/2,'svh')} + var(--s3-headroom))`,
       '--exhibit-height':`calc(${units(row.height,'svh')} - var(--s3-headroom) - max(0px, 30px - 3svh))`
     }:{}),
-    // Keep the wave in register: fit its slot, not the heart or the overlay.
-    ...(row===wideExhibits['S-4']&&row?{
+    // Keep the wave and Flow tracer in register: fit their slots, not the overlays.
+    ...(row&&(row===wideExhibits['S-4']||row===wideExhibits['S-5'])?{
       '--exhibit-top':`calc(${units(row.y-row.height/2,'svh')} + max(0px, 106px - 10svh))`,
       '--exhibit-height':`calc(${units(row.height,'svh')} - max(0px, 106px - 10svh) - max(0px, 30px - 3svh))`
     }:{})
