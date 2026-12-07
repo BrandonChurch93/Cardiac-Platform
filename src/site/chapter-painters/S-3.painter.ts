@@ -78,18 +78,21 @@ const cutaway:Painter={
       fragmentShader:`varying vec2 vGlass;uniform vec2 sizeMm;void main(){
         vec2 p=(vGlass-.5)*sizeMm,corner=abs(p)-(sizeMm*.5-.85);
         float d=.85-(length(max(corner,0.))+min(max(corner.x,corner.y),0.));
-        if(d<0.)discard;
-        float aa=clamp(fwidth(d),.09,.85);
-        float rim=(1.-smoothstep(.20,.20+aa,d))*.84;
-        float bevel=.15*exp(-abs(d-.62)*2.1)*(1.-smoothstep(1.3,1.8,d));
-        float rake=.38+.62*clamp(.65*vGlass.y+.35*(1.-vGlass.x),0.,1.);
-        // Only a narrow reflection near the upper right and the bevel catch light.
-        // Everywhere else emits no fragment, preserving the underlying tissue.
-        float line=abs(vGlass.x+.28*vGlass.y-1.12)*sizeMm.x;
-        float glint=.10*(1.-smoothstep(.15,1.15,line))*smoothstep(.58,.93,vGlass.y);
-        float alpha=(rim+bevel)*rake+glint;
+        // Screen-space thickness: the edge stays a hairline even on the near end
+        // of the oblique plane. Reflections follow that edge, never the clear face.
+        float px=d/max(fwidth(d),.0001);
+        vec2 cornerDist=(vGlass-vec2(.045,1.))*vec2(12.,17.);
+        float upper=exp(-dot(cornerDist,cornerDist));
+        float topEdge=smoothstep(.97,.995,vGlass.y);
+        float footEdge=1.-smoothstep(.005,.03,vGlass.y);
+        float alongFoot=(vGlass.x-.24)*2.8;
+        float foot=footEdge*(.13+.20*exp(-alongFoot*alongFoot));
+        float ends=pow(abs(vGlass.y*2.-1.),3.);
+        float light=.014+.052*ends+.065*topEdge+foot+.50*upper;
+        float hair=smoothstep(-.4,.28,px)*(1.-smoothstep(.40,1.28+.28*upper,px));
+        float alpha=hair*light;
         if(alpha<=0.)discard;
-        gl_FragColor=vec4(mix(vec3(.32,.38,.40),vec3(.83,.88,.90),rake),alpha);
+        gl_FragColor=vec4(vec3(.81,.85,.87),alpha);
         #include <colorspace_fragment>
       }`}));
     const glass=new T.Mesh(owned(new T.PlaneGeometry(w,h)),glassMaterial);
