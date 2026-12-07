@@ -20,6 +20,18 @@ describe('the hairline label selector', () => {
     expect(labelsFor('PL-5', 'safety').map(l => l.text)).toEqual([s.nearestArtery.value + ' ' + s.nearestArtery.unit, s.breathingNerve.value + ' ' + s.breathingNerve.unit]);
   });
 
+  // Ruling of the lead, 10:15:02 PM MT, 6 December 2026 (the kit names labels for FI-1 to FI-4 only; the screen's drawing
+  // shows one line to the thin wall): "One label on FI-5 as on the key screen: dot, line and the value, for the site
+  // wall-thinnest."
+  it('gives the wall screen one label, the thinnest wall, with the value config holds and at the site the key screen uses', () => {
+    const w = config.cases.wren.wall.thinnest;
+    expect(labelsFor('FI-5', 'wall').map(l => [l.id, l.anchor, l.text, l.show])).toEqual([['wall-thinnest', 'wall-thinnest', w.value + ' ' + w.unit, 'load']]);
+    expect(labelsFor('FI-5', 'wall')[0]).toEqual(labelsFor('FI-4', 'wave').find(l => l.id === 'wall-thinnest'));
+    // It goes with the layer its site goes with, as on the key screen: off with Scar, on with every other layer off.
+    expect(layerOn(labelsFor('FI-5', 'wall')[0].anchor, ['Scar'])).toBe(false);
+    expect(layerOn(labelsFor('FI-5', 'wall')[0].anchor, LAYERS.filter(l => l !== 'Scar'))).toBe(true);
+  });
+
   it('shows none on every other screen, and none when the heart is not in the screen\'s own state', () => {
     for (const screen of config.screens) {
       const labels = labelsFor(screen.code, screen.heartState);
