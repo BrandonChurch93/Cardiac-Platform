@@ -31,9 +31,9 @@ const px=(value:string,names:Record<string,string>):number=>{
 
 it('lays a link on the turned rail high enough to show the touch size on the screen',()=>{
   // The rail's turn at wide, about its left edge, and the row's own depth behind it.
-  const turn=/^perspective\((\d+(?:\.\d+)?)px\) rotateY\((\d+(?:\.\d+)?)deg\)$/.exec(first('.leftWing',wide,'transform')??'');
+  const turn=/^perspective\((\d+(?:\.\d+)?)px\) rotateY\((\d+(?:\.\d+)?)deg\)$/.exec(first('.leftWing:not([data-key-room] *)',wide,'transform')??'');
   expect(turn,'the rail turns at wide').not.toBeNull();
-  expect(first('.leftWing',wide,'transform-origin')).toBe('left center');
+  expect(first('.leftWing:not([data-key-room] *)',wide,'transform-origin')).toBe('left center');
   const depth=Number(turn![1]),sin=Math.sin(Number(turn![2])*Math.PI/180);
   const rowDepth=px(first('.wings',null,'perspective')!,{});
   // A link's near edge stands the rail's border and padding in from the edge it turns about.
@@ -48,8 +48,8 @@ it('lays a link on the turned rail high enough to show the touch size on the scr
   expect(shown(touch)).toBeCloseTo(43.63,2);
   // What the rail's links are laid at where it turns: the rule of that band, or else every link's.
   const names={'--touch':touch+'px'} as Record<string,string>;
-  for(const d of pick('.leftWing',wide))for(const [prop,value] of Object.entries(d))if(prop.startsWith('--'))names[prop]=value;
-  const laid=px(first('.leftWing .navList a',wide,'min-height')??first('.product a:not(.mark)',null,'min-height')!,names);
+  for(const d of pick('.leftWing:not([data-key-room] *)',wide))for(const [prop,value] of Object.entries(d))if(prop.startsWith('--'))names[prop]=value;
+  const laid=px(first('.leftWing:not([data-key-room] *) .navList a',wide,'min-height')??first('.product a:not(.mark)',null,'min-height')!,names);
   expect(shown(laid),'a link laid '+laid+' px high on the turned rail').toBeGreaterThanOrEqual(touch);
   // No more than the next whole pixel over what the turn takes.
   expect(shown(laid-1)).toBeLessThan(touch);

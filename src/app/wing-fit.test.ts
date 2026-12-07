@@ -107,7 +107,7 @@ it('FI-4 measures both slabs and the stage before paint and on resize or remount
 // greatest height the wing does not grow: it keeps it, centred on the row's middle, and what
 // does not fit scrolls inside it as before.
 const rad=Math.PI/180,limit=config.layout.text.maxSlantDeg;
-const sheetDepth=()=>{const found=all('.workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings',wide,'--wing-depth');
+const sheetDepth=()=>{const found=all('.workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings',wide,'--wing-depth');
   expect(found,'one production legacy right-wing depth is required').toHaveLength(1);return Number(found[0])};
 // The slant of a line whose box reaches `fromMiddle` px from the middle of a wing `laid` px wide.
 const slantDeg=(fromMiddle:number,laid:number,depth:number)=>Math.atan(fromMiddle*Math.tan(wingTurnDeg*rad)/(depth*laid))/rad;
@@ -214,7 +214,7 @@ const rightWings:Seen[]=[
   {laid:240,depth:2.27,side:-1,far:rowLens,edgeFromPoint:{x:500,y:120}},
 ];
 
-it('gives exactly today\'s greatest height where the row has no lens: Findings, Plan and Wave',()=>{
+it('gives exactly today\'s greatest height where the row has no lens: ordinary Plan rooms',()=>{
   // The sheet takes the row's lens away on every Findings and Plan screen; Wave is one of them (FI-4).
   expect(all('.wings',null,'perspective')).toEqual([rowLens+'px']);
   expect(all('.workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .wings',wide,'perspective')).toEqual(['none']);
@@ -349,8 +349,8 @@ it('fits a wing again when the row changes width and the wing\'s own size does n
   }finally{done()}
 });
 
-it('writes nothing on a row change where no row lens stands: Findings, Plan and Wave',async()=>{
-  for(const screen of ['Findings','Plan','Wave']){
+it('writes nothing on a row change where no row lens stands: ordinary Plan rooms',async()=>{
+  for(const screen of ['PL-1','PL-3','PL-5']){
     const {row,right,made,fire,done,narrow}=await room('none');
     try{
       // The height is the one this file gave before, and the row is watched all the same.
