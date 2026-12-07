@@ -30,6 +30,13 @@
     overflow: visible; align-self: center;
   }
   .history { display: grid; gap: clamp(24px,4vh,58px); padding: 6px; }
+  [data-case-home] .history{position:relative}
+  [data-case-home] .history>.pump{position:relative;top:var(--pump-shift,0px)}
+  [data-case-home] .history>.story[data-room-glass]{
+    min-width:var(--story-min);transform-origin:left var(--story-hinge);
+    transform:translateY(var(--story-shift)) perspective(var(--story-lens)) rotateY(16deg);transition:none;
+  }
+  [data-case-home] .history>.story summary{min-height:calc(var(--touch)/.85)}
   .history .pump { display: grid; justify-items: start; justify-self: end; gap: 5px; transform: translateX(35%); }
   .pump > span, .summary .readings dt { color: var(--muted); font-size: max(16px,var(--text-min)); }
   .pump > strong { color: var(--ink); font-size: clamp(42px,4vw,82px); line-height: .96; letter-spacing: -.055em; }
@@ -49,6 +56,9 @@
     border: 0; box-shadow: none; background: none;
     padding: 12px 2px 12px 22px; align-self: center; max-height: 100%;
   }
+  /* The demo's findings are bare readings facing the visitor, not a glass
+     panel. Leave their layout, hit areas and actions as they were. */
+  main[data-room] > [data-case-home] > :global(#panel-record) { transform: none; }
   [data-case-home] .summary > h2 { font-size: max(17px,var(--text-min)); color: var(--muted); margin: 12px 0 8px; }
   [data-case-home] .summary .readings > div { display: grid; grid-template-columns: 1fr; justify-items: start; gap: 1px; border: none; padding: 7px 0; }
   [data-case-home] .summary .readings dd { font-size: clamp(27px,2.1vw,44px); letter-spacing: -.045em; line-height: 1; text-align: left; }
@@ -58,8 +68,32 @@
     position: relative; z-index: 2; grid-area: 1 / 2; align-self: end; justify-self: center;
     padding-bottom: 8px; gap: clamp(24px,3vw,75px);
   }
-  .entrances > a { min-width: 106px; font-size: max(16px,var(--text-min)); }
+  .entrances > a { min-width: 106px; }
   .entrances svg { width: clamp(72px,5.6vw,112px); height: clamp(57px,4.4vw,88px); }
+  /* The five bare labels are measurement surfaces for the annotation owner:
+     the left middle of each dt is the landing; no pointer target is added. */
+  main[data-room] > [data-case-home]{grid-template-columns:minmax(0,.82fr) minmax(0,2.1fr) min(25.5vw,610px)}
+  main[data-room] > [data-case-home] > :global(#panel-record)[data-panel-place]{
+    align-self:center;gap:0;max-height:100%;padding:0 0 0 clamp(4px,.5vw,12px)
+  }
+  [data-case-home] .summary>h2{font-size:max(var(--text-min),14px);line-height:1.04;margin:0}
+  [data-case-home] .summary [data-case-readings]{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:clamp(2px,1.3svh,21px);margin:clamp(6px,1svh,16px) 0 0!important
+  }
+  [data-case-home] .summary [data-case-readings]>[data-case-reading]{
+    display:flex;flex-direction:column;align-items:flex-start;gap:0;border:0;padding:0!important
+  }
+  [data-case-home] .summary [data-case-reading] dt,
+  [data-case-home] > nav.entrances{font-size:max(var(--text-min),3svh)}
+  [data-case-home] .summary [data-case-reading] dt{
+    width:max-content;line-height:1.07;letter-spacing:-.02em;color:var(--muted)
+  }
+  [data-case-home] .summary [data-case-reading] dd{
+    width:max-content;font-size:max(var(--text-min),5.45svh);line-height:1.01;letter-spacing:-.045em;white-space:nowrap;margin:0
+  }
+  main[data-room] > [data-case-home] > nav.entrances[data-case-entrance-band]{
+    width:100%;min-height:clamp(88px,13.3svh,198px);padding-bottom:6px;align-items:end
+  }
 }
 @media (max-width: 650px) {
   .summary .readings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; }

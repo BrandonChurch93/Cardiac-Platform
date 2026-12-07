@@ -16,9 +16,9 @@
 //   (wide-1) x floor                 the medium room
 //   (wide-1) x (floor-1)             the medium room
 //   1512 x 860                       whichever of the two the floor puts it in
-// The general band query still uses the general floor on all six. In a standing room two panels are open, one on each side of the
-// stage, in three columns; the left one is turned (the rail's 3D transform), except on FI-1, where the case home's story
-// stands flat by its own rule (src/app/CaseHome.module.css). FI-4 has both marked slabs turned.
+// The general band query still uses the general floor on all six. In a standing room two panels are open, one on each
+// side of the stage in three columns. The left one turns except on FI-1, where the case-home outer frame stays flat
+// and the bare record's readings face the viewer. FI-4 has both marked slabs turned.
 // In the medium room, on a case screen: the band query does not say wide; one panel is open, in two columns beside the
 // stage; nothing is turned.
 // On the case list the board is the one open panel in both rooms and carries no mark of the room, so only the band
@@ -28,6 +28,7 @@
 //   npm run build && node tools/verify-laptop-room.mjs <new private directory>
 // LAPTOP_ROOM_KEPT=<folder> reads a build kept from another revision instead of dist (to show the smoke failing on a
 // build without the step); the receipt says which.
+// Lead, 6 December 2026, 5:18 PM MT: at seven wide sizes guard Wren's entrance words against its real canvas and painted ring, and its Story distance against the live key-screen left-slab lens.
 import {serve,serveBuilt} from '../src/app/smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
@@ -65,7 +66,10 @@ const measure=query=>{
   const panels=[...document.querySelectorAll('main [id^="panel-"]')].filter(shown).map(e=>({id:e.id,box:box(e),transform:getComputedStyle(e).transform,turned:!flat(getComputedStyle(e).transform)}));
   const columns=e=>e?getComputedStyle(e).gridTemplateColumns.split(' ').filter(Boolean).length:null;
   const stage=wings&&[...wings.children].find(e=>/_stage_/.test(String(e.className)));
-  return {window:[innerWidth,innerHeight],screen:main?.dataset.screen??null,says:matchMedia(query).matches,slabs:[...main.querySelectorAll('[data-slab]')].map(e=>[e.dataset.slab,!flat(getComputedStyle(e).transform)]),standing:main.hasAttribute('data-slab-room'),panels,columns:columns(wings),
+  const record=main?.querySelector('[data-case-home]>#panel-record');
+  const matrix=record?getComputedStyle(record).transform:null,m=matrix===null?null:matrix==='none'?new DOMMatrixReadOnly():new DOMMatrixReadOnly(matrix);
+  const recordYaw=m?Math.atan2(-m.m13,m.m11)*180/Math.PI:null;
+  return {window:[innerWidth,innerHeight],screen:main?.dataset.screen??null,says:matchMedia(query).matches,slabs:[...main.querySelectorAll('[data-slab]')].map(e=>[e.dataset.slab,!flat(getComputedStyle(e).transform)]),standing:main.hasAttribute('data-slab-room'),recordYaw,panels,columns:columns(wings),
     stage:stage&&shown(stage)?box(stage):null,doc:[document.documentElement.scrollWidth,document.documentElement.clientWidth],scroll:[scrollX,scrollY]};
 };
 try{
@@ -96,7 +100,8 @@ try{
         else if(want){
           if(m.columns!==3)fail('the panels stand in '+m.columns+' column(s), not 3');
           if(m.panels.length!==2||left.length!==1||right.length!==1)fail('the wide room does not have one panel on each side of the stage: '+left.length+' left, '+right.length+' right, '+m.panels.length+' open');
-          else if(code==='FI-1'){if(left[0].turned)fail('the case home\'s story is turned: '+left[0].transform)}
+          else if(code==='FI-1'){if(left[0].turned)fail('the case home outer frame is turned: '+left[0].transform);
+            if(m.recordYaw!==0)fail('the bare case-home record must face the viewer at zero yaw, got '+m.recordYaw)}
           else if(!left[0].turned)fail('the left panel is not turned: its transform is '+left[0].transform);
         }else{
           if(m.columns!==2)fail('the panels stand in '+m.columns+' column(s), not 2');
@@ -115,6 +120,34 @@ try{
       console.log(size,code,row.room,row.failures.length?'FAIL '+row.failures.join('; '):'held: '+(row.panels??[]).map(p=>p.id.replace('panel-','')+(p.turned?' turned':' flat')+' '+p.box.map(n=>Math.round(n*100)/100).join(',')).join(' | ')+'; columns '+row.columns+'; document '+row.doc?.join('/'));
       await context.close();
     }
+  }
+  // Independent page readings: no lane or key-screen coordinate is copied from product arithmetic.
+  receipt.wrenLane=[];
+  for(const [width,height] of [[1920,1080],[1512,860],[1440,900],[1440,840],[1440,940],[1440,1200],[2560,1440]]){
+    const size=width+'x'+height,context=await browser.newContext({viewport:{width,height},screen:{width,height},deviceScaleFactor:1});
+    const page=await context.newPage(),row={size,failures:[]},fail=msg=>{row.failures.push(msg);receipt.failures++};
+    try{
+      for(const code of ['FI-1','FI-4']){
+        await page.goto(site.base+address(code)+'?studyFrame=19',{waitUntil:'load',timeout:45000});
+        await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({timeout:45000});await page.evaluate(()=>document.fonts.ready);
+        await page.waitForFunction(()=>document.querySelector('#priorbeat-heart').priorbeatReadout().frame.atRest,{},{timeout:45000});
+        if(code==='FI-1')Object.assign(row,await page.evaluate(()=>{
+          const root=document.querySelector('[data-case-home]'),story=root.querySelector('[data-room-glass="left"]'),band=root.querySelector('[data-case-entrance-band]'),canvas=root.querySelector('#priorbeat-heart canvas');
+          const slot=canvas.parentElement.parentElement,ring=getComputedStyle(slot,'::after'),wordTops=[...band.querySelectorAll(':scope>a[data-finding-link]>span')].map(word=>word.getBoundingClientRect().top);
+          if(ring.content==='none'||ring.display==='none'||!parseFloat(ring.height))throw Error('no painted floor-ring box');
+          const slotBottom=slot.getBoundingClientRect().bottom-parseFloat(getComputedStyle(slot).borderBottomWidth);
+          return{storyLens:parseFloat(getComputedStyle(story).getPropertyValue('--story-lens')),canvasBottom:canvas.getBoundingClientRect().bottom,ringBottom:slotBottom-parseFloat(ring.bottom),laneTop:band.getBoundingClientRect().top,wordTops};
+        }));
+        else row.keyLens=await page.locator('[data-slab="left"]').evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--slab-lens')));
+      }
+      if(row.wordTops.length!==3)fail('expected three entrance words; saw '+row.wordTops.length);
+      if(![row.canvasBottom,row.ringBottom,row.laneTop,...row.wordTops].every(Number.isFinite))fail('missing a finite entrance measurement');
+      if(row.wordTops.some(y=>Math.abs(y-row.canvasBottom)>1))fail('entrance word top differs from the actual canvas bottom by more than 1 px');
+      if(row.laneTop<row.ringBottom-1||row.wordTops.some(y=>y<=Math.max(row.laneTop,row.ringBottom)))fail('entrance lane does not start clear of the lower rim and before each word');
+      if(![row.storyLens,row.keyLens].every(Number.isFinite)||Math.abs(row.storyLens-row.keyLens)>.01)fail('Story lens does not match the live key-screen left lens within .01 px');
+    }catch(error){fail('the Wren lane visit did not finish: '+String(error).slice(0,300))}
+    finally{await context.close()}
+    receipt.wrenLane.push(row);console.log('Wren lane',JSON.stringify(row));
   }
 }finally{
   writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,1));

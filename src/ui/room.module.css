@@ -513,6 +513,69 @@
 .panelFoot .workflow{flex-wrap:wrap;column-gap:8px;padding-top:10px}
 .panelFoot .limitsLink{display:inline-flex;align-items:center;justify-self:end;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
 .panelFoot>details{margin-top:8px}
+@media(min-width:1440px) and (min-height:840px){
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead{
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .55em;margin:0;line-height:1.05
+  }
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead>.eyebrow{flex-basis:100%}
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead h1{font-size:max(var(--text-min),1.6svh);line-height:1.15;letter-spacing:-.02em;margin:0}
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead small{margin:0}
+  .workmain[data-room] [data-case-home]>.rightWing>.pane{flex:none;overflow:visible}
+  .workmain[data-room] [data-case-home]>.rightWing .instrument{font-size:max(12px,var(--text-min));line-height:1.05}
+  /* Preserve the route heading, context and findings heading in the
+     accessibility tree; the bare visible column starts with its first fact. */
+  .workmain[data-room] [data-case-home]>.rightWing :is(.panelHead,.instrument,h2){
+    position:absolute;inset:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;border:0
+  }
+  .workmain[data-room] [data-case-home]>.rightWing [data-case-readings]{margin-top:0!important}
+  .workmain[data-room] [data-case-home]>.rightWing [data-case-reading]:hover{background:none}
+  .workmain[data-room]>[data-case-utilities]{
+    position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:clamp(12px,1.5vw,36px);
+    min-height:var(--touch);border-top:1px solid var(--line);font-size:max(14px,var(--text-min));color:var(--muted)
+  }
+  [data-case-utilities]>.textLink{border:0!important;width:auto;color:var(--muted)!important;margin:0}
+  [data-case-utilities]>.workflow{flex:none;gap:clamp(12px,1.4vw,32px);padding:0}
+  [data-case-utilities]>.limitsLink{display:inline-flex;align-items:center;margin-inline-start:auto}
+  [data-case-utilities]>details{margin:0;border:0}
+  [data-case-utilities]>details>summary{display:list-item;align-content:center;min-height:var(--touch);padding:0;cursor:pointer}
+  [data-case-utilities]>details[open]{
+    position:absolute;bottom:0;right:0;z-index:2;width:min(52ch,48vw);border:1px solid var(--line);
+    border-radius:8px;background:var(--bg);padding:12px 18px
+  }
+  [data-case-utilities]>details[open]:first-child{left:0;right:auto}
+  /* Same controls and document order; the compact beat and case actions share
+     one physical row. The 800px ceiling stays below BeatLine's wide container. */
+  .surface>.workmain[data-room]:has(>[data-case-utilities]){
+    --case-foot:var(--touch);--canvas-last:calc(round(5.35svh,1px) + round(-14svh,1px) + round(98svh,1px));
+    --case-word-h:1.07em;
+    --case-lane-start:calc(round(5.35svh,1px) + round(round(79.6svh,1px) * .932,1px) * .96);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(31vw,800px));
+    grid-template-rows:minmax(0,1fr) var(--touch);column-gap:clamp(12px,1.4vw,32px)
+  }
+  .workmain[data-room]:has(>[data-case-utilities])>.wings{grid-area:1/1/2/-1}
+  .surface>.workmain[data-room]:has(>[data-case-utilities])>[data-case-home]>nav[data-case-entrance-band]{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch;
+    min-height:0;height:calc(var(--canvas-last) - var(--case-lane-start) + var(--case-word-h));padding:0;
+    margin-bottom:max(0px,calc(100svh - var(--case-foot) - var(--canvas-last) - var(--case-word-h)))
+  }
+  [data-case-home]>[data-case-entrance-band]>a[data-finding-link]{align-self:stretch;justify-self:stretch;line-height:var(--case-word-h)}
+  .surface>.workmain[data-room]>[data-case-home]>.stage{
+    --case-aperture:canvas;overflow:visible;clip-path:inset(0 0 calc(100% - round(-14svh,1px) - round(98svh,1px)) 0)
+  }
+  .workmain[data-room]>[data-case-utilities]{grid-area:2/1;min-width:0;gap:clamp(8px,1vw,24px);border:0;white-space:nowrap}
+  [data-case-utilities]>.workflow>.next{padding-block:0;height:var(--touch)}
+  .workmain[data-room]>[data-case-utilities]+.beatRow{grid-area:2/2;height:var(--touch);min-width:0}
+  .workmain[data-room]>[data-case-utilities]+.beatRow>[data-beat-line]{border:0;padding:0;margin:0}
+}
+@media(min-width:1440px) and (min-height:840px) and (max-aspect-ratio:1.3){
+  .surface>.workmain[data-room]:has(>[data-case-utilities]){
+    --case-foot:calc(2 * var(--touch));--case-word-h:max(24px,calc(1.45 * var(--text-min)));
+    grid-template-rows:minmax(0,1fr) var(--touch) var(--touch)
+  }
+  .surface>.workmain[data-room]>[data-case-home]>nav[data-case-entrance-band]{font-size:max(16px,var(--text-min))}
+  .workmain[data-room]>[data-case-utilities]{grid-area:2/1/3/-1}
+  .workmain[data-room]>[data-case-utilities]+.beatRow{grid-area:3/1/4/-1;justify-self:center;width:min(72vw,800px)}
+}
 /* At medium the foot's items stand first in the row under the top line (.folds), one
    touch high, on one line; the row ends at the right with the fold chips. */
 .footRow{display:flex;align-items:flex-start;gap:8px}
@@ -889,6 +952,13 @@
   [data-slab-room] .signalTitle>span:first-child{position:absolute;top:calc(var(--primary-h) - 48px);left:5.25%;line-height:1.02;z-index:2;pointer-events:none}
   [data-slab-room] .signal>.scrub{position:absolute;inset:calc(100% - 47px) 0 auto;height:var(--touch);margin:0}
   [data-slab-room] .signal>.edges,[data-slab-room] .signal .readout{position:absolute;left:0;right:0;bottom:2px;line-height:1.04}
+  /* Give the complete keyboard outline its own band above the printed times.
+     The invisible 44px input doesn't move. Trace, head, ticks and visible rail
+     rise together only for shown focus; the next pointer press uses its normal pose. */
+  [data-slab-room] .signal:has(input:focus-visible){--focus-lift:max(7px,calc(var(--text-min) * 1.25 - 8px))}
+  [data-slab-room] .signal:has(input:focus-visible)>.scrub{--beat-rail-y:calc(50% - var(--focus-lift))}
+  [data-slab-room] .signal:has(input:focus-visible)>.plot{bottom:calc(35px + var(--focus-lift))}
+  [data-slab-room] .signal:has(input:focus-visible)>.signalTitle>span:first-child{top:auto;bottom:calc(42px + var(--focus-lift))}
   .waveTransport>[data-wave-rail]{grid-area:2 / 2 / 3 / -1;align-self:stretch;display:flex;align-items:center;gap:clamp(12px,1.15vw,22px);color:var(--muted)}
   [data-wave-rail]>.workflow{display:flex;flex:0 0 auto;align-items:center;column-gap:clamp(12px,1vw,20px);flex-wrap:nowrap;border:0;margin:0;padding:0}
   [data-wave-rail] :is(.workflow a,h1,summary,summary span){font-size:max(var(--text-min),14px);line-height:1.2;white-space:nowrap}
