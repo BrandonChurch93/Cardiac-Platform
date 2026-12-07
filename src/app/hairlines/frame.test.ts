@@ -109,7 +109,7 @@ describe.each(sizeNames)('laying out a frame at %s', (name: SizeName) => {
   it('counts a panel row\'s line toward the maximum and keeps labels clear of it', () => {
     const scene = sceneFor(name), [l, t, r, b] = scene.drawn.envelope, max = config.layout.hairlines.max;
     const many = Array.from({length: max}, (_, i) => 'm' + i);
-    const anchors = [...scene.drawn.anchors.filter(a => a.id === 'channel-1'), ...many.map((id, i) => ({id, screen: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], rest: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], travel: 0, facing: true}))];
+    const anchors = [...scene.drawn.anchors.filter(a => a.id === 'channel-1'), ...many.map((id, i) => ({id, screen: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], rest: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], travel: 0, facing: true, visibleThroughBeat: true}))];
     const crowded: Scene = {...scene, drawn: {...scene.drawn, anchors}, labels: many.map(id => label(id, '0.65 m/s')), sizes: Object.fromEntries(many.map(id => [id, labelSize('0.65 m/s', scene.viewport.height, b - t)]))};
     const layout = layOut(crowded);
     expect(audit(layout.input, layout.solution)).toEqual([]);
@@ -732,5 +732,268 @@ describe('the first frame of the screen that has an envelope (ruling of the lead
     // Less motion and a frame held for study are as they were, first frame or not.
     expect(calmFor(false, true, true, true)).toBe('reduced');
     expect(calmFor(true, false, true, true)).toBe('instant');
+  });
+});
+
+describe('where the scene says each site\'s places through the beat (ruling of the lead, 6 December 2026)', () => {
+  type P = [number, number];
+  const viewport = {width: 1280, height: 800}, envelope: [number, number, number, number] = [440, 200, 760, 600];
+  const size = {width: 90, height: 24}, frames = 25, far = 30;
+  /** The wall's swing: every site on it is carried by the same step at the same frame. */
+  const swing = (k: number): P => [far * Math.cos(k / frames * 2 * Math.PI), far * Math.sin(k / frames * 2 * Math.PI)];
+  const path = (rest: P, own: (k: number) => P = () => [0, 0]): P[] => Array.from({length: frames}, (_, k): P => [rest[0] + swing(k)[0] + own(k)[0], rest[1] + swing(k)[1] + own(k)[1]]);
+  const reachOf = (rest: P, places: readonly (readonly [number, number])[]) => Math.max(...places.map(p => Math.hypot(p[0] - rest[0], p[1] - rest[1])));
+  const stepOf = (places: readonly (readonly [number, number])[]) => Math.max(...places.map((p, k) => { const q = places[(k + 1) % places.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]); }));
+  /** A site as the scene's event states it, its path among the rest. `at`: the frame the picture shows. */
+  const site = (id: string, rest: P, own?: (k: number) => P, at = 0) => { const placesThroughBeat = path(rest, own); return {id, screen: placesThroughBeat[at], rest, travel: reachOf(rest, placesThroughBeat), facing: true, placesThroughBeat}; };
+  const without = <T extends {placesThroughBeat: unknown}>({placesThroughBeat: _, ...rest}: T) => rest;
+  const drawnOf = (anchors: object[]) => readDrawn({frame: {index: 0, frozen: false, timeMs: 0}, pictureMs: 0, envelope, anchors})!;
+  const sceneOf = (anchors: object[], labels: readonly Label[], rows: SourceRow[] = [], panels: Scene['panels'] = []): Scene =>
+    ({viewport, drawn: drawnOf(anchors), labels, sizes: Object.fromEntries(labels.map(l => [l.id, size])), panels, rows, mediumOrWider: true});
+  const separation = separationOf([label('a', '0.65 m/s')], {a: size});
+  const mid: P = [600, 400];
+
+  describe('reading the path', () => {
+    const raw = (more: object) => ({id: 'a', screen: [54, 65], rest: [51, 61], travel: 5, facing: true, ...more});
+    const read = (more: object) => drawnOf([raw(more)]).anchors[0];
+
+    it('takes a whole path whose greatest reach from rest is the site\'s travel', () => {
+      const placesThroughBeat = [[54, 65], [51, 61], [48, 57]];
+      expect(read({placesThroughBeat})).toEqual({id: 'a', screen: [54, 65], rest: [51, 61], travel: 5, facing: true, visibleThroughBeat: null, places: placesThroughBeat});
+      // Within the tolerance agreed with the scene: a billionth of a pixel.
+      expect(read({placesThroughBeat, travel: 5 + 5e-10}).places).toEqual(placesThroughBeat);
+    });
+
+    it('takes no path that is not whole, and none whose reach is not the travel: the site is then read as before', () => {
+      const plain = {id: 'a', screen: [54, 65], rest: [51, 61], travel: 5, facing: true, visibleThroughBeat: null};
+      for (const placesThroughBeat of [undefined, null, [], 'x', [[54, 65], null, [48, 57]], [[54, 65], [51]], [[54, 65], [51, NaN]], [[54, 65], [51, 61], [47, 57]], [[52, 62]]]) {
+        const anchor = read({placesThroughBeat});
+        expect(anchor, JSON.stringify(placesThroughBeat)).toEqual(plain);
+        expect('places' in anchor).toBe(false);
+      }
+      expect('places' in read({placesThroughBeat: [[54, 65], [51, 61], [48, 57]], travel: 5 + 2e-9})).toBe(false);
+      // With no rest or travel the dot itself stands in for both, and no path is taken.
+      const bare = drawnOf([{id: 'a', screen: [54, 65], facing: true, placesThroughBeat: [[54, 65]]}]);
+      expect('places' in bare.anchors[0]).toBe(false);
+      expect(bare.steady).toBe(false);
+    });
+  });
+
+  describe('what the layout tells the solver', () => {
+    // At the fourth frame these two stand 10 px nearer to rest than the swing alone would put them, so that frame is not their farthest.
+    const dent = (k: number): P => k === 3 ? [-10 * swing(3)[0] / far, -10 * swing(3)[1] / far] : [0, 0];
+    const a = site('a', mid, dent), b = site('b', [mid[0] + 60, mid[1] + 40]), row = site('row', [mid[0] + 20, mid[1] + 120], dent);
+    // A site no label asks for, which takes the greatest step of all.
+    const other = site('other', [mid[0] - 100, mid[1]], k => k % 2 ? [0, 40] : [0, 0]);
+    const rows: SourceRow[] = [{anchor: 'row', box: [900, 300, 1200, 330], panel: [880, 100, 1260, 700]}];
+    const scene = sceneOf([a, b, row, other], [label('a', '0.65 m/s'), label('b', '0.29 m/s')], rows, [{role: 'main', box: [880, 100, 1260, 700]}]);
+
+    it('gives each label\'s dot its path and each row\'s line its dot\'s path, and nothing of a site that is not asked for', () => {
+      const {input, sources} = layOut(scene);
+      expect(input.anchors.map(x => x.places)).toEqual([a.placesThroughBeat, b.placesThroughBeat]);
+      expect(sources.map(s => s.places)).toEqual([row.placesThroughBeat]);
+      expect(input.reservedPlaces).toEqual([row.placesThroughBeat]);
+      // The step a rule keeps in hand is the two things' own (ruling of the lead, 6 December 2026): the leaping site tells the solver nothing.
+      expect(stepOf(other.placesThroughBeat)).toBeGreaterThan(stepOf(a.placesThroughBeat));
+      expect(input).not.toHaveProperty('stepInHand');
+      expect(layOut(sceneOf([a, b, row, site('other', other.rest)], scene.labels, rows, scene.panels)).solution).toEqual(layOut(scene).solution);
+      // Rest and travel are given as before.
+      expect(input.anchors.map(x => [x.screen, x.travel])).toEqual([[a.rest, a.travel], [b.rest, b.travel]]);
+      expect(input.reservedTravel).toEqual([row.travel]);
+    });
+
+    it('gives none where the scene gave none', () => {
+      const {input, sources} = layOut(sceneOf([a, b, row, other].map(without), scene.labels, rows, scene.panels));
+      expect(input.anchors.map(x => x.places)).toEqual([undefined, undefined]);
+      expect(sources.map(s => s.places)).toEqual([undefined]);
+      expect(input.reservedPlaces).toEqual([undefined]);
+      expect(input).not.toHaveProperty('stepInHand');
+    });
+
+    it('solves again when a path changes, a row\'s among them, and not for a site that is not asked for, nor through the beat', () => {
+      const key = layoutKey(scene), moved = (s: ReturnType<typeof site>, k: number, by: number) => ({...s, placesThroughBeat: s.placesThroughBeat.map((p, i): P => i === k ? [p[0] + by, p[1]] : p)});
+      // One place of a path, a pixel aside at the frame that is not its farthest, so that nothing else of the site changes.
+      const inward = (s: ReturnType<typeof site>) => { const changed = moved(s, 3, 1); expect(reachOf(s.rest, changed.placesThroughBeat)).toBe(s.travel); return changed; };
+      expect(layoutKey(sceneOf([inward(a), b, row, other], scene.labels, rows, scene.panels))).not.toBe(key);
+      expect(layoutKey(sceneOf([a, b, inward(row), other], scene.labels, rows, scene.panels))).not.toBe(key);
+      const slower = site('other', other.rest, k => k % 2 ? [0, 39] : [0, 0]);
+      expect(layoutKey(sceneOf([a, b, row, slower], scene.labels, rows, scene.panels))).toBe(key);
+      // Through the beat only `screen` changes.
+      for (let k = 1; k < frames; k++) expect(layoutKey(sceneOf([a, b, row, other].map(s => ({...s, screen: s.placesThroughBeat[k]})), scene.labels, rows, scene.panels))).toBe(key);
+    });
+  });
+
+  describe('two labels and a row\'s line on one wall', () => {
+    // Three dots that ride together, nearer to one another at rest than the least distance and both travels.
+    const first = site('first', [mid[0] + 20, mid[1] + 60]), second = site('second', [mid[0] + 10, mid[1] + 60 - 4 * separation]);
+    const row = site('row', [mid[0] + 60, mid[1] - 10]);
+    const main = {role: 'main', box: [1000, 100, 1260, 700] as [number, number, number, number]};
+    const rows: SourceRow[] = [{anchor: 'row', box: [1020, 300, 1240, 330], panel: main.box}];
+    const labels = [label('first', '0.65 m/s'), label('second', '2.1 mm')];
+    const sites = [first, second, row];
+
+    it('hides the second by rest and both travels where the scene gives no paths', () => {
+      expect(4 * separation).toBeLessThan(separation + 2 * far);
+      expect(layOut(sceneOf(sites.map(without), labels, rows, [main])).solution.hidden).toEqual([{id: 'second', reason: 'shared-dot'}]);
+    });
+
+    it('shows both with the paths, and no rule is broken at any frame of the beat as the dots are drawn there', () => {
+      const scene = sceneOf(sites, labels, rows, [main]), layout = layOut(scene);
+      expect(layout.solution.hidden).toEqual([]);
+      expect(layout.solution.shown.map(p => p.id)).toEqual(['first', 'second']);
+      expect(layout.sources.map(s => s.id)).toEqual(['source:row']);
+      expect(audit(layout.input, layout.solution)).toEqual([]);
+      for (let k = 0; k < frames; k++) {
+        const now = sceneOf(sites.map(s => ({...s, screen: s.placesThroughBeat[k]})), labels, rows, [main]);
+        expect(layoutKey(now)).toBe(layoutKey(scene));
+        const at = (id: string) => now.drawn.anchors.find(x => x.id === id)!.screen;
+        const drawn: SolveInput = {...layout.input, anchors: layout.input.anchors.map(x => ({...x, screen: at(x.id), travel: 0, places: undefined})), reserved: layout.sources.map(s => [at(s.anchor), s.line[1]]), reservedTravel: [], reservedPlaces: undefined};
+        expect(audit(drawn, follow(layout.solution, {first: at('first'), second: at('second')}))).toEqual([]);
+        const lines = linesOn(layout, now.drawn, labels);
+        expect(lines.map(l => l.line[0])).toEqual([at('row'), at('first'), at('second')]);
+      }
+    });
+  });
+
+  describe('the spots a visitor can reach', () => {
+    const dwell = (id: string): Label => ({...label(id, '0.08 m/s'), show: 'dwell'});
+    const labels = [label('load', '0.65 m/s'), dwell('near')];
+    const load = site('load', mid), near = site('near', [mid[0] + 4 * separation, mid[1]]);
+    const ids = (s: {id: string}[]) => s.map(x => x.id);
+    const offered = (anchors: object[], held: object = {}) => ids(spotsFor(labels, drawnOf(anchors).anchors, [], viewport, {separation, ...held}));
+
+    it('offers a spot whose dot rides with the dot of a label at load and never comes nearer than the least distance and a step', () => {
+      expect(offered([load, near].map(without))).toEqual([]);
+      expect(offered([load, near])).toEqual(['near']);
+      // Not when one frame brings them together. What some other site steps is no rule for these two.
+      expect(offered([load, site('near', near.rest, k => k === 9 ? [-3.5 * separation, 0] : [0, 0])])).toEqual([]);
+      expect(offered([load, near], {stepInHand: 3.5 * separation})).toEqual(['near']);
+    });
+
+    it('offers none beside the dot of a panel row\'s line unless the two paths keep them apart', () => {
+      const source = site('row', [mid[0] + 8 * separation, mid[1]]);
+      expect(offered([near], {sources: [{at: source.rest, travel: source.travel}]})).toEqual([]);
+      expect(offered([near], {sources: [{at: source.rest, travel: source.travel, places: source.placesThroughBeat}]})).toEqual(['near']);
+    });
+
+    it('agrees with the solver: a spot that is offered has its label shown when it is asked for, and one that is not would have been hidden', () => {
+      for (const anchors of [[load, near], [load, near].map(without), [load, site('near', near.rest, k => k === 9 ? [-3.5 * separation, 0] : [0, 0])]]) {
+        const scene = sceneOf(anchors, labels);
+        const spot = ids(spotsFor(labels, scene.drawn.anchors, [], viewport, {separation: separationOf(labels, scene.sizes)})).includes('near');
+        expect(layOut(scene).solution.shown.some(p => p.id === 'near')).toBe(spot);
+      }
+    });
+  });
+});
+
+// Smaller words (rulings of the lead, 3:00 PM MT, 6 December 2026): "Trigger: only for a label that would otherwise be hidden
+// as no-room and that a smaller size brings back beside the wall. Never to win a place above, below or across the heart."
+// "Steps: whole pixels of capital height, the largest that fits. Floor 0.80 of the present size; under the floor the label is
+// hidden as now." "One size for every label on the screen, the smallest that any shown label needs."
+import {capsToTry, layOutFor, smallestWordsShare, type Layout} from './frame';
+import type {Size} from './solver';
+describe('smaller words for a label that has no room beside the wall', () => {
+  const f = fixture('wide'), drawn = readDrawn(drawnFor(f, 0))!;
+  /** Words as they would measure at a capital height: every letter and the line in proportion to it. Stand-in metrics, not a font. */
+  const sizeAt = (cap: number, text: string): Size => ({width: Math.ceil(text.length * 0.75 * cap), height: Math.ceil(1.6 * cap)});
+  /** The wide fixture with the main wall's near edge at `wallX`, standing from the bar at the head to the strip at the foot, or (`open`) from the window's head to its foot with no strip at the foot. */
+  const sceneWith = (wallX: number, texts: Record<string, string> = {}, open = false) => (cap: number): Scene => {
+    const labels = f.labels.filter(x => texts[x.id] !== '').map(x => label(x.id, texts[x.id] ?? x.text));
+    const panels = f.panels.filter(p => !(open && p.role === 'chrome' && p.box[1] > f.viewport.height / 2)).map(p => p.role === 'main' ? {role: p.role, box: [wallX, open ? 0 : 64, f.viewport.width, open ? f.viewport.height : 855] as [number, number, number, number]} : {role: p.role, box: p.box});
+    return {viewport: f.viewport, drawn, labels, sizes: Object.fromEntries(labels.map(l => [l.id, sizeAt(cap, l.text)])), panels, rows: []};
+  };
+  const laid = 25, height = f.viewport.height;
+  const shown = (layout: Layout) => layout.solution.shown.map(p => p.id + ' ' + p.rail), hidden = (layout: Layout) => layout.solution.hidden.map(h => h.id + ' ' + h.reason);
+
+  it('tries whole pixels under the size laid, the largest first, down to 0.80 of it and no further, and never under the kit\'s text limit', () => {
+    expect(smallestWordsShare).toBe(0.8);
+    expect(capsToTry(30, 1000)).toEqual([29, 28, 27, 26, 25, 24]);
+    expect(capsToTry(25, 1000)).toEqual([24, 23, 22, 21, 20]);
+    expect(capsToTry(24, 1000)).toEqual([23, 22, 21, 20]);
+    expect(capsToTry(31, 1000)).toEqual([30, 29, 28, 27, 26, 25]);
+    // The kit's limit stands above the lead's floor where it is the higher (layout.text.minCapShare of the window's height).
+    const least = (h: number) => Math.ceil(config.layout.text.minCapShare * h);
+    expect(capsToTry(30, 2650)).toEqual([29, 28, 27]);
+    expect(least(2650)).toBe(27);
+    expect(capsToTry(least(2650), 2650)).toEqual([]);
+    for (const [cap, h] of [[30, 1000], [20, 900], [13, 1200], [40, 3000]]) for (const c of capsToTry(cap, h)) {
+      expect(Number.isInteger(c) && c < cap).toBe(true);
+      expect(c / cap).toBeGreaterThanOrEqual(smallestWordsShare);
+      expect(c).toBeGreaterThanOrEqual(config.layout.text.minCapShare * h);
+    }
+  });
+
+  it('brings a label hidden as no-room back beside the wall at the largest whole size that fits, and every label takes that size', () => {
+    for (const [wallX, cap] of [[1338, 24], [1326, 22], [1308, 20]]) {
+      const sceneAt = sceneWith(wallX);
+      expect(hidden(layOut(sceneAt(laid))), 'at the size laid, wall ' + wallX).toEqual(['speed-channel no-room']);
+      const out = layOutFor(laid, height, sceneAt);
+      expect(out.cap, 'wall ' + wallX).toBe(cap);
+      expect(out.layout).toEqual(layOut(sceneAt(cap)));
+      expect(shown(out.layout)).toEqual(['speed-healthy left', 'wall-thinnest right', 'speed-channel right']);
+      // One size for every label: each label's box is the box of its words at that size.
+      for (const p of out.layout.solution.shown) expect([p.box[2] - p.box[0], p.box[3] - p.box[1]]).toEqual([out.layout.input.sizes[p.id].width, out.layout.input.sizes[p.id].height]);
+      // The largest that fits: one pixel larger and the label is still hidden.
+      expect(hidden(layOut(sceneAt(cap + 1)))).toEqual(['speed-channel no-room']);
+    }
+  });
+
+  it('leaves the size as laid, and the label hidden as now, where no size down to the floor brings it back', () => {
+    const sceneAt = sceneWith(1302, {'wall-thinnest': ''});
+    // It would come back one pixel under the floor.
+    for (const c of [laid, ...capsToTry(laid, height)]) expect(hidden(layOut(sceneAt(c))), 'at ' + c).toEqual(['speed-channel no-room']);
+    expect(hidden(layOut(sceneAt(capsToTry(laid, height).at(-1)! - 1)))).toEqual([]);
+    const out = layOutFor(laid, height, sceneAt);
+    expect(out.cap).toBe(laid);
+    expect(out.layout).toEqual(layOut(sceneAt(laid)));
+  });
+
+  it('asks for no other size where no label is hidden as no-room: the words stand at the size laid', () => {
+    const asked: number[] = [], sceneAt = sceneWith(1400), counted = (cap: number) => { asked.push(cap); return sceneAt(cap); };
+    const out = layOutFor(laid, height, counted);
+    expect(hidden(out.layout)).toEqual([]);
+    expect({cap: out.cap, asked}).toEqual({cap: laid, asked: [laid]});
+    // A label hidden for another reason asks for no smaller size either.
+    const away: Scene = {...sceneAt(laid), drawn: {...drawn, anchors: drawn.anchors.map(a => a.id === 'speed-channel' ? {...a, facing: false} : a)}};
+    const then: number[] = [];
+    expect(layOutFor(laid, height, cap => { then.push(cap); return {...away, sizes: sceneAt(cap).sizes}; }).cap).toBe(laid);
+    expect(then).toEqual([laid]);
+  });
+
+  it('takes one size for all, the smallest that any label brought back needs', () => {
+    const sceneAt = sceneWith(1314, {'wall-thinnest': '2.10 mm'});
+    expect(hidden(layOut(sceneAt(laid)))).toEqual(['wall-thinnest no-room', 'speed-channel no-room']);
+    // The one comes back two pixels down, the other four.
+    expect(hidden(layOut(sceneAt(23)))).toEqual(['speed-channel no-room']);
+    expect(hidden(layOut(sceneAt(22)))).toEqual(['speed-channel no-room']);
+    const out = layOutFor(laid, height, sceneAt);
+    expect(out.cap).toBe(21);
+    expect(shown(out.layout)).toEqual(['speed-healthy left', 'wall-thinnest right', 'speed-channel right']);
+    expect(out.layout).toEqual(layOut(sceneAt(21)));
+  });
+
+  it('where the floor stops one of two, takes the largest size at which the other stands', () => {
+    const sceneAt = sceneWith(1296);
+    expect(hidden(layOut(sceneAt(laid)))).toEqual(['wall-thinnest no-room', 'speed-channel no-room']);
+    const out = layOutFor(laid, height, sceneAt);
+    expect(out.cap).toBe(23);
+    expect(shown(out.layout)).toEqual(['speed-healthy left', 'wall-thinnest right']);
+    expect(hidden(out.layout)).toEqual(['speed-channel no-room']);
+    expect(hidden(layOut(sceneAt(24)))).toEqual(['wall-thinnest no-room', 'speed-channel no-room']);
+  });
+
+  it('never takes a smaller size to win a place above or below the heart', () => {
+    const sceneAt = sceneWith(1302, {}, true);
+    // At the size laid one label stands below and the other has no room. A pixel smaller the first stands beside the wall and the second takes the place below.
+    expect([shown(layOut(sceneAt(laid))), hidden(layOut(sceneAt(laid)))]).toEqual([['speed-healthy left', 'wall-thinnest below'], ['speed-channel no-room']]);
+    for (const c of capsToTry(laid, height)) expect(shown(layOut(sceneAt(c))), 'at ' + c).toEqual(['speed-healthy left', 'wall-thinnest right', 'speed-channel below']);
+    const out = layOutFor(laid, height, sceneAt);
+    expect(out.cap).toBe(laid);
+    expect(out.layout).toEqual(layOut(sceneAt(laid)));
+  });
+
+  it('keeps the kit\'s label size as the size laid: capHeight is not changed by it', () => {
+    expect(capHeight(941, 640)).toBe(20);
+    expect(capsToTry(capHeight(941, 640), 941)).toEqual([19, 18, 17, 16]);
   });
 });

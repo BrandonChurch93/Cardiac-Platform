@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import cfg from '../../config/showcase.json';
 import {samples} from './sampling';
 import {visitorEdgeFragment} from './visitor-edge';
+import {illustrativeBandEnabled,illustrativeView,IllustrativeMask} from './illustrative-band';
 type Fixture={update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void;
   beforeSample?:(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,format:string)=>void};
 type Factory=(t:typeof THREE,scene:THREE.Scene,c:typeof cfg,options:{heavy:boolean})=>Fixture;
@@ -11,6 +12,11 @@ type Level=keyof typeof cfg.capture.tiers;
 const visitorGrid=1.2;
 const v=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const copy=`uniform sampler2D frameMap;uniform float weight;varying vec2 vUv;void main(){gl_FragColor=texture2D(frameMap,vUv)*weight;}`;
+// The input contains only the light emitted by the illustrative Wave, never the scene colour.
+const bloomStudy=`uniform sampler2D src;uniform vec2 stepUV;varying vec2 vUv;
+void main(){float v=0.,w=0.;for(int i=-5;i<=5;i++){
+  float x=float(i),k=exp(-x*x/7.8);v+=k*texture2D(src,vUv+stepUV*x).r;w+=k;
+}gl_FragColor=vec4(vec3(v/w),1.);}`;
 const output=`uniform sampler2D frameMap;uniform vec2 texel;varying vec2 vUv;
 void main(){vec3 c=texture2D(frameMap,vUv).rgb;
 vec3 b=max(vec3(0.),(texture2D(frameMap,vUv+texel*2.).rgb+texture2D(frameMap,vUv-texel*2.).rgb
@@ -44,11 +50,14 @@ export class SceneCore {
    * page behind shows through without any blend mode. May be set false for one draw to get the opaque picture back. */
   coverage:boolean;
   private presentCover:THREE.ShaderMaterial|null=null;
+  private studyGlow:{h:THREE.WebGLRenderTarget;v:THREE.WebGLRenderTarget;pass:THREE.ShaderMaterial}|null=null;
+  private waveMask:IllustrativeMask|null=null;
   private finerVisitor=false;
   private contourVisitor=false;
   lastFrame=0; lastWithin=0; tier:Level='draft'; visitorTier='balanced';format='custom';diagnostic='none'; azimuth=0;
   constructor(canvas:HTMLCanvasElement,factory:Factory,heavy=false,coverage=false){
     this.coverage=coverage;
+    if(coverage&&illustrativeBandEnabled)this.waveMask=new IllustrativeMask();
     this.renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
     this.renderer.setPixelRatio(1); this.renderer.setClearColor(0x000000,1);
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.AgXToneMapping;
@@ -64,7 +73,8 @@ export class SceneCore {
     this.accumulate=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:copy,uniforms:{frameMap:{value:this.target.texture},weight:{value:1}},transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,depthTest:false,depthWrite:false,toneMapped:false});
     this.present=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output,uniforms:{frameMap:{value:this.sum.texture},texel:{value:new THREE.Vector2(1,1)}},depthTest:false,depthWrite:false,toneMapped:true});
     if(coverage)this.presentCover=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:visitorEdgeFragment,
-      uniforms:{...this.present.uniforms,frameMap:{value:this.sum.texture},edgeEnabled:{value:0},contourEnabled:{value:0},sourcePx:{value:new THREE.Vector2()}},depthTest:false,depthWrite:false,toneMapped:true});
+      uniforms:{...this.present.uniforms,frameMap:{value:this.sum.texture},edgeEnabled:{value:0},contourEnabled:{value:0},sourcePx:{value:new THREE.Vector2()},
+        ...(illustrativeBandEnabled?{studyHalo:{value:null},studyHaloOn:{value:0}}:{})},depthTest:false,depthWrite:false,toneMapped:true});
     this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.accumulate);this.quad.frustumCulled=false;this.stage.add(this.quad);
   }
   /** The picture's px, and the camera's proportion. Without `proportion` the camera takes the px' own, w over h, as the film and
@@ -114,6 +124,8 @@ export class SceneCore {
     this.lastFrame=frame;this.lastWithin=within;
     const records=samples(frame,this.sampleCount(),cfg.film.fps,cfg.capture.shutterDeg);
     const r=this.renderer,cover=this.coverage===true&&!!this.presentCover,backdrop=cover?this.scene.background:null;
+    const route=this.waveMask?r.domElement.parentElement?.dataset:undefined;
+    const waveActive=this.waveMask?.prepare(this.scene,cover&&this.format==='visitor'&&illustrativeView(illustrativeBandEnabled,route?.screen,route?.section))??false;
     if(cover){this.scene.background=null;r.setClearColor(0x000000,0);}
     const direct=cover&&(this.finerVisitor||this.contourVisitor)&&records.length===1;
     // One visitor pose carries no temporal weights to accumulate: present its
@@ -142,13 +154,45 @@ export class SceneCore {
       r.setRenderTarget(this.target);r.clear();r.render(this.scene,this.camera);
       if(!direct){r.setRenderTarget(this.sum);r.render(this.stage,this.screenCam);}
     }
-    this.camera.clearViewOffset();this.quad.material=cover?this.presentCover!:this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
+    if(cover&&this.waveMask&&this.presentCover!.uniforms?.studyHaloOn){
+      const u=this.presentCover!.uniforms;
+      u.studyHaloOn.value=0;
+      if(waveActive&&records.length===1){
+        const w=Math.max(1,Math.ceil(this.w/8)),h=Math.max(1,Math.ceil(this.h/8));
+        const mask=this.waveMask!.draw(r,this.camera,w,h);
+        const halo=mask?this.blurWaveMask(mask,w,h):null;
+        if(halo){u.studyHalo.value=halo;u.studyHaloOn.value=1;}
+      }
+    }
+    this.camera.clearViewOffset();
+    this.quad.material=cover?this.presentCover!:this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
     if(cover){this.scene.background=backdrop;r.setClearColor(0x000000,1);}
+  }
+  /** Optional visitor-only pass. Never reuse yesterday's light if a target is missing or incomplete. */
+  private blurWaveMask(mask:THREE.Texture,w:number,h:number){
+    const r=this.renderer,changed=this.studyGlow?.h.width!==w||this.studyGlow.h.height!==h;
+    if(!this.studyGlow){
+      const rt=()=>new THREE.WebGLRenderTarget(w,h,{depthBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
+      this.studyGlow={h:rt(),v:rt(),pass:new THREE.ShaderMaterial({vertexShader:v,fragmentShader:bloomStudy,
+        uniforms:{src:{value:null},stepUV:{value:new THREE.Vector2()}},depthTest:false,depthWrite:false,toneMapped:false})};
+    }
+    const g=this.studyGlow,p=g.pass.uniforms;
+    if(changed){
+      const gl=r.getContext();
+      for(const target of [g.h,g.v]){
+        target.setSize(w,h);r.setRenderTarget(target);
+        if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){this.waveMask?.disableHalo();return null;}
+      }
+    }
+    this.quad.material=g.pass;p.src.value=mask;p.stepUV.value.set(.82/w,0);
+    r.setRenderTarget(g.h);r.render(this.stage,this.screenCam);
+    p.src.value=g.h.texture;p.stepUV.value.set(0,.82/h);
+    r.setRenderTarget(g.v);r.render(this.stage,this.screenCam);return g.v.texture;
   }
   info(){const fixture=this.fixture.describe(),atlas=fixture.id==='phase-1-atlas-heart';return {phase:atlas?'heart-test':'ground-truth',stage:atlas?'atlas-derived study (not accepted)':'calibration (not product)',fps:cfg.film.fps,frame:this.lastFrame,format:this.format,width:this.w,height:this.h,tier:this.tier,visitorTier:this.visitorTier,samples:this.sampleCount(),seed:cfg.seed,three:THREE.REVISION,keys:Object.fromEntries(cfg.keys.map(k=>[k.id,k.sha256])),standins:[atlas?'first-atlas-study':'calibration-fixture'],gpuCalls:this.renderer.info.render.calls,gpuTriangles:this.renderer.info.render.triangles,gpuTextures:this.renderer.info.memory.textures,fixture};}
   caps(){
     const gl=this.renderer.getContext() as WebGL2RenderingContext,x=gl.getExtension('WEBGL_debug_renderer_info');
     return {webgl2:gl instanceof WebGL2RenderingContext,vendor:x?gl.getParameter(x.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),renderer:x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION),maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE),floatColor:!!gl.getExtension('EXT_color_buffer_float'),extensions:gl.getSupportedExtensions(),shaderPrecision:gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision};
   }
-  dispose(){this.fixture.dispose();this.quad.geometry.dispose();this.accumulate.dispose();this.present.dispose();this.presentCover?.dispose();this.target.dispose();this.sum.dispose();this.renderer.dispose();}
+  dispose(){this.fixture.dispose();this.quad.geometry.dispose();this.accumulate.dispose();this.present.dispose();this.presentCover?.dispose();this.studyGlow?.h.dispose();this.studyGlow?.v.dispose();this.studyGlow?.pass.dispose();this.waveMask?.dispose();this.target.dispose();this.sum.dispose();this.renderer.dispose();}
 }

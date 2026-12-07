@@ -446,3 +446,114 @@ it('waits for the picture as before once a page that was held for study draws a 
   p.sendToWindow('keydown', {key: 'Escape'});
   expect(word(p)).toBe('pending');
 });
+
+// Smaller words (rulings of the lead, 3:00 PM MT, 6 December 2026): "only for a label that would otherwise be hidden as no-room and
+// that a smaller size brings back beside the wall"; "whole pixels of capital height, the largest that fits. Floor 0.80 of the present
+// size"; "dots ... follow the capital"; "the size holds through a turn, a drag and the beat; it is decided at rest, as places are";
+// "one size for every label on the screen". frame.test.ts holds the choice of the size; here, that the layer takes it: its one font,
+// its dots, and that it stays. The stand-in page has no font: this test alone gives the layer's measuring span words that grow with
+// the font the layer has written (stand-in metrics, as fixtures.ts says of its own; no reading of the product in a browser).
+import {capRatio} from '../../ui/text-floor';
+import {capHeight, capsToTry, dotRadius} from './frame';
+const wordsFor = (wallX: number) => {
+  hairlines.labels = {'FI-4': ['speed-healthy', 'wall-thinnest', 'speed-channel'].map(id => ({id, anchor: id, value: id === 'wall-thinnest' ? 'cases.wren.wall.thinnest' : id === 'speed-healthy' ? 'cases.wren.speeds.healthyMuscle' : 'cases.wren.speeds.channel1'}))};
+  const p = page = standIn(f.viewport, true);
+  p.body.appendChild(p.make('div', {'data-layout-role': 'chrome'}, [0, 0, f.viewport.width, 64]));
+  p.body.appendChild(p.make('div', {'data-layout-role': 'chrome'}, [0, 855, f.viewport.width, f.viewport.height]));
+  p.body.appendChild(p.make('div', {'data-layout-role': 'main'}, [wallX, 64, f.viewport.width, 855]));
+  layer = start(p.root as unknown as HTMLDivElement, p.svg as unknown as SVGSVGElement, p.words as unknown as HTMLDivElement);
+  /** The capital height the layer's one font stands at, as the layer wrote it on its own element. */
+  const capNow = () => Math.round(parseFloat(p.root.style['--hairline-font']) * capRatio);
+  const span = p.words.children[0], measured: number[] = [];
+  span.getBoundingClientRect = () => { const cap = capNow(), width = Math.ceil(span.textContent.length * 0.75 * cap), height = span.textContent ? Math.ceil(1.6 * cap) : 0; measured.push(cap); return {left: 0, top: 0, right: width, bottom: height, width, height, x: 0, y: 0}; };
+  layer.show('FI-4', fi4.heartState);
+  let last = 0;
+  for (let now = 0; now <= arrivalMs('draw') + 2 * tick; now += tick) picture(p, last = now);
+  expect(word(p)).toBe('held');
+  const dots = () => p.root.querySelectorAll('[data-hairline-part]').filter(d => d.getAttribute('data-hairline-part') === 'dot').map(d => Number(d.getAttribute('r')));
+  return {p, last, capNow, measured, dots, labels: () => labelsIn(p).map(([id]) => id).sort()};
+};
+const envelope = drawnFor(f, 0).envelope, laidCap = capHeight(f.viewport.height, envelope[3] - envelope[1]);
+
+it('stands its words at the size laid where every label has room, and measures them at no other size', () => {
+  const {capNow, measured, dots, labels} = wordsFor(1400);
+  expect(labels()).toEqual(['speed-channel', 'speed-healthy', 'wall-thinnest']);
+  expect(capNow()).toBe(laidCap);
+  expect([...new Set(measured)]).toEqual([laidCap]);
+  expect(dots()).toEqual([dotRadius(laidCap), dotRadius(laidCap), dotRadius(laidCap)]);
+});
+
+it('takes the largest smaller size that brings a label with no room back beside the wall: one font for every label, the dots with it, and it holds through the beat', () => {
+  const {p, last, capNow, measured, dots, labels} = wordsFor(1320);
+  expect(labels()).toEqual(['speed-channel', 'speed-healthy', 'wall-thinnest']);
+  expect(capNow()).toBe(laidCap - 3);
+  // Three pixels down is within the floor.
+  expect(capsToTry(laidCap, f.viewport.height).includes(laidCap - 3)).toBe(true);
+  expect(dots()).toEqual([dotRadius(laidCap - 3), dotRadius(laidCap - 3), dotRadius(laidCap - 3)]);
+  // Through the beat nothing is measured again and the font does not move.
+  const before = measured.length, font = p.root.style['--hairline-font'];
+  for (let n = 1; n <= 60; n++) { const raw = drawnFor(f, n / 60), now = last + n * tick; p.send(drawnEvent, {...raw, pictureMs: now, frame: {...raw.frame, timeMs: now}}); expect(p.root.style['--hairline-font']).toBe(font); }
+  expect(measured.length).toBe(before);
+  expect(labels()).toEqual(['speed-channel', 'speed-healthy', 'wall-thinnest']);
+  expect(dots()).toEqual([dotRadius(laidCap - 3), dotRadius(laidCap - 3), dotRadius(laidCap - 3)]);
+});
+
+it('leaves its words at the size laid, and the label hidden, where no size down to the floor brings it back', () => {
+  const {capNow, measured, dots, labels} = wordsFor(1302);
+  expect(labels()).toEqual(['speed-healthy', 'wall-thinnest']);
+  expect(capNow()).toBe(laidCap);
+  // It asked: every size down to the floor was measured, and none under it.
+  expect([...new Set(measured)].sort((a, b) => b - a)).toEqual([laidCap, ...capsToTry(laidCap, f.viewport.height)]);
+  expect(dots()).toEqual([dotRadius(laidCap), dotRadius(laidCap)]);
+});
+
+// Ruling of the lead, 4:32 PM MT, 6 December 2026: "The solver asks the rule of the width as painted, not the rounded
+// one." The layer measures each label's words and rounds the box up to whole pixels; it now hands the solver the width
+// as measured beside it (`Size.painted`), and the rule that words below the heart stand under their own dot is asked of
+// that. Here one label has no room beside a wall and one place under the heart: the place whose box reaches its dot's
+// resting x by a part of a pixel. Stand-in metrics, as above; no reading of the product in a browser.
+import {resolveSpacing} from './solver';
+const underItsDot = (reaches: boolean) => {
+  hairlines.labels = {'FI-4': [{id: 'wall-thinnest', anchor: 'wall-thinnest', value: 'cases.wren.wall.thinnest'}]};
+  const p = page = standIn(f.viewport, true), dotX = f.readout.anchors.find(a => a.id === 'wall-thinnest')!.screen[0];
+  /** At a capital height: the row's slot left of the dot, the whole width that reaches the dot from it, and how far past the dot that box ends. */
+  const at = (cap: number) => {
+    const height = Math.ceil(1.6 * cap), {pitch, clearance} = resolveSpacing({anchors: [{id: 'a', screen: [0, 0], facing: true}], sizes: {a: {width: 1, height}}});
+    const slot = Math.floor((dotX - Math.ceil(6 * 0.75 * cap)) / pitch) * pitch, width = Math.ceil(dotX - slot), past = width - (dotX - slot);
+    // Painted, the words end a part of a pixel short of the dot, or half way between the dot and the box's edge.
+    return {height, slot, width, clearance, painted: reaches ? width - past / 2 : dotX - slot - Math.min(0.4, (1 - past) / 2)};
+  };
+  const laid = at(laidCap);
+  p.body.appendChild(p.make('div', {'data-layout-role': 'chrome'}, [0, 0, f.viewport.width, 64]));
+  p.body.appendChild(p.make('div', {'data-layout-role': 'chrome'}, [0, 1000, f.viewport.width, f.viewport.height]));
+  // A wall hard against the heart's right, and a surface under the heart that closes every slot right of that one.
+  p.body.appendChild(p.make('div', {'data-layout-role': 'main'}, [envelope[2] + 4, 64, f.viewport.width, envelope[3]]));
+  p.body.appendChild(p.make('div', {'data-layout-role': 'chrome'}, [laid.slot + laid.width + laid.clearance + 0.1, envelope[3] + 1, f.viewport.width, 1000]));
+  layer = start(p.root as unknown as HTMLDivElement, p.svg as unknown as SVGSVGElement, p.words as unknown as HTMLDivElement);
+  const capNow = () => Math.round(parseFloat(p.root.style['--hairline-font']) * capRatio), span = p.words.children[0];
+  span.getBoundingClientRect = () => { const m = at(capNow()), width = span.textContent ? m.painted : 0, height = span.textContent ? m.height : 0; return {left: 0, top: 0, right: width, bottom: height, width, height, x: 0, y: 0}; };
+  layer.show('FI-4', fi4.heartState);
+  for (let now = 0; now <= arrivalMs('draw') + 2 * tick; now += tick) picture(p, now);
+  expect(word(p)).toBe('held');
+  const label = p.words.children.find(el => el.getAttribute('data-hairline-part') === 'label');
+  return {laid, dotX, shown: labelsIn(p).map(([id]) => id), left: label ? parseFloat(label.style.left) : null, capNow};
+};
+
+it('stands words under their dot in the one place there is, where the painted words reach the dot', () => {
+  const {laid, dotX, shown, left, capNow} = underItsDot(true);
+  expect(shown).toEqual(['wall-thinnest']);
+  expect(capNow()).toBe(laidCap);
+  expect(left).toBe(laid.slot);
+  // The box reaches the dot and so do the words as painted.
+  expect(laid.slot + laid.painted).toBeGreaterThanOrEqual(dotX);
+  expect(laid.slot + laid.width).toBeGreaterThan(laid.slot + laid.painted);
+});
+
+it('hides the label where only the rounded box reaches the dot and the painted words end short of it', () => {
+  const {laid, dotX, shown} = underItsDot(false);
+  // The same place and the same whole-pixel box; only the width as painted differs.
+  expect(Math.ceil(laid.painted)).toBe(laid.width);
+  expect(laid.slot + laid.width).toBeGreaterThanOrEqual(dotX);
+  expect(laid.slot + laid.painted).toBeLessThan(dotX);
+  expect(shown).toEqual([]);
+});

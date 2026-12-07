@@ -12,6 +12,7 @@
     "test": "vitest run",
     "enginecheck": "node --test src/engine/*.node-test.mjs && node src/engine/cli.mjs check",
     "layoutcheck": "node tools/layoutcheck/cli.mjs",
+    "verify:slabs": "node tools/verify-slab-room.mjs",
     "caps": "node tools/capture.mjs caps",
     "still": "node tools/capture.mjs still",
     "determinism": "node tools/capture.mjs determinism",

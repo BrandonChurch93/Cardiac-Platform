@@ -23,8 +23,12 @@ it('no turned panel is flattened by a focus that is not shown',()=>{
   expect(named(room)).toEqual([]);
   expect(named(home)).toEqual([]);
 });
-it('each turned panel is flat under the pointer and with a shown focus inside, a heading apart',()=>{
+it('FI-4 keeps both signed turns and a shown focus; the legacy rails and story retain their reading pose',async()=>{
+  const {windows,pose}=await import('../app/roomLens.contract');
+  for(const w of windows)for(const side of ['left','right'] as const){
+    const rest=pose(w,side);expect(rest.yaw).toBe(side==='left'?16:-16);
+    expect(pose(w,side,':hover').matrix).toEqual(rest.matrix);expect(pose(w,side,shown).matrix).toEqual(rest.matrix);
+  }
   expect(room).toContain('.leftWing:hover,.leftWing'+shown+'{transform:none}');
-  expect(room).toContain('.layerWing:hover,.layerWing'+shown+',.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing'+shown+'{transform:none}');
   expect(home).toMatch(/\.story:is\(:hover,:has\(:focus-visible:not\(h1,h2\)\)\)\s*\{\s*transform:\s*none;?\s*\}/);
 });

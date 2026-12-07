@@ -20,6 +20,7 @@ import {existsSync,lstatSync,readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 
 export const GATE=[
+  {file:'src/app/verify-findings-rail.mjs',how:'own',why:'the built FI-4 composition at seven wide windows: projected text and whole targets, flat previous/current/next rail, ten rows without scrolling and both filaments entirely on the heart side; non-zero on any failure'},
   {file:'src/app/verify-built-against-dev.mjs',how:'new',why:'the built page against the development server, element for element, every screen at the phone and tablet sizes, each page read once its heart says it is ready; exit 1 on a difference it lists, and where a heart does not say so inside the page\'s bound'},
   {file:'src/app/verify-case-atlas-unavailable.mjs',how:'made',why:'the case list with WebGL off: the cases are still listed and one opens; stops at its first failed assert'},
   {file:'src/app/verify-case-atlas.mjs',how:'own',why:'the case atlas at two sizes in one serial run; stops at its first failed assert'},

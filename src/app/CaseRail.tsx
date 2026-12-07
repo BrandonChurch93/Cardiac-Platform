@@ -2,7 +2,7 @@ import React,{useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} fr
 import {byCode,config,screenPath,type Case} from './routes';
 import {readCaseAtlas,watchCaseAtlas,type AtlasPreview} from '../core/caseAtlasPreview';
 import {followDrawn} from '../core/drawn-time';
-import {beatSignals} from '../world/heart/beat';
+import {beatSignals} from '../world/heart/visitor-beat';
 import {heartHostId} from './sceneControls';
 import {Arrow} from '../ui/chrome';
 import css from '../ui/room.module.css';

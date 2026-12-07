@@ -3,6 +3,7 @@ import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Scree
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
 import {initial,reading,STRUCTURE_SET,STRUCTURE_STATE,type Reading,type Settings} from '../core/structure-measure';
+import {illustrativeBandEnabled} from '../core/illustrative-switch';
 import {approvedPlan} from './caseSession';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport,layerNames,LayerIcon,schematic} from './Wave';
@@ -13,7 +14,7 @@ import {CaseCard,CaseRail} from './CaseRail';
 import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
 import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
-import {arrange,chipRoom,fixed,focusOpened,marker,placeId,raise,settle,type Marker,type Open} from './panelLayout';
+import {arrange,chipRoom,fixed,focusOpened,marker,placeId,raise,settle,waveMinHeight,type Marker,type Open} from './panelLayout';
 import {sentence} from '../ui/glass-text';
 import {useBand} from './useBand';
 import {useSheetFit} from './useSheetFit';
@@ -22,6 +23,8 @@ import followUp from './FollowUpChecks.module.css';
 import structure from './StructureStack.module.css';
 import {CaseReadings,CaseStory,StudyEntrances} from './CaseHome';
 import {useArrive} from './arrive';
+import {RoomAir} from './RoomAir';
+import {useRoomLens} from './roomLens';
 
 type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
 function StructureTools({screen,caseId,glass=false}:{screen:string;caseId:string;glass?:boolean}){
@@ -58,19 +61,24 @@ function StructureTools({screen,caseId,glass=false}:{screen:string;caseId:string
       <p>Chamber-rim point gap tracks the beat. Pause holds it. Not saved to the case.</p></>}
   </Glass>;
 }
-export function RecordPane({screen,patient,layout,toolsElsewhere=false,tail}:{screen:Screen,patient?:Case,layout?:Marker,toolsElsewhere?:boolean,tail?:React.ReactNode}) {
+function CaseRecordActions(){
+  const {book}=useContext(CaseContext);
+  return <>{book.current&&<ReviewLog s={book.current}/>}<a className={css.textLink} href={screenPath('TW-1',demo)}>Review this case’s scan series →</a></>;
+}
+export function RecordPane({screen,patient,layout,toolsElsewhere=false,caseColumn=false,tail}:{screen:Screen,patient?:Case,layout?:Marker,toolsElsewhere?:boolean,caseColumn?:boolean,tail?:React.ReactNode}) {
   const {book}=useContext(CaseContext);
   const {title,rows,note}=record(screen.code,patient);
   const [detail,setDetail]=useState(false),[tab,setTab]=useState(0);
   const options=['Empty','Loading','Interrupted'];
-  if(screen.code==='FI-1'&&patient?.slug===demo.slug)return <section className={css.pane} aria-label={title} {...layout}><CaseReadings rows={rows} patient={patient}>
-    {book.current&&<ReviewLog s={book.current}/>}<a className={css.textLink} href={screenPath('TW-1',demo)}>Review this case’s scan series →</a>
+  if(screen.code==='FI-1'&&patient?.slug===demo.slug)return <section className={css.pane} aria-label={title} {...layout}><CaseReadings rows={rows} patient={patient} column={caseColumn}>
+    {!caseColumn&&<CaseRecordActions/>}
   </CaseReadings>{tail}</section>;
   return <section className={css.pane} aria-label={title} {...layout}>
     {!toolsElsewhere&&patient?.screens.includes(screen.code)&&(screen.code==='FI-9'||screen.code==='FI-10')&&<StructureTools screen={screen.code} caseId={patient.slug}/>}
     <div className={css.instrument}><span className={css.light}/><span>Record / {patient?.patient??screen.name}</span></div>
     <h2>{title}</h2>
     {screen.code==='SY-1'&&note&&<p>{note}</p>}
+    {screen.code==='SY-1'&&illustrativeBandEnabled&&<p>In the Wave view the bright band is illustrative. Its timing follows the simulated channel; its width and path on the heart are not a computed activation front.</p>}
     {screen.code==='PO-3'&&patient?.data!=='card-only'?
       rows.length>0&&<ol className={followUp.checks} role="list" aria-label="Device checks by month" data-follow-up-checks="true">
         {rows.map((r,j)=><li key={j}><span>{r.key}</span>{' '}<strong>{r.value}</strong></li>)}
@@ -121,6 +129,10 @@ const shortQuery=()=>typeof window!=='undefined'&&typeof window.matchMedia==='fu
 const watchShort=(notify:()=>void)=>{const m=shortQuery();m?.addEventListener('change',notify);return()=>m?.removeEventListener('change',notify)};
 const readShort=()=>{const m=shortQuery();return !!m&&!m.matches};
 const useShortWindow=():boolean=>useSyncExternalStore(watchShort,readShort,()=>false);
+const waveQuery=()=>typeof window!=='undefined'&&typeof window.matchMedia==='function'?window.matchMedia('(min-width:'+config.layout.breakpoints.wide+'px) and (min-height:'+waveMinHeight+'px)'):null;
+const watchWave=(notify:()=>void)=>{const q=waveQuery();q?.addEventListener('change',notify);return()=>q?.removeEventListener('change',notify)};
+const readWave=()=>!!waveQuery()?.matches,noWave=()=>false,idle=()=>()=>{};
+const useStandingWaveSize=(eligible:boolean)=>useSyncExternalStore(eligible?watchWave:idle,eligible?readWave:noWave,noWave);
 export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previousStage}:Props) {
   const available=p?screens.filter(x=>p.screens.includes(x.code)):screens.filter(x=>!x.case);
   const stage=(g:string)=>config.groups.find(x=>x.code===g)?.lights;
@@ -141,9 +153,11 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const [stack,setStack]=useState<Open[]>(isList?[{id:board.id,kind:'main'}]:[{id:left.id,kind:'supporting'},{id:right.id,kind:'main'}]);
   // Chips this screen always shows: Demo data, and the working-copy summary on the demo case.
   const tools=p?.slug===demo.slug&&!dockedTools;
-  const band=useBand(),short=useShortWindow(),[wings,setWings]=useState<HTMLDivElement|null>(null);
+  const normalBand=useBand(),waveSize=useStandingWaveSize(wave),compactWave=waveSize&&normalBand==='medium';
+  const band=compactWave?'wide':normalBand,short=useShortWindow(),[wings,setWings]=useState<HTMLDivElement|null>(null);
   useSheetFit(wings,band==='sheet');
-  useWingFit(wings,wave);
+  const standingWave=wave&&band==='wide';
+  useRoomLens(wings,standingWave);
   useWingFit(wings,band==='wide'&&!wave&&!isList&&!(working&&s.code==='HO-2'));
   const {panels,chips,closed}=arrange(stack,band,config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
   useEffect(()=>{if(closed.length)setStack(open=>settle(open,closed))},[closed.map(c=>c.id).join()]);
@@ -195,13 +209,13 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // A folded panel's chip says its panel is closed and names the place the panel opens
   // in; that place carries the name as its id while the panel is open.
   const folds=chips.map(c=><button key={c.id} className={css.fold} {...marker(c)} aria-expanded={false} aria-controls={placeId(c.id)} onClick={()=>{pressed.current=c.id;setStack(raise(stack,c.id))}}>{(c.id===left.id?left:right).name} <span aria-hidden="true">+</span></button>);
-  const title=<><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'}</div>
-      <h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1></>;
-  const links=!isList&&<div className={css.workflow}><a className={css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
-        <a className={css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>;
+  const heading=<h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1>;
+  const title=<><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'}</div>{heading}</>;
+  const links=!isList&&<div className={css.workflow}><a className={standingWave?undefined:css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
+        {standingWave&&heading}<a className={standingWave?undefined:css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>;
   // The open main panel's place carries the heading and the foot, outside the panel's
   // own section; with one panel open, that one's place does.
-  const panelHead=<div className={css.panelHead}>{title}{p&&<small>{p.procedure} · {p.status}</small>}</div>;
+  const panelHead=!standingWave&&<div className={css.panelHead}>{title}{p&&<small>{p.procedure} · {p.status}</small>}</div>;
   // At medium (the lead's rulings of 9:31 and 9:36 PM MT, 4 December 2026) the foot's four
   // items stand, in the markup and in the same order, first in the row under the top line,
   // before the fold chips and ending against them, and the panel has no foot. At wide the
@@ -211,36 +225,39 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // that scrolls in that panel: the working copy, then Model limits last. The foot keeps the screen's two links. At 940
   // and above, in the medium room and where the panel is folded, the foot is as it was.
   const copy=tools&&<SessionTools screen={s} inPanel={!footInRow}/>;
-  const explainsInPane=band==='wide'&&short&&!isList&&!!rightShown;
+  const caseHome=s.code==='FI-1'&&p?.slug===demo.slug&&band==='wide';
+  const explainsInPane=band==='wide'&&short&&!standingWave&&!caseHome&&!isList&&!!rightShown;
   const footItems=<>{links}{!explainsInPane&&limits}{!explainsInPane&&copy}</>;
   const tail=explainsInPane?<>{copy}{needsLimits&&<a className={css.limitsLink} data-pane-limits="true" href={screenPath('SY-1',p)}>Model limits</a>}</>:undefined;
-  const panelFoot=footInRow?undefined:<div className={css.panelFoot}>{footItems}</div>;
+  const panelFoot=footInRow||standingWave||caseHome?undefined:<div className={css.panelFoot}>{footItems}</div>;
   const onLeft=!rightShown,leftHead=onLeft?panelHead:undefined,leftFoot=onLeft?panelFoot:undefined;
-  const caseHome=s.code==='FI-1'&&p?.slug===demo.slug&&band==='wide';
   const leftCaliper=s.code==='FI-10'&&band==='wide'&&!!leftShown&&!!rightShown&&p?.screens.includes(s.code);
   const viewLinks=groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>);
   const viewList=<div className={css.navList} data-structure-links={leftCaliper||undefined}>{leftCaliper?<div>{viewLinks}</div>:viewLinks}</div>;
   const viewsPane=leftShown&&<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown} data-room-glass={caseHome?undefined:'left'}>{leftHead}{caseHome?<CaseStory patient={p!}>{viewList}</CaseStory>:s.code==='HO-2'&&p?.slug===demo.slug&&rightShown?<details data-sheet-nav="true"><summary>Handoff views</summary>{viewList}</details>:<><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>{viewList}</>}
     {leftFoot}</aside>;
+  const identity=<div className={css.context}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>;
   return <>
     <header className={css.topline} data-room="true" {...fixed('chrome')}><Mark/>{stages}
       {views}
-      <div className={css.context}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>
+      {standingWave&&p?<div data-slab-identity=""><small data-slab-status="">{p.procedure} · {p.status}</small>{identity}</div>:identity}
       {index}
       {(footInRow||folds.length>0)&&<div className={css.folds}>{footInRow&&<div className={css.footRow}>{footItems}</div>}{folds}</div>}
     </header>
-    <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true">
+    <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true" data-slab-room={standingWave||undefined} data-compact-wave={compactWave||undefined}>
       {isList?<><div className={css.directoryStage}><Stage mark useSlot={slot} code={s.code} state={s.heartState}/></div>
         {boardShown&&<div className={css.caseBoard} id={placeId(board.id)} data-panel-place="true" data-pointer-glass="true" {...boardShown} data-room-glass="board">{panelHead}<Cases key={s.code} find={s.code==='IN-3'} play={play}/></div>}</>:
       <div className={css.wings} ref={setWings} data-case-home={caseHome||undefined}>
-        {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...(onLeft?leftShown:{})}>{leftHead}<Layers layout={onLeft?undefined:leftShown}/>{leftFoot}</div>:leftCaliper?
+        {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-slab={standingWave?'left':undefined} data-panel-place={onLeft?'true':undefined} {...(onLeft?leftShown:{})}>{leftHead}<Layers layout={onLeft?undefined:leftShown}/>{leftFoot}</div>:leftCaliper?
           <div className={structure.stack} data-structure-stack="true">{viewsPane}<StructureTools screen={s.code} caseId={p!.slug} glass/></div>:viewsPane)}
         <Stage mark useSlot={slot} code={s.code} state={s.heartState}/>
-        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true" {...rightShown} data-room-glass={wave||caseHome||(working&&s.code==='HO-2')?undefined:'right'}>{panelHead}{wave?<Findings patient={p!} tail={tail}/>:working?<SessionPanel screen={s} headed tail={tail}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} toolsElsewhere={leftCaliper} tail={tail}/>}{panelFoot}</div>}
+        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true" data-slab={standingWave?'right':undefined} {...rightShown} data-room-glass={wave||caseHome||(working&&s.code==='HO-2')?undefined:'right'}>{panelHead}{wave?<Findings patient={p!} tail={tail}/>:working?<SessionPanel screen={s} headed tail={tail}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} caseColumn={caseHome} toolsElsewhere={leftCaliper} tail={tail}/>}{panelFoot}</div>}
         {caseHome&&<StudyEntrances patient={p!}/>}
       </div>}
-      {wave?<WaveTransport/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
+      {caseHome&&<section aria-label="Case actions" data-case-utilities=""><CaseRecordActions/>{links}{limits}{copy}</section>}
+      {wave?<WaveTransport rail={standingWave?{links,copy}:undefined}/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
     </main>
     <footer className={css.bottomline} {...fixed('chrome')}><span><i/> {p?<>Invented case <b>/</b> {p.id}</>:'Demo workspace'}</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
+    {standingWave&&<RoomAir/>}
   </>;
 }

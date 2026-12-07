@@ -1,3 +1,5 @@
+import {illustrativeBandEnabled} from './illustrative-switch';
+
 /** Resolve the visitor's linear scene before applying its ordinary grade. The
  * canvas box, camera, tone, exposure and highlight bloom keep their own scale.
  * The native-size path below still serves the earlier coverage treatment. */
@@ -6,7 +8,9 @@ uniform sampler2D frameMap;
 uniform vec2 texel;
 uniform float edgeEnabled;
 uniform float contourEnabled;
-uniform vec2 sourcePx;
+uniform vec2 sourcePx;${illustrativeBandEnabled?`
+uniform sampler2D studyHalo;
+uniform float studyHaloOn;`:''}
 varying vec2 vUv;
 vec4 areaSample(){
   // Integrate only this output pixel's rectangular footprint. Each axis covers
@@ -97,5 +101,10 @@ void main(){
   #include <colorspace_fragment>
   // The compositor takes premultiplied display RGB. Grade the covered tissue
   // first, then apply its area; applying alpha in linear space brightens rims.
-  if(resolved)gl_FragColor.rgb*=a;
+  if(resolved)gl_FragColor.rgb*=a;${illustrativeBandEnabled?`
+  if(studyHaloOn>.5){
+    float air=(1.-exp(-1.9*texture2D(studyHalo,vUv).r))*(1.-.94*a);
+    gl_FragColor.rgb+=air*vec3(1.,.43,.07);
+    gl_FragColor.a+=(1.-gl_FragColor.a)*air;
+  }`:''}
 }`;

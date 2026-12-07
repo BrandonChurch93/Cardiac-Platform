@@ -11,6 +11,9 @@ export type Caps={main:number,supporting:number};
 export type Marker={'data-layout-role':Role,'data-layout-opened'?:number};
 
 export type Breakpoints={wide:number,medium:number,wideMinHeight:number};
+// Lead, 6 December 2026, 3:17 PM MT: only FI-4/Wren can stand short.
+// The film input pins the whole config; the Node smoke reads this one declaration.
+export const waveMinHeight=700;
 // A window at least breakpoints.wide across but shorter than breakpoints.wideMinHeight takes
 // the medium band (the lead's order of 10:20 PM MT, 4 December 2026). Where no height is
 // known, as in the first document, the width alone decides.

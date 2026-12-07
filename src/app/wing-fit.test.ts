@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {parse,type AtRule,type Rule} from 'postcss';
 import {expect,it} from 'vitest';
 import config from '../../config/showcase.json';
+import {waveMinHeight} from './panelLayout';
 import {tellWing,wingDepthVar,wingMost,wingMostVar,wingTurnDeg,wingWidth,wingWidthVar,type Wing} from './wingFit';
 
 // The lead's terms for the wings of a wave screen (script 3, 5 December 2026): a wing's far edge
@@ -11,6 +12,7 @@ import {tellWing,wingDepthVar,wingMost,wingMostVar,wingTurnDeg,wingWidth,wingWid
 const [least,most]=config.layout.panel.farEdgeRatio;
 const wide=`(min-width:${config.layout.breakpoints.wide}px)and(min-height:${config.layout.breakpoints.wideMinHeight}px)`;
 const text=readFileSync('src/ui/room.module.css','utf8'),sheet=parse(text);
+const waveRoom=`(min-width:${config.layout.breakpoints.wide}px)and(min-height:${waveMinHeight}px)`;
 const flat=(s:string)=>s.replace(/\s+/g,'');
 const pick=(selector:string,media:string|null)=>{
   const found:Record<string,string>[]=[];
@@ -67,43 +69,35 @@ it('gives the width with the wing\'s transition off, so the wing is not seen swi
   expect(left.log).toEqual(['transition=none','--wing-width=265px','-transition']);
 });
 
-it('turns both wings of a wave screen by one rule, a share of the wing\'s own width',()=>{
-  const turn='perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*12deg))';
-  for(const selector of ['.layerWing','.workmain[data-wave] .rightWing']){
-    // One transform at wide, the same for both; no other anywhere but the lift under the pointer or the focus.
-    expect(all(selector,wide,'transform').map(flat),selector).toEqual([flat(turn)]);
-    expect(all(selector,null,'transform'),selector).toEqual([]);
-    expect(all(selector,wide,'transition'),selector).toEqual(['transform var(--snap) var(--ease)']);
+it('one calibrated lens turns both FI-4 slabs ±16 about the outer hinges on the measured stage horizon; hover/focus keep that matrix',async()=>{
+  const {pose,windows}=await import('./roomLens.contract');
+  for(const w of windows)for(const side of ['left','right'] as const){
+    const rest=pose(w,side);
+    expect(rest.yaw).toBe(side==='left'?16:-16);expect(rest.pivot).toBe(side==='left'?'0%':'100%');
+    expect(rest.horizon).toBe(w.horizon);expect(rest.local).toBe(w.horizon-w.top);
+    expect(rest.d).toBeCloseTo(w.d,3);expect(rest.matrix[2]).not.toBe(0);
+    for(const state of [':hover',':has(:focus-visible:not(h1,h2))'])expect(pose(w,side,state)).toEqual(rest);
   }
-  // No width is guessed: the property has no fallback, so the turn has no value and the wing lies flat where none is written.
-  expect(text).not.toMatch(/var\(--wing-width\s*,/);
-  expect(text.match(/--wing-width/g)).toHaveLength(1);
-  // Each wing turns inward about its outer edge.
-  expect(all('.layerWing',wide,'--wing-side')).toEqual(['1']);expect(all('.layerWing',wide,'transform-origin')).toEqual(['left center']);
-  expect(all('.workmain[data-wave] .rightWing',wide,'--wing-side')).toEqual(['-1']);expect(all('.workmain[data-wave] .rightWing',wide,'transform-origin')).toEqual(['right center']);
-  // Lifted flat under the pointer and with the focus inside, as before.
-  for(const selector of ['.layerWing:hover','.layerWing:has(:focus-visible:not(h1,h2))','.workmain[data-wave] .rightWing:hover','.workmain[data-wave] .rightWing:has(:focus-visible:not(h1,h2))'])
-    expect(all(selector,wide,'transform'),selector).toEqual(['none']);
+  expect(all('.workmain[data-slab-room] [data-slab]',null,'transform')).toEqual([]);
+  expect(text).not.toMatch(/var\(--slab-lens\s*,/);
 });
 
-it('keeps the share in one custom property, and the far edge within the limit by the sheet\'s own figures',()=>{
-  const depth=all('.workmain[data-wave] .wings',wide,'--wing-depth');
-  expect(depth).toHaveLength(1);
-  expect(text.match(/--wing-depth\s*:/g)).toHaveLength(1);
-  const share=Number(depth[0]);
-  expect(Number.isFinite(share)&&share>0,depth[0]).toBe(true);
-  // A wing W wide, turned 12 degrees about one edge at a depth of share*W, shows its far edge at
-  // 1/(1+sin(12 deg)/share) of its near edge, whatever W is.
-  const ratio=1/(1+Math.sin(12*Math.PI/180)/share);
-  expect(ratio).toBeGreaterThanOrEqual(least);expect(ratio).toBeLessThanOrEqual(most);
+it('one shared calibrated distance keeps the actual ±16 far-edge ratios inside both kit bounds at every wide receipt',async()=>{
+  const {pose,windows}=await import('./roomLens.contract');
+  expect([least,most]).toEqual([.85,.92]);
+  for(const w of windows){
+    const l=pose(w,'left'),r=pose(w,'right');
+    expect(l.d).toBe(r.d);expect(l.d).toBeCloseTo(w.d,3);
+    for(const q of [l,r]){expect(q.ratio).toBeGreaterThanOrEqual(least);expect(q.ratio).toBeLessThanOrEqual(most)}
+  }
+  const hook=readFileSync('src/app/roomLens.ts','utf8');
+  expect(hook).toMatch(/const distance=Math\.max\(\.\.\.measures\.map/);expect(hook).toContain("put(el,'--slab-lens',distance)");
 });
 
-it('measures the wings of a wave screen in the row that holds them, before the first picture',()=>{
-  const hook=readFileSync('src/app/wingFit.ts','utf8'),room=readFileSync('src/app/Workspace.tsx','utf8');
-  // In the commit that mounts the row, as the sheet's lengths are written; again when a wing changes size or the row's parts change.
-  expect(hook).toMatch(/useLayoutEffect\(/);
-  expect(hook).toMatch(/new ResizeObserver\(/);expect(hook).toMatch(/new MutationObserver\(/);
-  expect(room).toMatch(/useWingFit\(wings,wave\)/);
+it('FI-4 measures both slabs and the stage before paint and on resize or remount',()=>{
+  const hook=readFileSync('src/app/roomLens.ts','utf8'),room=readFileSync('src/app/Workspace.tsx','utf8');
+  expect(room).toContain("const standingWave=wave&&band==='wide';");expect(room).toContain('useRoomLens(wings,standingWave);');
+  for(const term of ['useLayoutEffect(','new ResizeObserver(','new MutationObserver(',':scope>[data-slab]',"row.querySelector('#priorbeat-heart canvas')",'levelHorizon(c.top,c.height)','ro?.observe(c)','ro?.observe(row)','ro?.observe(el)','bind();window.addEventListener(\'resize\',fit)'])expect(hook).toContain(term);
 });
 
 // The lead's ruling (5 December 2026, 8:26): a wing never stands taller than its text can bear.
@@ -113,11 +107,12 @@ it('measures the wings of a wave screen in the row that holds them, before the f
 // greatest height the wing does not grow: it keeps it, centred on the row's middle, and what
 // does not fit scrolls inside it as before.
 const rad=Math.PI/180,limit=config.layout.text.maxSlantDeg;
-const sheetDepth=()=>Number(all('.workmain[data-wave] .wings',wide,'--wing-depth')[0]);
+const sheetDepth=()=>{const found=all('.workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings',wide,'--wing-depth');
+  expect(found,'one production legacy right-wing depth is required').toHaveLength(1);return Number(found[0])};
 // The slant of a line whose box reaches `fromMiddle` px from the middle of a wing `laid` px wide.
 const slantDeg=(fromMiddle:number,laid:number,depth:number)=>Math.atan(fromMiddle*Math.tan(wingTurnDeg*rad)/(depth*laid))/rad;
-// The right wing of FI-4 at a window 1440 px wide, as read from the build: 332 px laid wide; its
-// own edge is the sheet's 1 px of border and clamp(15px,1.6vw,30px) of padding, where no text is.
+// The right wing FI-4 had before the slab at 1440 wide: keep its 332 px width
+// and its 1 px border plus 1.6vw padding as the legacy rule's measured fixture.
 const laid1440=332,edge1440=1+1440*.016;
 
 it('gives a wing a greatest height: the reach of the limit on each side of its middle, and its own edge',()=>{
@@ -168,21 +163,20 @@ it('tells a wing its greatest height with its width, and takes both away togethe
   expect([...right.held.keys()]).toEqual([]);
 });
 
-it('caps both wings of a wave screen by that height in the sheet, and by the row where none is written',()=>{
-  const selector='.workmain[data-wave][data-room]>.wings>.layerWing,.workmain[data-wave][data-room]>.wings>.rightWing';
-  const rules=pick('.workmain[data-wave][data-room]>.wings>.layerWing',wide);
-  expect(rules).toEqual(pick('.workmain[data-wave][data-room]>.wings>.rightWing',wide));
-  expect(rules.map(d=>flat(d['max-height']??'')),selector).toEqual(['min(100%,var(--wing-most,100%))']);
-  expect(text.match(/--wing-most/g)).toHaveLength(1);
-  // The row sets its wings on its middle, so a wing that keeps its greatest height stands centred.
+it('bounds both slab ports by their row and both signed text slopes by the kit limit at their measured hinges',async()=>{
+  const {pose,windows}=await import('./roomLens.contract');
+  expect(all('[data-slab-room][data-wave] [data-slab]',waveRoom,'height')).toEqual(['61svh']);
+  expect(all('[data-slab-room][data-wave] [data-slab]',waveRoom,'max-height')).toEqual(['min(calc(100% - 2svh),var(--slab-high,100%))']);
   expect(all('.wings',null,'align-items')).toEqual(['center']);
-  // The turn the function reckons with is the sheet's own.
-  for(const s of ['.layerWing','.workmain[data-wave] .rightWing'])
-    expect(all(s,wide,'transform').map(flat),s).toEqual([flat(`perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*${wingTurnDeg}deg))`)]);
-  // The limit is read from the kit, and the hook reads the depth the sheet holds; no product import from tools.
-  const hook=readFileSync('src/app/wingFit.ts','utf8');
-  expect(hook).toMatch(/config\.layout\.text\.maxSlantDeg/);
-  expect(wingDepthVar).toBe('--wing-depth');expect(hook).toMatch(/getPropertyValue\(wingDepthVar\)/);
+  expect(config.layout.text.maxSlantDeg).toBe(6);
+  for(const w of windows)for(const side of ['left','right'] as const){
+    const q=pose(w,side);expect(q.d).toBeCloseTo(w.d,3);expect(q.local).toBeCloseTo(w.horizon-w.top,5);
+    expect(w.bottom-w.top).toBeCloseTo(.61*w.height,1);
+    expect(q.slopes[0]*q.slopes[1]).toBeLessThan(0);
+    for(const angle of q.slopes)expect(Math.abs(angle)).toBeLessThanOrEqual(config.layout.text.maxSlantDeg);
+    expect(Math.max(...q.slopes.map(Math.abs))).toBeCloseTo(5.85,3);
+  }
+  const hook=readFileSync('src/app/roomLens.ts','utf8');expect(hook).toContain('config.layout.text.maxSlantDeg');
   expect(hook).not.toMatch(/from\s*'[^']*tools\//);
 });
 

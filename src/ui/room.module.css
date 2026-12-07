@@ -240,23 +240,19 @@
   .workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}
   .workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}
   .workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr)}
-  /* The same hinge for a record, a working panel and the Wave reference.
-     The one-page paper plan stays flat. No measured width means no turn. */
-  .workmain[data-wave] .wings,.workmain[data-room]:not([data-screen="HO-2"])>.wings{--wing-depth:2.27}
+  /* Legacy non-Wave rooms retain their earlier right hinge until their own review. */
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings{--wing-depth:2.27}
   /* The wing turns under its own lens. A second lens on the row would force
      a shorter reading pane. No right wing, no change to the row. */
   .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings:has(>.rightWing){perspective:none}
-  .layerWing{--wing-side:1;transform-origin:left center}
-  .workmain[data-wave] .rightWing,.workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing{--wing-side:-1;transform-origin:right center}
-  .layerWing,.workmain[data-wave] .rightWing,.workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing{
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing{--wing-side:-1;transform-origin:right center}
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing{
     transform:perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*12deg));
     transition:transform var(--snap) var(--ease)
   }
-  .layerWing:hover,.layerWing:has(:focus-visible:not(h1,h2)),.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:has(:focus-visible:not(h1,h2)){transform:none}
-  .workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing:hover,
-  .workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transform:none}
-  .workmain[data-wave][data-room]>.wings>.layerWing,.workmain[data-wave][data-room]>.wings>.rightWing,
-  .workmain[data-room]:not([data-screen="HO-2"])>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:hover,
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transform:none}
+  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}
   .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transition:none}
   /* At the far edge a laid-out target can lose height to the turn.
      Reserve the kit's worst permitted ratio, in newly turned panels only. */
@@ -489,8 +485,8 @@
 .topline[data-room] .viewBar a{align-self:stretch;position:relative;border:0}
 .topline[data-room] .viewBar a[aria-current]:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent)}
 .topline[data-room] .indexButton{margin-left:0}
-.topline>.context{position:static;margin-left:auto;padding:0;min-height:0!important;gap:clamp(12px,1.4vw,28px);background:none!important;pointer-events:auto!important;white-space:nowrap;justify-content:flex-end}
-.topline>.context>span:first-child{color:var(--ink)}
+.topline>.context,.topline [data-slab-identity]>.context{position:static;margin-left:auto;padding:0;min-height:0!important;gap:clamp(12px,1.4vw,28px);background:none!important;pointer-events:auto!important;white-space:nowrap;justify-content:flex-end}
+.topline>.context>span:first-child,.topline [data-slab-identity]>.context>span:first-child{color:var(--ink)}
 .folds{position:absolute;top:100%;right:clamp(20px,3.8vw,82px);display:flex;gap:8px;z-index:1}
 .folds .fold{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding-inline:8px;color:var(--ink);font-size:max(clamp(13px,.9vw,16px),var(--text-min))}
 /* Nothing in the top line passes the right margin at any width from 1024 px. From
@@ -517,6 +513,69 @@
 .panelFoot .workflow{flex-wrap:wrap;column-gap:8px;padding-top:10px}
 .panelFoot .limitsLink{display:inline-flex;align-items:center;justify-self:end;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
 .panelFoot>details{margin-top:8px}
+@media(min-width:1440px) and (min-height:840px){
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead{
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .55em;margin:0;line-height:1.05
+  }
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead>.eyebrow{flex-basis:100%}
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead h1{font-size:max(var(--text-min),1.6svh);line-height:1.15;letter-spacing:-.02em;margin:0}
+  .workmain[data-room] [data-case-home]>.rightWing>.panelHead small{margin:0}
+  .workmain[data-room] [data-case-home]>.rightWing>.pane{flex:none;overflow:visible}
+  .workmain[data-room] [data-case-home]>.rightWing .instrument{font-size:max(12px,var(--text-min));line-height:1.05}
+  /* Preserve the route heading, context and findings heading in the
+     accessibility tree; the bare visible column starts with its first fact. */
+  .workmain[data-room] [data-case-home]>.rightWing :is(.panelHead,.instrument,h2){
+    position:absolute;inset:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;border:0
+  }
+  .workmain[data-room] [data-case-home]>.rightWing [data-case-readings]{margin-top:0!important}
+  .workmain[data-room] [data-case-home]>.rightWing [data-case-reading]:hover{background:none}
+  .workmain[data-room]>[data-case-utilities]{
+    position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:clamp(12px,1.5vw,36px);
+    min-height:var(--touch);border-top:1px solid var(--line);font-size:max(14px,var(--text-min));color:var(--muted)
+  }
+  [data-case-utilities]>.textLink{border:0!important;width:auto;color:var(--muted)!important;margin:0}
+  [data-case-utilities]>.workflow{flex:none;gap:clamp(12px,1.4vw,32px);padding:0}
+  [data-case-utilities]>.limitsLink{display:inline-flex;align-items:center;margin-inline-start:auto}
+  [data-case-utilities]>details{margin:0;border:0}
+  [data-case-utilities]>details>summary{display:list-item;align-content:center;min-height:var(--touch);padding:0;cursor:pointer}
+  [data-case-utilities]>details[open]{
+    position:absolute;bottom:0;right:0;z-index:2;width:min(52ch,48vw);border:1px solid var(--line);
+    border-radius:8px;background:var(--bg);padding:12px 18px
+  }
+  [data-case-utilities]>details[open]:first-child{left:0;right:auto}
+  /* Same controls and document order; the compact beat and case actions share
+     one physical row. The 800px ceiling stays below BeatLine's wide container. */
+  .surface>.workmain[data-room]:has(>[data-case-utilities]){
+    --case-foot:var(--touch);--canvas-last:calc(round(5.35svh,1px) + round(-14svh,1px) + round(98svh,1px));
+    --case-word-h:1.07em;
+    --case-lane-start:calc(round(5.35svh,1px) + round(round(79.6svh,1px) * .932,1px) * .96);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(31vw,800px));
+    grid-template-rows:minmax(0,1fr) var(--touch);column-gap:clamp(12px,1.4vw,32px)
+  }
+  .workmain[data-room]:has(>[data-case-utilities])>.wings{grid-area:1/1/2/-1}
+  .surface>.workmain[data-room]:has(>[data-case-utilities])>[data-case-home]>nav[data-case-entrance-band]{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch;
+    min-height:0;height:calc(var(--canvas-last) - var(--case-lane-start) + var(--case-word-h));padding:0;
+    margin-bottom:max(0px,calc(100svh - var(--case-foot) - var(--canvas-last) - var(--case-word-h)))
+  }
+  [data-case-home]>[data-case-entrance-band]>a[data-finding-link]{align-self:stretch;justify-self:stretch;line-height:var(--case-word-h)}
+  .surface>.workmain[data-room]>[data-case-home]>.stage{
+    --case-aperture:canvas;overflow:visible;clip-path:inset(0 0 calc(100% - round(-14svh,1px) - round(98svh,1px)) 0)
+  }
+  .workmain[data-room]>[data-case-utilities]{grid-area:2/1;min-width:0;gap:clamp(8px,1vw,24px);border:0;white-space:nowrap}
+  [data-case-utilities]>.workflow>.next{padding-block:0;height:var(--touch)}
+  .workmain[data-room]>[data-case-utilities]+.beatRow{grid-area:2/2;height:var(--touch);min-width:0}
+  .workmain[data-room]>[data-case-utilities]+.beatRow>[data-beat-line]{border:0;padding:0;margin:0}
+}
+@media(min-width:1440px) and (min-height:840px) and (max-aspect-ratio:1.3){
+  .surface>.workmain[data-room]:has(>[data-case-utilities]){
+    --case-foot:calc(2 * var(--touch));--case-word-h:max(24px,calc(1.45 * var(--text-min)));
+    grid-template-rows:minmax(0,1fr) var(--touch) var(--touch)
+  }
+  .surface>.workmain[data-room]>[data-case-home]>nav[data-case-entrance-band]{font-size:max(16px,var(--text-min))}
+  .workmain[data-room]>[data-case-utilities]{grid-area:2/1/3/-1}
+  .workmain[data-room]>[data-case-utilities]+.beatRow{grid-area:3/1/4/-1;justify-self:center;width:min(72vw,800px)}
+}
 /* At medium the foot's items stand first in the row under the top line (.folds), one
    touch high, on one line; the row ends at the right with the fold chips. */
 .footRow{display:flex;align-items:flex-start;gap:8px}
@@ -696,19 +755,7 @@
     overflow:visible;pointer-events:none;z-index:-1;fill:none;stroke:#e6d9c3;stroke-width:1.15px;
   }
 }
-@media(min-width:1440px) and (min-height:840px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing){
-    scale:1;transition-property:transform,scale;transition-duration:var(--wing-back,var(--snap));
-    transition-timing-function:var(--wing-back-curve,var(--ease));
-  }
-  .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing):hover{
-    scale:var(--wing-forward,1);transition-delay:var(--wing-dwell,0ms);
-    transition-duration:var(--wing-arrive,var(--snap));transition-timing-function:var(--wing-arrive-curve,var(--ease));
-  }
-  .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing):has(:focus-visible){
-    scale:1;transition:none;
-  }
-}
+/* No travel on hover or focus: feedback belongs to the glass edge, not its pose. */
 @media(min-width:1440px) and (min-height:840px) and (prefers-reduced-motion:reduce){
   .workmain[data-room][data-wave]>.wings>:is(.layerWing,.rightWing){scale:none}
   .workmain[data-room][data-wave] :is(.layers,.rightWing[data-panel-place])::before{
@@ -806,6 +853,167 @@
 }
 :global(html[data-reduced-motion]) .product .rightWing dl>div,:global(html[data-reduced-motion]) .product :is(.topline,[data-phone-head]) .demo::before{
   transition:background-color var(--control-fade) linear,border-color var(--control-fade) linear!important
+}
+/* Mirrored glass, stage one: only the standing Wave room. */
+@media(min-width:1440px) and (min-height:700px){
+  .surface:has(>[data-room-air]),.workmain[data-slab-room]{isolation:isolate}
+  .workmain[data-slab-room] [data-slab]{--slab-sign:1;--slab-pivot:0%;--slab-near:100%;--slab-away:0%}
+  .workmain[data-slab-room] [data-slab="right"]{--slab-sign:-1;--slab-pivot:100%;--slab-near:0%;--slab-away:100%}
+  .workmain[data-slab-room] [data-slab],
+  .workmain[data-slab-room] [data-slab]:hover,
+  .workmain[data-slab-room] [data-slab]:has(:focus-visible:not(h1,h2)){transform-origin:var(--slab-pivot) var(--slab-hinge);
+    transform:perspective(var(--slab-lens)) rotateY(calc(var(--slab-sign)*16deg));}
+  [data-slab-room] :is(.layers,[data-slab="right"]){
+    --slab-cut:115deg;--slab-lip:-1px;
+    position:relative;isolation:isolate;
+    border:1px solid #d5ccbf8f!important;border-radius:clamp(12px,.9vw,20px)!important;
+    background:
+      radial-gradient(ellipse 3% 35% at var(--slab-near) 61%,#ffb1747a,transparent),
+      radial-gradient(ellipse 9% 62% at var(--slab-near) 65%,#f28a4033,transparent),
+      radial-gradient(ellipse 28% 42% at var(--slab-away) 0%,#e5e9f01a,transparent),
+      linear-gradient(var(--slab-cut),#9e9aa819 0%,#a7a5b406 15%,#26212a1a 29%,#100e1433 62%,#65575515 88%,#dac5a71d),
+      #18151a48!important;
+    backdrop-filter:blur(8px) saturate(.8)!important;
+    box-shadow:inset 0 1px 1px #fff7e6a8,inset 0 -1px 1px #b19d8a85,
+      inset calc(var(--slab-lip)*2) 0 2px #ffd5a68c,inset calc(var(--slab-lip)*6) 0 5px #e6ac7442,
+      inset 0 0 0 4px #d2c9bc10,inset 0 0 12px #fff6d908,
+      calc(var(--slab-lip)*-1) 1px 0 #362f32,calc(var(--slab-lip)*-3) 2px 0 #80736a,
+      calc(var(--slab-lip)*-5) 3px 0 #64594e,calc(var(--slab-lip)*-7) 4px 1px #2c2624,0 13px 15px -15px #000!important;
+  }
+  [data-slab-room] [data-slab="right"]{--slab-cut:245deg;--slab-lip:1px}
+  [data-slab-room] :is(.layers,[data-slab="right"])::before{
+    content:""!important;display:block!important;position:absolute;inset:-1px!important;pointer-events:none;
+    border-radius:inherit;padding:2px!important;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+    background:radial-gradient(ellipse 27% 28% at var(--slab-away) 1%,#fffdf3 0%,#fff4dabb 18%,transparent 80%),
+      radial-gradient(ellipse 19% 46% at var(--slab-near) 62%,#ffd1a0 0%,#ff9d59d9 24%,transparent 92%),
+      radial-gradient(ellipse 30% 20% at var(--slab-near) 100%,#ffebc5dd,transparent 94%),
+      linear-gradient(var(--slab-cut),#efe9ec55,transparent 34% 64%,#dedde84a)!important;
+  }
+  [data-slab-room] [data-slab] :is(button,a[href],summary,select,input:not([type=hidden])){
+    min-height:calc(var(--touch) / .85)!important;
+  }
+  .workmain[data-slab-room][data-wave]>.wings{
+    margin-inline-end:-1.1vw;
+    grid-template-columns:minmax(0,min(23.45vw,542px)) minmax(0,1fr) minmax(0,27.5vw);
+  }
+  [data-slab-room][data-wave] [data-slab]{
+    height:61svh!important;max-height:min(calc(100% - 2svh),var(--slab-high,100%))!important;margin-bottom:15svh;
+    position:relative;top:var(--slab-offset,0px);
+  }
+  [data-slab-room][data-wave] [data-slab="right"]{
+    /* Near 16:10 the right-hand channel speed needs more air. Taper
+       the inner cut, not the outer hinge, and retain the full track on
+       either side of this aspect range. No label size is assumed here. */
+    justify-self:end;inline-size:calc(100% - clamp(0px,min(100svh - 59vw,65vw - 100svh),2.25vw));
+    padding:clamp(11px,1.3svh,19px) clamp(17px,1.38vw,29px)!important
+  }
+  [data-slab-room][data-wave] [data-slab="left"]>section{height:100%;display:flex;flex-direction:column}
+  [data-slab-room][data-wave] [data-slab="left"] h2+div{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));flex:1}
+  [data-slab-room][data-wave] .layers{padding:clamp(20px,1.55vw,32px)!important}
+  [data-slab-room][data-wave] .layers h2+div>*{min-height:calc(var(--touch) / .85)!important}
+  [data-slab-room][data-wave] .layers h2{
+    font-size:clamp(28px,2.1vw,43px);letter-spacing:-.04em;margin-block:6px 12px;
+  }
+  [data-slab-room][data-wave] .findings>.instrument{display:none}
+  .workmain[data-slab-room] [data-slab="right"]>.findings{
+    flex:1;display:flex;flex-flow:column nowrap;justify-content:center;min-height:0;overflow:visible
+  }
+  .workmain[data-slab-room][data-wave] .findings h2{flex:none;padding:.2em 0 .1em;margin:0;font-size:max(3.35svh,26px,var(--text-min));line-height:1.04}
+  .workmain[data-slab-room][data-wave] .findings dl{margin:0;flex:0 1 auto;min-height:0;grid-template-rows:repeat(10,minmax(0,1fr));height:46.6svh}
+  .workmain[data-slab-room][data-wave] .findings dl>div{min-height:0;align-items:center;padding:0}
+  .workmain[data-slab-room][data-wave] .findings dt{font-size:max(calc(var(--text-min) + .28vh),1.37vw);line-height:1.08;letter-spacing:-.018em}
+  .workmain[data-slab-room][data-wave] .findings dd{font-size:max(calc(var(--text-min) + .28vh),1.65vw);line-height:1.06}
+  .workmain[data-slab-room][data-wave] .findings>footer{flex:none;flex-flow:row wrap;justify-content:space-between;align-items:center;margin:0;gap:0 8px;white-space:nowrap;min-height:calc(var(--touch)/.85);letter-spacing:-.02em}
+  .workmain[data-slab-room][data-wave] .findings>footer a{margin-inline-start:auto}
+  [data-slab-room][data-wave] .findings dl>div[data-highlight=true]{
+    background:linear-gradient(90deg,#ff9f3f2a,#b66b2b1f 65%,#f6ac5712);
+    color:#ffcb88;border-top-color:#edb37063;
+  }
+  .workmain[data-slab-room] [data-slab] :is(.instrument,small,footer,footer a,footer span){font-size:max(calc(var(--text-min) + .28vh),14px)}
+  .workmain[data-slab-room][data-wave] .layers h2+div>*>span:not(:empty):not([aria-hidden]){font-size:max(calc(var(--text-min) + .28vh),clamp(20px,1.58vw,32px))}
+  /* The primary instrument and a quieter, flat action row. The second row
+     starts under the trace; the rate can use both rows without sizing them. */
+  .workmain[data-slab-room][data-wave]>.waveTransport{
+    --primary-h:clamp(64px,6.12svh,70px);--plot-h:5.1vw;
+    grid-template-columns:minmax(0,1.9fr) 72vw minmax(0,.8fr);grid-template-rows:var(--primary-h) var(--touch);
+    gap:0 clamp(16px,1.55vw,30px);position:relative;padding-block:0;border-top-color:transparent
+  }
+  [data-slab-room] .waveTransport>.rate{
+    grid-area:1 / 1 / 3 / 2;align-self:start;justify-self:end;width:max-content;min-width:100%;
+    font-size:3.85vw;line-height:.90;font-weight:470;letter-spacing:-.052em
+  }
+  [data-slab-room] .rate small{font-size:max(var(--text-min),14px);line-height:1.04;margin-top:2px}
+  [data-slab-room] .waveTransport>.signal{grid-area:1 / 2;height:100%;isolation:isolate}
+  /* Both existing SVGs share one vertical display gain. Only the passive
+     plot extends out of the transport, with its bottom ten px above the rail.
+     Its existing time-positioned stem therefore reaches from the dot to the
+     top of the trace without introducing a second playhead or clock. */
+  [data-slab-room] .signal>.plot{position:absolute;inset:auto 0 35px;height:var(--plot-h);pointer-events:none}
+  [data-slab-room] .signalTitle>span:first-child{position:absolute;top:calc(var(--primary-h) - 48px);left:5.25%;line-height:1.02;z-index:2;pointer-events:none}
+  [data-slab-room] .signal>.scrub{position:absolute;inset:calc(100% - 47px) 0 auto;height:var(--touch);margin:0}
+  [data-slab-room] .signal>.edges,[data-slab-room] .signal .readout{position:absolute;left:0;right:0;bottom:2px;line-height:1.04}
+  /* Give the complete keyboard outline its own band above the printed times.
+     The invisible 44px input doesn't move. Trace, head, ticks and visible rail
+     rise together only for shown focus; the next pointer press uses its normal pose. */
+  [data-slab-room] .signal:has(input:focus-visible){--focus-lift:max(7px,calc(var(--text-min) * 1.25 - 8px))}
+  [data-slab-room] .signal:has(input:focus-visible)>.scrub{--beat-rail-y:calc(50% - var(--focus-lift))}
+  [data-slab-room] .signal:has(input:focus-visible)>.plot{bottom:calc(35px + var(--focus-lift))}
+  [data-slab-room] .signal:has(input:focus-visible)>.signalTitle>span:first-child{top:auto;bottom:calc(42px + var(--focus-lift))}
+  .waveTransport>[data-wave-rail]{grid-area:2 / 2 / 3 / -1;align-self:stretch;display:flex;align-items:center;gap:clamp(12px,1.15vw,22px);color:var(--muted)}
+  [data-wave-rail]>.workflow{display:flex;flex:0 0 auto;align-items:center;column-gap:clamp(12px,1vw,20px);flex-wrap:nowrap;border:0;margin:0;padding:0}
+  [data-wave-rail] :is(.workflow a,h1,summary,summary span){font-size:max(var(--text-min),14px);line-height:1.2;white-space:nowrap}
+  [data-wave-rail] :is(.workflow a,summary){display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding:0}
+  [data-wave-rail] .workflow h1{color:var(--ink);margin:0;font-weight:550;letter-spacing:-.02em}
+  [data-wave-rail] .workflow a{color:var(--muted);text-decoration:none}
+  [data-wave-rail] .workflow a:hover{text-decoration:underline;text-underline-offset:.2em}
+  [data-wave-rail]>details{margin:0 0 0 auto;padding:0;border:0;min-width:0}
+  [data-wave-rail]>details[open]{width:min(35vw,64ch);max-height:34svh;overflow:auto}
+  [data-wave-rail]>details summary{list-style:none;cursor:pointer}
+  [data-wave-rail]>details summary::before{content:'›';font-size:max(var(--text-min),17px);color:var(--accent)}
+  [data-wave-rail]>details[open] summary::before{transform:rotate(90deg)}
+  .waveTransport>[data-wave-rail]>button{border:0;background:transparent;padding-inline:0;color:var(--muted);min-width:var(--touch)}
+  .waveTransport>[data-wave-rail]>label{position:absolute;right:0;top:1px;height:var(--primary-h);display:grid;align-items:center}
+  .waveTransport>[data-wave-rail]>label select{
+    appearance:none;text-align:right;font-size:max(14px,var(--text-min));color:var(--ink);background:transparent;
+    border:0;border-radius:0;padding:0 2px;min-width:60px
+  }
+  .surface:has(>[data-room-air]) [data-slab-status]{color:var(--muted);font-size:max(var(--text-min),14px);white-space:nowrap}
+  .topline>[data-slab-identity]{container:slab-identity / inline-size;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,.8vw,16px);
+    margin-inline-start:calc(clamp(14px,1.7vw,34px) - clamp(10px,1.1vw,22px))}
+  .topline [data-slab-identity]>.context{margin-left:0;flex:none}
+  @container slab-identity (max-width:31.5em){[data-slab-identity]>[data-slab-status]{display:none}}
+  .workmain[data-slab-room] :is([data-slab],.findings){scrollbar-color:#b68d68 #272226;scrollbar-width:thin}
+  .surface:has(>[data-room-air])>.topline{gap:clamp(10px,1.1vw,22px);background:linear-gradient(105deg,#131216ed,#221c1edb 55%,#16151beb)}
+  .surface:has(>[data-room-air])>.topline::after{content:"";position:absolute;bottom:0;left:2%;right:2%;height:1px;background:linear-gradient(90deg,transparent,#8e807388 23%,#d7c1aa40 70%,transparent);pointer-events:none}
+
+  /* The short room is the same composition, not the medium square. Keep
+     its stage, slot, drawing surface and floor ring on the standing camera.
+     The data attribute is mounted ONLY below the original global wide floor. */
+  .surface:has(>[data-compact-wave])>.topline{min-height:54px}
+  .surface:has(>[data-compact-wave])>.topline nav a{min-width:var(--touch);justify-content:center}
+  .surface:has(>[data-compact-wave])>.topline .context{min-height:var(--touch)}
+  .workmain[data-compact-wave]>.wings{position:static;perspective:none}
+  /* At 700 the outer trim would rise two px into the fixed head. Spend
+     space from below, not from either slab, its targets or the stage. */
+  .workmain[data-compact-wave][data-wave]>.wings>[data-slab]{margin-bottom:min(15svh,calc(45svh - 226px))}
+  .workmain[data-compact-wave]>.wings>[data-slab="left"]{grid-column:1;grid-row:1}
+  .workmain[data-compact-wave]>.wings>[data-slab="right"]{grid-column:3;grid-row:1}
+  .workmain[data-compact-wave]>.wings>.stage{
+    position:absolute;inset:round(5.35svh,1px) auto auto round(calc((100% - min(49vw,1080px))/2),1px);
+    width:calc(100% - 2*round(calc((100% - min(49vw,1080px))/2),1px));height:round(79.6svh,1px);
+    min-height:0;margin:0;overflow:clip;pointer-events:none
+  }
+  .workmain[data-compact-wave] .stage figcaption{inset:auto 0 0}
+  .workmain[data-compact-wave] .stageSlot{flex:none;height:round(93.2%,1px)}
+  .workmain[data-compact-wave] .stageSlot::before{content:none}
+  .workmain[data-compact-wave] .stageSlot>.heart:has(>canvas){top:round(-14svh,1px);bottom:auto;height:round(98svh,1px);pointer-events:auto}
+  .workmain[data-compact-wave] .stageSlot>svg.dialMarks{display:block;position:absolute;inset:auto 19% 4%;width:62%;height:8%;overflow:visible;pointer-events:none;z-index:-1;fill:none;stroke:#e6d9c3;stroke-width:1.15px}
+  .workmain[data-compact-wave] .findings dl{display:grid;grid-template-columns:minmax(0,1fr) max-content}
+  .workmain[data-compact-wave] .findings dl>div{grid-column:1/-1;grid-template-columns:subgrid;column-gap:clamp(10px,1.2vw,24px)}
+  .workmain[data-compact-wave] .findings dl>div[data-highlight=true] dt{padding-inline-start:8px}
+}
+@media(forced-colors:active){
+  .workmain[data-slab-room] :is([data-slab],.findings){scrollbar-color:auto}
 }
 /* The reset control on the wave screen's transport, the last of its tools, right of the speed control: the tools' own button,
    its words on one line, and disabled it looks as the room's other controls do (.railControls above); it says so with
