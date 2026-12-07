@@ -28,15 +28,21 @@ export type Label = {
 };
 
 /**
- * The labels of the two screens the kit states, in order of importance (the first is kept longest when room runs out).
+ * The labels of the screens that show any, in order of importance (the first is kept longest when room runs out).
  * FI-4: kit/02A-SCREENS.md:146 "The speed labels read the tissue under them", and the wall figure the key picture K1 shows.
  * PL-5: kit/02A-SCREENS.md:32 "Thin lines show the nearest artery and the nerve with their distances".
+ * FI-5: the kit names no label for it; its drawing (references/drafts, Round 6 FI-5) shows one line to the thin wall.
+ * Ruling of the lead, 10:15:02 PM MT, 6 December 2026: "One label on FI-5 as on the key screen: dot, line and the value,
+ * for the site wall-thinnest."
  * These are the lines proposed for `layout.hairlines.labels` in config; when config carries that key it is used instead.
  */
 export const defaultLabels: Readonly<Record<string, readonly LabelSpec[]>> = {
   'FI-4': [
     {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
     {id: 'speed-channel', anchor: 'speed-channel', value: 'cases.wren.speeds.channel1'},
+    {id: 'wall-thinnest', anchor: 'wall-thinnest', value: 'cases.wren.wall.thinnest'},
+  ],
+  'FI-5': [
     {id: 'wall-thinnest', anchor: 'wall-thinnest', value: 'cases.wren.wall.thinnest'},
   ],
   'PL-5': [
