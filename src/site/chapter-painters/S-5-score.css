@@ -1,0 +1,20 @@
+/* Real page glyphs; do not scale or transform this element as a texture. */
+.pb-flow-score {
+  position: absolute; width: max-content; pointer-events: none; user-select: none;
+  white-space: nowrap; font-family: inherit;
+  font-size: clamp(14px, 1.65svh, 19px); line-height: 1.25; font-weight: 400;
+  color: #dedbd2; text-align: left;
+}
+.pb-flow-score[hidden],
+#priorbeat-heart:not(:has(> canvas)) .pb-flow-score { display: none; }
+.pb-flow-score span { display: block; }
+.pb-flow-score-value {
+  color: #fcf9f0; line-height: .96; font-size: clamp(68px, 8.4svh, 96px);
+  font-weight: 600; letter-spacing: -.055em;
+}
+.pb-flow-score-caption { margin-top: .18em; font-size: .96em; }
+@media (width < 1024px) {
+  .pb-flow-score { font-size: 12px; }
+  .pb-flow-score-value { font-size: 43px; }
+  .pb-flow-score-caption { font-size: 12px; }
+}

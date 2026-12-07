@@ -1,4 +1,5 @@
 import * as T from 'three';
+import './S-5-score.css';
 import {config,patients} from '../../app/routes';
 import {record} from '../../copy/record';
 import type {Painter,Part,Studio,Triangles} from './contract';
@@ -68,65 +69,59 @@ roughnessFactor+=.072*flowGrain;`)
 // own passes: replacing this with the app crest later does not retime them.
 const makeFlowLayer=(s:Studio,parts:Artery[],id:string)=>coat(s,parts,id,false);
 
-function pinArt(c:HTMLCanvasElement,small:boolean){
-  const rows=[
-    [pinWords.label,small?'400 12px':'400 18px',small?12:19,'#dedbd2'],
-    [pinWords.value,small?'600 43px':'600 96px',small?51:101,'#fcf9f0'],
-    [pinWords.caption,small?'400 12px':'400 17px',small?69:129,'#dedbd2'],
-  ] as const;
-  const g=c.getContext('2d')!,face=(spec:string)=>spec+' "'+pinFamily+'"';
-  const w=Math.ceil(Math.max(...rows.map(([text,spec])=>{g.font=face(spec);return g.measureText(text)?.width??100;})))+6,h=small?75:138;
-  // Keep the GPU allocation fixed when a live page crosses the sheet breakpoint.
-  c.width=512;c.height=384;g.scale(c.width/w,c.height/h);
-  for(const [text,spec,baseline,color] of rows){g.font=face(spec);g.fillStyle=color;g.fillText(text,2,baseline);}
-  return [w,h] as const;
-}
 function makePin(studio:Studio,at:T.Vector3,id:string){
-  const c=document.createElement('canvas'),tex=studio.own(new T.CanvasTexture(c)),g=studio.own(new T.PlaneGeometry(1,1));
-  tex.colorSpace=T.SRGBColorSpace;let drawnSmall:boolean|undefined;
-  const sheets=typeof window==='undefined'?undefined:window.matchMedia('(width < '+config.layout.breakpoints.medium+'px)');
-  // All corners borrow the same deformed atlas station. Lay out in CSS pixels
-  // only AFTER projecting it; changing the heart slot must move the dot and leader together.
-  const xy=g.getAttribute('position');for(let i=0;i<xy.count;i++)xy.setXYZ(i,at.x,at.y,at.z);
   const stage=document.querySelector?.<HTMLCanvasElement>('#priorbeat-heart canvas');
-  const view={value:new T.Vector4(1,1,0,1)},vertical={value:new T.Vector2(0,1)},extent={value:new T.Vector2(1,1)},compact={value:0};
-  const m=studio.own(new T.MeshBasicMaterial({map:tex,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
+  const label=stage?document.createElement('div'):null;
+  let contextLost=false;
+  if(label&&stage){
+    label.className='pb-flow-score';label.setAttribute('aria-hidden','true');label.hidden=true;
+    for(const [role,word] of Object.entries(pinWords)){const row=document.createElement('span');row.className='pb-flow-score-'+role;row.textContent=word;label.append(row);}
+    stage.parentElement?.append(label);
+    stage.addEventListener('webglcontextlost',()=>{contextLost=true;label.hidden=true;},{signal:studio.signal});
+    stage.addEventListener('webglcontextrestored',()=>{contextLost=false;},{signal:studio.signal});
+    studio.own({dispose:()=>label.remove()});
+  }
+  // The text is real page ink. Only the dot and its two-segment leader
+  // remain in the scene, rooted at the same live artery vertex as the DOM.
+  const g=studio.own(new T.PlaneGeometry(1,1)),xy=g.getAttribute('position');
+  for(let i=0;i<xy.count;i++)xy.setXYZ(i,at.x,at.y,at.z);
+  const viewport={value:new T.Vector2(1,1)},end={value:new T.Vector2()},elbow={value:new T.Vector2()},radius={value:4},facing={value:0};
+  const m=studio.own(new T.MeshBasicMaterial({transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
   m.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,{pinView:view,pinVertical:vertical,pinExtent:extent,pinCompact:compact});
-    const shared='uniform vec4 pinView;uniform vec2 pinVertical,pinExtent;uniform float pinCompact;varying vec2 pinPx,pinText,pinSize,pinEnd;varying float pinFacing;\n';
+    Object.assign(s.uniforms,{pinViewport:viewport,pinEnd:end,pinElbow:elbow,pinRadius:radius,pinFacing:facing});
+    const shared='uniform vec2 pinViewport,pinEnd,pinElbow;uniform float pinRadius;varying vec2 pinPx;\n';
     s.vertexShader=shared+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-      pinFacing=smoothstep(.03,.24,dot(normalize(normalMatrix*vec3(position.x,(position.y+6.)*.58,position.z)),normalize(-mvPosition.xyz)));
-      float typeScale=mix(clamp(pinView.y/1170.,.78,1.07),1.,pinCompact);
-      pinSize=pinExtent*typeScale;
-      float baseX=(gl_Position.x/gl_Position.w*.5+.5)*pinView.x;
-      float leftRoom=baseX-pinView.z,rightRoom=pinView.w-baseX;
-      float dir=rightRoom<pinSize.x+mix(32.,21.,pinCompact)&&leftRoom>rightRoom?-1.:1.;
-      float run=min(.19*pinView.x,max(8.,(dir>0.?rightRoom:leftRoom)-pinSize.x-6.));
-      float baseY=(.5-gl_Position.y/gl_Position.w*.5)*pinView.y;
-      float top=clamp(-mix(.085,.38,pinCompact)*pinView.y-pinSize.y*.50,
-                      pinVertical.x-baseY+5.,max(pinVertical.x-baseY+5.,pinVertical.y-baseY-pinSize.y-5.));
-      pinText=vec2(dir>0.?run:-run-pinSize.x,top);
-      pinEnd=mix(vec2(dir*(run-3.),top+pinSize.y*.5),vec2(pinText.x+pinSize.x*.40,top+pinSize.y+3.),pinCompact);
-      pinPx=mix(min(pinText,vec2(-7.))-1.,max(pinText+pinSize,vec2(7.))+1.,vec2(uv.x,1.-uv.y));
-      gl_Position.xy+=vec2(pinPx.x,-pinPx.y)*2./pinView.xy*gl_Position.w;`);
-    s.fragmentShader=shared+`float pinSegment(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;return length(p-a-ab*clamp(dot(p-a,ab)/max(dot(ab,ab),.001),0.,1.));}
-    `+s.fragmentShader.replace('#include <map_fragment>',`
-      vec2 t=(pinPx-pinText)/pinSize;
-      vec4 ink=texture2D(map,vec2(t.x,1.-t.y));
-      if(any(lessThan(t,vec2(0.)))||any(greaterThan(t,vec2(1.))))ink.a=0.;
-      vec2 elbow=mix(pinEnd-vec2(sign(pinEnd.x)*13.,0.),vec2(pinEnd.x,pinEnd.y*.37),pinCompact);
-      float d=min(pinSegment(pinPx,vec2(0.),elbow),pinSegment(pinPx,elbow,pinEnd));
-      float leader=1.-smoothstep(.35,1.35,d);
-      float point=1.-smoothstep(mix(3.2,2.4,pinCompact),mix(4.2,3.4,pinCompact),length(pinPx));
-      float ring=1.-smoothstep(mix(4.2,3.4,pinCompact),mix(5.3,4.4,pinCompact),length(pinPx));
-      diffuseColor.rgb*=mix(mix(vec3(.85,.82,.73),vec3(.055,.042,.034),ring*(1.-point)),ink.rgb,ink.a);
-      diffuseColor.a*=max(ink.a,max(.84*leader,ring))*pinFacing;`);};
-  studio.followTissueBeat(m,id);const mesh=new T.Mesh(g,m);mesh.name='Illustrative narrowing pin';mesh.frustumCulled=false;mesh.renderOrder=21;studio.group.add(mesh);
-  return (v:number)=>{const small=sheets?.matches??false;
-    if(stage&&v>0){const r=stage.getBoundingClientRect();view.value.set(Math.max(1,r.width),Math.max(1,r.height),Math.max(0,-r.left),Math.min(r.width,window.innerWidth-r.left));
-      vertical.value.set(Math.max(0,-r.top),Math.min(r.height,window.innerHeight-r.top));}
-    if(pinFaceReady&&drawnSmall!==small){extent.value.set(...pinArt(c,small));compact.value=small?1:0;tex.needsUpdate=true;drawnSmall=small;}
-    mesh.visible=drawnSmall!==undefined&&v>0;m.opacity=v;};
+      pinPx=mix(min(min(pinElbow,pinEnd),vec2(0.))-6.,max(max(pinElbow,pinEnd),vec2(0.))+6.,vec2(uv.x,1.-uv.y));
+      gl_Position.xy+=vec2(pinPx.x,-pinPx.y)*2./pinViewport*gl_Position.w;`);
+    s.fragmentShader=shared+`uniform float pinFacing;float pinSegment(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;return length(p-a-ab*clamp(dot(p-a,ab)/max(dot(ab,ab),.001),0.,1.));}
+    `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float d=min(pinSegment(pinPx,vec2(0.),pinElbow),pinSegment(pinPx,pinElbow,pinEnd));
+      float lead=1.-smoothstep(.35,1.35,d);
+      float point=1.-smoothstep(pinRadius-1.,pinRadius,length(pinPx));
+      float ring=1.-smoothstep(pinRadius,pinRadius+1.1,length(pinPx));
+      diffuseColor.rgb*=mix(vec3(.85,.82,.73),vec3(.055,.042,.034),ring*(1.-point));
+      diffuseColor.a*=max(.84*lead,ring)*pinFacing;`);};
+  studio.followTissueBeat(m,id);
+  const mesh=new T.Mesh(g,m);mesh.name='Illustrative narrowing pin';mesh.frustumCulled=false;mesh.renderOrder=21;studio.group.add(mesh);
+  const compact=typeof window==='undefined'?undefined:window.matchMedia('(width < '+config.layout.breakpoints.medium+'px)');
+  const clamp=T.MathUtils.clamp;
+  return (v:number)=>{
+    const r=pinFaceReady&&v>0&&!contextLost?stage?.getBoundingClientRect():null,p=r?studio.projectStation?.(at,r):null;
+    facing.value=p?.facing??0;const alpha=v*facing.value;mesh.visible=alpha>0;m.opacity=v;
+    if(!label)return;
+    label.hidden=!mesh.visible;if(!r||!p||label.hidden)return;
+    const small=compact?.matches??false,W=r.width,H=r.height,w=label.offsetWidth,h=label.offsetHeight;
+    const screenW=globalThis.innerWidth||W,screenH=globalThis.innerHeight||H;
+    const left=Math.max(0,-r.left),right=Math.min(W,screenW-r.left),top=Math.max(0,-r.top),bottom=Math.min(H,screenH-r.top);
+    const dir=right-p.x<w+(small?21:32)&&p.x-left>right-p.x?-1:1;
+    const run=Math.min((small?.06:.19)*W,Math.max(8,(dir>0?right-p.x:p.x-left)-w-6));
+    const x=clamp(p.x+(dir>0?run:-run-w),left+5,Math.max(left+5,right-w-5));
+    const y=clamp(p.y-(small?.38:.085)*H-h*.5,top+5,Math.max(top+5,bottom-h-5));
+    label.style.left=x+'px';label.style.top=y+'px';label.style.opacity=String(alpha);
+    viewport.value.set(W,H);radius.value=small?3.4:4.2;
+    end.value.set(small?x-p.x+.4*w:x-p.x+(dir>0?-3:w+3),small?y-p.y+h+3:y-p.y+h*.5);
+    elbow.value.set(small?end.value.x:end.value.x-dir*13,small?end.value.y*.37:end.value.y);
+  };
 }
 export const flowPainter:Painter={fullDetail:true,poster:.89,description:score.key+' '+score.value+'. '+pinWords.caption+' on an atlas artery in the recorded demo case.',
   enter(studio){

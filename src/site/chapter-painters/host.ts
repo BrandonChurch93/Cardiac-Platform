@@ -1,5 +1,5 @@
 import type * as Three from 'three';
-import type {Painter,Part,Studio} from './contract';
+import type {Painter,Part,ProjectStation,Studio} from './contract';
 import {reducedMotion} from '../../core/reduced-motion';
 import {createSectionSkin} from '../../core/atlas-section-skin';
 import {askForPicture} from '../../core/drawn-time';
@@ -9,9 +9,28 @@ type Loaders=Record<string,()=>Promise<{default:Painter}>>;
 const discover=():Loaders=>{try{return import.meta.glob<{default:Painter}>('./S-*.painter.ts')}catch{return {}}};
 const catalog=discover(),clamp=(n:number)=>Math.max(0,Math.min(1,n));
 type T3=typeof Three;
-type Atlas={organ:Three.Group;cavities:Three.Group;vessels:Three.Group};
+type Atlas={organ:Three.Group;cavities:Three.Group;vessels:Three.Group;pointAtTime?:(at:Three.Vector3,time:number,out:Three.Vector3)=>Three.Vector3};
 type Fixture={update:(s:number)=>void;beforeSample:(r:Three.WebGLRenderer,c:Three.PerspectiveCamera,format:string)=>void;dispose:()=>void};
 type Mesh=Three.Mesh<Three.BufferGeometry,Three.Material|Three.Material[]>;
+
+function stationSample(T:T3,atlas:Atlas,time:()=>number){
+  // Sample time stays the atlas's even on a reduced-motion chapter poster.
+  // The painter gets CSS pixels, never the active camera or the renderer.
+  let eye:Three.PerspectiveCamera|undefined;
+  const view=new T.Matrix4(),normal=new T.Matrix3(),point=new T.Vector3(),n=new T.Vector3(),ray=new T.Vector3();
+  const projectStation:ProjectStation=(at,box)=>{
+    if(!eye||!atlas.pointAtTime)return null;
+    eye.updateWorldMatrix(true,false);atlas.organ.updateWorldMatrix(true,false);
+    view.multiplyMatrices(eye.matrixWorldInverse,atlas.organ.matrixWorld);
+    atlas.pointAtTime(at,time(),point).applyMatrix4(view);
+    if(point.z>=-eye.near)return null;
+    const facing=T.MathUtils.smoothstep(n.set(at.x,(at.y+6)*.58,at.z).applyNormalMatrix(normal.getNormalMatrix(view)).dot(ray.copy(point).negate().normalize()),.03,.24);
+    point.applyMatrix4(eye.projectionMatrix);
+    return {x:(.5+.5*point.x)*box.width,y:(.5-.5*point.y)*box.height,facing};
+  };
+  return {projectStation,wrap:(sample:Fixture['beforeSample']):Fixture['beforeSample']=>
+    (r,c,format)=>{eye=c;try{sample(r,c,format)}finally{eye=undefined;}}};
+}
 
 // Where the full title clears the reading window, not where the section
 // crosses the route threshold. Only S-3 uses this early stretch of its wheel.
@@ -33,7 +52,7 @@ function cutEntrance(el:HTMLElement){
   };
 }
 
-function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal){
+function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal,projectStation?:ProjectStation){
   const group=new T.Group();group.name='Story '+chapter;atlas.organ.add(group);
   const native=new Map<string,Mesh>(),parts:Part[]=[];
   atlas.organ.traverse(obj=>{
@@ -48,7 +67,7 @@ function studio(T:T3,atlas:Atlas,chapter:string,caseId:string,signal:AbortSignal
   let poster=false;
   const sectionSkin=createSectionSkin(T,()=>poster);
   const lease=(obj:Three.Object3D,on:boolean)=>{let l=leases.get(obj);if(!l){l={old:obj.visible,next:on};leases.set(obj,l)}l.next=on;obj.visible=on;};
-  const api:Studio={chapter,caseId,group,parts,signal,
+  const api:Studio={chapter,caseId,group,parts,signal,...(projectStation?{projectStation}:{}),
     own(x){resources.push(()=>x.dispose());return x;},
     visible(id,on){
       const m=native.get(id);if(!m)throw Error('Unknown chapter part '+id);
@@ -127,6 +146,7 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
     const entrance=section==='S-3'?cutEntrance(el):undefined;
     const controller=new AbortController();let painter:Painter|undefined,room:ReturnType<typeof studio>|undefined;
     let entered:ReturnType<Painter['enter']>|undefined,t=0,prior:number|undefined;
+    const station=section==='S-5'?stationSample(T,atlas,()=>t):undefined;
     const oldDescription=host.getAttribute('aria-description');
     const exit=()=>{
       controller.abort();fixture.update=original.update;fixture.beforeSample=original.before;
@@ -144,7 +164,7 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
       try{
         const fullDetail=atlas.cavities.children.length>0;
         if(painter&&(!painter.fullDetail||fullDetail)){
-          if(!entered){room=studio(T,atlas,section,caseId,controller.signal);entered=painter.enter(room.api);}
+          if(!entered){room=studio(T,atlas,section,caseId,controller.signal,station?.projectStation);entered=painter.enter(room.api);}
           room!.show(true);
           const reduced=reducedMotion(),rect=el.getBoundingClientRect();
           room!.still(reduced);
@@ -157,6 +177,7 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
       }catch{fail();}
       original.before(r,c,format);
     };
+    if(station)fixture.beforeSample=station.wrap(fixture.beforeSample);
   };
   host.addEventListener('priorbeat:scene',select);select();
   fixture.dispose=()=>{dead=true;host.removeEventListener('priorbeat:scene',select);try{release?.();set?.dispose();}finally{original.dispose();}};
