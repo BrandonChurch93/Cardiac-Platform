@@ -522,6 +522,12 @@
   .workmain[data-room] [data-case-home]>.rightWing>.panelHead small{margin:0}
   .workmain[data-room] [data-case-home]>.rightWing>.pane{flex:none;overflow:visible}
   .workmain[data-room] [data-case-home]>.rightWing .instrument{font-size:max(12px,var(--text-min));line-height:1.05}
+  /* Preserve the route heading, context and findings heading in the
+     accessibility tree; the bare visible column starts with its first fact. */
+  .workmain[data-room] [data-case-home]>.rightWing :is(.panelHead,.instrument,h2){
+    position:absolute;inset:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;border:0
+  }
+  .workmain[data-room] [data-case-home]>.rightWing [data-case-readings]{margin-top:0!important}
   .workmain[data-room] [data-case-home]>.rightWing [data-case-reading]:hover{background:none}
   .workmain[data-room]>[data-case-utilities]{
     position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:clamp(12px,1.5vw,36px);
