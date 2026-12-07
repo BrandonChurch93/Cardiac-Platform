@@ -29,7 +29,11 @@ describe('the separate chapter mirror source',()=>{
     const group=new T.Group(),portion=new T.BufferGeometry();portion.setAttribute('position',geo.getAttribute('position'));portion.setIndex(geo.index);portion.setDrawRange(0,6);
     const active=new T.Mesh(portion,skin),plate=new T.Mesh(geo,new T.MeshBasicMaterial());group.name='Story S-2';group.add(active,plate);root.add(group);
     expect(chapterTissue(root,'S-2')).toEqual([active]);expect(chapterTissue(root,'S-2')[0].geometry.drawRange.count).toBe(6);
-    group.name='Story S-3';const cap=new T.Mesh(geo,new T.MeshStandardMaterial());group.add(cap);expect(chapterTissue(root,'S-3')).toEqual([active,cap]);
+    const crown=new T.Mesh(portion,skin);crown.name='Unassembled section cap';group.add(crown);expect(chapterTissue(root,'S-2')).toEqual([active,crown]);crown.visible=false;
+    group.name='Story S-3';active.geometry=geo;
+    const face=new T.BufferGeometry();face.setAttribute('rimMm',new T.Float32BufferAttribute([1,1],2));
+    const cap=new T.Mesh(face,new T.MeshStandardMaterial()),pane=new T.Mesh(new T.PlaneGeometry(),new T.MeshPhysicalMaterial());
+    group.add(cap,pane);expect(chapterTissue(root,'S-3')).toEqual([active,cap]);
     group.name='Story S-5';active.name='Selected anterior artery';plate.name='Illustrative narrowing pin';expect(chapterTissue(root,'S-5')).toEqual([active]);
     group.visible=false;shell.visible=true;expect(chapterTissue(root,'S-5')).toEqual([shell]);expect(shell.material).toBe(skin);
   });

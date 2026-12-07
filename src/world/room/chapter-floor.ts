@@ -5,6 +5,17 @@ import {paintedRing} from './black-glass-fit';
 
 type Surface=T.Mesh<T.BufferGeometry,T.Material|T.Material[]>;
 const outside='Fused epicardium and outflow walls';
+const chamberMatches=new WeakMap<T.BufferGeometry,boolean>();
+function isChamber(g:T.BufferGeometry,organ:T.Group){
+  if(chamberMatches.has(g))return chamberMatches.get(g)!;
+  const pos=g.getAttribute('position')?.array,idx=g.index?.array;let match=false;
+  // S-3 uses copies of the registered cavity arrays. Check them once, not
+  // material class or display name: a glass cutting pane is not anatomy.
+  if(pos&&idx)organ.traverse(o=>{const m=o as Surface;if(match||!m.isMesh||m.userData.layer!=='cavity')return;
+    const p=m.geometry.getAttribute('position')?.array,i=m.geometry.index?.array;
+    if(p?.length===pos.length&&i?.length===idx.length&&pos.every((v,k)=>v===p[k])&&idx.every((v,k)=>v===i[k]))match=true;
+  });chamberMatches.set(g,match);return match;
+}
 /** The chapter host finalizes its leased visibility and draw ranges before the
  * ordinary fixture's beforeSample. Borrow only presented anatomy at that point. */
 export function chapterTissue(organ:T.Group,section:string){
@@ -13,8 +24,9 @@ export function chapterTissue(organ:T.Group,section:string){
   organ.traverseVisible(o=>{const m=o as Surface;if(!m.isMesh)return;
     if(m.userData.restSpace==='heart-local millimetres'&&typeof m.userData.layer==='string'){surfaces.push(m);return;}
     let node=m.parent;while(node&&node!==group)node=node.parent;if(!node)return;
-    if(section==='S-2'&&m.material===shell.material&&m.geometry.getAttribute('position')===shell.geometry.getAttribute('position'))surfaces.push(m);
-    if(section==='S-3'&&!Array.isArray(m.material)&&(m.material as T.MeshStandardMaterial).isMeshStandardMaterial)surfaces.push(m);
+    if(section==='S-2'&&((m.material===shell.material&&m.geometry.getAttribute('position')===shell.geometry.getAttribute('position'))||m.name==='Unassembled section cap'))surfaces.push(m);
+    if(section==='S-3'&&!Array.isArray(m.material)&&(m.material as T.MeshStandardMaterial).isMeshStandardMaterial&&
+       (m.geometry===shell.geometry||m.geometry.hasAttribute('rimMm')||isChamber(m.geometry,organ)))surfaces.push(m);
     if(section==='S-5'&&(m.name==='Selected anterior artery'||m.name==='Atlas arterial flow layer'))surfaces.push(m);
   });return surfaces;
 }
