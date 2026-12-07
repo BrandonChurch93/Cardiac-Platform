@@ -3,6 +3,7 @@ import {config,sections,sectionPath,screenPath,byCode,demo,word,type Section} fr
 import {fill,record as readRecord} from '../copy/record';
 import {RecordPane} from '../app/Workspace';
 import {PlanExhibit} from './PlanExhibit';
+import {FlowScoreFallback} from './chapter-painters/FlowScoreFallback';
 import {CaseContext} from '../app/SessionPanels';
 import {approvedPlan} from '../app/caseSession';
 import {Arrow,DemoChip,Mark,Stage} from '../ui/chrome';
@@ -295,6 +296,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
       <div className={css.chapterCopy}><div className={css.eyebrow}><i className={css.light}/> {String(i+1).padStart(2,'0')} <b>/</b> {labels[i]}</div>
         {i===0?<h1 id={'title-'+s.code} tabIndex={-1}><OpeningPhrases title={s.headline}/></h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
         {s.code==='S-7'?<><CaseFigures section={s}/><p>{word('demo-data-site')}</p></>:<p>{fill(s.line,s.values)}</p>}
+        {s.code==='S-5'&&<FlowScoreFallback/>}
         {s.code==='S-8'&&<RecordedPlanSheet/>}
         {s.code==='S-6'&&<><PlanExhibit active={i===index}/><div className={css.embedded+' pb-preview'}><div className="pb-preview-actions"><small>{word('live-application')}</small><button type="button" className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div><details className="pb6-record"><summary>Plan detail</summary><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/></details></div></>}
         <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>

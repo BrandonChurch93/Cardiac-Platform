@@ -1,0 +1,9 @@
+/* Bootstrap changes the host from group to status on failure. An empty
+   or loading stage is not a failure; leave the live callout to the painter. */
+.pb-flow-score-fallback { display:none; }
+.pb-story:has(#priorbeat-heart[role="status"]):not(:has(#priorbeat-heart canvas)) #s-5[data-current] .pb-flow-score-fallback {
+  display:block; margin-block:clamp(12px,2svh,24px); color:var(--ink);
+}
+.pb-flow-score-fallback dl,.pb-flow-score-fallback dd { margin:0; }
+.pb-flow-score-fallback dt,.pb-flow-score-fallback small { font-size:clamp(14px,1.65svh,19px); line-height:1.3; }
+.pb-flow-score-fallback dd { font-size:clamp(40px,6svh,68px); font-weight:600; letter-spacing:-.055em; line-height:1.05; }
