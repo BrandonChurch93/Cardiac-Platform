@@ -80,7 +80,12 @@ it('leaves the first opening of a page as it was: its labels are drawn out from 
   expect([times[1] - times[0], times[2] - times[1]]).toEqual([stepMs, stepMs]);
 });
 
-it('begins the swap of a new screen\'s label, and the drawing of its row\'s line, at the picture after the one that first laid the screen out', () => {
+/**
+ * FI-4 stands and is held; the screen is changed to PL-5 as the workspace changes it, by pointer; no panel is moving,
+ * so the first picture lays the new screen out. The picture after it comes `gap` ms later. Gives the page and that
+ * later picture's time.
+ */
+const changedThenNextPicture = (gap: number) => {
   hairlines.labels = {'FI-4': [healthy, channel], 'PL-5': [healthy, wall]};
   const p = onePanel();
   layer = begin(p);
@@ -88,15 +93,19 @@ it('begins the swap of a new screen\'s label, and the drawing of its row\'s line
   let now = 0;
   for (; now <= arrivalMs('source') + arrivalMs('draw') + 4 * tick; now += tick) picture(p, now);
   expect(word(p)).toBe('held');
-  // The change, as the workspace makes it, by pointer; no panel is moving, so the first picture lays the screen out.
   layer.stop();
   layer = begin(p);
   layer.show('PL-5', pl5.heartState);
   picture(p, now);
-  const zero = now + held;
-  picture(p, zero);
-  // The label that is on both screens stands; nothing of the new screen is written whole.
-  expect(whole(p).map(part => part.id).filter(id => id !== 'speed-healthy')).toEqual([]);
+  picture(p, now + gap);
+  return {p, zero: now + gap};
+};
+/** What of the new screen stands whole: the label that is on both screens stood before and is left out. */
+const newWhole = (p: StandIn) => whole(p).map(part => part.id).filter(id => id !== 'speed-healthy');
+
+it('begins the swap of a new screen\'s label, and the drawing of its row\'s line, at the picture after the one that first laid the screen out, when that picture comes about 17 ms on', () => {
+  const {p, zero} = changedThenNextPicture(tick);
+  expect(newWhole(p)).toEqual([]);
   expect(word(p)).toBe('pending');
   picture(p, zero + tick);
   expect(stateOf(p, 'wall-thinnest')).toBe('drawing');
@@ -110,6 +119,30 @@ it('begins the swap of a new screen\'s label, and the drawing of its row\'s line
   picture(p, zero + arrivalMs('source'));
   expect(rowLines(p).some(part => part.state === 'held')).toBe(true);
   expect(word(p)).toBe('held');
+});
+
+// The ruling (lead, 9:42:53 PM MT, 6 December 2026): "On a change of screen, look at the first picture after the
+// layout picture, and judge the whole screen as one, never piece by piece. a. If that picture comes later after the
+// layout picture than the arrival time of the manner in use, everything is written whole in it, as today. Nothing is
+// then later than today. b. Otherwise that picture is the zero and every piece is drawn in from its start." The line
+// between them (placed by the builder, taken by the lead): a holds when that picture comes at or after the latest end
+// of any piece that began in the layout picture.
+it('writes the whole new screen whole in the picture after its layout when that picture comes as late as it did on the preview: nothing is left part-drawn', () => {
+  const {p} = changedThenNextPicture(held);
+  expect(stateOf(p, 'wall-thinnest')).toBe('held');
+  expect(rowLines(p).length).toBeGreaterThan(0);
+  expect(p.parts().filter(part => part.state !== 'held')).toEqual([]);
+  expect(word(p)).toBe('held');
+});
+
+it('judges the screen as one at the latest end of its pieces: a millisecond short of the row line\'s end nothing new is whole, at that end everything is', () => {
+  const short = changedThenNextPicture(arrivalMs('source') - 1);
+  expect(newWhole(short.p)).toEqual([]);
+  expect(word(short.p)).toBe('pending');
+  layer!.stop(); short.p.leave(); layer = page = null;
+  const at = changedThenNextPicture(arrivalMs('source'));
+  expect(at.p.parts().filter(part => part.state !== 'held')).toEqual([]);
+  expect(word(at.p)).toBe('held');
 });
 
 it('still stands at once on a frame held for study: the first picture writes every label whole', () => {
