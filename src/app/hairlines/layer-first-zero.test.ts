@@ -1,4 +1,4 @@
-// The zero of a screen's first labels: the picture after the one that first laid them out.
+// The zero of a screen's first labels after a change of screen: the picture after the one that first laid them out.
 // The layer's own code, run under node on a stand-in page (stand-in-page.ts says what of a real page that is not); the
 // change of screen is made as the workspace makes it: the old layer is stopped and a new one started in the same turn.
 // No reading of the product in a browser is made here.
@@ -12,7 +12,8 @@
 // the time of the first picture AFTER the one that first laid the labels out, not that picture's own frame time. A
 // visitor cannot see a label before that later picture, so that is when its 200 ms, and the row line's 450 + 220 ms,
 // begin. Nothing else moves: same durations, same curve, same manner". And (9:18:37 PM MT): "every piece is first
-// written at the start of its draw-in, with the row stagger kept."
+// written at the start of its draw-in, with the row stagger kept." And (9:36:40 PM MT): "the new zero is kept to the
+// arrival that follows a CHANGE OF SCREEN. First opening stays as it is today, to the picture."
 
 import {afterEach, expect, it} from 'vitest';
 import {config} from '../routes';
@@ -60,20 +61,17 @@ const onePanel = () => {
 /** How long the layout picture's own work kept the page, as it was read on the preview: the next picture's time less its own. */
 const held = 1912.8 - 479.5;
 
-it('writes no label and no line whole in the picture after the one that first laid a screen out, however late that picture comes; they are drawn out from it', () => {
+it('leaves the first opening of a page as it was: its labels are drawn out from the first picture\'s own time, however late the second comes', () => {
   hairlines.labels = {'FI-4': [healthy, channel, wall]};
   const p = onePanel();
   layer = begin(p);
   layer.show('FI-4', fi4.heartState);
   picture(p, 0);
   expect(word(p)).toBe('pending');
-  picture(p, held);
-  expect(whole(p)).toEqual([]);
-  expect(word(p)).toBe('pending');
-  // The row stagger is kept: the last label stands a whole drawing-out after that picture, each one before it a step earlier.
-  const stood = new Map<string, number>(), ids = ['speed-healthy', 'speed-channel', 'wall-thinnest'];
-  for (let ms = 1; ms <= arrivalMs('draw') + 2; ms++) {
-    picture(p, held + ms);
+  // The second picture comes late, and moves no label's time: the last stands a whole drawing-out after the FIRST picture, each one before it a step earlier.
+  const late = 100, stood = new Map<string, number>(), ids = ['speed-healthy', 'speed-channel', 'wall-thinnest'];
+  for (let ms = late; ms <= late + arrivalMs('draw') + 2; ms++) {
+    picture(p, ms);
     for (const id of ids) if (!stood.has(id) && stateOf(p, id) === 'held') stood.set(id, ms);
   }
   const times = ids.map(id => stood.get(id) ?? NaN).sort((a, b) => a - b);
