@@ -1,8 +1,43 @@
-import {describe,expect,it} from 'vitest';
+import {describe,expect,it,vi} from 'vitest';
 import * as T from 'three';
 import {visitorFloorPass,isFloorRoute} from '../../core/visitorFloor';
 import {createHeartFloor} from './heart-floor';
 import {blackGlassScreen} from './black-glass';
+import {chapterTissue,createChapterFloor} from './chapter-floor';
+
+describe('the separate chapter mirror source',()=>{
+  it('submits the borrowed assembly range, not a whole heart, and lends no floor light to the chapter',()=>{
+    const t=fixture(),organ=t.shell.parent as T.Group,root={querySelector:()=>({getBoundingClientRect:()=>({top:960})})};
+    const box={left:0,top:0,width:900,height:1000},host={getBoundingClientRect:()=>box,closest:()=>root,
+      parentElement:{closest:()=>true,getBoundingClientRect:()=>box,clientLeft:0,clientTop:0,clientHeight:1000}} as unknown as HTMLElement;
+    vi.stubGlobal('getComputedStyle',()=>new Proxy({content:'""',display:'block',borderTopLeftRadius:'50%',boxSizing:'border-box',left:'150px',bottom:'100px',width:'600px',height:'80px'} as Record<string,string>,{get:(o,k:string)=>o[k]??'0px'}));
+    const group=new T.Group();group.name='Story S-2';organ.add(group);t.shell.visible=false;
+    const g=new T.BufferGeometry();g.setAttribute('position',t.geometry.getAttribute('position'));g.setIndex(t.geometry.index);g.setDrawRange(0,6);
+    const source=new T.Mesh(g,t.shell.material),plate=new T.Mesh(t.geometry,new T.MeshBasicMaterial());group.add(source,plate);
+    const actual:{g:T.BufferGeometry;m:T.Material|T.Material[]}[]=[];t.r.render=((s:T.Scene)=>s.traverseVisible(o=>{if(o instanceof T.Mesh)actual.push({g:o.geometry,m:o.material});})) as typeof t.r.render;
+    const chapter=createChapterFloor(t.scene,organ,host,()=>'S-2');
+    try{chapter.enabled=true;chapter.sample(t.r as unknown as T.WebGLRenderer,t.camera);
+      expect(actual.length).toBe(1);expect(actual[0].g).toBe(g);expect(actual[0].m).toBe(t.shell.material);expect(actual[0].g.drawRange.count).toBe(6);
+      expect(t.scene.getObjectByName('Warm floor return')).toBeUndefined();expect(t.scene.environment).toBe(t.normalEnv);
+      const receiver=t.scene.getObjectByName('Wide chapter · pool and heart reflection')!;expect(receiver.visible).toBe(true);
+      chapter.enabled=false;expect(receiver.visible).toBe(false);expect(t.shell.visible).toBe(false);expect(plate.visible).toBe(true);
+    }finally{chapter.dispose();vi.unstubAllGlobals();t.dispose();plate.material.dispose();}expect(t.scene.getObjectByName('Wide chapter · pool and heart reflection')).toBeUndefined();
+  });
+  it('uses the presented index range in assembly and clipped chapter surfaces, not scan plates, pins or the hidden shell',()=>{
+    const root=new T.Group(),geo=new T.BoxGeometry(),skin=new T.MeshPhysicalMaterial(),shell=new T.Mesh(geo,skin);
+    shell.name='Fused epicardium and outflow walls';shell.userData={restSpace:'heart-local millimetres',layer:'muscle'};root.add(shell);shell.visible=false;
+    const group=new T.Group(),portion=new T.BufferGeometry();portion.setAttribute('position',geo.getAttribute('position'));portion.setIndex(geo.index);portion.setDrawRange(0,6);
+    const active=new T.Mesh(portion,skin),plate=new T.Mesh(geo,new T.MeshBasicMaterial());group.name='Story S-2';group.add(active,plate);root.add(group);
+    expect(chapterTissue(root,'S-2')).toEqual([active]);expect(chapterTissue(root,'S-2')[0].geometry.drawRange.count).toBe(6);
+    const crown=new T.Mesh(portion,skin);crown.name='Unassembled section cap';group.add(crown);expect(chapterTissue(root,'S-2')).toEqual([active,crown]);crown.visible=false;
+    group.name='Story S-3';active.geometry=geo;
+    const face=new T.BufferGeometry();face.setAttribute('rimMm',new T.Float32BufferAttribute([1,1],2));
+    const cap=new T.Mesh(face,new T.MeshStandardMaterial()),pane=new T.Mesh(new T.PlaneGeometry(),new T.MeshPhysicalMaterial());
+    group.add(cap,pane);expect(chapterTissue(root,'S-3')).toEqual([active,cap]);
+    group.name='Story S-5';active.name='Selected anterior artery';plate.name='Illustrative narrowing pin';expect(chapterTissue(root,'S-5')).toEqual([active]);
+    group.visible=false;shell.visible=true;expect(chapterTissue(root,'S-5')).toEqual([shell]);expect(shell.material).toBe(skin);
+  });
+});
 
 // Real painter, rig, camera, textures, shader choice, material & native index.
 // Only the submission is replaced: this records what is visible INSIDE the
