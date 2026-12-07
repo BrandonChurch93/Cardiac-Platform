@@ -193,7 +193,14 @@ function exhibitStyle(row:Exhibit|null|undefined){
     '--sheet-width':units(sheetExhibit.width,'vw'),'--sheet-height':units(sheetExhibit.height,'svh'),
     '--sheet-right':units(1-sheetExhibit.x-sheetExhibit.width/2,'vw'),'--sheet-top':units(sheetExhibit.y-sheetExhibit.height/2,'svh'),
     ...(row?{'--exhibit-left':units(row.x-row.width/2,'vw'),'--exhibit-top':units(row.y-row.height/2,'svh'),
-      '--exhibit-width':units(row.width,'vw'),'--exhibit-height':units(row.height,'svh')}:{})
+      '--exhibit-width':units(row.width,'vw'),'--exhibit-height':units(row.height,'svh')}:{}),
+    // At short desktop heights the vessel rises into the fixed header on the beat.
+    // Take the missing space off the top of S-3's slot; keep its foot and tall pose.
+    ...(row===wideExhibits['S-3']&&row?{
+      '--s3-headroom':'max(0px, 118px - 11svh)',
+      '--exhibit-top':`calc(${units(row.y-row.height/2,'svh')} + var(--s3-headroom))`,
+      '--exhibit-height':`calc(${units(row.height,'svh')} - var(--s3-headroom))`
+    }:{})
   } as React.CSSProperties;
 }
 export function Story({active,slot,open,play,nativeOpening=false}:Props) {
