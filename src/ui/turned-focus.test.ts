@@ -29,6 +29,6 @@ it('FI-4 keeps both signed turns and a shown focus; the legacy rails and story r
     const rest=pose(w,side);expect(rest.yaw).toBe(side==='left'?16:-16);
     expect(pose(w,side,':hover').matrix).toEqual(rest.matrix);expect(pose(w,side,shown).matrix).toEqual(rest.matrix);
   }
-  expect(room).toContain('.leftWing:hover,.leftWing'+shown+'{transform:none}');
+  expect(room).toContain('.leftWing:not([data-key-room] *):hover,.leftWing:not([data-key-room] *)'+shown+'{transform:none}');
   expect(home).toMatch(/\.story:is\(:hover,:has\(:focus-visible:not\(h1,h2\)\)\)\s*\{\s*transform:\s*none;?\s*\}/);
 });
