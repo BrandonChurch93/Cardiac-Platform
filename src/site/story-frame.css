@@ -221,8 +221,8 @@ html:has(.pb-story) {
   .pb-story[data-exhibit-words]:not([data-active-section="S-8"]) > .pb-frame > figure[class] {
     position:absolute; left:var(--exhibit-left); top:var(--exhibit-top); width:var(--exhibit-width); height:var(--exhibit-height);
   }
-  .pb-story :is(#s-2,#s-4) > :first-child { margin-left:auto; }
-  .pb-story[data-active-section="S-8"] > .pb-frame > figure[class],
+  .pb-story [data-copy-side="right"] > :first-child { margin-left:auto; }
+  .pb-story[data-active-section="S-8"] > .pb-frame:not([data-case-slot]) > figure[class],
   .pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] {
     align-self:flex-start; margin-top:var(--sheet-top);
   }

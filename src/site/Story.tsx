@@ -277,7 +277,7 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
     <header className={css.siteTop+' pb-navbar'} {...fixed('chrome')}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
     <div className={css.storyBadge+' pb-notice'}>{nativeOpening&&index===0?<OpeningNotice/>:<DemoChip open={open}/>}</div>
     <div className={css.stickyStage+' pb-frame'}><Stage nativeHero useSlot={slot} code={active.code} state={active.heartState} caption="A three-dimensional heart with branching vessels on its outer surface."/></div>
-    <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} data-current={i===index?'':undefined} className={css.chapter} aria-labelledby={'title-'+s.code}>
+    <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} data-copy-side={wideExhibits[s.code]?.words} data-current={i===index?'':undefined} className={css.chapter} aria-labelledby={'title-'+s.code}>
       <div className={css.chapterCopy}><div className={css.eyebrow}><i className={css.light}/> {String(i+1).padStart(2,'0')} <b>/</b> {labels[i]}</div>
         {i===0?<h1 id={'title-'+s.code} tabIndex={-1}><OpeningPhrases title={s.headline}/></h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
         {s.code==='S-7'?<><CaseFigures section={s}/><p>{word('demo-data-site')}</p></>:<p>{fill(s.line,s.values)}</p>}
