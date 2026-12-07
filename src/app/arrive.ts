@@ -377,17 +377,17 @@ function arrive(from:Left,m=arriveMotion){
   }
 }
 
-// One call in the workspace. `key` names the screen and the case; a restart of the same screen is no change.
-export function useArrive(key:string){
+// The old workspace's take-down, a hook of its own. A workspace's take-downs run in the order its hooks are called,
+// and a hook that writes on the panels takes its writing off in its own: the room's lens writes each panel's turn
+// (`--slab-lens` and three more) and takes them off. Called after it, this file copied panels that had already lost
+// their turn, and the leaving began from flat panels (measured, Rhythm: wave to wall at 1920x1080: 382 px wide under
+// the turn at the press, 450.2 px and no transform in the copy). So the workspace calls this before any such hook.
+// `useArrive` calls it as well, last: where the workspace has not, the copy is taken there, as it was. One copy for
+// a change, the first asked for.
+export function useLeave(key:string){
   useLayoutEffect(()=>{
-    listen();
-    const from=left;left=null;
-    if(from&&from.key!==key)arrive(from);
-    // The style rules are read in a quiet moment, not in the change itself (and see atFirstSign: a quiet moment
-    // may not come before the first press).
-    const quiet=window.requestIdleCallback?.(()=>{stylesOf()});
     return()=>{
-      if(quiet!==undefined)window.cancelIdleCallback?.(quiet);
+      if(left)return;
       dropCopy();
       // Only toward another application screen: the address has already changed when this runs.
       if(resolveRoute(location.pathname,location.hash).kind!=='screen')return;
@@ -397,5 +397,19 @@ export function useArrive(key:string){
       // The new workspace mounts in this same commit and takes it; if none does, it is forgotten.
       queueMicrotask(()=>{left=null});
     };
+  },[key]);
+}
+
+// One call in the workspace. `key` names the screen and the case; a restart of the same screen is no change.
+export function useArrive(key:string){
+  useLeave(key);
+  useLayoutEffect(()=>{
+    listen();
+    const from=left;left=null;
+    if(from&&from.key!==key)arrive(from);
+    // The style rules are read in a quiet moment, not in the change itself (and see atFirstSign: a quiet moment
+    // may not come before the first press).
+    const quiet=window.requestIdleCallback?.(()=>{stylesOf()});
+    return()=>{if(quiet!==undefined)window.cancelIdleCallback?.(quiet)};
   },[key]);
 }

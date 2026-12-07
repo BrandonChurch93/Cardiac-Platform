@@ -255,3 +255,30 @@ describe('a rule that names an element by its id reaches the copy, at the weight
   });
 });
 
+
+// The leaving copy's panels went flat. Measured (Chromium, 1920x1080, Rhythm: wave to Rhythm: wall, 9:18 PM MT,
+// 6 December 2026): the room's lens is a hook called before this file's, so its take-down ran first and took
+// `--slab-lens`, `--slab-hinge`, `--slab-high` and `--slab-offset` off the panels. The left panel, drawn 382 px wide
+// under its turn at the press (matrix a 0.9613, c -0.2756), was copied with no transform at all, 450.2 px wide, and
+// the leaving began from flat panels.
+import * as whole from './arrive';
+describe('the copy is taken before another hook takes its own writing off the panels',()=>{
+  const takeDown=source.slice(source.indexOf('export function useLeave(key:string){'),source.indexOf('export function useArrive(key:string){'));
+  const mount=source.slice(source.indexOf('export function useArrive(key:string){'));
+  it('has a take-down hook of its own, for the workspace to call before the hooks that write on the panels',()=>{
+    expect(typeof (whole as Record<string,unknown>).useLeave).toBe('function');
+    expect(source.indexOf('export function useLeave(key:string){')).toBeGreaterThan(-1);
+    // The copy is made in its take-down, and nowhere else.
+    expect(takeDown).toMatch(/useLayoutEffect\(\(\)=>\{\s*return\(\)=>\{[\s\S]*copyOf\(main\)[\s\S]*\};\s*\},\[key\]\);/);
+    expect(source.match(/copyOf\(main\)/g)).toHaveLength(1);
+  });
+  it('takes one copy for a change, the first asked for: the hook that arrives asks too, last, and is then answered by what was taken',()=>{
+    expect(takeDown).toMatch(/return\(\)=>\{\s*if\(left\)return;/);
+    expect(mount).toMatch(/^export function useArrive\(key:string\)\{\s*useLeave\(key\);\s*useLayoutEffect\(/);
+    expect(mount).not.toContain('copyOf(');
+  });
+  it('still reads the address before it takes anything, on the one line the pack knows',()=>{
+    expect(source.split('\n').filter(line=>line==="      if(resolveRoute(location.pathname,location.hash).kind!=='screen')return;")).toHaveLength(1);
+    expect(takeDown).toContain("      if(resolveRoute(location.pathname,location.hash).kind!=='screen')return;");
+  });
+});
