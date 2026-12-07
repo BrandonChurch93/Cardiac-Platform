@@ -6,6 +6,8 @@
 }
 @media(min-width:1440px) and (min-height:840px){
   [data-key-family="FI"]{--key-room-opt-in:1}
+  /* Match the signed header height without reducing the reading frame. */
+  header[data-room]:has(+main[data-key-family="FI"]){min-height:54px}
   /* The wide channel paragraph sits at a wrap boundary. Match its
      two-font metric fallback during the unpainted fit only; the visible
      paragraph always uses the unmodified product typography. */
