@@ -3094,6 +3094,19 @@
           ]
         }
       ],
+      "readingSites": {
+        "about": "Which place on the heart each reading of the case home points at. reading is the reading's key on the page (data-case-reading); site is an id in sites.list. A reading that is not listed stands without a line.",
+        "list": [
+          {
+            "reading": "thinnest-wall",
+            "site": "wall-thinnest"
+          },
+          {
+            "reading": "channels",
+            "site": "speed-channel-entrance"
+          }
+        ]
+      },
       "sites": {
         "about": "Where each hairline label's dot sits on the heart. restMm and normal are the heart's own millimetres at rest. face is the triangle of the outside mesh the site rides and bary its weights on that triangle's three corners: move the three corners with the beat, then mix them with bary. chart is the cell of the conduction model's wall (src/engine) whose value the label shows; the value holds for every cell within holdsWithinMm of it. value is the label's number in config.",
         "space": "heart-local millimetres at rest",
