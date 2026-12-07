@@ -5,18 +5,23 @@
  * nothing. `run` may ask again from inside itself; that is one more task, after the page's next turn. `close()` ends it: nothing asked
  * for runs afterwards, and nothing is kept open.
  *
+ * `ask(n)` has `run` called until n tasks stand asked for, each a task of its own (lead, 9:52 PM MT, 6 December 2026, the outline
+ * ruling, A). Tasks that stand are counted in the n, not added to it; asking for fewer than stand changes nothing. Measured in the
+ * built page (night 23, software drawing): a task asked for from inside the one before it comes after the browser's next frame, and
+ * that frame held the thread 0.9 to 1.6 s; tasks asked for together come before it, a press still between any two of them.
+ *
  * The task is a message on a MessageChannel: the browser's own way to queue a task without the 4 ms a nested timer is held back.
  * The channel is opened at the first `ask` and not before, so a page that never asks holds nothing. */
-export interface Between {ask():void;close():void}
+export interface Between {ask(tasks?:number):void;close():void}
 export function betweenCallbacks(run:()=>void):Between{
-  let channel:MessageChannel|null=null,asked=false,closed=false;
+  let channel:MessageChannel|null=null,asked=0,closed=false;
   return {
-    ask(){
-      if(closed||asked)return;
-      if(!channel){channel=new MessageChannel();channel.port1.onmessage=()=>{asked=false;if(!closed)run();};}
-      asked=true;channel.port2.postMessage(0);
+    ask(tasks=1){
+      if(closed||asked>=tasks)return;
+      if(!channel){channel=new MessageChannel();channel.port1.onmessage=()=>{if(asked>0)asked--;if(!closed)run();};}
+      for(;asked<tasks;asked++)channel.port2.postMessage(0);
     },
-    close(){closed=true;asked=false;if(channel){channel.port1.onmessage=null;channel.port1.close();channel.port2.close();channel=null;}},
+    close(){closed=true;asked=0;if(channel){channel.port1.onmessage=null;channel.port1.close();channel.port2.close();channel=null;}},
   };
 }
 

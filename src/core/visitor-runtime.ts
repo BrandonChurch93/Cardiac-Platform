@@ -60,10 +60,23 @@ import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-le
  *   expected in. If none has come by then the work goes on, one task after another, each at most ENVELOPE_BETWEEN_MS (the bound a
  *   press can be kept waiting by: one task), until the envelope is done or a callback comes and takes the work back. Those tasks
  *   did not make the callback late. Only the last of them can have held it back: its time, and no more, is taken off the interval.
+ * - WHERE CALLBACKS ARE RARE (lead, 9:14 PM and 9:52 PM MT, 6 December 2026, the outline ruling, A: "the mend is judged by outcome";
+ *   "With callbacks at 60 a second, the forced work after any one callback stays at 3 ms or under, as today"; "No single task of
+ *   forced work is longer than 8 ms"): when the last two intervals between callbacks were both longer than ENVELOPE_RARE_MS, the
+ *   callback asks for ENVELOPE_QUEUED tasks together. Each of them works a slice that fits if one fits, and ENVELOPE_BETWEEN_MS
+ *   although nothing fits if none does; that forced time is taken off the interval, as the forced slice's is. After them the work
+ *   waits as above. Measured in the built page (night 23, 2cfc8ed5, software drawing without the compositor's own): each callback
+ *   opened a long task of the browser's, 0.9 to 1.6 s; at its end the next callback was due, one task was worked, and the one it
+ *   asked for came after the next long task: 11 tasks in 20 s for an envelope of 740 ms, and no label stood. Tasks queued together
+ *   at the callback did run before the frame: 13 of 8 ms, about 100 ms, then the browser took the thread whatever was still queued.
+ *   ENVELOPE_QUEUED is that 13: more would only stand in the queue. ENVELOPE_RARE_MS is 250, four callbacks a second, a figure
+ *   chosen and not derived: the rare pages measured were 900 to 1,600 ms apart and a page that moves is 17 to 33; at four a second
+ *   and faster (the slow page the fallback's tests are written at) a callback is held back by the one slice and no more. Twice
+ *   running, so that one long interval while a page loads does not put 100 ms of work before the next picture of a heart that beats.
  * A hidden page works nothing. Once the heart's shape has been worked through (once for a page), a new view is small work, and up to
  * ENVELOPE_VIEW_MS of it is done with the draw itself, so that a turned frame can carry its envelope. Held pages (?studyFrame=N) do the
- * whole of it before their first event, as before; nothing here runs for them. The four numbers are named here and nowhere else. */
-const ENVELOPE_SLICE_MS=3,ENVELOPE_BETWEEN_MS=8,ENVELOPE_SPARE_MS=2,ENVELOPE_VIEW_MS=10;
+ * whole of it before their first event, as before; nothing here runs for them. The six numbers are named here and nowhere else. */
+const ENVELOPE_SLICE_MS=3,ENVELOPE_BETWEEN_MS=8,ENVELOPE_SPARE_MS=2,ENVELOPE_VIEW_MS=10,ENVELOPE_RARE_MS=250,ENVELOPE_QUEUED=13;
 /** THE LEVEL, AND THE LEVEL BY ADDRESS (lead, 8:06 AM MT, 5 December 2026). `LEVEL` is the level a visitor's page runs: its name in
  * `perf.tiers`, written here once. kit/05-ARCHITECTURE.md line 85 lists "the level" in what the screen is a function of and says
  * "State enters by address". The address's word for it is `tier` (`LEVEL_WORD`; the capture page's word, src/main.ts), read once,
@@ -322,17 +335,21 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // none fits any more it waits (`late`) until the next callback is given up (`givenUpAt`); from then each task works and asks
     // for the next, until a callback comes. `expected`: the time the next callback was expected in, from the last one.
     // `lateMs`: the time of the last task worked after the callback was given up.
-    let expected=PICTURE_MS,givenUpAt:number|null=null,lateMs=0;
+    // `intervalBefore`: the interval between the last two callbacks before this one's. `queued`: the tasks this callback asked for
+    // together, on a page whose callbacks are rare, that have not come yet.
+    let expected=PICTURE_MS,givenUpAt:number|null=null,lateMs=0,intervalBefore=0,queued=0;
     const between=betweenCallbacks(()=>{
+      const queuedTask=queued>0;if(queuedTask)queued--;
       if(!unfinished||fixed!==null||document.hidden)return;
       // The first task after a callback: the page is free again. Never at once, so the first slice is the forced one or one that fits.
       if(givenUpAt===null)givenUpAt=Math.max(due,clock())+expected;
-      const fits=Math.min(ENVELOPE_BETWEEN_MS,due-clock()-ENVELOPE_SPARE_MS),forced=!sliced&&fits<ENVELOPE_SLICE_MS,givenUp=clock()>=givenUpAt;
+      // Forced: worked although nothing fits. The first slice after a callback, and every task the callback queued together.
+      const fits=Math.min(ENVELOPE_BETWEEN_MS,due-clock()-ENVELOPE_SPARE_MS),forced=(queuedTask||!sliced)&&fits<ENVELOPE_SLICE_MS,givenUp=clock()>=givenUpAt;
       if(fits<ENVELOPE_SLICE_MS&&!forced&&!givenUp){late.wait(givenUpAt-clock());return;}
       sliced=workedBetween=true;
       let done:boolean;
       if(givenUp){const from=clock();done=envelope.work(unfinished,ENVELOPE_BETWEEN_MS);lateMs=clock()-from;}
-      else done=forced?envelopeWork(unfinished,ENVELOPE_SLICE_MS):envelope.work(unfinished,fits);
+      else done=forced?envelopeWork(unfinished,queuedTask?ENVELOPE_BETWEEN_MS:ENVELOPE_SLICE_MS):envelope.work(unfinished,fits);
       if(done){unfinished=null;owed=!controls.playing();}
       else between.ask();
     });
@@ -692,7 +709,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The envelope is not worked here. While one is unfinished this callback asks for it, to be worked in tasks of its own before the
       // next callback is due. A callback with envelope work before it, or still to do, is counted for the readout.
       const slicing=unfinished!==null||workedBetween;workedBetween=false;
-      if(unfinished){expected=callbackBefore?now-callbackBefore:PICTURE_MS;due=now+expected;givenUpAt=null;sliced=false;between.ask();}
+      // Rare callbacks: this interval and the one before it both longer than ENVELOPE_RARE_MS. Then the tasks are asked for together.
+      const interval=callbackBefore?now-callbackBefore:PICTURE_MS,rare=interval>ENVELOPE_RARE_MS&&intervalBefore>ENVELOPE_RARE_MS;
+      intervalBefore=interval;queued=0;
+      if(unfinished){expected=interval;due=now+expected;givenUpAt=null;sliced=false;if(rare){queued=ENVELOPE_QUEUED;between.ask(ENVELOPE_QUEUED);}else between.ask();}
       callbackBefore=now;
       // A visitor's Pause before the envelope existed: the held frame is drawn once more, the same picture, so that one event carries
       // the envelope (lead, 6:14 PM MT, 4 December 2026). Not while off screen or hidden: then when the heart is next seen.

@@ -552,9 +552,7 @@ describe('the envelope on a page whose callbacks are rare',()=>{
     expect(a.between()).toEqual([8,8,8,8]);expect(waiting()).toBe(0);expect(waits()).toEqual([]);
     a.dispose();
   });
-  it('the queued tasks worked although nothing fits are not the scene\'s load: their time is taken off the interval they fell in',()=>{
-    // A second apart, the browser's own long task between: the scene itself would step. The read here is only that the readout
-    // counts every such callback as one with envelope work before it, to be left out of any quoted frame rate.
+  it('every such callback is counted as one with envelope work before it, to be left out of any quoted frame rate',()=>{
     state.wholeBudget=true;state.drawMs=5;const a=setup();rare(a,1000);rare(a,1000);
     const before=a.read().quality.callbacksLeftOut;
     for(let i=0;i<4;i++)rare(a,1000);
