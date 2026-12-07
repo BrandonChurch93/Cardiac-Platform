@@ -8,7 +8,7 @@
   box-sizing:border-box;display:block;width:100%;margin:0;padding:clamp(14px,1.3vw,26px);
 }
 #s-6 .pb6-glass>section[aria-label="Layer switches"] {
-  background:none!important;border:none!important;box-shadow:none!important;transform:none!important;padding:clamp(14px,1.3vw,26px)!important;
+  background:none;border:0;box-shadow:none;
 }
 #s-6 .pb6-glass>section[aria-label]>div:first-child {display:none;}
 #s-6 .pb6-glass h2,#s-6 .pb6-plan h3 {font-size:clamp(25px,2.1vw,41px);font-weight:550;line-height:1.04;letter-spacing:-.043em;margin:0 0 .45em;}
@@ -41,9 +41,9 @@
   #s-6 [data-plan-wing="right"] {transform:perspective(var(--plan-lens)) rotateY(calc(-1 * var(--plan-yaw)));transform-origin:right center;}
   /* The parked canvas is farther right across chapters 6–8. Leave it
      stationary. These narrower inventories clear its tissue and the rail. */
-  [data-case-parked] #s-6 .pb6-layer-stand {left:52vw;width:15vw;}
+  [data-case-parked] #s-6 .pb6-layer-stand {left:42.3vw;width:15vw;}
   [data-case-parked] #s-6 .pb6-plan-stand {right:4.15vw;width:9.55vw;}
-  [data-case-parked] #s-6 .pb6-glass>section[aria-label="Layer switches"] {padding:clamp(6px,.48vw,10px) clamp(10px,.8vw,16px)!important;}
+  [data-case-parked] #s-6 .pb6-glass>section[aria-label="Layer switches"] {padding:clamp(6px,.48vw,10px) clamp(10px,.8vw,16px);}
   [data-case-parked] #s-6 .pb6-glass h2,[data-case-parked] #s-6 .pb6-plan h3 {font-size:clamp(21px,1.67vw,32px);margin-bottom:.28em;}
   [data-case-parked] #s-6 .pb6-glass>section[aria-label]>div:last-child> * {min-height:max(52px,5.6svh);grid-template-columns:clamp(30px,3.2vw,64px) minmax(0,1fr) auto;gap:6px;}
   [data-case-parked] #s-6 .pb6-glass>section[aria-label]>div:last-child> * >span:nth-child(2) {font-size:clamp(15px,1.15vw,22px);}
