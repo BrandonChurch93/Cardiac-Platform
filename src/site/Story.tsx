@@ -178,10 +178,10 @@ export function OpeningNotice(){
 // live plan workspace and the five-point exhibit in their existing slots.
 type Exhibit={x:number;y:number;width:number;height:number;words:'left'|'right'};
 const wideExhibits:Record<string,Exhibit|null>={
-  'S-2':{x:.43,y:.48,width:.67,height:1.04,words:'right'},
-  'S-3':{x:.61,y:.48,width:.67,height:1.15,words:'left'},
-  'S-4':{x:.375,y:.50,width:.65,height:1.11,words:'right'},
-  'S-5':{x:.615,y:.47,width:.67,height:1.14,words:'left'},
+  'S-2':{x:.43,y:.457,width:.67,height:.95,words:'right'},
+  'S-3':{x:.61,y:.418,width:.67,height:1.04,words:'left'},
+  'S-4':{x:.375,y:.421,width:.65,height:1.033,words:'right'},
+  'S-5':{x:.615,y:.422,width:.67,height:1.03,words:'left'},
   'S-6':null,'S-7':null,
   'S-8':{x:.71,y:.50,width:.58,height:1.12,words:'left'}
 };
