@@ -226,3 +226,32 @@ describe('the old screen\'s lines leave in the copy, with the panels',()=>{
     expect(source).toMatch(/else lines\.remove\(\)/);
   });
 });
+
+// A rule that finds its element by `#name` did not reach the copy, which carries no id. Measured (Chromium,
+// 1920x1080, the case home of c-0417, 8:27 PM MT, 6 December 2026): the right panel is written by `#panel-record`
+// (no padding above it); its copy took the rule before that one (12 px), stood 12 px high and 24 px tall, and the
+// whole copy was dropped: nothing left on the first press most visitors make.
+describe('a rule that names an element by its id reaches the copy, at the weight it had',()=>{
+  it('answers `#name` by the id the copy carries under another name, with one id\'s weight and no more',()=>{
+    expect(leavingSelector('main[data-room] > [data-case-home] > #panel-record[data-panel-place]'))
+      .toBe('div[data-l-data-room] > [data-l-data-case-home] > :where([data-l-id="panel-record"]):not(#l)[data-l-data-panel-place]:where([data-l])');
+    expect(leavingSelector('#a.b')).toBe(':where([data-l-id="a"]):not(#l).b:where([data-l])');
+    expect(leavingSelector('.x:is(#a,#b-2) i')).toBe('.x:is(:where([data-l-id="a"]):not(#l),:where([data-l-id="b-2"]):not(#l)) i:where([data-l])');
+    // As many ids in the answer as in the rule: `:where()` weighs nothing, `:not(#l)` weighs one id. No element of
+    // the copy carries an id, so `:not(#l)` turns none away.
+    for(const s of ['#a','#a #b>.c','main #a:hover::after','.x:not(#a) [id="b"]']){
+      const ids=(t:string)=>(t.match(/#[\w-]+/g)??[]).length;
+      expect(ids(leavingSelector(s)),s).toBe(ids(s));
+    }
+  });
+  it('leaves a `#` that is no id as written: inside a value, and a name written with an escape',()=>{
+    expect(leavingSelector('a[href="#top"] b')).toBe('a[data-l-href="#top"] b:where([data-l])');
+    expect(leavingSelector("[class*='#x'] i")).toBe("[class*='#x'] i:where([data-l])");
+    expect(leavingSelector('#\\31 0 b')).toBe('#\\31 0 b:where([data-l])');
+  });
+  it('carries the id under its other name wherever a rule names one so',()=>{
+    expect(source).toMatch(/if\(idsAnswered\(s\)!==s\)marks\.add\('id'\)/);
+    expect(fate('id','div',new Set(['id']))).toBe('data-l-id');
+  });
+});
+

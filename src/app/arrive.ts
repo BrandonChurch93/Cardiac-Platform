@@ -116,6 +116,22 @@ export function fate(name:string,tag:string,marks:Set<string>):string|null{
   if(!renamed(name,tag))return name;
   return marks.has(name)?leavingName(name):null;
 }
+// A rule that names its element by `#name` must reach the copy too, which carries the id under its other name
+// (measured on the case home: the right panel is written by `#panel-record`, its copy missed that rule, stood 12 px
+// high, and the whole copy was dropped). The answer weighs what the rule weighed: `:where()` weighs nothing and
+// `:not(#l)` one id, and no element of the copy carries an id for it to turn away. A `#` inside a value is no id;
+// a name written with an escape is left as written.
+export function idsAnswered(t:string):string{
+  let out='',depth=0,quote='';
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(quote){out+=c;if(c==='\\')out+=t[++i]??'';else if(c===quote)quote='';continue}
+    if(c==='"'||c==="'")quote=c;else if(c==='[')depth++;else if(c===']')depth--;
+    const name=c==='#'&&!depth?/^[a-zA-Z_][\w-]*(?![\w-]|\\)/.exec(t.slice(i+1)):null;
+    if(name){out+=':where([data-l-id="'+name[0]+'"]):not(#l)';i+=name[0].length}else out+=c;
+  }
+  return out;
+}
 // A selector list as the copy answers to it: the marks under their other names, `main` as the plain box the copy
 // is, and `[data-l]` on the element each selector ends at (before any `::part` of it), at no weight.
 export function leavingSelector(list:string):string{
@@ -128,7 +144,7 @@ export function leavingSelector(list:string):string{
   }
   parts.push(list.slice(start));
   return parts.map(part=>{
-    const t=part.trim().replace(/\[\s*([a-zA-Z][\w-]*)/g,(all,name:string)=>renamed(name,'a')?'['+leavingName(name):all)
+    const t=idsAnswered(part.trim().replace(/\[\s*([a-zA-Z][\w-]*)/g,(all,name:string)=>renamed(name,'a')?'['+leavingName(name):all))
       .replace(/(^|[\s>+~,(])main(?=$|[\s>+~,.:[#)])/g,'$1div');
     let at=t.length,d=0;
     for(let i=0;i<t.length;i++){const c=t[i];if(c==='('||c==='[')d++;else if(c===')'||c===']')d--;else if(!d&&c===':'&&t[i+1]===':'){at=i;break}}
@@ -149,6 +165,7 @@ function stylesOf():Styles|null{
       const s=(r as CSSStyleRule).selectorText,inner=(r as CSSGroupingRule).cssRules;
       if(typeof s==='string'){
         for(const m of s.matchAll(/\[\s*([a-zA-Z][\w-]*)/g))marks.add(m[1]);
+        if(idsAnswered(s)!==s)marks.add('id');
         out.push(leavingSelector(s)+'{'+(r as CSSStyleRule).style.cssText);if(inner?.length)read(inner);out.push('}');
       }else if(inner&&groups.includes(r.constructor.name)){const t=r.cssText;out.push(t.slice(0,t.indexOf('{')+1));read(inner);out.push('}')}
     }};
