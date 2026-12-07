@@ -201,6 +201,11 @@ function exhibitStyle(row:Exhibit|null|undefined){
       '--s3-headroom':'max(0px, 118px - 11svh)',
       '--exhibit-top':`calc(${units(row.y-row.height/2,'svh')} + var(--s3-headroom))`,
       '--exhibit-height':`calc(${units(row.height,'svh')} - var(--s3-headroom) - max(0px, 30px - 3svh))`
+    }:{}),
+    // Keep the wave in register: fit its slot, not the heart or the overlay.
+    ...(row===wideExhibits['S-4']&&row?{
+      '--exhibit-top':`calc(${units(row.y-row.height/2,'svh')} + max(0px, 106px - 10svh))`,
+      '--exhibit-height':`calc(${units(row.height,'svh')} - max(0px, 106px - 10svh) - max(0px, 30px - 3svh))`
     }:{})
   } as React.CSSProperties;
 }
