@@ -44,10 +44,10 @@ it('uses the case crop and true specimen height on the same side of the phone br
 
 it('lands at the resting plan dimensions and padding, including the tablet band',()=>{
   for(const prop of ['width','height']){
-    expect(scaled(val(story,arrival+fig,'',prop))).toBe(val(room,'.stickyStage .stage','',prop));
+    expect(scaled(val(story,arrival+fig,'',prop))).toBe(val(story,plan+fig,'',prop));
     expect(scaled(val(story,arrival+fig,small,prop))).toBe(val(story,plan+fig,small,prop));
   }
-  expect(val(story,arrival,'','padding')).toBe(val(room,'.stickyStage','','padding'));
+  expect(val(story,arrival,'','padding')).toBe(val(story,plan,'','padding'));
   const phonePad=val(story,plan,small,'padding').split(' ');
   expect(val(story,arrival,small,'padding')).toBe(['var(--specimen-top)',...phonePad.slice(1)].join(' '));
   let band='';

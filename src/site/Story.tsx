@@ -173,6 +173,28 @@ export function OpeningNotice(){
     <div><p>{config.brand.footLine}</p><p>This is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></div>
   </details>;
 }
+// Round 6 wide exhibit. Centre and extent are fractions of the viewport,
+// never a camera or a transform of the finished pixels. Null rows keep the
+// live plan workspace and the five-point exhibit in their existing slots.
+type Exhibit={x:number;y:number;width:number;height:number;words:'left'|'right'};
+const wideExhibits:Record<string,Exhibit|null>={
+  'S-2':{x:.43,y:.48,width:.67,height:1.04,words:'right'},
+  'S-3':{x:.61,y:.48,width:.67,height:1.15,words:'left'},
+  'S-4':{x:.375,y:.50,width:.65,height:1.11,words:'right'},
+  'S-5':{x:.615,y:.47,width:.67,height:1.14,words:'left'},
+  'S-6':null,'S-7':null,
+  'S-8':{x:.71,y:.50,width:.58,height:1.12,words:'left'}
+};
+const sheetExhibit=wideExhibits['S-8']!;
+const units=(v:number,unit:string)=>Number((100*v).toFixed(4))+unit;
+function exhibitStyle(row:Exhibit|null|undefined){
+  return {
+    '--sheet-width':units(sheetExhibit.width,'vw'),'--sheet-height':units(sheetExhibit.height,'svh'),
+    '--sheet-right':units(1-sheetExhibit.x-sheetExhibit.width/2,'vw'),'--sheet-top':units(sheetExhibit.y-sheetExhibit.height/2,'svh'),
+    ...(row?{'--exhibit-left':units(row.x-row.width/2,'vw'),'--exhibit-top':units(row.y-row.height/2,'svh'),
+      '--exhibit-width':units(row.width,'vw'),'--exhibit-height':units(row.height,'svh')}:{})
+  } as React.CSSProperties;
+}
 export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const index=sections.indexOf(active);
   const record=marker(arrange([{id:'record',kind:'main'}],useBand(),config.layout.panels,0).panels[0]);
@@ -188,19 +210,23 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
     const caseCopy=casePage.firstElementChild as HTMLElement,planPage=root.querySelector('#s-8')!;
     const previewCopy=root.querySelector<HTMLElement>('#s-6 > div')!;
     const lettering=caseLettering(root,casePage);
+    let settle=0;
     const place=()=>{
+      cancelAnimationFrame(settle);
       const h=innerHeight,w=root.clientWidth,phone=innerWidth<=650;
       const guard=phone?162:Math.max(85,h*.10);
       const smallHeight=phone?h*.21:Math.max(300,h*.86);
       const caseY=casePage.getBoundingClientRect().top,planY=planPage.getBoundingClientRect().top;
       const pad=phone?0:w*(w<=1023?.05:.09),planW=phone?w*.39:(w-pad)*.56;
-      const plan:Slot=[w-pad-planW,phone?guard:h*.11,planW,phone?h*.17:h*.80];
-      const preview:Slot=phone?[16,guard,w-32,Math.max(guard+128,h*.46)-guard]:plan;
+      const standard:Slot=[w-pad-planW,phone?guard:h*.11,planW,phone?h*.17:h*.80];
+      const wide=innerWidth>=1024;
+      const plan:Slot=wide?[w*(sheetExhibit.x-sheetExhibit.width/2),h*(sheetExhibit.y-sheetExhibit.height/2),w*sheetExhibit.width,h*sheetExhibit.height]:standard;
+      const preview:Slot=phone?[16,guard,w-32,Math.max(guard+128,h*.46)-guard]:standard;
       const wideW=Math.min(w*.64,h*1.10),caseW=phone?w*.54:wideW;
       const exhibit:Slot=[(w-caseW)/2,phone?guard:Math.max(h*.072,guard-h*.04),caseW,smallHeight];
       const distance=h*.48-planY,parked=reducedMotion(),arriving=!parked&&distance>=0;
       const launchW=plan[2]*.63,launchH=plan[3]*.63;
-      const launch:Slot=[w-pad-launchW,plan[1]+(phone?4:h*.12),launchW,launchH];
+      const launch:Slot=[plan[0]+plan[2]-launchW,plan[1]+(phone?4:h*.12),launchW,launchH];
       // This pose is independent of both chapter and scroll. Only content
       // moves past it. Keep the phone's badge and the plan card clear.
       const park:Slot=phone?plan:[w*.626,h*.25,w*.335,Math.min(h*.50,w*.49)];
@@ -213,6 +239,11 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
         frame.style.setProperty('--plan-scale',String(scale));
         slot=interpolateSlot(launch,plan,ease);
         frame.style.setProperty('--plan-dy',(slot[1]-plan[1])+'px');
+        // Let the scale-one arrival paint, then give the stationary figure
+        // back to the chapter's own rule. No measurement-only DOM toggle.
+        if(wide&&index===7&&ease===1)settle=requestAnimationFrame(()=>{
+          settle=requestAnimationFrame(()=>frame.removeAttribute('data-plan-arrival'));
+        });
       }else{
         slot=parked?park:caseY>=0?interpolateSlot(preview,exhibit,smoothProgress(1-caseY/h)):
           interpolateSlot(exhibit,launch,smoothProgress(-caseY/(planY-caseY-h*.48)));
@@ -233,13 +264,14 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
     place();const unwatch=watchReducedMotion(place),size=new ResizeObserver(place);
     for(const node of [root,casePage,planPage])size.observe(node);
     window.addEventListener('scroll',place,{passive:true});
-    return ()=>{size.disconnect();unwatch();lettering.stop();window.removeEventListener('scroll',place);
+    return ()=>{cancelAnimationFrame(settle);size.disconnect();unwatch();lettering.stop();window.removeEventListener('scroll',place);
       for(const attr of ['data-plan-arrival','data-case-slot'])frame.removeAttribute(attr);
       root.removeAttribute('data-case-parked');for(const prop of ['--case-incoming','--case-outgoing'])casePage.style.removeProperty(prop);
       for(const prop of ['--case-x','--case-y','--case-w','--case-h','--plan-dy','--plan-scale'])frame.style.removeProperty(prop);
       for(const copy of [previewCopy,caseCopy])copy.style.removeProperty('clip-path');};
   },[index]);
-  return <main ref={story} className={css.story+' pb-story'} data-active-section={active.code} data-opening-set="">
+  return <main ref={story} className={css.story+' pb-story'} data-active-section={active.code} data-opening-set=""
+    style={exhibitStyle(wideExhibits[active.code])} data-exhibit-words={wideExhibits[active.code]?.words}>
     {/* The native opening needs its final frame before the interactive entry loads. */}
     <style>{storyFrame}</style>
     <header className={css.siteTop+' pb-navbar'} {...fixed('chrome')}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
