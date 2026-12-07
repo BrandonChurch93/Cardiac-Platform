@@ -7,7 +7,7 @@ import {existsSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,renameSync,rmd
 import {dirname,join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'vite';
-import {rewrites,rewriteSource,inlineRewrite} from './rewrites.mjs';
+import {rewrites,rewriteSource,inlineRewrite,addressReads,addressWords,mayReadAddress} from './rewrites.mjs';
 import {servedNames,servedPath,refused} from './served.mjs';
 
 const here=dirname(fileURLToPath(import.meta.url)),repo=resolve(here,'..');
@@ -27,16 +27,24 @@ run(repo,'tools/validate.mjs');
 
 // 2. The bundler, with the repo's own config and one plugin more.
 const applied=new Map(rewrites.map(r=>[r,0]));
+const checked=new Set(),addressFound=[],addressNamed=[];
+const readAddress=(file,code)=>{if(checked.has(file))return;checked.add(file);const r=addressReads(file,code);addressFound.push(...r.found);addressNamed.push(...r.named);};
 await build({root:repo,build:{outDir:out,emptyOutDir:false},plugins:[{name:'preview-host-rewrites',enforce:'pre',apply:'build',
   transform(code,id){
     const path=id.split('?')[0];if(!path.startsWith(repo+sep))return null;
     const file=relative(repo,path).split(sep).join('/');
-    if(!rewrites.some(r=>r.file===file))return null;
+    const script=/\.(?:[cm]?[jt]sx?)$/.test(file)&&!file.split('/').includes('node_modules');
+    if(!rewrites.some(r=>r.file===file)){if(script)readAddress(file,code);return null;}
     const result=rewriteSource(file,code);
     for(const r of result.done)applied.set(r,applied.get(r)+1);
+    if(script)readAddress(file,result.code);
     return {code:result.code,map:null};
   }}]});
 for(const [r,n] of applied)assert.equal(n,1,'The rewrite of '+r.file+' was applied '+n+' times, not once: '+r.find);
+// 2b. The address check: no source file of the checkout that went through the bundler reads the address, but a named line.
+for(const n of mayReadAddress)if(!checked.has(n.file))addressFound.push({file:n.file,line:null,word:null,text:'the file is on the named list and did not go through the bundler: take its name off the list'});
+assert.equal(addressFound.length,0,'preview-host: '+addressFound.length+' reading'+(addressFound.length===1?'':'s')+' of the address outside the table and the named list ('+addressWords.join(', ')+'):\n'
+  +addressFound.map(f=>'  '+f.file+(f.line?':'+f.line:'')+(f.word?' reads '+f.word:'')+' | '+f.text).join('\n')+'\nName the line in preview-host/rewrites.mjs (a rewrite, or the named list with its reason), or mend the source.');
 
 // 3. The ordinary build's last two steps, as they are. Both write to "dist" under the folder they run in, so
 // they run in a folder of links to the checkout whose "dist" is the output folder.
@@ -94,4 +102,6 @@ for(const page of pages){
 const bytes=files.reduce((n,f)=>n+statSync(f).size,0);
 console.log('preview-host: '+files.length+' files, '+bytes+' bytes, in '+out+'. '+pages.length+' pages carry the shim; '+links31+' addresses from "/" rewritten; '
   +inline+' inline scripts rewritten; '+rewrites.length+' product lines read differently, each found once. '
+  +'Address check: '+checked.size+' source files of the checkout went through the bundler; outside the table '+addressNamed.length+' line'+(addressNamed.length===1?'':'s')+' read'+(addressNamed.length===1?'s':'')
+  +' the address, named ('+addressNamed.map(n=>n.file).join(', ')+'); unnamed 0. '
   +moved.length+' folders moved to the name they are served under'+(moved.length?' ('+moved.map(m=>m+' -> '+servedPath(m+'/').slice(0,-1)).join(', ')+')':'')+'.');
