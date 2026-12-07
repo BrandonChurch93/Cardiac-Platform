@@ -188,3 +188,41 @@ describe('what a closed fold-out holds is not drawn, and cannot drop the leaving
     expect(source).toContain('return parts.every((e,k)=>{if(undrawn(e))return true;const r=e.getBoundingClientRect(),b=was[k].box;');
   });
 });
+
+// The old screen's lines, dots and labels (the hairline layer) were taken out of the copy and cut. The new screen's
+// layer drops them at the change, so they leave here or nowhere: in the copy, with the panels.
+import {linesMark,stands} from './arrive';
+describe('the old screen\'s lines leave in the copy, with the panels',()=>{
+  it('stays in the copy under a name of the copy\'s own, and is shown as the panels are',()=>{
+    expect(source).not.toMatch(/\[data-hairline-layer\]'\)\.forEach\(e=>e\.remove\(\)\)/);
+    expect(linesMark.startsWith('data-l-')).toBe(true);
+    expect(source).toMatch(/copy\.querySelector<HTMLElement>\('\[data-hairline-layer\]'\)\?\.setAttribute\(linesMark,''\)/);
+    expect(source).toMatch(/a\.name==='data-l-panel'\|\|a\.name===linesMark\?a\.name:fate\(/);
+    expect(source).toMatch(/if\(lines\)lines\.style\.visibility='visible'/);
+  });
+  it('keeps the place the layer had: the page\'s rules for a panel reach its copy, which no longer carries the layer\'s name',()=>{
+    // Measured (Chromium, 1920x1080, Rhythm: wave, 8:15 PM MT, 6 December 2026): without this the copy of the layer
+    // was a panel to the room's rule for every child of the wings but the stage and the layer. It stood in the row,
+    // 548.14 px right and 27.05 px up, and every piece with it.
+    expect(source).toMatch(/const placed=\['position','zIndex','gridColumnStart','gridColumnEnd','maxHeight','minHeight'\] as const;/);
+    expect(source).toMatch(/linePlace=drawnLines\?placed\.map\(k=>getComputedStyle\(drawnLines\)\[k\]\):\[\]/);
+    expect(source).toMatch(/if\(lines\)placed\.forEach\(\(k,n\)=>\{lines\.style\[k\]=linePlace\[n\]\}\)/);
+  });
+  it('fades on the panels\' own time and curve, opacity only: no turn, and no time of its own',()=>{
+    const fade=source.match(/lines\.animate\(([^;]*)\);/)?.[1]??'';
+    expect(fade).toBe("[{opacity:getComputedStyle(lines).opacity},{opacity:0}],{duration:ms,easing,fill:'forwards'}");
+    expect(source.match(/lines\.animate\(/g)).toHaveLength(1);
+    // After the panels have been found to stand, and on the same `ms` and `easing` the ghosts are given.
+    const ghosts=source.indexOf("last=g.animate([{opacity:getComputedStyle(g).opacity},{opacity:0}],{duration:ms,easing,fill:'forwards'})");
+    expect(source.indexOf('if(!same){dropCopy();return 0}')).toBeGreaterThan(-1);
+    expect(source.indexOf('lines.animate(')).toBeGreaterThan(source.indexOf('if(!same){dropCopy();return 0}'));
+    expect(ghosts).toBeGreaterThan(-1);
+  });
+  it('is shown only where every piece stands where it stood, to the pixel; where one does not, the lines alone are taken out',()=>{
+    expect(stands([10,20,300,1],[10.4,19.2,300.9,0])).toBe(true);
+    expect(stands([10,20,300,1],[10,20,300,1])).toBe(true);
+    for(const off of [[11.5,20,300,1],[10,18.9,300,1],[10,20,301.2,1],[10,20,300,2.1]])expect(stands(off,[10,20,300,1]),off.join()).toBe(false);
+    expect(source).toMatch(/parts\.length===was\.length&&parts\.every\(\(e,k\)=>stands\(boxOf\(e\),was\[k\]\)\)\)lines\.animate\(/);
+    expect(source).toMatch(/else lines\.remove\(\)/);
+  });
+});
