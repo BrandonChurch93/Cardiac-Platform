@@ -81,10 +81,15 @@ const cutaway:Painter={
         if(d<0.)discard;
         float aa=clamp(fwidth(d),.09,.85);
         float rim=(1.-smoothstep(.20,.20+aa,d))*.84;
-        float bevel=.15*exp(-abs(d-.62)*2.1);
+        float bevel=.15*exp(-abs(d-.62)*2.1)*(1.-smoothstep(1.3,1.8,d));
         float rake=.38+.62*clamp(.65*vGlass.y+.35*(1.-vGlass.x),0.,1.);
-        float coat=.010+.033*pow(max(0.,1.-abs(vGlass.x+.55*vGlass.y-1.30)*3.),3.);
-        gl_FragColor=vec4(mix(vec3(.32,.38,.40),vec3(.83,.88,.90),rake),coat+(rim+bevel)*rake);
+        // Only a narrow reflection near the upper right and the bevel catch light.
+        // Everywhere else emits no fragment, preserving the underlying tissue.
+        float line=abs(vGlass.x+.28*vGlass.y-1.12)*sizeMm.x;
+        float glint=.10*(1.-smoothstep(.15,1.15,line))*smoothstep(.58,.93,vGlass.y);
+        float alpha=(rim+bevel)*rake+glint;
+        if(alpha<=0.)discard;
+        gl_FragColor=vec4(mix(vec3(.32,.38,.40),vec3(.83,.88,.90),rake),alpha);
         #include <colorspace_fragment>
       }`}));
     const glass=new T.Mesh(owned(new T.PlaneGeometry(w,h)),glassMaterial);
