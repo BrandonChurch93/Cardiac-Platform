@@ -34,7 +34,7 @@ const px=(value:string,names:Record<string,string>):number=>{
   expect(plain,value).not.toBeNull();return Number(plain![1]);
 };
 const rad=Math.PI/180,limit=config.layout.text.maxSlantDeg;
-const sheetDepth=()=>{const found=all('.workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings',wide,'--wing-depth');expect(found).toHaveLength(1);return Number(found[0])};
+const sheetDepth=()=>{const found=all('.workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings',wide,'--wing-depth');expect(found).toHaveLength(1);return Number(found[0])};
 // The slant of a line whose box reaches `fromMiddle` px from the middle of a wing `laid` px wide.
 const slantDeg=(fromMiddle:number,laid:number,depth:number)=>Math.atan(fromMiddle*Math.tan(wingTurnDeg*rad)/(depth*laid))/rad;
 // A wing's own edge at a window 1440 px wide: the sheet's 1 px of border and clamp(15px,1.6vw,30px) of padding, where no text is.
@@ -78,7 +78,7 @@ const linkLaid=45,linkShown=[45.97,44.81,45.20,46.75,48.31];
 
 it('shows the touch size on the turned rail of the smallest wide window, as read from the build',()=>{
   expect([config.layout.breakpoints.wide,config.layout.breakpoints.wideMinHeight]).toEqual([1440,840]);
-  const turn=/^perspective\((\d+(?:\.\d+)?)px\) rotateY\((\d+(?:\.\d+)?)deg\)$/.exec(first('.leftWing',wide,'transform')??'');
+  const turn=/^perspective\((\d+(?:\.\d+)?)px\) rotateY\((\d+(?:\.\d+)?)deg\)$/.exec(first('.leftWing:not([data-key-room] *)',wide,'transform')??'');
   expect(turn,'the rail turns at wide').not.toBeNull();
   const depth=Number(turn![1]),sin=Math.sin(Number(turn![2])*Math.PI/180),rowDepth=px(first('.wings',null,'perspective')!,{});
   // The rail's own edge at a window 1440 px wide: the share of the width the sheet gives its padding, and its border.
@@ -88,8 +88,8 @@ it('shows the touch size on the turned rail of the smallest wide window, as read
   expect(near).toBeCloseTo(24.04,2);
   // The height the sheet lays a link at there is the height the browser laid.
   const names={'--touch':touch+'px'} as Record<string,string>;
-  for(const d of pick('.leftWing',wide))for(const [prop,value] of Object.entries(d))if(prop.startsWith('--'))names[prop]=value;
-  expect(px(first('.leftWing .navList a',wide,'min-height')??first('.product a:not(.mark)',null,'min-height')!,names)).toBe(linkLaid);
+  for(const d of pick('.leftWing:not([data-key-room] *)',wide))for(const [prop,value] of Object.entries(d))if(prop.startsWith('--'))names[prop]=value;
+  expect(px(first('.leftWing:not([data-key-room] *) .navList a',wide,'min-height')??first('.product a:not(.mark)',null,'min-height')!,names)).toBe(linkLaid);
   // Every link shows the touch size, and none shows less than its near edge, which is the least the turn leaves.
   const least=linkLaid/(1+near*sin/depth)*rowDepth/(rowDepth+near*sin);
   expect(least).toBeGreaterThanOrEqual(touch);

@@ -25,8 +25,8 @@ const fiPl='.workmain:is([data-screen^="FI-"],[data-screen^="PL-"])',others='.wo
 
 it('rounds the Findings and Plan slot and drawing surface, after the plain values',()=>{
   expect(values(wide,fiPl+' .stageSlot','height')).toEqual(['93.2%','round(93.2%,1px)']);
-  expect(values(wide,fiPl+' .stageSlot>.heart:has(>canvas)','top')).toEqual(['-14svh','round(-14svh,1px)']);
-  expect(values(wide,fiPl+' .stageSlot>.heart:has(>canvas)','height')).toEqual(['98svh','round(98svh,1px)']);
+  expect(values(wide,fiPl+' .stageSlot>.heart:has(>canvas), .workmain[data-key-family="FI"] .stageSlot>.heart','top')).toEqual(['-14svh','round(-14svh,1px)']);
+  expect(values(wide,fiPl+' .stageSlot>.heart:has(>canvas), .workmain[data-key-family="FI"] .stageSlot>.heart','height')).toEqual(['98svh','round(98svh,1px)']);
 });
 
 it('gives the other screens a whole padding, gap and side columns at wide, so the middle column is whole',()=>{

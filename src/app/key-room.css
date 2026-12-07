@@ -1,0 +1,14 @@
+/* Unlayered optics; family sheets are imported after this file and only fit contents. */
+[data-key-measuring] [data-key-side][data-key-role]{transform:none!important;transition:none!important}
+[data-key-room] [data-key-row]{perspective:none}
+[data-key-room] [data-key-side][data-key-role]{
+  --key-pivot-x:0%;--key-sign:1;--key-offset:0px;
+  width:var(--key-width);height:var(--key-height);justify-self:start;align-self:center;
+  transform-origin:var(--key-pivot-x) var(--key-hinge-y);
+  transform:perspective(var(--key-lens)) rotateY(calc(var(--key-sign) * 16deg));
+  transition:none
+}
+[data-key-room] [data-key-side="right"][data-key-role]{--key-pivot-x:100%;--key-sign:-1;justify-self:end}
+[data-key-room] [data-key-side="right"] :is(a[href],button,input:not([type=hidden]),select,textarea,summary){
+  min-height:calc(var(--touch) / .85)
+}

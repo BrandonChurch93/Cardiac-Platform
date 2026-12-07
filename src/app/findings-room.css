@@ -1,0 +1,37 @@
+@media(min-width:1440px) and (min-height:840px){
+  [data-key-family="FI"]{--key-room-opt-in:1}
+  [data-key-room][data-key-family="FI"] [data-key-role="views"]{padding-block-start:13px}
+  [data-key-room][data-key-family="FI"] [data-key-part="views-heading"]{margin-block:4px 8px}
+  [data-key-room][data-key-family="FI"] [data-key-part="views-list"] a{min-height:calc(var(--touch) + 2px)}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"][data-panel-place]{padding:12px clamp(12px,1vw,20px)}
+  [data-key-room][data-key-family="FI"] [data-key-part="head"]{margin-bottom:6px}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"]>section{
+    & h2{margin-block:4px}
+    & dl{margin-block:4px}
+    & dl>div{padding-block:4px}
+    & p{margin-block:6px}
+  }
+  [data-key-room][data-key-family="FI"] [data-key-part="foot"]{margin-top:4px}
+  [data-key-room][data-key-family="FI"] [data-key-part="foot"]>[data-key-part="workflow"]{padding-top:3px}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"] details{margin-block:4px 0}
+  [data-key-room][data-key-family="FI"] [data-key-role="record"] summary>span{display:inline-block;white-space:nowrap;padding-inline-start:4px}
+}
+/* FI-10 caliper trial. No content crosses the glass boundary. The three
+   native controls retain their DOM and keyboard order. Give the shorter
+   tracks more active height, not smaller text or a smaller active area. */
+@media(min-width:1440px) and (min-height:840px){
+  [data-key-room][data-screen="FI-10"] [data-key-role="atlas-tool"]{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:max-content max-content minmax(0,1fr);
+    align-content:start;align-items:start;gap:1px 5px;padding:5px 8px!important
+  }
+  [data-key-room][data-screen="FI-10"] [data-key-role="atlas-tool"]>div{grid-area:1/1/2/-1;margin-bottom:0!important}
+  [data-key-room][data-screen="FI-10"] [data-key-role="atlas-tool"]>p{grid-area:2/1/3/-1;margin:0}
+  [data-key-room][data-screen="FI-10"] [data-key-role="atlas-tool"]>label{
+    grid-row:3;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:max-content max-content;
+    gap:0!important;align-content:start;justify-items:stretch
+  }
+  [data-key-room][data-screen="FI-10"] [data-key-role="atlas-tool"]>label>span{white-space:nowrap}
+  [data-key-room][data-screen="FI-10"] [data-key-role="atlas-tool"] input{
+    height:calc(var(--touch) * 2.9)!important;margin:0;padding-inline:2px;padding-block:0
+  }
+}

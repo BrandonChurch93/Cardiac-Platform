@@ -133,7 +133,7 @@
 /* A link on the turned rail shows a little smaller than it is laid: the turn carries it back.
    The touch size is read on the screen (the lead's order of 9:43 PM MT, 4 December 2026), so
    the rail's links are laid one pixel over it; turned-touch.test.ts works the sum. */
-@media(min-width:1440px) and (min-height:840px){.leftWing{transform:perspective(880px) rotateY(9deg);transform-origin:left center}.leftWing:hover,.leftWing:has(:focus-visible:not(h1,h2)){transform:none}.leftWing{transition:transform var(--snap) var(--ease)}.leftWing{--touch-turned:calc(var(--touch) + 1px)}.leftWing .navList a{min-height:var(--touch-turned)}.caseCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1440px) and (min-height:840px){.leftWing:not([data-key-room] *){transform:perspective(880px) rotateY(9deg);transform-origin:left center}.leftWing:not([data-key-room] *):hover,.leftWing:not([data-key-room] *):has(:focus-visible:not(h1,h2)){transform:none}.leftWing:not([data-key-room] *){transition:transform var(--snap) var(--ease)}.leftWing:not([data-key-room] *){--touch-turned:calc(var(--touch) + 1px)}.leftWing:not([data-key-room] *) .navList a{min-height:var(--touch-turned)}.caseCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1024px) and (not ((min-width:1440px) and (min-height:840px))){.leftWing{order:1}.wings{grid-template-columns:minmax(0,1.8fr) minmax(270px,.9fr)}.mobileViews{display:block}}
 @media(max-width:1023px){.topline,.siteTop{padding-inline:20px;gap:20px}.topline nav,.siteTop nav{gap:16px}.context,.workmain,.bottomline{padding-inline:20px}.leftWing{order:1}.mobileViews{display:block}.wings{grid-template-columns:minmax(0,1.35fr) minmax(230px,1fr);min-height:49vh}.caseBoard{width:100%}.directoryStage{position:relative;top:auto;right:auto;width:100%;height:210px;margin-top:15px}.directoryStage .stage figcaption{justify-content:center;gap:20px}.caseCards{grid-template-columns:repeat(2,minmax(0,1fr))}.caseBoard{margin-top:20px}.chapterCopy{width:43%}.stickyStage{padding-right:5%}.rail{display:none}.storyBadge{right:20px}.siteTop nav{margin-left:auto}.topCta{margin-left:auto}}
 .mobileViews>button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;color:var(--muted);border-bottom:1px solid var(--line);margin-top:8px}.mobileViews nav{display:flex;flex-wrap:wrap;gap:0 15px}.mobileViews nav a{color:var(--accent)}
@@ -241,22 +241,22 @@
   .workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}
   .workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr)}
   /* Legacy non-Wave rooms retain their earlier right hinge until their own review. */
-  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings{--wing-depth:2.27}
+  .workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings{--wing-depth:2.27}
   /* The wing turns under its own lens. A second lens on the row would force
      a shorter reading pane. No right wing, no change to the row. */
-  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings:has(>.rightWing){perspective:none}
-  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing{--wing-side:-1;transform-origin:right center}
-  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing{
+  .workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings:has(>.rightWing){perspective:none}
+  .workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings>.rightWing{--wing-side:-1;transform-origin:right center}
+  .workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings>.rightWing{
     transform:perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*12deg));
     transition:transform var(--snap) var(--ease)
   }
-  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:hover,
-  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transform:none}
-  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}
-  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transition:none}
+  .workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings>.rightWing:hover,
+  .workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transform:none}
+  .workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings>.rightWing{max-height:min(100%,var(--wing-most,100%))}
+  .workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings>.rightWing:has(:focus-visible:not(h1,h2)){transition:none}
   /* At the far edge a laid-out target can lose height to the turn.
      Reserve the kit's worst permitted ratio, in newly turned panels only. */
-  .workmain[data-room]:not([data-wave],[data-screen="HO-2"])>.wings>.rightWing :is(a[href],button,input:not([type=hidden]),select,textarea,summary){
+  .workmain[data-room]:not([data-wave],[data-key-room],[data-screen="HO-2"])>.wings>.rightWing :is(a[href],button,input:not([type=hidden]),select,textarea,summary){
     min-height:calc(var(--touch) / .85)
   }
   /* The larger projected hit areas must not bury an action which stood in
@@ -367,7 +367,7 @@
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot::before{content:none}
   /* The drawing surface is 98svh high and hangs 14svh above the stage, as on the
      approved key screen K1: its middle is at 5.35 - 14 + 49 = 40.35svh. */
-  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot>.heart:has(>canvas){
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot>.heart:has(>canvas), .workmain[data-key-family="FI"] .stageSlot>.heart{
     top:-14svh;bottom:auto;height:98svh;pointer-events:auto;
     /* Whole pixels, the same way as the stage: the plain values stand where round() is not known. */
     top:round(-14svh,1px);height:round(98svh,1px)
