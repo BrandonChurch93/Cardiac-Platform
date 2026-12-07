@@ -25,11 +25,12 @@
 
 import React, {useEffect, useRef} from 'react';
 import {PRESS, PRESS_END, askForPicture} from '../../core/drawn-time';
-import {config} from '../routes';
+import {config, resolveRoute} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
 import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOutFor, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, readPicture, rowMiddle, rowSeen, seen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Picture, type Scene, type SourceRow} from './frame';
+import {readingMark, readingRows, readingSites, wideQuery, wideWindow, type ReadingAt} from './case-readings';
 import {countAt, labelsFor, layerOn, layersOff, layersOffAttribute, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {stepMs, timings, unborn, type Look, type Manner} from './motion';
@@ -132,6 +133,10 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   const coarse = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : null;
   /** The other test: the window against the medium breakpoint, by the layout's own question. With no browser to ask, the wide band, as in useBand. */
   const medium = typeof matchMedia === 'function' ? matchMedia(mediumQuery) : null;
+  /** The wide band, by the layout's own question: a case home's readings have lines there and nowhere narrower. With no browser to ask, the window's own size against config. */
+  const wide = typeof matchMedia === 'function' ? matchMedia(wideQuery) : null;
+  /** Every element a line can run to: a panel's row, or a case home's reading. Asked one mark at a time. */
+  const marked = (): Element[] => [...document.querySelectorAll('[data-hairline-source]'), ...document.querySelectorAll('[' + readingMark + ']')];
   const measure = document.createElement('span');
   measure.className = css.measure;
   words.appendChild(measure);
@@ -174,13 +179,16 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     written = height;
     root.style.setProperty('--hairline-font', px(height / ratio) + 'px');
   };
-  /** A label's words as they measure at a capital height: at the one in use unless another is asked. The font in use is put back before it answers. */
+  /**
+   * A label's words as they measure at a capital height: at the one in use unless another is asked. The font in use is put back before it answers.
+   * The box is rounded up to whole pixels; `painted` is the width as measured, which the words end at (solver.ts, `overItsDot`).
+   */
   const sizeOf = (label: Label, height = cap): Size => {
     const name = height + '\n' + label.id + '\n' + label.text, known = sizes.get(name);
     if (known) return known;
     write(height);
     measure.textContent = label.text;
-    const box = measure.getBoundingClientRect(), size = {width: Math.ceil(box.width), height: Math.ceil(box.height)};
+    const box = measure.getBoundingClientRect(), size: Size = {width: Math.ceil(box.width), height: Math.ceil(box.height), painted: box.width};
     measure.textContent = '';
     write(cap);
     sizes.set(name, size);
@@ -229,7 +237,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   const comingIn = (): Animation[] => {
     if (typeof document.querySelectorAll !== 'function') return [];
     const walls = [...document.querySelectorAll('[data-layout-role]')].filter(el => inTheWay(el.getAttribute('data-layout-role')) && el.getAttribute('aria-hidden') !== 'true' && !root.contains(el));
-    const named = [...document.querySelectorAll('[data-hairline-source]')].filter(el => el.closest('[data-layout-role]')?.getAttribute('aria-hidden') !== 'true');
+    const named = marked().filter(el => el.closest('[data-layout-role]')?.getAttribute('aria-hidden') !== 'true');
     const read = new Set<Element>(), out: Animation[] = [];
     for (const from of [...walls, ...named]) {
       for (let el: Element | null = from; el && el !== document.body && el !== document.documentElement && !read.has(el); el = el.localName === 'main' ? null : el.parentElement) {
@@ -257,6 +265,23 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     middles.set(el, {key, middle});
     return middle;
   };
+  /**
+   * The rows of a case home's readings (./case-readings): the case is the one the address names, its list of reading to
+   * site is config's, and a reading's row is its term as it stands on the page. A term scrolled out of sight has none.
+   */
+  const readings = (): SourceRow[] => {
+    const route = typeof location === 'object' ? resolveRoute(location.pathname) : null;
+    const sites = readingSites(config.cases, route?.kind === 'screen' ? route.patient?.slug : undefined);
+    if (!sites.length) return [];
+    const at: ReadingAt[] = [];
+    for (const el of document.querySelectorAll('[' + readingMark + ']')) {
+      const term = [...el.children].find(child => child.tagName.toLowerCase() === 'dt');
+      if (!term || el.closest('[data-layout-role]')?.getAttribute('aria-hidden') === 'true') continue;
+      const box = boxOf(term);
+      if (rowSeen(box, clippers(term).map(boxOf))) at.push({key: el.getAttribute(readingMark)!, term: box});
+    }
+    return readingRows(at, sites, wide ? wide.matches : wideWindow(window.innerWidth, window.innerHeight));
+  };
   const rows = (): SourceRow[] => {
     const out: SourceRow[] = [];
     for (const el of document.querySelectorAll('[data-hairline-source]')) {
@@ -267,6 +292,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       if (panel?.getAttribute('aria-hidden') === 'true' || !rowSeen(box, [...(surface ? [surface] : []), ...clippers(el).map(boxOf)])) continue;
       out.push({anchor: el.getAttribute('data-hairline-source')!, box, panel: surface, middle: surface ? middleOf(el, box, surface) : null});
     }
+    out.push(...readings());
     return out;
   };
 
@@ -696,7 +722,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    */
   const onScroll = () => {
     if (askedAtScroll || !sceneThere() || (medium && !medium.matches)) return;
-    if (!pieces.some(p => p.kind === 'source') && !(typeof document.querySelectorAll === 'function' && document.querySelectorAll('[data-hairline-source]').length > 0)) return;
+    if (!pieces.some(p => p.kind === 'source') && !(typeof document.querySelectorAll === 'function' && marked().length > 0)) return;
     askedAtScroll = true; soon();
   };
   const onWheel = (e: WheelEvent) => { passWheel(e, document.getElementById?.(heartId)?.querySelector?.('canvas'), init => new WheelEvent('wheel', init)); };
