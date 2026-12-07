@@ -65,15 +65,42 @@ const cutaway:Painter={
     const finish=createCutMuscleFinish(T),g=owned(new T.BufferGeometry());
     owned(finish.map);const cutMaterial=owned(finish.material);
     studio.followTissueBeat(cutMaterial);face.add(new T.Mesh(g,cutMaterial));
+    // A clear sheet is an independent object, not another cut or an image
+    // over the canvas. Its normal and depth are the shell's exact plane.
+    // Keep the glass independent of the beat; it is the cutting instrument.
+    const shape=parts.find(p=>p.id===outside)!.snapshot().xyz;
+    let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
+    for(let i=0;i<shape.length;i+=3){l=Math.min(l,shape[i]);r=Math.max(r,shape[i]);b=Math.min(b,shape[i+1]);t=Math.max(t,shape[i+1]);}
+    const left=l-4,right=r+4,bottom=b-1.6,top=t-9,w=(right-left)/nz,h=top-bottom,mid=(right+left)/2;
+    const glassMaterial=owned(new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
+      uniforms:{sizeMm:{value:new T.Vector2(w,h)}},
+      vertexShader:'varying vec2 vGlass;void main(){vGlass=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:`varying vec2 vGlass;uniform vec2 sizeMm;void main(){
+        vec2 p=(vGlass-.5)*sizeMm,corner=abs(p)-(sizeMm*.5-.85);
+        float d=.85-(length(max(corner,0.))+min(max(corner.x,corner.y),0.));
+        if(d<0.)discard;
+        float aa=clamp(fwidth(d),.09,.85);
+        float rim=(1.-smoothstep(.20,.20+aa,d))*.84;
+        float bevel=.15*exp(-abs(d-.62)*2.1);
+        float rake=.38+.62*clamp(.65*vGlass.y+.35*(1.-vGlass.x),0.,1.);
+        float coat=.010+.033*pow(max(0.,1.-abs(vGlass.x+.55*vGlass.y-1.30)*3.),3.);
+        gl_FragColor=vec4(mix(vec3(.32,.38,.40),vec3(.83,.88,.90),rake),coat+(rim+bevel)*rake);
+        #include <colorspace_fragment>
+      }`}));
+    const glass=new T.Mesh(owned(new T.PlaneGeometry(w,h)),glassMaterial);
+    glass.name='Registered oblique section glass';glass.rotation.y=Math.atan2(nx,nz);glass.renderOrder=4;studio.group.add(glass);
+    const wide=typeof matchMedia==='function'?matchMedia('(min-width:1024px)'):null;
     const beyond=bounds(scans).high+.001;let last=-1;
     return {update({progress}){
-      const idx=station(progress);if(idx===last)return;
+      const idx=station(progress);glass.visible=!!wide?.matches&&idx!==whole;
+      if(idx===last)return;
       // The final endpoint is outside the series, not the midpoint of slice
       // 160. Stop borrowing the shell before the chapter host releases us.
       if(idx===whole||last===whole)for(const child of studio.group.children)child.visible=idx!==whole;
       last=idx;
       if(idx===whole){depth.value=beyond;setShell(beyond);studio.visible(outside,true);return;}
       const cut=section(scans,idx,samples);
+      glass.visible=!!wide?.matches;glass.position.set(mid,(bottom+top)/2,(cut.y-nx*mid)/nz);
       depth.value=cut.y;setShell(cut.y);
       const bands=sectionBands(cut);
       g.dispose();g.setAttribute('position',new T.BufferAttribute(bands.pos,3));g.setAttribute('uv',new T.BufferAttribute(bands.uv,2));
