@@ -5,8 +5,8 @@ const queue:(()=>void)[]=[];
 // The waits that stand (`waitThen`): how long each was asked for, and what it runs.
 const standing:{ms:number;run:()=>void}[]=[];
 export const double={betweenCallbacks:(run:()=>void)=>{
-  let asked=false,closed=false;
-  return {ask(){if(closed||asked)return;asked=true;queue.push(()=>{asked=false;if(!closed)run();});},close(){closed=true;}};
+  let asked=0,closed=false;
+  return {ask(tasks=1){if(closed)return;for(;asked<tasks;asked++)queue.push(()=>{asked--;if(!closed)run();});},close(){closed=true;}};
 },waitThen:(run:()=>void)=>{
   let mine:{ms:number;run:()=>void}|null=null,closed=false;
   const cancel=()=>{if(mine){const at=standing.indexOf(mine);if(at>=0)standing.splice(at,1);mine=null;}};
