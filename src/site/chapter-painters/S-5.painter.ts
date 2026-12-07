@@ -44,9 +44,11 @@ function coat(studio:Studio,parts:Artery[],id:string,bright:boolean){
   const g=studio.own(new T.BufferGeometry());g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
   // Keep the registered shells and their exact reveal. Let the room light,
   // rather than constant emission, describe their curved wet surface.
-  const m=studio.own(new T.MeshPhysicalMaterial({color:new T.Color(bright?config.look.accents.flow.color:0x66858d).multiplyScalar(bright?.60:.63),
-    roughness:bright?.42:.51,metalness:0,specularIntensity:.73,ior:1.38,clearcoat:bright?.42:.31,clearcoatRoughness:.23,
-    emissive:bright?0x718f96:0x33474d,emissiveIntensity:bright?.075:.045}));
+  // The hero is the atlas trunk itself. Keep the surrounding branches in the
+  // tissue's warm-grey range, without giving every bifurcation a bright glint.
+  const m=studio.own(new T.MeshPhysicalMaterial({color:bright?new T.Color(0xfff8ec).multiplyScalar(1.45):0x795e53,
+    roughness:bright?.38:.66,metalness:0,specularIntensity:bright?.73:.26,ior:1.38,clearcoat:bright?.42:.12,clearcoatRoughness:bright?.23:.43,
+    emissive:bright?0xffeddb:0x4c3a32,emissiveIntensity:bright?.09:.022}));
   const front={value:28};m.onBeforeCompile=s=>{
     s.vertexShader='varying float arteryStation;varying vec3 flowRest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\narteryStation=position.y;flowRest=position;');
     s.fragmentShader='varying float arteryStation;varying vec3 flowRest;uniform float flowFront;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',
@@ -67,40 +69,63 @@ roughnessFactor+=.072*flowGrain;`)
 const makeFlowLayer=(s:Studio,parts:Artery[],id:string)=>coat(s,parts,id,false);
 
 function pinArt(c:HTMLCanvasElement,small:boolean){
-  c.width=768;c.height=272;const g=c.getContext('2d')!;
-  // The actual pin is the right-hand tip; the plate stays off the artery.
-  g.lineJoin='round';g.lineCap='round';g.lineWidth=3.5;g.strokeStyle='#bdcecf';g.beginPath();g.moveTo(517,168);g.lineTo(563,168);g.lineTo(715,47);g.stroke();
-  g.fillStyle='#182023';g.strokeStyle='#c1d9dc';g.lineWidth=4;g.beginPath();g.arc(724,41,13,0,Math.PI*2);g.fill();g.stroke();
-  g.fillStyle='#d5e6e5';g.beginPath();g.arc(724,41,4,0,Math.PI*2);g.fill();
-  g.fillStyle='rgba(23,25,24,.98)';g.strokeStyle='#819294';g.lineWidth=2;g.beginPath();g.roundRect(6,74,519,179,10);g.fill();g.stroke();
-  // Fit the cap height only. The product face keeps its own advance and proportions.
-  function line(text:string,font:string,witness:string,cap:number,x:number,y:number){
-    g.font=font+' "'+pinFamily+'"';const height=g.measureText(witness)?.actualBoundingBoxAscent;
-    const scale=height?cap/height:1;
-    g.save();g.translate(x,y);g.scale(scale,scale);g.fillText(text,0,0);g.restore();
-  }
-  // One optical adjustment on the sheet-size stage: at its smaller raster
-  // the same fractional score stroke would otherwise pick up an extra row.
-  g.fillStyle='#f0f0e9';line(pinWords.label,'50px','L',35,28,149);g.textAlign='right';line(pinWords.value,'600 62px','7',small?42:43.5,500,149);
-  g.strokeStyle='#4b5553';g.lineWidth=2;g.beginPath();g.moveTo(28,173);g.lineTo(500,173);g.stroke();
-  g.textAlign='left';g.fillStyle='#d5dfdd';line(pinWords.caption,'46px','I',32,28,229);
+  const rows=[
+    [pinWords.label,small?'400 12px':'400 18px',small?12:19,'#dedbd2'],
+    [pinWords.value,small?'600 43px':'600 96px',small?51:101,'#fcf9f0'],
+    [pinWords.caption,small?'400 12px':'400 17px',small?69:129,'#dedbd2'],
+  ] as const;
+  const g=c.getContext('2d')!,face=(spec:string)=>spec+' "'+pinFamily+'"';
+  const w=Math.ceil(Math.max(...rows.map(([text,spec])=>{g.font=face(spec);return g.measureText(text)?.width??100;})))+6,h=small?75:138;
+  // Keep the GPU allocation fixed when a live page crosses the sheet breakpoint.
+  c.width=512;c.height=384;g.scale(c.width/w,c.height/h);
+  for(const [text,spec,baseline,color] of rows){g.font=face(spec);g.fillStyle=color;g.fillText(text,2,baseline);}
+  return [w,h] as const;
 }
 function makePin(studio:Studio,at:T.Vector3,id:string){
   const c=document.createElement('canvas'),tex=studio.own(new T.CanvasTexture(c)),g=studio.own(new T.PlaneGeometry(1,1));
   tex.colorSpace=T.SRGBColorSpace;let drawnSmall:boolean|undefined;
   const sheets=typeof window==='undefined'?undefined:window.matchMedia('(width < '+config.layout.breakpoints.medium+'px)');
-  // All four corners originate at the same anatomical point. After its live
-  // deformation, offset them in view space so the type never twists with it.
-  const xy=g.getAttribute('position'),uv=g.getAttribute('uv'),offset:number[]=[];
-  for(let i=0;i<xy.count;i++){xy.setXYZ(i,at.x,at.y,at.z);offset.push((uv.getX(i)*768-724)*.115,(uv.getY(i)*272-231)*.115)}
-  g.setAttribute('letterMm',new T.Float32BufferAttribute(offset,2));
+  // All corners borrow the same deformed atlas station. Lay out in CSS pixels
+  // only AFTER projecting it; changing the heart slot must move the dot and leader together.
+  const xy=g.getAttribute('position');for(let i=0;i<xy.count;i++)xy.setXYZ(i,at.x,at.y,at.z);
+  const stage=document.querySelector?.<HTMLCanvasElement>('#priorbeat-heart canvas');
+  const view={value:new T.Vector4(1,1,0,1)},vertical={value:new T.Vector2(0,1)},extent={value:new T.Vector2(1,1)},compact={value:0};
   const m=studio.own(new T.MeshBasicMaterial({map:tex,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
-  m.onBeforeCompile=s=>{s.vertexShader='attribute vec2 letterMm;varying float pinFacing;\n'+s.vertexShader.replace('#include <project_vertex>',
-    '#include <project_vertex>\npinFacing=smoothstep(.03,.24,dot(normalize(normalMatrix*vec3(position.x,(position.y+6.)*.58,position.z)),normalize(-mvPosition.xyz)));gl_Position.xy+=letterMm*length(modelMatrix[0].xyz)*vec2(projectionMatrix[0][0],projectionMatrix[1][1]);');
-    s.fragmentShader='varying float pinFacing;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=pinFacing;');};
+  m.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,{pinView:view,pinVertical:vertical,pinExtent:extent,pinCompact:compact});
+    const shared='uniform vec4 pinView;uniform vec2 pinVertical,pinExtent;uniform float pinCompact;varying vec2 pinPx,pinText,pinSize,pinEnd;varying float pinFacing;\n';
+    s.vertexShader=shared+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      pinFacing=smoothstep(.03,.24,dot(normalize(normalMatrix*vec3(position.x,(position.y+6.)*.58,position.z)),normalize(-mvPosition.xyz)));
+      float typeScale=mix(clamp(pinView.y/1170.,.78,1.07),1.,pinCompact);
+      pinSize=pinExtent*typeScale;
+      float baseX=(gl_Position.x/gl_Position.w*.5+.5)*pinView.x;
+      float leftRoom=baseX-pinView.z,rightRoom=pinView.w-baseX;
+      float dir=rightRoom<pinSize.x+mix(32.,21.,pinCompact)&&leftRoom>rightRoom?-1.:1.;
+      float run=min(.19*pinView.x,max(8.,(dir>0.?rightRoom:leftRoom)-pinSize.x-6.));
+      float baseY=(.5-gl_Position.y/gl_Position.w*.5)*pinView.y;
+      float top=clamp(-mix(.085,.38,pinCompact)*pinView.y-pinSize.y*.50,
+                      pinVertical.x-baseY+5.,max(pinVertical.x-baseY+5.,pinVertical.y-baseY-pinSize.y-5.));
+      pinText=vec2(dir>0.?run:-run-pinSize.x,top);
+      pinEnd=mix(vec2(dir*(run-3.),top+pinSize.y*.5),vec2(pinText.x+pinSize.x*.40,top+pinSize.y+3.),pinCompact);
+      pinPx=mix(min(pinText,vec2(-7.))-1.,max(pinText+pinSize,vec2(7.))+1.,vec2(uv.x,1.-uv.y));
+      gl_Position.xy+=vec2(pinPx.x,-pinPx.y)*2./pinView.xy*gl_Position.w;`);
+    s.fragmentShader=shared+`float pinSegment(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;return length(p-a-ab*clamp(dot(p-a,ab)/max(dot(ab,ab),.001),0.,1.));}
+    `+s.fragmentShader.replace('#include <map_fragment>',`
+      vec2 t=(pinPx-pinText)/pinSize;
+      vec4 ink=texture2D(map,vec2(t.x,1.-t.y));
+      if(any(lessThan(t,vec2(0.)))||any(greaterThan(t,vec2(1.))))ink.a=0.;
+      vec2 elbow=mix(pinEnd-vec2(sign(pinEnd.x)*13.,0.),vec2(pinEnd.x,pinEnd.y*.37),pinCompact);
+      float d=min(pinSegment(pinPx,vec2(0.),elbow),pinSegment(pinPx,elbow,pinEnd));
+      float leader=1.-smoothstep(.35,1.35,d);
+      float point=1.-smoothstep(mix(3.2,2.4,pinCompact),mix(4.2,3.4,pinCompact),length(pinPx));
+      float ring=1.-smoothstep(mix(4.2,3.4,pinCompact),mix(5.3,4.4,pinCompact),length(pinPx));
+      diffuseColor.rgb*=mix(mix(vec3(.85,.82,.73),vec3(.055,.042,.034),ring*(1.-point)),ink.rgb,ink.a);
+      diffuseColor.a*=max(ink.a,max(.84*leader,ring))*pinFacing;`);};
   studio.followTissueBeat(m,id);const mesh=new T.Mesh(g,m);mesh.name='Illustrative narrowing pin';mesh.frustumCulled=false;mesh.renderOrder=21;studio.group.add(mesh);
   return (v:number)=>{const small=sheets?.matches??false;
-    if(pinFaceReady&&drawnSmall!==small){pinArt(c,small);tex.needsUpdate=true;drawnSmall=small;}
+    if(stage&&v>0){const r=stage.getBoundingClientRect();view.value.set(Math.max(1,r.width),Math.max(1,r.height),Math.max(0,-r.left),Math.min(r.width,window.innerWidth-r.left));
+      vertical.value.set(Math.max(0,-r.top),Math.min(r.height,window.innerHeight-r.top));}
+    if(pinFaceReady&&drawnSmall!==small){extent.value.set(...pinArt(c,small));compact.value=small?1:0;tex.needsUpdate=true;drawnSmall=small;}
     mesh.visible=drawnSmall!==undefined&&v>0;m.opacity=v;};
 }
 export const flowPainter:Painter={fullDetail:true,poster:.89,description:score.key+' '+score.value+'. '+pinWords.caption+' on an atlas artery in the recorded demo case.',

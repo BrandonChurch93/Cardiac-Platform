@@ -8,7 +8,7 @@
 // 5:08 PM MT: "Channels to channel 1 by its entrance: ACCEPTED".
 
 import {afterEach, expect, it} from 'vitest';
-import {config, demo, patients, screenPath} from '../routes';
+import {config, demo, patients, resolveRoute, screenPath} from '../routes';
 import {readingSites, wideQuery} from './case-readings';
 import {drawnFor, fixture} from './fixtures';
 import {drawnEvent} from './frame';
@@ -41,6 +41,7 @@ const mount = (pathname: string | null, viewport = f.viewport, asked?: (query: s
   if (pathname !== null) Object.defineProperty(globals, 'location', {value: {pathname}, configurable: true, writable: true});
   if (asked) Object.defineProperty(globals, 'matchMedia', {value: (query: string) => ({matches: asked(query), addEventListener() {}, removeEventListener() {}}), configurable: true, writable: true});
   const p = page = standIn(viewport);
+  if (pathname !== null) { const route = resolveRoute(pathname); p.heart.setAttribute('data-case', route.kind === 'screen' ? route.patient?.slug ?? '' : ''); }
   const list = p.body.appendChild(p.make('main', {'data-screen': 'FI-1'})).appendChild(p.make('dl', {'data-case-readings': 'true'}));
   for (const [key, box] of Object.entries(terms)) {
     const reading = list.appendChild(p.make('div', {'data-case-reading': key}, [box[0], box[1], 1700, box[3] + 60]));
