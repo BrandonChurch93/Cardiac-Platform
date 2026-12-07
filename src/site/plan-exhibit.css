@@ -35,7 +35,8 @@
   #s-6:not([data-current]) .pb6-floor {display:none;}
   #s-6[data-current] .pb6-floor[data-fitted] {visibility:visible;}
   #s-6 .pb6-stand {position:absolute;top:var(--plan-horizon);width:17vw;translate:0 -50%;pointer-events:auto;}
-  #s-6 .pb6-layer-stand {left:26vw;}
+  /* The heart scales with height: keep the ordinary inner rim about 8.9vw from tissue. */
+  #s-6 .pb6-layer-stand {left:clamp(26vw,calc(44.1vw - 24.1svh),31vw);}
   #s-6 .pb6-plan-stand {right:4.7vw;}
   #s-6 [data-plan-wing] {transform:perspective(var(--plan-lens)) rotateY(var(--plan-yaw));transform-origin:left center;transition:none;}
   #s-6 [data-plan-wing="right"] {transform:perspective(var(--plan-lens)) rotateY(calc(-1 * var(--plan-yaw)));transform-origin:right center;}
