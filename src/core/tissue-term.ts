@@ -191,8 +191,17 @@ const body=(patch:string,scar:string,channels:string)=>`
             // leave a small, fibre-broken amber trace when it turns from the key.
             float tFixed=tLit.x+tLit.y+tLit.z;
             float tThread=.63*tStrand+.37*tVeil;
-            muscle+=tissueAccent*tFixed*(.24+.60*tThread);
-            totalEmissiveRadiance+=tissueAccent*tFixed*(.08+.19*tThread)*(1.-fat);
+            vec2 tStain=vec2(.24+.60*tThread,.08+.19*tThread);
+            // Only the broad first channel has a flat end to soften. Its
+            // distance and fibres break up the pigment from the inside;
+            // the two finer channels keep their trace, selected or dim.
+            if(tLit.x>0.){
+              tFixed*=.34+.66*smoothstep(0.,2.8*tissueEdge.y,tDepth.g);
+              tThread=smoothstep(.08,.72,tThread);
+              tStain=vec2(.14+.91*tThread,.042+.24*tThread);
+            }
+            muscle+=tissueAccent*tFixed*tStain.x;
+            totalEmissiveRadiance+=tissueAccent*tFixed*tStain.y*(1.-fat);
           }else totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
           if(waveClock.y>0.&&!keyView){
             vec2 optics=texture2D(waveOptics,(tPlace+vec2(.5))/tissueSize).rg;
