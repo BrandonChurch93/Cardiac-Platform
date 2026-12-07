@@ -44,9 +44,11 @@ function coat(studio:Studio,parts:Artery[],id:string,bright:boolean){
   const g=studio.own(new T.BufferGeometry());g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
   // Keep the registered shells and their exact reveal. Let the room light,
   // rather than constant emission, describe their curved wet surface.
-  const m=studio.own(new T.MeshPhysicalMaterial({color:new T.Color(bright?config.look.accents.flow.color:0x66858d).multiplyScalar(bright?.60:.63),
-    roughness:bright?.42:.51,metalness:0,specularIntensity:.73,ior:1.38,clearcoat:bright?.42:.31,clearcoatRoughness:.23,
-    emissive:bright?0x718f96:0x33474d,emissiveIntensity:bright?.075:.045}));
+  // The hero is the atlas trunk itself. Keep the surrounding branches in the
+  // tissue's warm-grey range, without giving every bifurcation a bright glint.
+  const m=studio.own(new T.MeshPhysicalMaterial({color:bright?new T.Color(0xfff8ec).multiplyScalar(1.45):0x795e53,
+    roughness:bright?.38:.66,metalness:0,specularIntensity:bright?.73:.26,ior:1.38,clearcoat:bright?.42:.12,clearcoatRoughness:bright?.23:.43,
+    emissive:bright?0xffeddb:0x4c3a32,emissiveIntensity:bright?.09:.022}));
   const front={value:28};m.onBeforeCompile=s=>{
     s.vertexShader='varying float arteryStation;varying vec3 flowRest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\narteryStation=position.y;flowRest=position;');
     s.fragmentShader='varying float arteryStation;varying vec3 flowRest;uniform float flowFront;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',
