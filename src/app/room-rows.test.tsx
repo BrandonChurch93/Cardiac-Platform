@@ -14,6 +14,7 @@ import {CaseContext} from './SessionPanels';
 // previous and next links stand in its foot. Nothing stands in the main area but the
 // room and the bottom line's row.
 // Lead, 6 December 2026, 4:32 PM MT: on the demo case home (Wren, FI-1) the record stands bare as in its Round 6 draft and has no foot; its previous and next links, the scan link, Model limits and Working copy stand in one row of case actions immediately above the bottom line's row, and nowhere else. Every other screen as before.
+// Lead, 6 December 2026, 4:57 PM MT: on the wide demo case home only, those adjacent case-action and beat sections share a single compact visual foot row.
 vi.mock('react',async original=>{
   const react=await original<typeof import('react')>();
   return {...react,useSyncExternalStore:<T,>(subscribe:(cb:()=>void)=>()=>void,read:()=>T,server?:()=>T)=>

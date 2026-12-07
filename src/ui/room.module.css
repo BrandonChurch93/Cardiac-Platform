@@ -537,6 +537,20 @@
     border-radius:8px;background:var(--bg);padding:12px 18px
   }
   [data-case-utilities]>details[open]:first-child{left:0;right:auto}
+  /* Same controls and document order; the compact beat and case actions share
+     one physical row. The 800px ceiling stays below BeatLine's wide container. */
+  .surface>.workmain[data-room]:has(>[data-case-utilities]){
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(31vw,800px));
+    grid-template-rows:minmax(0,1fr) var(--touch);column-gap:clamp(12px,1.4vw,32px)
+  }
+  .workmain[data-room]:has(>[data-case-utilities])>.wings{grid-area:1/1/2/-1}
+  .surface>.workmain[data-room]:has(>[data-case-utilities])>[data-case-home]>nav[data-case-entrance-band]{
+    min-height:calc(clamp(88px,13.3svh,198px) + 116px)
+  }
+  [data-case-home]>[data-case-entrance-band]>a[data-finding-link]{align-self:stretch}
+  .workmain[data-room]>[data-case-utilities]{grid-area:2/1;min-width:0;gap:clamp(8px,1vw,24px);border:0}
+  .workmain[data-room]>[data-case-utilities]+.beatRow{grid-area:2/2;height:var(--touch);min-width:0}
+  .workmain[data-room]>[data-case-utilities]+.beatRow>[data-beat-line]{border:0;padding:0;margin:0}
 }
 /* At medium the foot's items stand first in the row under the top line (.folds), one
    touch high, on one line; the row ends at the right with the fold chips. */
