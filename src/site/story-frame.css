@@ -72,13 +72,16 @@ html:has(.pb-story) {
     right: clamp(12px, 2vw, 36px);
     z-index: 4;
     pointer-events: none;
-    background: #171613;
-    color: #ffe2a6;
+    background: var(--bg);
+    color: var(--ink);
     border: 2px solid currentColor;
-    outline: 2px solid #171613;
+    outline: 2px solid var(--bg);
     border-radius: 4px;
     padding: 5px 9px;
-    font: 600 14px/1.2 system-ui, sans-serif;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.2;
   }
   @media (forced-colors: active) {
     .pb-story[data-active-section="S-1"] > .pb-frame:has(#priorbeat-heart canvas:focus-visible)::after {
@@ -87,6 +90,12 @@ html:has(.pb-story) {
       color: CanvasText;
       outline-color: Canvas;
     }
+  }
+}
+@media (forced-colors: active) {
+  .pb-story[data-active-section="S-1"] #s-1 > div:first-child > a,
+  .pb-story[data-active-section="S-1"] > .pb-navbar > a:last-child {
+    border: 2px solid LinkText;
   }
 }
 @media (min-width: 651px) {
