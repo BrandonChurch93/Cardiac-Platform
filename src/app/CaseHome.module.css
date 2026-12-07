@@ -68,7 +68,7 @@
     position: relative; z-index: 2; grid-area: 1 / 2; align-self: end; justify-self: center;
     padding-bottom: 8px; gap: clamp(24px,3vw,75px);
   }
-  .entrances > a { min-width: 106px; font-size: max(16px,var(--text-min)); }
+  .entrances > a { min-width: 106px; }
   .entrances svg { width: clamp(72px,5.6vw,112px); height: clamp(57px,4.4vw,88px); }
   /* The five bare labels are measurement surfaces for the annotation owner:
      the left middle of each dt is the landing; no pointer target is added. */
@@ -83,8 +83,10 @@
   [data-case-home] .summary [data-case-readings]>[data-case-reading]{
     display:flex;flex-direction:column;align-items:flex-start;gap:0;border:0;padding:0!important
   }
+  [data-case-home] .summary [data-case-reading] dt,
+  [data-case-home] > nav.entrances{font-size:max(var(--text-min),3svh)}
   [data-case-home] .summary [data-case-reading] dt{
-    width:max-content;font-size:max(var(--text-min),3svh);line-height:1.07;letter-spacing:-.02em;color:var(--muted)
+    width:max-content;line-height:1.07;letter-spacing:-.02em;color:var(--muted)
   }
   [data-case-home] .summary [data-case-reading] dd{
     width:max-content;font-size:max(var(--text-min),5.45svh);line-height:1.01;letter-spacing:-.045em;white-space:nowrap;margin:0

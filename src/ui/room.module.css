@@ -547,7 +547,8 @@
      one physical row. The 800px ceiling stays below BeatLine's wide container. */
   .surface>.workmain[data-room]:has(>[data-case-utilities]){
     --case-foot:var(--touch);--canvas-last:calc(round(5.35svh,1px) + round(-14svh,1px) + round(98svh,1px));
-    --case-word-h:max(24px,calc(1.45 * var(--text-min)));--case-lane-start:calc(round(5.35svh,1px) + round(round(79.6svh,1px) * .932,1px) * .96);
+    --case-word-h:1.07em;
+    --case-lane-start:calc(round(5.35svh,1px) + round(round(79.6svh,1px) * .932,1px) * .96);
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(31vw,800px));
     grid-template-rows:minmax(0,1fr) var(--touch);column-gap:clamp(12px,1.4vw,32px)
   }
@@ -567,7 +568,11 @@
   .workmain[data-room]>[data-case-utilities]+.beatRow>[data-beat-line]{border:0;padding:0;margin:0}
 }
 @media(min-width:1440px) and (min-height:840px) and (max-aspect-ratio:1.3){
-  .surface>.workmain[data-room]:has(>[data-case-utilities]){--case-foot:calc(2 * var(--touch));grid-template-rows:minmax(0,1fr) var(--touch) var(--touch)}
+  .surface>.workmain[data-room]:has(>[data-case-utilities]){
+    --case-foot:calc(2 * var(--touch));--case-word-h:max(24px,calc(1.45 * var(--text-min)));
+    grid-template-rows:minmax(0,1fr) var(--touch) var(--touch)
+  }
+  .surface>.workmain[data-room]>[data-case-home]>nav[data-case-entrance-band]{font-size:max(16px,var(--text-min))}
   .workmain[data-room]>[data-case-utilities]{grid-area:2/1/3/-1}
   .workmain[data-room]>[data-case-utilities]+.beatRow{grid-area:3/1/4/-1;justify-self:center;width:min(72vw,800px)}
 }
