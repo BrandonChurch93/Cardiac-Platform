@@ -78,7 +78,8 @@ export function createPlates(T:typeof Three,scene:Three.Scene,load:()=>Promise<P
       vec3 ink=vec3(section)*vec3(1.,.995,.98);
       float roll=exp(-abs(edge)*1.9)*(.020+.115*glint);
       vec3 glass=vec3(.009+light*.22+fres*.06+roll);
-      gl_FragColor=vec4(mix(mix(glass,ink,tissue),vec3(.20+.95*glint),lip),
+      float crown=step(3.5,panel)*smoothstep(11.9,14.2,xy.y)*keyGain*.14;
+      gl_FragColor=vec4(mix(mix(glass,ink,tissue),vec3(.20+.95*glint+crown),lip),
         mix(mix(.46,panel>4.5?.97:.69,tissue),.91,lip)*arrivalAlpha);
     }`});
   const batch=new T.Mesh(g,mat);batch.name='Six atlas sections, beveled edges';group.add(batch);scene.add(group);group.rotation.set(.03,-.40,-.011);
