@@ -122,3 +122,21 @@ it('stays direct on key/unguessed manual controls and restores the native progra
   expect(r.organ.getObjectByName('Structure / atlas section')).toBeUndefined();
   r.navigate(slice,'pointer');expect(r.draw(102)).toBeCloseTo(target,3);expect(r.draw(103,'film')).toBe(whole);r.end();
 });
+it('keeps the cut and both native caliper anchors on the same fine plane on a Slice–Measure round trip',()=>{
+  const r=rig(),n=new T.Vector3(...sectionNormal),high=25*n.x+24*n.z;
+  r.navigate(slice,'key');r.draw(0);
+  for(const value of [0,46,99,100]){
+    r.h.dispatchEvent(new CustomEvent(STRUCTURE_SET,{detail:{key:'depth',value,caseId:slice.caseId,screen:slice.screen}}));
+    const cut=r.draw(0);expect(cut).toBeCloseTo(wanted(value),4);
+    r.navigate(measure,'pointer');expect(r.draw(0)).toBeCloseTo(cut,4);
+    const ruler=r.organ.getObjectByName('Atlas caliper')!;expect(ruler.visible).toBe(true);
+    // The two endpoint bars have a 0.38-mm display lift; only their anchors touch the cap.
+    for(const tick of ruler.children.slice(1)){
+      const rest=tick.position.dot(n)-.38;
+      expect(.5+sectionCount*(rest+high)/(2*high)).toBeCloseTo(cut,4);
+    }
+    expect(reading(r.h)).toMatchObject({mode:'measure',depth:value,ready:true});
+    r.navigate(slice,'pointer');expect(r.draw(0)).toBeCloseTo(cut,4);
+  }
+  r.end();
+});
