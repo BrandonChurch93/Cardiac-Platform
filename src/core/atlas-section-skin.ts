@@ -1,5 +1,5 @@
 import type * as Three from 'three';
-import {beatGLSL} from '../world/heart/beat';
+import {beatGLSL} from '../world/heart/visitor-beat';
 
 // One binding per independent atlas view. The optional rest switch belongs
 // to the caller. No scene, route, render callback or clock is installed.
