@@ -323,3 +323,60 @@ describe('nothing of the old screen is read over what the new screen already sho
     expect(source).not.toContain('for(const g of ghosts){');
   });
 });
+
+// Where the browser draws rarely the copy stood for seconds over the new screen. The label holder's readings (case
+// home to Rhythm: wave, 1920x1080, software drawing, 6 December 2026): the copy in the page at 115.8 ms, every
+// strength still 1 at 1987.4 ms, 0.9 at 2020.8, no callback from then to 7470.6, the copy out at 7480.3. A fade made
+// without a start is counted by the browser from the first picture it draws with it; the 200 ms began two seconds
+// after the press, and ended at whatever picture came next.
+describe('every fade of a change is counted from one clock, read at the change',()=>{
+  type Made={startTime:number|null};
+  const {fromOne}=whole as unknown as {fromOne(at:number|null,made:Made[]):void};
+  it('gives each fade the same start, the one read at the change, and gives none a start where no clock could be read',()=>{
+    const fades:Made[]=[{startTime:null},{startTime:null},{startTime:7}],kept=[...fades];
+    fromOne(1234.5,kept);
+    expect(fades.map(a=>a.startTime)).toEqual([1234.5,1234.5,1234.5]);
+    // The list is emptied: a fade is started once, and none is carried to the next change.
+    expect(kept).toEqual([]);
+    const others:Made[]=[{startTime:null},{startTime:7}],held=[...others];
+    fromOne(null,held);
+    expect(others.map(a=>a.startTime)).toEqual([null,7]);
+    expect(held).toEqual([]);
+  });
+  it('reads the time once, when the last fade of the change has been made, and starts them all from it',()=>{
+    const body=source.slice(source.indexOf('function arrive(from:Left,m=arriveMotion){'),source.indexOf('// The old workspace\'s take-down'));
+    const emptied=body.indexOf('moves=[];'),moved=body.indexOf('come(from,main,m);'),started=body.indexOf('fromOne(startOf(document.timeline.currentTime,performance.now()),moves);');
+    expect(emptied).toBeGreaterThan(-1);expect(moved).toBeGreaterThan(emptied);expect(started).toBeGreaterThan(moved);
+    expect(source.match(/document\.timeline\.currentTime/g)).toHaveLength(1);
+    expect(source.match(/performance\.now\(\)/g)).toHaveLength(1);
+    // No timer: the standing rule above holds. And the time of day is not read.
+    expect(source).not.toMatch(/Date\.now|new Date/);
+  });
+  it('takes the page\'s running time, not the timeline\'s, which between two pictures still tells the last one\'s',()=>{
+    // Measured, Chromium, in a task 7.6 ms after a picture: the timeline told 171.2, the running time 178.8, and the
+    // next picture came at 187.8. Started from 178.8 the fade was 9 ms in at that picture; from 171.2, 16.6 ms.
+    const {startOf}=whole as unknown as {startOf(told:unknown,now:number):number|null};
+    expect(startOf(171.2,178.8)).toBe(178.8);
+    // Firefox tells the running time in whole milliseconds: the timeline's is then the later, and is kept.
+    expect(startOf(324.06,324)).toBe(324.06);
+    // No timeline time, no start: the browser counts as it did.
+    expect(startOf(null,178.8)).toBeNull();
+    expect(startOf(undefined,178.8)).toBeNull();
+  });
+  it('leaves out no fade and no turn: every one this file makes is made between the reading and the start, and is kept for it',()=>{
+    const leaving=source.indexOf('function leave(from:Left,main:HTMLElement,reduced:boolean,m=arriveMotion):number{'),coming=source.indexOf('function come(from:Left,main:HTMLElement,m=arriveMotion){'),arriving=source.indexOf('function arrive(from:Left,m=arriveMotion){');
+    expect(leaving).toBeGreaterThan(-1);expect(coming).toBeGreaterThan(leaving);expect(arriving).toBeGreaterThan(coming);
+    // None is made anywhere else, and the leaving and the coming are each run from one place.
+    expect(source.slice(0,leaving)+source.slice(arriving)).not.toMatch(/\.animate\(/);
+    expect(source.match(/[^\w]leave\(from,main,reduced,m\)/g)).toHaveLength(1);
+    expect(source.match(/[^\w]come\(from,main,m\)/g)).toHaveLength(1);
+    // The leaving: all that moves in the copy, the lines with the panels, is kept once the last of it is made.
+    const leave=source.slice(leaving,coming),kept=leave.indexOf('moves.push(...(copy.getAnimations?.({subtree:true})??[]));');
+    expect(kept).toBeGreaterThan(leave.lastIndexOf('.animate('));
+    expect(kept).toBeLessThan(leave.indexOf('last.finished.then('));
+    // The coming: each fade and turn of a new panel, a row or the sheet is kept as it is made.
+    const come=source.slice(coming,arriving),all=come.match(/\.animate\(/g)??[];
+    expect(all.length).toBeGreaterThan(0);
+    expect(come.match(/move\((?:rows\[i\]|sheet|p)\.animate\(/g)).toHaveLength(all.length);
+  });
+});

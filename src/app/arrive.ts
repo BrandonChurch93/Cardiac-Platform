@@ -362,37 +362,67 @@ function leave(from:Left,main:HTMLElement,reduced:boolean,m=arriveMotion):number
     last=g.animate([{opacity:getComputedStyle(g).opacity},{opacity:0}],{duration:ms,easing,fill:'forwards'});
     if(turn)try{g.animate([{transform:turn.to},{transform:turn.from}],{duration:ms,easing,fill:'forwards',composite:'add'})}catch{/* no added moves here: the fade alone */}
   }
+  // All that moves in the copy, the lines with the panels, is started from the change's one clock (see `fromOne`).
+  moves.push(...(copy.getAnimations?.({subtree:true})??[]));
   const gone=()=>{if(copyNow===copy)dropCopy();else copy.remove()};
   if(last)last.finished.then(gone,gone);else gone();
   return ms;
 }
 
-function arrive(from:Left,m=arriveMotion){
-  dropCopy();
-  const main=document.querySelector<HTMLElement>('main[data-screen]');
-  if(!main||still())return;
+// One clock for a change. A fade made without a start is counted by the browser from the first picture it draws
+// with it, and its end is told at the first picture after that. Where pictures came rarely the old panels stood over
+// the new screen for seconds (read on software drawing: every strength still 1 at 1987 ms after the press, the copy
+// out at 7480). So the time is read once, when the last fade of the change has been made, and every fade and turn
+// of the change is started from it: a picture made later than the leaving's time after the change holds nothing of
+// the old screen, and the new panels are as far come as the time says. Where no picture is made nothing is seen, so
+// no timer is needed, and none is kept. Where pictures come at their ordinary rate the first one shows the leaving
+// no further in than the time since the change, less than one picture.
+// Which time: the fades are counted on the page's timeline, and between two pictures the timeline still tells the
+// time of the last one (measured in Chromium and Firefox; 289 ms old at a press on software drawing, which would
+// have ended the leaving before it began). The page's running time is on the same scale (measured in both: equal
+// inside a picture) and tells the time now; it is the one read. The timeline's is kept where it is the later of
+// the two (a running time told in whole milliseconds), and where the timeline tells none no start is given.
+export const startOf=(told:unknown,now:number):number|null=>typeof told==='number'?Math.max(told,now):null;
+type Made={startTime:Animation['startTime']};
+let moves:Made[]=[];
+const move=<T extends Made>(a:T):T=>{moves.push(a);return a};
+export function fromOne(at:Animation['startTime'],made:Made[]):void{
+  const all=made.splice(0);
+  if(at!==null)for(const a of all)a.startTime=at;
+}
+
+function come(from:Left,main:HTMLElement,m=arriveMotion){
   const reduced=reducedMotion(),sheet=main.closest('[data-phone-room]')?.querySelector<HTMLElement>('[data-phone-sheet]');
   const wait=sheet?0:leave(from,main,reduced,m);
   const fadeRows=(rows:Element[],after:number)=>rowDelays(rows.length,m).forEach((d,i)=>
-    rows[i].animate([{opacity:0},{opacity:1}],{duration:m.rowMs,delay:after+d,easing:m.fade,fill:'backwards'}));
+    move(rows[i].animate([{opacity:0},{opacity:1}],{duration:m.rowMs,delay:after+d,easing:m.fade,fill:'backwards'})));
   if(sheet){
     // Below the medium breakpoint the panel is the sheet, flat on the bottom edge: it stays, and its rows come.
-    if(reduced)sheet.animate([{opacity:0},{opacity:1}],{duration:m.reducedMs,easing:'linear'});else fadeRows(rowsOf(sheet),0);
+    if(reduced)move(sheet.animate([{opacity:0},{opacity:1}],{duration:m.reducedMs,easing:'linear'}));else fadeRows(rowsOf(sheet),0);
     return;
   }
   const r=main.getBoundingClientRect(),mid=r.left+r.width/2,panels=panelsOf(main);
   // The copy is in the page for as long as `wait`; dropCopy, which every ending goes through, opens them again.
   if(wait&&copyNow)letIn=shut(panels);
   for(const p of panels){
-    if(reduced){p.animate([{opacity:0},{opacity:1}],{duration:m.reducedMs,delay:wait,easing:'linear',fill:'backwards'});continue}
+    if(reduced){move(p.animate([{opacity:0},{opacity:1}],{duration:m.reducedMs,delay:wait,easing:'linear',fill:'backwards'}));continue}
     const turn=turnOf(p,mid,m);
-    p.animate([{opacity:0},{opacity:1}],{duration:m.open.ms,delay:wait,easing:m.fade,fill:'backwards'});
+    move(p.animate([{opacity:0},{opacity:1}],{duration:m.open.ms,delay:wait,easing:m.fade,fill:'backwards'}));
     if(turn){
       const timing={duration:m.open.ms,delay:wait,fill:'backwards' as const,composite:'add' as const},frames=[{transform:turn.from},{transform:turn.to}];
-      try{p.animate(frames,{...timing,easing:m.open.easing})}catch{try{p.animate(frames,{...timing,easing:m.fade})}catch{/* no added moves here: the fade alone */}}
+      try{move(p.animate(frames,{...timing,easing:m.open.easing}))}catch{try{move(p.animate(frames,{...timing,easing:m.fade}))}catch{/* no added moves here: the fade alone */}}
     }
     fadeRows(rowsOf(p),wait);
   }
+}
+
+function arrive(from:Left,m=arriveMotion){
+  dropCopy();
+  const main=document.querySelector<HTMLElement>('main[data-screen]');
+  if(!main||still())return;
+  moves=[];
+  come(from,main,m);
+  fromOne(startOf(document.timeline.currentTime,performance.now()),moves);
 }
 
 // The old workspace's take-down, a hook of its own. A workspace's take-downs run in the order its hooks are called,
