@@ -2,6 +2,7 @@ import type * as Three from 'three';
 import type {Painter,Part,Studio} from './contract';
 import {reducedMotion} from '../../core/reduced-motion';
 import {createSectionSkin} from '../../core/atlas-section-skin';
+import {askForPicture} from '../../core/drawn-time';
 
 type Loaders=Record<string,()=>Promise<{default:Painter}>>;
 // The device-only esbuild bundle has neither a site nor Vite's module glob.
@@ -101,6 +102,9 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
     if(section==='S-1'&&host.closest?.('main[data-active-section]')?.hasAttribute?.('data-opening-set')){
       if(dead||key==='opening')return;release?.();key='opening';
       picture.owed=false;picture.settled=false;openings.set(host,picture);
+      const frame=new URLSearchParams(host.ownerDocument?.defaultView?.location.search).get('studyFrame');
+      const numbered=frame!==null&&Number.isFinite(Number(frame));
+      const appearance={time:()=>performance.now(),instant:()=>numbered||reducedMotion(),next:()=>askForPicture(host)};
       release=()=>{openings.delete(host);fixture.beforeSample=original.before;set?.hide();};
       fixture.beforeSample=(r,c,format)=>{
         if(format==='visitor'){
@@ -108,7 +112,7 @@ export function withChapterPainters<F extends Fixture>(T:T3,host:HTMLElement,atl
           if(!starting&&(!doc?.getElementById('pb-first-line')||doc.documentElement.hasAttribute('data-opening-light'))){
             starting=true;void loadOpening().then(m=>{if(!dead){make=m.create;ready();}},e=>{if(!dead)console.error('S-1 opening set unavailable:',e);});
           }
-          try{if(!set&&make)set=make(T,atlas.organ,ready);picture.settled=set?.sample(r,c)===true;}
+          try{if(!set&&make)set=make(T,atlas.organ,ready,appearance);picture.settled=set?.sample(r,c)===true;}
           catch(e){set?.dispose();set=undefined;make=undefined;picture.settled=false;console.error('S-1 opening set unavailable:',e);}
         }else set?.hide();
         original.before(r,c,format);

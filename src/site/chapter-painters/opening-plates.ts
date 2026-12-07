@@ -35,10 +35,10 @@ export function createPlates(T:typeof Three,scene:Three.Scene,load:()=>Promise<P
   g.setAttribute('pane',new T.Float32BufferAttribute(pane,1));g.setAttribute('kind',new T.Float32BufferAttribute(kind,1));g.setIndex(ix);g.computeBoundingBox();
   const picture=new T.Texture();picture.colorSpace=T.SRGBColorSpace;
   const mat=new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-    uniforms:{plateMap:{value:picture}},vertexShader:`attribute float pane,kind;varying float panel,face;varying vec2 tile;
+    uniforms:{plateMap:{value:picture},arrivalAlpha:{value:1}},vertexShader:`attribute float pane,kind;varying float panel,face;varying vec2 tile;
       void main(){panel=pane;face=kind;tile=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`uniform sampler2D plateMap;varying float panel,face;varying vec2 tile;void main(){
-      if(face>.5){vec3 tint=face>1.5?vec3(.76,.74,.68):vec3(.32,.33,.31);gl_FragColor=vec4(tint,face>1.5?.80:.55);return;}
+    fragmentShader:`uniform sampler2D plateMap;uniform float arrivalAlpha;varying float panel,face;varying vec2 tile;void main(){
+      if(face>.5){vec3 tint=face>1.5?vec3(.76,.74,.68):vec3(.32,.33,.31);gl_FragColor=vec4(tint,(face>1.5?.80:.55)*arrivalAlpha);return;}
       vec3 cut=texture2D(plateMap,tile).rgb;
       // Analytic coverage on the real face: a bevel narrower than one
       // sample must thin smoothly instead of vanishing in dashed verticals.
@@ -47,14 +47,14 @@ export function createPlates(T:typeof Three,scene:Three.Scene,load:()=>Promise<P
       float edge=length(max(q,0.))+min(max(q.x,q.y),0.)-1.17,px=max(.001,fwidth(edge));
       float lip=smoothstep(-1.30*px,-.05*px,edge);
       gl_FragColor=vec4(mix(cut*vec3(1.,.992,.96),vec3(.69,.68,.64),lip),
-        mix(mix(.71,panel>4.5?.96:.70,smoothstep(.005,.055,cut.r)),.80,lip));
+        mix(mix(.71,panel>4.5?.96:.70,smoothstep(.005,.055,cut.r)),.80,lip)*arrivalAlpha);
     }`});
   const batch=new T.Mesh(g,mat);batch.name='Six atlas sections, beveled edges';group.add(batch);scene.add(group);group.rotation.set(.03,-.40,-.025);
   let live=true,ready=false,decoded:Picture|undefined;
   void load().then(img=>{if(!live){release(img);return;}decoded=img;picture.image=img;picture.needsUpdate=true;ready=true;onReady();},
     e=>{if(live)console.error('S-1 opening plates unavailable:',e);});
   const tmp=new T.Vector3(),lo=g.boundingBox!.min,hi=g.boundingBox!.max;
-  return {get visible(){return group.visible;},sample(unit:number,c:Three.PerspectiveCamera){
+  return {get visible(){return group.visible;},appear(alpha:number){mat.uniforms.arrivalAlpha.value=alpha;},sample(unit:number,c:Three.PerspectiveCamera){
     group.visible=ready;if(!ready)return;const portrait=c.aspect<1.10;group.scale.setScalar(unit*(portrait?.62:1));group.position.set((portrait?-67:-75)*unit,-44*unit,7*unit);
     if(portrait){
       c.updateWorldMatrix(true,false);group.updateMatrixWorld(true);let left=1;

@@ -28,7 +28,18 @@ function trace(T:typeof Three){
   const mesh=new T.Mesh(g,m);mesh.name='S-1 circumferential glass trace';return mesh;
 }
 
-export function create(T:typeof Three,organ:Three.Group,onReady=()=>{}){
+type Appearance={time:()=>number;instant:()=>boolean;next:()=>void};
+// Each submission samples its own wall time. A one-picture-per-second
+// renderer can miss the whole 320 ms interval; never prolong the arrival.
+export function arrival(){
+  let start:number|undefined,finished=false;
+  return (visible:boolean,instant:boolean,stamp:number,apply:(a:number)=>void)=>{
+    if(!visible)return false;if(finished)return true;
+    if(instant){if(start!==undefined)apply(1);return finished=true;}
+    start??=stamp;const u=Math.min(1,Math.max(0,(stamp-start)/320));apply(u*(2-u));return finished=u===1;
+  };
+}
+export function create(T:typeof Three,organ:Three.Group,onReady=()=>{},mode?:Appearance){
   let world:Three.Object3D=organ;while(world.parent)world=world.parent;
   const scene=world as Three.Scene,native=organ.getObjectByName('Fused epicardium and outflow walls') as Three.Mesh<Three.BufferGeometry>;
   const rig=organ.parent?.getObjectByName('R4-F study rig');if(!scene.isScene||!native?.isMesh||!rig)throw Error('Missing opening reflection source');
@@ -49,6 +60,7 @@ export function create(T:typeof Three,organ:Three.Group,onReady=()=>{}){
   const receiver=pass.getObjectByName('FI-4 rough floor · heart only')!;
   const glass=trace(T);receiver.name='S-1 reflected apex';scene.add(receiver,glass);
   const plates=createPlates(T,scene,undefined,onReady);
+  const plateArrival=arrival(),castArrival=arrival();
   let artery:ReturnType<typeof createArtery>|null=null;
   const clip=new T.Vector3(),rim=glass.geometry.getAttribute('position');
   // The helper's own workspace bounce has no path to either main or mirror
@@ -71,7 +83,11 @@ export function create(T:typeof Three,organ:Three.Group,onReady=()=>{}){
     plates.sample(organ.scale.x,c);
     // The cast and plates are fixed specimens, including for reduced motion.
     artery??=createArtery(T,scene,undefined,onReady);artery.sample(organ.scale.x,c);
-    floor.enabled=true;floor.sample(r,c);return plates.visible&&artery.visible;
+    const instant=mode?.instant()??true,stamp=instant?0:mode!.time();
+    const plateDone=plateArrival(plates.visible,instant,stamp,plates.appear);
+    const castDone=castArrival(artery.visible,instant,stamp,artery.appear);
+    if((plates.visible&&!plateDone)||(artery.visible&&!castDone))mode?.next();
+    floor.enabled=true;floor.sample(r,c);return plateDone&&castDone;
   },hide,dispose(){hide();plates.dispose();artery?.dispose();scene.remove(glass,receiver);floor.dispose();glass.geometry.dispose();glass.material.dispose();
     rigView.children.length=0;for(const k of Object.keys(g.attributes))g.deleteAttribute(k);g.setIndex(null);g.dispose();
   }};

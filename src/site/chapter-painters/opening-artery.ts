@@ -34,7 +34,9 @@ export function createArtery(T:typeof Three,scene:Three.Scene,read=load,onReady=
   }).catch((e:unknown)=>{
     if(!live)return;stand.userData.loadState='error';console.error('S-1 branching cast unavailable:',e);
   });
-  return {get visible(){return stand.visible;},sample(unit:number,c:Three.PerspectiveCamera){
+  return {get visible(){return stand.visible;},appear(alpha:number){
+    surface.opacity=alpha;surface.transparent=alpha<1;
+  },sample(unit:number,c:Three.PerspectiveCamera){
     if(!geometry)return;const phone=c.aspect<1.10;
     stand.visible=true;stand.scale.setScalar(unit*(phone?.305:.562));
     stand.position.set((phone?50:65.48)*unit,(phone?-37.3:-26.34)*unit,10*unit);
