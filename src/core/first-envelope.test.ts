@@ -480,3 +480,85 @@ describe('the envelope works on when the callback that was due does not come',()
     b.dispose();
   });
 });
+
+/** THE ENVELOPE ON A PAGE WHOSE CALLBACKS ARE RARE (lead, 9:14 PM and 9:52 PM MT, 6 December 2026: "the mend is judged by outcome";
+ * "on a page that gets about one callback a second, every key-screen label stands within about ten callbacks of the layer
+ * starting"; "With callbacks at 60 a second, the forced work after any one callback stays at 3 ms or under, as today"; "No single
+ * task of forced work is longer than 8 ms").
+ * Measured in the built page (night 23, 2cfc8ed5, software drawing without the compositor's own): each callback opens a long task of
+ * the browser's, 0.9 to 1.6 s; when it ends the next callback is already due, the page was given one task, and the next asked for
+ * from inside it came after the next callback's long task: one slice of 3 to 8 ms a callback, 11 tasks in 20 s, for an envelope of
+ * 740 ms. Thirteen tasks of 8 ms queued together at the callback did run before the browser took the thread back.
+ * Here the browser's long task is the clock moved on, after the callback, to 2 ms before the next one is due. */
+describe('the envelope on a page whose callbacks are rare',()=>{
+  const SCREEN_MS=1000/60,QUEUED=13;
+  /** One callback `ms` after the last, the thread held by the browser until 2 ms before the next is due, then the tasks. */
+  const rare=(a:ReturnType<typeof setup>,ms:number,most?:number)=>{a.callback(ms);state.clock+=ms-state.drawMs-2;return a.between(most);};
+  it('slower than four a second twice running: the callback queues thirteen tasks together, each works 8 ms though nothing fits, and then the work waits as on any page',()=>{
+    state.wholeBudget=true;state.drawMs=5;const a=setup();
+    // The first interval is not known and the second has only one slow interval behind it: one forced slice of 3 ms each, as ever.
+    expect(rare(a,1000)).toEqual([3]);expect(rare(a,1000)).toEqual([3]);
+    for(let i=0;i<3;i++){
+      a.callback(1000);expect(waiting(),`callback ${i+3}`).toBe(QUEUED);state.clock+=1000-5-2;
+      expect(a.between(),`callback ${i+3}`).toEqual(Array(QUEUED).fill(8));
+      // Nothing more is asked for; the wait stands for a callback that does not come, as on any page.
+      expect(waiting()).toBe(0);expect(waits()).toHaveLength(1);
+    }
+    a.dispose();
+  });
+  it('an envelope of 740 ms is whole within eight such callbacks, and no task of it was given more than 8 ms',()=>{
+    state.wholeBudget=true;state.drawMs=5;const a=setup();rare(a,1000);rare(a,1000);
+    const from=state.budgets.length;
+    for(let i=0;i<8;i++)rare(a,1000);
+    const given=state.budgets.slice(from);
+    expect(given.reduce((sum,ms)=>sum+ms,0)).toBeGreaterThanOrEqual(740);expect(Math.max(...given)).toBeLessThanOrEqual(8);
+    a.dispose();
+  });
+  it('at sixty a second, and at any rate down to four a second, the forced work after a callback is one slice of 3 ms, as it was',()=>{
+    state.wholeBudget=true;
+    for(const [ms,drawMs] of [[SCREEN_MS,16.5],[SCREEN_MS,150],[1000/30,33],[100,99],[250,5]] as const){
+      state.drawMs=drawMs;const a=setup();
+      for(let i=0;i<6;i++){
+        a.callback(ms);expect(waiting(),`${ms} ms apart`).toBe(1);state.clock+=Math.max(0,ms-drawMs-2);
+        expect(a.between(),`${ms} ms apart`).toEqual([3]);expect(waiting()).toBe(0);
+      }
+      a.dispose();again();
+    }
+  });
+  it('one long interval is not a rare page: after a single gap among quick callbacks the forced work stays one slice of 3 ms',()=>{
+    state.wholeBudget=true;state.drawMs=16.5;const a=setup();
+    for(let i=0;i<4;i++)expect(a.tick(SCREEN_MS)).toEqual([3]);
+    expect(rare(a,1000)).toEqual([3]);
+    for(let i=0;i<4;i++)expect(a.tick(SCREEN_MS)).toEqual([3]);
+    a.dispose();
+  });
+  it('tasks still queued when the next callback comes are counted in its thirteen, not added to them',()=>{
+    state.wholeBudget=true;state.drawMs=5;const a=setup();rare(a,1000);rare(a,1000);
+    expect(rare(a,1000,5)).toEqual([8,8,8,8,8]);expect(waiting()).toBe(QUEUED-5);
+    a.callback(1000);expect(waiting()).toBe(QUEUED);
+    a.dispose();
+  });
+  it('where slices fit, they are fitted as on any page: the queue changes nothing on a page whose thread is free',()=>{
+    state.wholeBudget=true;state.drawMs=20;const a=setup();a.tick(300);a.tick(300);
+    // 300 ms to the next callback, 20 of them the draw, 2 kept spare: 278 ms, in 34 slices of 8 and one of 6.
+    const given=a.tick(300);
+    expect(given).toHaveLength(35);expect(given.slice(0,34).every(ms=>ms===8)).toBe(true);expect(given[34]).toBeCloseTo(6,6);expect(waiting()).toBe(0);
+    a.dispose();
+  });
+  it('a hidden page works none of the queued tasks, and an envelope that is done leaves the rest of them nothing to do',()=>{
+    state.wholeBudget=true;state.drawMs=5;const a=setup();rare(a,1000);rare(a,1000);
+    a.callback(1000);state.hidden=true;expect(a.between()).toEqual([]);expect(waiting()).toBe(0);
+    state.hidden=false;a.callback(1000);state.clock+=1000-5-2;state.finishAfter=state.budgets.length+4;
+    expect(a.between()).toEqual([8,8,8,8]);expect(waiting()).toBe(0);expect(waits()).toEqual([]);
+    a.dispose();
+  });
+  it('the queued tasks worked although nothing fits are not the scene\'s load: their time is taken off the interval they fell in',()=>{
+    // A second apart, the browser's own long task between: the scene itself would step. The read here is only that the readout
+    // counts every such callback as one with envelope work before it, to be left out of any quoted frame rate.
+    state.wholeBudget=true;state.drawMs=5;const a=setup();rare(a,1000);rare(a,1000);
+    const before=a.read().quality.callbacksLeftOut;
+    for(let i=0;i<4;i++)rare(a,1000);
+    expect(a.read().quality.callbacksLeftOut).toBe(before+4);
+    a.dispose();
+  });
+});

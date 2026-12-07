@@ -87,3 +87,25 @@ describe('a wait before work between callbacks',()=>{
     finally{globalThis.setTimeout=real;}
   });
 });
+
+/** Tasks asked for together (lead, 9:52 PM MT, 6 December 2026, the outline ruling, A): `ask(n)` has `run` called until n tasks
+ * stand asked for, each a task of its own. Measured in the built page: a task asked for from inside the one before it comes after
+ * the browser's next frame; tasks asked for together at the callback come before it. */
+describe('tasks asked for together',()=>{
+  it('ask(n) runs n times, each later and none inside another; ask() is ask(1)',async()=>{
+    let ran=0,depth=0,deepest=0;const b=betweenCallbacks(()=>{depth++;deepest=Math.max(deepest,depth);ran++;depth--;});
+    b.ask(5);expect(ran).toBe(0);
+    await turns(8);expect(ran).toBe(5);expect(deepest).toBe(1);
+    b.ask();await turns(3);expect(ran).toBe(6);
+    b.close();
+  });
+  it('asking for n while some stand tops them up to n; asking for fewer than stand changes nothing',async()=>{
+    let ran=0;const b=betweenCallbacks(()=>{ran++;});
+    b.ask(2);b.ask(5);b.ask(3);b.ask();await turns(8);expect(ran).toBe(5);
+    b.close();
+  });
+  it('closed: none of them runs',async()=>{
+    let ran=0;const b=betweenCallbacks(()=>{ran++;});
+    b.ask(4);b.close();await turns(6);expect(ran).toBe(0);
+  });
+});
