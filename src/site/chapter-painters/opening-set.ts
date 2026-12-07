@@ -1,6 +1,7 @@
 import type * as Three from 'three';
 import {createHeartFloor} from '../../world/room/heart-floor';
 import {createPlates} from './opening-plates';
+import {createArtery} from './opening-artery';
 
 // A closed tube, in room coordinates. Its near and far arcs use the same
 // depth buffer as the organ: no screen-space masks, second beat or light.
@@ -27,7 +28,18 @@ function trace(T:typeof Three){
   const mesh=new T.Mesh(g,m);mesh.name='S-1 circumferential glass trace';return mesh;
 }
 
-export function create(T:typeof Three,organ:Three.Group){
+type Appearance={time:()=>number;instant:()=>boolean;next:()=>void};
+// Each submission samples its own wall time. A one-picture-per-second
+// renderer can miss the whole 320 ms interval; never prolong the arrival.
+export function arrival(){
+  let start:number|undefined,finished=false;
+  return (visible:boolean,instant:boolean,stamp:number,apply:(a:number)=>void)=>{
+    if(!visible)return false;if(finished)return true;
+    if(instant){if(start!==undefined)apply(1);return finished=true;}
+    start??=stamp;const u=Math.min(1,Math.max(0,(stamp-start)/320));apply(u*(2-u));return finished=u===1;
+  };
+}
+export function create(T:typeof Three,organ:Three.Group,onReady=()=>{},mode?:Appearance){
   let world:Three.Object3D=organ;while(world.parent)world=world.parent;
   const scene=world as Three.Scene,native=organ.getObjectByName('Fused epicardium and outflow walls') as Three.Mesh<Three.BufferGeometry>;
   const rig=organ.parent?.getObjectByName('R4-F study rig');if(!scene.isScene||!native?.isMesh||!rig)throw Error('Missing opening reflection source');
@@ -47,13 +59,15 @@ export function create(T:typeof Three,organ:Three.Group){
   const floor=createHeartFloor(pass,proxy);floor.resolution=256;
   const receiver=pass.getObjectByName('FI-4 rough floor · heart only')!;
   const glass=trace(T);receiver.name='S-1 reflected apex';scene.add(receiver,glass);
-  const plates=createPlates(T,scene);
+  const plates=createPlates(T,scene,undefined,onReady);
+  const plateArrival=arrival(),castArrival=arrival();
+  let artery:ReturnType<typeof createArtery>|null=null;
   const clip=new T.Vector3(),rim=glass.geometry.getAttribute('position');
   // The helper's own workspace bounce has no path to either main or mirror
   // light lists. Its owner still releases it when the fixture is disposed.
   pass.getObjectByName('Warm floor return')?.removeFromParent();
   glass.visible=false;proxy.matrixAutoUpdate=false;
-  const hide=()=>{glass.visible=false;floor.enabled=false;plates.hide();};
+  const hide=()=>{glass.visible=false;floor.enabled=false;plates.hide();artery?.hide();};
   return {sample(r:Three.WebGLRenderer,c:Three.PerspectiveCamera){
     organ.updateWorldMatrix(true,false);rig.updateWorldMatrix(true,true);
     proxy.matrix.copy(organ.matrixWorld);pass.environment=scene.environment;
@@ -66,8 +80,15 @@ export function create(T:typeof Three,organ:Three.Group){
         clip.fromBufferAttribute(rim,i*13+side).applyMatrix4(glass.matrixWorld).project(c);span=Math.max(span,Math.abs(clip.x));}
       if(span>.94)glass.scale.x*=.94/span;
     }
-    plates.sample(organ.scale.x,c);floor.enabled=true;floor.sample(r,c);
-  },hide,dispose(){hide();plates.dispose();scene.remove(glass,receiver);floor.dispose();glass.geometry.dispose();glass.material.dispose();
+    plates.sample(organ.scale.x,c);
+    // The cast and plates are fixed specimens, including for reduced motion.
+    artery??=createArtery(T,scene,undefined,onReady);artery.sample(organ.scale.x,c);
+    const instant=mode?.instant()??true,stamp=instant?0:mode!.time();
+    const plateDone=plateArrival(plates.visible,instant,stamp,plates.appear);
+    const castDone=castArrival(artery.visible,instant,stamp,artery.appear);
+    if((plates.visible&&!plateDone)||(artery.visible&&!castDone))mode?.next();
+    floor.enabled=true;floor.sample(r,c);return plateDone&&castDone;
+  },hide,dispose(){hide();plates.dispose();artery?.dispose();scene.remove(glass,receiver);floor.dispose();glass.geometry.dispose();glass.material.dispose();
     rigView.children.length=0;for(const k of Object.keys(g.attributes))g.deleteAttribute(k);g.setIndex(null);g.dispose();
   }};
 }

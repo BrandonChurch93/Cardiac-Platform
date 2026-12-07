@@ -32,6 +32,8 @@ The Phase 1 build incorporates the official BodyParts3D polygons under CC BY 4.0
 
 BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The opening scene derives `src/site/opening-plates.jpg` from `src/world/heart/cardiac-atlas.glb`: six synthetic coronal sections through the atlas muscle and cavities, rendered in grayscale with illustrative texture. They are not patient scans and contain no CT, MRI or patient data. The generator, the tool versions and the file's SHA-256 are in `tools/opening-assets/`.
 
+`tools/opening-assets/artery.py` generates the opening scene’s branching tree (`src/site/opening-artery.bin`) from a fixed seed. It is an invented illustrative form, derives from no source model or person and stands for no named vessel.
+
 ## Cleared source and font record
 
 - BodyParts3D 4.0, polygon elements from the [official LSDB download](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html). The [licensor's current terms](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) and [correction for old headers](https://dbarchive.biosciencedbc.jp/update_histories/180) govern files from that service. “BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International”. Include the source, the [CC BY 4.0 licence](https://creativecommons.org/licenses/by/4.0/), credit and actual modifications in the shipped credits. Only polygon meshes are eligible; no source MRI or clinical data. Add member hashes and a recipe when geometry is actually imported.
