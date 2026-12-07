@@ -71,7 +71,7 @@ const cutaway:Painter={
     const shape=parts.find(p=>p.id===outside)!.snapshot().xyz;
     let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
     for(let i=0;i<shape.length;i+=3){l=Math.min(l,shape[i]);r=Math.max(r,shape[i]);b=Math.min(b,shape[i+1]);t=Math.max(t,shape[i+1]);}
-    const left=l-4,right=r+4,bottom=b-1.6,top=t-9,w=(right-left)/nz,h=top-bottom,mid=(right+left)/2;
+    const left=l-4,right=r+4,bottom=b+6,top=t-23,w=(right-left)/nz,h=top-bottom,mid=(right+left)/2;
     const glassMaterial=owned(new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
       uniforms:{sizeMm:{value:new T.Vector2(w,h)}},
       vertexShader:'varying vec2 vGlass;void main(){vGlass=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
