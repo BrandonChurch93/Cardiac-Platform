@@ -80,3 +80,27 @@ void main(){
   vec3 col=lacquer*(1.-reflected*.55)+silver*r.rgb*pow(boundary,1.8);
   gl_FragColor=vec4(col,1.-(1.-.52*diffuse)*(1.-.74*reflected));
 }`;
+
+// Only case-home gets this receiver program. Limit extra mirror response and
+// illumination to each object's own patch of floor, not the heart footprint.
+export const entranceGlass=blackGlass
+  .replace('uniform sampler2D heartMap;', 'uniform vec3 entranceFeet[3];uniform float orbFocus,entranceEdge,entranceEnd;uniform sampler2D heartMap;')
+  .replace('vec2 d=texel*vec2(.42,.70);','vec2 d=texel*mix(vec2(.42,.70),vec2(1.05,1.55),step(entranceEdge,.5-.5*roomClip.y/roomClip.w));')
+  .replace('float reflected=r.a*boundary;',`
+  float localMirror=0.,spill=0.;
+  for(int i=0;i<3;i++){vec2 off=(worldP.xz-entranceFeet[i].xy)/max(.001,entranceFeet[i].z);
+    float fall=dot(off*vec2(1.05,.56),off*vec2(1.05,.56));
+    localMirror=max(localMirror,.89*(1.-smoothstep(.18,1.35,fall)));
+    if(i==0){float ground=dot(off*vec2(1.05,1.13),off*vec2(1.05,1.13));
+      spill=exp(-ground*9.)*(1.-smoothstep(.50,.96,ground))*(1.+.38*orbFocus);}}
+  if(down<entranceEdge){
+    // Keep every wetted point and the ring. On the dry foreground alone
+    // taper the former heart return to the ring instead of cutting a ledge.
+    vec2 ndc=vec2(roomClip.x,-roomClip.y)/roomClip.w;
+    vec2 rim=(ndc-poolRing.xy)/poolRing.zw;
+    r*=1.-smoothstep(1.055,1.10,length(rim))*smoothstep(.12,.58,rim.y);
+  }else{float tail=1.-smoothstep(entranceEnd-.020,entranceEnd,down);boundary=localMirror;r*=.64*tail;spill*=tail;}
+  lacquer+=vec3(.39,.146,.039)*spill;
+  float reflected=r.a*boundary;`)
+  .replace('diffuse<=0.&&reflected<=0.','diffuse<=0.&&reflected<=0.&&spill<=0.')
+  .replace('1.-(1.-.52*diffuse)*(1.-.74*reflected)','1.-(1.-.52*diffuse)*(1.-.74*reflected)*(1.-.19*spill)');
