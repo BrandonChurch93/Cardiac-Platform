@@ -143,6 +143,16 @@ html:has(.pb-story) {
   .pb-story #s-5 { padding-bottom: 0; }
   .pb-story #s-5 > :first-child { position: sticky; top: 84px; }
 }
+/* The painter reads this section's own border box. Put the reading hold
+   after that box: the last pin can finish without pushing its reveal later.
+   The next chapter still enters by ordinary document scrolling. */
+@media (min-width: 1024px), (max-width: 650px) {
+  .pb-story #s-5 { margin-bottom: 52svh; }
+}
+@media (min-width: 1024px) and (min-height: 651px) {
+  .pb-story #s-5 { padding-bottom: 0; }
+  .pb-story #s-5 > :first-child { position: sticky; top: max(94px, 30svh); }
+}
 /* The case folio: live ink is separate from ordinary, selectable text. */
 .pb-case-leaders { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .pb-case-leaders g { display: none; }
@@ -209,6 +219,26 @@ html:has(.pb-story) {
 }
 
 /* A real record on a light sheet, paired with the live resting specimen. */
+.pb-story { --rest-width:56%; --rest-height:100%; --rest-padding:11vh 9% 9vh 0; }
+.pb-story[data-active-section="S-8"] > .pb-frame { padding:var(--rest-padding); }
+.pb-story[data-active-section="S-8"] > .pb-frame > figure[class] { width:var(--rest-width); height:var(--rest-height); }
+@media (min-width:651px) and (max-width:1023px) {
+  .pb-story { --rest-padding:11vh 5% 9vh 0; }
+}
+@media (min-width:1024px) {
+  .pb-story { --rest-width:var(--sheet-width); --rest-height:var(--sheet-height); --rest-padding:0 var(--sheet-right) 0 0; }
+  .pb-story[data-exhibit-words]:not([data-active-section="S-8"]) > .pb-frame { padding:0; overflow:clip; }
+  .pb-story[data-exhibit-words]:not([data-active-section="S-8"]) > .pb-frame > figure[class] {
+    position:absolute; left:var(--exhibit-left); top:var(--exhibit-top); width:var(--exhibit-width); height:var(--exhibit-height);
+  }
+  .pb-story [data-copy-side="right"] > :first-child { margin-left:auto; }
+  .pb-story[data-active-section="S-8"] > .pb-frame:not([data-case-slot]) > figure[class],
+  .pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] {
+    align-self:flex-start; margin-top:var(--sheet-top);
+  }
+  .pb-story[data-active-section="S-8"] > .pb-frame { overflow:clip; }
+  .pb-story[data-active-section="S-8"] [data-first-heart-slot]::after { content:none; }
+}
 .pb-story #s-8 h2 { margin-block: clamp(10px, 1.5svh, 18px); }
 .pb-story .pb-plan-sheet {
   margin-top: clamp(16px, 2.2svh, 28px);
@@ -281,10 +311,10 @@ html:has(.pb-story) {
 /* Use one plan frame from the first incoming pixel. Change the actual slot
    size so the renderer, its backing pixels and hit tests agree as it grows. */
 .pb-story[data-active-section] > .pb-frame[data-plan-arrival] {
-  align-items: center; padding: 11vh 9% 9vh 0; clip-path: inset(var(--specimen-top,max(85px,10svh)) 0 0);
+  align-items: center; padding: var(--rest-padding); clip-path: inset(var(--specimen-top,max(85px,10svh)) 0 0);
 }
 .pb-story[data-active-section] > .pb-frame[data-plan-arrival] > figure[class] {
-  width: calc(56% * var(--plan-scale, 1)); height: calc(100% * var(--plan-scale, 1));
+  width: calc(var(--rest-width) * var(--plan-scale, 1)); height: calc(var(--rest-height) * var(--plan-scale, 1));
   min-height: 0; align-self: flex-start; transform: translateY(var(--plan-dy));
 }
 @media (min-width: 651px) and (max-width: 1023px) {
@@ -332,6 +362,9 @@ html:has(.pb-story) {
 /* Opening invitation: leave the gold colour and interactive states with the base link. */
 .pb-story #s-1 > :first-child > :first-child { display: none; }
 .pb-story #s-1 h1 { font-weight:580; letter-spacing:-.021em; line-height:.97; text-wrap:balance; margin:0; }
+@media (min-width:1024px) {
+  .pb-story :is(#s-2,#s-3,#s-4,#s-5,#s-6,#s-7,#s-8) > div > h2 { font-weight:580; letter-spacing:-.021em; }
+}
 .pb-story #s-1 > div > p { max-width:none; text-wrap:wrap; }
 .pb-story #s-1 > div:first-child > a {
   width:max-content; max-width:100%; height:auto; min-height:48px; padding:.58em 1.4em;
