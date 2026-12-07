@@ -946,6 +946,13 @@
   [data-slab-room] .signalTitle>span:first-child{position:absolute;top:calc(var(--primary-h) - 48px);left:5.25%;line-height:1.02;z-index:2;pointer-events:none}
   [data-slab-room] .signal>.scrub{position:absolute;inset:calc(100% - 47px) 0 auto;height:var(--touch);margin:0}
   [data-slab-room] .signal>.edges,[data-slab-room] .signal .readout{position:absolute;left:0;right:0;bottom:2px;line-height:1.04}
+  /* Give the complete keyboard outline its own band above the printed times.
+     The invisible 44px input doesn't move. Trace, head, ticks and visible rail
+     rise together only for shown focus; the next pointer press uses its normal pose. */
+  [data-slab-room] .signal:has(input:focus-visible){--focus-lift:max(7px,calc(var(--text-min) * 1.25 - 8px))}
+  [data-slab-room] .signal:has(input:focus-visible)>.scrub{--beat-rail-y:calc(50% - var(--focus-lift))}
+  [data-slab-room] .signal:has(input:focus-visible)>.plot{bottom:calc(35px + var(--focus-lift))}
+  [data-slab-room] .signal:has(input:focus-visible)>.signalTitle>span:first-child{top:auto;bottom:calc(42px + var(--focus-lift))}
   .waveTransport>[data-wave-rail]{grid-area:2 / 2 / 3 / -1;align-self:stretch;display:flex;align-items:center;gap:clamp(12px,1.15vw,22px);color:var(--muted)}
   [data-wave-rail]>.workflow{display:flex;flex:0 0 auto;align-items:center;column-gap:clamp(12px,1vw,20px);flex-wrap:nowrap;border:0;margin:0;padding:0}
   [data-wave-rail] :is(.workflow a,h1,summary,summary span){font-size:max(var(--text-min),14px);line-height:1.2;white-space:nowrap}
