@@ -918,7 +918,8 @@
   .workmain[data-slab-room][data-wave] .findings dl>div{min-height:0;align-items:center;padding:0}
   .workmain[data-slab-room][data-wave] .findings dt{font-size:max(calc(var(--text-min) + .28vh),1.37vw);line-height:1.08;letter-spacing:-.018em}
   .workmain[data-slab-room][data-wave] .findings dd{font-size:max(calc(var(--text-min) + .28vh),1.65vw);line-height:1.06}
-  .workmain[data-slab-room][data-wave] .findings>footer{flex:none;flex-flow:row nowrap;justify-content:space-between;align-items:center;margin:0;gap:8px;white-space:nowrap;min-height:calc(var(--touch)/.85);letter-spacing:-.02em}
+  .workmain[data-slab-room][data-wave] .findings>footer{flex:none;flex-flow:row wrap;justify-content:space-between;align-items:center;margin:0;gap:0 8px;white-space:nowrap;min-height:calc(var(--touch)/.85);letter-spacing:-.02em}
+  .workmain[data-slab-room][data-wave] .findings>footer a{margin-inline-start:auto}
   [data-slab-room][data-wave] .findings dl>div[data-highlight=true]{
     background:linear-gradient(90deg,#ff9f3f2a,#b66b2b1f 65%,#f6ac5712);
     color:#ffcb88;border-top-color:#edb37063;
