@@ -96,6 +96,19 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    * the first layout of a screen waits for them (`comingIn`), and one wait asks for one picture.
    */
   let stoodHere = false, waiting: object | null = null;
+  /**
+   * The picture that first laid this screen out, until the picture after it has come: its time, and the pieces that
+   * began to arrive in it. A visitor cannot see a label before that later picture, so that is where their times begin
+   * (ruling of the lead, 8:39:07 PM MT, 6 December 2026): the 200 ms of a swap, a row line's 450 + 220 ms, a label's
+   * drawing out. Durations, curve and manner are as they were, and so is the step between pieces that follow one another.
+   */
+  let begun: {at: number, ids: Set<string>} | null = null;
+  /** The picture after the screen's first layout, at `now`: each piece that began in that layout is moved on by the time between the two pictures. */
+  const beginHere = (now: number) => {
+    const {at, ids} = begun!, by = now - at;
+    begun = null;
+    if (by > 0) pieces = pieces.map(p => ids.has(p.id) && p.life.phase === 'drawing' ? {...p, life: {...p.life, since: p.life.since + by}} : p);
+  };
   /** The labels of this screen that the screen before it carried too, with the same text at the same site: while the panels come in they stay (`stay`). */
   let onBoth = new Set<string>();
   /**
@@ -454,7 +467,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   /** Nothing can be drawn from this frame: no part and no spot is left standing from an earlier one. */
   function blank() {
     for (const id of [...page.keys()]) clear(id);
-    pieces = []; layout = null; key = ''; reachable = [];
+    pieces = []; layout = null; key = ''; reachable = []; begun = null;
     answered.clear(); answerDots(() => null);
     reach();
     // Nothing is laid out. What is owed is read from the screen's labels and from the rows in the page.
@@ -532,6 +545,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     // A turn by hand (turn.ts): from its first moved picture to the picture in which the heart has settled the labels are away.
     const picture = readPicture((event as CustomEvent).detail);
     study = picture?.frame.frozen ? {target: event.target, detail: (event as CustomEvent).detail} : null;
+    if (picture && begun) { const at = pageTime(picture); if (at !== null) beginHere(at); }
     if (picture) {
       turn = turnAt(turn, {rests: picture.steady ? picture.anchors : null, envelope: !!picture.envelope, hand: hands.size > 0, frozen: picture.frame.frozen});
       const at = turn.away ? pageTime(picture) : null;
@@ -551,6 +565,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     // left leaves or stays meanwhile (`stay`). When the panels have come one picture is asked for, once; that picture
     // is laid out and its labels arrive in it. A panel that moves after that is measured where each picture finds it,
     // as before.
+    const firstHere = !stoodHere;
     if (!stoodHere) {
       const coming = comingIn();
       if (coming.length) {
@@ -642,8 +657,11 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     // The presses being answered, as this picture finds them. One whose dot stands whole hands a label that opens now a dot already drawn, however late this picture comes after the lift.
     for (const [id, answer] of answers) answers.set(id, seenAt(answer, now));
     const stands = [...answers].filter(([id, answer]) => standsWhole(answer, now, selected.has(id))).map(([id]) => id);
+    const stoodBefore = new Set(pieces.filter(p => p.life.phase !== 'out').map(p => p.id));
     const next = advance(pieces, lines.filter(l => layerOn(l.anchor, off)), asked, drawn, now, {calm, closedByKey, pressed: [...selected], stands, stepMs, switched});
     pieces = next.pieces;
+    // The screen's first layout: what begins to arrive in it begins at the next picture (`begun`).
+    if (firstHere && !frozen) begun = {at: now, ids: new Set(pieces.filter(p => p.life.phase === 'drawing' && !stoodBefore.has(p.id)).map(p => p.id))};
     for (const id of next.left) clear(id);
     answered.clear();
     for (const [id, answer] of answers) {
@@ -760,7 +778,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
       if (changed || first) { laidOut = false; rowsOwed = rowsInPage(); }
       onBoth = new Set((changed ? next.filter(l => labels.some(o => o.id === l.id && o.text === l.text && o.anchor === l.anchor)) : next).map(l => l.id));
       // Nor has the new screen stood: its first layout waits for its panels, and a wait for the old screen's asks nothing.
-      if (changed || first) { stoodHere = false; waiting = null; }
+      if (changed || first) { stoodHere = false; waiting = null; begun = null; }
       if (changed) {
         // Of the screen that was left the new layer keeps only a label that stands on both, with the same text at the
         // same site. Every other label, line and dot of that screen is dropped here and painted by this layer no more:
